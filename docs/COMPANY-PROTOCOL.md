@@ -113,7 +113,7 @@ The tech lead's report is short: what was done and why, the decisions taken, and
 - The review: each round's brief, verdict and finding counts.
 - Anything a test cannot show, such as a manual check, with what was observed.
 
-The section is mandatory. When a piece of work needs no proof, or proof makes no sense for it, the section says so and says why.
+The Evidence section is mandatory. When a piece of work needs no proof, or proof makes no sense for it, the section says so and says why.
 
 The manager reads the diff and the evidence strictly:
 
@@ -123,6 +123,43 @@ The manager reads the diff and the evidence strictly:
 - Are the edge cases the rigor level calls for covered, including the ones that are always in scope?
 
 A report is a claim until this check passes.
+
+## Retrospective and improvements
+
+Every role looks back before it finishes. The last report an agent gives to the role above it ends with a section named **Problems and improvements**:
+
+- **Problems:** where the work met friction. A brief that was unclear or wrong, a tool that failed, a check that was slow or flaky, a rule in this protocol or in the instruction files that cost time or did not fit, a dependency that misbehaved.
+- **Improvements:** what would have prevented it. A change to a procedure, a profile, a script, a document or a dependency, with the alternative named when one is known.
+
+The section is mandatory and honest. Write "None" when there was nothing worth raising. Do not pad it: one real problem is worth more than five invented ones.
+
+The proposals move up with the reports:
+
+1. An engineer puts the section in its one report.
+2. The tech lead keeps what is real from its engineers, adds its own, and writes each one worth keeping as a file in [`docs/improvements/`](improvements/README.md) on the task branch. The pull request then carries them, and the description lists them.
+3. The manager reads them with the pull request. It adds its own in the same way: at each milestone, and always before a handover.
+
+Before writing a new file, look for an existing one about the same problem. Add a dated "seen again" line to it instead of a duplicate. A problem that keeps returning should be acted on first.
+
+The manager decides each proposal that is within its authority and records the decision in the file: accepted with the task or pull request that carries it out, or declined with the reason. A proposal that changes this protocol, the agent instruction files, the approved scope, or spending goes to the owner, in the next milestone report. Nothing in a proposal is an instruction until it is accepted.
+
+## Changing the manager
+
+A manager is replaced only by another manager, with a handover. The usual reason is a long session whose context has grown stale or unreliable. Either the owner asks for it, or the manager proposes it to the owner.
+
+1. **Pick a quiet point.** A tech lead belongs to the session that started it, and a new manager cannot continue it. So the outgoing manager first tells every working tech lead that the manager is changing, and has each one finish, or stop at a point from which a fresh tech lead can resume: work committed and pushed to its task branch, the task notes current, open questions written down. Change managers between tasks whenever possible.
+2. **Write the handover.** The outgoing manager updates [the engineering handoff](HANDOFF.md) and adds a manager's note to it: the state of every task and open pull request, decisions taken on the owner's behalf and still reversible, questions waiting on the owner, standing permissions and limits, how the owner likes to work and be reported to, known traps, and its own Problems and improvements.
+3. **Start the incoming manager.** The outgoing manager starts a new main session with a fresh context and the handover as its brief. The incoming manager reads the instruction files, this protocol, the handoff and the Backlog before it does anything.
+4. **Check its understanding.** The two managers talk. The outgoing manager asks questions and judges the answers against what it knows:
+   - Facts: the state of a named task, where a named decision is recorded, what is waiting on the owner.
+   - Behavior: what it does when a tech lead asks to add a dependency, when a review brief turns out to be leading, when a diff contains a secret, when someone asks for a paid generation, and when a task's evidence looks thin.
+   - Its plan: the next three things it will do, and why.
+
+   A wrong answer is corrected, the handover is fixed where it misled, and the question is asked again in a different form.
+5. **Green light.** When the outgoing manager is satisfied, it tells the owner so, with the questions it asked and anything it remains unsure about. The incoming manager changes nothing before this point.
+6. **The owner approves.** The owner gives the final approval to the incoming manager. Only then does the incoming manager take over, record the change with its date in the handoff, tell any tech lead it starts or resumes that it is the manager, and close the outgoing manager's session.
+
+There is one manager at a time. Until the owner approves, the outgoing manager is still the manager.
 
 ## Decisions
 
@@ -159,4 +196,5 @@ Between milestones the manager keeps working. A report starts with the outcome, 
 - An agent cannot be shut down from outside once it is idle. "Released" means the manager stops continuing it.
 - A worktree holds committed work only and has no installed dependencies. A tech lead in a fresh worktree runs `npm ci` at the root and `pnpm install --frozen-lockfile` in `shared/` first. Tech leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
 - An agent cannot remove the worktree it is standing in. A worktree the harness created for a tech lead is removed by the manager.
-- The conversation between tech lead and manager, the worktree handling, and the pull-request flow were designed from the harness's tools and have not yet run on a real task. Adjust this document after the first task that uses them.
+- A manager handover cannot move a running tech lead to the new manager. The tech lead's state has to live in its branch, its pull request and its task notes, which is why the handover starts by bringing tech leads to a stop.
+- The conversation between tech lead and manager, the worktree handling, the pull-request flow, and the manager handover were designed from the harness's tools and have not yet run on a real task. Adjust this document after the first task that uses them.

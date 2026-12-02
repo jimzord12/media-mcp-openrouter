@@ -37,4 +37,5 @@ TESTS ADDED: <each test and the gap it closes>
 BUGS FOUND: <each failing test on real code: what breaks, with file:line>
 NOT COVERED: <what you could not test, and why>
 FINAL CHECKS: <each command and its result>
+PROBLEMS AND IMPROVEMENTS: <where this work met friction (an unclear brief, a failing tool, a slow or flaky check, a rule that did not fit, a dependency that misbehaved) and what would prevent it; "None" when there was nothing real>
 ```

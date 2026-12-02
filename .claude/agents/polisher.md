@@ -33,4 +33,5 @@ CHANGED: <each file and what was tidied>
 LEFT ALONE: <things that look untidy but should stay, and why>
 SUSPECTED BUGS: <anything that looked wrong, with file:line, not fixed>
 CHECKS RUN: <each command and its result before and after, with counts>
+PROBLEMS AND IMPROVEMENTS: <where this work met friction (an unclear brief, a failing tool, a slow or flaky check, a rule that did not fit, a dependency that misbehaved) and what would prevent it; "None" when there was nothing real>
 ```

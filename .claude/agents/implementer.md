@@ -35,4 +35,5 @@ TESTS ADDED: <each test and the behavior it pins>
 CHECKS RUN: <each command and its result, with counts>
 NOT DONE: <anything in the brief you did not finish, and why>
 NOTICED: <problems outside your slice, not fixed>
+PROBLEMS AND IMPROVEMENTS: <where this work met friction (an unclear brief, a failing tool, a slow or flaky check, a rule that did not fit, a dependency that misbehaved) and what would prevent it; "None" when there was nothing real>
 ```
