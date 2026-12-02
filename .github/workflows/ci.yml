@@ -1,0 +1,71 @@
+# Checks every pull request and every commit on main. It uses fixtures and mocked providers
+# only: no secrets, no OpenRouter calls, no deployment. Release gating is the rest of TASK-13.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  worker:
+    name: Sites Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm test
+
+  shared:
+    name: Shared service
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: shared
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: media
+          # Throwaway database inside the runner. Not a secret.
+          POSTGRES_PASSWORD: media-ci-only
+          POSTGRES_DB: media
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U media"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://media:media-ci-only@127.0.0.1:5432/media
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      # Node 26 ships without Corepack. The version matches packageManager in shared/package.json.
+      - run: npm install --global pnpm@12.25.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm test
+      # Applies the migrations to a fresh database and to a populated one.
+      - run: pnpm run test:integration
+      - run: pnpm run build
