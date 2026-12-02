@@ -12,6 +12,7 @@ import type { Logger } from './logger.ts';
 import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
 import type { OpenRouterClient } from './openrouter/client.ts';
 import type { KeyStore } from './openrouter/key-store.ts';
+import { createSettingsRoutes } from './openrouter/settings-routes.ts';
 import type { UserService } from './users/service.ts';
 import type { FixtureJobService } from './videos/fixture-jobs.ts';
 
@@ -41,8 +42,8 @@ export function createApp(deps: AppDependencies) {
   });
 
   // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.
-  // There is no Content-Security-Policy until the service serves HTML.
-  app.use(secureHeaders());
+  // A header a route sets itself wins: the settings pages bring their own policy and framing rules.
+  app.use(secureHeaders({ overwrite: false }));
 
   app.use(async (c, next) => {
     const supplied = c.req.header('x-request-id');
@@ -72,6 +73,16 @@ export function createApp(deps: AppDependencies) {
   });
 
   app.route('/admin', createAdminRoutes(users, config.adminBearerToken));
+
+  app.route(
+    '/settings',
+    createSettingsRoutes({
+      config,
+      keyStore: deps.keyStore,
+      settingsAccess: deps.settingsAccess,
+      openRouter: deps.openRouter,
+    }),
+  );
 
   const userRoutes = new Hono<UserEnv>();
   userRoutes.use(requireUser(users));

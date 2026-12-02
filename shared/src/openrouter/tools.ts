@@ -12,7 +12,7 @@ import type { KeyStore } from './key-store.ts';
 // Keys are entered only on the private settings page.
 const noArguments = z.strictObject({});
 
-type SettingsAction = 'set' | 'replace' | 'clear';
+export type SettingsAction = 'set' | 'replace' | 'clear';
 
 const toolActions = {
   set_openrouter_key: 'set',
@@ -27,7 +27,7 @@ const actionDescriptions: Record<SettingsAction, string> = {
 };
 
 /** What a set, replace or clear request means for the key the user has now, as in the Worker. */
-function disposition(action: SettingsAction, configured: boolean) {
+export function disposition(action: SettingsAction, configured: boolean) {
   if (action === 'set' && configured) return 'already_configured' as const;
   if (action !== 'set' && !configured) return 'not_configured' as const;
   return 'action_required' as const;

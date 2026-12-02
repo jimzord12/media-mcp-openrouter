@@ -1,6 +1,7 @@
 // Builds the Compose stack under a disposable project, then checks migration, readiness,
-// the credential boundaries, the MCP handshake, and that data survives a container restart
-// and a full down/up cycle. Uses fixtures only. Pass --keep to leave the stack running.
+// the credential boundaries, the MCP handshake, the OpenRouter settings pages, and that data
+// survives a container restart and a full down/up cycle. Uses fixtures and the fake provider
+// only. Pass --keep to leave the stack running.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -80,6 +81,67 @@ const initialize = {
   params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '0' } },
 };
 const fixture = (args) => ({ method: 'tools/call', params: { name: 'mobile_fixture', arguments: args } });
+const toolCall = (name) => ({ method: 'tools/call', params: { name, arguments: {} } });
+const formBody = (fields) => new URLSearchParams(fields).toString();
+const hidden = (page, name) => new RegExp(`<input type="hidden" name="${name}" value="([^"]*)">`).exec(page)?.[1];
+
+// Sets a synthetic key through the settings pages, as a browser would, against the fake provider.
+// No grant, session or key is ever printed: checks report only whether they passed.
+async function settingsFlow(token) {
+  const apiKey = `sk-or-v1-${randomBytes(18).toString('hex')}`;
+  const answers = [];
+  const page = async (url, init = {}) => {
+    const response = await fetch(url, { redirect: 'manual', ...init });
+    const text = await response.text();
+    answers.push(text, response.headers.get('location') ?? '');
+    return { response, text };
+  };
+  const formPost = (cookie, fields, headers = { origin }) => ({
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}), ...headers },
+    body: formBody(fields),
+  });
+
+  const started = await rpc(token, toolCall('set_openrouter_key'));
+  const link = new URL(started.payload?.result?.structuredContent?.settings_url ?? '/', origin);
+  check('key tool returns a settings link', link.origin === origin && link.pathname === '/settings/open');
+  const grant = link.searchParams.get('grant') ?? '';
+
+  const confirm = await page(link);
+  check(
+    'settings link opens a confirm page',
+    confirm.response.status === 200 && hidden(confirm.text, 'grant') === grant,
+  );
+  const opened = await page(
+    `${origin}/settings/open`,
+    formPost(null, { grant, action: hidden(confirm.text, 'action') ?? '' }),
+  );
+  const session = /^__Host-mmcp_settings=([^;]+);/.exec(opened.response.headers.get('set-cookie') ?? '')?.[1] ?? '';
+  check('confirming the link opens a settings session', opened.response.status === 303 && session.length > 0);
+  const cookie = `__Host-mmcp_settings=${session}`;
+  const location = opened.response.headers.get('location') ?? '';
+
+  const form = await page(`${origin}${location}`, { headers: { cookie } });
+  const fields = { revision: hidden(form.text, 'revision') ?? '', csrf: hidden(form.text, 'csrf') ?? '', key: apiKey };
+  check('settings form loads', form.response.status === 200 && fields.csrf.length > 0);
+  const forged = await page(`${origin}${location}`, formPost(cookie, fields, {}));
+  check('settings POST without Origin is refused', forged.response.status === 403, String(forged.response.status));
+  const saved = await page(`${origin}${location}`, formPost(cookie, fields));
+  check('settings page stores the key', saved.response.status === 200 && saved.text.includes('OpenRouter connected'));
+
+  const status = (await rpc(token, toolCall('get_openrouter_key_status'))).payload?.result?.structuredContent;
+  check(
+    'key status reports the key connected',
+    status?.status === 'connected' && status?.last_four === apiKey.slice(-4),
+    status?.status,
+  );
+  check('no settings answer echoes the key', !answers.join('\n').includes(apiKey));
+  const logs = compose('logs', 'app');
+  check(
+    'app logs hold no key, grant or session',
+    logs.length > 0 && ![apiKey, grant, session].some((secret) => logs.includes(secret)),
+  );
+}
 
 async function run() {
   compose('up', '--build', '--detach');
@@ -105,6 +167,8 @@ async function run() {
     'MCP tool discovery',
     tools.some((tool) => tool.name === 'mobile_fixture'),
   );
+  // Before any restart, so the app container's logs still cover the whole flow.
+  await settingsFlow(token);
 
   const submitted = await rpc(token, fixture({ action: 'submit', request_id: requestId, prompt: 'smoke' }));
   check('fixture job saved', submitted.payload?.result?.structuredContent?.status === 'available');
