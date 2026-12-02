@@ -1,15 +1,6 @@
 export const maxVideoBytes = 24 * 1024 * 1024;
 export const maxStorageBytes = 9_000_000_000;
-export const spendCap = 5_000_000;
 const operations = {class_a: 900_000, class_b: 9_000_000};
-
-export async function videoSpend(env, now) {
-  const charged = await env.DB.prepare(
-    'SELECT coalesce(sum(coalesce(charged_microusd,reserved_microusd)),0) AS total, ' +
-    'coalesce(sum(CASE WHEN created_at >= ? THEN charged_microusd END),0) AS today FROM video_charges')
-    .bind(Math.floor(now / 86_400_000) * 86_400_000).first();
-  return {remaining:Math.max(0, spendCap - charged.total) / 1e6, today:charged.today / 1e6};
-}
 
 export function allowance(value, limit) {
   if (value === undefined || value === '') return limit;

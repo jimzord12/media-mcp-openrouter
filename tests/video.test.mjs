@@ -73,7 +73,7 @@ const ref = {request_id:'image',mode:'image',duration:3,prompt:'Blue square',ima
 
 test('owner gets budget and setup without exposing secrets and other callers are refused',async t => {
   const app = local(t,{MEDIA_OWNER_ID:'test-owner'});
-  assert.equal((await app.call('get_budget')).remaining,5);
+  assert.equal((await app.call('get_budget')).remaining,null);
   assert.equal((await app.call('get_budget',{},null)).isError,true);
   assert.equal((await app.call('generate_video',submit,'other')).isError,true);
   assert.equal((await app.fetch('/setup')).status,401);
@@ -216,24 +216,34 @@ test('deletion during a copy immediately removes access and retries cleanup afte
   assert.equal(app.sqlite.prepare('SELECT prompt FROM video_jobs').get().prompt,null);
 });
 
-test('bounded OpenRouter admission and ambiguous submission never retry a paid POST',async t => {
+test('OpenRouter enforces spending and ambiguous submissions never retry a paid POST',async t => {
   const app = local(t,{MEDIA_PROVIDER:'openrouter',OPENROUTER_API_KEY:'synthetic test key'});
-  let remaining = 0.001;
+  app.sqlite.prepare('INSERT INTO video_charges VALUES (?,?,?,?)').run('prior-job',6_000_000,6_000_000,0);
+  let remaining = 0;
   let submissions = 0;
   t.mock.method(globalThis,'fetch',async (url, init) => {
-    if (url.endsWith('/key')) return Response.json({data:{usage_daily:0,limit_remaining:remaining}});
-    if (url.endsWith('/videos/models')) return Response.json({data:[{id:'alibaba/wan-3.0',pricing_skus:{duration_seconds_480p:'0.05'}}]});
+    if (url.endsWith('/key')) return Response.json({data:{usage_daily:0,limit:1.50,limit_remaining:remaining}});
+    assert.ok(url.endsWith('/videos'));
     assert.equal(init.method,'POST');
     submissions++;
+    if (submissions === 1) return Response.json({error:{message:'Key allowance exhausted.'}},{status:402});
     throw new Error('test timeout after upstream received the request');
   });
-  assert.equal((await app.call('generate_video',submit)).isError,true);
-  assert.equal(submissions,0);
+  const denied = {...submit,request_id:'provider-spending-denial'};
+  const job = await app.call('generate_video',denied);
+  assert.equal(job.status,'failed');
+  assert.match(job.failure,/HTTP 402.*Key allowance exhausted/);
+  assert.equal((await app.call('generate_video',denied)).status,'failed');
+  assert.equal(submissions,1);
   remaining = 1;
+  const budget = await app.call('get_budget');
+  assert.equal(budget.remaining,1);
+  assert.equal(budget.cap,1.50);
+  assert.equal(Object.hasOwn(budget,'mcp_remaining'),false);
   assert.equal((await app.call('generate_video',submit)).status,'submission_uncertain');
   app.advance(61_000);
   assert.equal((await app.call('generate_video',submit)).status,'submission_uncertain');
-  assert.equal(submissions,1);
+  assert.equal(submissions,2);
 });
 
 test('provider adapter sends the image frame and stores output with a missing content length',async t => {
@@ -241,7 +251,6 @@ test('provider adapter sends the image frame and stores output with a missing co
   let submitted;
   t.mock.method(globalThis,'fetch',async (url,init) => {
     if (url.endsWith('/key')) return Response.json({data:{usage_daily:0,limit_remaining:5}});
-    if (url.endsWith('/videos/models')) return Response.json({data:[{id:'tbc/mischief-1',pricing_skus:{cents_per_video_output_second_480p:'0.5'}}]});
     if (url.endsWith('/videos')) {
       assert.equal(init.method,'POST');
       submitted = JSON.parse(init.body);
@@ -303,7 +312,8 @@ test('key tools are owner only and the form verifies and saves one masked, encry
   assert.deepEqual(responses.map(res => res.status).sort(),[200,409]);
   const receipt = await responses.find(res => res.ok).text();
   assert.match(receipt,/\$4\.20/);
-  assert.match(receipt,/MCP lifetime budget remaining/);
+  assert.match(receipt,/OpenRouter key allowance/);
+  assert.doesNotMatch(receipt,/MCP lifetime budget/);
   const row = app.sqlite.prepare('SELECT * FROM openrouter_keys').get();
   assert.equal(Buffer.from(row.iv,'base64').length,12);
   for (const key of [firstKey,secondKey]) {
@@ -315,7 +325,7 @@ test('key tools are owner only and the form verifies and saves one masked, encry
   assert.equal(status.key_remaining_usd,4.20);
   assert.equal(status.key_limit_reset,'monthly');
   assert.equal(Date.parse(status.key_expires_at),Date.parse(keyInfo.expires_at));
-  assert.equal(status.mcp_remaining_usd,5);
+  assert.equal(Object.hasOwn(status,'mcp_remaining_usd'),false);
   assert.ok(!JSON.stringify(status).includes(firstKey));
   const configured = await app.call('set_openrouter_key');
   assert.equal(configured.status,'already_configured');
@@ -378,7 +388,6 @@ test('key changes and paid admission cannot race, and completed videos survive k
   let holdLegacy = true;
   let submissions = 0;
   t.mock.method(globalThis,'fetch',async (url,init) => {
-    if (url.endsWith('/videos/models')) return Response.json({data:[{id:'alibaba/wan-3.0',pricing_skus:{duration_seconds_480p:'0.05'}}]});
     if (url.endsWith('/key')) {
       if (holdLegacy && init.headers.authorization === 'Bearer '+legacy) {
         checking.resolve();
@@ -412,7 +421,9 @@ test('key changes and paid admission cannot race, and completed videos survive k
   assert.equal((await app.call('get_video_status',{request_id:submit.request_id})).status,'available');
   assert.equal((await submitSetup(app,'clear',clear)).status,200);
   const budget = await app.call('get_budget');
-  assert.equal(budget.mcp_remaining,4.85);
+  assert.equal(budget.provider,'unconfigured');
+  assert.equal(budget.remaining,null);
   const job = await app.call('get_video_status',{request_id:submit.request_id});
+  assert.equal(job.cost_usd,0.15);
   assert.deepEqual(Buffer.from(await (await app.fetch(job.mp4_url)).arrayBuffer()),mp4);
 });

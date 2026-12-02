@@ -1,5 +1,3 @@
-import { models } from './video-input.js';
-
 const api = 'https://openrouter.ai/api/v1';
 
 export class ProviderError extends Error {
@@ -52,15 +50,6 @@ export async function keyBudget(key) {
       ? new Date(data.expires_at).toISOString() : null,
     privileged: data.is_management_key === true || data.is_provisioning_key === true
   };
-}
-
-export async function pricePerSecond(model) {
-  const {data} = await json('/videos/models');
-  const skus = data?.find(entry => entry.id === model)?.pricing_skus;
-  const isImageModel = model === models.image;
-  const sku = isImageModel ? skus?.cents_per_video_output_second_480p : skus?.duration_seconds_480p;
-  return typeof sku === 'string' && /^\d+(?:\.\d+)?$/.test(sku)
-    ? Math.ceil(Number(sku) * (isImageModel ? 10_000 : 1_000_000)) : null;
 }
 
 export function openrouterProvider(key) {
