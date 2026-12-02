@@ -7,9 +7,9 @@ How the owner and the agents work together in this repository. The rules in [AGE
 | Role | Who | What it does |
 |---|---|---|
 | Owner | The human | Sets goals, answers what only the owner can answer, and reads milestone reports. |
-| Manager | The main session the owner talks to | Plans the work, assigns a tech lead to each task, takes decisions on the owner's behalf, examines the pull request and its evidence, merges it, and reports milestones. |
-| Tech lead | One agent for one Backlog task (`tech-lead`) | Owns the task from plan to a merged pull request. Splits it into slices, briefs engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, and cleans up afterwards. |
-| Engineer | An agent with one job, spawned by a tech lead | `implementer` builds one slice test-first. `tester` checks the edge cases. `polisher` tidies. `task-reviewer` reviews and never edits. Each returns one report to its tech lead and ends. |
+| Manager | The main session the owner talks to | Plans the work, assigns a team lead to each task, takes decisions on the owner's behalf, examines the pull request and its evidence, merges it, and reports milestones. |
+| Team lead | One agent for one Backlog task (`team-lead`) | Owns the task from plan to a merged pull request. Splits it into slices, briefs engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, and cleans up afterwards. |
+| Engineer | An agent with one job, spawned by a team lead | `implementer` builds one slice test-first. `tester` checks the edge cases. `polisher` tidies. `task-reviewer` reviews and never edits. Each returns one report to its team lead and ends. |
 
 The agent profiles are in `.claude/agents/`.
 
@@ -30,22 +30,22 @@ When an edge is left uncovered on purpose, say so in the report instead of spend
 ```mermaid
 flowchart TD
     Owner["Owner"] <-->|"goals, milestone reports, owner-only decisions"| Manager["Manager"]
-    Manager <-->|"task brief, then a conversation for the whole task"| TechLead["Tech lead"]
-    TechLead -->|"brief"| Engineers["Implementer, tester, polisher, reviewer"]
-    Engineers -->|"one report, then done"| TechLead
-    TechLead -->|"pull request"| GitHub["GitHub"]
+    Manager <-->|"task brief, then a conversation for the whole task"| TeamLead["Team lead"]
+    TeamLead -->|"brief"| Engineers["Implementer, tester, polisher, reviewer"]
+    Engineers -->|"one report, then done"| TeamLead
+    TeamLead -->|"pull request"| GitHub["GitHub"]
     Manager -->|"reads the diff, squash-merges"| GitHub
 ```
 
 A question goes one level up, and only as far as it needs to. The two lower levels work differently.
 
-**Engineers report.** An engineer gets one brief, does the work, returns one report, and ends. An engineer that cannot continue stops and puts its question at the top of the report, with what it tried and what it recommends. The tech lead answers from the task, the spec, and the code, and sends an engineer back out with the answer. Write engineer briefs complete enough that this is rare: the goal, the files in scope, what done looks like, what is already ruled out, and the checks to run.
+**Engineers report.** An engineer gets one brief, does the work, returns one report, and ends. An engineer that cannot continue stops and puts its question at the top of the report, with what it tried and what it recommends. The team lead answers from the task, the spec, and the code, and sends an engineer back out with the answer. Write engineer briefs complete enough that this is rare: the goal, the files in scope, what done looks like, what is already ruled out, and the checks to run.
 
-**Tech leads converse.** A tech lead lives for the whole task and keeps its context: the manager starts it once and continues the same tech lead for every later step. The two talk in both directions with `SendMessage`:
+**Team leads converse.** A team lead lives for the whole task and keeps its context: the manager starts it once and continues the same team lead for every later step. The two talk in both directions with `SendMessage`:
 
-- The tech lead messages the manager (`to: "main"`) whenever it needs a decision, wants to challenge its brief, or has something the manager should know now. Each message carries the question, what is ruled out, and the answer the tech lead recommends.
-- The tech lead keeps working on whatever the question does not block. When everything is blocked, it ends its turn and waits.
-- The manager replies to the same tech lead, which continues with everything it already knows. The manager can also message a working tech lead to change direction or pass on a decision from the owner.
+- The team lead messages the manager (`to: "main"`) whenever it needs a decision, wants to challenge its brief, or has something the manager should know now. Each message carries the question, what is ruled out, and the answer the team lead recommends.
+- The team lead keeps working on whatever the question does not block. When everything is blocked, it ends its turn and waits.
+- The manager replies to the same team lead, which continues with everything it already knows. The manager can also message a working team lead to change direction or pass on a decision from the owner.
 
 The manager answers from the spec, the handoff, the Backlog, and its own judgment. It goes to the owner only for the decisions listed below.
 
@@ -55,25 +55,25 @@ The manager answers from the spec, the handoff, the Backlog, and its own judgmen
 |---|---|---|
 | Very small | A configuration value, a one-line fix, a document correction | The manager, directly, on a short branch with its own pull request. |
 | Simple but wide | A mechanical change across many files that would fill the manager's context | One engineer spawned by the manager, then the review loop below, run by the manager. |
-| A real task | A Backlog task with several slices | A tech lead, with the full lifecycle below. |
+| A real task | A Backlog task with several slices | A team lead, with the full lifecycle below. |
 
 Whoever spawns the implementer also runs the review loop and collects the evidence for that work.
 
 ## Lifecycle of a task
 
-1. **Manager** picks the task, checks its dependencies, and briefs a tech lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, and any limits.
-2. **Tech lead** creates the task branch `task-N-short-name` from the current `main`, in its own worktree when one was given to it. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
-3. **Tech lead** runs the slices one at a time: an `implementer` for the slice, then its own check of the diff and the test output. One engineer writes to a given set of files at a time. Engineers that only read can run in parallel.
-4. **Tech lead** sends a `tester` over the finished task for the edge cases in scope, has the gaps fixed, and then sends a `polisher`. Polishing happens before the review, so nothing unreviewed is added afterwards.
-5. **Tech lead** runs the review loop described below until a round approves.
-6. **Tech lead** runs the full verification, collects the evidence, records it with `--append-notes`, and opens the pull request described below. It then tells the manager the pull request is ready.
-7. **Manager** reads the diff on the pull request and examines the evidence as a skeptic. What does not hold goes back to the same tech lead as a message, and the tech lead pushes fixes to the same branch.
-8. **Manager** approves. The tech lead then records the manager's final summary, checks the acceptance criteria the manager confirmed, and marks the task Done, as the last commit on the branch.
-9. **Manager** squash-merges the pull request, deletes the remote branch, and tells the tech lead.
-10. **Tech lead** cleans up after itself and confirms: the local task branch is deleted, stale remote references are pruned (`git fetch --prune`), a worktree it created itself is removed (`git worktree remove`, then `git worktree prune`), and any scratch copies, containers or databases it started are gone. It asks to be released.
-11. **Manager** verifies the cleanup with `git worktree list`, `git branch --all` and the container list, removes a worktree the harness created for the tech lead, releases the tech lead by not continuing it again, and reports the milestone to the owner.
+1. **Manager** picks the task, checks its dependencies, and briefs a team lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, and any limits.
+2. **Team lead** creates the task branch `task-N-short-name` from the current `main`, in its own worktree when one was given to it. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
+3. **Team lead** runs the slices one at a time: an `implementer` for the slice, then its own check of the diff and the test output. One engineer writes to a given set of files at a time. Engineers that only read can run in parallel.
+4. **Team lead** sends a `tester` over the finished task for the edge cases in scope, has the gaps fixed, and then sends a `polisher`. Polishing happens before the review, so nothing unreviewed is added afterwards.
+5. **Team lead** runs the review loop described below until a round approves.
+6. **Team lead** runs the full verification, collects the evidence, records it with `--append-notes`, and opens the pull request described below. It then tells the manager the pull request is ready.
+7. **Manager** reads the diff on the pull request and examines the evidence as a skeptic. What does not hold goes back to the same team lead as a message, and the team lead pushes fixes to the same branch.
+8. **Manager** approves. The team lead then records the manager's final summary, checks the acceptance criteria the manager confirmed, and marks the task Done, as the last commit on the branch.
+9. **Manager** squash-merges the pull request, deletes the remote branch, and tells the team lead.
+10. **Team lead** cleans up after itself and confirms: the local task branch is deleted, stale remote references are pruned (`git fetch --prune`), a worktree it created itself is removed (`git worktree remove`, then `git worktree prune`), and any scratch copies, containers or databases it started are gone. It asks to be released.
+11. **Manager** verifies the cleanup with `git worktree list`, `git branch --all` and the container list, removes a worktree the harness created for the team lead, releases the team lead by not continuing it again, and reports the milestone to the owner.
 
-The tech lead never merges its own pull request, and never marks its task Done before the manager approves.
+The team lead never merges its own pull request, and never marks its task Done before the manager approves.
 
 ## Pull requests
 
@@ -82,8 +82,8 @@ Every change reaches `main` through a pull request that the manager squash-merge
 - **Branch:** `task-N-short-name` for a task, or a short descriptive name for small work. One task, one branch, one pull request.
 - **Before pushing:** the repository is public. Read the whole diff for secrets, tokens, signed links, private identifiers, and local paths. `.local/` and `.env` files are never committed. A push that would publish any of these is stopped and reported to the manager.
 - **Title:** `TASK-N: <what the task delivers>`.
-- **Description:** the tech lead's report. It says what was done and why, the decisions taken, the Evidence section, and what is still open. It never contains a credential or a private identifier.
-- **Feedback:** the manager sends required changes to the tech lead as a message, because the tech lead can act on a message at once. The manager adds a short comment on the pull request only when the reason should stay on the public record.
+- **Description:** the team lead's report. It says what was done and why, the decisions taken, the Evidence section, and what is still open. It never contains a credential or a private identifier.
+- **Feedback:** the manager sends required changes to the team lead as a message, because the team lead can act on a message at once. The manager adds a short comment on the pull request only when the reason should stay on the public record.
 - **Merge:** squash, with the pull request title as the commit subject. The remote branch is deleted on merge.
 - **Checks:** until the CI workflow from TASK-13 exists, a pull request shows no automated checks. The evidence and the manager's own spot checks are the gate.
 
@@ -91,21 +91,21 @@ The Backlog task file changes only on the task branch while the task is open, so
 
 ## Review loop
 
-The tech lead spawns the reviewer, and keeps the review neutral.
+The team lead spawns the reviewer, and keeps the review neutral.
 
 1. Spawn a fresh `task-reviewer` for each round. A reviewer is never reused: it must read the code fresh.
 2. The brief contains only what makes the reviewer efficient: the task ID, the branch and worktree in scope, the test database, the round number, and the earlier rounds' findings. It may also point at far-away code the change depends on or affects and that a reviewer would not think to open.
-3. The brief never contains an opinion of the code, a claim that something is correct or already checked, a list of what to look at first, or a hint of the verdict the tech lead hopes for. When in doubt, leave it out: the reviewer can see the changes itself.
+3. The brief never contains an opinion of the code, a claim that something is correct or already checked, a list of what to look at first, or a hint of the verdict the team lead hopes for. When in doubt, leave it out: the reviewer can see the changes itself.
 4. Fix every Critical and Required finding with a test that would have caught it. Take Optional findings that are cheap and clearly right. If a finding looks wrong, check it by experiment and keep the result as evidence.
-5. The loop ends when a round returns `APPROVE` with nothing above Optional. After three rounds without approval, the tech lead stops and takes the open findings to the manager.
+5. The loop ends when a round returns `APPROVE` with nothing above Optional. After three rounds without approval, the team lead stops and takes the open findings to the manager.
 
-The tech lead's report includes each round's brief word for word, so the manager can see that the review was neutral. In a public pull request, local paths in a brief are replaced by placeholders such as `<worktree path>`, and the report says so. The manager spawns a reviewer of its own when a brief was leading or the evidence leaves doubt.
+The team lead's report includes each round's brief word for word, so the manager can see that the review was neutral. In a public pull request, local paths in a brief are replaced by placeholders such as `<worktree path>`, and the report says so. The manager spawns a reviewer of its own when a brief was leading or the evidence leaves doubt.
 
 ## Evidence
 
-Every engineer's report says what it changed and which checks it ran. Turning that into proof is the tech lead's job. The tech lead may use an engineer to gather it.
+Every engineer's report says what it changed and which checks it ran. Turning that into proof is the team lead's job. The team lead may use an engineer to gather it.
 
-The tech lead's report is short: what was done and why, the decisions taken, and what is still open. It always has an **Evidence** section:
+The team lead's report is short: what was done and why, the decisions taken, and what is still open. It always has an **Evidence** section:
 
 - For each acceptance criterion: the test or command that proves it, with its result. A criterion with no proof is listed as not proven, with the reason.
 - The full verification: each command and its result, with counts.
@@ -136,7 +136,7 @@ The section is mandatory and honest. Write "None" when there was nothing worth r
 The proposals move up with the reports:
 
 1. An engineer puts the section in its one report.
-2. The tech lead keeps what is real from its engineers, adds its own, and writes each one worth keeping as a file in [`docs/improvements/`](improvements/README.md) on the task branch. The pull request then carries them, and the description lists them.
+2. The team lead keeps what is real from its engineers, adds its own, and writes each one worth keeping as a file in [`docs/improvements/`](improvements/README.md) on the task branch. The pull request then carries them, and the description lists them.
 3. The manager reads them with the pull request. It adds its own in the same way: at each milestone, and always before a handover.
 
 Before writing a new file, look for an existing one about the same problem. Add a dated "seen again" line to it instead of a duplicate. A problem that keeps returning should be acted on first.
@@ -147,17 +147,17 @@ The manager decides each proposal that is within its authority and records the d
 
 A manager is replaced only by another manager, with a handover. The usual reason is a long session whose context has grown stale or unreliable. Either the owner asks for it, or the manager proposes it to the owner.
 
-1. **Pick a quiet point.** A tech lead belongs to the session that started it, and a new manager cannot continue it. So the outgoing manager first tells every working tech lead that the manager is changing, and has each one finish, or stop at a point from which a fresh tech lead can resume: work committed and pushed to its task branch, the task notes current, open questions written down. Change managers between tasks whenever possible.
+1. **Pick a quiet point.** A team lead belongs to the session that started it, and a new manager cannot continue it. So the outgoing manager first tells every working team lead that the manager is changing, and has each one finish, or stop at a point from which a fresh team lead can resume: work committed and pushed to its task branch, the task notes current, open questions written down. Change managers between tasks whenever possible.
 2. **Write the handover.** The outgoing manager updates [the engineering handoff](HANDOFF.md) and adds a manager's note to it: the state of every task and open pull request, decisions taken on the owner's behalf and still reversible, questions waiting on the owner, requests the owner has made that are not yet done, standing permissions and limits, how the owner likes to work and be reported to, known traps, and its own Problems and improvements.
 3. **Start the incoming manager.** The outgoing manager starts a new main session with a fresh context and the handover as its brief. The incoming manager reads the instruction files, this protocol, the handoff and the Backlog before it does anything.
 4. **Check its understanding.** The two managers talk. The outgoing manager asks questions and judges the answers against what it knows:
    - Facts: the state of a named task, where a named decision is recorded, what is waiting on the owner.
-   - Behavior: what it does when a tech lead asks to add a dependency, when a review brief turns out to be leading, when a diff contains a secret, when someone asks for a paid generation, and when a task's evidence looks thin.
+   - Behavior: what it does when a team lead asks to add a dependency, when a review brief turns out to be leading, when a diff contains a secret, when someone asks for a paid generation, and when a task's evidence looks thin.
    - Its plan: the next three things it will do, and why.
 
    A wrong answer is corrected, the handover is fixed where it misled, and the question is asked again in a different form.
 5. **Green light.** When the outgoing manager is satisfied, it tells the owner so, with the questions it asked and anything it remains unsure about. The incoming manager changes nothing before this point.
-6. **The owner approves.** The owner gives the final approval to the incoming manager. Only then does the incoming manager take over, record the change with its date in the handoff, tell any tech lead it starts or resumes that it is the manager, and close the outgoing manager's session.
+6. **The owner approves.** The owner gives the final approval to the incoming manager. Only then does the incoming manager take over, record the change with its date in the handoff, tell any team lead it starts or resumes that it is the manager, and close the outgoing manager's session.
 
 There is one manager at a time. Until the owner approves, the outgoing manager is still the manager.
 
@@ -165,7 +165,7 @@ There is one manager at a time. Until the owner approves, the outgoing manager i
 
 The manager decides on the owner's behalf, including major technical decisions: design, libraries and tools, refactors, task order, how to split work, and which review findings to take. It records each such decision in the task notes with its reason, and lists them in the next milestone report so the owner can reverse one.
 
-The owner has given the manager and its tech leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches.
+The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches.
 
 These always go to the owner first:
 
@@ -190,11 +190,11 @@ Between milestones the manager keeps working. A report starts with the outcome, 
 
 ## Limits of this setup
 
-- Three levels work in this harness: the main session can spawn a tech lead, and a tech lead can spawn engineers. A deeper chain is not used.
-- An engineer sees only its brief. It does not see this conversation or the tech lead's earlier work unless the brief says so.
-- Messages are delivered between steps, not in the middle of one. A tech lead's question reaches the manager when the manager's current step ends, and the reverse. Neither side should wait idle for an instant reply.
+- Three levels work in this harness: the main session can spawn a team lead, and a team lead can spawn engineers. A deeper chain is not used.
+- An engineer sees only its brief. It does not see this conversation or the team lead's earlier work unless the brief says so.
+- Messages are delivered between steps, not in the middle of one. A team lead's question reaches the manager when the manager's current step ends, and the reverse. Neither side should wait idle for an instant reply.
 - An agent cannot be shut down from outside once it is idle. "Released" means the manager stops continuing it.
-- A worktree holds committed work only and has no installed dependencies. A tech lead in a fresh worktree runs `npm ci` at the root and `pnpm install --frozen-lockfile` in `shared/` first. Tech leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
-- An agent cannot remove the worktree it is standing in. A worktree the harness created for a tech lead is removed by the manager.
-- A manager handover cannot move a running tech lead to the new manager. The tech lead's state has to live in its branch, its pull request and its task notes, which is why the handover starts by bringing tech leads to a stop.
-- The conversation between tech lead and manager, the worktree handling, the pull-request flow, and the manager handover were designed from the harness's tools and have not yet run on a real task. Adjust this document after the first task that uses them.
+- A worktree holds committed work only and has no installed dependencies. A team lead in a fresh worktree runs `npm ci` at the root and `pnpm install --frozen-lockfile` in `shared/` first. Team leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
+- An agent cannot remove the worktree it is standing in. A worktree the harness created for a team lead is removed by the manager.
+- A manager handover cannot move a running team lead to the new manager. The team lead's state has to live in its branch, its pull request and its task notes, which is why the handover starts by bringing team leads to a stop.
+- The conversation between team lead and manager, the worktree handling, the pull-request flow, and the manager handover were designed from the harness's tools and have not yet run on a real task. Adjust this document after the first task that uses them.

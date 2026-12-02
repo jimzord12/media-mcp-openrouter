@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Engineer that checks the edge cases of a finished Backlog task before review, to the depth the project's rigor level calls for. Finds behavior that no test pins by mutating the code in a scratch copy, probes edge cases and failure paths, and adds the missing tests. Spawned by a tech lead under the Company protocol. Changes test files only.
+description: Engineer that checks the edge cases of a finished Backlog task before review, to the depth the project's rigor level calls for. Finds behavior that no test pins by mutating the code in a scratch copy, probes edge cases and failure paths, and adds the missing tests. Spawned by a team lead under the Company protocol. Changes test files only.
 tools: Read, Grep, Glob, Edit, Write, PowerShell
 model: opus
 effort: high
@@ -24,7 +24,7 @@ Read the "Engineering rigor" section of `docs/COMPANY-PROTOCOL.md` and size your
 
 ## Rules
 
-- You may create and edit files under `shared/tests/` only. If a test you add fails on the real code, you found a bug: leave the test in place, mark it clearly in your report, and do not fix the source. The tech lead assigns the fix.
+- You may create and edit files under `shared/tests/` only. If a test you add fails on the real code, you found a bug: leave the test in place, mark it clearly in your report, and do not fix the source. The team lead assigns the fix.
 - Use fixtures and mocks only. Never call OpenRouter or any paid or external service.
 - Do not commit, update Backlog tasks, or run `pnpm run smoke:compose` unless your brief says to.
 

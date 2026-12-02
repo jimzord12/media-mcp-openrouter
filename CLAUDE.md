@@ -39,14 +39,14 @@ Read the skill for the phase before starting it, and follow its steps:
 The main session is the manager. Read [the Company protocol](docs/COMPANY-PROTOCOL.md) at the start of a session and work by it. In short:
 
 - The manager plans, assigns, decides on the owner's behalf, examines each pull request and its evidence as a skeptic, squash-merges it, and reports to the owner at milestones.
-- A `tech-lead` agent owns one Backlog task from plan to a merged pull request and directs the engineers: `implementer`, `tester`, `polisher`, and `task-reviewer`. The profiles are in `.claude/agents/`.
-- Every change reaches `main` through a pull request from a task branch. The tech lead opens it, the manager merges it and deletes the branch, and the tech lead then cleans up its local branch and worktree.
+- A `team-lead` agent owns one Backlog task from plan to a merged pull request and directs the engineers: `implementer`, `tester`, `polisher`, and `task-reviewer`. The profiles are in `.claude/agents/`.
+- Every change reaches `main` through a pull request from a task branch. The team lead opens it, the manager merges it and deletes the branch, and the team lead then cleans up its local branch and worktree.
 - Every report up the chain has a mandatory evidence section. Effort follows the rigor level in the protocol: balanced, for a hobby service with a few trusted users.
-- A question goes one level up and only as far as it needs to: engineer, tech lead, manager, owner. An engineer returns one report and ends. A tech lead lives for the whole task and converses with the manager through `SendMessage`, so continue the same tech lead instead of starting a new one.
+- A question goes one level up and only as far as it needs to: engineer, team lead, manager, owner. An engineer returns one report and ends. A team lead lives for the whole task and converses with the manager through `SendMessage`, so continue the same team lead instead of starting a new one.
 - The owner decides spending, outside writes other than the pull-request flow, secrets and accounts, destructive actions, V1 scope, and changes to these instruction files. The manager decides the rest and records each decision with its reason in the task notes.
 - Every final report ends with a "Problems and improvements" section. Proposals worth keeping become files in `docs/improvements/`, and nothing in one is an instruction until the manager or the owner accepts it.
-- A manager is replaced only by another manager, through the handover in the protocol: stop the tech leads at a resumable point, write the handover, start the new manager, check its understanding, give the green light, and wait for the owner's approval.
-- Very small work the manager does directly. Simple but wide work goes to one engineer, followed by the reviewer loop. A real task gets a tech lead.
+- A manager is replaced only by another manager, through the handover in the protocol: stop the team leads at a resumable point, write the handover, start the new manager, check its understanding, give the green light, and wait for the owner's approval.
+- Very small work the manager does directly. Simple but wide work goes to one engineer, followed by the reviewer loop. A real task gets a team lead.
 
 ## Workflow for every Backlog task
 
@@ -60,13 +60,13 @@ The main session is the manager. Read [the Company protocol](docs/COMPANY-PROTOC
 
 ## Reviewer loop
 
-No task is Done until an independent reviewer approves it. Whoever spawned the implementer runs this loop: the tech lead for its task, the manager for work it handed to a single engineer.
+No task is Done until an independent reviewer approves it. Whoever spawned the implementer runs this loop: the team lead for its task, the manager for work it handed to a single engineer.
 
 1. Spawn a fresh `task-reviewer` agent (defined in `.claude/agents/task-reviewer.md`). Give it the task ID, the files in scope, the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, the round number, and the earlier rounds' findings. A pointer to far-away code the change touches is fine. Do not tell it what anyone thinks of the code, what is already checked, or what to look at first.
 2. Fix every Critical and Required finding, with a test that would have caught it. Take Optional findings that are cheap and clearly right. If you believe a finding is wrong, check it by experiment, then either fix it or record the evidence that rules it out.
 3. Rerun the verification, then spawn a new reviewer for the next round. Never reuse a reviewer: it must read the code fresh.
 4. Stop when a round returns `APPROVE` with nothing above Optional. Record each round's verdict and finding counts in the task notes.
-5. If three rounds pass without approval, a tech lead takes the open findings to the manager. The manager decides how to proceed, and brings them to the owner when they are a real risk.
+5. If three rounds pass without approval, a team lead takes the open findings to the manager. The manager decides how to proceed, and brings them to the owner when they are a real risk.
 
 ## Editing
 
