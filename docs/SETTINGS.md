@@ -9,7 +9,7 @@ Each user of the shared service brings their own OpenRouter API key. The key is 
 1. Ask the chat to check, set, replace or clear your OpenRouter key. The chat calls one of the four key tools below, and each answer carries a settings link.
 2. Open the link. It works once and expires after 10 minutes. Opening it only shows a confirm page, so a chat app that previews the link does not use it up.
 3. Press **Open settings**. This spends the link and signs this browser in to the settings page for 30 minutes.
-4. The page shows whether a key is set and its last four characters. Choose **Set key**, **Replace key** or **Clear key**, and paste the key into the form.
+4. The page shows which account you are signed in as, whether a key is set, and its last four characters. If the account is not yours, close the page: someone sent you their link, and a key you enter would be stored under their account. Choose **Set key**, **Replace key** or **Clear key**, and paste the key into the form.
 
 When the 30 minutes are over, or the link has been used, ask the chat for a new link.
 

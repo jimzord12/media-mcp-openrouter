@@ -565,6 +565,12 @@ describe('OpenRouter settings pages', () => {
       expect(page.body).toContain('Add an OpenRouter key');
       expect(page.body).not.toContain('zzzz');
       expect(page.body).not.toContain(ann.id);
+      // Each page names the account the session belongs to, and never the other user.
+      expect(page.body).toContain('Signed in as <strong>Owner Ben</strong>');
+      expect(page.body).not.toContain('Owner Ann');
+      const form = await send('/settings?action=set', { headers: benCookie });
+      expect(form.body).toContain('Signed in as <strong>Owner Ben</strong>');
+      expect(form.body).not.toContain('Owner Ann');
 
       // Ben posting Ann's revision is stale for Ben and touches nothing of Ann's.
       const csrf = csrfTokenFor(benSession);

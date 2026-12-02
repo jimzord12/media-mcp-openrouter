@@ -199,11 +199,12 @@ export function createSettingsRoutes(deps: SettingsRouteDependencies) {
   settings.get('/', requireSession, async (c) => {
     const action = queryAction(c);
     if (action === undefined) return refuse(c, messages.unknownAction, 400);
-    const status = await keyStore.status(c.get('principal').userId);
-    if (action === null) return render(c, settingsPage(status, config.mediaProvider === 'fake'));
+    const { userId, label } = c.get('principal');
+    const status = await keyStore.status(userId);
+    if (action === null) return render(c, settingsPage(label, status, config.mediaProvider === 'fake'));
     const conflict = mismatch(action, status.configured);
     if (conflict) return refuse(c, conflict, 409);
-    return render(c, actionPage(action, { revision: status.revision, csrf: csrfTokenFor(c.get('session')) }));
+    return render(c, actionPage(label, action, { revision: status.revision, csrf: csrfTokenFor(c.get('session')) }));
   });
 
   settings.post('/', originCheck, requireSession, requireForm, limitBody, async (c) => {
@@ -219,7 +220,7 @@ export function createSettingsRoutes(deps: SettingsRouteDependencies) {
     const form = checkFields(body, action === 'clear' ? ['revision', 'csrf'] : ['revision', 'csrf', 'key']);
     if (!form) return refuse(c, messages.unreadableForm, 400);
 
-    const { userId } = c.get('principal');
+    const { userId, label } = c.get('principal');
     const status = await keyStore.status(userId);
     const conflict = mismatch(action, status.configured);
     if (conflict) return refuse(c, conflict, 409);
@@ -235,7 +236,7 @@ export function createSettingsRoutes(deps: SettingsRouteDependencies) {
 
     const apiKey = (form.get('key') ?? '').trim();
     const retry = (message: PageMessage, invalidKey: boolean, code: ContentfulStatusCode) =>
-      render(c, actionPage(action, { revision, csrf: csrfTokenFor(session) }, { message, invalidKey }), code);
+      render(c, actionPage(label, action, { revision, csrf: csrfTokenFor(session) }, { message, invalidKey }), code);
     if (!keyFormat.test(apiKey)) return retry(messages.keyFormat, true, 400);
     const verification = await openRouter.verifyKey(apiKey, new Date());
     if (verification.status !== 'connected') {

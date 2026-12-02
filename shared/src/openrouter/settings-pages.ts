@@ -94,7 +94,11 @@ export function confirmPage(grant: string, action: SettingsAction | null): Html 
   );
 }
 
-export function settingsPage(status: KeyStatus, testMode: boolean): Html {
+// Names the account the session belongs to, so a user who was handed someone else's link can tell
+// before entering a key that the key would be stored under that other account.
+const signedInAs = (account: string) => html`<p class="muted">Signed in as <strong>${account}</strong>.</p>`;
+
+export function settingsPage(account: string, status: KeyStatus, testMode: boolean): Html {
   const summary = status.configured
     ? html`Configured key${status.lastFour ? html` ends in <strong>${status.lastFour}</strong>` : ' is present'}.`
     : 'Add an OpenRouter key to enable video generation.';
@@ -103,12 +107,13 @@ export function settingsPage(status: KeyStatus, testMode: boolean): Html {
     : html`<a class="button primary" href="/settings?action=set">Set key</a>`;
   return page(
     'OpenRouter settings',
-    html`<h2>API key</h2><p class="muted">${summary}</p>${testMode ? html`<p class="muted">Video generation is in test mode.</p>` : ''}<nav class="actions" aria-label="Key actions">${links}</nav>`,
+    html`${signedInAs(account)}<h2>API key</h2><p class="muted">${summary}</p>${testMode ? html`<p class="muted">Video generation is in test mode.</p>` : ''}<nav class="actions" aria-label="Key actions">${links}</nav>`,
   );
 }
 
 /** The form for one action. It never carries a key back: the key field always renders empty. */
 export function actionPage(
+  account: string,
   action: SettingsAction,
   form: { revision: string; csrf: string },
   error?: { message: PageMessage; invalidKey: boolean },
@@ -120,7 +125,7 @@ export function actionPage(
   const button = action === 'clear' ? 'danger solid' : 'primary';
   return page(
     actionLabels[action],
-    html`<p class="intro">${actionExplanations[action]}</p>${error ? notice('error', error.message, 'form-error') : ''}<form method="post" action="/settings?action=${action}"><input type="hidden" name="revision" value="${form.revision}"><input type="hidden" name="csrf" value="${form.csrf}">${field}<div class="actions"><button class="button ${button}" type="submit">${actionLabels[action]}</button><a class="button" href="/settings">Cancel</a></div></form>`,
+    html`${signedInAs(account)}<p class="intro">${actionExplanations[action]}</p>${error ? notice('error', error.message, 'form-error') : ''}<form method="post" action="/settings?action=${action}"><input type="hidden" name="revision" value="${form.revision}"><input type="hidden" name="csrf" value="${form.csrf}">${field}<div class="actions"><button class="button ${button}" type="submit">${actionLabels[action]}</button><a class="button" href="/settings">Cancel</a></div></form>`,
   );
 }
 
