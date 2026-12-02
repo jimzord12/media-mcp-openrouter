@@ -8,7 +8,7 @@ The owner approved [the V1 scope](V1-SPEC.md) after the readiness review. Produc
 
 1. Read [the V1 spec](V1-SPEC.md), [implementation plan](../tasks/plan.md), and `backlog task list --plain`. Use [the continuation prompt](NEXT-AGENT-PROMPT.md) to start from a fresh conversation.
 2. Run `npm ci` and `npm test` on Node.js 26 to recheck the Sites baseline. Read [the Worker router](../src/worker.js), [the video service](../src/video-service.js), [the key store](../src/key-store.js), and [the hosting manifest](../.openai/hosting.json) before porting behavior.
-3. TASK-4 is done after four review rounds, including the later switch to oxlint. TASK-5 is done after three review rounds. The owner narrowed its third criterion to rotation and job ownership, and moved the settings and media ownership checks to TASK-6 and TASK-12 as their fourth criteria. Every task goes through the reviewer loop in [CLAUDE.md](../CLAUDE.md) before it is marked Done. TASK-6 is done after two review rounds, with its criterion 3 left for TASK-9 and TASK-10. Continue with TASK-7 in `shared/`, and run `pnpm run smoke:compose` there to recheck the service. TASK-2, TASK-3, and TASK-14 still wait on the owner: the Northflank CLI has no login context and no Android device is attached. Claude authentication and attachment findings gate the shared tool contract. Fresh Plus Sites provisioning is a separate compatibility check.
+3. TASK-4 is done after four review rounds, including the later switch to oxlint. TASK-5 is done after three review rounds. The owner narrowed its third criterion to rotation and job ownership, and moved the settings and media ownership checks to TASK-6 and TASK-12 as their fourth criteria. Every task goes through the reviewer loop in [CLAUDE.md](../CLAUDE.md) before it is marked Done. TASK-6 is done after two review rounds, with its criterion 3 left for TASK-9 and TASK-10. TASK-7 is done after three review rounds, with the production default models and the verified reference models left to the owner. Continue with TASK-8 in `shared/`, and run `pnpm run smoke:compose` there to recheck the service. TASK-2, TASK-3, and TASK-14 still wait on the owner: the Northflank CLI has no login context and no Android device is attached. Claude authentication and attachment findings gate the shared tool contract. Fresh Plus Sites provisioning is a separate compatibility check.
 4. Use synthetic media, `mobile_fixture`, `MEDIA_PROVIDER=fake`, and mocked OpenRouter responses. Reserve real generation for an explicitly approved model and spend limit.
 
 ## Manager's note
@@ -18,8 +18,8 @@ Written by the outgoing manager on 2 December 2026 for the first manager handove
 **State of the work**
 
 - `main` holds everything. There are no open pull requests, no task branches, and no team lead is running.
-- Done: TASK-1, TASK-4, TASK-5, TASK-6. TASK-6's criterion 3 stays unchecked until TASK-9 and TASK-10 prove its job parts end to end. TASK-13 has its first slice merged (the pull-request checks) and stays To Do for the image build and release gating.
-- Next: TASK-7.
+- Done: TASK-1, TASK-4, TASK-5, TASK-6, TASK-7. TASK-6's criterion 3 stays unchecked until TASK-9 and TASK-10 prove its job parts end to end. TASK-13 has its first slice merged (the pull-request checks) and stays To Do for the image build and release gating.
+- Next: TASK-8.
 - Waiting on the owner's access: TASK-2 (Android device and a personal Claude account), TASK-3 (a separate Plus account), TASK-14 (a private `npx @northflank/cli login --name media-mcp`).
 - Deferred hardening is recorded in the notes of TASK-6, TASK-9, TASK-10 and TASK-14.
 

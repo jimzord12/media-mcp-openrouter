@@ -1,10 +1,10 @@
 ---
 id: TASK-7
 title: Validate model capabilities against the OpenRouter catalog
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T22:17:08Z'
+updated_date: '2026-12-02T22:19:41Z'
 labels: []
 dependencies:
   - TASK-4
@@ -22,9 +22,9 @@ Users choose a model explicitly or use an owner-configured default for the input
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Catalog refresh validates supported text, first and last frames, multiple image references, and duration, resolution, aspect and audio settings.
-- [ ] #2 Unsupported combinations fail before submission and offer compatible models without substitution. Unknown capability combinations fail clearly.
-- [ ] #3 Fixture defaults cover tests. Record cache behavior, verified live schema and candidate model IDs without paid requests.
+- [x] #1 Catalog refresh validates supported text, first and last frames, multiple image references, and duration, resolution, aspect and audio settings.
+- [x] #2 Unsupported combinations fail before submission and offer compatible models without substitution. Unknown capability combinations fail clearly.
+- [x] #3 Fixture defaults cover tests. Record cache behavior, verified live schema and candidate model IDs without paid requests.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -102,3 +102,9 @@ FULL VERIFICATION (team lead, 3 December 2026, after the last change): root npm 
 OPEN for the owner: production default model ids (VIDEO_DEFAULT_MODEL_*) and the verified reference models (VIDEO_REFERENCE_MODELS). OPEN for TASK-9: construct the cache and call the validation from the generate tool; add list_video_models; act on providerChooses before submitting.
 Improvement proposals filed: docs/improvements/2026-12-03-engineers-sharing-a-worktree-disturb-each-other.md, docs/improvements/2026-12-03-mutation-runner-follow-ups.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The shared service reads OpenRouter's public video model catalog without a key, validates it, and caches it for an hour, serving the last good copy for up to a day when a refresh fails. A video request is checked against the chosen model before anything is submitted: input mode, frame roles, reference images, duration, resolution, aspect ratio and audio. A request the catalog cannot confirm is refused with the reason and the list of compatible models, and no other model is ever substituted. Audio is off unless the user asks for it. Reference images work only for models the owner lists, and production default models are still the owner's to choose. No paid request was made. A shared mutation runner was added. Three review rounds, the third approved. Manager's check: full verification rerun, CI green, four planted bugs caught.
+<!-- SECTION:FINAL_SUMMARY:END -->
