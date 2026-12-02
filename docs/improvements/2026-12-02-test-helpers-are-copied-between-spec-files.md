@@ -1,6 +1,6 @@
 # Test helpers are copied between spec files
 
-- **Status:** accepted
+- **Status:** done (first slice of TASK-6, merged in pull request 9)
 - **Raised by:** architecture reviewer, health review, 2026-12-02
 - **Decided by:** manager, 2026-12-02, recorded on TASK-6 as its first slice
 - **Seen again:** 2026-12-02, manager, `shared/tests/unit/shutdown.spec.ts` needed its own copy of the user stub and the MCP client setup
