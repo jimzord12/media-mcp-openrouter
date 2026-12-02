@@ -450,6 +450,91 @@ describe('OpenRouter settings pages', () => {
       expect(await keyRow(user.id)).toBe(before);
     });
 
+    it('refuses a stale form before the key is sent for verification', async () => {
+      const user = await freshUser('Stale unsent', syntheticKey('s'));
+      const form = await loadForm(user.session, 'replace');
+      await keyStore.change(user.id, form.revision, syntheticKey('t'));
+      const verified: string[] = [];
+      const fake = createFakeOpenRouterClient();
+      const counting = buildApp(keyStore, {
+        openRouter: {
+          verifyKey: (apiKey, now) => {
+            verified.push(apiKey);
+            return fake.verifyKey(apiKey, now);
+          },
+        },
+      }).app;
+
+      const { response, body } = await send(
+        '/settings?action=replace',
+        browserPost(user.session, new URLSearchParams({ ...form, key: syntheticKey('u') }).toString()),
+        counting,
+      );
+      expect(response.status).toBe(409);
+      expect(body).toContain('Settings changed');
+      expect(verified).toEqual([]);
+    });
+
+    it('signs out a user revoked while their change is in flight, and changes nothing', async () => {
+      const user = await freshUser('Revoked mid-change', syntheticKey('g'));
+      const before = await keyRow(user.id);
+      // The session check has passed; the user is revoked before the key store runs.
+      const revoking: KeyStore = {
+        ...keyStore,
+        change: async (userId, revision, apiKey) => {
+          await users.revoke(userId);
+          return keyStore.change(userId, revision, apiKey);
+        },
+      };
+      const racing = buildApp(revoking).app;
+      const form = await loadForm(user.session, 'replace');
+
+      const { response, body } = await send(
+        '/settings?action=replace',
+        browserPost(user.session, new URLSearchParams({ ...form, key: syntheticKey('f') }).toString()),
+        racing,
+      );
+      expect(response.status).toBe(401);
+      expect(body).toContain('Open OpenRouter settings again from your chat');
+      expect(body).not.toContain('Back to settings');
+      expect(await keyRow(user.id)).toBe(before);
+    });
+
+    it('answers a database refusal of the key write generically and logs no key or query parameters', async () => {
+      const user = await freshUser('Refused write');
+      const pool = database.handle.pool;
+      await pool.query(`create function refuse_key_write() returns trigger language plpgsql as $$
+        begin raise exception 'key write refused by test'; end $$`);
+      await pool.query(`create trigger refuse_key_write before insert or update on openrouter_keys
+        for each row when (new.last_four = 'dbno') execute function refuse_key_write()`);
+      try {
+        const built = buildApp(keyStore);
+        const form = await loadForm(user.session, 'set');
+        const key = syntheticKey('d', 'dbno');
+        const { response, body } = await send(
+          '/settings?action=set',
+          browserPost(user.session, new URLSearchParams({ ...form, key }).toString()),
+          built.app,
+        );
+        expect(response.status).toBe(503);
+        expect(body).toContain('OpenRouter settings unavailable');
+        expect(body).not.toContain('key write refused');
+        expect(body).not.toContain(key);
+        expect(await keyStore.status(user.id)).toMatchObject({ configured: false, revision: 'initial' });
+
+        const failures = built.log.records().filter((record) => record.msg === 'settings failed');
+        expect(failures).toHaveLength(1);
+        const logged = built.log.text();
+        expect(logged).toContain('key write refused by test');
+        expect(logged).not.toContain(key);
+        expect(logged).not.toContain(user.id);
+        expect(logged).not.toMatch(/params/i);
+      } finally {
+        await pool.query('drop trigger refuse_key_write on openrouter_keys');
+        await pool.query('drop function refuse_key_write()');
+      }
+    });
+
     it('warns when the key has no allowance left', async () => {
       const user = await freshUser('Broke');
       const broke = buildApp(keyStore, {
