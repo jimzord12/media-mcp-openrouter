@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
@@ -83,3 +83,35 @@ export const openrouterKeys = pgTable(
 );
 
 export type OpenrouterKey = typeof openrouterKeys.$inferSelect;
+
+// Grants and sessions are stored by SHA-256 only. Their times come from the application clock,
+// the same one that stamps `users.token_issued_at`, so a token rotation can be compared with them.
+
+/** Single-use setup grants carried by settings links. */
+export const settingsGrants = pgTable(
+  'settings_grants',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+  },
+  (table) => [index('settings_grants_user_id_idx').on(table.userId)],
+);
+
+/** Short-lived settings page sessions, opened by redeeming a grant. */
+export const settingsSessions = pgTable(
+  'settings_sessions',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('settings_sessions_user_id_idx').on(table.userId)],
+);

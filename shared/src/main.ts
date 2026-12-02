@@ -1,8 +1,11 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
+import { createSettingsAccess } from './auth/settings-access.ts';
 import { loadConfig } from './config.ts';
 import { connectDatabase, createReadinessCheck, expectedMigrationCount } from './db/client.ts';
 import { createLogger } from './logger.ts';
+import { createKeyStore, noActiveJobs } from './openrouter/key-store.ts';
+import { selectOpenRouterClient } from './openrouter/provider.ts';
 import { closeHttpServer, shutdownSequence } from './shutdown.ts';
 import { createUserService } from './users/service.ts';
 import { createFixtureJobService } from './videos/fixture-jobs.ts';
@@ -18,6 +21,12 @@ const app = createApp({
   checkReadiness: createReadinessCheck(database.db, await expectedMigrationCount()),
   users: createUserService(database.db),
   fixtureJobs: createFixtureJobService(database.db),
+  keyStore: createKeyStore(database.db, {
+    encryptionSecret: config.openrouterKeyEncryptionSecret,
+    hasActiveJobs: noActiveJobs,
+  }),
+  settingsAccess: createSettingsAccess(database.db),
+  openRouter: selectOpenRouterClient(config.mediaProvider, fetch),
 });
 
 const server = serve({ fetch: app.fetch, hostname: config.host, port: config.port }, (address) => {

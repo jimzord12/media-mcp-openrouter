@@ -3,28 +3,42 @@ import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { createAdminRoutes } from './admin/routes.ts';
 import { rejectCallerIdentity, requireUser } from './auth/middleware.ts';
+import type { SettingsAccess } from './auth/settings-access.ts';
 import type { Config } from './config.ts';
 import type { Readiness } from './db/client.ts';
 import { AppError } from './errors.ts';
 import type { AppEnv, UserEnv } from './http/env.ts';
 import type { Logger } from './logger.ts';
 import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
+import type { OpenRouterClient } from './openrouter/client.ts';
+import type { KeyStore } from './openrouter/key-store.ts';
 import type { UserService } from './users/service.ts';
 import type { FixtureJobService } from './videos/fixture-jobs.ts';
 
 export interface AppDependencies {
-  config: Pick<Config, 'mediaProvider' | 'adminBearerToken'>;
+  config: Pick<Config, 'mediaProvider' | 'adminBearerToken' | 'publicOrigin'>;
   logger: Logger;
   checkReadiness: () => Promise<Readiness>;
   users: UserService;
   fixtureJobs: FixtureJobService;
+  keyStore: KeyStore;
+  settingsAccess: SettingsAccess;
+  openRouter: OpenRouterClient;
 }
 
 const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
 
-export function createApp({ config, logger, checkReadiness, users, fixtureJobs }: AppDependencies) {
+export function createApp(deps: AppDependencies) {
+  const { config, logger, checkReadiness, users } = deps;
   const app = new Hono<AppEnv>();
-  const mcp = createMcpEndpoint({ config, logger, fixtureJobs });
+  const mcp = createMcpEndpoint({
+    config,
+    logger,
+    fixtureJobs: deps.fixtureJobs,
+    keyStore: deps.keyStore,
+    settingsAccess: deps.settingsAccess,
+    openRouter: deps.openRouter,
+  });
 
   // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.
   // There is no Content-Security-Policy until the service serves HTML.

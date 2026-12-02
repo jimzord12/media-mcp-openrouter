@@ -4,7 +4,7 @@ title: Store OpenRouter keys through private settings
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T16:16:11Z'
+updated_date: '2026-12-02T16:36:36Z'
 labels: []
 dependencies:
   - TASK-5
@@ -56,4 +56,6 @@ Tech lead assumptions and decisions, 2026-12-02:
 - D5. New required config: OPENROUTER_KEY_ENCRYPTION_SECRET (32 random bytes, base64) and PUBLIC_ORIGIN (the HTTPS origin used in settings links and the Origin check). The encryption secret must differ from the admin token.
 
 Manager approval, 2026-12-02: plan, assumptions A1-A2 and decisions D1-D5 accepted as written, including the confirm-page POST for grants and Hono's own csrf, cookie, secure-headers and body-limit (no new package). D5 accepted with validation at startup: the encryption secret decodes to exactly 32 bytes and differs from the admin token; PUBLIC_ORIGIN is an https origin with no path, http only for localhost; both in Compose, .env.example and docs with placeholders; the migration job never receives the encryption secret. Criterion 3 is reported in parts: revoked tokens stopping access (including open settings sessions and unused grants) is proven in full here; active-job protection and accepted jobs finishing are proven at the seam only and the criterion stays unchecked.
+
+D6 (tech lead): a tool call that authenticated with the old MCP token in the same instant as a rotation may issue a grant stamped after the rotation, which then survives it for up to 10 minutes. Left as is: it needs the old token to be in use during the rotation itself, a rare timing race outside the paid-submission path (out of scope per the rigor level), and revocation is unaffected because redeem and session checks require status active. D7: issuing a grant deletes that user's used and expired grants; no audit trail of grants is kept.
 <!-- SECTION:NOTES:END -->

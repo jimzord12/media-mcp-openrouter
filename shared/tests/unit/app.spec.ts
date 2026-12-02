@@ -63,7 +63,15 @@ describe('MCP endpoint', () => {
     expect(client.getServerVersion()).toMatchObject({ name: 'media-mcp-shared' });
     expect(client.getServerCapabilities()).toHaveProperty('tools');
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['get_service_info', 'get_account', 'mobile_fixture']);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      'get_service_info',
+      'get_account',
+      'mobile_fixture',
+      'get_openrouter_key_status',
+      'set_openrouter_key',
+      'replace_openrouter_key',
+      'clear_openrouter_key',
+    ]);
     await client.close();
   });
 

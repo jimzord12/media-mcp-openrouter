@@ -1,8 +1,12 @@
 import { type AuthInfo, createMcpHandler, type McpHttpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import type { SettingsAccess } from '../auth/settings-access.ts';
 import type { Config } from '../config.ts';
 import { AppError } from '../errors.ts';
 import type { Logger } from '../logger.ts';
+import type { OpenRouterClient } from '../openrouter/client.ts';
+import type { KeyStore } from '../openrouter/key-store.ts';
+import { registerKeyTools } from '../openrouter/tools.ts';
 import type { Principal } from '../users/service.ts';
 import type { FixtureJobService } from '../videos/fixture-jobs.ts';
 import { registerVideoTools } from '../videos/tools.ts';
@@ -11,9 +15,12 @@ import { guarded, jsonResult } from './tools.ts';
 export const serverInfo = { name: 'media-mcp-shared', version: '0.1.0' } as const;
 
 export interface McpDependencies {
-  config: Pick<Config, 'mediaProvider'>;
+  config: Pick<Config, 'mediaProvider' | 'publicOrigin'>;
   logger: Logger;
   fixtureJobs: FixtureJobService;
+  keyStore: KeyStore;
+  settingsAccess: SettingsAccess;
+  openRouter: OpenRouterClient;
 }
 
 const callerSchema = z.object({
@@ -69,6 +76,14 @@ function buildServer(deps: McpDependencies, { principal, requestId }: Caller): M
   );
 
   registerVideoTools(server, { fixtureJobs: deps.fixtureJobs, logger, principal });
+  registerKeyTools(server, {
+    keyStore: deps.keyStore,
+    settingsAccess: deps.settingsAccess,
+    openRouter: deps.openRouter,
+    config: deps.config,
+    logger,
+    principal,
+  });
 
   return server;
 }

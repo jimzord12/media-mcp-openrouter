@@ -1,5 +1,8 @@
 import { type AppDependencies, createApp } from '../../src/app.ts';
 import { issueToken } from '../../src/auth/secrets.ts';
+import type { SettingsAccess } from '../../src/auth/settings-access.ts';
+import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
+import type { KeyStore } from '../../src/openrouter/key-store.ts';
 import type { UserService } from '../../src/users/service.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
 import { type CapturedLog, captureLog } from './log.ts';
@@ -25,6 +28,17 @@ export const stubUsers: UserService = {
 
 export const stubFixtureJobs: FixtureJobService = { submit: unused, lookup: unused };
 
+export const stubKeyStore: KeyStore = { status: unused, readCurrent: unused, change: unused, readForJob: unused };
+
+export const stubSettingsAccess: SettingsAccess = {
+  issueGrant: unused,
+  redeemGrant: unused,
+  authenticateSession: unused,
+};
+
+/** Config validation owns the origin rules, so a test origin needs no TLS. */
+export const testOrigin = 'http://media.test';
+
 /**
  * The app with test defaults, each of which an override replaces.
  * `log` reads the default logger, so it stays empty when the test supplies its own.
@@ -32,11 +46,14 @@ export const stubFixtureJobs: FixtureJobService = { submit: unused, lookup: unus
 export function buildTestApp(overrides: Partial<AppDependencies> = {}): { app: TestApp; log: CapturedLog } {
   const log = captureLog();
   const app = createApp({
-    config: { mediaProvider: 'fake', adminBearerToken: adminToken },
+    config: { mediaProvider: 'fake', adminBearerToken: adminToken, publicOrigin: testOrigin },
     logger: log.logger,
     checkReadiness: async () => ({ ready: true }),
     users: stubUsers,
     fixtureJobs: stubFixtureJobs,
+    keyStore: stubKeyStore,
+    settingsAccess: stubSettingsAccess,
+    openRouter: createFakeOpenRouterClient(),
     ...overrides,
   });
   return { app, log };
