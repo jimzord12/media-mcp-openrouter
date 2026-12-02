@@ -1,7 +1,8 @@
 # A task branch cut from origin/main tracks main
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** tech lead, TASK-6, 2026-12-02
+- **Decided by:** owner, 2026-12-02, through the first retrospective, with a stronger fix than the one proposed: `branch.autoSetupMerge` is `false` in the working checkout and its worktrees, so a new branch never tracks `main`, and `main` is protected on GitHub so that it only changes through a pull request. A fresh clone needs the Git setting again.
 
 ## Problem
 

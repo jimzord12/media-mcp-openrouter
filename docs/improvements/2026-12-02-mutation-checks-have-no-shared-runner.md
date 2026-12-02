@@ -1,7 +1,8 @@
 # Mutation checks have no shared runner
 
-- **Status:** proposed
+- **Status:** accepted
 - **Raised by:** tech lead, TASK-6, 2026-12-02, from the tester's and the round 2 reviewer's reports
+- **Decided by:** manager, 2026-12-02, the script is the first slice of TASK-7, so that task's tester and reviewers use it
 
 ## Problem
 
