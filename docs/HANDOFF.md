@@ -8,7 +8,7 @@ The owner approved [the V1 scope](V1-SPEC.md) after the readiness review. Produc
 
 1. Read [the V1 spec](V1-SPEC.md), [implementation plan](../tasks/plan.md), and `backlog task list --plain`. Use [the continuation prompt](NEXT-AGENT-PROMPT.md) to start from a fresh conversation.
 2. Run `npm ci` and `npm test` on Node.js 26 to recheck the Sites baseline. Read [the Worker router](../src/worker.js), [the video service](../src/video-service.js), [the key store](../src/key-store.js), and [the hosting manifest](../.openai/hosting.json) before porting behavior.
-3. TASK-4 is done after four review rounds, including the later switch to oxlint. TASK-5 is done after three review rounds. The owner narrowed its third criterion to rotation and job ownership, and moved the settings and media ownership checks to TASK-6 and TASK-12 as their fourth criteria. Every task goes through the reviewer loop in [CLAUDE.md](../CLAUDE.md) before it is marked Done. Continue with TASK-6 or TASK-7 in `shared/`, and run `pnpm run smoke:compose` there to recheck the service. TASK-2, TASK-3, and TASK-14 still wait on the owner: the Northflank CLI has no login context and no Android device is attached. Claude authentication and attachment findings gate the shared tool contract. Fresh Plus Sites provisioning is a separate compatibility check.
+3. TASK-4 is done after four review rounds, including the later switch to oxlint. TASK-5 is done after three review rounds. The owner narrowed its third criterion to rotation and job ownership, and moved the settings and media ownership checks to TASK-6 and TASK-12 as their fourth criteria. Every task goes through the reviewer loop in [CLAUDE.md](../CLAUDE.md) before it is marked Done. Continue with TASK-6 and then TASK-7 in `shared/`, and run `pnpm run smoke:compose` there to recheck the service. TASK-2, TASK-3, and TASK-14 still wait on the owner: the Northflank CLI has no login context and no Android device is attached. Claude authentication and attachment findings gate the shared tool contract. Fresh Plus Sites provisioning is a separate compatibility check.
 4. Use synthetic media, `mobile_fixture`, `MEDIA_PROVIDER=fake`, and mocked OpenRouter responses. Reserve real generation for an explicitly approved model and spend limit.
 
 ## Manager's note
@@ -48,6 +48,7 @@ The tech lead and engineer flow, the conversation between tech lead and manager,
 - Wants the manager to decide and keep working, and to report at milestones: a merged task, a real problem, or a decision only the owner can take.
 - Prefers plain language and a concrete example when something technical needs a decision.
 - Engineering rigor is balanced, for a hobby service with a few trusted users. Money, other users' data, secrets and saved work stay at full depth.
+- Reads short replies only, one subject each, with any decision made eye-catching. [The owner preferences](OWNER-PREFERENCES.md) give the rules.
 - May use the protocol's earlier names. "First mate" means manager, "captain" means tech lead, and "sailor" means engineer.
 
 **Known traps**
@@ -61,6 +62,10 @@ The tech lead and engineer flow, the conversation between tech lead and manager,
 **Problems and improvements**
 
 Two proposals are filed in [`docs/improvements/`](improvements/README.md): automated checks on pull requests (done) and shared test helpers (accepted, first slice of TASK-6). Nothing else is open from this manager.
+
+**Change of manager**
+
+The owner approved the incoming manager on 2 December 2026, and it took over on that date. The handover raised one proposal, which waits on the owner: [the handover can archive the incoming manager](improvements/2026-12-02-handover-can-archive-the-incoming-manager.md). On the same day the owner stated how replies and decisions must be presented: see [the owner preferences](OWNER-PREFERENCES.md).
 
 ## What is verified
 
