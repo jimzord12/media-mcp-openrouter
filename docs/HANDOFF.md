@@ -11,13 +11,64 @@ The owner approved [the V1 scope](V1-SPEC.md) after the readiness review. Produc
 3. TASK-4 is done after four review rounds, including the later switch to oxlint. TASK-5 is done after three review rounds. The owner narrowed its third criterion to rotation and job ownership, and moved the settings and media ownership checks to TASK-6 and TASK-12 as their fourth criteria. Every task goes through the reviewer loop in [CLAUDE.md](../CLAUDE.md) before it is marked Done. Continue with TASK-6 or TASK-7 in `shared/`, and run `pnpm run smoke:compose` there to recheck the service. TASK-2, TASK-3, and TASK-14 still wait on the owner: the Northflank CLI has no login context and no Android device is attached. Claude authentication and attachment findings gate the shared tool contract. Fresh Plus Sites provisioning is a separate compatibility check.
 4. Use synthetic media, `mobile_fixture`, `MEDIA_PROVIDER=fake`, and mocked OpenRouter responses. Reserve real generation for an explicitly approved model and spend limit.
 
+## Manager's note
+
+Written by the outgoing manager on 2 December 2026 for the first manager handover under [the Company protocol](COMPANY-PROTOCOL.md). The incoming manager records the date it takes over at the end of this section.
+
+**State of the work**
+
+- `main` holds everything. There are no open pull requests, no task branches, and no tech lead is running.
+- Done: TASK-1, TASK-4, TASK-5. TASK-13 has its first slice merged (the pull-request checks) and stays To Do for the image build and release gating.
+- Next: TASK-6 (per-user OpenRouter keys and the settings page), then TASK-7. TASK-6's notes list work deferred to it from the health review. Its first slice is the shared test helpers in `shared/tests/support/`.
+- Waiting on the owner's access: TASK-2 (Android device and a personal Claude account), TASK-3 (a separate Plus account), TASK-14 (a private `npx @northflank/cli login --name media-mcp`).
+- Deferred hardening is recorded in the notes of TASK-6, TASK-9, TASK-10 and TASK-14.
+
+**What has never run**
+
+The tech lead and engineer flow, the conversation between tech lead and manager, task worktrees, the retrospective reports, and this handover are all untested designs. TASK-6 is the first real task under the protocol. Expect to find gaps, fix the protocol through a proposal in `docs/improvements/`, and take protocol changes to the owner.
+
+**Decisions taken on the owner's behalf that the owner can still reverse**
+
+- oxlint lints and Biome formats. The choice was delegated and made from a comparison on planted bugs.
+- Fixture job refusals are thrown as exposed `AppError`, the same pattern as the user service. New features follow it.
+- Admin request bodies are limited to 16 KiB.
+- Shutdown gives in-flight requests five seconds before open MCP streams are ended.
+- The first merge kept its four commits. Every later pull request is squash-merged.
+- The pull-request checks do not run the Compose smoke test, because it builds the image. Run `pnpm run smoke:compose` locally before a task that touches the Dockerfile, Compose, migrations or startup is merged.
+
+**Standing permissions and limits**
+
+- The owner allows pushing task branches, opening pull requests, squash-merging them into `main`, and deleting merged branches.
+- Still the owner's alone: any spending or real OpenRouter generation, deployments and releases, direct or forced pushes to `main`, repository settings, secrets and sign-ins, destructive actions, V1 scope, and changes to the protocol or the agent instruction files.
+- The repository is public. Commits use the owner's GitHub noreply address, set in this checkout's local Git configuration. A fresh clone needs it set again before the first commit.
+
+**How the owner works**
+
+- Wants an honest opinion and a recommendation, including disagreement with the owner's own proposals, each with a reason.
+- Wants the manager to decide and keep working, and to report at milestones: a merged task, a real problem, or a decision only the owner can take.
+- Prefers plain language and a concrete example when something technical needs a decision.
+- Engineering rigor is balanced, for a hobby service with a few trusted users. Money, other users' data, secrets and saved work stay at full depth.
+- May use the protocol's earlier names. "First mate" means manager, "captain" means tech lead, and "sailor" means engineer.
+
+**Known traps**
+
+- In tool shells, `node` may be missing from PATH. CLAUDE.md gives the prefix. Use the PowerShell tool, not Bash.
+- oxlint skips dot folders and ignored folders, so a lint probe must live in a visible folder.
+- The MCP handler ends every open exchange when it is closed, which is why shutdown has a grace period.
+- A subagent's report can be confidently wrong. Three review rounds on the health refactor each found behavior that no test pinned, including a bug the manager had introduced.
+- Local-only details are in the ignored `.local/DEPLOYMENT.md`: deployment identifiers, the disposable review database, and one leftover cleanup item.
+
+**Problems and improvements**
+
+Two proposals are filed in [`docs/improvements/`](improvements/README.md): automated checks on pull requests (done) and shared test helpers (accepted, first slice of TASK-6). Nothing else is open from this manager.
+
 ## What is verified
 
 | Area | Evidence and remaining work |
 |---|---|
 | Local development | Node 26.10.0, npm 12.2.3, pnpm 12.25.1 and Backlog.md 1.57.4 are available. `npm ci` and all 23 Worker tests passed on this branch. pnpm works on PATH. In `shared/`, lint, typecheck, and build are clean, with 78 unit tests, 13 integration tests on PostgreSQL 18, and 16 Compose smoke checks passing. |
 | Docker and PostgreSQL | Docker engine 29.10.1 and Compose 5.8.1 work. A disposable PostgreSQL 18.7 container ran and rolled back a fixture transaction. The shared migrations in `shared/migrations` and the stack in `shared/compose.yaml` pass the Compose smoke run. |
-| GitHub and skills | The authenticated CLI reported repository admin and push access. Actions is enabled with read-only default workflow permissions. The repository had zero workflows at handoff. The ten project-local skills restored from the tracked `skills-lock.json` at upstream release `0.6.18`. Use `npx --yes skills@1.5.0 experimental_install` in another checkout if the skills are absent. Backlog tasks are already initialized in Git mode. |
+| GitHub and skills | The authenticated CLI reported repository admin and push access. Actions is enabled with read-only default workflow permissions. `.github/workflows/ci.yml` runs the Worker tests and the shared service's lint, typecheck, unit, integration and build checks on every pull request and on `main`. The ten project-local skills restored from the tracked `skills-lock.json` at upstream release `0.6.18`. Use `npx --yes skills@1.5.0 experimental_install` in another checkout if the skills are absent. Backlog tasks are already initialized in Git mode. |
 | Northflank and B2 | The official Northflank CLI `0.16.0` works with `npx`. Its local context list was empty at handoff. The owner must finish a private login before authenticated resource checks. The bucket endpoint rejected anonymous access. Live billing, private database TLS, the storage secret group and authenticated object operations still need verification. See `.local/DEPLOYMENT.md` for the existing resources. |
 | Devices and browser | Native Windows Computer Use opened Docker Desktop. Chrome’s browser connection reported its host unavailable. Chrome is optional for CLI checks. ADB works, with no Android device connected during verification. Check scrcpy and use actual Android for TASK-2 once the owner connects the device. |
 | Provider | The public catalog request returned 30 records, including Gemini Omni 1.2 Flash with first and last frame support. Verify current per-model combinations and cache behavior during TASK-7. The live Sites key check and budget tool reported provider allowance only after the cap change. All current-session provider checks used metadata or fixtures and cost $0. |
