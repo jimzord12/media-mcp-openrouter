@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
+import { secureHeaders } from 'hono/secure-headers';
 import { createAdminRoutes } from './admin/routes.ts';
-import { rejectCallerIdentity, requireUser, type UserEnv } from './auth/middleware.ts';
+import { rejectCallerIdentity, requireUser } from './auth/middleware.ts';
 import type { Config } from './config.ts';
 import type { Readiness } from './db/client.ts';
 import { AppError } from './errors.ts';
+import type { AppEnv, UserEnv } from './http/env.ts';
 import type { Logger } from './logger.ts';
 import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
 import type { UserService } from './users/service.ts';
@@ -18,13 +20,15 @@ export interface AppDependencies {
   fixtureJobs: FixtureJobService;
 }
 
-type AppEnv = { Variables: { requestId: string; logger: Logger } };
-
 const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
 
 export function createApp({ config, logger, checkReadiness, users, fixtureJobs }: AppDependencies) {
   const app = new Hono<AppEnv>();
   const mcp = createMcpEndpoint({ config, logger, fixtureJobs });
+
+  // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.
+  // There is no Content-Security-Policy until the service serves HTML.
+  app.use(secureHeaders());
 
   app.use(async (c, next) => {
     const supplied = c.req.header('x-request-id');
@@ -55,7 +59,7 @@ export function createApp({ config, logger, checkReadiness, users, fixtureJobs }
 
   app.route('/admin', createAdminRoutes(users, config.adminBearerToken));
 
-  const userRoutes = new Hono<AppEnv & UserEnv>();
+  const userRoutes = new Hono<UserEnv>();
   userRoutes.use(requireUser(users));
   userRoutes.all('/', (c) =>
     mcp.fetch(c.req.raw, { authInfo: principalAuthInfo(c.get('principal'), c.get('requestId')) }),

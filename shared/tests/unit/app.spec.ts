@@ -1,9 +1,9 @@
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { describe, expect, it } from 'vitest';
 import { callerIdentityHeaders } from '../../src/auth/middleware.ts';
+import { issueToken } from '../../src/auth/secrets.ts';
 import type { Readiness } from '../../src/db/client.ts';
 import { AppError } from '../../src/errors.ts';
-import { issueToken } from '../../src/users/tokens.ts';
 import { adminToken, buildTestApp, principal, type TestApp, unused, userToken } from '../support/app.ts';
 import { type ConnectMode, connectClient, initializeRequest, postMcp } from '../support/mcp.ts';
 
@@ -36,6 +36,23 @@ describe('health routes', () => {
     const response = await testApp().request('/nope');
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: { code: 'not_found', message: 'Not found' } });
+  });
+});
+
+describe('security headers', () => {
+  it.each([
+    ['/healthz', 200, () => testApp().request('/healthz')],
+    ['an unknown route', 404, () => testApp().request('/nope')],
+    ['a refused /admin request', 401, () => testApp().request('/admin/users')],
+    ['a refused /mcp request', 401, () => postMcp(testApp(), {})],
+    ['a signed-in /mcp request', 200, () => postMcp(testApp(), { 'x-api-key': userToken })],
+  ])('marks %s nosniff', async (_name, status, send) => {
+    const response = await send();
+    expect(response.status).toBe(status);
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+    // The HTML settings page brings its own policy later; a JSON API needs none yet.
+    expect(response.headers.get('content-security-policy')).toBeNull();
   });
 });
 

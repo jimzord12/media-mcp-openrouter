@@ -1,6 +1,6 @@
 import { type AppDependencies, createApp } from '../../src/app.ts';
+import { issueToken } from '../../src/auth/secrets.ts';
 import type { UserService } from '../../src/users/service.ts';
-import { issueToken } from '../../src/users/tokens.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
 import { type CapturedLog, captureLog } from './log.ts';
 

@@ -3,6 +3,19 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 const tokenPrefix = 'mmcp_';
 const tokenPattern = /^mmcp_[A-Za-z0-9_-]{43}$/;
 
+export interface IssuedSecret {
+  /** Handed out once and never stored. */
+  secret: string;
+  /** The stored lookup key, from `hashToken`. */
+  hash: string;
+}
+
+/** An opaque secret carrying 256 bits from the system CSPRNG, behind a prefix that names its kind. */
+export function issueSecret(prefix: string): IssuedSecret {
+  const secret = prefix + randomBytes(32).toString('base64url');
+  return { secret, hash: hashToken(secret) };
+}
+
 export interface IssuedToken {
   /** Shown to the admin once and never stored. */
   token: string;
@@ -10,10 +23,10 @@ export interface IssuedToken {
   hint: string;
 }
 
-/** A user access token carrying 256 bits from the system CSPRNG. */
+/** A user access token. */
 export function issueToken(): IssuedToken {
-  const token = tokenPrefix + randomBytes(32).toString('base64url');
-  return { token, hash: hashToken(token), hint: token.slice(-4) };
+  const { secret: token, hash } = issueSecret(tokenPrefix);
+  return { token, hash, hint: token.slice(-4) };
 }
 
 /** Tokens are high-entropy random values, so an unsalted SHA-256 is a sufficient lookup key. */

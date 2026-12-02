@@ -1,9 +1,9 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { hashToken, issueToken, isWellFormedToken } from '../auth/secrets.ts';
 import type { Database } from '../db/client.ts';
 import { type User, users } from '../db/schema.ts';
 import { AppError } from '../errors.ts';
-import { hashToken, issueToken, isWellFormedToken } from './tokens.ts';
 
 export const userLabelSchema = z
   .string()

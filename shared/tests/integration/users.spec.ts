@@ -1,8 +1,8 @@
 import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { hashToken } from '../../src/auth/secrets.ts';
 import { runMigrations } from '../../src/db/client.ts';
 import { createUserService, type UserSummary } from '../../src/users/service.ts';
-import { hashToken } from '../../src/users/tokens.ts';
 import { createFixtureJobService } from '../../src/videos/fixture-jobs.ts';
 import { adminToken, buildTestApp, type TestApp } from '../support/app.ts';
 import { connectClient, postMcp } from '../support/mcp.ts';
