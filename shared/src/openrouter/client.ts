@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseVideoModels, type VideoModel } from './catalog.ts';
 
 // Every request goes to this fixed HTTPS base. Callers name a path, never a URL, so the key cannot be sent elsewhere.
 const apiBase = 'https://openrouter.ai/api/v1';
@@ -59,6 +60,8 @@ export type KeyVerification =
 export interface OpenRouterClient {
   /** Checks a key before it is stored. Never throws for a provider failure. */
   verifyKey(apiKey: string, now: Date): Promise<KeyVerification>;
+  /** Reads the public video model catalog, without a key. Throws `OpenRouterError`. */
+  listVideoModels(): Promise<VideoModel[]>;
 }
 
 export interface OpenRouterClientOptions {
@@ -89,12 +92,15 @@ export function classifyKey(info: KeyInfo, now: Date): KeyVerification {
 export function createOpenRouterClient(options: OpenRouterClientOptions): RealOpenRouterClient {
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
 
-  async function request(path: `/${string}`, apiKey: string): Promise<Response> {
+  // `apiKey` is null only for a public endpoint: a request that needs no key does not carry one.
+  async function request(path: `/${string}`, apiKey: string | null): Promise<Response> {
+    const headers: Record<string, string> = { accept: 'application/json' };
+    if (apiKey !== null) headers.authorization = `Bearer ${apiKey}`;
     let response: Response;
     try {
       response = await options.fetch(apiBase + path, {
         method: 'GET',
-        headers: { authorization: `Bearer ${apiKey}`, accept: 'application/json' },
+        headers,
         redirect: 'manual',
         credentials: 'omit',
         signal: AbortSignal.timeout(timeoutMs),
@@ -111,7 +117,7 @@ export function createOpenRouterClient(options: OpenRouterClientOptions): RealOp
     return response;
   }
 
-  async function json(path: `/${string}`, apiKey: string): Promise<unknown> {
+  async function json(path: `/${string}`, apiKey: string | null): Promise<unknown> {
     const response = await request(path, apiKey);
     try {
       return await response.json();
@@ -135,6 +141,11 @@ export function createOpenRouterClient(options: OpenRouterClientOptions): RealOp
 
   return {
     keyInfo,
+    async listVideoModels() {
+      const models = parseVideoModels(await json('/videos/models', null));
+      if (!models) throw new OpenRouterError();
+      return models;
+    },
     async verifyKey(apiKey, now) {
       if (!sendableKey.test(apiKey)) return { status: 'invalid' };
       let info: KeyInfo;

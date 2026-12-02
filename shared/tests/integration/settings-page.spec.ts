@@ -451,6 +451,7 @@ describe('OpenRouter settings pages', () => {
       const fake = createFakeOpenRouterClient();
       const counting = buildApp(keyStore, {
         openRouter: {
+          ...fake,
           verifyKey: (apiKey, now) => {
             verified.push(apiKey);
             return fake.verifyKey(apiKey, now);
@@ -533,6 +534,7 @@ describe('OpenRouter settings pages', () => {
       const broke = buildApp(keyStore, {
         config: { ...secureConfig, mediaProvider: 'openrouter' },
         openRouter: {
+          ...createFakeOpenRouterClient(),
           verifyKey: async () => ({
             status: 'connected',
             allowance: { limit: 5, remaining: 0, reset: null, expiresAt: '2030-01-01T00:00:00.000Z' },

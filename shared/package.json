@@ -19,7 +19,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node dist/db/migrate.js",
     "db:migrate:dev": "node --env-file-if-exists=.env src/db/migrate.ts",
-    "smoke:compose": "node scripts/compose-smoke.mjs"
+    "smoke:compose": "node scripts/compose-smoke.mjs",
+    "mutate": "node scripts/mutate.mjs"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

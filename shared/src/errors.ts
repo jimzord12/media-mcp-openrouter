@@ -8,6 +8,7 @@ export type AppErrorCode =
   | 'stale_revision'
   | 'active_jobs'
   | 'not_ready'
+  | 'catalog_unavailable'
   | 'internal';
 
 export type AppErrorStatus = 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500 | 503;
