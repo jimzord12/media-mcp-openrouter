@@ -1,10 +1,10 @@
 ---
 id: TASK-6
 title: Store OpenRouter keys through private settings
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T17:16:14Z'
+updated_date: '2026-12-02T17:20:01Z'
 labels: []
 dependencies:
   - TASK-5
@@ -22,10 +22,10 @@ A mobile browser opened from chat needs short-lived, user-bound authorization to
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Scoped setup grants and CSRF-protected forms support verified replacement and clearing. Keys are encrypted with an independent runtime secret.
-- [ ] #2 Tool output exposes masked status and provider allowance. Raw credentials stay out of MCP arguments, URLs and logs.
+- [x] #1 Scoped setup grants and CSRF-protected forms support verified replacement and clearing. Keys are encrypted with an independent runtime secret.
+- [x] #2 Tool output exposes masked status and provider allowance. Raw credentials stay out of MCP arguments, URLs and logs.
 - [ ] #3 Active jobs protect their key revision. Revoked MCP tokens stop user access immediately while accepted jobs can finish.
-- [ ] #4 Tests verify settings ownership is scoped: one user cannot read, replace or clear another user's OpenRouter key or settings, through the settings page or the MCP tools. (Moved from TASK-5 criterion 3.)
+- [x] #4 Tests verify settings ownership is scoped: one user cannot read, replace or clear another user's OpenRouter key or settings, through the settings page or the MCP tools. (Moved from TASK-5 criterion 3.)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -63,3 +63,9 @@ Verification at 8d0ed33 (2026-12-02): root npm test 23/23 pass (Worker unchanged
 
 Review round 2 at 7831373: APPROVE, 0 Critical, 0 Required, 0 Optional, 3 FYI (both round 1 Optionals confirmed fixed; D6 unchanged). 20 mutations, all caught. Review loop closed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Each user can now store, replace and clear their own OpenRouter key on private settings pages opened from a single-use, 10-minute link. Keys are verified with OpenRouter before they are stored, encrypted with AES-256-GCM bound to the user and revision, and never appear in MCP arguments, links, logs or tool replies. Sessions and links end at once when a user is revoked or the MCP token is rotated. One user cannot read or change another user's key through the pages or the tools. Criterion 3's job parts are built and tested at the seam; TASK-9 and TASK-10 prove them end to end. Two review rounds approved. Manager's check: full verification rerun, five planted bugs caught.
+<!-- SECTION:FINAL_SUMMARY:END -->
