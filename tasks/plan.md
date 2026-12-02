@@ -9,7 +9,7 @@ The [V1 specification](../docs/V1-SPEC.md) defines the requirements. The [handof
 | Shared foundation and identity | TASK-4, TASK-5, TASK-6 | TASK-4 and TASK-5 are complete: a separate Node 26 service builds, boots with PostgreSQL 18, and discovers tools, and manual provisioning, token revocation, and job isolation pass fixture tests. TASK-6 is pending: per-user key settings and settings isolation. |
 | Video admission | TASK-7, TASK-8, TASK-9 | Capability validation, user-bound uploads, and atomic admissions work with the fake provider. Verify exact inputs, unsupported combinations, replay, and ambiguous submission. |
 | Background work and media | TASK-10, TASK-11, TASK-12 | A job finishes with the chat closed and survives restart. Bounded copies, version-aware cleanup, signed playback, and egress accounting pass. |
-| CI and release readiness | TASK-13, TASK-14 | Run CI on PostgreSQL 18 from fresh and populated state. Recheck actual host and bucket limits and costs. Infrastructure inspection can start immediately using the owner’s private sign-in. |
+| CI and release readiness | TASK-13, TASK-14 | The first slice of TASK-13 is merged: lint, typecheck, unit, integration and build checks run on every pull request. The image build and release gating are pending. Run CI on PostgreSQL 18 from fresh and populated state. Recheck actual host and bucket limits and costs. Infrastructure inspection can start immediately using the owner’s private sign-in. |
 | Fixture release | TASK-15 | Migrate inside the private project, promote the tested image, verify owner/admin and end-user paths, and observe costs. A failed migration or smoke test blocks or rolls back app promotion to a compatible image. |
 
 ## Early decisions and dependencies
@@ -21,4 +21,4 @@ The [V1 specification](../docs/V1-SPEC.md) defines the requirements. The [handof
 
 ## Working sequence
 
-Continue from TASK-6 or TASK-7, collect compatibility evidence for TASK-2 before committing to the tool inputs, and pursue TASK-14 with the existing infrastructure. For each task, read its dependencies and criteria, record the implementation plan through Backlog.md, and document test evidence before completion. Link task IDs in any authorized pull request. Read [the release evidence requirements](../docs/V1-SPEC.md#5-implementation-order-and-release-evidence) before rollout.
+Continue from TASK-6 and then TASK-7, collect compatibility evidence for TASK-2 before committing to the tool inputs, and pursue TASK-14 with the existing infrastructure. For each task, read its dependencies and criteria, record the implementation plan through Backlog.md, and document test evidence before completion. Link task IDs in any authorized pull request. Read [the release evidence requirements](../docs/V1-SPEC.md#5-implementation-order-and-release-evidence) before rollout.
