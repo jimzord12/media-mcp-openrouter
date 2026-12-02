@@ -2,10 +2,14 @@
 # only: no secrets, no OpenRouter calls, no deployment. Release gating is the rest of TASK-13.
 name: CI
 
+# A change that touches only Markdown files runs nothing: documents, task files and agent
+# profiles have no check here to fail. A change that mixes Markdown with anything else runs in full.
 on:
   pull_request:
+    paths-ignore: ['**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
 
 permissions:
   contents: read
