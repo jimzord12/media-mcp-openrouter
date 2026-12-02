@@ -1,0 +1,9 @@
+# Media MCP agent instructions
+
+- Read [the current handoff](docs/HANDOFF.md), [the approved V1 specification](docs/V1-SPEC.md), and [the implementation plan](tasks/plan.md) before changing code. The handoff records what is already complete and which decisions are still open.
+- Use the Backlog.md CLI to read, plan, and update work. Run `backlog task list --plain` and `backlog instructions task-execution`. Keep the Git branch and task evidence current.
+- Preserve the owner-private Sites Worker and its D1/R2 binding and identity boundary while building the shared Northflank target. Only Sites ingress can supply the Worker’s trusted identity.
+- Use fake providers, mocked provider calls, and synthetic media for development, CI, and release smoke tests. A real OpenRouter generation requires the owner’s approval for its model and spend limit. The owner selects the production model defaults separately.
+- Read `.local/DEPLOYMENT.md` for non-secret operator details when it exists. Keep keys, tokens, signed links, and private output out of source, GitHub, the backlog, and CI artifacts. Use private setup and secret-entry flows.
+- Keep external writes within the owner’s authorization. Report material blockers, decisions, and verification evidence without asking the owner to repeat decisions already recorded here.
+- End each user-facing reply with `**Next:** <next step and who does it>`. When nothing needs doing, use `**Next:** ✅ Nothing.`
