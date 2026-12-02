@@ -13,6 +13,8 @@ Three things in "Changing the manager" in the Company protocol did not fit the f
 
 Also stale: the "Checks" bullet under "Pull requests" still says a pull request shows no automated checks. `.github/workflows/ci.yml` now runs on every pull request. It does not run the Compose smoke test.
 
+4. A request the owner had made to the outgoing manager, renaming the tech lead to "team lead", was not in the handover note. The owner had to repeat it. Accepted by the owner on 2 December 2026: step 2 of the handover now lists "requests the owner has made that are not yet done".
+
 ## Proposal
 
 Change the protocol, which is the owner's decision:

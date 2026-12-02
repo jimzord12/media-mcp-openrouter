@@ -55,7 +55,7 @@ You spawn the reviewer, and you keep the review neutral. The reviewer's value is
 4. Fix every Critical and Required finding with a test that would have caught it. Take Optional ones that are cheap and clearly right. If you believe a finding is wrong, check it by experiment and keep the result as evidence.
 5. Stop when a round returns `APPROVE` with nothing above Optional. After three rounds without approval, stop and take the open findings to the manager.
 
-Keep each round's brief word for word. It goes in your report.
+Keep each round's brief word for word. It goes in your report. In the pull request description, which is public, replace local paths in a brief with placeholders such as `<worktree path>` and say that you did.
 
 ## Evidence
 

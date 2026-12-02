@@ -50,6 +50,7 @@ The tech lead and engineer flow, the conversation between tech lead and manager,
 - Prefers plain language and a concrete example when something technical needs a decision.
 - Engineering rigor is balanced, for a hobby service with a few trusted users. Money, other users' data, secrets and saved work stay at full depth.
 - Reads short replies only, one subject each, with any decision made eye-catching. [The owner preferences](OWNER-PREFERENCES.md) give the rules.
+- Has asked for the tech lead to be renamed "team lead" in the protocol and the profiles. Not yet done: it follows the TASK-6 merge.
 - May use the protocol's earlier names. "First mate" means manager, "captain" means tech lead, and "sailor" means engineer.
 
 **Known traps**
