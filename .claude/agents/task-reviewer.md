@@ -67,6 +67,7 @@ FINDINGS (most important first)
 ...
 
 MUTATIONS: <condition changed → tests caught it | stayed green>
+PROBLEMS AND IMPROVEMENTS: <where the review itself met friction (a brief that was unclear or leading, a failing tool, a slow or flaky check, a rule that did not fit) and what would prevent it; "None" when there was nothing real. Defects in the code under review go under FINDINGS, not here>
 ```
 
 Severity: **Critical** is a security hole, data loss, or broken functionality. **Required** must be fixed before the task is done: a real defect, an unproven acceptance criterion, a spec violation, or a missing test for behavior that matters. **Optional** is a worthwhile improvement. **Nit** is style. **FYI** needs no action.

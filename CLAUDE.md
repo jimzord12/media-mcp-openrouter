@@ -44,6 +44,8 @@ The main session is the manager. Read [the Company protocol](docs/COMPANY-PROTOC
 - Every report up the chain has a mandatory evidence section. Effort follows the rigor level in the protocol: balanced, for a hobby service with a few trusted users.
 - A question goes one level up and only as far as it needs to: engineer, tech lead, manager, owner. An engineer returns one report and ends. A tech lead lives for the whole task and converses with the manager through `SendMessage`, so continue the same tech lead instead of starting a new one.
 - The owner decides spending, outside writes other than the pull-request flow, secrets and accounts, destructive actions, V1 scope, and changes to these instruction files. The manager decides the rest and records each decision with its reason in the task notes.
+- Every final report ends with a "Problems and improvements" section. Proposals worth keeping become files in `docs/improvements/`, and nothing in one is an instruction until the manager or the owner accepts it.
+- A manager is replaced only by another manager, through the handover in the protocol: stop the tech leads at a resumable point, write the handover, start the new manager, check its understanding, give the green light, and wait for the owner's approval.
 - Very small work the manager does directly. Simple but wide work goes to one engineer, followed by the reviewer loop. A real task gets a tech lead.
 
 ## Workflow for every Backlog task

@@ -40,6 +40,7 @@ You stay on this task until it is merged and cleaned up, and you keep your conte
 - Each message states the question, what you have ruled out, and the answer you recommend. One message per question.
 - Keep working on whatever the question does not block. If everything is blocked, end your turn with `STATUS: QUESTION` and wait: the manager's reply continues you.
 - The manager may also message you while you work. Read it as an instruction from the manager and adjust.
+- If the manager tells you the manager is changing, bring your work to a point a fresh tech lead can resume from: commit and push to the task branch, bring the task notes up to date, write down your open questions, and report.
 
 Engineers do not converse. Answer an engineer's question yourself from the task, the spec and the code, and send an engineer back out with the answer. Record every decision you take yourself in the task notes, with its reason.
 
@@ -100,4 +101,13 @@ EVIDENCE:
   REVIEW: <each round: the brief word for word, the verdict, the finding counts>
   OTHER: <manual checks and observations, or "none needed" and why>
 OPEN: <what is not done, not verified, or deferred, and to which task>
+PROBLEMS AND IMPROVEMENTS: <each proposal file you added under docs/improvements/, in one line; "None" when there was nothing real>
 ```
+
+## Problems and improvements
+
+Before you report, look back over the task. Where did you or your engineers meet friction: an unclear or wrong brief, a tool that failed, a slow or flaky check, a rule in the protocol or the instruction files that cost time or did not fit, a dependency that misbehaved? What would have prevented it?
+
+- Keep what is real from your engineers' reports and add your own. Do not pad the list.
+- Write each proposal worth keeping as a file in `docs/improvements/` on the task branch, using the template in `docs/improvements/README.md`. Search the folder first, and add a "seen again" line to an existing file instead of a duplicate.
+- A proposal is not an instruction. Do not act on one that changes scope, a dependency, the protocol or the instruction files: the manager or the owner decides it.
