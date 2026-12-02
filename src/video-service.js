@@ -1,12 +1,11 @@
 import { maxImageBytes, normalizeVideo, digest, imageFileSchema, InputError, readImage, readChatImage, requestId } from './video-input.js';
 import { readKey, readKeySlot } from './key-store.js';
-import { keyBudget, openrouterProvider, pricePerSecond } from './openrouter.js';
+import { keyBudget, openrouterProvider } from './openrouter.js';
 import { fakeProvider } from './fake-provider.js';
-import { counted, maxVideoBytes, spendCap, storageLimit, videoSpend } from './quota.js';
+import { counted, maxVideoBytes, storageLimit } from './quota.js';
 import { copyMp4, inputKey, outputKey, signedLink } from './media.js';
 
 const day = 86_400_000;
-const approvedRates = {text:50_000,image:5_000};
 const lease = 60_000;
 const id = {type:'string', pattern:requestId.source};
 const schema = (properties, required = []) => ({type:'object', additionalProperties:false, properties, required});
@@ -22,7 +21,7 @@ export const videoTools = [
     annotations:{readOnlyHint:true}, inputSchema:schema({request_id:id},['request_id'])},
   {name:'preview_video', description:'Try the inline player when the owner explicitly requests an inline preview. Use get_video_status for ordinary lookup and playback links.',
     annotations:{readOnlyHint:true}, inputSchema:schema({request_id:id},['request_id'])},
-  {name:'get_budget', description:'Check video budget in USD and provider setup status.', annotations:{readOnlyHint:true}, inputSchema:schema({})},
+  {name:'get_budget', description:'Check the current OpenRouter key allowance in USD and provider setup status.', annotations:{readOnlyHint:true}, inputSchema:schema({})},
   {name:'list_recent_videos', description:'List recent finished videos and optionally expired records.', annotations:{readOnlyHint:true},
     inputSchema:schema({include_expired:{type:'boolean'},limit:{type:'integer',minimum:1,maximum:30}})},
   {name:'delete_record', description:'Delete a generated video and its saved prompt. Ask the owner before deleting a real video.',
@@ -44,26 +43,11 @@ async function getBudget(env, owner, origin, now) {
   const configured = env.MEDIA_PROVIDER === 'fake' ? 'fake' : slot?.source ? 'openrouter' : 'unconfigured';
   const apiKey = slot?.source ? await readKey(env,owner,slot).catch(() => null) : null;
   const observed = await upstreamBudget(apiKey);
-  const {remaining:local,today} = await videoSpend(env,now);
-  return {provider:configured, setup_url:`${origin}/setup`, currency:'USD', cap:spendCap / 1e6, cap_period:'lifetime',
-    spent_today:observed?.usage ?? (configured === 'openrouter' ? null : today),
-    remaining:observed?.remaining == null ? local : Math.min(local, observed.remaining),
-    mcp_remaining:local,
+  return {provider:configured, setup_url:`${origin}/setup`, currency:'USD',
+    cap:observed?.limit ?? null, cap_period:observed?.limit == null ? null : observed.reset ?? 'lifetime',
+    spent_today:observed?.usage ?? null, remaining:observed?.remaining ?? null,
     provider_remaining:observed?.remaining ?? null, provider_reset:observed?.reset ?? null,
     next_utc_day:new Date((Math.floor(now / day)+1)*day).toISOString(), observed_at:new Date(now).toISOString()};
-}
-
-async function reservedCost(apiKey, backend, settings, now) {
-  if (backend === 'fake') return {cost:0, available:spendCap};
-  const [rate, balance] = await Promise.all([pricePerSecond(settings.model).catch(() => null), upstreamBudget(apiKey)]);
-  if (!rate || !balance || balance.privileged || (balance.expiresAt && Date.parse(balance.expiresAt) <= now)) {
-    throw new InputError('OpenRouter pricing or key status is unavailable. No generation was submitted.');
-  }
-  if (rate > approvedRates[settings.mode]) throw new InputError('The current OpenRouter rate exceeds the configured spending limit.');
-  const cost = rate * settings.duration;
-  const available = balance.remaining == null ? spendCap : Math.min(spendCap, Math.floor(balance.remaining * 1e6));
-  if (cost > available) throw new InputError('The OpenRouter key has insufficient remaining budget.');
-  return {cost, available};
 }
 
 async function publicJob(env, origin, job, now) {
@@ -188,8 +172,13 @@ async function generate(args, env, owner, origin, fixtures, now, ctx) {
   if (!backend || !env.BUCKET || !env.MEDIA_LINK_SECRET) {
     throw new InputError('Video service setup is incomplete. Check get_budget and /setup.');
   }
-  const apiKey = slot ? await readKey(env,owner,slot).catch(() => null) : null;
-  const {cost,available} = await reservedCost(apiKey,backend,settings,now);
+  if (slot) {
+    const apiKey = await readKey(env,owner,slot).catch(() => null);
+    const info = await upstreamBudget(apiKey);
+    if (!info || info.privileged || (info.expiresAt && Date.parse(info.expiresAt) <= now)) {
+      throw new InputError('Check that your OpenRouter key is active and try again.');
+    }
+  }
   const job = {asset_key:crypto.randomUUID()};
   const reserved = maxVideoBytes + (settings.reference ? maxImageBytes : 0);
   const insert = () => env.DB.batch([
@@ -197,14 +186,12 @@ async function generate(args, env, owner, origin, fixtures, now, ctx) {
       backend,state,created_at,updated_at,lease_until,reserved_bytes)
       SELECT ?,?,?,?,?,?,'chatgpt',?,'preparing',?,?,?,? WHERE
       (SELECT coalesce(sum(reserved_bytes+asset_bytes),0) FROM video_jobs) <= ? AND
-      (SELECT coalesce(sum(coalesce(charged_microusd,reserved_microusd)),0) FROM video_charges) <= ? AND
-      (SELECT coalesce(sum(reserved_microusd),0) FROM video_charges WHERE charged_microusd IS NULL) <= ? AND
       (? IS NULL OR coalesce((SELECT revision FROM openrouter_keys WHERE owner_id = ?),'initial') = ?)
       ON CONFLICT(owner_id,request_id) DO NOTHING`).bind(owner,request_id,job.asset_key,fingerprint,prompt,
-        JSON.stringify(settings),backend,now,now,now+lease,reserved,storageLimit(env)-reserved,spendCap-cost,available-cost,
+        JSON.stringify(settings),backend,now,now,now+lease,reserved,storageLimit(env)-reserved,
         slot?.revision ?? null,owner,slot?.revision ?? null),
     env.DB.prepare(`INSERT INTO video_charges(asset_key,reserved_microusd,created_at)
-      SELECT asset_key,?,? FROM video_jobs WHERE asset_key = ?`).bind(cost,now,job.asset_key)
+      SELECT asset_key,0,? FROM video_jobs WHERE asset_key = ?`).bind(now,job.asset_key)
   ]);
   let [inserted] = await insert();
   if (!changed(inserted)) {
@@ -219,7 +206,7 @@ async function generate(args, env, owner, origin, fixtures, now, ctx) {
     const stored = await first(env,'SELECT coalesce(sum(reserved_bytes+asset_bytes),0) AS bytes FROM video_jobs');
     await cleanup(env,now,stored.bytes > storageLimit(env) - reserved);
     [inserted] = await insert();
-    if (!changed(inserted)) throw new InputError('The spending or storage limit prevented admission.');
+    if (!changed(inserted)) throw new InputError('The storage limit prevented admission.');
   }
   let image = null;
   try {

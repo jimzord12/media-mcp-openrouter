@@ -1,7 +1,6 @@
 import { ownerIdentity } from './owner.js';
 import { changeKey, keyStorageReady, readKey, readKeySlot } from './key-store.js';
 import { keyBudget } from './openrouter.js';
-import { spendCap, videoSpend } from './quota.js';
 import { InputError } from './video-input.js';
 
 const noArguments = {type:'object', properties:{}, additionalProperties:false, required:[]};
@@ -12,7 +11,7 @@ const toolActions = {
   clear_openrouter_key:'clear'
 };
 export const keyTools = [
-  {name:'get_openrouter_key_status', description:'Verify the configured OpenRouter key and return only masked details, the key allowance and the MCP budget.',
+  {name:'get_openrouter_key_status', description:'Verify the configured OpenRouter key and return its masked details and OpenRouter allowance.',
     annotations:{readOnlyHint:true,openWorldHint:true},inputSchema:noArguments},
   ...Object.entries(toolActions).map(([name,action]) => ({
     name, description:action === 'set'
@@ -40,14 +39,12 @@ async function checkKey(apiKey,now) {
   return {status:'connected', info};
 }
 
-async function status(env, slot, verification, now) {
-  const {remaining} = await videoSpend(env,now);
+function status(env, slot, verification, now) {
   const info = verification.info;
   return {status:verification.status, configured:!!slot.source, last_four:slot.last_four,
     provider:env.MEDIA_PROVIDER === 'fake' ? 'fake' : 'openrouter',
     key_limit_usd:info?.limit ?? null, key_remaining_usd:info?.remaining ?? null,
     key_limit_reset:info?.reset ?? null, key_expires_at:info?.expiresAt ?? null,
-    mcp_remaining_usd:remaining, mcp_cap_usd:spendCap / 1e6,
     checked_at:slot.source ? new Date(now).toISOString() : null};
 }
 
@@ -62,7 +59,7 @@ export async function keyCall(name,args,env,owner,origin,now) {
       const apiKey = await readKey(env,owner,slot).catch(() => null);
       verification = apiKey ? await checkKey(apiKey,now) : {status:'unavailable'};
     }
-    return {...await status(env,slot,verification,now), setup_url:setupUrl(origin)};
+    return {...status(env,slot,verification,now), setup_url:setupUrl(origin)};
   }
   const action = toolActions[name];
   const outcome = disposition(action,slot);
@@ -86,7 +83,6 @@ function details(result) {
   const rows = [
     ['OpenRouter key', 'Ending in ' + result.last_four],
     ['OpenRouter key allowance', allowance],
-    ['MCP lifetime budget remaining', money(result.mcp_remaining_usd)],
     ['Key spending limit', result.key_limit_usd == null ? null : money(result.key_limit_usd)],
     ['Key limit reset', result.key_limit_usd == null ? null : result.key_limit_reset ?? 'No scheduled reset'],
     ['Key expires', result.key_expires_at]
@@ -273,7 +269,7 @@ export async function setup(request,env,now) {
       if (verification.status !== 'connected') {
         return actionPage(request,slot,action,errors[verification.status],verification.status === 'unavailable' ? 503 : 400);
       }
-      result = await status(env,{source:'managed',last_four:apiKey.slice(-4)},verification,now);
+      result = status(env,{source:'managed',last_four:apiKey.slice(-4)},verification,now);
     }
     if (!await changeKey(env,owner,slot.revision,apiKey,Date.now())) {
       if ((await readKeySlot(env,owner)).revision !== slot.revision) {
@@ -283,7 +279,7 @@ export async function setup(request,env,now) {
         'Check the pending video in ChatGPT and try again after it finishes.',409);
     }
     if (!apiKey) return messagePage(request,'OpenRouter disconnected','The key was cleared from the MCP.',200);
-    const noFunds = result.key_remaining_usd === 0 || result.mcp_remaining_usd === 0
+    const noFunds = result.key_remaining_usd === 0
       ? notice('warning','No allowance available','There is no available allowance for new videos.') : '';
     return page(request,'OpenRouter connected',details(result) + noFunds + '<nav class="actions">' + settingsLink + '</nav>');
   } catch {
