@@ -1,17 +1,37 @@
 # Media MCP OpenRouter engineering handoff
 
-Use this repository as the baseline for the next implementation. Read the owner’s new specification before deciding what to change or where to host the new system. The current Worker was designed for a single owner on private ChatGPT Sites. A public source repository is separate from application distribution or public hosting.
+Current as of 2 December 2026. Work from the local `media-mcp-v1` branch, forked from the verified public `main` commit `a05fa11a7d464202f0a5b62702af00f743d685ae`. The branch carries the owner-private spending-limit fix published as Sites version 12. The shared Northflank application, migrations, CI workflow, and release are pending.
+
+The owner approved [the V1 scope](V1-SPEC.md) after the readiness review. Production model default IDs are open. Gemini Omni 1.2 Flash is a candidate. The existing Worker model choices below are the Sites integration’s current behavior.
 
 ## Start here
 
-1. Run `npm ci` and `npm test` with Node.js 24 or newer. The checkout needs neither a live database nor a provider key for these tests.
-2. Read [the Worker router](../src/worker.js), [the video service](../src/video-service.js), and [the hosting manifest](../.openai/hosting.json). Check the new specification against the current owner boundary, supported input modes, job lifecycle, and spending limits.
-3. Use `mobile_fixture` or a local deployment with `MEDIA_PROVIDER=fake` for the first end-to-end check. A real OpenRouter generation costs money.
+1. Read [the V1 spec](V1-SPEC.md), [implementation plan](../tasks/plan.md), and `backlog task list --plain`. Use [the continuation prompt](NEXT-AGENT-PROMPT.md) to start from a fresh conversation.
+2. Run `npm ci` and `npm test` on Node.js 26 to recheck the Sites baseline. Read [the Worker router](../src/worker.js), [the video service](../src/video-service.js), [the key store](../src/key-store.js), and [the hosting manifest](../.openai/hosting.json) before porting behavior.
+3. Begin TASK-4 with the shared Node/PostgreSQL foundation. Start TASK-2, TASK-3, and TASK-14 when access permits. Claude authentication and attachment findings gate the shared tool contract. Fresh Plus Sites provisioning is a separate compatibility check.
+4. Use synthetic media, `mobile_fixture`, `MEDIA_PROVIDER=fake`, and mocked OpenRouter responses. Reserve real generation for an explicitly approved model and spend limit.
+
+## What is verified
+
+| Area | Evidence and remaining work |
+|---|---|
+| Local development | Node 26.10.0, npm 12.2.3, pnpm 12.25.1 and Backlog.md 1.57.4 are available. `npm ci` and all 23 Worker tests passed on this branch. pnpm works on PATH. The future pnpm migration needs an explicit dependency build policy for esbuild. |
+| Docker and PostgreSQL | Docker engine 29.10.1 and Compose 5.8.1 work. A disposable PostgreSQL 18.7 container ran and rolled back a fixture transaction. Shared schema migrations and Compose are future work. |
+| GitHub and skills | The authenticated CLI reported repository admin and push access. Actions is enabled with read-only default workflow permissions. The repository had zero workflows at handoff. The ten project-local skills restored from the tracked `skills-lock.json` at upstream release `0.6.18`. Use `npx --yes skills@1.5.0 experimental_install` in another checkout if the skills are absent. Backlog tasks are already initialized in Git mode. |
+| Northflank and B2 | The official Northflank CLI `0.16.0` works with `npx`. Its local context list was empty at handoff. The owner must finish a private login before authenticated resource checks. The bucket endpoint rejected anonymous access. Live billing, private database TLS, the storage secret group and authenticated object operations still need verification. See `.local/DEPLOYMENT.md` for the existing resources. |
+| Devices and browser | Native Windows Computer Use opened Docker Desktop. Chrome’s browser connection reported its host unavailable. Chrome is optional for CLI checks. ADB works, with no Android device connected during verification. Check scrcpy and use actual Android for TASK-2 once the owner connects the device. |
+| Provider | The public catalog request returned 30 records, including Gemini Omni 1.2 Flash with first and last frame support. Verify current per-model combinations and cache behavior during TASK-7. The live Sites key check and budget tool reported provider allowance only after the cap change. All current-session provider checks used metadata or fixtures and cost $0. |
+
+Use the official Northflank CLI for read-only inspection after `npx @northflank/cli login --name media-mcp`. The owner completes authorization privately. Use signed-in dashboard access for account limits when needed. For B2, prefer injected bucket-scoped credentials in an approved fixture workload, and verify exact object versions before counting space as reclaimed. No data migration from the existing Sites deployment is in scope. [Northflank CLI](https://northflank.com/docs/v1/api/use-the-cli) · [B2 version deletion](https://www.backblaze.com/apidocs/s3-delete-object)
+
+Claude Free supports one custom connector. Anthropic documents request headers as a limited beta and says custom connectors lack its native file transfer feature. Test the actual personal account and use the approved mobile upload fallback. Google describes a U.S. eligibility requirement for Gemini custom apps. Defer Gemini acceptance in Greece. [Claude connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) · [Claude custom headers](https://claude.com/docs/connectors/custom/add-unlisted) · [Gemini eligibility](https://support.google.com/gemini/answer/17209137)
+
+The preflight ran a strict schema inference and runtime test with TypeScript 7.0.2, Drizzle ORM 0.45.3, drizzle-zod 0.8.3, and Zod 4.6.7. Treat these as probe versions. Verify the pinned stack in TASK-4, including migrations and lint tooling. TypeScript 7.0 lacks the legacy JavaScript compiler API. Use Microsoft’s TypeScript 6 compatibility package for a tool only if a dependency check shows it is needed. The stable MCP SDK v2 supports both the legacy `initialize` handshake and newer `server/discover` negotiation. Test both on the shared endpoint. [TypeScript compatibility](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) · [SDK protocol versions](https://ts.sdk.modelcontextprotocol.io/v2/protocol-versions)
 
 ## Current behavior
 
 - `generate_video` accepts a request ID, exact prompt, mode, and duration. Text uses `alibaba/wan-3.0`. Image uses `tbc/mischief-1` with one first-frame image from a public HTTPS URL or ChatGPT attachment. The release allows silent 3- or 5-second, 480p, 16:9 videos.
-- `get_video_status` returns the saved prompt and state. Looking up an unfinished job advances provider polling and can copy a completed result to private storage. `list_recent_videos` reads history, `delete_record` removes content and retains a request ID tombstone, and `get_budget` reports the provider allowance and app budget.
+- `get_video_status` returns the saved prompt and state. Looking up an unfinished job advances provider polling and can copy a completed result to private storage. `list_recent_videos` reads history, `delete_record` removes content and retains a request ID tombstone, and `get_budget` reports the current OpenRouter key’s allowance.
 - `get_openrouter_key_status` returns masked status and allowance. `set_openrouter_key`, `replace_openrouter_key`, and `clear_openrouter_key` lead to the private setup page for owner action. The server verifies a submitted key with OpenRouter before switching. Active jobs block key changes. The UI shows distinct errors for invalid input, stale forms, active jobs, and temporary verification failures.
 - `mobile_fixture` saves a deterministic request and returns a two-second color-bars MP4. `preview_video` opts into the experimental inline widget. The standard video status response includes a link to the owner-only player.
 
@@ -25,7 +45,7 @@ flowchart LR
     Ingress -->|"Verified identity or service authorization"| Worker["Media MCP Worker"]
     Worker --> D1["D1 job, key and quota records"]
     Worker --> R2["Private R2 inputs and MP4s"]
-    Worker -->|"Key checks, pricing, generation and results"| OR["OpenRouter API"]
+    Worker -->|"Key checks, generation and results"| OR["OpenRouter API"]
 ```
 
 ChatGPT Sites currently owns TLS, browser sign-in, MCP routing, and the Site service credential. Its ingress authenticates requests and supplies `oai-authenticated-user-id` for owner/browser and native plugin calls. The Worker trusts that header. An alternate host must verify user identity and service access at its own trusted boundary, strip caller-supplied identity headers, and attach its own verified identity. The optional `MEDIA_OWNER_ID` further restricts the allowed identity.
@@ -44,7 +64,7 @@ The Sites service header is `OAI-Sites-Authorization: Bearer …`. Sites consume
 
 Media endpoints support `HEAD`, full reads, and single byte ranges with `206` or `416` as appropriate. Record the actual authentication and range behavior on any replacement host. An HTTPS signing URL is a temporary credential and should be handled as private.
 
-Outbound connections are HTTPS to `openrouter.ai/api/v1` for metadata, pricing, and video operations, and to an allowlisted ChatGPT attachment host or a caller-supplied public HTTPS image host for approved input reads. Image fetches omit credentials, check redirects, bound input size, and verify PNG, JPEG, or WebP magic bytes. Preserve outbound restrictions when porting to a new host.
+Outbound connections are HTTPS to `openrouter.ai/api/v1` for key metadata and video operations, and to an allowlisted ChatGPT attachment host or a caller-supplied public HTTPS image host for approved input reads. Image fetches omit credentials, check redirects, bound input size, and verify PNG, JPEG, or WebP magic bytes. Preserve outbound restrictions when porting to a new host.
 
 ## State and storage
 
@@ -52,16 +72,16 @@ Outbound connections are HTTPS to `openrouter.ai/api/v1` for metadata, pricing, 
 |---|---|
 | `fixture_jobs` | Deterministic transport jobs from `mobile_fixture`. |
 | `video_jobs` | Owner and request ID, normalized input fingerprint, prompt, effective settings, provider ID, state, lease, and storage accounting. |
-| `video_charges` | Reserved and settled USD amounts stored in integer microdollars. A deleted video remains part of the lifetime ledger. |
+| `video_charges` | Historical and current provider-reported job costs in integer microdollars. The legacy reservation column receives zero for new jobs. |
 | `media_usage` | R2 operation counts by UTC month. |
 | `openrouter_keys` | Per-owner encrypted API key slot, revision, and masked suffix. A cleared slot suppresses fallback to the legacy runtime secret. |
 | R2 `input/<asset key>` and `video/<asset key>.mp4` | Transient first-frame objects and completed MP4s respectively. |
 
 Apply the SQL migrations in [journal order](../drizzle/meta/_journal.json). The app expects the D1 `DB` and private R2 `BUCKET` binding names used in the manifest. The test harness mirrors the D1 statement and batch interfaces and the R2 operations used by the Worker.
 
-The service writes the submission intent and reserves budget/storage before contacting OpenRouter. It uses leases and request fingerprints to prevent duplicate paid submits. A missing provider acknowledgement leaves a `submission_uncertain` record with its reservation held. The same request ID never submits the job a second time. OpenRouter renders independently. Later lookup polls, copies the MP4 and settles cost and bytes. Cleanup and deletion retries run during tool activity.
+The service writes the submission intent and reserves storage before contacting OpenRouter. It uses leases and request fingerprints to prevent duplicate paid submits. A missing provider acknowledgement leaves a `submission_uncertain` record. The same request ID never submits the job a second time. OpenRouter renders independently. Later lookup polls, copies the MP4 and records cost and bytes. Cleanup and deletion retries run during tool activity.
 
-The current app enforces a global $5 lifetime cap plus the available provider-key allowance. It checks the current pricing SKU and fails closed if pricing or key status cannot be established. For storage it reserves up to 24 MiB per output, bounds image inputs to 8 MiB, and budgets 9 GB of storage, 900,000 Class A operations, and 9 million Class B operations per UTC month. Clips normally expire after 30 days. Under storage pressure, completed clips seven days old or older can be reclaimed. These are service limits, and any revised policy belongs to the new specification.
+OpenRouter enforces spending. The Worker verifies the key is active and records provider costs for jobs. For storage it reserves up to 24 MiB per output, bounds image inputs to 8 MiB, and budgets 9 GB of storage, 900,000 Class A operations, and 9 million Class B operations per UTC month. Clips normally expire after 30 days. Under storage pressure, completed clips seven days old or older can be reclaimed. The shared target uses the different retention and cleanup rules in the V1 spec.
 
 ## Settings and deployment
 
@@ -74,23 +94,24 @@ The current app enforces a global $5 lifetime cap plus the available provider-ke
 | `MEDIA_OWNER_ID` | Optional Site-scoped owner restriction in addition to the verified ingress identity. |
 | `MEDIA_R2_OTHER_BYTES`, `MEDIA_R2_OTHER_CLASS_A`, `MEDIA_R2_OTHER_CLASS_B` | Optional deductions for other usage sharing the same storage allowance. |
 
-The published source contains a generic hosting manifest with the binding declarations. A Sites deployment supplies its own `project_id`. `scripts/build.mjs` bundles both fixtures and the player HTML into the Worker and copies the manifest to `dist/.openai/hosting.json`. Sites applies tracked D1 migrations during the publication workflow. On another host, provision the equivalents and apply migrations there as part of deployment.
+This checkout contains a generic hosting manifest with the binding declarations. A Sites deployment supplies its own `project_id`. `scripts/build.mjs` bundles both fixtures and the player HTML into the Worker and copies the manifest to `dist/.openai/hosting.json`. Sites applies tracked D1 migrations during the publication workflow. The shared service has its own PostgreSQL migrations.
 
 The key form’s existing deployment has owner-only access. Any proposal to distribute an app to a public marketplace must evaluate that platform’s credential and account-linking requirements separately.
 
-### Checklist for a replacement deployment
+### Checklist for the shared deployment
 
-- Choose the runtime and provision a trusted HTTPS ingress, the database, and private object storage. Apply the migrations before serving traffic.
-- Decide whether the new specification needs existing state. If it does, map identities and plan for job IDs, pending work, quota balances, object keys, and credential encryption as part of the migration.
+- Use the approved Northflank Node target, the existing private PostgreSQL addon, and private Backblaze B2 storage. Verify the resources and apply the shared migrations before serving traffic.
+- Use independent shared identities, jobs, credentials, and media. Discuss scope and export access with the owner before any future import from Sites.
 - Use the new host’s secrets mechanism, keep inbound user or service authorization separate from outbound OpenRouter credentials, and start with the fake provider.
-- Verify anonymous denial, authorized discovery and download, byte ranges, signed-link expiry, and a zero-cost native ChatGPT job round trip before scheduling a paid test.
+- Verify anonymous denial, authorized discovery and download, byte ranges, signed-link expiry, and a zero-cost Claude mobile round trip. Test the independent Plus Sites deployment separately.
 
 ## Verification and known limits
 
 | Surface or check | Evidence |
 |---|---|
-| Local tests | The baseline passed 23 tests covering discovery, ownership, secrets, fake and mocked provider jobs, quotas, races, media bytes and ranges, retention, and deletion. |
-| Native Android | The connected Work plugin started both text and first-frame image videos and looked them up later. ChatGPT re-encoded a PNG attachment as WebP. The owner player opened in a Chrome Custom Tab and both clips played to the end. |
+| Local tests | All 23 tests pass with the live spending-cap fix, including provider payment refusal, admission past the former cap, idempotency, ownership, quotas, media, and retention. |
+| Sites v12 | Owner-only visibility was confirmed. A synthetic PNG arrived byte-for-byte, and a separate lookup returned the expected MP4 digest. This proves hosted fixture transport on the existing connector. |
+| Native Android | Earlier testing on the existing Work plugin started text and first-frame image videos and looked them up later. ChatGPT re-encoded a PNG attachment as WebP. Both clips played to the end in a Chrome Custom Tab. |
 | Desktop web | An earlier inline-player attempt reported “Couldn't open app.” The host-side cause was not established. |
 | Native Windows | Work delivered a fixture PNG and later read the same job status. The key-status card and private setup page were also observed. Native Windows inline playback has yet to be verified. |
 | Independent retrieval | An authorized client retrieved full MP4s and exact byte ranges. Anonymous requests returned `401` at the private Sites ingress. |
