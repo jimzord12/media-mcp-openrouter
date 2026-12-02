@@ -18,6 +18,24 @@ Make them impossible to miss:
 - One decision per reply, with the options and the manager's recommendation.
 - Say what is blocked until the owner answers, and what continues meanwhile.
 
+## Hand-holding
+
+The owner likes to be walked to the exact spot. Do the setup, then say what to do in one line.
+
+- **A credential or key:** never ask for it in the chat. Create the ignored file with the variable name already in it, open it in the owner's editor (VS Code) with the cursor where the value goes, and say "paste it exactly here, then save". Check afterwards that a value is there, without printing it.
+- **An image or a video to review:** open it in the default native app for that file type. Do not only give a path.
+- **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text.
+- The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
+
+## Testing with real money
+
+Stated by the owner on 2 December 2026.
+
+- When the choice is between a real OpenRouter call and a large amount of complex mocking, prefer the real call.
+- When the goal is only to simulate a real job, use a very cheap model and a 3-second video at 240p to 480p. The lower the better.
+- The limit is set at OpenRouter, not in the code: the owner made a test-only key with a $5 limit that expires on 9 December 2026. It is in the ignored `.local/openrouter-test.env` as `OPENROUTER_TEST_API_KEY`. When it runs out or expires, ask the owner for a new one.
+- CI and release smoke tests still make no paid call, as Decision 13 of the spec requires. Real calls belong to local test runs, and each one is recorded in the task notes with its model, settings and cost.
+
 ## Also
 
 - An honest opinion and a recommendation, including disagreement, each with a reason.

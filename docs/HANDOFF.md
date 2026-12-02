@@ -39,7 +39,8 @@ The tech lead and engineer flow, the conversation between tech lead and manager,
 **Standing permissions and limits**
 
 - The owner allows pushing task branches, opening pull requests, squash-merging them into `main`, and deleting merged branches.
-- Still the owner's alone: any spending or real OpenRouter generation, deployments and releases, direct or forced pushes to `main`, repository settings, secrets and sign-ins, destructive actions, V1 scope, and changes to the protocol or the agent instruction files.
+- Since 2 December 2026 the owner allows real OpenRouter calls in local test runs on a test-only key with a $5 limit set at OpenRouter, where they replace complex mocking. [The owner preferences](OWNER-PREFERENCES.md#testing-with-real-money) give the rules. `AGENTS.md` still states the older, stricter rule until the owner approves its new wording.
+- Still the owner's alone: any other spending or real OpenRouter generation, deployments and releases, direct or forced pushes to `main`, repository settings, secrets and sign-ins, destructive actions, V1 scope, and changes to the protocol or the agent instruction files.
 - The repository is public. Commits use the owner's GitHub noreply address, set in this checkout's local Git configuration. A fresh clone needs it set again before the first commit.
 
 **How the owner works**
