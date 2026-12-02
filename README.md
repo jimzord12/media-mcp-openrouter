@@ -13,6 +13,23 @@ npm test
 
 The tests build the Worker and use in-memory SQLite, a test object bucket, and a fake or mocked provider. They use no live credentials and spend no OpenRouter credits. `npm run build` emits the Worker at `dist/server/index.js`.
 
+## Run the shared service
+
+The shared Northflank target lives in [`shared/`](shared) as its own pnpm package, with a PostgreSQL migration journal in `shared/migrations`. It needs Node.js 26, pnpm 12, and Docker. Node 26 ships without Corepack, so install pnpm with `npm install --global pnpm@12.25.1`. The root Worker package and its `drizzle/` SQLite journal are separate.
+
+```sh
+cd shared
+pnpm install --frozen-lockfile
+pnpm run lint && pnpm run typecheck && pnpm test
+pnpm run smoke:compose
+```
+
+`pnpm run smoke:compose` builds the image, starts PostgreSQL 18 in a disposable Compose project, applies the migrations, and checks readiness, the credential boundaries, the MCP handshake, and data surviving a restart. It uses ports 18080 and 54339. Set `SMOKE_APP_PORT` and `SMOKE_POSTGRES_PORT` when those are taken.
+
+Run `pnpm run test:integration` with `TEST_DATABASE_URL` pointing at a disposable PostgreSQL 18 server, because the tests change data. For example, run `docker compose up -d postgres` in `shared/` and use `postgres://media:media-local-dev@127.0.0.1:54329/media`.
+
+From `shared/`, `docker compose up --build` starts the development stack on `http://127.0.0.1:8080`, with `/healthz`, `/readyz`, `/admin/*`, and `/mcp`. Set `ADMIN_BEARER_TOKEN` first, as [`shared/.env.example`](shared/.env.example) describes. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). The service runs the fake provider by default.
+
 ## Pick up the project
 
 Read [the engineering handoff](docs/HANDOFF.md) for the current state and how to resume. See the [implementation plan](tasks/plan.md) and run `backlog task list --plain` for task status. Use the [continuation prompt](docs/NEXT-AGENT-PROMPT.md) to start a fresh agent session in the local checkout.

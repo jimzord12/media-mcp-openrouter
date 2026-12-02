@@ -1,0 +1,50 @@
+import { serve } from '@hono/node-server';
+import { createApp } from './app.ts';
+import { loadConfig } from './config.ts';
+import { connectDatabase, createReadinessCheck, expectedMigrationCount } from './db/client.ts';
+import { createLogger } from './logger.ts';
+import { closeHttpServer, shutdownSequence } from './shutdown.ts';
+import { createUserService } from './users/service.ts';
+import { createFixtureJobService } from './videos/fixture-jobs.ts';
+
+const config = loadConfig();
+const logger = createLogger(config);
+const database = connectDatabase(config);
+database.pool.on('error', (error) => logger.error({ err: error }, 'idle database connection failed'));
+
+const app = createApp({
+  config,
+  logger,
+  checkReadiness: createReadinessCheck(database.db, await expectedMigrationCount()),
+  users: createUserService(database.db),
+  fixtureJobs: createFixtureJobService(database.db),
+});
+
+const server = serve({ fetch: app.fetch, hostname: config.host, port: config.port }, (address) => {
+  logger.info({ host: address.address, port: address.port, provider: config.mediaProvider }, 'listening');
+});
+
+let stopping = false;
+async function shutdown(signal: string): Promise<void> {
+  if (stopping) return;
+  stopping = true;
+  logger.info({ signal }, 'shutting down');
+  const forced = setTimeout(() => process.exit(1), 10_000);
+  forced.unref();
+  await shutdownSequence({
+    stopAccepting: () => closeHttpServer(server),
+    closeMcp: () => app.closeMcp(),
+    closeDatabase: () => database.close(),
+    graceMs: 5000,
+  });
+  clearTimeout(forced);
+}
+
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(signal, () => {
+    shutdown(signal).catch((error: unknown) => {
+      logger.error({ err: error }, 'shutdown failed');
+      process.exit(1);
+    });
+  });
+}

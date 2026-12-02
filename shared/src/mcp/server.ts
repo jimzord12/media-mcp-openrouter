@@ -1,0 +1,82 @@
+import { type AuthInfo, createMcpHandler, type McpHttpHandler, McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+import type { Config } from '../config.ts';
+import { AppError } from '../errors.ts';
+import type { Logger } from '../logger.ts';
+import type { Principal } from '../users/service.ts';
+import type { FixtureJobService } from '../videos/fixture-jobs.ts';
+import { registerVideoTools } from '../videos/tools.ts';
+import { guarded, jsonResult } from './tools.ts';
+
+export const serverInfo = { name: 'media-mcp-shared', version: '0.1.0' } as const;
+
+export interface McpDependencies {
+  config: Pick<Config, 'mediaProvider'>;
+  logger: Logger;
+  fixtureJobs: FixtureJobService;
+}
+
+const callerSchema = z.object({
+  principal: z.object({ userId: z.uuid(), label: z.string() }),
+  requestId: z.string(),
+});
+type Caller = z.infer<typeof callerSchema>;
+
+/** The verified caller travels to the MCP layer as auth info. The token itself is left behind. */
+export function principalAuthInfo(principal: Principal, requestId: string): AuthInfo {
+  return { token: '[redacted]', clientId: principal.userId, scopes: [], extra: { principal, requestId } };
+}
+
+function callerFrom(authInfo: AuthInfo | undefined): Caller {
+  const parsed = callerSchema.safeParse(authInfo?.extra);
+  // The route authenticates before dispatch, so a missing principal is a wiring fault, never a guest.
+  if (!parsed.success) throw new AppError('unauthorized', 'Unauthorized', { status: 401, expose: true });
+  return parsed.data;
+}
+
+/**
+ * One definition serves both the 2026-07-28 revision and the stateless 2025-era fallback.
+ * This file owns the transport and the two service-level tools. Each feature module
+ * registers its own tools through a `register...Tools` function.
+ */
+function buildServer(deps: McpDependencies, { principal, requestId }: Caller): McpServer {
+  const server = new McpServer(serverInfo);
+  const logger = deps.logger.child({ requestId, userId: principal.userId });
+
+  server.registerTool(
+    'get_service_info',
+    {
+      title: 'Service information',
+      description:
+        'Report the Media MCP service name, version, and whether generation runs against the fake provider or OpenRouter.',
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    guarded(logger, 'get_service_info', async () =>
+      jsonResult({ ...serverInfo, provider_mode: deps.config.mediaProvider }),
+    ),
+  );
+
+  server.registerTool(
+    'get_account',
+    {
+      title: 'Your account',
+      description: 'Report which provisioned Media MCP account this connection is signed in as.',
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    guarded(logger, 'get_account', async () => jsonResult({ user_id: principal.userId, label: principal.label })),
+  );
+
+  registerVideoTools(server, { fixtureJobs: deps.fixtureJobs, logger, principal });
+
+  return server;
+}
+
+export function createMcpEndpoint(deps: McpDependencies): McpHttpHandler {
+  return createMcpHandler((ctx) => buildServer(deps, callerFrom(ctx.authInfo)), {
+    legacy: 'stateless',
+    maxRequestBodySize: 1024 * 1024,
+    onerror: (error) => deps.logger.warn({ err: error }, 'mcp request rejected'),
+  });
+}

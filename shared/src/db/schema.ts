@@ -1,0 +1,57 @@
+import { sql } from 'drizzle-orm';
+import { check, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { createInsertSchema } from 'drizzle-zod';
+import { z } from 'zod';
+
+/** Provisioned accounts. This table is the allowlist: there is no other way to gain access. */
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    label: text('label').notNull().unique(),
+    status: text('status', { enum: ['active', 'revoked'] })
+      .notNull()
+      .default('active'),
+    // SHA-256 of the access token. The token itself is never stored. Null once revoked.
+    tokenHash: text('token_hash').unique(),
+    // Last four characters, so the admin can tell which token a user holds.
+    tokenHint: text('token_hint'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    tokenIssuedAt: timestamp('token_issued_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [check('users_active_has_token', sql`(${table.status} = 'active') = (${table.tokenHash} is not null)`)],
+);
+
+export type User = typeof users.$inferSelect;
+
+/** Deterministic transport jobs, ported from the Sites Worker. Request IDs are scoped to their owner. */
+export const fixtureJobs = pgTable(
+  'fixture_jobs',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    requestId: text('request_id').notNull(),
+    prompt: text('prompt').notNull(),
+    representation: text('representation').notNull(),
+    imageSha256: text('image_sha256'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.requestId] })],
+);
+
+// The input rules for a job live here once. The insert schema and the tool input both use them.
+export const requestIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
+export const promptSchema = z.string().min(1).max(4000);
+
+export const fixtureJobInsertSchema = createInsertSchema(fixtureJobs, {
+  requestId: requestIdSchema,
+  prompt: promptSchema,
+  imageSha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .nullish(),
+});
+
+export type FixtureJob = typeof fixtureJobs.$inferSelect;

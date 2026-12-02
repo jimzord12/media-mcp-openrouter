@@ -1,0 +1,78 @@
+import { randomUUID } from 'node:crypto';
+import { Hono } from 'hono';
+import { createAdminRoutes } from './admin/routes.ts';
+import { rejectCallerIdentity, requireUser, type UserEnv } from './auth/middleware.ts';
+import type { Config } from './config.ts';
+import type { Readiness } from './db/client.ts';
+import { AppError } from './errors.ts';
+import type { Logger } from './logger.ts';
+import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
+import type { UserService } from './users/service.ts';
+import type { FixtureJobService } from './videos/fixture-jobs.ts';
+
+export interface AppDependencies {
+  config: Pick<Config, 'mediaProvider' | 'adminBearerToken'>;
+  logger: Logger;
+  checkReadiness: () => Promise<Readiness>;
+  users: UserService;
+  fixtureJobs: FixtureJobService;
+}
+
+type AppEnv = { Variables: { requestId: string; logger: Logger } };
+
+const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
+
+export function createApp({ config, logger, checkReadiness, users, fixtureJobs }: AppDependencies) {
+  const app = new Hono<AppEnv>();
+  const mcp = createMcpEndpoint({ config, logger, fixtureJobs });
+
+  app.use(async (c, next) => {
+    const supplied = c.req.header('x-request-id');
+    const requestId = supplied && requestIdPattern.test(supplied) ? supplied : randomUUID();
+    const requestLogger = logger.child({ requestId });
+    c.set('requestId', requestId);
+    c.set('logger', requestLogger);
+    const started = performance.now();
+    await next();
+    c.header('x-request-id', requestId);
+    // The path is logged without its query string, which can carry signed-link credentials.
+    requestLogger.info(
+      { method: c.req.method, path: c.req.path, status: c.res.status, ms: Math.round(performance.now() - started) },
+      'request',
+    );
+  });
+
+  app.use(rejectCallerIdentity);
+
+  app.get('/healthz', (c) => c.json({ status: 'ok' }));
+
+  app.get('/readyz', async (c) => {
+    const readiness = await checkReadiness();
+    if (readiness.ready) return c.json({ status: 'ready' });
+    c.get('logger').warn({ reason: readiness.reason }, 'not ready');
+    return c.json({ status: 'not_ready', reason: readiness.reason }, 503);
+  });
+
+  app.route('/admin', createAdminRoutes(users, config.adminBearerToken));
+
+  const userRoutes = new Hono<AppEnv & UserEnv>();
+  userRoutes.use(requireUser(users));
+  userRoutes.all('/', (c) =>
+    mcp.fetch(c.req.raw, { authInfo: principalAuthInfo(c.get('principal'), c.get('requestId')) }),
+  );
+  app.route('/mcp', userRoutes);
+
+  app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
+
+  app.onError((error, c) => {
+    const known = error instanceof AppError ? error : undefined;
+    const status = known?.status ?? 500;
+    const requestLogger = c.get('logger') ?? logger;
+    if (status >= 500) requestLogger.error({ err: error, code: known?.code ?? 'internal' }, 'request failed');
+    else requestLogger.info({ code: known?.code }, 'request refused');
+    const message = known?.expose ? known.message : 'Media service unavailable';
+    return c.json({ error: { code: known?.code ?? 'internal', message } }, status);
+  });
+
+  return Object.assign(app, { closeMcp: () => mcp.close() });
+}

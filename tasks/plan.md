@@ -1,12 +1,12 @@
 # Media MCP V1 implementation plan
 
-The [V1 specification](../docs/V1-SPEC.md) defines the requirements. The [handoff](../docs/HANDOFF.md) records the current checkout, approvals, and available tools. Backlog.md holds task dependencies and acceptance criteria. Use `backlog task view TASK-4 --plain` to open the first local implementation task.
+The [V1 specification](../docs/V1-SPEC.md) defines the requirements. The [handoff](../docs/HANDOFF.md) records the current checkout, approvals, and available tools. Backlog.md holds task dependencies and acceptance criteria. TASK-4 and TASK-5 are Done. Run `backlog task list --plain` to find the next task.
 
 | Work | Backlog | Checkpoint |
 | --- | --- | --- |
 | Sites baseline | TASK-1 | Complete. The owner-private app reports OpenRouter allowance, and the same Worker fix passes all 23 tests locally. |
 | Client compatibility | TASK-2, TASK-3 | Verify Claude personal-account headers and Android fixture transfer before freezing the shared contract. Verify independent Plus Sites provisioning in parallel when access is available. If Plus cannot provision, document it and continue Claude work. |
-| Shared foundation and identity | TASK-4, TASK-5, TASK-6 | A separate Node 26 service builds, boots with PostgreSQL 18, and discovers tools. Manual provisioning, token revocation, per-user key settings, and isolation pass fixture tests. |
+| Shared foundation and identity | TASK-4, TASK-5, TASK-6 | TASK-4 and TASK-5 are complete: a separate Node 26 service builds, boots with PostgreSQL 18, and discovers tools, and manual provisioning, token revocation, and job isolation pass fixture tests. TASK-6 is pending: per-user key settings and settings isolation. |
 | Video admission | TASK-7, TASK-8, TASK-9 | Capability validation, user-bound uploads, and atomic admissions work with the fake provider. Verify exact inputs, unsupported combinations, replay, and ambiguous submission. |
 | Background work and media | TASK-10, TASK-11, TASK-12 | A job finishes with the chat closed and survives restart. Bounded copies, version-aware cleanup, signed playback, and egress accounting pass. |
 | CI and release readiness | TASK-13, TASK-14 | Run CI on PostgreSQL 18 from fresh and populated state. Recheck actual host and bucket limits and costs. Infrastructure inspection can start immediately using the owner’s private sign-in. |
@@ -21,4 +21,4 @@ The [V1 specification](../docs/V1-SPEC.md) defines the requirements. The [handof
 
 ## Working sequence
 
-Start TASK-4 locally, collect compatibility evidence for TASK-2 before committing to the tool inputs, and pursue TASK-14 with the existing infrastructure. For each task, read its dependencies and criteria, record the implementation plan through Backlog.md, and document test evidence before completion. Link task IDs in any authorized pull request. Read [the release evidence requirements](../docs/V1-SPEC.md#5-implementation-order-and-release-evidence) before rollout.
+Continue from TASK-6 or TASK-7, collect compatibility evidence for TASK-2 before committing to the tool inputs, and pursue TASK-14 with the existing infrastructure. For each task, read its dependencies and criteria, record the implementation plan through Backlog.md, and document test evidence before completion. Link task IDs in any authorized pull request. Read [the release evidence requirements](../docs/V1-SPEC.md#5-implementation-order-and-release-evidence) before rollout.
