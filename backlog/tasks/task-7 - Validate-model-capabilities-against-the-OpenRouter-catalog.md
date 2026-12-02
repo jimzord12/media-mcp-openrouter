@@ -4,7 +4,7 @@ title: Validate model capabilities against the OpenRouter catalog
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T22:06:02Z'
+updated_date: '2026-12-02T22:11:10Z'
 labels: []
 dependencies:
   - TASK-4
@@ -92,4 +92,6 @@ CANDIDATE MODEL IDS (Decision 10; verified against the catalog snapshot of 2 Dec
 - x-ai/grok-imagine-video-1.5-lite: first frame, 1-15 s, 480p/720p/1080p, audio optional.
 - google/veo-3.1-lite: first and last frame, 4/6/8 s, 720p/1080p at 16:9 and 9:16, audio optional and priced separately.
 - Reference images: no model verified, VIDEO_REFERENCE_MODELS stays empty until the owner verifies one.
+
+REVIEW ROUND 2: REQUEST CHANGES. 0 Critical, 2 Required, 2 Optional, 1 FYI. Round 1 findings all confirmed fixed. Reviewer's own run: 29 mutations, 2 real survivors. Required (both missing tests, no code defect): nothing pinned that a missing default for one mode does not borrow another mode's default; nothing pinned the 3% aspect-ratio tolerance. Both tests added. Optionals taken, with tests: a lone setting on a model with sizes but without the other list is refused; a size whose short side is the pixel number of another listed resolution no longer counts by area (1440x1440 against 1080p). 7 mutations of these all killed. Unit tests now 529.
 <!-- SECTION:NOTES:END -->

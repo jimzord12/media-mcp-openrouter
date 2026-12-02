@@ -187,6 +187,18 @@ describe('input mode and model choice', () => {
     expect(message).toContain(ids.firstFrameVideo);
   });
 
+  it.each<[string, Partial<VideoRequest>, 'text' | 'image' | 'reference']>([
+    ['a text request', {}, 'text'],
+    ['a frame request', { frameImages: ['first_frame'] }, 'image'],
+    ['a reference request', { referenceImages: 1 }, 'reference'],
+  ])('never borrows the default of another mode for %s', (_name, overrides, mode) => {
+    // Every other mode has a default that would accept the request. Only this mode's default is missing.
+    const all = { text: ids.referenceVideo, image: ids.referenceVideo, reference: ids.referenceVideo };
+    const policy: ModelPolicy = { ...fakePolicy, defaults: { ...all, [mode]: null } };
+    expect(refuse(fakes, policy, overrides)).toContain(`no default model is configured for ${mode} requests`);
+    expect(resolve(fakes, { ...fakePolicy, defaults: all }, overrides).model).toBe(ids.referenceVideo);
+  });
+
   it('refuses when the configured default is not in the catalog', () => {
     const policy = { ...fakePolicy, defaults: { ...fakePolicy.defaults, text: 'vendor/gone' } };
     const message = refuse(fakes, policy, {});
@@ -477,6 +489,46 @@ describe('resolution with aspect ratio', () => {
     );
     expect(refuse([partial], fakePolicy, { model: partial.id, aspectRatio: '1:1' })).toContain('only at 720p');
     expect(resolve([partial], fakePolicy, { model: partial.id, resolution: '720p' }).resolution).toBe('720p');
+  });
+
+  it('refuses one of the two alone when the model lists sizes but not the other list', () => {
+    const noRatios = model({ resolutions: ['480p', '720p'], aspectRatios: null, sizes: ['1280x720'] });
+    expect(refuse([noRatios], fakePolicy, { model: noRatios.id, resolution: '480p' })).toContain(
+      'lists sizes for test/model but no aspect ratios, so 480p cannot be confirmed',
+    );
+    const noResolutions = model({ resolutions: null, aspectRatios: ['16:9'], sizes: ['1280x720'] });
+    expect(refuse([noResolutions], fakePolicy, { model: noResolutions.id, aspectRatio: '16:9' })).toContain(
+      'but no resolutions, so 16:9 cannot be confirmed',
+    );
+  });
+
+  it('does not take a size at a nearby aspect ratio for the one asked', () => {
+    // 3:2 is 12.5% from 4:3; the tolerance is 3%.
+    const near = model({ resolutions: ['720p'], aspectRatios: ['4:3', '3:2'], sizes: ['1080x720'] });
+    expect(resolve([near], fakePolicy, { model: near.id, resolution: '720p', aspectRatio: '3:2' }).aspectRatio).toBe(
+      '3:2',
+    );
+    expect(refuse([near], fakePolicy, { model: near.id, resolution: '720p', aspectRatio: '4:3' })).toContain(
+      'The catalog lists no 720p size at 4:3',
+    );
+    // 992x720 is 3.3% above 4:3 and is refused; 984x720 is 2.5% above and is accepted.
+    const outside = model({ resolutions: ['720p'], aspectRatios: ['4:3'], sizes: ['992x720'] });
+    refuse([outside], fakePolicy, { model: outside.id, resolution: '720p', aspectRatio: '4:3' });
+    const inside = model({ resolutions: ['720p'], aspectRatios: ['4:3'], sizes: ['984x720'] });
+    resolve([inside], fakePolicy, { model: inside.id, resolution: '720p', aspectRatio: '4:3' });
+  });
+
+  it('does not let a size that belongs to one listed resolution confirm another by its area', () => {
+    // 1440x1440 is the 2K square and has exactly the area of 1920x1080.
+    const squares = model({
+      resolutions: ['1080p', '2K'],
+      aspectRatios: ['16:9', '1:1'],
+      sizes: ['1920x1080', '2560x1440', '1440x1440'],
+    });
+    resolve([squares], fakePolicy, { model: squares.id, resolution: '2K', aspectRatio: '1:1' });
+    expect(refuse([squares], fakePolicy, { model: squares.id, resolution: '1080p', aspectRatio: '1:1' })).toContain(
+      'The catalog lists no 1080p size at 1:1',
+    );
   });
 
   it('accepts one of the two alone on every real model that lists every pair', () => {

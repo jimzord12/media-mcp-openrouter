@@ -104,36 +104,42 @@ function pixelNumber(resolution: string): number | null {
 }
 
 /** Whether the catalog's sizes confirm this resolution at this aspect ratio. Both are in the catalog's spelling. */
-function sizesConfirm(sizes: readonly string[], resolution: string, aspectRatio: string): boolean {
+function sizesConfirm(model: VideoModel, resolution: string, aspectRatio: string): boolean {
   const ratio = parseRatio(aspectRatio);
   if (!ratio) return false;
   const target = ratio[0] / ratio[1];
-  const atRatio = sizes
+  const atRatio = (model.sizes ?? [])
     .map(parseSize)
     .filter((size): size is [number, number] => size !== null)
     .filter(([width, height]) => Math.abs(width / height - target) / target <= ratioTolerance);
   const pixels = pixelNumber(resolution);
   if (pixels === null) return false;
   // Catalog sizes follow one of two conventions: the short side is the pixel number (720x1680 for 720p), or the
-  // area is that of the 16:9 frame at the resolution (752x560 for 480p at 4:3). Each size is matched on its own.
+  // area is that of the 16:9 frame at the resolution (752x560 for 480p at 4:3). Each size is matched on its own. A
+  // size whose short side is the pixel number of a listed resolution belongs to that resolution, so it cannot also
+  // confirm another one by area: 1440x1440 is 2K, although it has the area of 1920x1080.
   const frameArea = (pixels * pixels * 16) / 9;
-  return atRatio.some(
-    ([width, height]) =>
-      Math.min(width, height) === pixels || Math.abs(width * height - frameArea) / frameArea <= areaTolerance,
-  );
+  const listedPixels = (model.resolutions ?? []).map(pixelNumber);
+  return atRatio.some(([width, height]) => {
+    const short = Math.min(width, height);
+    if (short === pixels) return true;
+    return !listedPixels.includes(short) && Math.abs(width * height - frameArea) / frameArea <= areaTolerance;
+  });
 }
 
 /** Why a resolution without an aspect ratio, or the reverse, cannot be accepted. null when the sizes confirm it. */
 function partialPairRefusal(
   model: VideoModel,
-  sizes: readonly string[],
   resolution: string | undefined,
   aspectRatio: string | undefined,
 ): string | null {
   const given = resolution ?? aspectRatio ?? '';
-  const others = (resolution === undefined ? model.resolutions : model.aspectRatios) ?? [];
+  const others = resolution === undefined ? model.resolutions : model.aspectRatios;
+  // Sizes without the other list give nothing to confirm the setting against.
+  if (others === null)
+    return `The catalog lists sizes for ${model.id} but no ${resolution === undefined ? 'resolutions' : 'aspect ratios'}, so ${given} cannot be confirmed.`;
   const confirmed = others.filter((other) =>
-    resolution === undefined ? sizesConfirm(sizes, other, given) : sizesConfirm(sizes, given, other),
+    resolution === undefined ? sizesConfirm(model, other, given) : sizesConfirm(model, given, other),
   );
   if (confirmed.length === others.length) return null;
   const missing = resolution === undefined ? 'a resolution' : 'an aspect ratio';
@@ -208,15 +214,14 @@ function checkModel(model: VideoModel, policy: ModelPolicy, request: VideoReques
       return {
         refusal: `${id} does not offer the aspect ratio ${aspectRatio}. It offers: ${model.aspectRatios.join(', ')}.`,
       };
-    if (resolution !== undefined && model.sizes !== null && !sizesConfirm(model.sizes, resolution, aspectRatio))
+    if (resolution !== undefined && model.sizes !== null && !sizesConfirm(model, resolution, aspectRatio))
       return { refusal: `The catalog lists no ${resolution} size at ${aspectRatio} for ${id}.` };
   }
 
   // One of the two is left to the provider. The other must hold at whatever the provider picks, so the sizes must
   // confirm it with every value the model lists for the missing one.
-  const { sizes } = model;
-  if (sizes !== null && (resolution === undefined) !== (aspectRatio === undefined)) {
-    const partial = partialPairRefusal(model, sizes, resolution, aspectRatio);
+  if (model.sizes !== null && (resolution === undefined) !== (aspectRatio === undefined)) {
+    const partial = partialPairRefusal(model, resolution, aspectRatio);
     if (partial !== null) return { refusal: partial };
   }
 
