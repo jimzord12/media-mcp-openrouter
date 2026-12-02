@@ -3,12 +3,11 @@ import type { SettingsAccess } from '../../src/auth/settings-access.ts';
 import { csrfTokenFor } from '../../src/auth/settings-access.ts';
 import type { KeyStore } from '../../src/openrouter/key-store.ts';
 import { buildTestApp, principal, testOrigin, unused } from '../support/app.ts';
+import { expectSettingsPageHeaders, settingsCookie } from '../support/settings.ts';
 
 // A well-formed session value the stub below accepts. It is synthetic and never stored anywhere.
 const session = `mmss_${'s'.repeat(43)}`;
-const cookie = `__Host-mmcp_settings=${session}`;
-const pagePolicy =
-  "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const cookie = `${settingsCookie}=${session}`;
 
 /** Counts every call, so a test can prove a refused request reached nothing. */
 function stubs() {
@@ -56,22 +55,13 @@ function post(
   });
 }
 
-function expectPageHeaders(response: Response) {
-  expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
-  expect(response.headers.get('cache-control')).toBe('private, no-store');
-  expect(response.headers.get('content-security-policy')).toBe(pagePolicy);
-  expect(response.headers.get('x-frame-options')).toBe('DENY');
-  expect(response.headers.get('referrer-policy')).toBe('same-origin');
-  expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-}
-
 describe('settings link confirmation', () => {
   it('renders a confirm form for the grant without spending it', async () => {
     const { app, calls } = stubs();
     const grant = `mmgr_${'g'.repeat(43)}`;
     const response = await app.request(`/settings/open?grant=${grant}&action=replace`);
     expect(response.status).toBe(200);
-    expectPageHeaders(response);
+    expectSettingsPageHeaders(response);
     const page = await response.text();
     expect(page).toContain('Open OpenRouter settings');
     expect(page).toContain('<form method="post" action="/settings/open">');
@@ -119,7 +109,7 @@ describe('settings origin check', () => {
         body: form({ revision: 'initial', csrf: csrfTokenFor(session), grant: 'x' }),
       });
       expect(response.status).toBe(403);
-      expectPageHeaders(response);
+      expectSettingsPageHeaders(response);
       expect(await response.text()).toContain('Could not submit key settings');
     }
     expect(calls).toEqual([]);
@@ -136,7 +126,7 @@ describe('settings session', () => {
     const { app, calls } = stubs();
     const got = await app.request('/settings', { headers });
     expect(got.status).toBe(401);
-    expectPageHeaders(got);
+    expectSettingsPageHeaders(got);
     expect(got.headers.get('location')).toBeNull();
     expect(await got.text()).toContain('Open OpenRouter settings again from your chat');
 
@@ -168,7 +158,7 @@ describe('settings form checks', () => {
     const { app, calls } = stubs();
     const response = await post(app, '/settings?action=set', { revision: 'initial', csrf, key: 'k'.repeat(2048) });
     expect(response.status).toBe(413);
-    expectPageHeaders(response);
+    expectSettingsPageHeaders(response);
     expect(calls).not.toContain('status');
   });
 
@@ -234,7 +224,7 @@ describe('settings failures', () => {
     const { app, log } = buildTestApp({ settingsAccess, keyStore });
     const response = await app.request('/settings', { headers: { cookie } });
     expect(response.status).toBe(503);
-    expectPageHeaders(response);
+    expectSettingsPageHeaders(response);
     const page = await response.text();
     expect(page).toContain('OpenRouter settings unavailable');
     expect(page).not.toContain('connection terminated');

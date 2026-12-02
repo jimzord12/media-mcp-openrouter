@@ -3,15 +3,14 @@ import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSettingsAccess, type SettingsAccess } from '../../src/auth/settings-access.ts';
 import { runMigrations } from '../../src/db/client.ts';
-import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import { createKeyStore, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
 import { createUserService, type UserService } from '../../src/users/service.ts';
-import { adminToken, buildTestApp, type TestApp } from '../support/app.ts';
+import { buildTestApp, type TestApp } from '../support/app.ts';
 import type { CapturedLog } from '../support/log.ts';
 import { connectClient, postMcp } from '../support/mcp.ts';
+import { secureConfig, secureOrigin } from '../support/settings.ts';
 import { createTestDatabase } from './helpers.ts';
 
-const origin = 'https://media.example.test';
 const keyTools = ['get_openrouter_key_status', 'set_openrouter_key', 'replace_openrouter_key', 'clear_openrouter_key'];
 
 describe('OpenRouter key tools', () => {
@@ -31,13 +30,7 @@ describe('OpenRouter key tools', () => {
     users = createUserService(database.handle.db);
     keyStore = createKeyStore(database.handle.db, { encryptionSecret, hasActiveJobs: noActiveJobs });
     settingsAccess = createSettingsAccess(database.handle.db);
-    ({ app, log } = buildTestApp({
-      config: { mediaProvider: 'fake', adminBearerToken: adminToken, publicOrigin: origin },
-      users,
-      keyStore,
-      settingsAccess,
-      openRouter: createFakeOpenRouterClient(),
-    }));
+    ({ app, log } = buildTestApp({ config: secureConfig, users, keyStore, settingsAccess }));
   });
   afterAll(() => database?.drop());
 
@@ -63,7 +56,7 @@ describe('OpenRouter key tools', () => {
   async function followLink(url: unknown, action: string | null): Promise<string | undefined> {
     expect(typeof url).toBe('string');
     const link = new URL(url as string);
-    expect(link.origin).toBe(origin);
+    expect(link.origin).toBe(secureOrigin);
     expect(link.pathname).toBe('/settings/open');
     expect([...link.searchParams.keys()]).toEqual(action === null ? ['grant'] : ['grant', 'action']);
     expect(link.searchParams.get('action')).toBe(action);
@@ -138,14 +131,13 @@ describe('OpenRouter key tools', () => {
     const apiKey = syntheticKey('u');
     await keyStore.change(user.id, 'initial', apiKey);
     const rekeyed = buildTestApp({
-      config: { mediaProvider: 'fake', adminBearerToken: adminToken, publicOrigin: origin },
+      config: secureConfig,
       users,
       settingsAccess,
       keyStore: createKeyStore(database.handle.db, {
         encryptionSecret: randomBytes(32).toString('base64'),
         hasActiveJobs: noActiveJobs,
       }),
-      openRouter: createFakeOpenRouterClient(),
     });
     const { client } = await connectClient(rekeyed.app, user.token, 'auto');
 

@@ -6,17 +6,20 @@ import { runMigrations } from '../../src/db/client.ts';
 import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import { createKeyStore, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
 import { createUserService, type UserService } from '../../src/users/service.ts';
-import { adminToken, buildTestApp, type TestApp } from '../support/app.ts';
+import { buildTestApp, type TestApp } from '../support/app.ts';
 import type { CapturedLog } from '../support/log.ts';
 import { connectClient } from '../support/mcp.ts';
+import {
+  expectSettingsPageHeaders,
+  hiddenField,
+  secureConfig,
+  secureOrigin,
+  settingsCookie,
+} from '../support/settings.ts';
 import { createTestDatabase } from './helpers.ts';
 
-const origin = 'https://media.example.test';
-const cookieName = '__Host-mmcp_settings';
 const minute = 60_000;
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const pagePolicy =
-  "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 describe('OpenRouter settings pages', () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -34,14 +37,7 @@ describe('OpenRouter settings pages', () => {
   const logs: CapturedLog[] = [];
 
   function buildApp(store: KeyStore, overrides: Partial<AppDependencies> = {}) {
-    const built = buildTestApp({
-      config: { mediaProvider: 'fake', adminBearerToken: adminToken, publicOrigin: origin },
-      users,
-      keyStore: store,
-      settingsAccess,
-      openRouter: createFakeOpenRouterClient(),
-      ...overrides,
-    });
+    const built = buildTestApp({ config: secureConfig, users, keyStore: store, settingsAccess, ...overrides });
     logs.push(built.log);
     return built;
   }
@@ -67,7 +63,7 @@ describe('OpenRouter settings pages', () => {
 
   /** Sends a request and keeps the body and Location, so the last test can search every answer. */
   async function send(path: string, init: RequestInit = {}, target: TestApp = app) {
-    const response = await target.request(`${origin}${path}`, init);
+    const response = await target.request(`${secureOrigin}${path}`, init);
     const body = await response.text();
     answers.push(body, response.headers.get('location') ?? '', response.headers.get('set-cookie') ?? '');
     return { response, body };
@@ -77,8 +73,8 @@ describe('OpenRouter settings pages', () => {
     method: 'POST',
     headers: {
       'content-type': 'application/x-www-form-urlencoded',
-      origin,
-      ...(cookie ? { cookie: `${cookieName}=${cookie}` } : {}),
+      origin: secureOrigin,
+      ...(cookie ? { cookie: `${settingsCookie}=${cookie}` } : {}),
       ...extra,
     },
     body,
@@ -104,7 +100,7 @@ describe('OpenRouter settings pages', () => {
 
   function sessionFrom(response: Response): string {
     const cookie = response.headers.get('set-cookie') ?? '';
-    const session = new RegExp(`^${cookieName}=([^;]+);`).exec(cookie)?.[1];
+    const session = new RegExp(`^${settingsCookie}=([^;]+);`).exec(cookie)?.[1];
     if (!session) throw new Error('expected a session cookie');
     secrets.push(session);
     return session;
@@ -114,16 +110,13 @@ describe('OpenRouter settings pages', () => {
     return sessionFrom((await redeem(await issueGrant(userId))).response);
   }
 
-  const hidden = (body: string, name: string) =>
-    new RegExp(`<input type="hidden" name="${name}" value="([^"]*)">`).exec(body)?.[1];
-
   /** Loads an action form and returns its hidden fields. */
   async function loadForm(session: string, action: string) {
     const { response, body } = await send(`/settings?action=${action}`, {
-      headers: { cookie: `${cookieName}=${session}` },
+      headers: { cookie: `${settingsCookie}=${session}` },
     });
     expect(response.status).toBe(200);
-    return { revision: hidden(body, 'revision') as string, csrf: hidden(body, 'csrf') as string };
+    return { revision: hiddenField(body, 'revision') as string, csrf: hiddenField(body, 'csrf') as string };
   }
 
   function submit(session: string, action: string, fields: Record<string, string>, extra: Record<string, string> = {}) {
@@ -143,7 +136,7 @@ describe('OpenRouter settings pages', () => {
         const { response, body } = await send(`/settings/open?grant=${grant}&action=set`);
         expect(response.status).toBe(200);
         expect(response.headers.get('set-cookie')).toBeNull();
-        expect(hidden(body, 'grant')).toBe(grant);
+        expect(hiddenField(body, 'grant')).toBe(grant);
       }
 
       const { response } = await redeem(grant, 'set');
@@ -152,7 +145,7 @@ describe('OpenRouter settings pages', () => {
       expect(response.headers.get('cache-control')).toBe('private, no-store');
       const cookie = response.headers.get('set-cookie') ?? '';
       const session = sessionFrom(response);
-      expect(cookie).toBe(`${cookieName}=${session}; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Strict`);
+      expect(cookie).toBe(`${settingsCookie}=${session}; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Strict`);
       expect(await settingsAccess.authenticateSession(session)).toMatchObject({ userId: user.id });
     });
 
@@ -209,7 +202,7 @@ describe('OpenRouter settings pages', () => {
 
   describe('sessions', () => {
     async function expectSignedOut(session: string | null) {
-      const cookie = session === null ? {} : { cookie: `${cookieName}=${session}` };
+      const cookie = session === null ? {} : { cookie: `${settingsCookie}=${session}` };
       const got = await send('/settings', { headers: cookie });
       expect(got.response.status).toBe(401);
       expect(got.response.headers.get('location')).toBeNull();
@@ -311,7 +304,7 @@ describe('OpenRouter settings pages', () => {
     it('sets, replaces and clears a key through the pages', async () => {
       const user = await freshUser('Lifecycle');
 
-      const settings = await send('/settings', { headers: { cookie: `${cookieName}=${user.session}` } });
+      const settings = await send('/settings', { headers: { cookie: `${settingsCookie}=${user.session}` } });
       expect(settings.body).toContain('Add an OpenRouter key to enable video generation.');
       expect(settings.body).toContain('href="/settings?action=set"');
       expect(settings.body).toContain('Video generation is in test mode.');
@@ -327,7 +320,7 @@ describe('OpenRouter settings pages', () => {
       expect(await keyStore.status(user.id)).toMatchObject({ configured: true, lastFour: 'aaaa' });
       expect((await keyStore.readCurrent(user.id))?.apiKey).toBe(first);
 
-      const shown = await send('/settings', { headers: { cookie: `${cookieName}=${user.session}` } });
+      const shown = await send('/settings', { headers: { cookie: `${settingsCookie}=${user.session}` } });
       expect(shown.body).toContain('Configured key ends in <strong>aaaa</strong>.');
       expect(shown.body).toContain('href="/settings?action=replace"');
       expect(shown.body).toContain('href="/settings?action=clear"');
@@ -348,7 +341,7 @@ describe('OpenRouter settings pages', () => {
       const keyed = await freshUser('Keyed', syntheticKey('k'));
       const keyedRevision = (await keyStore.status(keyed.id)).revision;
       const csrf = csrfTokenFor(keyed.session);
-      const get = await send('/settings?action=set', { headers: { cookie: `${cookieName}=${keyed.session}` } });
+      const get = await send('/settings?action=set', { headers: { cookie: `${settingsCookie}=${keyed.session}` } });
       expect(get.response.status).toBe(409);
       expect(get.body).toContain('A key is already configured');
       const post = await submit(keyed.session, 'set', { revision: keyedRevision, csrf, key: syntheticKey('n') });
@@ -358,7 +351,7 @@ describe('OpenRouter settings pages', () => {
       const empty = await freshUser('Empty');
       for (const action of ['replace', 'clear']) {
         const page = await send(`/settings?action=${action}`, {
-          headers: { cookie: `${cookieName}=${empty.session}` },
+          headers: { cookie: `${settingsCookie}=${empty.session}` },
         });
         expect(page.response.status).toBe(409);
         expect(page.body).toContain('There is no configured key');
@@ -390,8 +383,8 @@ describe('OpenRouter settings pages', () => {
       expect(body).toContain(title);
       expect(body).toContain('name="key" type="password"');
       expect(body).not.toContain(key);
-      expect(hidden(body, 'revision')).toBe(form.revision);
-      expect(hidden(body, 'csrf')).toBe(form.csrf);
+      expect(hiddenField(body, 'revision')).toBe(form.revision);
+      expect(hiddenField(body, 'csrf')).toBe(form.csrf);
       expect(await keyStore.status(user.id)).toMatchObject({ configured: false, revision: 'initial' });
     });
 
@@ -538,7 +531,7 @@ describe('OpenRouter settings pages', () => {
     it('warns when the key has no allowance left', async () => {
       const user = await freshUser('Broke');
       const broke = buildApp(keyStore, {
-        config: { mediaProvider: 'openrouter', adminBearerToken: adminToken, publicOrigin: origin },
+        config: { ...secureConfig, mediaProvider: 'openrouter' },
         openRouter: {
           verifyKey: async () => ({
             status: 'connected',
@@ -566,7 +559,7 @@ describe('OpenRouter settings pages', () => {
       const annRow = await keyRow(ann.id);
       const annRevision = (await keyStore.status(ann.id)).revision;
       const benSession = await openSession(ben.id);
-      const benCookie = { cookie: `${cookieName}=${benSession}` };
+      const benCookie = { cookie: `${settingsCookie}=${benSession}` };
 
       const page = await send('/settings', { headers: benCookie });
       expect(page.body).toContain('Add an OpenRouter key');
@@ -612,29 +605,21 @@ describe('OpenRouter settings pages', () => {
   });
 
   describe('headers', () => {
-    function expectPageHeaders(response: Response) {
-      expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
-      expect(response.headers.get('cache-control')).toBe('private, no-store');
-      expect(response.headers.get('content-security-policy')).toBe(pagePolicy);
-      expect(response.headers.get('x-frame-options')).toBe('DENY');
-      expect(response.headers.get('referrer-policy')).toBe('same-origin');
-    }
-
     it('sends the page headers on a success page, an error page and the 401 page', async () => {
       const user = await createUser('Headers');
       const session = await openSession(user.id);
       const form = await loadForm(session, 'set');
       const success = await submit(session, 'set', { ...form, key: syntheticKey('h') });
       expect(success.response.status).toBe(200);
-      expectPageHeaders(success.response);
+      expectSettingsPageHeaders(success.response);
 
-      const conflict = await send('/settings?action=set', { headers: { cookie: `${cookieName}=${session}` } });
+      const conflict = await send('/settings?action=set', { headers: { cookie: `${settingsCookie}=${session}` } });
       expect(conflict.response.status).toBe(409);
-      expectPageHeaders(conflict.response);
+      expectSettingsPageHeaders(conflict.response);
 
       const signedOut = await send('/settings');
       expect(signedOut.response.status).toBe(401);
-      expectPageHeaders(signedOut.response);
+      expectSettingsPageHeaders(signedOut.response);
     });
   });
 
@@ -643,7 +628,7 @@ describe('OpenRouter settings pages', () => {
     const { client } = await connectClient(app, user.token, 'auto');
     const started = await client.callTool({ name: 'set_openrouter_key', arguments: {} });
     const link = new URL((started.structuredContent as { settings_url: string }).settings_url);
-    expect(link.origin).toBe(origin);
+    expect(link.origin).toBe(secureOrigin);
     secrets.push(link.searchParams.get('grant') as string);
 
     const confirm = await send(`${link.pathname}${link.search}`);
@@ -653,8 +638,8 @@ describe('OpenRouter settings pages', () => {
       browserPost(
         null,
         new URLSearchParams({
-          grant: hidden(confirm.body, 'grant') as string,
-          action: hidden(confirm.body, 'action') as string,
+          grant: hiddenField(confirm.body, 'grant') as string,
+          action: hiddenField(confirm.body, 'action') as string,
         }).toString(),
       ),
     );
@@ -663,15 +648,15 @@ describe('OpenRouter settings pages', () => {
     const location = opened.response.headers.get('location') as string;
     expect(location).toBe('/settings?action=set');
 
-    const formPage = await send(location, { headers: { cookie: `${cookieName}=${session}` } });
+    const formPage = await send(location, { headers: { cookie: `${settingsCookie}=${session}` } });
     const key = syntheticKey('e', 'Z9Z9');
     const saved = await send(
       location,
       browserPost(
         session,
         new URLSearchParams({
-          revision: hidden(formPage.body, 'revision') as string,
-          csrf: hidden(formPage.body, 'csrf') as string,
+          revision: hiddenField(formPage.body, 'revision') as string,
+          csrf: hiddenField(formPage.body, 'csrf') as string,
           key,
         }).toString(),
       ),

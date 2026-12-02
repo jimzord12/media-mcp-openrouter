@@ -10,7 +10,7 @@ const sessionPrefix = 'mmss_';
 const grantPattern = /^mmgr_[A-Za-z0-9_-]{43}$/;
 const sessionPattern = /^mmss_[A-Za-z0-9_-]{43}$/;
 const grantLifetimeMs = 10 * 60_000;
-const sessionLifetimeMs = 30 * 60_000;
+export const sessionLifetimeMs = 30 * 60_000;
 const csrfLabel = 'media-mcp settings csrf v1';
 
 /** A session opened by redeeming a grant. `session` is the raw value, handed out once. */

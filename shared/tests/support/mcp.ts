@@ -1,5 +1,5 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import type { TestApp } from './app.ts';
+import { type TestApp, testOrigin } from './app.ts';
 
 /**
  * How the client opens the session: `legacy` sends the 2025-era `initialize`,
@@ -26,7 +26,7 @@ export async function connectClient(
   headers: Record<string, string> = {},
 ) {
   const methods: string[] = [];
-  const url = target instanceof URL ? target : new URL('http://media.test/mcp');
+  const url = target instanceof URL ? target : new URL('/mcp', testOrigin);
   const transport = new StreamableHTTPClientTransport(url, {
     requestInit: { headers: { 'x-api-key': token, ...headers } },
     fetch: async (input, init) => {

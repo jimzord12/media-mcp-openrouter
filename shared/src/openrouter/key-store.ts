@@ -6,7 +6,7 @@ import { AppError } from '../errors.ts';
 import { openKey, requireSecret, sealKey } from './key-crypto.ts';
 
 /** The revision of a user who has never stored a key, as in the Sites Worker. */
-export const initialRevision = 'initial';
+const initialRevision = 'initial';
 
 export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 

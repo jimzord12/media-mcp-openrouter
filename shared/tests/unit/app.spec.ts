@@ -51,7 +51,7 @@ describe('security headers', () => {
     expect(response.status).toBe(status);
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('referrer-policy')).toBe('no-referrer');
-    // The HTML settings page brings its own policy later; a JSON API needs none yet.
+    // Only the HTML settings pages set a content security policy; a JSON API needs none.
     expect(response.headers.get('content-security-policy')).toBeNull();
   });
 });

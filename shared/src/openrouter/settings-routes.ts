@@ -4,7 +4,7 @@ import { getCookie, setCookie } from 'hono/cookie';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import { csrfTokenFor, csrfTokenMatches, type SettingsAccess } from '../auth/settings-access.ts';
+import { csrfTokenFor, csrfTokenMatches, type SettingsAccess, sessionLifetimeMs } from '../auth/settings-access.ts';
 import type { Config } from '../config.ts';
 import { AppError } from '../errors.ts';
 import type { AppEnv } from '../http/env.ts';
@@ -31,9 +31,8 @@ export interface SettingsRouteDependencies {
   openRouter: OpenRouterClient;
 }
 
-// `__Host-` binds the cookie to this exact origin: Secure, Path=/ and no Domain.
+// Sent as `__Host-mmcp_settings`. The prefix binds the cookie to this exact origin: Secure, Path=/ and no Domain.
 const cookieName = 'mmcp_settings';
-const sessionMaxAgeSeconds = 30 * 60;
 const keyFormat = /^sk-or-v1-[A-Za-z0-9_-]{16,256}$/;
 const formType = /^application\/x-www-form-urlencoded(?:;|$)/i;
 const actions: readonly SettingsAction[] = ['set', 'replace', 'clear'];
@@ -104,6 +103,14 @@ function render(c: Context, content: Html, status: ContentfulStatusCode = 200) {
 
 const refuse = (c: Context, message: PageMessage, status: ContentfulStatusCode, backLink = true) =>
   render(c, messagePage(message, true, backLink), status);
+
+/** Why an action does not fit the key the user has now, or null when it fits. */
+function mismatch(action: SettingsAction, configured: boolean): PageMessage | null {
+  const outcome = disposition(action, configured);
+  if (outcome === 'already_configured') return messages.alreadyConfigured;
+  if (outcome === 'not_configured') return messages.notConfigured;
+  return null;
+}
 
 /** The single known action in the query, `null` when there is none, or `undefined` when it is unusable. */
 function queryAction(c: Context): SettingsAction | null | undefined {
@@ -180,7 +187,7 @@ export function createSettingsRoutes(deps: SettingsRouteDependencies) {
       prefix: 'host',
       httpOnly: true,
       sameSite: 'Strict',
-      maxAge: sessionMaxAgeSeconds,
+      maxAge: sessionLifetimeMs / 1000,
     });
     const action = form.get('action');
     const known = actions.find((candidate) => candidate === action);
@@ -194,9 +201,8 @@ export function createSettingsRoutes(deps: SettingsRouteDependencies) {
     if (action === undefined) return refuse(c, messages.unknownAction, 400);
     const status = await keyStore.status(c.get('principal').userId);
     if (action === null) return render(c, settingsPage(status, config.mediaProvider === 'fake'));
-    const outcome = disposition(action, status.configured);
-    if (outcome === 'already_configured') return refuse(c, messages.alreadyConfigured, 409);
-    if (outcome === 'not_configured') return refuse(c, messages.notConfigured, 409);
+    const conflict = mismatch(action, status.configured);
+    if (conflict) return refuse(c, conflict, 409);
     return render(c, actionPage(action, { revision: status.revision, csrf: csrfTokenFor(c.get('session')) }));
   });
 
@@ -215,9 +221,8 @@ export function createSettingsRoutes(deps: SettingsRouteDependencies) {
 
     const { userId } = c.get('principal');
     const status = await keyStore.status(userId);
-    const outcome = disposition(action, status.configured);
-    if (outcome === 'already_configured') return refuse(c, messages.alreadyConfigured, 409);
-    if (outcome === 'not_configured') return refuse(c, messages.notConfigured, 409);
+    const conflict = mismatch(action, status.configured);
+    if (conflict) return refuse(c, conflict, 409);
     // As in the Worker, a stale form is refused before the key is sent anywhere. The key
     // store checks the revision again inside its transaction.
     const revision = form.get('revision') ?? '';
