@@ -226,6 +226,45 @@ describe('createModelCatalog', () => {
     expect(ids(await catalog.models())).toEqual(['a/one']);
   });
 
+  it('counts a copy’s age from the start of the fetch that produced it', async () => {
+    const log = captureLog();
+    let time = 0;
+    let calls = 0;
+    const outcomes: Outcome[] = [models('a/one'), models('a/two'), new OpenRouterError()];
+    const client = {
+      async listVideoModels(): Promise<VideoModel[]> {
+        calls += 1;
+        const next = outcomes.shift() as Outcome;
+        // Each provider call takes ten seconds.
+        time += 10_000;
+        if (next instanceof Error) throw next;
+        return next;
+      },
+    };
+    const catalog = createModelCatalog({ client, ttlMs, maxStaleMs, logger: log.logger, now: () => time });
+    await catalog.models();
+    // Past the TTL counted from the start of the first fetch, though not from its end.
+    time = ttlMs + 5_000;
+    expect(ids(await catalog.models())).toEqual(['a/two']);
+    expect(calls).toBe(2);
+    // The second copy was fetched from ttlMs + 5 s. A refresh starting 5 s before it is too old fails 5 s after.
+    time = ttlMs + 5_000 + maxStaleMs - 5_000;
+    await unavailable(catalog);
+    expect(calls).toBe(3);
+  });
+
+  it('is not changed when the client later changes the objects it returned', async () => {
+    const source = models('a/one');
+    const { catalog } = setup([source]);
+    await catalog.models();
+    const returned = source[0] as VideoModel;
+    returned.id = 'changed';
+    (returned.inputs as string[]).push('video');
+    const [cached] = await catalog.models();
+    expect(cached?.id).toBe('a/one');
+    expect(cached?.inputs).not.toContain('video');
+  });
+
   it('does not let a caller change the cached copy', async () => {
     const source = models('a/one');
     const { catalog } = setup([source]);

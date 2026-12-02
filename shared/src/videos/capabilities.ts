@@ -47,6 +47,8 @@ const frameOrder: readonly FrameRole[] = ['first_frame', 'last_frame'];
 const listLimit = 10;
 // A size is at an aspect ratio when the two differ by at most this fraction.
 const ratioTolerance = 0.03;
+// A size has the area of a resolution's 16:9 frame when the two differ by at most this fraction.
+const areaTolerance = 0.06;
 
 function refusal(message: string): AppError {
   return new AppError('invalid_request', message, { status: 400, expose: true });
@@ -101,7 +103,7 @@ function pixelNumber(resolution: string): number | null {
 }
 
 /** Whether the catalog's sizes confirm this resolution at this aspect ratio. Both are in the catalog's spelling. */
-function sizesConfirm(model: VideoModel, sizes: readonly string[], resolution: string, aspectRatio: string): boolean {
+function sizesConfirm(sizes: readonly string[], resolution: string, aspectRatio: string): boolean {
   const ratio = parseRatio(aspectRatio);
   if (!ratio) return false;
   const target = ratio[0] / ratio[1];
@@ -109,11 +111,15 @@ function sizesConfirm(model: VideoModel, sizes: readonly string[], resolution: s
     .map(parseSize)
     .filter((size): size is [number, number] => size !== null)
     .filter(([width, height]) => Math.abs(width / height - target) / target <= ratioTolerance);
-  if (atRatio.length === 0) return false;
-  // Every declared resolution has a size at this ratio.
-  if (atRatio.length === (model.resolutions?.length ?? 0)) return true;
   const pixels = pixelNumber(resolution);
-  return pixels !== null && atRatio.some(([width, height]) => Math.min(width, height) === pixels);
+  if (pixels === null) return false;
+  // Catalog sizes follow one of two conventions: the short side is the pixel number (720x1680 for 720p), or the
+  // area is that of the 16:9 frame at the resolution (752x560 for 480p at 4:3). Each size is matched on its own.
+  const frameArea = (pixels * pixels * 16) / 9;
+  return atRatio.some(
+    ([width, height]) =>
+      Math.min(width, height) === pixels || Math.abs(width * height - frameArea) / frameArea <= areaTolerance,
+  );
 }
 
 type Outcome = { refusal: string } | { resolution: string | undefined };
@@ -183,7 +189,7 @@ function checkModel(model: VideoModel, policy: ModelPolicy, request: VideoReques
       return {
         refusal: `${id} does not offer the aspect ratio ${aspectRatio}. It offers: ${model.aspectRatios.join(', ')}.`,
       };
-    if (resolution !== undefined && model.sizes !== null && !sizesConfirm(model, model.sizes, resolution, aspectRatio))
+    if (resolution !== undefined && model.sizes !== null && !sizesConfirm(model.sizes, resolution, aspectRatio))
       return { refusal: `The catalog lists no ${resolution} size at ${aspectRatio} for ${id}.` };
   }
 

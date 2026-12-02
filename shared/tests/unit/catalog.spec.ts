@@ -144,6 +144,23 @@ describe('listVideoModels request', () => {
     expect(init?.body).toBeUndefined();
   });
 
+  it('carries no key even after the same client has verified one', async () => {
+    const apiKey = `sk-or-v1-${'a'.repeat(64)}`;
+    const fetch = vi.fn<typeof globalThis.fetch>(async (input) =>
+      input === 'https://openrouter.ai/api/v1/key'
+        ? jsonResponse({ data: { limit: null, limit_remaining: null, limit_reset: null, expires_at: null } })
+        : jsonResponse({ data: [record()] }),
+    );
+    const client = createOpenRouterClient({ fetch });
+    expect((await client.verifyKey(apiKey, new Date('2026-12-02T00:00:00Z'))).status).toBe('connected');
+    await client.listVideoModels();
+    const [keyCall, catalogCall] = fetch.mock.calls;
+    // The key request did carry the key, so the absence below is not an accident of the stub.
+    expect(new Headers(keyCall?.[1]?.headers).get('authorization')).toBe(`Bearer ${apiKey}`);
+    expect(catalogCall?.[0]).toBe('https://openrouter.ai/api/v1/videos/models');
+    expect(new Headers(catalogCall?.[1]?.headers).has('authorization')).toBe(false);
+  });
+
   it('reports a thrown fetch as an OpenRouterError without its cause', async () => {
     const error = await listWith(() => {
       throw new TypeError('fetch failed');
@@ -248,6 +265,17 @@ describe('listVideoModels parsing', () => {
   it('declares no frame roles when the image modality states none', async () => {
     const [model] = await catalogOf([
       record({ supported_frame_images: ['first_frame'], input_modalities: [{ type: 'text' }, { type: 'image' }] }),
+    ]);
+    expect(model?.frameRoles).toEqual([]);
+  });
+
+  it('takes frame roles from the image modality only, never from another modality', async () => {
+    const roles = { role: { type: 'enum', values: ['first_frame', 'last_frame'] } };
+    const [model] = await catalogOf([
+      record({
+        supported_frame_images: ['first_frame', 'last_frame'],
+        input_modalities: [{ type: 'text' }, { type: 'image' }, { type: 'video', supported_inputs: roles }],
+      }),
     ]);
     expect(model?.frameRoles).toEqual([]);
   });

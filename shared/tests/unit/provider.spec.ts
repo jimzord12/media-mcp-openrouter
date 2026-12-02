@@ -30,6 +30,12 @@ describe('selectModelPolicy', () => {
     });
   });
 
+  it('keeps every default the operator set under the fake provider', () => {
+    const set = { text: 'vendor/t', image: 'vendor/i', reference: 'vendor/r' };
+    const policy = selectModelPolicy({ mediaProvider: 'fake', videoDefaultModels: set, videoReferenceModels: [] });
+    expect(policy.defaults).toEqual(set);
+  });
+
   it('never invents a default or a reference model under OpenRouter', () => {
     const policy = selectModelPolicy({
       mediaProvider: 'openrouter',
