@@ -132,6 +132,12 @@ describe('log redaction', () => {
     ['a top-level database URL', { databaseUrl: 'SECRET' }],
     ['a top-level signed URL', { signedUrl: 'SECRET' }],
     ['a nested signed URL', { video: { signedUrl: 'SECRET' } }],
+    ['a top-level apiKey', { apiKey: 'SECRET' }],
+    ['a nested key', { stored: { key: 'SECRET' } }],
+    ['a nested ciphertext', { row: { ciphertext: 'SECRET' } }],
+    ['a nested encryption secret', { store: { encryptionSecret: 'SECRET' } }],
+    ['a nested key encryption secret', { config: { openrouterKeyEncryptionSecret: 'SECRET' } }],
+    ['a top-level key encryption secret', { openrouterKeyEncryptionSecret: 'SECRET' }],
   ])('censors %s', (_name, fields) => {
     const { logger, text } = captureLog();
     logger.info({ ...fields, kept: 'visible' }, 'probe');

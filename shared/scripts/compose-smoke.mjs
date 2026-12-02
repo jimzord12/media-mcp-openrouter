@@ -9,16 +9,18 @@ import path from 'node:path';
 const cwd = path.resolve(import.meta.dirname, '..');
 const project = 'media-mcp-smoke';
 const appPort = process.env.SMOKE_APP_PORT ?? '18080';
-// A throwaway admin credential that lives only for this run.
+// A throwaway admin credential and key-wrapping secret that live only for this run.
 const adminToken = randomBytes(32).toString('base64url');
+const origin = `http://127.0.0.1:${appPort}`;
 const env = {
   ...process.env,
   APP_PORT: appPort,
   POSTGRES_PORT: process.env.SMOKE_POSTGRES_PORT ?? '54339',
   ADMIN_BEARER_TOKEN: adminToken,
+  OPENROUTER_KEY_ENCRYPTION_SECRET: randomBytes(32).toString('base64'),
+  PUBLIC_ORIGIN: origin,
 };
 const journal = JSON.parse(readFileSync(path.join(cwd, 'migrations/meta/_journal.json'), 'utf8'));
-const origin = `http://127.0.0.1:${appPort}`;
 const keep = process.argv.includes('--keep');
 const requestId = `smoke_${Date.now()}`;
 

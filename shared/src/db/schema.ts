@@ -55,3 +55,31 @@ export const fixtureJobInsertSchema = createInsertSchema(fixtureJobs, {
 });
 
 export type FixtureJob = typeof fixtureJobs.$inferSelect;
+
+/**
+ * Each user's own OpenRouter key, AES-256-GCM encrypted and bound to the user and revision.
+ * A cleared key keeps its row with null key columns and a new revision. No row means never set.
+ */
+export const openrouterKeys = pgTable(
+  'openrouter_keys',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // Changes on every set, replace and clear, so a stale form or job cannot act on a newer key.
+    revision: uuid('revision').notNull(),
+    // Base64 AES-GCM output with its tag appended, and the base64 12-byte IV.
+    ciphertext: text('ciphertext'),
+    iv: text('iv'),
+    lastFour: text('last_four'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      'openrouter_keys_all_or_none',
+      sql`(${table.ciphertext} is null) = (${table.iv} is null) and (${table.iv} is null) = (${table.lastFour} is null)`,
+    ),
+  ],
+);
+
+export type OpenrouterKey = typeof openrouterKeys.$inferSelect;

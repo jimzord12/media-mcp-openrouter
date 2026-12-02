@@ -22,7 +22,39 @@ const serviceVariables = {
     .describe('Owner administration credential: 256 random bits, base64url or hex. Independent of user tokens.'),
   // Live generation stays off until the owner approves a model and spend limit.
   MEDIA_PROVIDER: z.enum(['fake', 'openrouter']).default('fake'),
+  // Canonical standard base64 of exactly 32 bytes: 43 characters and one `=`.
+  OPENROUTER_KEY_ENCRYPTION_SECRET: z
+    .string()
+    .regex(/^[A-Za-z0-9+/]{43}=$/)
+    .refine((value) => Buffer.from(value, 'base64').toString('base64') === value)
+    .describe('AES-256-GCM wrapping key for stored OpenRouter keys. Independent of every other credential.'),
+  PUBLIC_ORIGIN: z
+    .string()
+    .transform((value, context) => {
+      const origin = toOrigin(value);
+      if (origin === null) context.addIssue({ code: 'custom', message: 'Expected an origin' });
+      return origin ?? z.NEVER;
+    })
+    .describe('The origin users reach the service on, such as https://media.example.com. Builds settings links.'),
 };
+
+const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** The normalized origin, or null for anything with a path, query, fragment or credentials. */
+function toOrigin(value: string): string | null {
+  if (!URL.canParse(value) || /[?#]/.test(value)) return null;
+  const url = new URL(value);
+  if (url.username || url.password || url.pathname !== '/') return null;
+  if (url.protocol === 'https:' || (url.protocol === 'http:' && loopbackHosts.has(url.hostname))) return url.origin;
+  return null;
+}
+
+/** The 32 bytes an admin token encodes, in each encoding the token pattern admits. */
+function adminTokenBytes(token: string): Buffer[] {
+  const encodings = [Buffer.from(token, 'base64url')];
+  if (/^[0-9A-Fa-f]{64}$/.test(token)) encodings.push(Buffer.from(token, 'hex'));
+  return encodings;
+}
 
 const baseSchema = z.object(baseVariables);
 
@@ -35,13 +67,28 @@ const mapBase = (value: z.output<typeof baseSchema>) => ({
 
 const migrationSchema = baseSchema.transform(mapBase);
 
-const serviceSchema = z.object(serviceVariables).transform((value) => ({
-  ...mapBase(value),
-  host: value.HOST,
-  port: value.PORT,
-  adminBearerToken: value.ADMIN_BEARER_TOKEN,
-  mediaProvider: value.MEDIA_PROVIDER,
-}));
+const serviceSchema = z
+  .object(serviceVariables)
+  // Reusing the admin credential's bits as the wrapping key would let one leak expose both.
+  .superRefine((value, context) => {
+    const secret = Buffer.from(value.OPENROUTER_KEY_ENCRYPTION_SECRET, 'base64');
+    if (adminTokenBytes(value.ADMIN_BEARER_TOKEN).some((bytes) => bytes.equals(secret))) {
+      context.addIssue({
+        code: 'custom',
+        path: ['OPENROUTER_KEY_ENCRYPTION_SECRET'],
+        message: 'Must differ from ADMIN_BEARER_TOKEN',
+      });
+    }
+  })
+  .transform((value) => ({
+    ...mapBase(value),
+    host: value.HOST,
+    port: value.PORT,
+    adminBearerToken: value.ADMIN_BEARER_TOKEN,
+    openrouterKeyEncryptionSecret: value.OPENROUTER_KEY_ENCRYPTION_SECRET,
+    publicOrigin: value.PUBLIC_ORIGIN,
+    mediaProvider: value.MEDIA_PROVIDER,
+  }));
 
 /** What the one-shot migration job needs. It never receives application credentials. */
 export type MigrationConfig = Readonly<z.output<typeof migrationSchema>>;
