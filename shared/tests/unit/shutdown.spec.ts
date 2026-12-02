@@ -1,18 +1,13 @@
 import type { AddressInfo } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from '@hono/node-server';
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '../../src/app.ts';
 import type { FixtureJob } from '../../src/db/schema.ts';
-import { createLogger } from '../../src/logger.ts';
 import { closeHttpServer, shutdownSequence } from '../../src/shutdown.ts';
-import { issueToken } from '../../src/users/tokens.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
+import { buildTestApp, principal, unused, userToken } from '../support/app.ts';
+import { connectClient } from '../support/mcp.ts';
 
-const userToken = issueToken().token;
-const principal = { userId: '6f1c2f0e-9a53-4b0b-8d0e-0c7a5b1e2d3f', label: 'Synthetic user' };
-const unused = () => Promise.reject(new Error('not used in this test'));
 const job: FixtureJob = {
   userId: principal.userId,
   requestId: 'rid_1',
@@ -24,28 +19,11 @@ const job: FixtureJob = {
 
 /** The real app on a real port, with a client speaking the 2026 revision, whose exchanges the handler ends on close. */
 async function startService(submit: FixtureJobService['submit']) {
-  const app = createApp({
-    config: { mediaProvider: 'fake', adminBearerToken: 'A'.repeat(43) },
-    logger: createLogger({ logLevel: 'silent', nodeEnv: 'test' }),
-    checkReadiness: async () => ({ ready: true }),
-    users: {
-      create: unused,
-      list: unused,
-      rotateToken: unused,
-      revoke: unused,
-      authenticate: async (token) => (token === userToken ? principal : null),
-    },
-    fixtureJobs: { submit, lookup: unused },
-  });
+  const { app } = buildTestApp({ fixtureJobs: { submit, lookup: unused } });
   const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 });
   await new Promise<void>((resolve) => server.once('listening', () => resolve()));
   const { port } = server.address() as AddressInfo;
-  const client = new Client({ name: 'synthetic-client', version: '0.0.0' }, { versionNegotiation: { mode: 'auto' } });
-  await client.connect(
-    new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
-      requestInit: { headers: { 'x-api-key': userToken } },
-    }),
-  );
+  const { client } = await connectClient(new URL(`http://127.0.0.1:${port}/mcp`), userToken, 'auto');
   const cleanup = async () => {
     await client.close().catch(() => {});
     await app.closeMcp().catch(() => {});

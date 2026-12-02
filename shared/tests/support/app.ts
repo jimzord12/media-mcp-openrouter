@@ -1,0 +1,43 @@
+import { type AppDependencies, createApp } from '../../src/app.ts';
+import type { UserService } from '../../src/users/service.ts';
+import { issueToken } from '../../src/users/tokens.ts';
+import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
+import { type CapturedLog, captureLog } from './log.ts';
+
+export type TestApp = ReturnType<typeof createApp>;
+
+export const adminToken = 'A'.repeat(43);
+/** The one token the stub user service accepts. */
+export const userToken = issueToken().token;
+export const principal = { userId: '6f1c2f0e-9a53-4b0b-8d0e-0c7a5b1e2d3f', label: 'Synthetic user' };
+
+/** Stands in for a dependency the test does not reach. */
+export const unused = () => Promise.reject(new Error('not used in this test'));
+
+/** Knows a single user, `principal`, signed in with `userToken`, and has no others to list. */
+export const stubUsers: UserService = {
+  create: unused,
+  list: async () => [],
+  rotateToken: unused,
+  revoke: unused,
+  authenticate: async (token) => (token === userToken ? principal : null),
+};
+
+export const stubFixtureJobs: FixtureJobService = { submit: unused, lookup: unused };
+
+/**
+ * The app with test defaults, each of which an override replaces.
+ * `log` reads the default logger, so it stays empty when the test supplies its own.
+ */
+export function buildTestApp(overrides: Partial<AppDependencies> = {}): { app: TestApp; log: CapturedLog } {
+  const log = captureLog();
+  const app = createApp({
+    config: { mediaProvider: 'fake', adminBearerToken: adminToken },
+    logger: log.logger,
+    checkReadiness: async () => ({ ready: true }),
+    users: stubUsers,
+    fixtureJobs: stubFixtureJobs,
+    ...overrides,
+  });
+  return { app, log };
+}

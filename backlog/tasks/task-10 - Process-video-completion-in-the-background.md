@@ -4,7 +4,7 @@ title: Process video completion in the background
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:39Z'
-updated_date: '2026-12-02T14:41:10Z'
+updated_date: '2026-12-02T16:16:11Z'
 labels: []
 dependencies:
   - TASK-9
@@ -31,4 +31,6 @@ A user should be able to disconnect while the shared service polls and copies vi
 
 <!-- SECTION:NOTES:BEGIN -->
 Health review 2026-12-02, deferred to this task: (1) main.ts owns start and stop of the poller with an ordered shutdown, and createApp returns { app, close } instead of Object.assign; add a shutdown test (the order was changed on 2026-12-02 so open MCP streams are ended before waiting for the HTTP server, verified only by the Compose restart checks); (2) scope the MCP event bus by user and close streams on revocation before any notification is published.
+
+From TASK-6 (2026-12-02): background processing must read the key through the job-side read by (user, revision), which does not consult the MCP token or user status. Prove with a test that a job accepted before its user's token is revoked still polls and completes with the recorded key revision, while the revoked user's MCP and settings access stays refused. TASK-6 criterion 3 is closed only with this evidence and TASK-9's.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: Reserve video submissions atomically
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T14:41:10Z'
+updated_date: '2026-12-02T16:16:11Z'
 labels: []
 dependencies:
   - TASK-2
@@ -34,4 +34,6 @@ Persist request identity and reserve generation slots in PostgreSQL before issui
 
 <!-- SECTION:NOTES:BEGIN -->
 Health review 2026-12-02, deferred to this task: (1) add db/errors.ts with one pgErrorCode helper that walks DrizzleQueryError.cause, replacing the hand casts in users/service.ts and logger.ts; (2) let services accept a transaction executor so admission can be atomic; (3) decide how status enums are stored (text plus CHECK recommended) before the job table; (4) report refusals by throwing exposed AppError, as users and fixture jobs now do.
+
+From TASK-6 (2026-12-02): the OpenRouter key change runs an injected active-job check inside its transaction after SELECT ... FOR UPDATE on the users row. The job reservation here must lock the same users row (FOR UPDATE or FOR SHARE) in the reservation transaction, record the key revision the job was submitted with, and replace the production active-job check (which reports none until now) with a query over active openrouter jobs. Prove with a test that a key change is refused while a job is reserved or active, and that a concurrent reservation and key change serialize. TASK-6 criterion 3 is closed only with this evidence and TASK-10's.
 <!-- SECTION:NOTES:END -->
