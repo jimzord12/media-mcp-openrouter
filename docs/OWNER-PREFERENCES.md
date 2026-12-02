@@ -36,6 +36,19 @@ Stated by the owner on 2 December 2026.
 - The limit is set at OpenRouter, not in the code: the owner made a test-only key with a $5 limit that expires on 9 December 2026. It is in the ignored `.local/openrouter-test.env` as `OPENROUTER_TEST_API_KEY`. When it runs out or expires, ask the owner for a new one.
 - CI and release smoke tests still make no paid call, as Decision 13 of the spec requires. Real calls belong to local test runs, and each one is recorded in the task notes with its model, settings and cost.
 
+## Models and effort for agents
+
+Set by the owner on 2 December 2026. The agent profiles in `.claude/agents/` carry these values.
+
+| Agent | Model | Effort |
+|---|---|---|
+| Tech lead | Fable, the same as the manager | medium |
+| Implementer | Opus | medium |
+| Tester, polisher, reviewer | Opus | high |
+| Research agents the manager spawns | Opus | medium |
+
+The owner also wants the tech lead renamed to "team lead" in the protocol and the profiles. That rename is pending.
+
 ## Also
 
 - An honest opinion and a recommendation, including disagreement, each with a reason.
