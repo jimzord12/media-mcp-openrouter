@@ -99,7 +99,7 @@ The tech lead spawns the reviewer, and keeps the review neutral.
 4. Fix every Critical and Required finding with a test that would have caught it. Take Optional findings that are cheap and clearly right. If a finding looks wrong, check it by experiment and keep the result as evidence.
 5. The loop ends when a round returns `APPROVE` with nothing above Optional. After three rounds without approval, the tech lead stops and takes the open findings to the manager.
 
-The tech lead's report includes each round's brief word for word, so the manager can see that the review was neutral. The manager spawns a reviewer of its own when a brief was leading or the evidence leaves doubt.
+The tech lead's report includes each round's brief word for word, so the manager can see that the review was neutral. In a public pull request, local paths in a brief are replaced by placeholders such as `<worktree path>`, and the report says so. The manager spawns a reviewer of its own when a brief was leading or the evidence leaves doubt.
 
 ## Evidence
 
@@ -148,7 +148,7 @@ The manager decides each proposal that is within its authority and records the d
 A manager is replaced only by another manager, with a handover. The usual reason is a long session whose context has grown stale or unreliable. Either the owner asks for it, or the manager proposes it to the owner.
 
 1. **Pick a quiet point.** A tech lead belongs to the session that started it, and a new manager cannot continue it. So the outgoing manager first tells every working tech lead that the manager is changing, and has each one finish, or stop at a point from which a fresh tech lead can resume: work committed and pushed to its task branch, the task notes current, open questions written down. Change managers between tasks whenever possible.
-2. **Write the handover.** The outgoing manager updates [the engineering handoff](HANDOFF.md) and adds a manager's note to it: the state of every task and open pull request, decisions taken on the owner's behalf and still reversible, questions waiting on the owner, standing permissions and limits, how the owner likes to work and be reported to, known traps, and its own Problems and improvements.
+2. **Write the handover.** The outgoing manager updates [the engineering handoff](HANDOFF.md) and adds a manager's note to it: the state of every task and open pull request, decisions taken on the owner's behalf and still reversible, questions waiting on the owner, requests the owner has made that are not yet done, standing permissions and limits, how the owner likes to work and be reported to, known traps, and its own Problems and improvements.
 3. **Start the incoming manager.** The outgoing manager starts a new main session with a fresh context and the handover as its brief. The incoming manager reads the instruction files, this protocol, the handoff and the Backlog before it does anything.
 4. **Check its understanding.** The two managers talk. The outgoing manager asks questions and judges the answers against what it knows:
    - Facts: the state of a named task, where a named decision is recorded, what is waiting on the owner.

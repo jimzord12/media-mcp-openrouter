@@ -27,6 +27,13 @@ The owner likes to be walked to the exact spot. Do the setup, then say what to d
 - **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text.
 - The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
 
+## Background work
+
+Accepted by the owner on 2 December 2026, from the first retrospective.
+
+- When background work starts, say in one line what it is, roughly how long it will take, and which model runs it.
+- When the owner says "board", show a short status board: done, in progress, next, waiting on the owner.
+
 ## Testing with real money
 
 Stated by the owner on 2 December 2026.
