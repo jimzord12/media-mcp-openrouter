@@ -4,7 +4,7 @@ title: Validate model capabilities against the OpenRouter catalog
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T22:11:10Z'
+updated_date: '2026-12-02T22:17:08Z'
 labels: []
 dependencies:
   - TASK-4
@@ -94,4 +94,11 @@ CANDIDATE MODEL IDS (Decision 10; verified against the catalog snapshot of 2 Dec
 - Reference images: no model verified, VIDEO_REFERENCE_MODELS stays empty until the owner verifies one.
 
 REVIEW ROUND 2: REQUEST CHANGES. 0 Critical, 2 Required, 2 Optional, 1 FYI. Round 1 findings all confirmed fixed. Reviewer's own run: 29 mutations, 2 real survivors. Required (both missing tests, no code defect): nothing pinned that a missing default for one mode does not borrow another mode's default; nothing pinned the 3% aspect-ratio tolerance. Both tests added. Optionals taken, with tests: a lone setting on a model with sizes but without the other list is refused; a size whose short side is the pixel number of another listed resolution no longer counts by area (1440x1440 against 1080p). 7 mutations of these all killed. Unit tests now 529.
+
+REVIEW ROUND 3: APPROVE. 0 Critical, 0 Required, 1 Optional, 1 FYI. Reviewer's own run: 37 mutations, 36 killed; the survivor (area tolerance 0.075) is the Optional, taken: a refused size at 7.1% added, mutation now killed. FYI recorded: a '1K' resolution label has no pixel number and would be refused with sizes, the safe side; no such model in the snapshot.
+
+FULL VERIFICATION (team lead, 3 December 2026, after the last change): root npm test 23 pass, 0 fail. In shared/: pnpm run lint passed (60 files, 112 rules, 5 planted violations reported; Biome 68 files clean); pnpm run typecheck exit 0; pnpm run test 12 files, 529 passed; pnpm run test:integration 6 files, 87 passed on PostgreSQL 18; pnpm run build exit 0; pnpm run smoke:compose passed (run because config.ts gained variables read at startup). No paid request and no call to OpenRouter by the team lead or any engineer; the two live reads were made by the manager without a key.
+
+OPEN for the owner: production default model ids (VIDEO_DEFAULT_MODEL_*) and the verified reference models (VIDEO_REFERENCE_MODELS). OPEN for TASK-9: construct the cache and call the validation from the generate tool; add list_video_models; act on providerChooses before submitting.
+Improvement proposals filed: docs/improvements/2026-12-03-engineers-sharing-a-worktree-disturb-each-other.md, docs/improvements/2026-12-03-mutation-runner-follow-ups.md.
 <!-- SECTION:NOTES:END -->

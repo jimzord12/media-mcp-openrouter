@@ -398,6 +398,8 @@ describe('resolution with aspect ratio', () => {
     const near = (size: string) => model({ resolutions: ['480p'], aspectRatios: ['4:3'], sizes: [size] });
     refuse([near('800x600')], fakePolicy, { model: 'test/model', resolution: '480p', aspectRatio: '4:3' });
     refuse([near('768x576')], fakePolicy, { model: 'test/model', resolution: '480p', aspectRatio: '4:3' });
+    // 764x574 is 7.1% above.
+    refuse([near('764x574')], fakePolicy, { model: 'test/model', resolution: '480p', aspectRatio: '4:3' });
     expect(
       resolve([near('760x570')], fakePolicy, { model: 'test/model', resolution: '480p', aspectRatio: '4:3' })
         .aspectRatio,
