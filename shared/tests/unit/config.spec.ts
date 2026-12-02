@@ -38,6 +38,10 @@ describe('loadConfig', () => {
       databaseUrl,
       databasePoolMax: 5,
       mediaProvider: 'fake',
+      modelCatalogTtlSeconds: 3600,
+      modelCatalogMaxStaleSeconds: 86400,
+      videoDefaultModels: { text: null, image: null, reference: null },
+      videoReferenceModels: [],
     });
   });
 
@@ -107,6 +111,144 @@ describe('OPENROUTER_KEY_ENCRYPTION_SECRET', () => {
     );
     expect(message).toContain('OPENROUTER_KEY_ENCRYPTION_SECRET');
     expect(message).not.toContain(secret);
+  });
+});
+
+describe('model catalog lifetime', () => {
+  it('accepts each bound', () => {
+    const low = loadConfig({ ...required, MODEL_CATALOG_TTL_SECONDS: '60', MODEL_CATALOG_MAX_STALE_SECONDS: '60' });
+    expect([low.modelCatalogTtlSeconds, low.modelCatalogMaxStaleSeconds]).toEqual([60, 60]);
+    const high = loadConfig({
+      ...required,
+      MODEL_CATALOG_TTL_SECONDS: '86400',
+      MODEL_CATALOG_MAX_STALE_SECONDS: '604800',
+    });
+    expect([high.modelCatalogTtlSeconds, high.modelCatalogMaxStaleSeconds]).toEqual([86400, 604800]);
+  });
+
+  it.each([
+    ['MODEL_CATALOG_TTL_SECONDS', '59'],
+    ['MODEL_CATALOG_TTL_SECONDS', '86401'],
+    ['MODEL_CATALOG_TTL_SECONDS', '90.5'],
+    ['MODEL_CATALOG_TTL_SECONDS', ''],
+    ['MODEL_CATALOG_MAX_STALE_SECONDS', '59'],
+    ['MODEL_CATALOG_MAX_STALE_SECONDS', '604801'],
+    ['MODEL_CATALOG_MAX_STALE_SECONDS', 'day'],
+  ])('refuses %s=%j', (name, value) => {
+    expect(() => loadConfig({ ...required, [name]: value })).toThrow(new RegExp(name));
+  });
+
+  it('refuses a maximum staleness below the TTL, naming the staleness variable', () => {
+    const message = failureOf(() =>
+      loadConfig({ ...required, MODEL_CATALOG_TTL_SECONDS: '7200', MODEL_CATALOG_MAX_STALE_SECONDS: '7199' }),
+    );
+    expect(message).toContain('MODEL_CATALOG_MAX_STALE_SECONDS');
+    expect(message).not.toContain('7199');
+    expect(message).not.toContain('MODEL_CATALOG_TTL_SECONDS');
+  });
+
+  it('accepts a maximum staleness equal to the TTL', () => {
+    const config = loadConfig({
+      ...required,
+      MODEL_CATALOG_TTL_SECONDS: '600',
+      MODEL_CATALOG_MAX_STALE_SECONDS: '600',
+    });
+    expect(config.modelCatalogMaxStaleSeconds).toBe(600);
+  });
+});
+
+describe('default video models', () => {
+  it('maps each set model id', () => {
+    const config = loadConfig({
+      ...required,
+      VIDEO_DEFAULT_MODEL_TEXT: 'vendor/text-model',
+      VIDEO_DEFAULT_MODEL_IMAGE: 'vendor/image.model:v2',
+      VIDEO_DEFAULT_MODEL_REFERENCE: 'Vendor_x/ref-1',
+    });
+    expect(config.videoDefaultModels).toEqual({
+      text: 'vendor/text-model',
+      image: 'vendor/image.model:v2',
+      reference: 'Vendor_x/ref-1',
+    });
+  });
+
+  it('reads an empty value as no default', () => {
+    const config = loadConfig({
+      ...required,
+      VIDEO_DEFAULT_MODEL_TEXT: '',
+      VIDEO_DEFAULT_MODEL_IMAGE: '',
+      VIDEO_DEFAULT_MODEL_REFERENCE: '',
+    });
+    expect(config.videoDefaultModels).toEqual({ text: null, image: null, reference: null });
+  });
+
+  it.each([
+    ['VIDEO_DEFAULT_MODEL_TEXT', '/leading-slash'],
+    ['VIDEO_DEFAULT_MODEL_TEXT', 'has space'],
+    ['VIDEO_DEFAULT_MODEL_IMAGE', ' vendor/model'],
+    ['VIDEO_DEFAULT_MODEL_IMAGE', 'vendor/model?x=hunter2'],
+    ['VIDEO_DEFAULT_MODEL_REFERENCE', `a${'b'.repeat(200)}`],
+    ['VIDEO_DEFAULT_MODEL_REFERENCE', 'vendor/model=2'],
+  ])('refuses %s=%j without echoing it', (name, value) => {
+    const message = failureOf(() => loadConfig({ ...required, [name]: value }));
+    expect(message).toContain(name);
+    expect(message).not.toContain(value.trim());
+  });
+
+  it('accepts a 200-character model id', () => {
+    const id = `a${'b'.repeat(199)}`;
+    expect(loadConfig({ ...required, VIDEO_DEFAULT_MODEL_TEXT: id }).videoDefaultModels.text).toBe(id);
+  });
+});
+
+describe('VIDEO_REFERENCE_MODELS', () => {
+  const referenceModels = (value: string) =>
+    loadConfig({ ...required, VIDEO_REFERENCE_MODELS: value }).videoReferenceModels;
+
+  it.each([
+    ['', []],
+    ['   ', []],
+    ['a/b=2', [{ model: 'a/b', maxImages: 2, withFrames: false }]],
+    ['a/b=2+frames', [{ model: 'a/b', maxImages: 2, withFrames: true }]],
+    ['a/b=1', [{ model: 'a/b', maxImages: 1, withFrames: false }]],
+    ['a/b=16', [{ model: 'a/b', maxImages: 16, withFrames: false }]],
+    [
+      ' a/b=2 , c/d.e:f=16+frames,g=3 ',
+      [
+        { model: 'a/b', maxImages: 2, withFrames: false },
+        { model: 'c/d.e:f', maxImages: 16, withFrames: true },
+        { model: 'g', maxImages: 3, withFrames: false },
+      ],
+    ],
+  ])('reads %j', (value, expected) => {
+    expect(referenceModels(value)).toEqual(expected);
+  });
+
+  // A trailing comma is refused like any other empty entry: it may be what is left of a cut-off edit.
+  it.each([
+    'a/b',
+    'a/b=0',
+    'a/b=17',
+    'a/b=x',
+    'a/b=02',
+    'a/b=2+other',
+    'a/b=2 +frames',
+    'a/b=2,a/b=3+frames',
+    'a/b=2,,c/d=1',
+    'a/b=2,',
+    ',a/b=2',
+    '=2',
+    'bad id=2',
+  ])('refuses %j without echoing it', (value) => {
+    const message = failureOf(() => referenceModels(value));
+    expect(message).toContain('VIDEO_REFERENCE_MODELS');
+    expect(message).not.toContain('a/b');
+  });
+
+  it('returns a list that cannot be changed afterwards', () => {
+    const list = referenceModels('a/b=2');
+    expect(Object.isFrozen(list)).toBe(true);
+    expect(Object.isFrozen(list[0])).toBe(true);
   });
 });
 

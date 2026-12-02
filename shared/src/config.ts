@@ -11,6 +11,11 @@ const baseVariables = {
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
 };
 
+const modelIdPattern = '[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}';
+const modelId = new RegExp(`^${modelIdPattern}$`);
+// No leading zero, so each count has one spelling. The upper bound is checked after the match.
+const referenceEntry = new RegExp(`^(?<model>${modelIdPattern})=(?<count>[1-9][0-9]?)(?<frames>\\+frames)?$`);
+
 const serviceVariables = {
   ...baseVariables,
   HOST: z.string().min(1).default('0.0.0.0'),
@@ -36,7 +41,57 @@ const serviceVariables = {
       return origin ?? z.NEVER;
     })
     .describe('The origin users reach the service on, such as https://media.example.com. Builds settings links.'),
+  MODEL_CATALOG_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(3600),
+  // Must be at least the TTL. A copy older than this is never used to validate a request.
+  MODEL_CATALOG_MAX_STALE_SECONDS: z.coerce.number().int().min(60).max(604_800).default(86_400),
+  // Unset or empty means no default. Production defaults are the owner's choice.
+  VIDEO_DEFAULT_MODEL_TEXT: optionalModelId(),
+  VIDEO_DEFAULT_MODEL_IMAGE: optionalModelId(),
+  VIDEO_DEFAULT_MODEL_REFERENCE: optionalModelId(),
+  VIDEO_REFERENCE_MODELS: z
+    .string()
+    .optional()
+    .transform((value, context) => {
+      const models = referenceModels(value ?? '');
+      if (models === null) context.addIssue({ code: 'custom', message: 'Expected model-id=N or model-id=N+frames' });
+      return models ?? z.NEVER;
+    })
+    .describe(
+      'Owner-verified reference-image models, comma-separated: model-id=N or model-id=N+frames, N from 1 to 16.',
+    ),
 };
+
+function optionalModelId() {
+  return z
+    .string()
+    .refine((value) => value === '' || modelId.test(value), { message: 'Expected a model id' })
+    .optional()
+    .transform((value) => value || null);
+}
+
+/** A model the owner has verified to accept reference images. */
+export interface ReferenceModel {
+  model: string;
+  /** The most reference images one request may carry. */
+  maxImages: number;
+  /** Whether references may be combined with frame images on this model. */
+  withFrames: boolean;
+}
+
+/** The list, or null for a malformed entry, a count outside 1 to 16, or a model listed twice. */
+function referenceModels(value: string): readonly ReferenceModel[] | null {
+  if (value.trim() === '') return Object.freeze([]);
+  const models: ReferenceModel[] = [];
+  for (const entry of value.split(',')) {
+    const match = referenceEntry.exec(entry.trim());
+    if (!match?.groups) return null;
+    const { model = '', count, frames } = match.groups;
+    const maxImages = Number(count);
+    if (maxImages > 16 || models.some((known) => known.model === model)) return null;
+    models.push(Object.freeze({ model, maxImages, withFrames: frames !== undefined }));
+  }
+  return Object.freeze(models);
+}
 
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -79,6 +134,13 @@ const serviceSchema = z
         message: 'Must differ from ADMIN_BEARER_TOKEN',
       });
     }
+    if (value.MODEL_CATALOG_MAX_STALE_SECONDS < value.MODEL_CATALOG_TTL_SECONDS) {
+      context.addIssue({
+        code: 'custom',
+        path: ['MODEL_CATALOG_MAX_STALE_SECONDS'],
+        message: 'Must be at least MODEL_CATALOG_TTL_SECONDS',
+      });
+    }
   })
   .transform((value) => ({
     ...mapBase(value),
@@ -88,6 +150,14 @@ const serviceSchema = z
     openrouterKeyEncryptionSecret: value.OPENROUTER_KEY_ENCRYPTION_SECRET,
     publicOrigin: value.PUBLIC_ORIGIN,
     mediaProvider: value.MEDIA_PROVIDER,
+    modelCatalogTtlSeconds: value.MODEL_CATALOG_TTL_SECONDS,
+    modelCatalogMaxStaleSeconds: value.MODEL_CATALOG_MAX_STALE_SECONDS,
+    videoDefaultModels: Object.freeze({
+      text: value.VIDEO_DEFAULT_MODEL_TEXT,
+      image: value.VIDEO_DEFAULT_MODEL_IMAGE,
+      reference: value.VIDEO_DEFAULT_MODEL_REFERENCE,
+    }),
+    videoReferenceModels: value.VIDEO_REFERENCE_MODELS,
   }));
 
 /** What the one-shot migration job needs. It never receives application credentials. */
