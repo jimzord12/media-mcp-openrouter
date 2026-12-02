@@ -1,7 +1,8 @@
 # Pull requests have no automated checks until TASK-13
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** manager, health review before the first merge to `main`, 2026-12-02
+- **Decided by:** owner, 2026-12-02, accepted and carried out by the pull request that added `.github/workflows/ci.yml` as the first slice of TASK-13
 
 ## Problem
 
