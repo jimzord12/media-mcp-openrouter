@@ -4,7 +4,7 @@ title: Reserve video submissions atomically
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T19:07:01Z'
+updated_date: '2026-12-02T22:06:01Z'
 labels: []
 dependencies:
   - TASK-2
@@ -38,4 +38,6 @@ Health review 2026-12-02, deferred to this task: (1) add db/errors.ts with one p
 From TASK-6 (2026-12-02): the OpenRouter key change runs an injected active-job check inside its transaction after SELECT ... FOR UPDATE on the users row. The job reservation here must lock the same users row (FOR UPDATE or FOR SHARE) in the reservation transaction, record the key revision the job was submitted with, and replace the production active-job check (which reports none until now) with a query over active openrouter jobs. Prove with a test that a key change is refused while a job is reserved or active, and that a concurrent reservation and key change serialize. TASK-6 criterion 3 is closed only with this evidence and TASK-10's.
 
 From TASK-7 (manager decision, 2 December 2026): the read-only MCP tool that lists video models and their options (list_video_models) is built here with the generate tool, after TASK-2 settles the tool contract. TASK-7 delivers the catalog, cache and validation modules it reads from; see docs/MODELS.md.
+
+From TASK-7 review (3 December 2026): resolveVideoRequest leaves duration, resolution and aspect ratio out when the user did not choose them and lists them in providerChooses. Duration and resolution drive the price, so the generate tool must require, or confirm with the user, every entry in providerChooses (duration at least) before it submits. An explicit generateAudio false is accepted on every model, but some models always include audio (probably google/gemini-omni-1.1-flash and 1.2-flash, see docs/MODELS.md): the tool should tell the user that a silent result is not guaranteed.
 <!-- SECTION:NOTES:END -->

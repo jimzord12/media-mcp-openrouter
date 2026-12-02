@@ -256,7 +256,9 @@ describe('frame images', () => {
 
   it('refuses frames on a model that declares image input but no frame roles', () => {
     const noRoles = model({ frameRoles: [] });
-    expect(refuse([noRoles], fakePolicy, { model: noRoles.id, frameImages: ['first_frame'] })).toContain(noRoles.id);
+    expect(refuse([noRoles], fakePolicy, { model: noRoles.id, frameImages: ['first_frame'] })).toContain(
+      `${noRoles.id} does not accept frame images.`,
+    );
   });
 });
 
@@ -439,10 +441,51 @@ describe('resolution with aspect ratio', () => {
     ).toMatchObject({ resolution: '1080p', aspectRatio: '1:1' });
   });
 
-  it('does not apply when only one of the two is given', () => {
+  // With one of the two left to the provider, the other must hold whatever the provider picks.
+  it('refuses an aspect ratio alone when the sizes confirm it at only some resolutions', () => {
+    const seedance = 'bytedance/seedance-2.0';
+    expect(refuse(realModels, realPolicy, { model: seedance, aspectRatio: '9:21' })).toContain(
+      `${seedance} offers 9:21 only at 720p, so name a resolution.`,
+    );
+    expect(refuse(realModels, realPolicy, { model: 'bytedance/seedance-2.0-fast', aspectRatio: '9:21' })).toContain(
+      'only at 720p',
+    );
+    expect(resolve(realModels, realPolicy, { model: seedance, aspectRatio: '16:9' })).toMatchObject({
+      aspectRatio: '16:9',
+      providerChooses: ['duration', 'resolution'],
+    });
+    expect(
+      resolve(realModels, realPolicy, { model: seedance, aspectRatio: '9:21', resolution: '720p' }).resolution,
+    ).toBe('720p');
+  });
+
+  it('refuses a resolution alone when the sizes confirm it at only some aspect ratios', () => {
+    const seedance = 'bytedance/seedance-2.0';
+    expect(refuse(realModels, realPolicy, { model: seedance, resolution: '1080p' })).toContain(
+      `${seedance} offers 1080p only at 1:1, 3:4, 9:16, 4:3, 16:9, 21:9, so name an aspect ratio.`,
+    );
+    expect(resolve(realModels, realPolicy, { model: seedance, resolution: '720p' })).toMatchObject({
+      resolution: '720p',
+      providerChooses: ['duration', 'aspectRatio'],
+    });
+  });
+
+  it('refuses one of the two alone when no size confirms it at all', () => {
     const partial = model({ resolutions: ['480p', '720p'], aspectRatios: ['1:1'], sizes: ['720x720'] });
-    expect(resolve([partial], fakePolicy, { model: partial.id, resolution: '480p' }).resolution).toBe('480p');
-    expect(resolve([partial], fakePolicy, { model: partial.id, aspectRatio: '1:1' }).aspectRatio).toBe('1:1');
+    expect(refuse([partial], fakePolicy, { model: partial.id, resolution: '480p' })).toContain(
+      'The catalog lists no 480p size',
+    );
+    expect(refuse([partial], fakePolicy, { model: partial.id, aspectRatio: '1:1' })).toContain('only at 720p');
+    expect(resolve([partial], fakePolicy, { model: partial.id, resolution: '720p' }).resolution).toBe('720p');
+  });
+
+  it('accepts one of the two alone on every real model that lists every pair', () => {
+    for (const real of realModels.filter((candidate) => candidate.sizes !== null && candidate.durations !== null)) {
+      if (real.id.startsWith('bytedance/seedance-2.0')) continue;
+      for (const resolution of real.resolutions ?? []) resolve(realModels, realPolicy, { model: real.id, resolution });
+      for (const aspectRatio of real.aspectRatios ?? [])
+        resolve(realModels, realPolicy, { model: real.id, aspectRatio });
+    }
   });
 
   it('reads 4K as 2160 pixels on its own, without another size to lean on', () => {
@@ -462,8 +505,10 @@ describe('resolution with aspect ratio', () => {
     expect(refuse([auto], fakePolicy, { model: auto.id, resolution: '720p', aspectRatio: 'auto' })).toContain(
       `The catalog lists no 720p size at auto for ${auto.id}`,
     );
-    // Without a resolution the pair rule does not apply, and the listed label is accepted.
-    expect(resolve([auto], fakePolicy, { model: auto.id, aspectRatio: 'auto' }).aspectRatio).toBe('auto');
+    // Alone it is refused too: no size confirms it at any resolution. Without sizes the listed label is accepted.
+    expect(refuse([auto], fakePolicy, { model: auto.id, aspectRatio: 'auto' })).toContain('lists no auto size');
+    const unsized = model({ resolutions: ['720p'], aspectRatios: ['16:9', 'auto'], sizes: null });
+    expect(resolve([unsized], fakePolicy, { model: unsized.id, aspectRatio: 'auto' }).aspectRatio).toBe('auto');
   });
 
   it('does not read a size or a ratio out of a longer string', () => {

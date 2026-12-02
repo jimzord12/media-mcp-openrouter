@@ -4,7 +4,7 @@ title: Validate model capabilities against the OpenRouter catalog
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T21:59:48Z'
+updated_date: '2026-12-02T22:06:02Z'
 labels: []
 dependencies:
   - TASK-4
@@ -82,4 +82,14 @@ SLICES 3 AND 4 DONE (team lead read both diffs; lint, typecheck, 496 unit, 87 in
 TESTER DONE. 123 mutations through shared/scripts/mutate.mjs: 99 killed at first; of 24 survivors 17 were missing tests (added, now killed) and 7 are equivalent (reasons in the pull request). One source defect found and fixed by the team lead: the size rule compared the number of sizes at a ratio with the number of resolutions, so one extra size could confirm a pair that has no size. D4 REVISED: a pair is confirmed only by a single size at that ratio whose short side is the resolution's pixel number, or whose area is within 6% of the 16:9 frame at that resolution (Seedance 2.5 convention, 752x560 for 480p at 4:3). The count rule is gone; a label without a pixel number is never confirmed. The snapshot invariant (confirmed pairs = listed sizes, 15 models) still holds; 6 mutations of the new rule all killed. Unit tests now 520.
 
 POLISHER DONE (comments, spec helpers, docs brought in line; 520 unit tests unchanged, 12 of 12 check mutations killed). Correction to earlier notes: 16 snapshot models list sizes, not 15; 13 list every pair and the three Seedance 2.0 models do not.
+
+REVIEW ROUND 1: REQUEST CHANGES. 0 Critical, 1 Required, 3 Optional, 1 Nit. Reviewer's own run: 30 mutations, 29 killed, 1 equivalent. Required: an aspect ratio given without a resolution passed on a model whose sizes confirm it at only some resolutions (9:21 on Seedance 2.0). Fixed with tests on the real fixture, both directions: one of the two given alone must be confirmed with every value the model lists for the other, otherwise the refusal names where it is offered and asks for the missing setting. 5 mutations of the new rule all killed. Optionals taken: TASK-9 note on providerChooses and on audio false; candidates recorded below; the nit's assertion tightened. Unit tests now 523.
+
+CANDIDATE MODEL IDS (Decision 10; verified against the catalog snapshot of 2 December 2026, no paid request; the owner chooses; details and prices in docs/MODELS.md):
+- google/gemini-omni-1.2-flash: first and last frame, 3-15 s, 360p/720p/1080p/4K at 16:9 and 9:16, audio (probably always on).
+- tbc/mischief-1: first frame, 3 or 5 s, 480p/720p at 16:9, silent. The Worker's image model.
+- alibaba/wan-3.0: first and last frame, 2-30 s, 480p/720p/1080p, audio optional. The Worker's text model.
+- x-ai/grok-imagine-video-1.5-lite: first frame, 1-15 s, 480p/720p/1080p, audio optional.
+- google/veo-3.1-lite: first and last frame, 4/6/8 s, 720p/1080p at 16:9 and 9:16, audio optional and priced separately.
+- Reference images: no model verified, VIDEO_REFERENCE_MODELS stays empty until the owner verifies one.
 <!-- SECTION:NOTES:END -->

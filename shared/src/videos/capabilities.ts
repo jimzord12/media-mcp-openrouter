@@ -123,6 +123,24 @@ function sizesConfirm(sizes: readonly string[], resolution: string, aspectRatio:
   );
 }
 
+/** Why a resolution without an aspect ratio, or the reverse, cannot be accepted. null when the sizes confirm it. */
+function partialPairRefusal(
+  model: VideoModel,
+  sizes: readonly string[],
+  resolution: string | undefined,
+  aspectRatio: string | undefined,
+): string | null {
+  const given = resolution ?? aspectRatio ?? '';
+  const others = (resolution === undefined ? model.resolutions : model.aspectRatios) ?? [];
+  const confirmed = others.filter((other) =>
+    resolution === undefined ? sizesConfirm(sizes, other, given) : sizesConfirm(sizes, given, other),
+  );
+  if (confirmed.length === others.length) return null;
+  const missing = resolution === undefined ? 'a resolution' : 'an aspect ratio';
+  if (confirmed.length === 0) return `The catalog lists no ${given} size for ${model.id}.`;
+  return `${model.id} offers ${given} only at ${confirmed.join(', ')}, so name ${missing}.`;
+}
+
 type Outcome = { refusal: string } | { resolution: string | undefined };
 
 /** Checks the chosen model against the request. A resolution in the result is in the catalog's spelling. */
@@ -192,6 +210,14 @@ function checkModel(model: VideoModel, policy: ModelPolicy, request: VideoReques
       };
     if (resolution !== undefined && model.sizes !== null && !sizesConfirm(model.sizes, resolution, aspectRatio))
       return { refusal: `The catalog lists no ${resolution} size at ${aspectRatio} for ${id}.` };
+  }
+
+  // One of the two is left to the provider. The other must hold at whatever the provider picks, so the sizes must
+  // confirm it with every value the model lists for the missing one.
+  const { sizes } = model;
+  if (sizes !== null && (resolution === undefined) !== (aspectRatio === undefined)) {
+    const partial = partialPairRefusal(model, sizes, resolution, aspectRatio);
+    if (partial !== null) return { refusal: partial };
   }
 
   if (request.generateAudio === true) {
