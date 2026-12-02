@@ -1,0 +1,5 @@
+# Check text out with LF on every platform. The formatter check, the Dockerfile and the
+# scripts expect LF, and Git for Windows would otherwise convert to CRLF on checkout.
+* text=auto eol=lf
+*.png binary
+*.mp4 binary

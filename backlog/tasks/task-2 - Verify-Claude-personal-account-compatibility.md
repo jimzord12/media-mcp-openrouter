@@ -4,6 +4,7 @@ title: Verify Claude personal-account compatibility
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
+updated_date: '2026-12-02T13:48:13Z'
 labels: []
 dependencies:
   - TASK-1
@@ -25,3 +26,9 @@ Claude is the primary shared client. Prove the request-header path with syntheti
 - [ ] #2 Record observed attachment transfer for one and multiple images and first, last and reference roles.
 - [ ] #3 Play a fixture through the mobile fallback. Note iOS coverage if a device is available.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 recheck: adb devices lists no device. The shared service now has x-api-key authentication and a user-scoped mobile_fixture tool to test against once a personal Claude account and Android device are available. It needs a public HTTPS endpoint or tunnel for Claude to reach it, which is the owner's call.
+<!-- SECTION:NOTES:END -->

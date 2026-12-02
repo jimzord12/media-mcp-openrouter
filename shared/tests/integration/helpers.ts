@@ -1,0 +1,33 @@
+import { randomBytes } from 'node:crypto';
+import pg from 'pg';
+import { connectDatabase, type DatabaseHandle } from '../../src/db/client.ts';
+
+// TEST_DATABASE_URL names a disposable PostgreSQL 18 server; require-database.ts fails the run
+// without it. Each suite creates and drops its own database there.
+const adminUrl = process.env.TEST_DATABASE_URL as string;
+
+async function admin(statement: string): Promise<void> {
+  const client = new pg.Client({ connectionString: adminUrl });
+  await client.connect();
+  try {
+    await client.query(statement);
+  } finally {
+    await client.end();
+  }
+}
+
+export async function createTestDatabase(): Promise<{ handle: DatabaseHandle; drop: () => Promise<void> }> {
+  const name = `media_test_${randomBytes(6).toString('hex')}`;
+  await admin(`create database ${name}`);
+  const url = new URL(adminUrl);
+  url.pathname = `/${name}`;
+  const handle = connectDatabase({ databaseUrl: url.toString(), databasePoolMax: 4 });
+  return {
+    handle,
+    // An arrow function, so callers can destructure it safely.
+    drop: async () => {
+      await handle.close();
+      await admin(`drop database if exists ${name} with (force)`);
+    },
+  };
+}

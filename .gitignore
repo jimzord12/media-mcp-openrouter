@@ -6,3 +6,7 @@ node_modules/
 *.sqlite*
 /.agents/skills/
 /.local/
+!.env.example
+/.claude/skills/
+/.claude/settings.local.json
+.review-*/

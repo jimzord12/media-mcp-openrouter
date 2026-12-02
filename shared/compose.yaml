@@ -1,0 +1,55 @@
+# Local development stack. The database credentials below exist only inside this stack.
+name: media-mcp
+
+x-app: &app
+  build: .
+  # One tag, so the migrate and app services share a single build.
+  image: media-mcp-shared:local
+  environment: &app-env
+    DATABASE_URL: postgres://media:media-local-dev@postgres:5432/media
+    MEDIA_PROVIDER: fake
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: media
+      POSTGRES_PASSWORD: media-local-dev
+      POSTGRES_DB: media
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54329}:5432"
+    volumes:
+      # PostgreSQL 18 images keep versioned data under /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U media -d media"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *app
+    command: ["node", "dist/db/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    <<: *app
+    environment:
+      <<: *app-env
+      # Generate one for local use: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+      ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:?Set ADMIN_BEARER_TOKEN to 32 random bytes in base64url}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

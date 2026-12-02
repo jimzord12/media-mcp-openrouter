@@ -1,0 +1,46 @@
+{
+  "name": "media-mcp-shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "node scripts/lint.mjs && biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts",
+    "start": "node dist/main.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node dist/db/migrate.js",
+    "db:migrate:dev": "node --env-file-if-exists=.env src/db/migrate.ts",
+    "smoke:compose": "node scripts/compose-smoke.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@modelcontextprotocol/server": "2.4.0",
+    "drizzle-orm": "0.45.4",
+    "drizzle-zod": "0.8.3",
+    "hono": "4.13.23",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "pino-pretty": "13.2.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
