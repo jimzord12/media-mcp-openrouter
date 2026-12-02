@@ -4,7 +4,7 @@ title: Validate model capabilities against the OpenRouter catalog
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T19:07:01Z'
+updated_date: '2026-12-02T21:35:37Z'
 labels: []
 dependencies:
   - TASK-4
@@ -76,4 +76,6 @@ D5 REVISED after the manager's question (audio and price). Catalog pricing check
 SLICES 1 AND 2 DONE (checked by the team lead: diff read, lint, typecheck, 318 unit, 87 integration, build all pass).
 - shared/scripts/mutate.mjs + "mutate" script. It runs Vitest through Node, not pnpm: pnpm 12 in a copy with a linked node_modules starts a reinstall into the real node_modules. Never run pnpm inside a .review-mutate-* copy.
 - listVideoModels() on the provider seam, shared/src/openrouter/catalog.ts, fake fixture/* catalog, shared/tests/fixtures/openrouter-video-models.json (live snapshot, descriptions emptied, checked for private data: none).
+
+SLICES 3 AND 4 DONE (team lead read both diffs; lint, typecheck, 496 unit, 87 integration, build pass). Slice 3: shared/src/openrouter/catalog-cache.ts (single flight, TTL, max-stale, 60 s cooldown after a failed refresh, empty list counts as failure, frozen copy), six config variables, selectModelPolicy in provider.ts with fixture fallbacks only for the fake. Slice 4: shared/src/videos/capabilities.ts (resolveVideoRequest, compatibleModels). The size invariant holds for all 15 snapshot models that list sizes. Nothing is wired into main.ts: TASK-9 constructs the cache and calls the validation. Remaining: docs/MODELS.md, tester, polisher, review loop, verification, pull request.
 <!-- SECTION:NOTES:END -->
