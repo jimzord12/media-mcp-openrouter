@@ -4,7 +4,7 @@ title: Validate model capabilities against the OpenRouter catalog
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T21:53:07Z'
+updated_date: '2026-12-02T21:59:48Z'
 labels: []
 dependencies:
   - TASK-4
@@ -80,4 +80,6 @@ SLICES 1 AND 2 DONE (checked by the team lead: diff read, lint, typecheck, 318 u
 SLICES 3 AND 4 DONE (team lead read both diffs; lint, typecheck, 496 unit, 87 integration, build pass). Slice 3: shared/src/openrouter/catalog-cache.ts (single flight, TTL, max-stale, 60 s cooldown after a failed refresh, empty list counts as failure, frozen copy), six config variables, selectModelPolicy in provider.ts with fixture fallbacks only for the fake. Slice 4: shared/src/videos/capabilities.ts (resolveVideoRequest, compatibleModels). The size invariant holds for all 15 snapshot models that list sizes. Nothing is wired into main.ts: TASK-9 constructs the cache and calls the validation. Remaining: docs/MODELS.md, tester, polisher, review loop, verification, pull request.
 
 TESTER DONE. 123 mutations through shared/scripts/mutate.mjs: 99 killed at first; of 24 survivors 17 were missing tests (added, now killed) and 7 are equivalent (reasons in the pull request). One source defect found and fixed by the team lead: the size rule compared the number of sizes at a ratio with the number of resolutions, so one extra size could confirm a pair that has no size. D4 REVISED: a pair is confirmed only by a single size at that ratio whose short side is the resolution's pixel number, or whose area is within 6% of the 16:9 frame at that resolution (Seedance 2.5 convention, 752x560 for 480p at 4:3). The count rule is gone; a label without a pixel number is never confirmed. The snapshot invariant (confirmed pairs = listed sizes, 15 models) still holds; 6 mutations of the new rule all killed. Unit tests now 520.
+
+POLISHER DONE (comments, spec helpers, docs brought in line; 520 unit tests unchanged, 12 of 12 check mutations killed). Correction to earlier notes: 16 snapshot models list sizes, not 15; 13 list every pair and the three Seedance 2.0 models do not.
 <!-- SECTION:NOTES:END -->

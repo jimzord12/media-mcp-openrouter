@@ -12,8 +12,15 @@ const cooldownMs = 60_000;
 
 type Outcome = VideoModel[] | Error;
 
+interface SetupOptions {
+  ttlMs?: number;
+  maxStaleMs?: number;
+  /** How far the clock moves during each provider call. */
+  fetchMs?: number;
+}
+
 /** A stub client that answers from a queue of outcomes, and a clock the test moves by hand. */
-function setup(outcomes: Outcome[] = []) {
+function setup(outcomes: Outcome[] = [], options: SetupOptions = {}) {
   let time = 1_000_000;
   const queue = [...outcomes];
   const calls: number[] = [];
@@ -22,11 +29,18 @@ function setup(outcomes: Outcome[] = []) {
     async listVideoModels(): Promise<VideoModel[]> {
       calls.push(time);
       const next = queue.shift() ?? structuredClone(fakeVideoModels as VideoModel[]);
+      time += options.fetchMs ?? 0;
       if (next instanceof Error) throw next;
       return next;
     },
   };
-  const catalog = createModelCatalog({ client, ttlMs, maxStaleMs, logger: log.logger, now: () => time });
+  const catalog = createModelCatalog({
+    client,
+    ttlMs: options.ttlMs ?? ttlMs,
+    maxStaleMs: options.maxStaleMs ?? maxStaleMs,
+    logger: log.logger,
+    now: () => time,
+  });
   return {
     catalog,
     calls,
@@ -166,25 +180,9 @@ describe('createModelCatalog', () => {
   });
 
   it('applies the staleness limit even to a copy inside a TTL configured above it', async () => {
-    const log = captureLog();
-    let time = 0;
-    const outcomes: Outcome[] = [models('a/one'), new OpenRouterError()];
-    const client = {
-      async listVideoModels(): Promise<VideoModel[]> {
-        const next = outcomes.shift() as Outcome;
-        if (next instanceof Error) throw next;
-        return next;
-      },
-    };
-    const catalog = createModelCatalog({
-      client,
-      ttlMs: 10_000,
-      maxStaleMs: 5_000,
-      logger: log.logger,
-      now: () => time,
-    });
+    const { catalog, advance } = setup([models('a/one'), new OpenRouterError()], { ttlMs: 10_000, maxStaleMs: 5_000 });
     await catalog.models();
-    time = 5_001;
+    advance(5_001);
     await unavailable(catalog);
   });
 
@@ -227,30 +225,20 @@ describe('createModelCatalog', () => {
   });
 
   it('counts a copy’s age from the start of the fetch that produced it', async () => {
-    const log = captureLog();
-    let time = 0;
-    let calls = 0;
-    const outcomes: Outcome[] = [models('a/one'), models('a/two'), new OpenRouterError()];
-    const client = {
-      async listVideoModels(): Promise<VideoModel[]> {
-        calls += 1;
-        const next = outcomes.shift() as Outcome;
-        // Each provider call takes ten seconds.
-        time += 10_000;
-        if (next instanceof Error) throw next;
-        return next;
-      },
-    };
-    const catalog = createModelCatalog({ client, ttlMs, maxStaleMs, logger: log.logger, now: () => time });
+    // Each provider call takes ten seconds. Times below count from the start of the first fetch.
+    const { catalog, calls, advance } = setup([models('a/one'), models('a/two'), new OpenRouterError()], {
+      fetchMs: 10_000,
+    });
     await catalog.models();
-    // Past the TTL counted from the start of the first fetch, though not from its end.
-    time = ttlMs + 5_000;
+    // Now ttlMs + 5 s: past the TTL counted from the start of the first fetch, though not from its end.
+    advance(ttlMs - 5_000);
     expect(ids(await catalog.models())).toEqual(['a/two']);
-    expect(calls).toBe(2);
-    // The second copy was fetched from ttlMs + 5 s. A refresh starting 5 s before it is too old fails 5 s after.
-    time = ttlMs + 5_000 + maxStaleMs - 5_000;
+    expect(calls).toHaveLength(2);
+    // Now ttlMs + maxStaleMs. The second copy was fetched from ttlMs + 5 s, so a refresh starting 5 s before it is
+    // too old fails 5 s after.
+    advance(maxStaleMs - 15_000);
     await unavailable(catalog);
-    expect(calls).toBe(3);
+    expect(calls).toHaveLength(3);
   });
 
   it('is not changed when the client later changes the objects it returned', async () => {

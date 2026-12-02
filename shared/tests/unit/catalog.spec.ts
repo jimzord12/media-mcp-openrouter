@@ -35,6 +35,7 @@ function listWith(respond: () => Response | Promise<Response>) {
 }
 
 const catalogOf = async (records: unknown[]) => listWith(() => jsonResponse({ data: records })).models;
+const liveCatalog = () => listWith(() => new Response(fixtureText, { status: 200 })).models;
 
 // A minimal record that parses, with every capability declared. Each edge test changes one field.
 const record = (overrides: Record<string, unknown> = {}) => ({
@@ -56,7 +57,7 @@ const record = (overrides: Record<string, unknown> = {}) => ({
 
 describe('listVideoModels against the live catalog fixture', () => {
   it('loads all 30 models in catalog order', async () => {
-    const models = await listWith(() => new Response(fixtureText, { status: 200 })).models;
+    const models = await liveCatalog();
     expect(models).toHaveLength(30);
     expect(models.map((model) => model.id)).toEqual(fixture().data.map((raw) => raw.id));
   });
@@ -92,12 +93,12 @@ describe('listVideoModels against the live catalog fixture', () => {
     ['black-forest-labs/flux-video-edit', { resolutions: null, aspectRatios: null, sizes: null, durations: null }],
     ['google/veo-3.1-lite', { durations: [4, 6, 8] }],
   ])('normalizes %s', async (id, expected) => {
-    const models = await listWith(() => new Response(fixtureText, { status: 200 })).models;
+    const models = await liveCatalog();
     expect(models.find((model) => model.id === id)).toMatchObject(expected);
   });
 
   it('drops the "provider chooses" -1 duration', async () => {
-    const models = await listWith(() => new Response(fixtureText, { status: 200 })).models;
+    const models = await liveCatalog();
     const seedance = models.find((model) => model.id === 'bytedance/seedance-2.5-flash');
     expect(seedance?.durations?.[0]).toBe(4);
     expect(seedance?.durations).not.toContain(-1);
@@ -105,7 +106,7 @@ describe('listVideoModels against the live catalog fixture', () => {
   });
 
   it('returns plain data', async () => {
-    const models = await listWith(() => new Response(fixtureText, { status: 200 })).models;
+    const models = await liveCatalog();
     expect(JSON.parse(JSON.stringify(models))).toEqual(models);
   });
 });

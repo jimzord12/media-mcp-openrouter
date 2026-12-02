@@ -80,6 +80,18 @@ const model = (overrides: Partial<VideoModel>): VideoModel => ({
   ...overrides,
 });
 
+type GridAxes = { [Key in keyof Omit<VideoRequest, 'model'>]-?: readonly (VideoRequest[Key] | undefined)[] };
+
+/** Every combination of the given values. An undefined value leaves its setting out of the request. */
+function requestGrid(axes: GridAxes): VideoRequest[] {
+  let grid: Record<string, unknown>[] = [{}];
+  for (const [key, values] of Object.entries(axes) as [string, readonly unknown[]][])
+    grid = grid.flatMap((partial) =>
+      values.map((value) => (value === undefined ? partial : { ...partial, [key]: value })),
+    );
+  return grid as unknown as VideoRequest[];
+}
+
 describe('request shape', () => {
   it.each<[string, Partial<VideoRequest>]>([
     ['a duplicate first frame', { frameImages: ['first_frame', 'first_frame'] }],
@@ -101,6 +113,23 @@ describe('request shape', () => {
     for (const id of Object.values(ids)) expect(message).not.toContain(id);
   });
 
+  // A caller that skips its own schema must not get a non-boolean audio flag or a crash through to a paid request.
+  it.each<[string, Record<string, unknown>]>([
+    ['generateAudio given as the string "true"', { generateAudio: 'true' }],
+    ['generateAudio given as 1', { generateAudio: 1 }],
+    ['generateAudio given as null', { generateAudio: null }],
+    ['frame images given as null', { frameImages: null }],
+    ['frame images given as a string', { frameImages: 'first_frame' }],
+    ['a numeric model', { model: 7 }],
+    ['a numeric resolution', { resolution: 720 }],
+    ['a numeric aspect ratio', { aspectRatio: 1.78 }],
+  ])('refuses %s before looking at any model', (_name, overrides) => {
+    // The text default does not generate audio, so a truthy flag that slipped through would buy what it cannot make.
+    const message = refuse(fakes, fakePolicy, overrides as Partial<VideoRequest>);
+    expect(message).toContain('Nothing was submitted');
+    for (const id of Object.values(ids)) expect(message).not.toContain(id);
+  });
+
   it('names the duplicated role', () => {
     expect(refuse(fakes, fakePolicy, { frameImages: ['last_frame', 'last_frame'] })).toContain('last_frame');
   });
@@ -118,6 +147,15 @@ describe('input mode and model choice', () => {
   ])('a %s request uses its own mode default', (_name, overrides, mode, chosen) => {
     const resolved = resolve(fakes, fakePolicy, overrides);
     expect(resolved).toMatchObject({ mode, model: chosen, usedDefaultModel: true });
+  });
+
+  it('treats a single reference image as a reference request and uses the reference default', () => {
+    expect(resolve(fakes, fakePolicy, { referenceImages: 1 })).toMatchObject({
+      mode: 'reference',
+      model: ids.referenceVideo,
+      usedDefaultModel: true,
+      referenceImages: 1,
+    });
   });
 
   it('treats frames with references as an image request', () => {
@@ -173,7 +211,7 @@ describe('input mode and model choice', () => {
   });
 });
 
-describe('rule 1: usable for generation', () => {
+describe('usable for generation', () => {
   it('refuses a model without declared durations', () => {
     const message = refuse(fakes, fakePolicy, { model: ids.avatar });
     expect(message).toContain(ids.avatar);
@@ -190,7 +228,7 @@ describe('rule 1: usable for generation', () => {
   });
 });
 
-describe('rule 2: frame images', () => {
+describe('frame images', () => {
   it('accepts first and last frames on a model with both, first before last', () => {
     const resolved = resolve(fakes, fakePolicy, { model: ids.frameVideo, frameImages: ['last_frame', 'first_frame'] });
     expect(resolved.frameImages).toEqual(['first_frame', 'last_frame']);
@@ -222,7 +260,7 @@ describe('rule 2: frame images', () => {
   });
 });
 
-describe('rule 3: reference images', () => {
+describe('reference images', () => {
   it('accepts a count equal to maxImages', () => {
     expect(resolve(fakes, fakePolicy, { model: ids.referenceVideo, referenceImages: 3 })).toMatchObject({
       referenceImages: 3,
@@ -272,7 +310,7 @@ describe('rule 3: reference images', () => {
   });
 });
 
-describe('rule 4: duration', () => {
+describe('duration', () => {
   it('accepts a listed duration', () => {
     expect(resolve(fakes, fakePolicy, { model: ids.textVideo, duration: 5 }).duration).toBe(5);
   });
@@ -285,7 +323,7 @@ describe('rule 4: duration', () => {
   });
 });
 
-describe('rule 5: resolution', () => {
+describe('resolution', () => {
   it('matches case-insensitively and returns the catalog spelling', () => {
     expect(resolve(fakes, fakePolicy, { model: ids.textVideo, resolution: '720P' }).resolution).toBe('720p');
     const fourK = model({ resolutions: ['4K'] });
@@ -306,7 +344,7 @@ describe('rule 5: resolution', () => {
   });
 });
 
-describe('rule 6: aspect ratio', () => {
+describe('aspect ratio', () => {
   it('accepts a listed ratio', () => {
     expect(resolve(fakes, fakePolicy, { model: ids.textVideo, aspectRatio: '9:16' }).aspectRatio).toBe('9:16');
   });
@@ -327,7 +365,7 @@ describe('rule 6: aspect ratio', () => {
   });
 });
 
-describe('rule 7: resolution with aspect ratio', () => {
+describe('resolution with aspect ratio', () => {
   it('accepts a pair confirmed by a size whose area is that of the 16:9 frame at the resolution', () => {
     // Seedance 2.5 lists 752x560 for 480p at 4:3: the short side is not 480, the area is that of 854x480.
     const area = model({
@@ -406,9 +444,65 @@ describe('rule 7: resolution with aspect ratio', () => {
     expect(resolve([partial], fakePolicy, { model: partial.id, resolution: '480p' }).resolution).toBe('480p');
     expect(resolve([partial], fakePolicy, { model: partial.id, aspectRatio: '1:1' }).aspectRatio).toBe('1:1');
   });
+
+  it('reads 4K as 2160 pixels on its own, without another size to lean on', () => {
+    const fourK = model({
+      resolutions: ['720p', '4K'],
+      aspectRatios: ['16:9', '1:1'],
+      sizes: ['1280x720', '3840x2160', '2160x2160'],
+    });
+    expect(resolve([fourK], fakePolicy, { model: fourK.id, resolution: '4K', aspectRatio: '1:1' }).resolution).toBe(
+      '4K',
+    );
+    refuse([fourK], fakePolicy, { model: fourK.id, resolution: '720p', aspectRatio: '1:1' });
+  });
+
+  it('does not confirm a pair at an aspect ratio label that is not a number pair', () => {
+    const auto = model({ resolutions: ['720p'], aspectRatios: ['16:9', 'auto'], sizes: ['1280x720'] });
+    expect(refuse([auto], fakePolicy, { model: auto.id, resolution: '720p', aspectRatio: 'auto' })).toContain(
+      `The catalog lists no 720p size at auto for ${auto.id}`,
+    );
+    // Without a resolution the pair rule does not apply, and the listed label is accepted.
+    expect(resolve([auto], fakePolicy, { model: auto.id, aspectRatio: 'auto' }).aspectRatio).toBe('auto');
+  });
+
+  it('does not read a size or a ratio out of a longer string', () => {
+    const odd = model({
+      resolutions: ['720p'],
+      aspectRatios: ['16:9', '1:1', 'about 4:3'],
+      sizes: ['1280x720', '720x720 (beta)', '960x720'],
+    });
+    refuse([odd], fakePolicy, { model: odd.id, resolution: '720p', aspectRatio: '1:1' });
+    refuse([odd], fakePolicy, { model: odd.id, resolution: '720p', aspectRatio: 'about 4:3' });
+  });
+
+  it('does not count more sizes at a ratio than resolutions as covering every resolution', () => {
+    const extra = model({
+      resolutions: ['480p', '720p'],
+      aspectRatios: ['1:1'],
+      sizes: ['720x720', '1080x1080', '1440x1440'],
+    });
+    refuse([extra], fakePolicy, { model: extra.id, resolution: '480p', aspectRatio: '1:1' });
+  });
+
+  // Each size is matched on its own. Comparing how many sizes a ratio has with how many resolutions there are would
+  // let a size for another resolution confirm a pair that has no size.
+  it('does not confirm a resolution that has no size at the ratio when the size count happens to match', () => {
+    const mismatched = model({
+      resolutions: ['480p', '720p'],
+      aspectRatios: ['16:9', '1:1'],
+      sizes: ['854x480', '1280x720', '720x720', '1080x1080'],
+    });
+    expect(
+      resolve([mismatched], fakePolicy, { model: mismatched.id, resolution: '720p', aspectRatio: '1:1' }).resolution,
+    ).toBe('720p');
+    expect(
+      refuse([mismatched], fakePolicy, { model: mismatched.id, resolution: '480p', aspectRatio: '1:1' }),
+    ).toContain(`The catalog lists no 480p size at 1:1 for ${mismatched.id}`);
+  });
 });
 
-describe('rule 8: audio', () => {
+describe('audio', () => {
   it.each<[string, boolean | null]>([
     [ids.textVideo, false],
     [ids.frameVideo, true],
@@ -437,7 +531,7 @@ describe('rule 8: audio', () => {
   });
 });
 
-describe('rule 9: settings left out', () => {
+describe('settings left out', () => {
   it('stays absent and lists what the provider chooses', () => {
     const resolved = resolve(fakes, fakePolicy, { model: ids.textVideo });
     expect(resolved).toEqual({
@@ -450,6 +544,19 @@ describe('rule 9: settings left out', () => {
       providerChooses: ['duration', 'resolution', 'aspectRatio'],
     });
     expect(Object.keys(resolved)).not.toContain('duration');
+  });
+
+  it('has no duration, resolution or aspectRatio key, not even an undefined one', () => {
+    const resolved = resolve(fakes, fakePolicy, { model: ids.textVideo });
+    expect(Object.keys(resolved).sort()).toEqual([
+      'frameImages',
+      'generateAudio',
+      'mode',
+      'model',
+      'providerChooses',
+      'referenceImages',
+      'usedDefaultModel',
+    ]);
   });
 
   it('lists only what was left out', () => {
@@ -484,35 +591,30 @@ describe('compatibleModels', () => {
   });
 
   it('agrees with resolveVideoRequest for every model over a grid of real requests', () => {
-    const frames: FrameRole[][] = [[], ['first_frame'], ['last_frame'], ['first_frame', 'last_frame']];
+    const grid = requestGrid({
+      frameImages: [[], ['first_frame'], ['last_frame'], ['first_frame', 'last_frame']],
+      referenceImages: [0, 2],
+      duration: [undefined, 5, 8],
+      resolution: [undefined, '720p', '4k'],
+      aspectRatio: [undefined, '16:9', '9:21'],
+      generateAudio: [undefined, true, false],
+    });
+    expect(grid).toHaveLength(4 * 2 * 3 ** 4);
     let accepted = 0;
     let refused = 0;
-    for (const frameImages of frames)
-      for (const referenceImages of [0, 2])
-        for (const duration of [undefined, 5, 8])
-          for (const resolution of [undefined, '720p', '4k'])
-            for (const aspectRatio of [undefined, '16:9', '9:21'])
-              for (const generateAudio of [undefined, true, false]) {
-                const base: VideoRequest = {
-                  frameImages,
-                  referenceImages,
-                  ...(duration === undefined ? {} : { duration }),
-                  ...(resolution === undefined ? {} : { resolution }),
-                  ...(aspectRatio === undefined ? {} : { aspectRatio }),
-                  ...(generateAudio === undefined ? {} : { generateAudio }),
-                };
-                const compatible = new Set(compatibleModels(realModels, realPolicy, base));
-                for (const { id } of realModels) {
-                  const call = () => resolveVideoRequest(realModels, realPolicy, { ...base, model: id });
-                  if (compatible.has(id)) {
-                    expect(call().model).toBe(id);
-                    accepted += 1;
-                  } else {
-                    expect(call).toThrow(AppError);
-                    refused += 1;
-                  }
-                }
-              }
+    for (const base of grid) {
+      const compatible = new Set(compatibleModels(realModels, realPolicy, base));
+      for (const { id } of realModels) {
+        const call = () => resolveVideoRequest(realModels, realPolicy, { ...base, model: id });
+        if (compatible.has(id)) {
+          expect(call().model).toBe(id);
+          accepted += 1;
+        } else {
+          expect(call).toThrow(AppError);
+          refused += 1;
+        }
+      }
+    }
     // The grid must exercise both sides.
     expect(accepted).toBeGreaterThan(100);
     expect(refused).toBeGreaterThan(100);
@@ -573,11 +675,14 @@ describe('the real catalog fixture', () => {
     );
   });
 
-  it.each(['heygen/heygen-avatar-6', 'black-forest-labs/flux-video-edit'])('refuses %s under rule 1', (id) => {
-    expect(refuse(realModels, realPolicy, { model: id })).toContain(
-      'does not show that this model generates video from a prompt',
-    );
-  });
+  it.each(['heygen/heygen-avatar-6', 'black-forest-labs/flux-video-edit'])(
+    'refuses %s as not usable for generation',
+    (id) => {
+      expect(refuse(realModels, realPolicy, { model: id })).toContain(
+        'does not show that this model generates video from a prompt',
+      );
+    },
+  );
 
   it.each(['alibaba/happyhorse-1.1', 'tbc/mischief-1'])('refuses audio on %s', (id) => {
     expect(refuse(realModels, realPolicy, { model: id, generateAudio: true })).toContain(id);
@@ -653,109 +758,6 @@ describe('refusal messages', () => {
   });
 });
 
-describe('request values of the wrong type', () => {
-  // A caller that skips its own schema must not get a non-boolean audio flag or a crash through to a paid request.
-  it.each<[string, Record<string, unknown>]>([
-    ['generateAudio given as the string "true"', { generateAudio: 'true' }],
-    ['generateAudio given as 1', { generateAudio: 1 }],
-    ['generateAudio given as null', { generateAudio: null }],
-    ['frame images given as null', { frameImages: null }],
-    ['frame images given as a string', { frameImages: 'first_frame' }],
-    ['a numeric model', { model: 7 }],
-    ['a numeric resolution', { resolution: 720 }],
-    ['a numeric aspect ratio', { aspectRatio: 1.78 }],
-  ])('refuses %s before looking at any model', (_name, overrides) => {
-    // The text default does not generate audio, so a truthy flag that slipped through would buy what it cannot make.
-    const message = refuse(fakes, fakePolicy, overrides as Partial<VideoRequest>);
-    expect(message).toContain('Nothing was submitted');
-    for (const id of Object.values(ids)) expect(message).not.toContain(id);
-  });
-});
-
-describe('a single reference image', () => {
-  it('is a reference request and uses the reference default', () => {
-    expect(resolve(fakes, fakePolicy, { referenceImages: 1 })).toMatchObject({
-      mode: 'reference',
-      model: ids.referenceVideo,
-      usedDefaultModel: true,
-      referenceImages: 1,
-    });
-  });
-});
-
-describe('settings the user left out carry no key', () => {
-  it('has no duration, resolution or aspectRatio key, not even an undefined one', () => {
-    const resolved = resolve(fakes, fakePolicy, { model: ids.textVideo });
-    expect(Object.keys(resolved).sort()).toEqual([
-      'frameImages',
-      'generateAudio',
-      'mode',
-      'model',
-      'providerChooses',
-      'referenceImages',
-      'usedDefaultModel',
-    ]);
-  });
-});
-
-describe('rule 7: odd catalog sizes never widen a pair', () => {
-  it('reads 4K as 2160 pixels on its own, without another size to lean on', () => {
-    const fourK = model({
-      resolutions: ['720p', '4K'],
-      aspectRatios: ['16:9', '1:1'],
-      sizes: ['1280x720', '3840x2160', '2160x2160'],
-    });
-    expect(resolve([fourK], fakePolicy, { model: fourK.id, resolution: '4K', aspectRatio: '1:1' }).resolution).toBe(
-      '4K',
-    );
-    refuse([fourK], fakePolicy, { model: fourK.id, resolution: '720p', aspectRatio: '1:1' });
-  });
-
-  it('does not confirm a pair at an aspect ratio label that is not a number pair', () => {
-    const auto = model({ resolutions: ['720p'], aspectRatios: ['16:9', 'auto'], sizes: ['1280x720'] });
-    expect(refuse([auto], fakePolicy, { model: auto.id, resolution: '720p', aspectRatio: 'auto' })).toContain(
-      `The catalog lists no 720p size at auto for ${auto.id}`,
-    );
-    // Without a resolution the pair rule does not apply, and the listed label is accepted.
-    expect(resolve([auto], fakePolicy, { model: auto.id, aspectRatio: 'auto' }).aspectRatio).toBe('auto');
-  });
-
-  it('does not read a size or a ratio out of a longer string', () => {
-    const odd = model({
-      resolutions: ['720p'],
-      aspectRatios: ['16:9', '1:1', 'about 4:3'],
-      sizes: ['1280x720', '720x720 (beta)', '960x720'],
-    });
-    refuse([odd], fakePolicy, { model: odd.id, resolution: '720p', aspectRatio: '1:1' });
-    refuse([odd], fakePolicy, { model: odd.id, resolution: '720p', aspectRatio: 'about 4:3' });
-  });
-
-  it('does not count more sizes at a ratio than resolutions as covering every resolution', () => {
-    const extra = model({
-      resolutions: ['480p', '720p'],
-      aspectRatios: ['1:1'],
-      sizes: ['720x720', '1080x1080', '1440x1440'],
-    });
-    refuse([extra], fakePolicy, { model: extra.id, resolution: '480p', aspectRatio: '1:1' });
-  });
-
-  // Found by the TASK-7 tester: an earlier rule compared the number of sizes at the ratio with the number of
-  // resolutions, so a size for a resolution the model does not list confirmed a pair that has no size.
-  it('does not confirm a resolution that has no size at the ratio when the size count happens to match', () => {
-    const mismatched = model({
-      resolutions: ['480p', '720p'],
-      aspectRatios: ['16:9', '1:1'],
-      sizes: ['854x480', '1280x720', '720x720', '1080x1080'],
-    });
-    expect(
-      resolve([mismatched], fakePolicy, { model: mismatched.id, resolution: '720p', aspectRatio: '1:1' }).resolution,
-    ).toBe('720p');
-    expect(
-      refuse([mismatched], fakePolicy, { model: mismatched.id, resolution: '480p', aspectRatio: '1:1' }),
-    ).toContain(`The catalog lists no 480p size at 1:1 for ${mismatched.id}`);
-  });
-});
-
 describe('a request without a model', () => {
   const policy: ModelPolicy = {
     defaults: { text: 'alibaba/wan-3.0', image: 'google/veo-3.1-lite', reference: 'alibaba/wan-3.0' },
@@ -763,43 +765,38 @@ describe('a request without a model', () => {
   };
 
   it('resolves only to the default for its mode, with exactly the settings asked for, over a grid', () => {
-    const frames: FrameRole[][] = [[], ['first_frame'], ['last_frame'], ['last_frame', 'first_frame']];
+    const grid = requestGrid({
+      frameImages: [[], ['first_frame'], ['last_frame'], ['last_frame', 'first_frame']],
+      referenceImages: [0, 1, 5],
+      duration: [undefined, 4, 8],
+      resolution: [undefined, '720P', '1080p'],
+      aspectRatio: [undefined, '16:9', '1:1'],
+      generateAudio: [undefined, true, false],
+    });
+    expect(grid).toHaveLength(4 * 3 ** 5);
     let accepted = 0;
     let refused = 0;
-    for (const frameImages of frames)
-      for (const referenceImages of [0, 1, 5])
-        for (const duration of [undefined, 4, 8])
-          for (const resolution of [undefined, '720P', '1080p'])
-            for (const aspectRatio of [undefined, '16:9', '1:1'])
-              for (const generateAudio of [undefined, true, false]) {
-                const asked: VideoRequest = {
-                  frameImages,
-                  referenceImages,
-                  ...(duration === undefined ? {} : { duration }),
-                  ...(resolution === undefined ? {} : { resolution }),
-                  ...(aspectRatio === undefined ? {} : { aspectRatio }),
-                  ...(generateAudio === undefined ? {} : { generateAudio }),
-                };
-                const mode = frameImages.length > 0 ? 'image' : referenceImages > 0 ? 'reference' : 'text';
-                let resolved: ReturnType<typeof resolveVideoRequest>;
-                try {
-                  resolved = resolveVideoRequest(realModels, policy, asked);
-                } catch (error) {
-                  expect(error).toBeInstanceOf(AppError);
-                  refused += 1;
-                  continue;
-                }
-                accepted += 1;
-                expect(resolved.model).toBe(policy.defaults[mode]);
-                expect(resolved.usedDefaultModel).toBe(true);
-                expect(resolved.mode).toBe(mode);
-                expect([...resolved.frameImages].sort()).toEqual([...frameImages].sort());
-                expect(resolved.referenceImages).toBe(referenceImages);
-                expect(resolved.duration).toBe(duration);
-                expect(resolved.resolution?.toLowerCase()).toBe(resolution?.toLowerCase());
-                expect(resolved.aspectRatio).toBe(aspectRatio);
-                expect(resolved.generateAudio).toBe(generateAudio ?? false);
-              }
+    for (const asked of grid) {
+      const mode = asked.frameImages.length > 0 ? 'image' : asked.referenceImages > 0 ? 'reference' : 'text';
+      let resolved: ReturnType<typeof resolveVideoRequest>;
+      try {
+        resolved = resolveVideoRequest(realModels, policy, asked);
+      } catch (error) {
+        expect(error).toBeInstanceOf(AppError);
+        refused += 1;
+        continue;
+      }
+      accepted += 1;
+      expect(resolved.model).toBe(policy.defaults[mode]);
+      expect(resolved.usedDefaultModel).toBe(true);
+      expect(resolved.mode).toBe(mode);
+      expect([...resolved.frameImages].sort()).toEqual([...asked.frameImages].sort());
+      expect(resolved.referenceImages).toBe(asked.referenceImages);
+      expect(resolved.duration).toBe(asked.duration);
+      expect(resolved.resolution?.toLowerCase()).toBe(asked.resolution?.toLowerCase());
+      expect(resolved.aspectRatio).toBe(asked.aspectRatio);
+      expect(resolved.generateAudio).toBe(asked.generateAudio ?? false);
+    }
     expect(accepted).toBeGreaterThan(50);
     expect(refused).toBeGreaterThan(50);
   });

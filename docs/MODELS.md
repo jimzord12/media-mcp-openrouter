@@ -10,11 +10,11 @@ Nothing here is wired into a tool yet. TASK-9 builds the generate tool and the m
 
 | Field | Shape seen | How the service reads it |
 |---|---|---|
-| `id`, `name` | strings | A record without a usable `id` or `name` is dropped. The rest of the catalog still loads. |
+| `id`, `name` | strings | A record whose `id` is not a non-empty string, or whose `name` is not a string, is dropped. The rest of the catalog still loads. Of two records with one `id`, the first is kept. |
 | `input_modalities` | `[{ type, supported_inputs? }]`, type is `text`, `image`, `video` or `audio` | The known types. The `image` entry may carry `supported_inputs.role.values`. |
 | `supported_frame_images` | `first_frame`, `last_frame`, or null | A role counts only when this list and the image modality's role values both state it. They agreed in all 30 records. |
 | `supported_durations` | integers, or null (6 models) | Positive whole seconds. `-1` (provider chooses the length) is dropped. |
-| `supported_resolutions`, `supported_aspect_ratios` | strings, or null | As given. |
+| `supported_resolutions`, `supported_aspect_ratios` | strings, or null | As given, without empty strings or repeats. |
 | `supported_sizes` | `WxH` strings, or null (14 models) | Used to confirm a resolution together with an aspect ratio. |
 | `generate_audio` | true, false, or null (3 models) | Exactly as stated. Null means the catalog does not say. |
 | `output_modalities[0].supported_parameters` | enums repeating the lists above | Not read. A test checks that they equal the top-level lists for every record. |
@@ -34,7 +34,7 @@ The response carried no `Cache-Control`, `ETag`, `Age` or `Expires` header, and 
 - The cache is in process and refreshes on demand only. Concurrent callers share one fetch.
 - After a failed refresh the provider is not called again for 60 seconds.
 - An empty catalog counts as a failed refresh.
-- With no usable copy, validation refuses with a 503 and says that nothing was submitted.
+- With no usable copy, the catalog refuses with a 503 and says that nothing was submitted.
 
 Reason for serving a stale copy for a day: models are added to the catalog far more often than a capability is removed, and a short provider outage should not stop every request. The limit exists because an old copy could approve a setting a model has dropped. OpenRouter still validates the request on submission.
 
@@ -45,7 +45,7 @@ Reason for serving a stale copy for a day: models are added to the catalog far m
 1. **Model.** An explicit model is the only one considered. Without one, the default for the input mode is used: `VIDEO_DEFAULT_MODEL_TEXT` for a prompt alone, `VIDEO_DEFAULT_MODEL_IMAGE` when a frame image is supplied, `VIDEO_DEFAULT_MODEL_REFERENCE` for reference images without frames. A missing default, a model that is not in the catalog, or a default that fails a check is refused.
 2. **Frames.** Each role at most once, and each must be a role the model declares.
 3. **Reference images.** Only on a model listed in `VIDEO_REFERENCE_MODELS`, up to its count, and together with frames only when the entry says `+frames`.
-4. **Duration, resolution, aspect ratio.** Each must be in the model's list. A list the catalog does not declare cannot confirm a choice, so the choice is refused.
+4. **Duration, resolution, aspect ratio.** Each must be in the model's list. A resolution matches regardless of case, and the result uses the catalog's spelling. A list the catalog does not declare cannot confirm a choice, so the choice is refused.
 5. **Resolution with aspect ratio.** When the model lists sizes, the pair must be confirmed by them, as described below.
 6. **Audio.** See below.
 7. **Settings the user leaves out** are not invented. The result names them in `providerChooses`, so the tool in TASK-9 can require them or tell the user.
@@ -60,7 +60,7 @@ Decision 9 of the specification asks for the evidence behind each one. The API f
 
 **Models that are not prompt-to-video.** The catalog cannot say that a model requires a video or audio input. Six models declare no durations, and they are exactly the avatar, edit and upscale models: `heygen/heygen-avatar-6-turbo`, `heygen/heygen-avatar-6`, `heygen/avatar-iv`, `black-forest-labs/flux-video-edit`, `black-forest-labs/flux-video-upscale`, `runway/aleph-2`. A model is offered only when it has text input and declares durations.
 
-**Resolution with aspect ratio.** The catalog lists resolutions, aspect ratios and sizes separately, and does not say which size belongs to which pair. For 12 of the 15 models with sizes, the number of sizes equals resolutions times ratios. The three Seedance 2.0 models list 9:21 only as 720x1680. The sizes follow two conventions: the short side is the resolution's pixel number (720x1680 for 720p), or the area is that of the 16:9 frame at the resolution (752x560 for 480p at 4:3, the area of 854x480). Rule: a pair is confirmed when one size is at that ratio (within 3%) and matches the resolution by either convention (the area within 6%). Each size is matched on its own, so a size for another resolution confirms nothing, and a resolution label without a pixel number cannot be confirmed. A test checks for every model with sizes that the confirmed pairs number exactly the listed sizes. A model without sizes has each value checked against its own list.
+**Resolution with aspect ratio.** The catalog lists resolutions, aspect ratios and sizes separately, and does not say which size belongs to which pair. For 13 of the 16 models with sizes, the number of sizes equals resolutions times ratios. The three Seedance 2.0 models list 9:21 only as 720x1680. The sizes follow two conventions: the short side is the resolution's pixel number (720x1680 for 720p), or the area is that of the 16:9 frame at the resolution (752x560 for 480p at 4:3, the area of 854x480). Rule: a pair is confirmed when one size is at that ratio (within 3%) and matches the resolution by either convention (the area within 6%). Each size is matched on its own, so a size for another resolution confirms nothing, and a resolution label without a pixel number cannot be confirmed. A test checks for every model with sizes that the confirmed pairs number exactly the listed sizes. A model without sizes has each value checked against its own list.
 
 **Audio.** The API reference says an omitted `generate_audio` defaults to the model's capability flag, so leaving it out buys audio wherever the model can make it, and that false is how to ask for a silent video. In the catalog's prices, silent is never dearer than audio: `google/veo-3.1` costs 0.40 with audio and 0.20 without per second, `veo-3.1-fast` 0.12 and 0.10, `veo-3.1-lite` 0.08 and 0.05, and the Seedance token prices are equal. So when the user does not choose, false is sent. Audio true needs the catalog flag to be true. The API reference also says some models always include audio and ignore false. The catalog does not mark them. `google/gemini-omni-1.1-flash` and `1.2-flash` list only "with audio" prices, so they are probably among them. A silent result therefore cannot be guaranteed, at no extra cost.
 
@@ -82,4 +82,4 @@ No model is verified for reference images, so there is no candidate for `VIDEO_D
 
 ## Mutation checks
 
-`pnpm run mutate <mutations.json>` in `shared/` applies exact-string mutations one at a time in a scratch copy, runs both test projects for each, and prints the ones no test caught. The script's header describes the file format. Do not run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it.
+`pnpm run mutate <mutations.json>` in `shared/` applies exact-string mutations one at a time in a scratch copy, runs both test projects for each (only the unit project with `--unit-only`), and prints the ones no test caught. The script's header describes the file format. Do not run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it.

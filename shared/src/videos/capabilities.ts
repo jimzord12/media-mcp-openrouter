@@ -33,8 +33,9 @@ export interface ResolvedVideoRequest {
   /** No duplicates; first_frame before last_frame. */
   frameImages: readonly FrameRole[];
   referenceImages: number;
-  /** Present only when the user chose it. In the catalog's own spelling. */
+  /** Present only when the user chose it, as are resolution and aspectRatio. */
   duration?: number;
+  /** In the catalog's own spelling. */
   resolution?: string;
   aspectRatio?: string;
   /** Always present. Omitted by the user means false: OpenRouter would otherwise default to audio where it can. */
@@ -124,7 +125,7 @@ function sizesConfirm(sizes: readonly string[], resolution: string, aspectRatio:
 
 type Outcome = { refusal: string } | { resolution: string | undefined };
 
-/** Runs checks 1 to 8 of the chosen model against the request. */
+/** Checks the chosen model against the request. A resolution in the result is in the catalog's spelling. */
 function checkModel(model: VideoModel, policy: ModelPolicy, request: VideoRequest): Outcome {
   const { id } = model;
   if (!model.inputs.includes('text') || model.durations === null)

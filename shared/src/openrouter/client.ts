@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import { parseVideoModels, type VideoModel } from './catalog.ts';
 
-export type { VideoModel } from './catalog.ts';
-
 // Every request goes to this fixed HTTPS base. Callers name a path, never a URL, so the key cannot be sent elsewhere.
 const apiBase = 'https://openrouter.ai/api/v1';
 const defaultTimeoutMs = 18_000;
