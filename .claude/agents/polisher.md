@@ -1,6 +1,6 @@
 ---
 name: polisher
-description: Engineer that tidies a finished Backlog task before review without changing behavior. Removes duplication and dead code, fixes names and comments, and brings the docs in line with the code. Spawned by a tech lead under the Company protocol, after the tester and before the review.
+description: Engineer that tidies a finished Backlog task before review without changing behavior. Removes duplication and dead code, fixes names and comments, and brings the docs in line with the code. Spawned by a team lead under the Company protocol, after the tester and before the review.
 tools: Read, Grep, Glob, Edit, Write, PowerShell
 model: opus
 effort: high

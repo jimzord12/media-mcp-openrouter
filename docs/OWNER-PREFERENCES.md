@@ -49,12 +49,12 @@ Set by the owner on 2 December 2026. The agent profiles in `.claude/agents/` car
 
 | Agent | Model | Effort |
 |---|---|---|
-| Tech lead | Fable, the same as the manager | medium |
+| Team lead | Fable, the same as the manager | medium |
 | Implementer | Opus | medium |
 | Tester, polisher, reviewer | Opus | high |
 | Research agents the manager spawns | Opus | medium |
 
-The owner also wants the tech lead renamed to "team lead" in the protocol and the profiles. That rename is pending.
+The owner calls this role "team lead". It was "tech lead" until 2 December 2026, and older records still use that name.
 
 ## Also
 
