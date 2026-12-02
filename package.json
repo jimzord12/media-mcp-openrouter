@@ -1,0 +1,16 @@
+{
+  "name": "media-mcp-openrouter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

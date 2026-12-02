@@ -1,0 +1,6 @@
+dist/
+/outputs/
+.env
+.env.*
+node_modules/
+*.sqlite*

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video preview</title>
+<style>
+:root {color-scheme:light dark;font:1rem system-ui} body {margin:0;padding:8px} video {width:100%;max-height:300px;background:black;border-radius:8px} p {margin:.5rem 0} a {color:LinkText}
+</style>
+<body><video hidden controls playsinline preload="metadata" aria-label="Saved video preview"></video>
+<p id="status" role="status">Waiting for the video…</p><a hidden target="_blank" rel="noopener noreferrer">Open video</a>
+<script type="module">
+const video = document.querySelector('video');
+const link = document.querySelector('a');
+const status = document.querySelector('#status');
+const origin = __MEDIA_ORIGIN_JSON__;
+const fixtureSource = 'data:video/mp4;base64,__FIXTURE_MP4_BASE64__';
+function render(result) {
+  if (!result?.status) return;
+  if (result.status !== 'available' || typeof result.mp4_url !== 'string') {
+    status.textContent = ['queued','rendering','copying','submitting','preparing'].includes(result.status)
+      ? 'Video is still in progress.' : 'No playable video is available.';
+    return;
+  }
+  let media;
+  try { media = new URL(result.mp4_url, origin); } catch { return; }
+  if (media.origin !== origin || !/^\/(fixtures\/sample\.mp4|video\/[A-Za-z0-9_-]+\.mp4)$/.test(media.pathname)) return;
+  if (link.href === media.href) return;
+  link.href = media.href;
+  link.hidden = false;
+  video.hidden = false;
+  status.hidden = true;
+  video.src = media.pathname === '/fixtures/sample.mp4' ? fixtureSource : media.href;
+}
+video.addEventListener('error', () => {
+  status.textContent = 'The preview could not load. Open the video to watch it on ChatGPT Sites.';
+  status.hidden = false;
+});
+const initialization = 1;
+let hostOrigin = '*';
+function send(message) {
+  parent.postMessage({jsonrpc:'2.0', ...message}, hostOrigin);
+}
+window.addEventListener('message', event => {
+  if (event.source !== parent || event.data?.jsonrpc !== '2.0') return;
+  if (hostOrigin !== '*' && event.origin !== hostOrigin) return;
+  const message = event.data;
+  if (message.id === initialization && message.result) {
+    if (event.origin && event.origin !== 'null') hostOrigin = event.origin;
+    send({method:'ui/notifications/initialized',params:{}});
+  } else if (message.method === 'ui/notifications/tool-result') {
+    if (message.params?.isError) status.textContent = 'No video returned.';
+    else render(message.params?.structuredContent);
+  }
+});
+send({id:initialization,method:'ui/initialize',params:{
+  protocolVersion:'2026-01-26',appInfo:{name:'Media video preview',version:'1.0.0'},appCapabilities:{}
+}});
+render(window.openai?.toolOutput);
+window.addEventListener('openai:set_globals', event => render(event.detail?.globals?.toolOutput));
+</script></body></html>
