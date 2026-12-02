@@ -5,6 +5,8 @@ export type AppErrorCode =
   | 'identity_header_rejected'
   | 'not_found'
   | 'conflict'
+  | 'stale_revision'
+  | 'active_jobs'
   | 'not_ready'
   | 'internal';
 

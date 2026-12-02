@@ -15,6 +15,20 @@
       "when": 1796219047147,
       "tag": "0001_users",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796228798162,
+      "tag": "0002_openrouter_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796229153867,
+      "tag": "0003_settings_access",
+      "breakpoints": true
     }
   ]
 }

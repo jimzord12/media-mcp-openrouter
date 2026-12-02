@@ -1,0 +1,12 @@
+# Task worktrees lack the skills folder
+
+- **Status:** proposed
+- **Raised by:** tech lead, TASK-6, 2026-12-02 (also reported by the implementers of slices 1 to 6 and both reviewers)
+
+## Problem
+
+The harness created the TASK-6 tech lead's worktree with `.claude/agents/` but without `.claude/skills/`, which is not tracked. Every engineer profile points at `.claude/skills/<name>/SKILL.md` by relative path, so each brief had to add the absolute path of the main checkout's skills, and engineers who missed it lost a few tool calls. CLAUDE.md's restore command would write into `.claude/`, which the tech lead and engineer profiles forbid, so nobody inside the worktree may fix it.
+
+## Proposal
+
+Either the manager restores the skills into a task worktree before starting its tech lead (the CLAUDE.md commands, run with the worktree as the working directory), or the agent profiles name the skills by the main checkout's absolute path when the worktree has none. The first keeps the profiles unchanged and is a one-line addition to the protocol's lifecycle step 1.

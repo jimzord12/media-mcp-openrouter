@@ -1,92 +1,16 @@
-import { Writable } from 'node:stream';
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.ts';
 import { callerIdentityHeaders } from '../../src/auth/middleware.ts';
+import { issueToken } from '../../src/auth/secrets.ts';
 import type { Readiness } from '../../src/db/client.ts';
 import { AppError } from '../../src/errors.ts';
-import { createLogger, type Logger } from '../../src/logger.ts';
-import type { UserService } from '../../src/users/service.ts';
-import { issueToken } from '../../src/users/tokens.ts';
-import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
+import { adminToken, buildTestApp, principal, type TestApp, unused, userToken } from '../support/app.ts';
+import { type ConnectMode, connectClient, initializeRequest, postMcp } from '../support/mcp.ts';
 
-const origin = 'http://media.test';
-const adminToken = 'A'.repeat(43);
-const userToken = issueToken().token;
-const principal = { userId: '6f1c2f0e-9a53-4b0b-8d0e-0c7a5b1e2d3f', label: 'Synthetic user' };
+const testApp = (readiness: Readiness = { ready: true }) => buildTestApp({ checkReadiness: async () => readiness }).app;
 
-const unused = () => Promise.reject(new Error('not used in unit tests'));
-const users: UserService = {
-  create: unused,
-  list: async () => [],
-  rotateToken: unused,
-  revoke: unused,
-  authenticate: async (token) => (token === userToken ? principal : null),
-};
-const fixtureJobs: FixtureJobService = { submit: unused, lookup: unused };
-
-function testApp(
-  readiness: Readiness = { ready: true },
-  overrides: { fixtureJobs?: FixtureJobService; logger?: Logger } = {},
-) {
-  return createApp({
-    config: { mediaProvider: 'fake', adminBearerToken: adminToken },
-    logger: overrides.logger ?? createLogger({ logLevel: 'silent', nodeEnv: 'test' }),
-    checkReadiness: async () => readiness,
-    users,
-    fixtureJobs: overrides.fixtureJobs ?? fixtureJobs,
-  });
-}
-
-function captureLog() {
-  const lines: string[] = [];
-  const sink = new Writable({
-    write(chunk: Buffer, _encoding, done) {
-      lines.push(chunk.toString());
-      done();
-    },
-  });
-  return {
-    logger: createLogger({ logLevel: 'info', nodeEnv: 'test' }, sink),
-    text: () => lines.join(''),
-    records: () => lines.map((line) => JSON.parse(line) as Record<string, unknown>),
-  };
-}
-
-/** A real SDK client whose HTTP calls go straight into the Hono app. */
-async function connect(app: ReturnType<typeof testApp>, mode: 'legacy' | 'auto', headers: Record<string, string> = {}) {
-  const methods: string[] = [];
-  const transport = new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
-    requestInit: { headers: { 'x-api-key': userToken, ...headers } },
-    fetch: async (input, init) => {
-      const request = new Request(input, init);
-      if (request.method === 'POST') {
-        const body: unknown = await request.clone().json();
-        if (body && typeof body === 'object' && 'method' in body) methods.push(String(body.method));
-      }
-      return app.fetch(request);
-    },
-  });
-  const client = new Client({ name: 'synthetic-client', version: '0.0.0' }, { versionNegotiation: { mode } });
-  await client.connect(transport);
-  return { client, methods };
-}
-
-const initialize = {
-  jsonrpc: '2.0',
-  id: 1,
-  method: 'initialize',
-  params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'raw', version: '0' } },
-};
-
-function postMcp(app: ReturnType<typeof testApp>, headers: Record<string, string>, body: unknown = initialize) {
-  return app.request('/mcp', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
-}
+const connect = (app: TestApp, mode: ConnectMode, headers: Record<string, string> = {}) =>
+  connectClient(app, userToken, mode, headers);
 
 describe('health routes', () => {
   it('reports liveness and echoes a safe request ID', async () => {
@@ -115,6 +39,23 @@ describe('health routes', () => {
   });
 });
 
+describe('security headers', () => {
+  it.each([
+    ['/healthz', 200, () => testApp().request('/healthz')],
+    ['an unknown route', 404, () => testApp().request('/nope')],
+    ['a refused /admin request', 401, () => testApp().request('/admin/users')],
+    ['a refused /mcp request', 401, () => postMcp(testApp(), {})],
+    ['a signed-in /mcp request', 200, () => postMcp(testApp(), { 'x-api-key': userToken })],
+  ])('marks %s nosniff', async (_name, status, send) => {
+    const response = await send();
+    expect(response.status).toBe(status);
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+    // Only the HTML settings pages set a content security policy; a JSON API needs none.
+    expect(response.headers.get('content-security-policy')).toBeNull();
+  });
+});
+
 describe('MCP endpoint', () => {
   it('serves the 2025-era initialize handshake and tool discovery', async () => {
     const { client, methods } = await connect(testApp(), 'legacy');
@@ -122,7 +63,15 @@ describe('MCP endpoint', () => {
     expect(client.getServerVersion()).toMatchObject({ name: 'media-mcp-shared' });
     expect(client.getServerCapabilities()).toHaveProperty('tools');
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['get_service_info', 'get_account', 'mobile_fixture']);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      'get_service_info',
+      'get_account',
+      'mobile_fixture',
+      'get_openrouter_key_status',
+      'set_openrouter_key',
+      'replace_openrouter_key',
+      'clear_openrouter_key',
+    ]);
     await client.close();
   });
 
@@ -153,13 +102,19 @@ describe('MCP endpoint', () => {
   });
 
   it('refuses a request body over 1 MiB', async () => {
-    const oversized = { ...initialize, params: { ...initialize.params, padding: 'x'.repeat(1024 * 1024) } };
+    const oversized = {
+      ...initializeRequest,
+      params: { ...initializeRequest.params, padding: 'x'.repeat(1024 * 1024) },
+    };
     const response = await postMcp(testApp(), { 'x-api-key': userToken }, oversized);
     expect(response.status).toBe(413);
   });
 
   it('accepts a request body just under 1 MiB', async () => {
-    const large = { ...initialize, params: { ...initialize.params, padding: 'x'.repeat(1024 * 1024 - 1024) } };
+    const large = {
+      ...initializeRequest,
+      params: { ...initializeRequest.params, padding: 'x'.repeat(1024 * 1024 - 1024) },
+    };
     const response = await postMcp(testApp(), { 'x-api-key': userToken }, large);
     expect(response.status).toBe(200);
   });
@@ -203,11 +158,7 @@ describe('tool failures', () => {
       [principal.userId, 'rid_1', 'PROMPT-TEXT'],
       new Error('connection terminated'),
     );
-    const log = captureLog();
-    const app = testApp(
-      { ready: true },
-      { logger: log.logger, fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } },
-    );
+    const { app, log } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
     const { client } = await connect(app, 'auto', { 'x-request-id': 'tool-failure-probe' });
     const result = await client.callTool(submit);
 
@@ -238,11 +189,7 @@ describe('tool failures', () => {
 
   it('returns the message of an application error marked safe to expose', async () => {
     const failure = new AppError('conflict', 'Request ID is being processed', { status: 409, expose: true });
-    const log = captureLog();
-    const app = testApp(
-      { ready: true },
-      { logger: log.logger, fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } },
-    );
+    const { app, log } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
     const { client } = await connect(app, 'legacy');
     const result = await client.callTool(submit);
     expect(result.isError).toBe(true);
@@ -254,7 +201,7 @@ describe('tool failures', () => {
 
   it('hides the message of an application error that is not marked safe to expose', async () => {
     const failure = new AppError('internal', 'secret internal state');
-    const app = testApp({ ready: true }, { fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
     const { client } = await connect(app, 'legacy');
     const result = await client.callTool(submit);
     expect(result.content).toEqual([{ type: 'text', text: 'Media service unavailable' }]);

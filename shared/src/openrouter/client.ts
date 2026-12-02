@@ -1,0 +1,150 @@
+import { z } from 'zod';
+
+// Every request goes to this fixed HTTPS base. Callers name a path, never a URL, so the key cannot be sent elsewhere.
+const apiBase = 'https://openrouter.ai/api/v1';
+const defaultTimeoutMs = 18_000;
+// Printable ASCII without spaces. Anything else cannot travel in a header, and OpenRouter keys never contain it.
+const sendableKey = /^[\x21-\x7e]{1,512}$/;
+
+/**
+ * A provider call that did not succeed. `status` is the HTTP status of a refusal, or null when the
+ * provider could not be reached or its response was not confirmed. The message never carries the
+ * provider body or the original error, so neither the key nor a provider echo of it can leak through.
+ */
+export class OpenRouterError extends Error {
+  readonly status: number | null;
+
+  constructor(status: number | null = null) {
+    super(status ? `OpenRouter returned HTTP ${status}.` : 'OpenRouter did not confirm the response.');
+    this.name = 'OpenRouterError';
+    this.status = status;
+  }
+}
+
+// Each field is optional. A mistyped value becomes null rather than failing the whole response, as in the Worker.
+const nullable = <Schema extends z.ZodType>(schema: Schema) => schema.nullish().catch(null);
+
+const keyInfoSchema = z.object({
+  data: z.object({
+    limit: nullable(z.number()),
+    limit_remaining: nullable(z.number()),
+    limit_reset: nullable(z.enum(['daily', 'weekly', 'monthly'])),
+    expires_at: nullable(z.string()),
+    is_management_key: nullable(z.boolean()),
+    is_provisioning_key: nullable(z.boolean()),
+  }),
+});
+
+/** What OpenRouter reports about a key, in USD. Null means the provider did not report the value. */
+export interface KeyAllowance {
+  limit: number | null;
+  remaining: number | null;
+  reset: 'daily' | 'weekly' | 'monthly' | null;
+  expiresAt: string | null;
+}
+
+export interface KeyInfo extends KeyAllowance {
+  /** A management or provisioning key, which cannot generate media. */
+  privileged: boolean;
+}
+
+export type KeyVerification =
+  | { status: 'connected'; allowance: KeyAllowance }
+  | { status: 'expired'; allowance: KeyAllowance }
+  | { status: 'invalid' }
+  | { status: 'management_key' }
+  | { status: 'unavailable' };
+
+/** The provider seam. The real client and the fake share it. Video calls join it in later tasks. */
+export interface OpenRouterClient {
+  /** Checks a key before it is stored. Never throws for a provider failure. */
+  verifyKey(apiKey: string, now: Date): Promise<KeyVerification>;
+}
+
+export interface OpenRouterClientOptions {
+  fetch: typeof fetch;
+  /** Abort a provider call after this long. Tests shorten it. */
+  timeoutMs?: number;
+}
+
+export interface RealOpenRouterClient extends OpenRouterClient {
+  /** Reads the key information endpoint. Throws `OpenRouterError`. */
+  keyInfo(apiKey: string): Promise<KeyInfo>;
+}
+
+function validDate(value: string | null | undefined): string | null {
+  if (typeof value !== 'string') return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? new Date(time).toISOString() : null;
+}
+
+/** Classifies a key the way the Worker's `checkKey` does. */
+export function classifyKey(info: KeyInfo, now: Date): KeyVerification {
+  if (info.privileged) return { status: 'management_key' };
+  const allowance = { limit: info.limit, remaining: info.remaining, reset: info.reset, expiresAt: info.expiresAt };
+  if (info.expiresAt && Date.parse(info.expiresAt) <= now.getTime()) return { status: 'expired', allowance };
+  return { status: 'connected', allowance };
+}
+
+export function createOpenRouterClient(options: OpenRouterClientOptions): RealOpenRouterClient {
+  const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
+
+  async function request(path: `/${string}`, apiKey: string): Promise<Response> {
+    let response: Response;
+    try {
+      response = await options.fetch(apiBase + path, {
+        method: 'GET',
+        headers: { authorization: `Bearer ${apiKey}`, accept: 'application/json' },
+        redirect: 'manual',
+        credentials: 'omit',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      // The original error is dropped: it may quote the request.
+      throw new OpenRouterError();
+    }
+    // A manual redirect is not ok, so it fails here and is never followed. An opaque redirect has status 0.
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new OpenRouterError(response.status || null);
+    }
+    return response;
+  }
+
+  async function json(path: `/${string}`, apiKey: string): Promise<unknown> {
+    const response = await request(path, apiKey);
+    try {
+      return await response.json();
+    } catch {
+      throw new OpenRouterError();
+    }
+  }
+
+  async function keyInfo(apiKey: string): Promise<KeyInfo> {
+    const parsed = keyInfoSchema.safeParse(await json('/key', apiKey));
+    if (!parsed.success) throw new OpenRouterError();
+    const data = parsed.data.data;
+    return {
+      limit: data.limit ?? null,
+      remaining: data.limit_remaining == null ? null : Math.max(0, data.limit_remaining),
+      reset: data.limit_reset ?? null,
+      expiresAt: validDate(data.expires_at),
+      privileged: data.is_management_key === true || data.is_provisioning_key === true,
+    };
+  }
+
+  return {
+    keyInfo,
+    async verifyKey(apiKey, now) {
+      if (!sendableKey.test(apiKey)) return { status: 'invalid' };
+      let info: KeyInfo;
+      try {
+        info = await keyInfo(apiKey);
+      } catch (error) {
+        const status = error instanceof OpenRouterError ? error.status : null;
+        return { status: status === 401 || status === 403 ? 'invalid' : 'unavailable' };
+      }
+      return classifyKey(info, now);
+    },
+  };
+}

@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { requireAdmin } from '../auth/middleware.ts';
 import { AppError } from '../errors.ts';
+import type { AppEnv } from '../http/env.ts';
 import { type UserService, userLabelSchema } from '../users/service.ts';
 
 const createUserSchema = z.strictObject({ label: userLabelSchema });
@@ -17,7 +18,7 @@ function parseUserId(value: string): string {
 
 /** Owner administration. Responses that carry a token show it once and are never cacheable. */
 export function createAdminRoutes(users: UserService, adminToken: string) {
-  const admin = new Hono();
+  const admin = new Hono<AppEnv>();
 
   // Registered first so refusals are uncacheable too.
   admin.use(async (c, next) => {

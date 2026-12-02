@@ -1,30 +1,26 @@
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.ts';
+import { hashToken } from '../../src/auth/secrets.ts';
 import { runMigrations } from '../../src/db/client.ts';
-import { createLogger } from '../../src/logger.ts';
 import { createUserService, type UserSummary } from '../../src/users/service.ts';
-import { hashToken } from '../../src/users/tokens.ts';
 import { createFixtureJobService } from '../../src/videos/fixture-jobs.ts';
+import { adminToken, buildTestApp, type TestApp } from '../support/app.ts';
+import { connectClient, postMcp } from '../support/mcp.ts';
 import { createTestDatabase } from './helpers.ts';
 
-const adminToken = 'T'.repeat(64);
 const adminHeaders = { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' };
 
 describe('user provisioning and authentication', () => {
-  let app: ReturnType<typeof createApp>;
+  let app: TestApp;
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
 
   beforeAll(async () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
-    app = createApp({
-      config: { mediaProvider: 'fake', adminBearerToken: adminToken },
-      logger: createLogger({ logLevel: 'silent', nodeEnv: 'test' }),
-      checkReadiness: async () => ({ ready: true }),
+    ({ app } = buildTestApp({
       users: createUserService(database.handle.db),
       fixtureJobs: createFixtureJobService(database.handle.db),
-    });
+    }));
   });
   afterAll(() => database?.drop());
 
@@ -45,32 +41,13 @@ describe('user provisioning and authentication', () => {
 
   /** HTTP status of an authenticated MCP initialize for the given token. */
   async function mcpStatus(token: string): Promise<number> {
-    const response = await app.request('/mcp', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        accept: 'application/json, text/event-stream',
-        'x-api-key': token,
-      },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'initialize',
-        params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'itest', version: '0' } },
-      }),
-    });
+    const response = await postMcp(app, { 'x-api-key': token });
     await response.body?.cancel();
     return response.status;
   }
 
   async function connect(token: string) {
-    const transport = new StreamableHTTPClientTransport(new URL('http://media.test/mcp'), {
-      requestInit: { headers: { 'x-api-key': token } },
-      fetch: async (input, init) => app.fetch(new Request(input, init)),
-    });
-    const client = new Client({ name: 'itest', version: '0' }, { versionNegotiation: { mode: 'auto' } });
-    await client.connect(transport);
-    return client;
+    return (await connectClient(app, token, 'auto')).client;
   }
 
   it('creates a user, shows the token once, and stores only its hash', async () => {

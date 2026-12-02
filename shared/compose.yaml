@@ -42,6 +42,10 @@ services:
       <<: *app-env
       # Generate one for local use: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
       ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:?Set ADMIN_BEARER_TOKEN to 32 random bytes in base64url}
+      # Wraps stored OpenRouter keys. Only the app receives it, never the migrate job. Generate one with:
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+      OPENROUTER_KEY_ENCRYPTION_SECRET: ${OPENROUTER_KEY_ENCRYPTION_SECRET:?Set OPENROUTER_KEY_ENCRYPTION_SECRET to 32 random bytes in base64}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${APP_PORT:-8080}}
     depends_on:
       postgres:
         condition: service_healthy

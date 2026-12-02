@@ -1,7 +1,8 @@
 import type { MiddlewareHandler } from 'hono';
 import { AppError } from '../errors.ts';
-import type { Principal, UserService } from '../users/service.ts';
-import { secretsMatch } from '../users/tokens.ts';
+import type { UserEnv } from '../http/env.ts';
+import type { UserService } from '../users/service.ts';
+import { secretsMatch } from './secrets.ts';
 
 /**
  * Headers that carry an identity on other deployments, such as the Sites ingress. This
@@ -34,8 +35,6 @@ export function requireAdmin(adminToken: string): MiddlewareHandler {
     await next();
   };
 }
-
-export type UserEnv = { Variables: { principal: Principal } };
 
 /** Resolves `x-api-key` to an active user. The admin token is never consulted here. */
 export function requireUser(users: Pick<UserService, 'authenticate'>): MiddlewareHandler<UserEnv> {

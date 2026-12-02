@@ -72,7 +72,7 @@ for (const got of reported.filter((entry) => entry.file !== canary)) {
 }
 
 // Coverage: oxlint must have looked at exactly the package's own source files.
-const isSource = (name) => /\.(ts|mjs)$/.test(String(name));
+const isSource = (name) => /\.(ts|mjs|js)$/.test(String(name));
 const inFolders = lintedFolders.reduce(
   (total, folder) => total + readdirSync(path.join(cwd, folder), { recursive: true }).filter(isSource).length,
   0,
