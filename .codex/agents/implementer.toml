@@ -18,7 +18,7 @@ Read `AGENTS.md` first, and `CLAUDE.md` in Claude Code. Then read `.agents/skill
 - Match the code around you: its naming, its error style (refusals are thrown as exposed `AppError`), and its comment density.
 - Use fake providers, mocked provider calls and synthetic media. Never call OpenRouter or any paid or external service. Never print or store a credential.
 - Do not commit, update Backlog tasks, or edit agent instruction files, the spec, anything under `.claude/` or `.codex/`, or a skill under `.agents/skills/`.
-- Before reporting, run from `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. Report the real results, including failures.
+- Before reporting, run from `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. Report the real results, including failures. To run one test file while you work, use the command in \"Commands that are easy to get wrong\" in `docs/CONVENTIONS.md`. If your brief gives a pnpm command form such as `npx --yes pnpm@<version>`, use it for every pnpm command.
 
 In PowerShell, start commands that need `node`, `pnpm` or `backlog` with `fnm env --shell powershell | Out-String | Invoke-Expression` when `node` is not found.
 

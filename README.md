@@ -24,7 +24,7 @@ pnpm run lint && pnpm run typecheck && pnpm test
 pnpm run smoke:compose
 ```
 
-`pnpm run smoke:compose` builds the image, starts PostgreSQL 18 in a disposable Compose project, applies the migrations, and checks readiness, the credential boundaries, the MCP handshake, the OpenRouter settings pages with the fake provider, and data surviving a restart. It uses ports 18080 and 54339. Set `SMOKE_APP_PORT` and `SMOKE_POSTGRES_PORT` when those are taken.
+`pnpm run smoke:compose` builds the image, starts PostgreSQL 18 in a disposable Compose project, applies the migrations, and checks readiness, the credential boundaries, the MCP handshake, the OpenRouter settings pages with the fake provider, and data surviving a restart and a full down and up. It uses ports 18080 and 54339, which `SMOKE_APP_PORT` and `SMOKE_POSTGRES_PORT` can move. What it removes at the end, and why only one can run at a time, is in [the conventions](docs/CONVENTIONS.md#commands-that-are-easy-to-get-wrong).
 
 Run `pnpm run test:integration` with `TEST_DATABASE_URL` pointing at a disposable PostgreSQL 18 server, because the tests change data. For example, run `docker compose up -d postgres` in `shared/` and use `postgres://media:media-local-dev@127.0.0.1:54329/media`.
 

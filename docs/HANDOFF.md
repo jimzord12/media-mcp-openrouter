@@ -41,7 +41,7 @@ TASK-6 was the first task under the protocol. The team lead and engineer flow, t
 - The owner allows pushing task branches, opening pull requests, squash-merging them into `main`, and deleting merged branches.
 - Since 2 December 2026 the owner allows real OpenRouter calls in local test runs on a test-only key with a $5 limit set at OpenRouter, where they replace complex mocking. [The owner preferences](OWNER-PREFERENCES.md#testing-with-real-money) give the rules. The owner approved the matching line in `AGENTS.md` the same day. The `team-lead` profile still forbids calling OpenRouter, so a team lead needs that lifted by the owner, or the manager makes the real calls.
 - Still the owner's alone: any other spending or real OpenRouter generation, deployments and releases, direct or forced pushes to `main`, repository settings, secrets and sign-ins, destructive actions, V1 scope, and changes to the protocol or the agent instruction files.
-- The repository is public. Commits use the owner's GitHub noreply address, set in this checkout's local Git configuration. A fresh clone needs it set again before the first commit.
+- The repository is public. Commits use the owner's GitHub noreply address. [The conventions](CONVENTIONS.md#local-setup-checks) say how to check it before the first commit.
 
 **How the owner works**
 
@@ -74,7 +74,7 @@ The owner approved the incoming manager on 2 December 2026, and it took over on 
 
 | Area | Evidence and remaining work |
 |---|---|
-| Local development | Node 26.10.0, npm 12.2.3, pnpm 12.25.1 and Backlog.md 1.57.4 are available. `npm ci` and all 23 Worker tests passed on this branch. pnpm works on PATH. In `shared/`, lint, typecheck, and build are clean, with 529 unit tests and 87 integration tests on PostgreSQL 18 passing. The Compose smoke run now has 25 checks. |
+| Local development | Node 26.10.0, npm 12.2.3, pnpm 12.25.1 and Backlog.md 1.57.4 are available. `npm ci` and all 23 Worker tests passed on this branch. pnpm worked on PATH on 2 December. On 3 December 2026 its shim was broken: check it as [the conventions](CONVENTIONS.md#local-setup-checks) say. In `shared/`, lint, typecheck, and build are clean, with 529 unit tests and 87 integration tests on PostgreSQL 18 passing. The Compose smoke run now has 25 checks. |
 | Docker and PostgreSQL | Docker engine 29.10.1 and Compose 5.8.1 work. A disposable PostgreSQL 18.7 container ran and rolled back a fixture transaction. The shared migrations in `shared/migrations` and the stack in `shared/compose.yaml` pass the Compose smoke run. |
 | GitHub and skills | The authenticated CLI reported repository admin and push access. Actions is enabled with read-only default workflow permissions. `.github/workflows/ci.yml` runs the Worker tests and the shared service's lint, typecheck, unit, integration and build checks on every pull request and on `main`. The ten project-local skills restored from the tracked `skills-lock.json` at upstream release `0.6.18`. Use `npx --yes skills@1.5.0 experimental_install` in another checkout if the skills are absent. Backlog tasks are already initialized in Git mode. |
 | Northflank and B2 | The official Northflank CLI `0.16.0` works with `npx`. Its local context list was empty at handoff. The owner must finish a private login before authenticated resource checks. The bucket endpoint rejected anonymous access. Live billing, private database TLS, the storage secret group and authenticated object operations still need verification. See `.local/DEPLOYMENT.md` for the existing resources. |

@@ -9,6 +9,19 @@ How this project does things that recur: where files live, how they are kept in 
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
 | [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, handovers, and how each tool runs them |
 
+## Local setup checks
+
+Run all three in a new checkout or worktree before the first build, test or commit, and the Docker and pnpm checks again at the start of each session that builds or tests: they depend on the machine's state that day. Each can be wrong without stopping the commands that follow.
+
+- **Commit identity.** The repository is public, so author and committer are the owner's GitHub noreply address, never a personal address. `git config user.email` must print an address ending in `@users.noreply.github.com`; the address `main` uses is `git log -1 --format=%ae origin/main`. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
+- **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers. If it does not answer within a few minutes, or the start is refused, stop and raise it one level up.
+- **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. Whoever briefs an engineer or reviewer passes that form in the brief.
+
+## Commands that are easy to get wrong
+
+- **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
+- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the manager. The teardown removes only what the run created, but it still deletes containers and a volume, so a smoke run is raised for approval like any destructive command (in Codex, see [codex.md](company-protocol/codex.md#limits)). The owner may approve the smoke runs for a whole task at once.
+
 ## Agent docs, skills and profiles
 
 Claude Code and Codex both work in this repository and read the same skills and agent profiles. Each file has one source; the other tool's copy is generated or copied from it and never edited. Where instructions or profiles give a skill's path, they give its source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
