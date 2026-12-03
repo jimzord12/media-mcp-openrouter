@@ -16,7 +16,7 @@ Use the PowerShell tool for commands. The Bash tool fails on this machine's fnm 
 
 ## Skills
 
-Claude Code reads skills from `.claude/skills/`, a copy of `.agents/skills/` (see "Claude Code and Codex" in `AGENTS.md`). When `.claude/skills/` is missing, or after `.agents/skills/` is restored or changed, refresh the copy. If the installed skills are missing (for example `.agents/skills/using-agent-skills/`), first restore them as `AGENTS.md` says.
+Claude Code reads skills from `.claude/skills/`, a copy of `.agents/skills/` (see "Claude Code and Codex" in `AGENTS.md`). If the installed skills are missing (for example `.agents/skills/using-agent-skills/`), restore them as `AGENTS.md` says. Then, when `.claude/skills/` is missing or `.agents/skills/` was restored or changed, refresh the copy:
 
 ```powershell
 New-Item -ItemType Directory -Force .claude/skills | Out-Null

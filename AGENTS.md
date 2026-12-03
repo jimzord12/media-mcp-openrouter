@@ -10,12 +10,14 @@
 
 ## Claude Code and Codex
 
-Both tools work in this repository and read the same skills and agent profiles. Each file has one source, edited by hand; the other tool's copy is generated or copied from it and never edited. CI fails when the generated agent profiles are out of date; Claude Code's skill copy is current only after the copy step in `CLAUDE.md` runs. In instructions and profiles, name skills by their source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
+Both tools work in this repository and read the same skills and agent profiles. Each file has one source, edited by hand; the other tool's copy is generated or copied from it and never edited. Where instructions or profiles give a skill's path, they give its source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
 
 | What | Source, edited by hand | Claude Code reads | Codex reads |
 |---|---|---|---|
-| Skills | `.agents/skills/<name>/`: installed skills are restored from `skills-lock.json` and ignored by Git; skills written for this repository are committed, each un-ignored by its own `!` line in `.gitignore` | `.claude/skills/`, a copy | `.agents/skills/` directly |
+| Skills | `.agents/skills/<name>/` | `.claude/skills/`, a copy | `.agents/skills/` directly |
 | Agent profiles | `.claude/agents/<name>.md` | `.claude/agents/` directly | `.codex/agents/<name>.toml`, generated |
+
+- Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
 
 - After changing a profile in `.claude/agents/`, run `node scripts/sync-agents.mjs` and commit the generated `.codex/agents/` files with it. CI fails while they are out of date. The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in `docs/OWNER-PREFERENCES.md`.
 - To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a task worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
