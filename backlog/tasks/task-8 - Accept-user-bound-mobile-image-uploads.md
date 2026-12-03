@@ -33,5 +33,5 @@ Claude custom connector file transfer is limited. The owner approved a small mob
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03, manager: the first slice of this task is the four follow-ups to the mutation runner from docs/improvements/2026-12-03-mutation-runner-follow-ups.md: a --skip-test option, the names of the killing tests in each killed line, one line printed as each mutation finishes, and a header sentence on writing the list as a .json file or a single-quoted here-string. The tester and reviewers of this task then use the improved runner.
 
-The same slice replaces the interim instruction in the tester profile (mark a failing test as skipped by hand while mutating) with the --skip-test option. That is a change to an agent profile, so it goes through the agent docs review.
+The slice changes the script only. Once it is merged, the manager, not the team lead, replaces the interim instruction in the tester profile (mark a failing test as skipped by hand while mutating) with the --skip-test option, through the agent docs review. The owner accepted on 2026-12-03 that the tester and reviewer profiles follow the runner, and the manager reports the edit at the task's milestone.
 <!-- SECTION:NOTES:END -->
