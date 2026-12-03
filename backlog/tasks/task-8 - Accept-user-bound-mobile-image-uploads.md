@@ -1,10 +1,11 @@
 ---
 id: TASK-8
 title: Accept user-bound mobile image uploads
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-03T17:17:05Z'
+updated_date: '2026-12-03T17:19:02Z'
 labels: []
 dependencies:
   - TASK-5
@@ -28,10 +29,22 @@ Claude custom connector file transfer is limited. The owner approved a small mob
 - [ ] #3 Unclaimed and consumed inputs are cleaned up. Preserve verified native transfer paths when available and record any limitations.
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Validate bounded PNG, JPEG and WebP content with synthetic images. 2. Implement account-owned temporary storage, expiring grants, reference resolution and cleanup with database integration tests. 3. Expose mobile upload link through authenticated MCP and an upload page, exercise end-to-end fake flow and document client evidence. 4. Test edge cases, polish, independently review and verify the full suite and Compose before opening the PR.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03, manager: the first slice of this task is the four follow-ups to the mutation runner from docs/improvements/2026-12-03-mutation-runner-follow-ups.md: a --skip-test option, the names of the killing tests in each killed line, one line printed as each mutation finishes, and a header sentence on writing the list as a .json file or a single-quoted here-string. The tester and reviewers of this task then use the improved runner.
 
 The slice changes the script only. Once it is merged, the manager, not the team lead, replaces the interim instruction in the tester profile (mark a failing test as skipped by hand while mutating) with the --skip-test option, through the agent docs review. The owner accepted on 2026-12-03 that the tester and reviewer profiles follow the runner, and the manager reports the edit at the task's milestone.
+
+Assumptions: only authenticated shared users can issue grants. Opaque references carry no image URL. Shared native transport remains unverified pending TASK-2. TASK-9 owns paid admission.
+
+Manager approved exact-pinned sharp for safe bounded decoding and AWS SDK S3 client for private transient media with version-specific cleanup. PostgreSQL holds only ownership, grant and lifecycle metadata. Fake mode uses private synthetic objects without cloud credentials. System-wide reclamation belongs to TASK-11.
+
+Baseline before product changes: 28 root Worker/profile tests and 87 shared PostgreSQL integration tests passed. The root suite covers transport of exact image bytes through the existing Sites fixture.
 <!-- SECTION:NOTES:END -->
