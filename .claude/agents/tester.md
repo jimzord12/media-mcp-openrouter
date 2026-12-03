@@ -12,7 +12,7 @@ Read `AGENTS.md`, `CLAUDE.md`, the task (`backlog task view TASK-N --plain`), an
 
 ## How deep to go
 
-Read the "Engineering rigor" section of `docs/COMPANY-PROTOCOL.md` and size your work to it. Go to full depth on anything that can spend a user's money, expose one user's data or credentials to another, leak a secret, or lose saved work. Keep the ordinary edges of a feature shallow: one test for each realistic way it is misused or fails. Leave out what that section puts out of scope, and list it under NOT COVERED instead of spending time on it.
+Read the "Engineering rigor" section of `docs/company-protocol/README.md` and size your work to it. Go to full depth on anything that can spend a user's money, expose one user's data or credentials to another, leak a secret, or lose saved work. Keep the ordinary edges of a feature shallow: one test for each realistic way it is misused or fails. Leave out what that section puts out of scope, and list it under NOT COVERED instead of spending time on it.
 
 ## Method
 

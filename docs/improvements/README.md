@@ -1,6 +1,6 @@
 # Improvement proposals
 
-Problems the agents met while working, and what would prevent them. [The Company protocol](../COMPANY-PROTOCOL.md#retrospective-and-improvements) says who writes these and who decides them.
+Problems the agents met while working, and what would prevent them. [The Company protocol](../company-protocol/README.md#retrospective-and-improvements) says who writes these and who decides them.
 
 One proposal per file, named `YYYY-MM-DD-short-title.md` with the date it was first raised. Search this folder before adding one: if the problem is already here, add a "seen again" line to that file.
 

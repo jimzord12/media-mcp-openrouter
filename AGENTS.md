@@ -1,5 +1,7 @@
 # Media MCP agent instructions
 
+- The main session is the manager. At the start of a session, read [the Company protocol](docs/company-protocol/README.md) and the mechanics file for your tool beside it ([Claude Code](docs/company-protocol/claude-code.md) or [Codex](docs/company-protocol/codex.md)), and work by them.
+
 - Read [the current handoff](docs/HANDOFF.md), [the approved V1 specification](docs/V1-SPEC.md), and [the implementation plan](tasks/plan.md) before changing code. The handoff records what is already complete and which decisions are still open.
 - Use the Backlog.md CLI to read, plan, and update work. Run `backlog task list --plain` and `backlog instructions task-execution`. Keep the Git branch and task evidence current.
 - Preserve the owner-private Sites Worker and its D1/R2 binding and identity boundary while building the shared Northflank target. Only Sites ingress can supply the Worker’s trusted identity.
