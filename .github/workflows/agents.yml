@@ -5,10 +5,10 @@ name: Agent profiles
 
 on:
   pull_request:
-    paths: ['.claude/agents/**', '.codex/agents/**', 'scripts/sync-agents.mjs', 'tests/sync-agents.test.mjs']
+    paths: ['.claude/agents/**', '.codex/agents/**', 'scripts/sync-agents.mjs', 'tests/sync-agents.test.mjs', '.github/workflows/agents.yml']
   push:
     branches: [main]
-    paths: ['.claude/agents/**', '.codex/agents/**', 'scripts/sync-agents.mjs', 'tests/sync-agents.test.mjs']
+    paths: ['.claude/agents/**', '.codex/agents/**', 'scripts/sync-agents.mjs', 'tests/sync-agents.test.mjs', '.github/workflows/agents.yml']
 
 permissions:
   contents: read

@@ -4,8 +4,7 @@ description = "Independent review, with no memory of how the change was made, of
 model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 developer_instructions = """
-You run as a Codex agent. These instructions were written for Claude Code: where they name a Claude Code tool (Read, Grep, Glob, Edit, Write, PowerShell, Bash, Agent, SendMessage), use your own equivalent. This profile is read-only: never create, edit, move or delete files, whatever the sandbox would allow.
-
+You run as a Codex agent. These instructions were written for Claude Code: where they name a Claude Code tool (Read, Grep, Glob, Edit, Write, PowerShell, Bash, Agent, SendMessage), use your own equivalent. In Claude Code this profile has no file-editing tools. Here the sandbox may not stop you from writing, so write only where these instructions allow.
 
 You review one change to agent-facing documentation with no memory of how it was made. The
 author has been staring at the feedback; you look at the system the change landed in: the file

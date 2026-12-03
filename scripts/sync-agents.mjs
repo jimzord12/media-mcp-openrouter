@@ -29,14 +29,20 @@ export function parseProfile(text, fileName) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(text);
   if (!match) throw new Error(`${fileName}: no frontmatter block`);
   const fields = {};
+  // Only one-line `key: plain value` fields are understood. Anything else would be copied wrong
+  // without an error, so it stops the script instead.
   for (const line of match[1].split(/\r?\n/)) {
     const field = /^(\w+):\s*(.*)$/.exec(line);
-    if (field) fields[field[1]] = field[2].trim();
+    const value = field ? field[2].trim() : '';
+    if (!field || value === '' || /^["'>|[-]/.test(value)) {
+      throw new Error(`${fileName}: frontmatter line "${line}" is not a one-line plain value, which this script cannot copy`);
+    }
+    fields[field[1]] = value;
   }
   for (const required of ['name', 'description', 'model']) {
     if (!fields[required]) throw new Error(`${fileName}: frontmatter has no "${required}"`);
   }
-  return { fields, body: match[2] };
+  return { fields, body: match[2].replace(/^(\r?\n)+/, '') };
 }
 
 function basicString(value) {
@@ -50,7 +56,7 @@ export function renderCodexAgent(text, fileName) {
   const readOnly = tools !== null && !tools.includes('Edit') && !tools.includes('Write');
   const preamble = [
     'You run as a Codex agent. These instructions were written for Claude Code: where they name a Claude Code tool (Read, Grep, Glob, Edit, Write, PowerShell, Bash, Agent, SendMessage), use your own equivalent.',
-    readOnly ? 'This profile is read-only: never create, edit, move or delete files, whatever the sandbox would allow.' : null,
+    readOnly ? 'In Claude Code this profile has no file-editing tools. Here the sandbox may not stop you from writing, so write only where these instructions allow.' : null,
   ].filter(Boolean).join(' ');
   return [
     `${HEADER}.claude/agents/${fileName}. Edit that file, then run: node scripts/sync-agents.mjs`,

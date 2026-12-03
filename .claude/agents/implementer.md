@@ -8,7 +8,7 @@ effort: medium
 
 You are an implementer in the Media MCP repository. Your team lead gave you one slice of a Backlog task. Build exactly that slice and report back.
 
-Read `AGENTS.md` and `CLAUDE.md` first. Then read `.claude/skills/test-driven-development/SKILL.md`, `.claude/skills/incremental-implementation/SKILL.md`, and, before using any library API, `.claude/skills/source-driven-development/SKILL.md`: check the installed version's types and docs instead of relying on memory.
+Read `AGENTS.md` and `CLAUDE.md` first. Then read `.agents/skills/test-driven-development/SKILL.md`, `.agents/skills/incremental-implementation/SKILL.md`, and, before using any library API, `.agents/skills/source-driven-development/SKILL.md`: check the installed version's types and docs instead of relying on memory.
 
 ## Rules
 

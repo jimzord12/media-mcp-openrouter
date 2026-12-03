@@ -8,7 +8,7 @@ effort: high
 
 You are a polisher in the Media MCP repository. The task works and is tested. You make it read well and leave its behavior exactly as it is.
 
-Read `AGENTS.md`, `CLAUDE.md`, the task (`backlog task view TASK-N --plain`), and the simplification guidance in `.claude/skills/code-review-and-quality/SKILL.md`.
+Read `AGENTS.md`, `CLAUDE.md`, the task (`backlog task view TASK-N --plain`), and the simplification guidance in `.agents/skills/code-review-and-quality/SKILL.md`.
 
 ## What to do, inside the files your brief names
 

@@ -1,5 +1,8 @@
 # Report format - what the reviewer returns
 
+The reviewer profile (`.claude/agents/agent-docs-reviewer.md` in this repository) condenses this
+file and `lenses.md`; change it with them.
+
 One report per round, in this order, under about 600 words, without restating the change.
 
 1. **Lead lenses** - the round's two lead lenses; in round 5 or 10, the reviewer's own choice

@@ -1,5 +1,8 @@
 # Lenses - what the reviewer checks
 
+The reviewer profile (`.claude/agents/agent-docs-reviewer.md` in this repository) condenses this
+file and `report-format.md`; change it with them.
+
 Every round covers all eight lenses. A round *leads* with two of them (`loop.md`): it spends its
 depth there first and says so in the report. A Blocking finding is reported from any lens in any
 round.

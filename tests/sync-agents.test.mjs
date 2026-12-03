@@ -31,16 +31,26 @@ test('maps each Claude model and effort the owner set, and refuses any other', (
   assert.throws(() => mapModel('sonnet', 'high'), /No Codex mapping/);
 });
 
-test('escapes quotes and backslashes and marks profiles without Edit or Write read-only', () => {
+test('escapes quotes and backslashes and limits writing for profiles without Edit or Write', () => {
   const reviewer = renderCodexAgent(profile({ name: 'r', description: 'A "quoted" one', tools: 'Read, Grep', model: 'opus', effort: 'high' }), 'r.md');
   assert.match(reviewer, /^description = "A \\"quoted\\" one"$/m);
   assert.match(reviewer, /Say \\"hi\\" to C:\\\\temp\./);
   assert.match(reviewer, /model = "gpt-6.2-sol"\nmodel_reasoning_effort = "xhigh"/);
-  assert.match(reviewer, /read-only/);
-  const writer = renderCodexAgent(profile({ name: 'w', description: 'd', tools: 'Read, Edit, Write', model: 'opus' }), 'w.md');
-  assert.doesNotMatch(writer, /read-only/);
+  assert.match(reviewer, /write only where these instructions allow/);
+  const shellOnly = renderCodexAgent(profile({ name: 's', description: 'd', tools: 'Read, PowerShell', model: 'opus' }), 's.md');
+  assert.match(shellOnly, /write only where these instructions allow/);
+  for (const tools of ['Read, Edit, Write', 'Read, Edit', 'Read, Write']) {
+    const writer = renderCodexAgent(profile({ name: 'w', description: 'd', tools, model: 'opus' }), 'w.md');
+    assert.doesNotMatch(writer, /write only where/, tools);
+  }
   const lead = renderCodexAgent(profile({ name: 'l', description: 'd', model: 'fable', effort: 'medium' }), 'l.md');
-  assert.doesNotMatch(lead, /read-only/);
+  assert.doesNotMatch(lead, /write only where/);
+});
+
+test('refuses frontmatter it cannot copy faithfully', () => {
+  for (const line of ['description: "quoted"', 'description: >', 'tools:', '  - Read', 'description: |']) {
+    assert.throws(() => renderCodexAgent(`---\nname: x\nmodel: opus\n${line}\n---\nbody\n`, 'x.md'), /not a one-line plain value/, line);
+  }
 });
 
 test('writes missing profiles, rewrites edited ones, removes stale generated ones and keeps hand-written ones', async () => {

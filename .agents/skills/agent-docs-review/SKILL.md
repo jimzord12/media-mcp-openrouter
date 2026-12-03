@@ -73,7 +73,8 @@ generated for Codex:
 
 Both start with no memory of the authoring session; the brief is all they know. The Codex
 profile runs inside the parent session's sandbox, so its read-only rule is held by its
-instructions, not by the tool. Where neither profile exists, spawn a general sub-agent and pass
+instructions, not by the tool. Where the tool has not loaded the profile (a Codex session in a
+project it does not trust, or a session started before the profile was added), spawn a general sub-agent and pass
 the body of `.claude/agents/agent-docs-reviewer.md` as its brief.
 
 ## Review against the project's own rules first

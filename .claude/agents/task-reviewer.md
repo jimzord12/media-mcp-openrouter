@@ -27,7 +27,7 @@ The shared service is in `shared/`. Run its checks from there: `pnpm run lint`, 
 
 ## Method
 
-Read `.claude/skills/code-review-and-quality/SKILL.md` first and follow it. Use its security and performance checklists in `references/shared/` where they apply. In outline:
+Read `.agents/skills/code-review-and-quality/SKILL.md` first and follow it. Use its security and performance checklists in `references/shared/` where they apply. In outline:
 
 1. **Context.** Run `backlog task view <TASK-ID> --plain`. Read `AGENTS.md` and the parts of `docs/V1-SPEC.md` the task implements. Know each acceptance criterion and which spec decisions bind it.
 2. **Tests first.** Read the tests in scope. Judge whether they test behavior, cover edge and error paths, and would catch a regression.

@@ -10,7 +10,7 @@
 
 ## Claude Code and Codex
 
-Both tools work in this repository and read the same skills and agent profiles. Each file has one source; the other tool's copy is restored or generated from it, never edited by hand, so the two cannot drift.
+Both tools work in this repository and read the same skills and agent profiles. Each file has one source, edited by hand; the other tool's copy is generated or copied from it and never edited. CI keeps the generated agent profiles current; Claude Code's skill copy is current only after the copy step in `CLAUDE.md` runs. In instructions and profiles, name skills by their source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
 
 | What | Source, edited by hand | Claude Code reads | Codex reads |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Both tools work in this repository and read the same skills and agent profiles. 
 | Agent profiles | `.claude/agents/<name>.md` | `.claude/agents/` directly | `.codex/agents/<name>.toml`, generated |
 
 - After changing a profile in `.claude/agents/`, run `node scripts/sync-agents.mjs` and commit the generated `.codex/agents/` files with it. CI fails while they are out of date. A new Claude model and effort pair needs a row in the script's model table first: the script refuses to guess a Codex model.
-- To restore the installed skills, run `npx --yes skills@1.5.0 experimental_install`. Claude Code then needs the copy step in `CLAUDE.md`.
+- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. Claude Code then needs the copy step in `CLAUDE.md`.
 - Codex loads the `.codex/` folder only when the project is trusted in Codex.
-- A Codex agent runs in its parent session's sandbox. A profile that is read-only in Claude Code, such as `task-reviewer`, is read-only in Codex by its instructions alone.
-- After changing agent-facing documentation (`AGENTS.md`, `CLAUDE.md`, skills, agent profiles, protocols), review the change with the `agent-docs-review` skill until its reviewer approves.
+- A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `task-reviewer`, limits its writing in Codex by its instructions alone.
+- After changing agent-facing documentation (`AGENTS.md`, `CLAUDE.md`, skills, agent profiles, protocols), review the change with the skill in `.agents/skills/agent-docs-review/SKILL.md` until its reviewer approves. Inside a Backlog task this review runs beside the task reviewer loop in `CLAUDE.md`, and its open findings go up after three rounds the same way.

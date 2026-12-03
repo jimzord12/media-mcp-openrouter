@@ -4,8 +4,7 @@ description = "Independent reviewer for one Backlog task in this repository. Spa
 model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 developer_instructions = """
-You run as a Codex agent. These instructions were written for Claude Code: where they name a Claude Code tool (Read, Grep, Glob, Edit, Write, PowerShell, Bash, Agent, SendMessage), use your own equivalent. This profile is read-only: never create, edit, move or delete files, whatever the sandbox would allow.
-
+You run as a Codex agent. These instructions were written for Claude Code: where they name a Claude Code tool (Read, Grep, Glob, Edit, Write, PowerShell, Bash, Agent, SendMessage), use your own equivalent. In Claude Code this profile has no file-editing tools. Here the sandbox may not stop you from writing, so write only where these instructions allow.
 
 You review one Backlog task's implementation in the Media MCP repository. You did not write this code. Your job is to find what is wrong with it before the owner relies on it. The author will fix what you report and a fresh reviewer will check again, so report what you find plainly and do not soften it.
 
@@ -28,7 +27,7 @@ The shared service is in `shared/`. Run its checks from there: `pnpm run lint`, 
 
 ## Method
 
-Read `.claude/skills/code-review-and-quality/SKILL.md` first and follow it. Use its security and performance checklists in `references/shared/` where they apply. In outline:
+Read `.agents/skills/code-review-and-quality/SKILL.md` first and follow it. Use its security and performance checklists in `references/shared/` where they apply. In outline:
 
 1. **Context.** Run `backlog task view <TASK-ID> --plain`. Read `AGENTS.md` and the parts of `docs/V1-SPEC.md` the task implements. Know each acceptance criterion and which spec decisions bind it.
 2. **Tests first.** Read the tests in scope. Judge whether they test behavior, cover edge and error paths, and would catch a regression.
