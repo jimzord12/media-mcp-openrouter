@@ -69,7 +69,7 @@ Whoever spawns the implementer also runs the review loop and collects the eviden
 ## Lifecycle of a task
 
 1. **Manager** picks the task, checks its dependencies, and briefs a team lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, any limits, and that it may spawn its engineers and reviewers.
-2. **Team lead** creates the task branch `task-N-short-name` from the current `main`, in the worktree it was given, or one it creates first where its mechanics file says so. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
+2. **Team lead** gets its worktree first: the one it was given, or one it creates where its mechanics file says so, which also creates the task branch `task-N-short-name` from the latest `main`. Otherwise it creates that branch. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
 3. **Team lead** runs the slices one at a time: an `implementer` for the slice, built test-first with lint, typecheck, unit and integration checks kept green, then its own check of the diff and the test output. One engineer writes to a given set of files at a time. Engineers that only read can run in parallel.
 4. **Team lead** sends a `tester` over the finished task for the edge cases in scope, has the gaps fixed, and then sends a `polisher`. Polishing happens before the review, so nothing unreviewed is added afterwards.
 5. **Team lead** runs the review loop described below until a round approves.
@@ -92,7 +92,7 @@ Every change reaches `main` through a pull request that the manager squash-merge
 - **Description:** the team lead's report. It says what was done and why, the decisions taken, the Evidence section, and what is still open. It never contains a credential or a private identifier.
 - **Feedback:** the manager sends required changes to the same team lead, which keeps its context, as its mechanics file describes. The manager adds a short comment on the pull request only when the reason should stay on the public record.
 - **Merge:** squash, with the pull request title as the commit subject. The remote branch is deleted on merge.
-- **Checks:** until the CI workflow from TASK-13 exists, a pull request shows no automated checks. The evidence and the manager's own spot checks are the gate.
+- **Checks:** a pull request runs the CI checks in `.github/workflows/`. They and the evidence, with the manager's own spot checks, are the gate.
 
 The Backlog task file changes only on the task branch while the task is open, so the manager does not edit it on `main` in the meantime.
 

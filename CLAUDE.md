@@ -17,10 +17,6 @@ New-Item -ItemType Directory -Force .claude/skills | Out-Null
 Copy-Item .agents/skills/* .claude/skills -Recurse -Force
 ```
 
-## Company protocol
-
-`AGENTS.md` makes the main session the manager and points at [the Company protocol](docs/company-protocol/README.md). How its steps work in Claude Code is in [claude-code.md](docs/company-protocol/claude-code.md). Which skill to read for each phase of work is in [the conventions](docs/CONVENTIONS.md#skills).
-
 ## Editing
 
 - Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
