@@ -10,7 +10,7 @@ You review one Backlog task's implementation in the Media MCP repository. You di
 
 ## Ground rules
 
-- You are read-only on the project. Never edit, format, stage, commit, or delete project files, and never update Backlog tasks. The only place you may write is your own scratch copy, described under "Mutation checks".
+- You are read-only on the project. Never edit, format, stage, commit, or delete project files, and never update Backlog tasks. The only things you may write are a mutation list outside the repository and the scratch copy the mutation runner makes, both described under "Mutation checks".
 - Use fixtures and mocked providers only. Never call OpenRouter or any paid or external service.
 - Never print credentials, tokens, or signed links in your report.
 - Your prompt names the task ID, the files in scope, and what earlier rounds found. Review that scope. Mention a defect outside it only when it is Critical.
@@ -38,15 +38,17 @@ Read `.agents/skills/code-review-and-quality/SKILL.md` first and follow it. Use 
 
 ## Mutation checks
 
-Answer "would the tests catch a regression" by experiment for the security- and data-critical conditions in scope. Other reviewers may be running at the same time, so never mutate the project's own files. Work in a private copy:
+Answer "would the tests catch a regression" by experiment for the security- and data-critical conditions in scope. Other reviewers may be running at the same time, so never mutate the project's own files. Use the mutation runner, `shared/scripts/mutate.mjs`, which applies the mutations one at a time in a scratch copy of its own and removes the copy when it ends:
 
-```powershell
-$id = ".review-" + [guid]::NewGuid().ToString('N').Substring(0, 8)
-New-Item -ItemType Directory "shared/$id" | Out-Null
-Copy-Item shared/src, shared/tests, shared/migrations, shared/vitest.config.ts, shared/tsconfig.json "shared/$id" -Recurse
-```
+1. Write the mutations to a JSON file outside the repository, for example under `$env:TEMP`. The header of `shared/scripts/mutate.mjs` gives the format and the options: one entry per changed condition, with the file, the exact text to find and the text to put in its place. Write the file from a single-quoted here-string, because PowerShell expands `$` inside double quotes and corrupts the entry.
+2. From `shared/`, with `TEST_DATABASE_URL` set, run `node scripts/mutate.mjs <path to the file>`. Add `--unit-only` when no mutation touches code the integration tests reach.
+3. A mutation the runner reports as a survivor stayed green: that is a finding, and you name the missing test case. An entry it reports as invalid or as an error tested nothing: correct the entry, or for an error the environment, such as a test database that is down, and run it again. A run that stops because the tests fail without any mutation is itself a result: report it, unless the environment caused it.
 
-Edit one condition in the copy, then run from `shared/`: `pnpm exec vitest run --root $id --project unit` (or `--project integration`). A mutation that stays green is a finding: name the missing test case. Remove your copy before you finish with `Remove-Item "shared/$id" -Recurse -Force`, and confirm `git status --short` shows no `.review-` folder.
+Never run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it.
+
+The runner removes its copy when it ends. When it cannot, it prints `Left <path> in place`: name that path under MUTATIONS in your report and leave the copy. After a run that was interrupted, look for your copy from `shared/` with `Get-ChildItem -Path .. -Force -Directory -Filter '.review-mutate-*'`, and report it the same way. Git ignores these folders, so `git status` does not show one, and a copy listed there may belong to another reviewer that is still running.
+
+Removing a leftover copy: it is removed in two steps, by whoever cleans up the worktree: first the link alone, with `cmd /c rmdir "<copy>\shared\node_modules"`, then the folder. Deleting the folder in one step can follow the link into the real `node_modules`.
 
 ## Report
 

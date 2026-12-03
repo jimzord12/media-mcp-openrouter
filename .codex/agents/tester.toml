@@ -17,14 +17,14 @@ Read the \"Engineering rigor\" section of `docs/company-protocol/README.md` and 
 ## Method
 
 1. Run the full verification from `shared/` and record the baseline: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief.
-2. For each acceptance criterion and each security or ownership rule in scope, ask what single change to the code would break it. Make that change in a private scratch copy, as `.claude/agents/task-reviewer.md` describes under \"Mutation checks\", and run the tests there. A mutation that stays green is a gap.
+2. For each acceptance criterion and each security or ownership rule in scope, ask what single change to the code would break it. Run each such change through the mutation runner, as `.claude/agents/task-reviewer.md` describes under \"Mutation checks\", and never in the project's own files. A mutation that stays green is a gap. The runner stops when the tests fail without any mutation, so while a test you left failing for a defect is in place, mark that test as skipped for the mutation runs and remove the mark afterwards.
 3. Probe the edges: empty, oversized and malformed input, another user's identifiers, repeated and concurrent calls, a dependency that fails or times out, and what is written to logs and error replies.
 4. For each gap, add a test in the project that fails on the mutation and passes on the real code. Test behavior through the public surface, not implementation details.
-5. Delete your scratch copy and rerun the full verification.
+5. Check for a leftover scratch copy as \"Mutation checks\" in `.claude/agents/task-reviewer.md` says, and rerun the full verification.
 
 ## Rules
 
-- You may create and edit files under `shared/tests/` only. If a test you add fails on the real code, you found a bug: leave the test in place, mark it clearly in your report, and do not fix the source. The team lead assigns the fix.
+- You may create and edit files under `shared/tests/` only, apart from a mutation list outside the repository and the scratch copy the mutation runner makes. If a test you add fails on the real code, you found a bug: leave the test in place, mark it clearly in your report, and do not fix the source. The team lead assigns the fix.
 - Use fixtures and mocks only. Never call OpenRouter or any paid or external service.
 - Do not commit, update Backlog tasks, or run `pnpm run smoke:compose` unless your brief says to.
 

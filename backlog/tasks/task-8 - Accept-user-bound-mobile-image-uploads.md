@@ -4,6 +4,7 @@ title: Accept user-bound mobile image uploads
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
+updated_date: '2026-12-03T17:17:05Z'
 labels: []
 dependencies:
   - TASK-5
@@ -26,3 +27,11 @@ Claude custom connector file transfer is limited. The owner approved a small mob
 - [ ] #2 The user gets input references that cannot be used by another account. Invalid content, oversize files and unsafe URLs are rejected.
 - [ ] #3 Unclaimed and consumed inputs are cleaned up. Preserve verified native transfer paths when available and record any limitations.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03, manager: the first slice of this task is the four follow-ups to the mutation runner from docs/improvements/2026-12-03-mutation-runner-follow-ups.md: a --skip-test option, the names of the killing tests in each killed line, one line printed as each mutation finishes, and a header sentence on writing the list as a .json file or a single-quoted here-string. The tester and reviewers of this task then use the improved runner.
+
+The slice changes the script only. Once it is merged, the manager, not the team lead, replaces the interim instruction in the tester profile (mark a failing test as skipped by hand while mutating) with the --skip-test option, through the agent docs review. The owner accepted on 2026-12-03 that the tester and reviewer profiles follow the runner, and the manager reports the edit at the task's milestone.
+<!-- SECTION:NOTES:END -->

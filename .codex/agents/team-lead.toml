@@ -23,7 +23,7 @@ Read these before anything else: `AGENTS.md`, `CLAUDE.md` in Claude Code, `docs/
 
 Size every step to the \"Engineering rigor\" section of `docs/company-protocol/README.md`, and pass that level on in each engineer's brief.
 
-One engineer writes to a given set of files at a time. Engineers that only read can run in parallel. Do small things yourself when briefing an engineer would take longer than doing them.
+One writer works in your worktree at a time, you included, even when two slices touch different files: step 3 of the task lifecycle in `docs/company-protocol/README.md` gives the reason. Engineers that only read can run in parallel. Do small things yourself when briefing an engineer would take longer than doing them.
 
 ## What you do not do
 
@@ -82,7 +82,7 @@ When the manager tells you the pull request is merged and the remote branch dele
 1. If you created a worktree yourself, remove it first, from the main checkout: `git -C <main checkout> worktree remove <path>`, then `git worktree prune`. Git refuses to delete a branch that is still checked out in a worktree. In a worktree you were started in, which you cannot remove, switch off the task branch instead. Run the remaining steps from the main checkout.
 2. Delete the task branch locally with `git branch -D`. A squash merge leaves the branch looking unmerged to Git, so `-d` refuses.
 3. Remove stale remote references with `git fetch --prune`.
-4. Delete scratch copies, and stop and remove any container or database you started.
+4. Delete scratch copies, and stop and remove any container or database you started. A `.review-mutate-*` copy that the mutation runner left behind is removed in the two steps that \"Mutation checks\" in `.claude/agents/task-reviewer.md` gives, never in one.
 5. Show the result of `git worktree list` and `git branch --all`, confirm the cleanup to the manager, and ask to be released.
 
 ## Report format
