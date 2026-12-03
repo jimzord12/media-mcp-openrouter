@@ -9,6 +9,19 @@ How this project does things that recur: where files live, how they are kept in 
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
 | [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, handovers, and how each tool runs them |
 
+## Local setup checks
+
+Run these in a new checkout or worktree before the first build, test or commit. Each one failed silently at least once on this machine.
+
+- **Commit identity.** The repository is public, so author and committer are the owner's GitHub noreply address, never a personal address. `git config user.email` must print an address ending in `@users.noreply.github.com`; the address `main` uses is `git log -1 --format=%ae origin/main`. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
+- **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers.
+- **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Check the exit code: a broken shim can report success after an error.
+
+Two commands that are easy to get wrong:
+
+- **One test file.** `pnpm test` runs the whole unit project. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
+- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, stops it once during its restart check, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`. It removes only that project's containers, network and synthetic database volume. Only one can run at a time, on fixed ports.
+
 ## Agent docs, skills and profiles
 
 Claude Code and Codex both work in this repository and read the same skills and agent profiles. Each file has one source; the other tool's copy is generated or copied from it and never edited. Where instructions or profiles give a skill's path, they give its source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.

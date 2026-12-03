@@ -202,6 +202,6 @@ Each tool's own limits (how deep agents nest, when messages arrive, who creates 
 
 - Three levels are used: the manager, team leads, and engineers. A deeper chain is not used.
 - An engineer sees only its brief. It does not see the conversation above it or the team lead's earlier work unless the brief says so.
-- A worktree holds committed work only and has no installed dependencies. A team lead in a fresh worktree runs `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [the conventions](../CONVENTIONS.md#skills) first. Team leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
+- A worktree holds committed work only and has no installed dependencies. A team lead in a fresh worktree first runs [the local setup checks](../CONVENTIONS.md#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [the conventions](../CONVENTIONS.md#skills). Team leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
 - An agent cannot remove the worktree it is standing in.
 - A manager handover cannot move a running team lead to the new manager. The team lead's state has to live in its branch, its pull request and its task notes, which is why the handover starts by bringing team leads to a stop.

@@ -41,7 +41,7 @@ TASK-6 was the first task under the protocol. The team lead and engineer flow, t
 - The owner allows pushing task branches, opening pull requests, squash-merging them into `main`, and deleting merged branches.
 - Since 2 December 2026 the owner allows real OpenRouter calls in local test runs on a test-only key with a $5 limit set at OpenRouter, where they replace complex mocking. [The owner preferences](OWNER-PREFERENCES.md#testing-with-real-money) give the rules. The owner approved the matching line in `AGENTS.md` the same day. The `team-lead` profile still forbids calling OpenRouter, so a team lead needs that lifted by the owner, or the manager makes the real calls.
 - Still the owner's alone: any other spending or real OpenRouter generation, deployments and releases, direct or forced pushes to `main`, repository settings, secrets and sign-ins, destructive actions, V1 scope, and changes to the protocol or the agent instruction files.
-- The repository is public. Commits use the owner's GitHub noreply address, set in this checkout's local Git configuration. A fresh clone needs it set again before the first commit.
+- The repository is public. Commits use the owner's GitHub noreply address. [The conventions](CONVENTIONS.md#local-setup-checks) say how to check it before the first commit.
 
 **How the owner works**
 
