@@ -7,7 +7,7 @@ How this project does things that recur: where files live, how they are kept in 
 | [AGENTS.md](../AGENTS.md) | What every agent must know in every session, and where to read more |
 | This file | How recurring work is done. Read when doing that work. No dates and no history |
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
-| [COMPANY-PROTOCOL.md](COMPANY-PROTOCOL.md) | Roles, the task lifecycle, handovers |
+| [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, handovers, and how each tool runs them |
 
 ## Agent docs, skills and profiles
 
@@ -19,6 +19,16 @@ Claude Code and Codex both work in this repository and read the same skills and 
 | Agent profiles | `.claude/agents/<name>.md` | `.claude/agents/` directly | `.codex/agents/<name>.toml`, generated |
 
 ### Skills
+
+Read the skill for the phase of work before starting it, and follow its steps:
+
+| Phase | Skill |
+|---|---|
+| Starting a task, or unsure which skill applies | `using-agent-skills` |
+| Using a library or API | `source-driven-development`: check the installed version's types and docs first |
+| Writing code | `incremental-implementation` with `test-driven-development`: write the failing test, then the code |
+| After implementing | `code-review-and-quality`, through [the review loop](company-protocol/README.md#review-loop) |
+| Release work | `shipping-and-launch` |
 
 - Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
 - To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a task worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
@@ -34,4 +44,4 @@ Claude Code and Codex both work in this repository and read the same skills and 
 
 A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, until a round approves. The skill's "When to run it" table says which changes need it.
 
-Inside a Backlog task this review runs beside [the task review loop](COMPANY-PROTOCOL.md#review-loop), and its open findings go up after three rounds the same way.
+Inside a Backlog task this review runs beside [the task review loop](company-protocol/README.md#review-loop), and its open findings go up after three rounds the same way.
