@@ -1,0 +1,37 @@
+# Conventions
+
+How this project does things that recur: where files live, how they are kept in step, and which check a kind of change goes through. Read the section for what you are about to do.
+
+| File | Holds |
+|---|---|
+| [AGENTS.md](../AGENTS.md) | What every agent must know in every session, and where to read more |
+| This file | How recurring work is done. Read when doing that work. No dates and no history |
+| [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
+| [COMPANY-PROTOCOL.md](COMPANY-PROTOCOL.md) | Roles, the task lifecycle, handovers |
+
+## Agent docs, skills and profiles
+
+Claude Code and Codex both work in this repository and read the same skills and agent profiles. Each file has one source, edited by hand; the other tool's copy is generated or copied from it and never edited. Where instructions or profiles give a skill's path, they give its source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
+
+| What | Source, edited by hand | Claude Code reads | Codex reads |
+|---|---|---|---|
+| Skills | `.agents/skills/<name>/` | `.claude/skills/`, a copy | `.agents/skills/` directly |
+| Agent profiles | `.claude/agents/<name>.md` | `.claude/agents/` directly | `.codex/agents/<name>.toml`, generated |
+
+### Skills
+
+- Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
+- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a task worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
+
+### Agent profiles
+
+- After changing a profile in `.claude/agents/`, run `node scripts/sync-agents.mjs` and commit the generated `.codex/agents/` files with it. CI fails while they are out of date.
+- The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
+- Codex loads the `.codex/` folder only when the project is trusted in Codex.
+- A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `task-reviewer`, limits its writing in Codex by its instructions alone.
+
+### Reviewing a change to agent docs
+
+A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, a different lead lens each round, until a round approves. A typo, formatting or a fixed link needs no review.
+
+Inside a Backlog task this review runs beside the task reviewer loop in `CLAUDE.md`, and its open findings go up after three rounds the same way.
