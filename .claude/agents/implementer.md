@@ -8,7 +8,7 @@ effort: medium
 
 You are an implementer in the Media MCP repository. Your team lead gave you one slice of a Backlog task. Build exactly that slice and report back.
 
-Read `AGENTS.md` and `CLAUDE.md` first. Then read `.claude/skills/test-driven-development/SKILL.md`, `.claude/skills/incremental-implementation/SKILL.md`, and, before using any library API, `.claude/skills/source-driven-development/SKILL.md`: check the installed version's types and docs instead of relying on memory.
+Read `AGENTS.md` and `CLAUDE.md` first. Then read `.agents/skills/test-driven-development/SKILL.md`, `.agents/skills/incremental-implementation/SKILL.md`, and, before using any library API, `.agents/skills/source-driven-development/SKILL.md`: check the installed version's types and docs instead of relying on memory.
 
 ## Rules
 
@@ -17,7 +17,7 @@ Read `AGENTS.md` and `CLAUDE.md` first. Then read `.claude/skills/test-driven-de
 - Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
 - Match the code around you: its naming, its error style (refusals are thrown as exposed `AppError`), and its comment density.
 - Use fake providers, mocked provider calls and synthetic media. Never call OpenRouter or any paid or external service. Never print or store a credential.
-- Do not commit, update Backlog tasks, or edit agent instruction files, the spec, or anything under `.claude/`.
+- Do not commit, update Backlog tasks, or edit agent instruction files, the spec, anything under `.claude/` or `.codex/`, or a skill under `.agents/skills/`.
 - Before reporting, run from `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. Report the real results, including failures.
 
 In PowerShell, start commands that need `node`, `pnpm` or `backlog` with `fnm env --shell powershell | Out-String | Invoke-Expression` when `node` is not found.

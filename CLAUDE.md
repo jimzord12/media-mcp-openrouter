@@ -16,10 +16,9 @@ Use the PowerShell tool for commands. The Bash tool fails on this machine's fnm 
 
 ## Skills
 
-The pinned agent skills live in `.claude/skills/`. If that folder is missing, restore it:
+Claude Code reads skills from `.claude/skills/`, a copy of `.agents/skills/` (see [the conventions](docs/CONVENTIONS.md#agent-docs-skills-and-profiles)). If the installed skills are missing (for example `.agents/skills/using-agent-skills/`), restore them as [the conventions](docs/CONVENTIONS.md#skills) say. Then, in a session started in this checkout (not a task worktree, which needs only the restore), when `.claude/skills/` is missing or `.agents/skills/` was restored or changed, refresh the copy:
 
 ```powershell
-npx --yes skills@1.5.0 experimental_install
 New-Item -ItemType Directory -Force .claude/skills | Out-Null
 Copy-Item .agents/skills/* .claude/skills -Recurse -Force
 ```

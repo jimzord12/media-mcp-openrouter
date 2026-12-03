@@ -54,6 +54,8 @@ Set by the owner on 2 December 2026. The agent profiles in `.claude/agents/` car
 | Tester, polisher, reviewer | Opus | high |
 | Research agents the manager spawns | Opus | medium |
 
+The Codex copies of the profiles in `.codex/agents/` take their model from the table in `scripts/sync-agents.mjs`, which the owner set on 3 December 2026: Opus at medium runs as GPT-6.2-Sol at high, Opus at high as GPT-6.2-Sol at xhigh, Opus at xhigh as GPT-6.2-Astra at medium, and Fable as GPT-6.2-Astra at medium.
+
 The owner calls this role "team lead". It was "tech lead" until 2 December 2026, and older records still use that name.
 
 ## Also

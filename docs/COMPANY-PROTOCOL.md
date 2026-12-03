@@ -1,6 +1,6 @@
 # Company protocol
 
-How the owner and the agents work together in this repository. The rules in [AGENTS.md](../AGENTS.md) still apply to every role. The Claude Code mechanics (shell, skills, editing) are in [CLAUDE.md](../CLAUDE.md).
+How the owner and the agents work together in this repository. The rules in [AGENTS.md](../AGENTS.md) still apply to every role. The Claude Code mechanics (shell, skills, editing) are in [CLAUDE.md](../CLAUDE.md), and how Claude Code and Codex share skills and agent profiles is in [the conventions](CONVENTIONS.md).
 
 ## Roles
 
@@ -11,7 +11,7 @@ How the owner and the agents work together in this repository. The rules in [AGE
 | Team lead | One agent for one Backlog task (`team-lead`) | Owns the task from plan to a merged pull request. Splits it into slices, briefs engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, and cleans up afterwards. |
 | Engineer | An agent with one job, spawned by a team lead | `implementer` builds one slice test-first. `tester` checks the edge cases. `polisher` tidies. `task-reviewer` reviews and never edits. Each returns one report to its team lead and ends. |
 
-The agent profiles are in `.claude/agents/`.
+The agent profiles are in `.claude/agents/`; how Codex gets them is in [the conventions](CONVENTIONS.md#agent-profiles).
 
 ## Engineering rigor
 
@@ -91,7 +91,7 @@ The Backlog task file changes only on the task branch while the task is open, so
 
 ## Review loop
 
-The team lead spawns the reviewer, and keeps the review neutral.
+The team lead spawns the reviewer, and keeps the review neutral. A task that changes agent docs also runs [the agent docs review](CONVENTIONS.md#reviewing-a-change-to-agent-docs).
 
 1. Spawn a fresh `task-reviewer` for each round. A reviewer is never reused: it must read the code fresh.
 2. The brief contains only what makes the reviewer efficient: the task ID, the branch and worktree in scope, the test database, the round number, and the earlier rounds' findings. It may also point at far-away code the change depends on or affects and that a reviewer would not think to open.
@@ -194,7 +194,7 @@ Between milestones the manager keeps working. A report starts with the outcome, 
 - An engineer sees only its brief. It does not see this conversation or the team lead's earlier work unless the brief says so.
 - Messages are delivered between steps, not in the middle of one. A team lead's question reaches the manager when the manager's current step ends, and the reverse. Neither side should wait idle for an instant reply.
 - An agent cannot be shut down from outside once it is idle. "Released" means the manager stops continuing it.
-- A worktree holds committed work only and has no installed dependencies. A team lead in a fresh worktree runs `npm ci` at the root and `pnpm install --frozen-lockfile` in `shared/` first. Team leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
+- A worktree holds committed work only and has no installed dependencies. A team lead in a fresh worktree runs `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [the conventions](CONVENTIONS.md#skills) first. Team leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
 - An agent cannot remove the worktree it is standing in. A worktree the harness created for a team lead is removed by the manager.
 - A manager handover cannot move a running team lead to the new manager. The team lead's state has to live in its branch, its pull request and its task notes, which is why the handover starts by bringing team leads to a stop.
 - The conversation between team lead and manager, the worktree handling, the pull-request flow, and the manager handover were designed from the harness's tools and have not yet run on a real task. Adjust this document after the first task that uses them.
