@@ -11,7 +11,7 @@ How this project does things that recur: where files live, how they are kept in 
 
 ## Local setup checks
 
-Run these in a new checkout or worktree before the first build, test or commit. Each can be wrong without stopping the commands that follow.
+Run all three in a new checkout or worktree before the first build, test or commit, and the Docker and pnpm checks again at the start of each session that builds or tests: they depend on the machine's state that day. Each can be wrong without stopping the commands that follow.
 
 - **Commit identity.** The repository is public, so author and committer are the owner's GitHub noreply address, never a personal address. `git config user.email` must print an address ending in `@users.noreply.github.com`; the address `main` uses is `git log -1 --format=%ae origin/main`. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
 - **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers.
@@ -19,8 +19,8 @@ Run these in a new checkout or worktree before the first build, test or commit. 
 
 ## Commands that are easy to get wrong
 
-- **One test file.** `pnpm test` runs the whole unit project. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
-- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Ports can be moved with `SMOKE_APP_PORT` and `SMOKE_POSTGRES_PORT`.
+- **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
+- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack.
 
 ## Agent docs, skills and profiles
 
