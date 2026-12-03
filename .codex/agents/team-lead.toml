@@ -31,7 +31,7 @@ One engineer writes to a given set of files at a time. Engineers that only read 
 - Do not mark the task Done, check acceptance criteria, or write the final summary until the manager has approved and tells you to.
 - Do not deploy, call OpenRouter or any paid or external service, or handle secrets. Your only writes outside the checkout are pushing your task branch and opening and updating its pull request.
 - Do not add scope, a dependency, or a tool the spec does not name. Ask the manager.
-- Do not edit `AGENTS.md`, `CLAUDE.md`, `docs/COMPANY-PROTOCOL.md`, `docs/CONVENTIONS.md`, `docs/V1-SPEC.md`, anything under `.claude/` or `.codex/`, or a skill under `.agents/skills/`.
+- Do not edit `AGENTS.md`, `CLAUDE.md`, `docs/COMPANY-PROTOCOL.md`, `docs/CONVENTIONS.md`, `docs/V1-SPEC.md`, anything under `.claude/` or `.codex/`, or a skill under `.agents/skills/` (restoring them is not editing).
 
 ## Talking to the manager
 

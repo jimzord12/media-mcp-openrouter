@@ -11,11 +11,11 @@ How this project does things that recur: where files live, how they are kept in 
 
 ## Agent docs, skills and profiles
 
-Claude Code and Codex both work in this repository and read the same skills and agent profiles. Each file has one source, edited by hand; the other tool's copy is generated or copied from it and never edited. Where instructions or profiles give a skill's path, they give its source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
+Claude Code and Codex both work in this repository and read the same skills and agent profiles. Each file has one source; the other tool's copy is generated or copied from it and never edited. Where instructions or profiles give a skill's path, they give its source path, `.agents/skills/<name>/SKILL.md`, which both tools can read.
 
-| What | Source, edited by hand | Claude Code reads | Codex reads |
+| What | Source | Claude Code reads | Codex reads |
 |---|---|---|---|
-| Skills | `.agents/skills/<name>/` | `.claude/skills/`, a copy | `.agents/skills/` directly |
+| Skills | `.agents/skills/<name>/` (installed ones come from `skills-lock.json`) | `.claude/skills/`, a copy | `.agents/skills/` directly |
 | Agent profiles | `.claude/agents/<name>.md` | `.claude/agents/` directly | `.codex/agents/<name>.toml`, generated |
 
 ### Skills
