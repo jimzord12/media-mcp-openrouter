@@ -4,7 +4,7 @@ title: Accept user-bound mobile image uploads
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-03T17:14:13Z'
+updated_date: '2026-12-03T17:17:05Z'
 labels: []
 dependencies:
   - TASK-5
@@ -32,4 +32,6 @@ Claude custom connector file transfer is limited. The owner approved a small mob
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03, manager: the first slice of this task is the four follow-ups to the mutation runner from docs/improvements/2026-12-03-mutation-runner-follow-ups.md: a --skip-test option, the names of the killing tests in each killed line, one line printed as each mutation finishes, and a header sentence on writing the list as a .json file or a single-quoted here-string. The tester and reviewers of this task then use the improved runner.
+
+The same slice replaces the interim instruction in the tester profile (mark a failing test as skipped by hand while mutating) with the --skip-test option. That is a change to an agent profile, so it goes through the agent docs review.
 <!-- SECTION:NOTES:END -->

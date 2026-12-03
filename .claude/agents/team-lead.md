@@ -81,7 +81,7 @@ When the manager tells you the pull request is merged and the remote branch dele
 1. Switch off the task branch and delete it locally with `git branch -D`. A squash merge leaves the branch looking unmerged to Git, so `-d` refuses.
 2. Remove stale remote references with `git fetch --prune`.
 3. If you created a worktree yourself, remove it with `git worktree remove <path>` and then run `git worktree prune`. You cannot remove a worktree you are standing in: say so, and the manager removes it.
-4. Delete scratch copies, and stop and remove any container or database you started.
+4. Delete scratch copies, and stop and remove any container or database you started. A `.review-mutate-*` copy that the mutation runner left behind is removed in the two steps that "Mutation checks" in `.claude/agents/task-reviewer.md` gives, never in one.
 5. Show the result of `git worktree list` and `git branch --all`, confirm the cleanup to the manager, and ask to be released.
 
 ## Report format

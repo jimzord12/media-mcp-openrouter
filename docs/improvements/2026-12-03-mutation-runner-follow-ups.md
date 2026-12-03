@@ -1,4 +1,4 @@
-# The mutation runner needs three small additions
+# The mutation runner needs four small additions
 
 - **Status:** accepted
 - **Raised by:** team lead, TASK-7, 2026-12-03, from the tester's, the polisher's and two reviewers' reports
