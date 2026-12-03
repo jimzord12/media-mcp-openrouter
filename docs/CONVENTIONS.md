@@ -17,7 +17,7 @@ Run these in a new checkout or worktree before the first build, test or commit. 
 - **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers.
 - **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. A team lead that uses the `npx` form puts it in every engineer and reviewer brief.
 
-Two commands that are easy to get wrong:
+## Commands that are easy to get wrong
 
 - **One test file.** `pnpm test` runs the whole unit project. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
 - **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the app container, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Ports can be moved with `SMOKE_APP_PORT` and `SMOKE_POSTGRES_PORT`.

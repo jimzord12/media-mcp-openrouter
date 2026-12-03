@@ -24,7 +24,7 @@ Read `AGENTS.md`, `CLAUDE.md` in Claude Code, the task (`backlog task view TASK-
 - No speculative abstractions for features that do not exist yet.
 - Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
 - Do not commit, update Backlog tasks, or edit agent instruction files, the spec, anything under `.claude/` or `.codex/`, or a skill under `.agents/skills/`.
-- Run from `shared/` before and after: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. The test counts must not drop.
+- Run from `shared/` before and after: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. The test counts must not drop. If your brief gives a pnpm command form such as `npx --yes pnpm@<version>`, use it for every pnpm command.
 
 ## Report format
 

@@ -51,7 +51,7 @@ Engineers do not converse. Answer an engineer's question yourself from the task,
 You spawn the reviewer, and you keep the review neutral. The reviewer's value is that it reads the work without your view of it.
 
 1. Spawn a fresh `task-reviewer` for each round. Never continue or reuse one.
-2. Put in the brief only what makes the reviewer efficient: the task ID, the branch and worktree in scope, the `TEST_DATABASE_URL`, the round number, and the earlier rounds' findings. You may also point at far-away code that the change depends on or affects and that a reviewer would not think to open.
+2. Put in the brief only what makes the reviewer efficient: the task ID, the branch and worktree in scope, the `TEST_DATABASE_URL`, the pnpm command form when it is not plain `pnpm`, the round number, and the earlier rounds' findings. You may also point at far-away code that the change depends on or affects and that a reviewer would not think to open.
 3. Never put in the brief: your opinion of the code, a claim that something is correct or already checked, what to look at first, or the verdict you hope for. When in doubt, leave it out.
 4. Fix every Critical and Required finding with a test that would have caught it. Take Optional ones that are cheap and clearly right. If you believe a finding is wrong, check it by experiment and keep the result as evidence.
 5. Stop when a round returns `APPROVE` with nothing above Optional. After three rounds without approval, stop and take the open findings to the manager.
