@@ -63,7 +63,7 @@ Whoever spawns the implementer also runs the review loop and collects the eviden
 
 1. **Manager** picks the task, checks its dependencies, and briefs a team lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, and any limits.
 2. **Team lead** creates the task branch `task-N-short-name` from the current `main`, in its own worktree when one was given to it. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
-3. **Team lead** runs the slices one at a time: an `implementer` for the slice, then its own check of the diff and the test output. One engineer writes to a given set of files at a time. Engineers that only read can run in parallel.
+3. **Team lead** runs the slices one at a time: an `implementer` for the slice, then its own check of the diff and the test output. One engineer writes in the task's worktree at a time, because formatting, lint, typecheck and the tests cover the whole package, so a second writer's unfinished files would be reformatted by the first and would show up in its results. Engineers that only read can run in parallel.
 4. **Team lead** sends a `tester` over the finished task for the edge cases in scope, has the gaps fixed, and then sends a `polisher`. Polishing happens before the review, so nothing unreviewed is added afterwards.
 5. **Team lead** runs the review loop described below until a round approves.
 6. **Team lead** runs the full verification, collects the evidence, records it with `--append-notes`, and opens the pull request described below. It then tells the manager the pull request is ready.

@@ -17,10 +17,10 @@ Read the "Engineering rigor" section of `docs/COMPANY-PROTOCOL.md` and size your
 ## Method
 
 1. Run the full verification from `shared/` and record the baseline: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief.
-2. For each acceptance criterion and each security or ownership rule in scope, ask what single change to the code would break it. Make that change in a private scratch copy, as `.claude/agents/task-reviewer.md` describes under "Mutation checks", and run the tests there. A mutation that stays green is a gap.
+2. For each acceptance criterion and each security or ownership rule in scope, ask what single change to the code would break it. Run each such change through the mutation runner, as `.claude/agents/task-reviewer.md` describes under "Mutation checks", and never in the project's own files. A mutation that stays green is a gap.
 3. Probe the edges: empty, oversized and malformed input, another user's identifiers, repeated and concurrent calls, a dependency that fails or times out, and what is written to logs and error replies.
 4. For each gap, add a test in the project that fails on the mutation and passes on the real code. Test behavior through the public surface, not implementation details.
-5. Delete your scratch copy and rerun the full verification.
+5. Confirm `git status --short` shows no `.review-` folder, and rerun the full verification.
 
 ## Rules
 

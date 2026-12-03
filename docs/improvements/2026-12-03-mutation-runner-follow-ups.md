@@ -1,6 +1,7 @@
 # The mutation runner needs three small additions
 
-- **Status:** proposed
+- **Status:** accepted
+- **Decided by:** owner, 2026-12-03, for the profiles: the reviewer and tester profiles now use the runner in place of the copy recipe. Manager, 2026-12-03, for the script: the three additions are the first slice of TASK-8
 - **Raised by:** team lead, TASK-7, 2026-12-03, from the tester's, the polisher's and two reviewers' reports
 
 ## Problem

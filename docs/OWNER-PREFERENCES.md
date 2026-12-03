@@ -63,3 +63,4 @@ The owner calls this role "team lead". It was "tech lead" until 2 December 2026,
 - An honest opinion and a recommendation, including disagreement, each with a reason.
 - Plain language, and a concrete example when something technical needs a decision.
 - Reports at milestones, not at every step.
+- One engineer writes at a time in a task, chosen on 3 December 2026 over letting two write to different files. [The protocol](COMPANY-PROTOCOL.md#lifecycle-of-a-task) states the rule.

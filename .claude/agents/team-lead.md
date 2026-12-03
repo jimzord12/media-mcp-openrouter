@@ -22,7 +22,7 @@ Read these before anything else: `AGENTS.md`, `CLAUDE.md`, `docs/COMPANY-PROTOCO
 
 Size every step to the "Engineering rigor" section of `docs/COMPANY-PROTOCOL.md`, and pass that level on in each engineer's brief.
 
-One engineer writes to a given set of files at a time. Engineers that only read can run in parallel. Do small things yourself when briefing an engineer would take longer than doing them.
+One engineer writes in your worktree at a time, even when two slices touch different files: step 3 of the task lifecycle in `docs/COMPANY-PROTOCOL.md` gives the reason. Engineers that only read can run in parallel. Do small things yourself when briefing an engineer would take longer than doing them.
 
 ## What you do not do
 
