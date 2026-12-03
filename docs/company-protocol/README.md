@@ -68,8 +68,8 @@ Whoever spawns the implementer also runs the review loop and collects the eviden
 
 ## Lifecycle of a task
 
-1. **Manager** picks the task, checks its dependencies, and briefs a team lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, and any limits.
-2. **Team lead** creates the task branch `task-N-short-name` from the current `main`, in its own worktree when one was given to it. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
+1. **Manager** picks the task, checks its dependencies, and briefs a team lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, any limits, and that it may spawn its engineers and reviewers.
+2. **Team lead** creates the task branch `task-N-short-name` from the current `main`, in the worktree it was given, or one it creates first where its mechanics file says so. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
 3. **Team lead** runs the slices one at a time: an `implementer` for the slice, built test-first with lint, typecheck, unit and integration checks kept green, then its own check of the diff and the test output. One engineer writes to a given set of files at a time. Engineers that only read can run in parallel.
 4. **Team lead** sends a `tester` over the finished task for the edge cases in scope, has the gaps fixed, and then sends a `polisher`. Polishing happens before the review, so nothing unreviewed is added afterwards.
 5. **Team lead** runs the review loop described below until a round approves.
@@ -90,7 +90,7 @@ Every change reaches `main` through a pull request that the manager squash-merge
 - **Before pushing:** the repository is public. Read the whole diff for secrets, tokens, signed links, private identifiers, and local paths. `.local/` and `.env` files are never committed. A push that would publish any of these is stopped and reported to the manager.
 - **Title:** `TASK-N: <what the task delivers>`.
 - **Description:** the team lead's report. It says what was done and why, the decisions taken, the Evidence section, and what is still open. It never contains a credential or a private identifier.
-- **Feedback:** the manager sends required changes to the team lead as a message, because the team lead can act on a message at once. The manager adds a short comment on the pull request only when the reason should stay on the public record.
+- **Feedback:** the manager sends required changes to the same team lead, which keeps its context, as its mechanics file describes. The manager adds a short comment on the pull request only when the reason should stay on the public record.
 - **Merge:** squash, with the pull request title as the commit subject. The remote branch is deleted on merge.
 - **Checks:** until the CI workflow from TASK-13 exists, a pull request shows no automated checks. The evidence and the manager's own spot checks are the gate.
 
@@ -101,7 +101,7 @@ The Backlog task file changes only on the task branch while the task is open, so
 No task is Done until an independent reviewer approves it. Whoever spawned the implementer runs this loop: the team lead for its task, the manager for work it handed to a single engineer. It keeps the review neutral. A task that changes agent docs also runs [the agent docs review](../CONVENTIONS.md#reviewing-a-change-to-agent-docs).
 
 1. Spawn a fresh `task-reviewer` for each round, with no copy of the spawner's conversation. A reviewer is never reused: it must read the code fresh.
-2. The brief contains only what makes the reviewer efficient: the task ID, the branch and worktree in scope, the test database, the round number, and the earlier rounds' findings. It may also point at far-away code the change depends on or affects and that a reviewer would not think to open.
+2. The brief contains only what makes the reviewer efficient: the task ID, the branch and worktree in scope, the test database (a connection string, never a production credential), the round number, and the earlier rounds' findings. It may also point at far-away code the change depends on or affects and that a reviewer would not think to open.
 3. The brief never contains an opinion of the code, a claim that something is correct or already checked, a list of what to look at first, or a hint of the verdict the team lead hopes for. When in doubt, leave it out: the reviewer can see the changes itself.
 4. Fix every Critical and Required finding with a test that would have caught it. Take Optional findings that are cheap and clearly right. If a finding looks wrong, check it by experiment and keep the result as evidence.
 5. Rerun the verification before the next round.
@@ -165,7 +165,7 @@ A manager is replaced only by another manager, with a handover. The usual reason
 
    A wrong answer is corrected, the handover is fixed where it misled, and the question is asked again in a different form.
 5. **Green light.** When the outgoing manager is satisfied, it tells the owner so, with the questions it asked and anything it remains unsure about. The incoming manager changes nothing before this point.
-6. **The owner approves.** The owner gives the final approval to the incoming manager. Only then does the incoming manager take over, record the change with its date in the handoff, tell any team lead it starts or resumes that it is the manager, and close the outgoing manager's session.
+6. **The owner approves.** The owner gives the final approval to the incoming manager. Only then does the incoming manager take over, record the change with its date in the handoff, tell any team lead it starts for an open task that it is the manager, and close the outgoing manager's session.
 
 There is one manager at a time. Until the owner approves, the outgoing manager is still the manager.
 
@@ -177,7 +177,7 @@ The owner has given the manager and its team leads standing permission for the p
 
 These always go to the owner first:
 
-- A real OpenRouter generation, or any other spending.
+- A real OpenRouter generation outside the local test runs that [the owner preferences](../OWNER-PREFERENCES.md#testing-with-real-money) allow, or any other spending.
 - Any other write outside this checkout: a direct or forced push to `main`, a release, a deployment, a change to repository settings, or a message to anyone.
 - Secrets, accounts, sign-ins, and anything that needs the owner's device.
 - Destructive or irreversible actions, such as deleting data or rewriting published history.
