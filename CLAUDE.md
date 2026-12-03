@@ -6,13 +6,7 @@ The rules above apply to every agent. The rest of this file is how Claude Code w
 
 ## Shell
 
-Node is managed by fnm and is not on PATH in tool shells unless the machine's user PATH includes fnm's default alias folder. If `node` is not found, start each PowerShell command that needs `node`, `npm`, `npx`, `pnpm` scripts, or `backlog` with:
-
-```powershell
-fnm env --shell powershell | Out-String | Invoke-Expression
-```
-
-Use the PowerShell tool for commands. The Bash tool fails on this machine's fnm profile hook.
+The fnm prefix for `node` is in `AGENTS.md`. Use the PowerShell tool for commands. The Bash tool fails on this machine's fnm profile hook.
 
 ## Skills
 

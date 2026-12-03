@@ -4,18 +4,26 @@ How each step of [the protocol](README.md) works when the main session is Codex.
 
 | Protocol step | In Codex |
 |---|---|
-| Start an agent with a profile | Call `spawn_agent` with `task_name`, `agent_type: "<profile name>"`, `fork_turns: "none"`, and the brief as `message`. Use a profile such as `team-lead` from the generated `.codex/agents/` files. Include the relevant permissions in the brief, including explicit authorization to spawn the engineers and reviewers when briefing a team lead. The manager records the returned team lead path, such as `/root/lead`, in the Backlog task notes. |
-| Start a team lead in its own worktree | Give the team lead the checkout path and base branch in its brief. If the team lead needs to create its own worktree, have it do that before starting the task and give each engineer the worktree path. Team lead creation and removal of a worktree still need verification on a task. |
-| Start a fresh reviewer | Make a new `spawn_agent` call with a new `task_name`, `agent_type: "task-reviewer"`, `fork_turns: "none"`, and only the review brief as `message`. Use the same approach with `agent-docs-reviewer` for the agent docs review. |
-| Team lead raises a question | Call `send_message` with `target: "/root"` and the question as `message`. The manager can receive it while the team lead is still working. If the lead has to stop, it ends its turn with the question. |
-| Manager answers or redirects a team lead | Use the recorded team lead path as `target` and the answer as `message`. Use `followup_task` to start another turn with an idle team lead. The same agent keeps its context. Use `send_message` for a working lead. Delivery of a manager's message to a working lead still needs verification on a task. |
-| Release a team lead | After cleanup, stop sending the team lead follow-up tasks. |
+| Start an agent with a profile | Call `spawn_agent` with `task_name`, `agent_type: "<profile name>"`, `fork_turns: "none"`, and the brief as `message`. The profiles are the generated `.codex/agents/` files. A team lead's `task_name` is always `task-N-lead`, so its path is `/root/task-N-lead` and any later manager can work it out without a record. A brief that lets an agent spawn others says so explicitly: an agent several levels down declines to spawn until it is told it is authorized. |
+| Start a team lead in its own worktree | Nothing creates one for it. A Codex team lead always creates its own worktree before lifecycle step 2: `git worktree add ../media-mcp-openrouter-task-N -b task-N-short-name main`, run from the main checkout. It works only there, gives each engineer that path, and removes the worktree at step 10 from another working directory. |
+| Start a fresh reviewer | A new `spawn_agent` call with a new `task_name`, `agent_type: "task-reviewer"`, `fork_turns: "none"`, and only the review brief as `message`. The same for `agent-docs-reviewer` in the agent docs review. Without `fork_turns: "none"` the reviewer gets a copy of the spawner's conversation and is no longer neutral. |
+| Team lead raises a question | `send_message` with `target: "/root"` and the question as `message`. The manager receives it while the team lead keeps working. When everything is blocked, the team lead ends its turn with the question. |
+| Manager answers or redirects a team lead | `followup_task` with `target: "/root/task-N-lead"` starts another turn of an idle team lead, which keeps its context. `send_message` to the same path reaches a working one. |
+| Release a team lead | After cleanup, stop sending it follow-up tasks. |
 
 ## Limits
 
-- Use the three levels in the protocol. The Codex collaboration tools support nesting past those levels.
-- The named profiles require a trusted checkout. See [the project conventions](../CONVENTIONS.md#agent-profiles) for the fallback.
-- Agents inherit the parent session's sandbox. A reviewer's read-only rule is enforced by its instructions in a writable session.
-- The worktree steps still use the repository's approval rules. The worktree and pull request lifecycle still need verification on a task.
-- Exiting the CLI interrupted a running child turn in the probe. After resuming the saved parent session, `list_agents` showed only the root. A `followup_task` to the recorded child path reactivated the same child with its context. Bring it up to date from the task notes and check the state of any interrupted work before it continues.
-- Starting a new manager session and handing over a task still needs verification.
+- Use the three levels in the protocol. The Codex collaboration tools allow deeper nesting, which is not used.
+- The named profiles load only in a project trusted in Codex. See [the project conventions](../CONVENTIONS.md#agent-profiles) for the fallback.
+- Agents inherit the parent session's sandbox. A reviewer's read-only rule is held by its instructions in a writable session.
+- Exiting the CLI interrupts a running child's turn. After the saved manager session is resumed, `list_agents` shows only the root, but a `followup_task` to a team lead's path wakes the same team lead with its context. Bring it up to date from the task notes, and check the state of any interrupted work before it continues.
+
+## Not yet verified
+
+These have not yet run on a real task in Codex. The first task that uses them confirms or corrects this file.
+
+- A team lead creating and removing its own worktree inside the sandbox, and the worktree location being writable.
+- A manager's `send_message` reaching a team lead while it works.
+- An idle manager session waking when a team lead messages it or ends its turn.
+- The pull-request flow end to end.
+- A manager handover to a new Codex session.
