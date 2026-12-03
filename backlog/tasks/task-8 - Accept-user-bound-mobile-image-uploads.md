@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-03T17:29:31Z'
+updated_date: '2026-12-03T20:23:43Z'
 labels: []
 dependencies:
   - TASK-5
@@ -33,6 +33,8 @@ Claude custom connector file transfer is limited. The owner approved a small mob
 
 <!-- SECTION:PLAN:BEGIN -->
 1. Validate bounded PNG, JPEG and WebP content with synthetic images. 2. Implement account-owned temporary storage, expiring grants, reference resolution and cleanup with database integration tests. 3. Expose mobile upload link through authenticated MCP and an upload page, exercise end-to-end fake flow and document client evidence. 4. Test edge cases, polish, independently review and verify the full suite and Compose before opening the PR.
+
+Run the four mutation-runner improvements assigned by the manager in upstream TASK-8 notes before the tester and reviewers. The two upload slices had landed locally before those notes reached the pilot.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -51,4 +53,6 @@ Baseline before product changes: 28 root Worker/profile tests and 87 shared Post
 Manager approved a provisional authenticated MCP inspection path that resolves account-owned references to upload metadata only. TASK-9 can call the service-level consume operation once a durable job no longer needs the object. Keep mobile_fixture unchanged, and reject URL-shaped input without fetching.
 
 Fake object bytes are process-local. Manager approved documenting that fixture limitation and testing service recreation against the same fake store and durable PostgreSQL. Missing objects after a fake process restart must fail safely and expired metadata must clear. Live storage uses private S3 versions.
+
+The interrupted storage slice resumed with the original engineer. 108 focused storage/configuration tests, 588 shared unit tests, 87 PostgreSQL integration tests, lint and typecheck passed. PR 20 addresses the toolchain and commit-identity setup issues encountered in this task.
 <!-- SECTION:NOTES:END -->
