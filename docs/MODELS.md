@@ -82,4 +82,4 @@ No model is verified for reference images, so there is no candidate for `VIDEO_D
 
 ## Mutation checks
 
-`pnpm run mutate <mutations.json>` in `shared/` applies exact-string mutations one at a time in a scratch copy, runs both test projects for each (only the unit project with `--unit-only`), and prints the ones no test caught. The script's header describes the file format. Do not run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it.
+`shared/scripts/mutate.mjs` applies exact-string mutations one at a time in a scratch copy, runs the test projects for each, and prints the ones no test caught. Its header describes the file format and the options. How an agent uses it, and what must never be done in its scratch copy, is under "Mutation checks" in `.claude/agents/task-reviewer.md`.

@@ -1,8 +1,8 @@
 # Engineers sharing a worktree disturb each other's checks
 
 - **Status:** declined
-- **Decided by:** owner, 2026-12-03, in favor of a stricter rule that removes the problem: one engineer writes in a task's worktree at a time, even on different files. The protocol's lifecycle step 3 and the team-lead profile now say so. Engineers that only read can still run in parallel
 - **Raised by:** team lead, TASK-7, 2026-12-03, from four implementers' reports
+- **Decided by:** owner, 2026-12-03, in favor of a stricter rule that removes the problem: one writer works in a task's worktree at a time, even on different files. The protocol's lifecycle step 3 and the team-lead profile now say so. Engineers that only read can still run in parallel
 
 ## Problem
 

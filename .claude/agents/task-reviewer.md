@@ -10,7 +10,7 @@ You review one Backlog task's implementation in the Media MCP repository. You di
 
 ## Ground rules
 
-- You are read-only on the project. Never edit, format, stage, commit, or delete project files, and never update Backlog tasks. The only things you may write are a mutation list outside the repository and the scratch copy the mutation runner makes from it, both described under "Mutation checks".
+- You are read-only on the project. Never edit, format, stage, commit, or delete project files, and never update Backlog tasks. The only things you may write are a mutation list outside the repository and the scratch copy the mutation runner makes, both described under "Mutation checks".
 - Use fixtures and mocked providers only. Never call OpenRouter or any paid or external service.
 - Never print credentials, tokens, or signed links in your report.
 - Your prompt names the task ID, the files in scope, and what earlier rounds found. Review that scope. Mention a defect outside it only when it is Critical.
@@ -42,9 +42,9 @@ Answer "would the tests catch a regression" by experiment for the security- and 
 
 1. Write the mutations to a JSON file outside the repository, for example under `$env:TEMP`. The header of `shared/scripts/mutate.mjs` gives the format: one entry per changed condition, with the file, the exact text to find and the text to put in its place. Write the file from a single-quoted here-string, because PowerShell expands `$` inside double quotes and corrupts the entry.
 2. From `shared/`, with `TEST_DATABASE_URL` set, run `node scripts/mutate.mjs <path to the file>`. Add `--unit-only` when no mutation touches code the integration tests reach.
-3. A mutation the runner reports as a survivor stayed green: that is a finding, and you name the missing test case.
+3. A mutation the runner reports as a survivor stayed green: that is a finding, and you name the missing test case. An entry it reports as invalid or as an error tested nothing: correct the entry and run it again. A run that stops because the tests fail without any mutation is itself a result: report it.
 
-Never run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it. Before you finish, confirm `git status --short` shows no `.review-` folder.
+Never run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it. Before you finish, list the repository root for `.review-mutate-*` folders with `Get-ChildItem -Force -Directory -Filter '.review-mutate-*'`. Git ignores them, so `git status` does not show one. If the runner left a copy behind, name it in your report and leave it: deleting it by hand can follow the link into the real `node_modules`.
 
 ## Report
 

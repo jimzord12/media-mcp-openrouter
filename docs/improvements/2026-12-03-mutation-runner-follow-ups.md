@@ -1,8 +1,8 @@
 # The mutation runner needs three small additions
 
 - **Status:** accepted
-- **Decided by:** owner, 2026-12-03, for the profiles: the reviewer and tester profiles now use the runner in place of the copy recipe. Manager, 2026-12-03, for the script: the three additions are the first slice of TASK-8
 - **Raised by:** team lead, TASK-7, 2026-12-03, from the tester's, the polisher's and two reviewers' reports
+- **Decided by:** owner, 2026-12-03, for the profiles: the reviewer and tester profiles now use the runner in place of the copy recipe. Manager, 2026-12-03, for the script: all four items of the proposal (the skip option, the names of the killing tests, a line as each mutation finishes, and the header sentence on how to write the list) are the first slice of TASK-8, recorded in that task's notes
 
 ## Problem
 
