@@ -16,6 +16,9 @@ const modelId = new RegExp(`^${modelIdPattern}$`);
 // No leading zero, so each count has one spelling. The upper bound is checked after the match.
 const referenceEntry = new RegExp(`^(?<model>${modelIdPattern})=(?<count>[1-9][0-9]?)(?<frames>\\+frames)?$`);
 
+export const defaultUploadUnclaimedTtlSeconds = 3600;
+export const defaultUploadTempByteLimit = 64 * 1024 * 1024;
+
 const serviceVariables = {
   ...baseVariables,
   HOST: z.string().min(1).default('0.0.0.0'),
@@ -44,6 +47,14 @@ const serviceVariables = {
   MODEL_CATALOG_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(3600),
   // Must be at least the TTL. A copy older than this is never used to validate a request.
   MODEL_CATALOG_MAX_STALE_SECONDS: z.coerce.number().int().min(60).max(604_800).default(86_400),
+  UPLOAD_UNCLAIMED_TTL_SECONDS: z.coerce.number().int().min(1).max(86_400).default(defaultUploadUnclaimedTtlSeconds),
+  UPLOAD_CLEANUP_INTERVAL_SECONDS: z.coerce.number().int().min(1).max(3600).default(30),
+  UPLOAD_TEMP_BYTE_LIMIT: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(Number.MAX_SAFE_INTEGER)
+    .default(defaultUploadTempByteLimit),
   // Unset or empty means no default. Production defaults are the owner's choice.
   VIDEO_DEFAULT_MODEL_TEXT: optionalModelId(),
   VIDEO_DEFAULT_MODEL_IMAGE: optionalModelId(),
@@ -178,6 +189,9 @@ const serviceSchema = z
     mediaProvider: value.MEDIA_PROVIDER,
     modelCatalogTtlSeconds: value.MODEL_CATALOG_TTL_SECONDS,
     modelCatalogMaxStaleSeconds: value.MODEL_CATALOG_MAX_STALE_SECONDS,
+    uploadUnclaimedTtlMs: value.UPLOAD_UNCLAIMED_TTL_SECONDS * 1000,
+    uploadCleanupIntervalMs: value.UPLOAD_CLEANUP_INTERVAL_SECONDS * 1000,
+    uploadTempByteLimit: value.UPLOAD_TEMP_BYTE_LIMIT,
     videoDefaultModels: Object.freeze({
       text: value.VIDEO_DEFAULT_MODEL_TEXT,
       image: value.VIDEO_DEFAULT_MODEL_IMAGE,

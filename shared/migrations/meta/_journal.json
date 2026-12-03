@@ -29,6 +29,13 @@
       "when": 1796229153867,
       "tag": "0003_settings_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796329713156,
+      "tag": "0004_upload_lifecycle",
+      "breakpoints": true
     }
   ]
 }

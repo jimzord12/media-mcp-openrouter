@@ -27,18 +27,27 @@ function failureOf(attempt: () => unknown): string {
 
 describe('loadConfig', () => {
   it('applies fixture-safe defaults', () => {
-    expect(loadConfig(required)).toEqual({
-      adminBearerToken: adminToken,
-      openrouterKeyEncryptionSecret: encryptionSecret,
+    const {
+      adminBearerToken,
+      openrouterKeyEncryptionSecret,
+      databaseUrl: configuredDatabaseUrl,
+      ...defaults
+    } = loadConfig(required);
+    expect(adminBearerToken === adminToken).toBe(true);
+    expect(openrouterKeyEncryptionSecret === encryptionSecret).toBe(true);
+    expect(configuredDatabaseUrl === databaseUrl).toBe(true);
+    expect(defaults).toEqual({
       publicOrigin,
       nodeEnv: 'production',
       host: '0.0.0.0',
       port: 8080,
       logLevel: 'info',
-      databaseUrl,
       databasePoolMax: 5,
       mediaProvider: 'fake',
       uploadStorage: null,
+      uploadUnclaimedTtlMs: 3_600_000,
+      uploadCleanupIntervalMs: 30_000,
+      uploadTempByteLimit: 67_108_864,
       modelCatalogTtlSeconds: 3600,
       modelCatalogMaxStaleSeconds: 86400,
       videoDefaultModels: { text: null, image: null, reference: null },
@@ -87,6 +96,25 @@ describe('private upload storage', () => {
     AWS_ACCESS_KEY_ID: 'fixture-access-id',
     AWS_SECRET_ACCESS_KEY: 'fixture-secret-key',
   };
+
+  it('accepts operator overrides to the upload lifetime, cleanup interval and reserved bytes', () => {
+    const config = loadConfig({
+      ...required,
+      UPLOAD_UNCLAIMED_TTL_SECONDS: '900',
+      UPLOAD_CLEANUP_INTERVAL_SECONDS: '15',
+      UPLOAD_TEMP_BYTE_LIMIT: '4194304',
+    });
+    expect(config.uploadUnclaimedTtlMs).toBe(900_000);
+    expect(config.uploadCleanupIntervalMs).toBe(15_000);
+    expect(config.uploadTempByteLimit).toBe(4_194_304);
+  });
+
+  it.each(['UPLOAD_UNCLAIMED_TTL_SECONDS', 'UPLOAD_CLEANUP_INTERVAL_SECONDS', 'UPLOAD_TEMP_BYTE_LIMIT'])(
+    'rejects a zero value for %s',
+    (name) => {
+      expect(() => loadConfig({ ...required, [name]: '0' })).toThrow(new RegExp(name));
+    },
+  );
 
   it('only enables explicitly configured storage in live mode and leaves migrations independent', () => {
     const config = loadConfig({ ...live, ...storage });
