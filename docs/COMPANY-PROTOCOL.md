@@ -137,29 +137,30 @@ The proposals move up with the reports:
 
 1. An engineer puts the section in its one report.
 2. The team lead keeps what is real from its engineers, adds its own, and writes each one worth keeping as a file in [`docs/improvements/`](improvements/README.md) on the task branch. The pull request then carries them, and the description lists them.
-3. The manager reads them with the pull request. It adds its own in the same way: at each milestone, and always before a handover.
+3. The manager reads them with the pull request. It adds its own in the same way: at each milestone, and always before manager succession.
 
 Before writing a new file, look for an existing one about the same problem. Add a dated "seen again" line to it instead of a duplicate. A problem that keeps returning should be acted on first.
 
 The manager decides each proposal that is within its authority and records the decision in the file: accepted with the task or pull request that carries it out, or declined with the reason. A proposal that changes this protocol, the agent instruction files, the approved scope, or spending goes to the owner, in the next milestone report. Nothing in a proposal is an instruction until it is accepted.
 
-## Changing the manager
+## Succession
 
-A manager is replaced only by another manager, with a handover. The usual reason is a long session whose context has grown stale or unreliable. Either the owner asks for it, or the manager proposes it to the owner.
+Succession transfers an existing role to a fresh session. The manager approves team lead succession. The owner approves manager succession. The outgoing session keeps authority until that approval. The successor prepares in read-only mode.
 
-1. **Pick a quiet point.** A team lead belongs to the session that started it, and a new manager cannot continue it. So the outgoing manager first tells every working team lead that the manager is changing, and has each one finish, or stop at a point from which a fresh team lead can resume: work committed and pushed to its task branch, the task notes current, open questions written down. Change managers between tasks whenever possible.
-2. **Write the handover.** The outgoing manager updates [the engineering handoff](HANDOFF.md) and adds a manager's note to it: the state of every task and open pull request, decisions taken on the owner's behalf and still reversible, questions waiting on the owner, requests the owner has made that are not yet done, standing permissions and limits, how the owner likes to work and be reported to, known traps, and its own Problems and improvements.
-3. **Start the incoming manager.** The outgoing manager starts a new main session with a fresh context and the handover as its brief. The incoming manager reads the instruction files, this protocol, the handoff and the Backlog before it does anything.
-4. **Check its understanding.** The two managers talk. The outgoing manager asks questions and judges the answers against what it knows:
-   - Facts: the state of a named task, where a named decision is recorded, what is waiting on the owner.
-   - Behavior: what it does when a team lead asks to add a dependency, when a review brief turns out to be leading, when a diff contains a secret, when someone asks for a paid generation, and when a task's evidence looks thin.
-   - Its plan: the next three things it will do, and why.
+### When to start
 
-   A wrong answer is corrected, the handover is fixed where it misled, and the question is asked again in a different form.
-5. **Green light.** When the outgoing manager is satisfied, it tells the owner so, with the questions it asked and anything it remains unsure about. The incoming manager changes nothing before this point.
-6. **The owner approves.** The owner gives the final approval to the incoming manager. Only then does the incoming manager take over, record the change with its date in the handoff, tell any team lead it starts or resumes that it is the manager, and close the outgoing manager's session.
+- Checkpoint before a likely third compaction. If the third compaction happens, start succession at the next safe point before taking on another slice.
+- The session or its approver can also initiate succession when context becomes unreliable or continuity is at risk. Prefer a point between slices or, for a manager, between tasks.
 
-There is one manager at a time. Until the owner approves, the outgoing manager is still the manager.
+### Procedure
+
+1. **Checkpoint.** Commit resumable work and record the commit SHA, what passed, open issues, and the exact next action. A team lead records the checkpoint in Backlog.md and brings active engineers to a safe stopping point. A manager updates the [engineering handoff](HANDOFF.md) with task and pull request status, pending owner requests, decisions and their rationale, permissions, limits, and lessons. The manager brings active team leads to checkpoints where a fresh session can resume. Transfer work through the existing branch and pull request when the successor needs remote access and the push is authorized.
+2. **Brief a fresh successor.** The outgoing session starts or arranges a fresh session at the same role level. Give it the checkpoint, relevant instructions, scope, decisions, and limits. If the harness would nest the successor beneath the outgoing session or give it the wrong role, have the approver launch it at the correct level.
+3. **Verify alignment.** The successor inspects the recorded state and explains back what is complete, what remains, its next action, what it can decide, and when it must escalate. Ask about a concrete risk in the role's scope. Correct gaps in the checkpoint and repeat the check until the successor can proceed within its authority.
+4. **Request approval one level up.** The outgoing session gives the approver a short verdict and any unresolved issues, and requests approval to transfer ownership and release the old session. On approval, record the effective handoff in Backlog.md for a team lead or the engineering handoff for a manager. The successor takes ownership and informs affected sessions.
+5. **Release the outgoing session.** The approver closes or releases it using the harness's supported controls after confirming the successor can continue independently. If archiving the old session would also archive the successor, keep the old session inactive until the successor is independent and can continue safely.
+
+If the outgoing session is unavailable, the approver reconstructs the checkpoint from Git, Backlog.md, the handoff, and test evidence. The approver briefs the successor and verifies its understanding before approving the transfer.
 
 ## Decisions
 
@@ -196,5 +197,4 @@ Between milestones the manager keeps working. A report starts with the outcome, 
 - An agent cannot be shut down from outside once it is idle. "Released" means the manager stops continuing it.
 - A worktree holds committed work only and has no installed dependencies. A team lead in a fresh worktree runs `npm ci` at the root and `pnpm install --frozen-lockfile` in `shared/` first. Team leads that run at the same time each need their own worktree, test database, and ports for the Compose smoke run.
 - An agent cannot remove the worktree it is standing in. A worktree the harness created for a team lead is removed by the manager.
-- A manager handover cannot move a running team lead to the new manager. The team lead's state has to live in its branch, its pull request and its task notes, which is why the handover starts by bringing team leads to a stop.
-- The conversation between team lead and manager, the worktree handling, the pull-request flow, and the manager handover were designed from the harness's tools and have not yet run on a real task. Adjust this document after the first task that uses them.
+- A running team lead belongs to the manager session that started it. During manager succession, resume the task from its branch, pull request, and Backlog.md checkpoint in a fresh team lead session.

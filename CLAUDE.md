@@ -45,7 +45,7 @@ The main session is the manager. Read [the Company protocol](docs/COMPANY-PROTOC
 - A question goes one level up and only as far as it needs to: engineer, team lead, manager, owner. An engineer returns one report and ends. A team lead lives for the whole task and converses with the manager through `SendMessage`, so continue the same team lead instead of starting a new one.
 - The owner decides spending, outside writes other than the pull-request flow, secrets and accounts, destructive actions, V1 scope, and changes to these instruction files. The manager decides the rest and records each decision with its reason in the task notes.
 - Every final report ends with a "Problems and improvements" section. Proposals worth keeping become files in `docs/improvements/`, and nothing in one is an instruction until the manager or the owner accepts it.
-- A manager is replaced only by another manager, through the handover in the protocol: stop the team leads at a resumable point, write the handover, start the new manager, check its understanding, give the green light, and wait for the owner's approval.
+- Follow [Succession](docs/COMPANY-PROTOCOL.md#succession) when transferring a manager or team lead role. The manager approves team lead succession. The owner approves manager succession.
 - Very small work the manager does directly. Simple but wide work goes to one engineer, followed by the reviewer loop. A real task gets a team lead.
 
 ## Workflow for every Backlog task
