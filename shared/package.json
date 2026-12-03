@@ -23,6 +23,7 @@
     "mutate": "node scripts/mutate.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1184.0",
     "@hono/node-server": "2.1.11",
     "@modelcontextprotocol/server": "2.4.0",
     "drizzle-orm": "0.45.4",

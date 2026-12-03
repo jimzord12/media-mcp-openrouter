@@ -122,6 +122,32 @@ const mapBase = (value: z.output<typeof baseSchema>) => ({
 
 const migrationSchema = baseSchema.transform(mapBase);
 
+const uploadStorageSchema = z
+  .object({
+    S3_BUCKET: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9.-]{1,61}[A-Za-z0-9]$/),
+    S3_ENDPOINT: z
+      .string()
+      .regex(/^https:\/\/[a-z0-9][a-z0-9.-]*(?::[0-9]+)?\/?$/i)
+      .refine((value) => URL.canParse(value))
+      .transform((value) => new URL(value).origin),
+    AWS_REGION: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+    AWS_ACCESS_KEY_ID: z
+      .string()
+      .min(1)
+      .regex(/^[!-~]+$/),
+    AWS_SECRET_ACCESS_KEY: z
+      .string()
+      .min(1)
+      .regex(/^[!-~]+$/),
+  })
+  .transform((value) => ({
+    bucket: value.S3_BUCKET,
+    endpoint: value.S3_ENDPOINT,
+    region: value.AWS_REGION,
+    accessKeyId: value.AWS_ACCESS_KEY_ID,
+    secretAccessKey: value.AWS_SECRET_ACCESS_KEY,
+  }));
+
 const serviceSchema = z
   .object(serviceVariables)
   // Reusing the admin credential's bits as the wrapping key would let one leak expose both.
@@ -163,7 +189,9 @@ const serviceSchema = z
 /** What the one-shot migration job needs. It never receives application credentials. */
 export type MigrationConfig = Readonly<z.output<typeof migrationSchema>>;
 
-export type Config = Readonly<z.output<typeof serviceSchema>>;
+export type UploadStorageConfig = Readonly<z.output<typeof uploadStorageSchema>>;
+
+export type Config = Readonly<z.output<typeof serviceSchema> & { uploadStorage: UploadStorageConfig | null }>;
 
 type Env = Record<string, string | undefined>;
 
@@ -180,5 +208,11 @@ export function loadMigrationConfig(env: Env = process.env): MigrationConfig {
 }
 
 export function loadConfig(env: Env = process.env): Config {
-  return parse(serviceSchema, env);
+  const config = parse(serviceSchema, env);
+  // Only service-specific S3 settings opt in. Fixture mode leaves cloud credentials unused.
+  const uploadStorage =
+    config.mediaProvider === 'openrouter' && (env.S3_BUCKET || env.S3_ENDPOINT)
+      ? parse(uploadStorageSchema, env)
+      : null;
+  return Object.freeze({ ...config, uploadStorage });
 }

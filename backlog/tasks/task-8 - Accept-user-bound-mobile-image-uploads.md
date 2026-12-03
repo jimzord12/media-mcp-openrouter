@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-03T17:19:02Z'
+updated_date: '2026-12-03T17:29:31Z'
 labels: []
 dependencies:
   - TASK-5
@@ -47,4 +47,8 @@ Assumptions: only authenticated shared users can issue grants. Opaque references
 Manager approved exact-pinned sharp for safe bounded decoding and AWS SDK S3 client for private transient media with version-specific cleanup. PostgreSQL holds only ownership, grant and lifecycle metadata. Fake mode uses private synthetic objects without cloud credentials. System-wide reclamation belongs to TASK-11.
 
 Baseline before product changes: 28 root Worker/profile tests and 87 shared PostgreSQL integration tests passed. The root suite covers transport of exact image bytes through the existing Sites fixture.
+
+Manager approved a provisional authenticated MCP inspection path that resolves account-owned references to upload metadata only. TASK-9 can call the service-level consume operation once a durable job no longer needs the object. Keep mobile_fixture unchanged, and reject URL-shaped input without fetching.
+
+Fake object bytes are process-local. Manager approved documenting that fixture limitation and testing service recreation against the same fake store and durable PostgreSQL. Missing objects after a fake process restart must fail safely and expired metadata must clear. Live storage uses private S3 versions.
 <!-- SECTION:NOTES:END -->

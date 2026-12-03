@@ -38,6 +38,7 @@ describe('loadConfig', () => {
       databaseUrl,
       databasePoolMax: 5,
       mediaProvider: 'fake',
+      uploadStorage: null,
       modelCatalogTtlSeconds: 3600,
       modelCatalogMaxStaleSeconds: 86400,
       videoDefaultModels: { text: null, image: null, reference: null },
@@ -74,6 +75,61 @@ describe('loadConfig', () => {
 
   it('rejects an unknown provider', () => {
     expect(() => loadConfig({ ...required, MEDIA_PROVIDER: 'live' })).toThrow(/MEDIA_PROVIDER/);
+  });
+});
+
+describe('private upload storage', () => {
+  const live = { ...required, MEDIA_PROVIDER: 'openrouter' };
+  const storage = {
+    S3_BUCKET: 'private-media-fixture',
+    S3_ENDPOINT: 'https://storage.example.test/',
+    AWS_REGION: 'test-region-1',
+    AWS_ACCESS_KEY_ID: 'fixture-access-id',
+    AWS_SECRET_ACCESS_KEY: 'fixture-secret-key',
+  };
+
+  it('only enables explicitly configured storage in live mode and leaves migrations independent', () => {
+    const config = loadConfig({ ...live, ...storage });
+    expect(config.uploadStorage).toEqual({
+      bucket: storage.S3_BUCKET,
+      endpoint: 'https://storage.example.test',
+      region: storage.AWS_REGION,
+      accessKeyId: storage.AWS_ACCESS_KEY_ID,
+      secretAccessKey: storage.AWS_SECRET_ACCESS_KEY,
+    });
+    expect(Object.isFrozen(config.uploadStorage)).toBe(true);
+    expect(loadMigrationConfig({ ...live, ...storage })).not.toHaveProperty('uploadStorage');
+  });
+
+  it('keeps already working installs without storage bootable, even with ambient AWS variables', () => {
+    const { AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY } = storage;
+    expect(loadConfig({ ...live, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY }).uploadStorage).toBeNull();
+    expect(loadConfig({ ...live, S3_BUCKET: '', S3_ENDPOINT: '' }).uploadStorage).toBeNull();
+  });
+
+  it('ignores injected or incomplete S3 settings in fixture mode', () => {
+    expect(loadConfig({ ...required, ...storage }).uploadStorage).toBeNull();
+    expect(loadConfig({ ...required, S3_ENDPOINT: 'invalid' }).uploadStorage).toBeNull();
+  });
+
+  it.each(Object.keys(storage))('requires %s when live storage is configured', (name) => {
+    expect(() => loadConfig({ ...live, ...storage, [name]: '' })).toThrow(new RegExp(name));
+  });
+
+  it.each([
+    'http://storage.example.test',
+    'https://storage.example.test/bucket',
+    'https://storage.example.test/bucket/..',
+    'https://storage.example.test/?',
+    'https://storage.example.test/#',
+    'https://user:embedded-secret@storage.example.test',
+    'https://storage.example.test\\path',
+    '//storage.example.test',
+  ])('refuses an unsafe endpoint %s without echoing values', (endpoint) => {
+    const message = failureOf(() => loadConfig({ ...live, ...storage, S3_ENDPOINT: endpoint }));
+    expect(message).toContain('S3_ENDPOINT');
+    expect(message).not.toContain(endpoint);
+    expect(message).not.toContain(storage.AWS_SECRET_ACCESS_KEY);
   });
 });
 
