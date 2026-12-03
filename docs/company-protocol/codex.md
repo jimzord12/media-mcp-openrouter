@@ -17,8 +17,8 @@ How each step of [the protocol](README.md) works when the main session is Codex.
 - Use the three levels in the protocol. The Codex collaboration tools allow deeper nesting, which is not used.
 - The named profiles load only in a project trusted in Codex. See [the project conventions](../CONVENTIONS.md#agent-profiles) for the fallback.
 - Agents inherit the parent session's sandbox. A reviewer's read-only rule is held by its instructions in a writable session.
-- Codex asks the owner to approve destructive commands (removing containers, volumes, worktrees or branches, amending a commit) even where the protocol's standing permission covers them. The agent that needs one asks through the manager with the exact command and what it removes, and keeps doing work that does not depend on it.
-- A session's usage limit can stop the manager and its agents mid-task. Exiting the CLI or hitting the limit interrupts a running child's turn. After the saved manager session is resumed, `list_agents` shows only the root, but a `followup_task` to a team lead's path wakes the same team lead with its context. Bring it up to date from the task notes, and check the state of any interrupted work before it continues.
+- Codex asks the owner to approve destructive commands, such as removing containers, volumes, worktrees or branches, or amending a commit. Whether the action itself needs the owner is set by the protocol's "Decisions" section; Codex's prompt appears either way. The agent that needs one sends the manager the exact command, what it removes, and why. The manager puts it to the owner, and the agent waits for that command while it keeps doing work that does not depend on it.
+- A session's usage limit can stop the manager and its agents mid-task. Exiting the CLI interrupts a running child's turn. After the saved manager session is resumed, `list_agents` shows only the root, but a `followup_task` to a team lead's path wakes the same team lead with its context. Resuming after a usage limit is not yet verified. Bring it up to date from the task notes, and check the state of any interrupted work before it continues.
 
 ## Not yet verified
 

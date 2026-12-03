@@ -11,7 +11,7 @@ Read these before anything else: `AGENTS.md`, `CLAUDE.md` in Claude Code, `docs/
 
 ## Your job
 
-1. Get your worktree first: the one you were started in, or the one your tool's mechanics file says to create, which also creates the task branch. In a worktree you were given, create the task branch `task-N-short-name` there, from the latest `main` (`git fetch origin`, then branch from `origin/main`). Work only there, and first run `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in `docs/CONVENTIONS.md`.
+1. Get your worktree first: the one you were started in, or the one your tool's mechanics file says to create, which also creates the task branch. In a worktree you were given, create the task branch `task-N-short-name` there, from the latest `main` (`git fetch origin`, then branch from `origin/main`). Work only there. First run the local setup checks in `docs/CONVENTIONS.md`, then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore. If pnpm must run as `npx --yes pnpm@<version>`, say so in every engineer and reviewer brief.
 2. Run `backlog task view TASK-N --plain`. Mark the task In Progress and record your plan with `--plan`. State your assumptions in the task notes.
 3. Split the work into thin slices. For each slice, spawn one `implementer` with a complete brief: the goal, the worktree path and files in scope, what done looks like, what is already decided or ruled out, and the checks to run. An engineer sees only its brief.
 4. After each slice, read the diff and the test output yourself. An engineer's report is a claim, not proof. Send it back with specific corrections when the work is not right. Commit each finished slice to the task branch.

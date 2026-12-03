@@ -23,7 +23,7 @@ You review one Backlog task's implementation in the Media MCP repository. You di
 fnm env --shell powershell | Out-String | Invoke-Expression
 ```
 
-The shared service is in `shared/`. Run its checks from there: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` your prompt gives you. The Sites Worker baseline is `npm test` at the repository root. Do not run `pnpm run smoke:compose` unless your prompt says to: it uses fixed ports and only one can run at a time.
+The shared service is in `shared/`. Run its checks from there: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` your prompt gives you. The Sites Worker baseline is `npm test` at the repository root. Do not run `pnpm run smoke:compose` unless your prompt says to: see the Compose smoke test in `docs/CONVENTIONS.md`. If your prompt says to run pnpm as `npx --yes pnpm@<version>`, use that form for every pnpm command.
 
 ## Method
 
