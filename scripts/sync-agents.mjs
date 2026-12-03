@@ -34,9 +34,10 @@ export function parseProfile(text, fileName) {
   for (const line of match[1].split(/\r?\n/)) {
     const field = /^(\w+):\s*(.*)$/.exec(line);
     const value = field ? field[2].trim() : '';
-    if (!field || value === '' || /^["'>|[-]/.test(value)) {
+    if (!field || value === '' || /^["'>|[\-{&*!#%@`]/.test(value) || /\s#/.test(value)) {
       throw new Error(`${fileName}: frontmatter line "${line}" is not a one-line plain value, which this script cannot copy`);
     }
+    if (field[1] in fields) throw new Error(`${fileName}: frontmatter repeats "${field[1]}"`);
     fields[field[1]] = value;
   }
   for (const required of ['name', 'description', 'model']) {

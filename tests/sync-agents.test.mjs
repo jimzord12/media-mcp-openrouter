@@ -48,9 +48,11 @@ test('escapes quotes and backslashes and limits writing for profiles without Edi
 });
 
 test('refuses frontmatter it cannot copy faithfully', () => {
-  for (const line of ['description: "quoted"', 'description: >', 'tools:', '  - Read', 'description: |']) {
+  for (const line of ['description: "quoted"', 'description: >', 'tools:', '  - Read', 'description: |', 'description: Reviews code # draft', 'description: {a: 1}', 'description: *alias']) {
     assert.throws(() => renderCodexAgent(`---\nname: x\nmodel: opus\n${line}\n---\nbody\n`, 'x.md'), /not a one-line plain value/, line);
   }
+  assert.throws(() => renderCodexAgent('---\nname: x\nname: y\ndescription: d\nmodel: opus\n---\nbody\n', 'x.md'), /repeats "name"/);
+  assert.throws(() => renderCodexAgent('---\nname: x\nmodel: opus\n---\nbody\n', 'x.md'), /has no "description"/);
 });
 
 test('writes missing profiles, rewrites edited ones, removes stale generated ones and keeps hand-written ones', async () => {

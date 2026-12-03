@@ -23,7 +23,7 @@ Read `AGENTS.md`, `CLAUDE.md`, the task (`backlog task view TASK-N --plain`), an
 - Do not weaken, delete or loosen a test. Moving a helper is fine.
 - No speculative abstractions for features that do not exist yet.
 - Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
-- Do not commit, update Backlog tasks, or edit agent instruction files, the spec, or anything under `.claude/`.
+- Do not commit, update Backlog tasks, or edit agent instruction files, the spec, anything under `.claude/` or `.codex/`, or a skill under `.agents/skills/`.
 - Run from `shared/` before and after: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. The test counts must not drop.
 
 ## Report format
