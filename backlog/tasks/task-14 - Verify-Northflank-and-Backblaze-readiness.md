@@ -4,7 +4,7 @@ title: Verify Northflank and Backblaze readiness
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:40Z'
-updated_date: '2026-12-03T17:50:59Z'
+updated_date: '2026-12-03T17:51:48Z'
 labels: []
 dependencies:
   - TASK-1
@@ -37,4 +37,6 @@ Health review 2026-12-02, deployment hardening to settle here or in TASK-15: (1)
 2026-12-03, manager, read-only dashboard check in the owner's signed-in Chrome (no CLI context, nothing changed). Northflank: team jimzord12s-team on the Developer Sandbox plan; project default in Europe West (London); 0 services exist and the free project allows 2, so the media-mcp slot is free; no jobs or deployments. Addon media-postgres: PostgreSQL 18, Running, 1/1 instance, 0.2 vCPU / 512 MB, 6 GB NVMe with 47 MB used, TLS on, private networking only, HA off. Secret group media-mcp-storage: runtime only, restricted to 0 resources, 0 tags and 0 environments, 0 linked addons; its values were not opened. Billing: 0.00 USD used this period, 0.00 credits, billing health Healthy with an active payment method. GAP: the billing limit is 50 USD, not a zero hard cap, so metered spend up to 50 USD is possible; whether to lower it is the owner's decision. Backblaze: the dashboard asked for sign-in, so criterion 2 is still open.
 
 2026-12-03, manager, Backblaze dashboard, read-only after the owner signed in. Bucket media-mcp-artifacts: Private, created 2 December 2026, endpoint s3.eu-central-003.backblazeb2.com, encryption enabled, Object Lock disabled, lifecycle Keep all versions, 0 files, 0 bytes, 0 snapshots. Caps: daily storage cap 0.00 USD (10 GB), daily download cap 0.00 USD (1 GB), Class B and Class C transactions 2,500 a day each, all at 0 used today, alerts to the owner's address. App key media-mcp-app: scoped to that bucket, no name prefix, no expiry. GAP: its capabilities are wider than the list, read, write and delete in the operator notes: it can also write bucket settings, lifecycle rules, encryption, logging, notifications and replication, and share files. A narrower key is the owner's decision, because it means a new secret. STILL OPEN for criterion 2: proof with injected credentials that file versions can be deleted on disposable data; with Keep all versions, the service must delete versions itself or storage only grows. The values of keys and secrets were not opened or recorded.
+
+2026-12-03, owner's decision: keep the media-mcp-app key as it is for now. Narrow it before real users are let in.
 <!-- SECTION:NOTES:END -->
