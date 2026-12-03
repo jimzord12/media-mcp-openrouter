@@ -11,7 +11,7 @@ Read these before anything else: `AGENTS.md`, `CLAUDE.md` in Claude Code, `docs/
 
 ## Your job
 
-1. Get your worktree first: the one you were started in, or the one your tool's mechanics file says to create, which also creates the task branch. Otherwise create the task branch `task-N-short-name` from the current `main`. Work only there, and first run `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in `docs/CONVENTIONS.md`.
+1. Get your worktree first: the one you were started in, or the one your tool's mechanics file says to create, which also creates the task branch. In a worktree you were given, create the task branch `task-N-short-name` there, from the latest `main` (`git fetch origin`, then branch from `origin/main`). Work only there, and first run `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in `docs/CONVENTIONS.md`.
 2. Run `backlog task view TASK-N --plain`. Mark the task In Progress and record your plan with `--plan`. State your assumptions in the task notes.
 3. Split the work into thin slices. For each slice, spawn one `implementer` with a complete brief: the goal, the worktree path and files in scope, what done looks like, what is already decided or ruled out, and the checks to run. An engineer sees only its brief.
 4. After each slice, read the diff and the test output yourself. An engineer's report is a claim, not proof. Send it back with specific corrections when the work is not right. Commit each finished slice to the task branch.
@@ -78,7 +78,7 @@ An engineer's report is a claim. Turning the work into proof is your job, and yo
 
 When the manager tells you the pull request is merged and the remote branch deleted, clean up what you created:
 
-1. If you created a worktree yourself, remove it first, from the main checkout: `git -C <main checkout> worktree remove <path>`, then `git worktree prune`. Git refuses to delete a branch that is still checked out in a worktree. In a worktree you were started in, which you cannot remove, switch off the task branch instead.
+1. If you created a worktree yourself, remove it first, from the main checkout: `git -C <main checkout> worktree remove <path>`, then `git worktree prune`. Git refuses to delete a branch that is still checked out in a worktree. In a worktree you were started in, which you cannot remove, switch off the task branch instead. Run the remaining steps from the main checkout.
 2. Delete the task branch locally with `git branch -D`. A squash merge leaves the branch looking unmerged to Git, so `-d` refuses.
 3. Remove stale remote references with `git fetch --prune`.
 4. Delete scratch copies, and stop and remove any container or database you started.

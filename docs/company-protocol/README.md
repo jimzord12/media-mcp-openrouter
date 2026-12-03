@@ -69,7 +69,7 @@ Whoever spawns the implementer also runs the review loop and collects the eviden
 ## Lifecycle of a task
 
 1. **Manager** picks the task, checks its dependencies, and briefs a team lead: the task ID, the relevant spec sections, the decisions already made, the rigor level, any limits, and that it may spawn its engineers and reviewers.
-2. **Team lead** gets its worktree first: the one it was given, or one it creates where its mechanics file says so, which also creates the task branch `task-N-short-name` from the latest `main`. Otherwise it creates that branch. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
+2. **Team lead** gets its worktree first: the one it was given, or one it creates where its mechanics file says so, which also creates the task branch `task-N-short-name` from the latest `main`. In a worktree it was given, it creates that branch there. It reads the task, marks it In Progress, records the plan with `--plan`, and states its assumptions. A choice that adds scope, a dependency, or a tool the spec does not name goes to the manager before it is built.
 3. **Team lead** runs the slices one at a time: an `implementer` for the slice, built test-first with lint, typecheck, unit and integration checks kept green, then its own check of the diff and the test output. One engineer writes to a given set of files at a time. Engineers that only read can run in parallel.
 4. **Team lead** sends a `tester` over the finished task for the edge cases in scope, has the gaps fixed, and then sends a `polisher`. Polishing happens before the review, so nothing unreviewed is added afterwards.
 5. **Team lead** runs the review loop described below until a round approves.
@@ -77,7 +77,7 @@ Whoever spawns the implementer also runs the review loop and collects the eviden
 7. **Manager** reads the diff on the pull request and examines the evidence as a skeptic. What does not hold goes back to the same team lead as a message, and the team lead pushes fixes to the same branch.
 8. **Manager** approves. The team lead then records the manager's final summary, checks the acceptance criteria the manager confirmed, and marks the task Done, as the last commit on the branch.
 9. **Manager** squash-merges the pull request, deletes the remote branch, and tells the team lead.
-10. **Team lead** cleans up after itself and confirms: the local task branch is deleted, stale remote references are pruned (`git fetch --prune`), a worktree it created itself is removed (`git worktree remove`, then `git worktree prune`), and any scratch copies, containers or databases it started are gone. It asks to be released.
+10. **Team lead** cleans up after itself and confirms: a worktree it created itself is removed first (`git worktree remove`, then `git worktree prune`), the local task branch is deleted, stale remote references are pruned (`git fetch --prune`), and any scratch copies, containers or databases it started are gone. It asks to be released.
 11. **Manager** verifies the cleanup with `git worktree list`, `git branch --all` and the container list, removes a worktree the harness created for the team lead, releases the team lead by not continuing it again, and reports the milestone to the owner.
 
 The team lead never merges its own pull request, and never marks its task Done before the manager approves.

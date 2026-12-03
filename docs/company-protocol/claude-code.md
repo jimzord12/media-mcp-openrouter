@@ -6,8 +6,8 @@ How each step of [the protocol](README.md) works when the main session is Claude
 |---|---|
 | Start an agent with a profile | The Agent tool with `subagent_type: <profile name>`, for example `team-lead`. The profile in `.claude/agents/` sets its instructions, tools, model and effort. |
 | Start a team lead in its own worktree | The Agent tool with `isolation: "worktree"`. The harness creates the worktree when the team lead starts. |
-| Start a fresh reviewer | A new Agent call. A sub-agent never sees the spawner's conversation, so every spawn is fresh. |
 | Receive an agent's report | The Agent call returns the agent's final message, which is its report. |
+| Start a fresh reviewer | A new Agent call. A sub-agent never sees the spawner's conversation, so every spawn is fresh. |
 | Team lead raises a question | `SendMessage` with `to: "main"` (if the tool is listed as deferred, load it with `ToolSearch`, `select:SendMessage`). It keeps working on what the question does not block; when everything is blocked, it ends its turn with the question. |
 | Manager answers or redirects a team lead | `SendMessage` with `to:` the team lead's agent ID. The same team lead continues with its context. |
 | Release a team lead | Stop continuing it. |
