@@ -4,7 +4,9 @@ dist/
 .env.*
 node_modules/
 *.sqlite*
-/.agents/skills/
+# Installed skills are restored from skills-lock.json. Skills written for this repository are committed.
+/.agents/skills/*
+!/.agents/skills/agent-docs-review/
 /.local/
 !.env.example
 /.claude/skills/
