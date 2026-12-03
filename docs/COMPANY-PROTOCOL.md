@@ -1,6 +1,6 @@
 # Company protocol
 
-How the owner and the agents work together in this repository. The rules in [AGENTS.md](../AGENTS.md) still apply to every role. The Claude Code mechanics (shell, skills, editing) are in [CLAUDE.md](../CLAUDE.md).
+How the owner and the agents work together in this repository. The rules in [AGENTS.md](../AGENTS.md) still apply to every role. The Claude Code mechanics (shell, skills, editing) are in [CLAUDE.md](../CLAUDE.md), and how Claude Code and Codex share skills and agent profiles is in [the conventions](CONVENTIONS.md).
 
 ## Roles
 

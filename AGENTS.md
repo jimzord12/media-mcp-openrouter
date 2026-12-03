@@ -7,4 +7,4 @@
 - Read `.local/DEPLOYMENT.md` for non-secret operator details when it exists. Keep keys, tokens, signed links, and private output out of source, GitHub, the backlog, and CI artifacts. Use private setup and secret-entry flows.
 - Keep external writes within the owner’s authorization. Report material blockers, decisions, and verification evidence without asking the owner to repeat decisions already recorded here.
 - End each user-facing reply with `**Next:** <next step and who does it>`. When nothing needs doing, use `**Next:** ✅ Nothing.`
-- Before changing agent docs, skills or agent profiles, or setting up a worktree, read [the project conventions](docs/CONVENTIONS.md): Claude Code and Codex share those files, and agent docs have their own review.
+- Before changing agent docs, skills or agent profiles, setting up a worktree, or spawning a project agent from Codex, read [the project conventions](docs/CONVENTIONS.md): Claude Code and Codex share those files, and agent docs have their own review.

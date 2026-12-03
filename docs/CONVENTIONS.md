@@ -32,6 +32,6 @@ Claude Code and Codex both work in this repository and read the same skills and 
 
 ### Reviewing a change to agent docs
 
-A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, a different lead lens each round, until a round approves. A typo, formatting or a fixed link needs no review.
+A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, a different lead lens each round, until a round approves. The skill's "When to run it" table says which changes need it.
 
-Inside a Backlog task this review runs beside the task reviewer loop in `CLAUDE.md`, and its open findings go up after three rounds the same way.
+Inside a Backlog task this review runs beside [the task review loop](COMPANY-PROTOCOL.md#review-loop), and its open findings go up after three rounds the same way.
