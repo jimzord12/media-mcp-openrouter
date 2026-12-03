@@ -27,11 +27,11 @@ Claude Code and Codex both work in this repository and read the same skills and 
 
 - After changing a profile in `.claude/agents/`, run `node scripts/sync-agents.mjs` and commit the generated `.codex/agents/` files with it. CI fails while they are out of date.
 - The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
-- Codex loads the `.codex/` folder only when the project is trusted in Codex.
+- Codex loads the `.codex/` folder only when the project is trusted in Codex. Without it, spawn a general agent and pass the profile's body from `.claude/agents/<name>.md` as its brief.
 - A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `task-reviewer`, limits its writing in Codex by its instructions alone.
 
 ### Reviewing a change to agent docs
 
-A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, a different lead lens each round, until a round approves. The skill's "When to run it" table says which changes need it.
+A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, until a round approves. The skill's "When to run it" table says which changes need it.
 
 Inside a Backlog task this review runs beside [the task review loop](COMPANY-PROTOCOL.md#review-loop), and its open findings go up after three rounds the same way.
