@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Raised by:** tech lead, TASK-6, 2026-12-02 (also reported by the implementers of slices 1 to 6 and both reviewers)
 - **Decided by:** manager, 2026-12-02, in a simpler form that changes no instruction file: the harness creates the worktree at the moment the tech lead starts, so the manager cannot restore skills into it beforehand. Instead the manager's brief gives the absolute path of the main checkout's skills, and the tech lead repeats it in every engineer brief. Carried out from the TASK-7 brief on.
+- **Superseded:** 2026-12-03, by the Claude Code and Codex parity change. The agent profiles now name skills by their source path `.agents/skills/<name>/SKILL.md`, and a team lead restores the installed skills in its worktree as `AGENTS.md` says. Briefs no longer need the main checkout's absolute path.
 
 ## Problem
 

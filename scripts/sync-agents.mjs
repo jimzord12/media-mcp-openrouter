@@ -20,7 +20,7 @@ const MODEL_MAP = {
 export function mapModel(model, effort = 'medium') {
   const mapped = MODEL_MAP[`${model}:${effort}`];
   if (!mapped) {
-    throw new Error(`No Codex mapping for model "${model}" at effort "${effort}". Add it to MODEL_MAP in scripts/sync-agents.mjs.`);
+    throw new Error(`No Codex mapping for model "${model}" at effort "${effort}". Ask the owner for the Codex model, then add it to MODEL_MAP in scripts/sync-agents.mjs and to docs/OWNER-PREFERENCES.md.`);
   }
   return mapped;
 }
