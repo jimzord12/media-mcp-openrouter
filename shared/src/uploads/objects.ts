@@ -13,6 +13,7 @@ import { AppError } from '../errors.ts';
 import { MAX_UPLOAD_IMAGE_BYTES, type UploadImageMimeType } from './image.ts';
 
 export interface UploadObjectStore {
+  readonly configured: boolean;
   put(key: string, bytes: Buffer, contentType: UploadImageMimeType): Promise<{ versionId: string }>;
   read(key: string, versionId: string, byteLength: number): Promise<Buffer>;
   delete(key: string, versionId: string): Promise<void>;
@@ -169,6 +170,7 @@ export function createS3UploadObjectStore(
   });
 
   return {
+    configured: true,
     put: (key, bytes, contentType) =>
       storageOperation(async (abortSignal) => {
         requireUploadKey(key);
@@ -232,6 +234,7 @@ export function createFakeUploadObjectStore(): UploadObjectStore {
   const objects = new Map<string, Map<string, Buffer>>();
   let nextVersion = 0;
   return {
+    configured: true,
     async put(key, bytes) {
       requireUploadKey(key);
       requireByteLength(bytes.length);
@@ -269,5 +272,11 @@ export function createUploadObjectStore(config: Pick<Config, 'mediaProvider' | '
   const unavailable = async (): Promise<never> => {
     throw storageUnavailable();
   };
-  return { put: unavailable, read: unavailable, delete: unavailable, deleteAllVersions: unavailable };
+  return {
+    configured: false,
+    put: unavailable,
+    read: unavailable,
+    delete: unavailable,
+    deleteAllVersions: unavailable,
+  };
 }

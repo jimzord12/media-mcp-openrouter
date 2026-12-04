@@ -20,6 +20,12 @@ function makeImage(format: 'png' | 'jpeg' | 'webp' = 'png', width = 8, height = 
     .toBuffer();
 }
 
+function appendWebpChunks(image: Buffer, ...chunks: Buffer[]) {
+  const bytes = Buffer.concat([image, ...chunks]);
+  bytes.writeUInt32LE(bytes.length - 8, 4);
+  return bytes;
+}
+
 const invalidImage = { name: 'AppError', code: 'invalid_request', status: 400, expose: true };
 const tooLarge = { ...invalidImage, status: 413 };
 
@@ -53,6 +59,48 @@ describe('validateUploadImage', () => {
     const second = await makeImage('jpeg', 3, 5);
     const bytes = Buffer.concat([first, second]);
     await expect(validateUploadImage(bytes, 'image/jpeg')).rejects.toMatchObject(invalidImage);
+  });
+
+  it.each([false, true])('refuses a second WebP image chunk (lossless: %s)', async (lossless) => {
+    const first = await makeImage('webp');
+    const second = await sharp(await makeImage('png', 3, 5))
+      .webp({ lossless })
+      .toBuffer();
+    const bytes = appendWebpChunks(first, second.subarray(12));
+    await expect(validateUploadImage(bytes, 'image/webp')).rejects.toMatchObject(invalidImage);
+  });
+
+  it.each([
+    ['a partial chunk header', Buffer.from('JUNK')],
+    ['a truncated chunk payload', Buffer.from([0x4a, 0x55, 0x4e, 0x4b, 4, 0, 0, 0, 1, 2])],
+    ['missing padding', Buffer.from([0x4a, 0x55, 0x4e, 0x4b, 1, 0, 0, 0, 1])],
+    ['nonzero padding', Buffer.from([0x4a, 0x55, 0x4e, 0x4b, 1, 0, 0, 0, 1, 2])],
+    ['an animation control chunk', Buffer.from([0x41, 0x4e, 0x49, 0x4d, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0])],
+  ] as const)('refuses WebP with %s inside the RIFF size', async (_label, chunk) => {
+    const bytes = appendWebpChunks(await makeImage('webp'), chunk);
+    await expect(validateUploadImage(bytes, 'image/webp')).rejects.toMatchObject(invalidImage);
+  });
+
+  it.each([false, true])('accepts extended static WebP with alpha and metadata (lossless: %s)', async (lossless) => {
+    const image = await sharp({ create: { width: 8, height: 6, channels: 4, background: '#4673a980' } })
+      .withIccProfile('srgb')
+      .withExif({ IFD0: { Artist: 'Synthetic fixture' } })
+      .withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/"/>')
+      .webp({ lossless })
+      .toBuffer();
+    await expect(sharp(image).metadata()).resolves.toMatchObject({
+      hasAlpha: true,
+      hasProfile: true,
+      exif: expect.any(Buffer),
+      xmp: expect.any(Buffer),
+    });
+    const bytes = appendWebpChunks(image, Buffer.from([0x4a, 0x55, 0x4e, 0x4b, 1, 0, 0, 0, 1, 0]));
+    await expect(validateUploadImage(bytes, 'image/webp')).resolves.toEqual({
+      bytes,
+      contentType: 'image/webp',
+      width: 8,
+      height: 6,
+    });
   });
 
   it('refuses a PNG with damaged pixel data', async () => {

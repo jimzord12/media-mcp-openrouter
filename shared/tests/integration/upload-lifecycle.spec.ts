@@ -3,13 +3,18 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { hashToken } from '../../src/auth/secrets.ts';
 import { runMigrations } from '../../src/db/client.ts';
 import { type ValidatedUploadImage, validateUploadImage } from '../../src/uploads/image.ts';
-import { createFakeUploadObjectStore, type UploadObjectStore } from '../../src/uploads/objects.ts';
+import {
+  createFakeUploadObjectStore,
+  createUploadObjectStore,
+  type UploadObjectStore,
+} from '../../src/uploads/objects.ts';
 import { createUploadService } from '../../src/uploads/service.ts';
 import { createUserService } from '../../src/users/service.ts';
 import { createTestDatabase } from './helpers.ts';
 
 const minute = 60_000;
 const unavailable = { code: 'not_found', status: 404, expose: true };
+const storageUnavailable = { code: 'not_ready', status: 503, expose: true, message: 'Upload storage is unavailable' };
 const full = { status: 429, expose: true };
 
 describe('mobile upload lifecycle', () => {
@@ -46,6 +51,50 @@ describe('mobile upload lifecycle', () => {
     const { user, token } = await users.create(label);
     return { users, id: user.id, tokenHash: hashToken(token) };
   }
+
+  function disabledService() {
+    const disabled = createUploadObjectStore({ mediaProvider: 'openrouter', uploadStorage: null });
+    return createUploadService(database.handle.db, disabled, { now: () => new Date(now) });
+  }
+
+  it('refuses to issue a grant when live upload storage is disabled', async () => {
+    const owner = await account('Disabled storage issuance');
+    const result = await disabledService()
+      .issueGrant(owner.id, owner.tokenHash)
+      .catch((error: unknown) => error);
+    const { rowCount } = await database.handle.pool.query('select 1 from upload_grants');
+    expect(rowCount).toBe(0);
+    expect(result).toMatchObject(storageUnavailable);
+  });
+
+  it('refuses an existing link without spending its grant or reserving any storage when disabled', async () => {
+    const owner = await account('Disabled storage submission');
+    const uploads = service();
+    const { grant } = await uploads.issueGrant(owner.id, owner.tokenHash);
+    const disabled = disabledService();
+
+    await expect(disabled.saveUpload(grant, 'reference', image)).rejects.toMatchObject(storageUnavailable);
+    const stored = await database.handle.pool.query('select used_at from upload_grants');
+    expect(stored.rows).toEqual([{ used_at: null }]);
+    const { rowCount } = await database.handle.pool.query('select 1 from uploads');
+    expect(rowCount).toBe(0);
+    await expect(disabled.isGrantEligible(grant)).rejects.toMatchObject(storageUnavailable);
+    await expect(uploads.saveUpload(grant, 'reference', image)).resolves.toMatchObject({ role: 'reference' });
+  });
+
+  it('retains existing storage reservations during disabled cleanup and reclaims them after storage returns', async () => {
+    const owner = await account('Disabled storage cleanup');
+    const uploads = service();
+    const { grant } = await uploads.issueGrant(owner.id, owner.tokenHash);
+    await uploads.saveUpload(grant, 'reference', image);
+    now += 60 * minute;
+
+    await expect(disabledService().cleanup()).resolves.toEqual({ reclaimed: 0, failed: 1 });
+    const reserved = await database.handle.pool.query('select byte_length from uploads');
+    expect(reserved.rows).toEqual([{ byte_length: image.bytes.length }]);
+    now += minute;
+    await expect(uploads.cleanup()).resolves.toEqual({ reclaimed: 1, failed: 0 });
+  });
 
   it('stores the grant by hash, checks it without spending it, and accepts only one concurrent writer', async () => {
     const owner = await account('Concurrent upload');
@@ -280,6 +329,58 @@ describe('mobile upload lifecycle', () => {
     await expect(service(image.bytes.length).saveUpload(second.grant, 'first_frame', image)).resolves.toMatchObject({
       role: 'first_frame',
     });
+  });
+
+  it('serializes the global byte reservation across concurrent accounts', async () => {
+    const first = await account('First quota account');
+    const second = await account('Second quota account');
+    const a = service(image.bytes.length);
+    const b = service(image.bytes.length);
+    const aLink = await a.issueGrant(first.id, first.tokenHash);
+    const bLink = await b.issueGrant(second.id, second.tokenHash);
+    const reserve = () =>
+      Promise.allSettled([
+        a.saveUpload(aLink.grant, 'reference', image),
+        b.saveUpload(bLink.grant, 'reference', image),
+      ]);
+    let writes: ReturnType<typeof reserve> | undefined;
+    const gate = await database.handle.pool.connect();
+    try {
+      await gate.query('begin');
+      // SHARE permits the quota SELECT while blocking INSERT on this table.
+      // https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-TABLES
+      await gate.query('lock table uploads in share mode');
+      writes = reserve();
+      await expect
+        .poll(
+          async () => {
+            const { rows } = await gate.query<{ waiting: number }>(`
+              select count(*)::int as waiting
+              from pg_locks
+              where database = (select oid from pg_database where datname = current_database())
+                and not granted
+                and (locktype = 'advisory' or (relation = 'uploads'::regclass and mode = 'RowExclusiveLock'))
+            `);
+            return rows[0]?.waiting;
+          },
+          { timeout: 5000 },
+        )
+        .toBe(2);
+    } finally {
+      // Without the advisory lock both have now read the old usage and are waiting to insert.
+      try {
+        await gate.query('rollback');
+      } finally {
+        gate.release();
+        await writes;
+      }
+    }
+
+    const results = await writes;
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find((result) => result.status === 'rejected')?.reason).toMatchObject(full);
+    const { rows } = await database.handle.pool.query('select byte_length from uploads');
+    expect(rows).toEqual([{ byte_length: image.bytes.length }]);
   });
 
   it('expires unclaimed references and reclaims healthy keys despite an earlier transient deletion failure', async () => {

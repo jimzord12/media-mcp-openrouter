@@ -172,6 +172,7 @@ export function createUploadService(
 
   return {
     async issueGrant(userId, mcpTokenHash) {
+      if (!objects.configured) throw storageUnavailable();
       const issued = issueSecret(grantPrefix);
       return db.transaction(async (tx) => {
         const [owner] = await tx
@@ -189,6 +190,7 @@ export function createUploadService(
     async isGrantEligible(grant) {
       if (!grant || !grantPattern.test(grant)) return false;
       const [eligible] = await eligibleGrant(db, grant, now());
+      if (eligible && !objects.configured) throw storageUnavailable();
       return eligible !== undefined;
     },
 
@@ -197,6 +199,7 @@ export function createUploadService(
       if (!uploadRoles.includes(role)) {
         throw new AppError('invalid_request', 'Choose a valid image role', { status: 400, expose: true });
       }
+      if (!objects.configured) throw storageUnavailable();
 
       const reservation = await reserveUpload(grant, role, image);
       return db.transaction(async (tx) => {

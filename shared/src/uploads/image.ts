@@ -75,6 +75,39 @@ function isSingleJpeg(bytes: Buffer): boolean {
   return false;
 }
 
+function isStaticWebp(bytes: Buffer): boolean {
+  if (
+    bytes.length < 12 ||
+    bytes.toString('latin1', 0, 4) !== 'RIFF' ||
+    bytes.toString('latin1', 8, 12) !== 'WEBP' ||
+    bytes.readUInt32LE(4) !== bytes.length - 8
+  ) {
+    return false;
+  }
+
+  // Walk top-level chunks across the whole RIFF container, including odd-length chunk padding.
+  // https://developers.google.com/speed/webp/docs/riff_container#riff_file_format
+  let foundImage = false;
+  for (let offset = 12; offset < bytes.length; ) {
+    const payload = offset + 8;
+    if (payload > bytes.length) return false;
+    const type = bytes.toString('latin1', offset, offset + 4);
+    const length = bytes.readUInt32LE(offset + 4);
+    const end = payload + length;
+    const next = end + (length % 2);
+    if (next > bytes.length || (next !== end && bytes[end] !== 0)) return false;
+
+    if (type === 'ANIM' || type === 'ANMF') return false;
+    if (type === 'VP8X' && (length < 10 || (bytes.readUInt8(payload) & 0x02) !== 0)) return false;
+    if (type === 'VP8 ' || type === 'VP8L') {
+      if (foundImage) return false;
+      foundImage = true;
+    }
+    offset = next;
+  }
+  return foundImage;
+}
+
 function matchesImageContainer(bytes: Buffer, contentType: UploadImageMimeType): boolean {
   switch (contentType) {
     case 'image/png':
@@ -82,12 +115,7 @@ function matchesImageContainer(bytes: Buffer, contentType: UploadImageMimeType):
     case 'image/jpeg':
       return isSingleJpeg(bytes);
     case 'image/webp':
-      return (
-        bytes.length >= 12 &&
-        bytes.toString('latin1', 0, 4) === 'RIFF' &&
-        bytes.toString('latin1', 8, 12) === 'WEBP' &&
-        bytes.readUInt32LE(4) === bytes.length - 8
-      );
+      return isStaticWebp(bytes);
   }
 }
 

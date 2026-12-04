@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-04T14:09:18Z'
+updated_date: '2026-12-04T16:10:13Z'
 labels: []
 dependencies:
   - TASK-5
@@ -61,4 +61,6 @@ Manual and container evidence: desktop Chromium at a 390 by 844 viewport posted 
 Tester found a second JPEG could follow the first top-level image. The new framing check preserves progressive JPEGs and embedded thumbnails and rejects trailing images. Unit and integration suites passed 596 and 102 tests. The tester's mutation run caught all 23 changes, including byte limits, grant validity, ownership, claim and release, and exact-version cleanup, with zero survivors, invalid cases, or runner errors. The runner's own two-case proof killed both with all tests enabled; excluding the byte-limit test produced exactly its expected survivor.
 
 Round 1 requested changes. Three Required findings: refuse disabled storage before issuing or spending a grant, validate a single primary WebP image chunk, and prove that simultaneous cross-account reservations cannot exceed the transient byte cap. Six of seven review mutations were detected, while removing the global reservation lock survived. Correcting all three for a fresh review.
+
+Round 1 corrections: disabled live storage refuses link issuance and existing-link submission before spending the grant or reserving bytes. WebP validation checks complete chunk framing and exactly one static primary image while retaining extended static metadata and alpha. A PostgreSQL synchronization gate now overlaps reservations for two accounts with room for one image, and asserts one success and one 429. Full shared lint, typecheck, 605 unit and 106 integration tests passed.
 <!-- SECTION:NOTES:END -->
