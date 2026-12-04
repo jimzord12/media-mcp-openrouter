@@ -29,6 +29,7 @@ Working record of the design conversation started from [the session prompt](arch
 | M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Agreed: **Product Analyst** (Planning Intake, Intent Interview, product side of Option Shaping) and **Solutions Architect** (technical side of Option Shaping, Spec Writing, Decomposition's Survey and Slicing), as in section M. | Agreed |
 | M5 | Stack Choices go to the owner | The owner is a full-stack web developer and wants a say in big, impactful technical choices, and may research an unfamiliar option before answering. The Solutions Architect brings a Stack Choice to the owner with a short comparison and waits; smaller library choices it decides and records. Which choices count: section M. This moves those choices from the Manager to the owner's list in decision rights. | Agreed (9 categories) |
 | M6 | Who runs each phase | Role map in section M. | Agreed |
+| T1 | What a Task is | A definition an agent can check, in section T. | Proposed, owner to confirm |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -226,3 +227,18 @@ M6, agreed by the owner: who runs each phase, and what the Manager keeps.
 | Feedback | Product Analyst, in a session of its own outside any batch, started by the owner | None: Feedback is outside a batch, so outside a Manager's life |
 
 The Manager keeps: starting and briefing each role, examining each phase's output, decisions on the owner's behalf, merging, reports, the Pit Stop's triage, and a closing report when its Release Batch ends. It hands off every piece of hands-on work. New roles: Product Analyst, Solutions Architect, Release Engineer. Cost: three more agent starts per batch, each re-reading its own instructions; the gain is a Manager whose context holds only briefs, examinations and decisions.
+## T. What a Task is
+
+Settled before this session: a Milestone has up to 8 Tasks and no minimum. The problem: "half a day to a day" is a feeling, not a check an agent can run.
+
+T1, proposed: a Task is the smallest piece of a Milestone that one Engineer can finish and prove alone. The Team lead checks every Task it cuts against these five tests; a Task that fails one is split or merged.
+
+1. **One outcome.** The title names one change someone could observe. An "and" in the title means two Tasks.
+2. **At most 3 acceptance criteria**, each one testable.
+3. **Each criterion names its proof**: the test or command that shows it holds.
+4. **Small footprint**: at most 5 files changed, not counting tests, inside one area of the code.
+5. **Stands alone**: once merged, the build and the tests stay green, without waiting for another Task.
+
+The lower bound: a Task must change something someone could check. "Add a type" or "rename a helper" is part of a Task, not a Task, because each Task costs a full brief and examination.
+
+Left out on purpose: a time estimate (an agent cannot check it) and token counts (they change with the model).
