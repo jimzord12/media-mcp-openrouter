@@ -86,7 +86,7 @@ Added by the owner after reading the Delivery Cycle Explainer HTML (4 December 2
 
 Changed after that reading, already settled:
 
-- The owner reads in three levels: a **Three-Minute Overview HTML** first (a slide-style page, Next and Previous only, the gist in two to three minutes; the owner approved the name), then the **Explainer HTML** for a focused, more detailed view, then asking an agent. The Overview is added beside the Explainer HTML and does not replace it. The prompt for building the first one is [here](explainer-rebuild-prompt-2026-12-04.md).
+- The owner reads in three levels: a **Three-Minute Overview HTML** first (a slide-style page, Next and Previous only, the gist in two to three minutes; the owner approved the name), then the **Explainer HTML** for a focused, more detailed view, then asking an agent. The Overview is added beside the Explainer HTML and does not replace it.
 
 - A Milestone has **up to 8 Tasks**. There is no minimum, so an agent does not split work only to reach a number.
 - The first Pit Stop Stage is **Agent Quick Triage** (was "Agent Rating"): quick and approximate.
@@ -99,4 +99,4 @@ Now a rule in `AGENTS.md`, so it is no longer part of this draft.
 
 ## Explanation page
 
-`docs/explain/delivery-cycle.html`, the Delivery Cycle Explainer HTML, shows this design.
+Two pages show this design: `docs/explain/delivery-cycle-overview.html`, the Delivery Cycle Three-Minute Overview HTML, read first, and `docs/explain/delivery-cycle.html`, the Delivery Cycle Explainer HTML.
