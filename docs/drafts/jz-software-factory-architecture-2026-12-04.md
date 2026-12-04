@@ -20,7 +20,8 @@ Working record of the design conversation started from [the session prompt](arch
 | D3 | Change to Delivery | Delivery's Research Stage gains a job: the Team lead cuts the Milestone's Tasks there, and the Manager examines them (follows from D1). | Agreed |
 | R1 | Release unit | One batch = one Planning run = one spec = one Release. The owner picks a batch from the pool of waiting requests (GitHub issues, the owner's ideas, Idea Drafts) and approves the deploy. A batch with mixed kinds takes the strictest Planning path. An urgent bug is always a batch of its own, because a Release waits for the slowest item in its batch. Planning therefore accepts a batch of inputs, not one input. | Agreed |
 | R2 | Glossary terms for the pool and the batch | **Work Request Pool** (every request waiting for Planning) and **Release Batch** (the requests taken into one Planning run, which become one spec and one Release). Once Planning ends, nothing joins or leaves a Release Batch without a new spec. | Agreed (manager's names) |
-| R3 | Release Stages | Three Stages; see section R. | Proposed, owner to confirm |
+| R3 | Release Stages | Three Stages; see section R. | Agreed |
+| F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Proposed, owner to confirm |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
@@ -149,7 +150,7 @@ R1 is in the decision table. Glossary candidates, for the root GLOSSARY.md when 
 | Work Batch | Release Batch | The requests the owner takes from the pool into one Planning run; it becomes one spec and one Release. |
 
 The manager's reasons: the pool's items are requests, already named so in P1 ("Feature Request", "Bug Report"), and "input" says nothing to someone away for weeks; "Release Batch" says what the batch becomes, which is the rule an agent must not break (nothing joins or leaves it after Planning without a new spec).
-R3, proposed: the Release Stages. Inspiration: `shipping-and-launch`.
+R3, agreed: the Release Stages. Inspiration: `shipping-and-launch`.
 
 | Stage | Purpose | Produces | Run by | Skill | Done when |
 |---|---|---|---|---|---|
@@ -158,3 +159,15 @@ R3, proposed: the Release Stages. Inspiration: `shipping-and-launch`.
 | 3 Deploy and Verify | Deploy, run the smoke Proof Walk against the live service with synthetic data, watch the logs for a short window; on failure, run the rollback plan | Live version, or a rollback | Manager for now | `shipping-and-launch` | Smoke proof green, or rollback done and a Bug Report in the Work Request Pool |
 
 Left out on purpose for version 1, as the rigor level is balanced and the audience small: feature flags, staged rollout, error budgets. A failed Release adds Release as a fourth source of requests (next to Owner, Users and Delivery).
+## F. Feedback (in progress)
+
+F1, proposed: the Feedback Stages. Input: real use (GitHub issues from users, the live service's error logs, the owner's own notes). Output: Work Requests in the Work Request Pool. Feedback never picks a Release Batch; the owner does.
+
+| Stage | Purpose | Produces | Run by | Skill | Done when |
+|---|---|---|---|---|---|
+| 1 Signal Collection | Gather what arrived since the last run: new GitHub issues, errors in the logs, the owner's notes | Raw Signals, each with its source and a link | Manager for now | none | Every new signal is listed |
+| 2 Signal Triage | Drop duplicates of what is already in the pool; reproduce each bug with synthetic data; give each signal a kind (P1) and an Impact (Blocker, Critical, Major, Minor, the Pit Stop's scale); add it to the pool with its evidence and a link back | Work Requests in the Work Request Pool | Manager for now | `debugging-and-error-recovery` (not installed) for reproducing | Every signal is in the pool, merged into an existing request, or closed with a reason |
+
+- The Work Request Pool lives in Backlog, as draft entries (where the Product Idea Drafts already are), each linking its GitHub issue. One pool, in the tool the agents already use.
+- A Blocker is an escalation to the owner at once; everything else waits for the owner to pick a Release Batch.
+- Replying to users on their issues is a message to someone, so it stays on the owner's list; version 1 does not reply.
