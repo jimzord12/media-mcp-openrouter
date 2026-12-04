@@ -657,7 +657,7 @@
   .scene .sh { margin-bottom:10px; }
   .info { padding:18px; }
   .info h2 { font-size:19px; }
-  .info ol { font-size:14.5px; } .info li { margin:3px 0; line-height:1.5; }
+  .info ol { font-size:14.5px; } .info li { margin:2px 0; line-height:1.45; }
   .tlnow { margin-top:8px; font-size:13.5px; color:var(--ink2); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
   .tlnow b { color:var(--ink); }
   .tl div { font-size:12px; font-weight:800; min-width:24px; padding:0 2px; }
@@ -689,6 +689,30 @@
   .ibr.muted { justify-content:flex-start; }
   .inbox .ibh { padding:7px 12px; }
   .wkey { display:grid !important; grid-template-columns:auto auto; justify-content:start; gap:4px 18px; }
+  /* Team lead: two labelled jobs */
+  .jobs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .job { display:block; padding:5px 9px; border-left:3px solid var(--lead); background:color-mix(in srgb, var(--lead) 7%, transparent); border-radius:6px; font-size:12.5px; line-height:1.45; color:var(--ink2); }
+  .job b { display:block; color:var(--lead); font-size:12.5px; font-weight:800; }
+  .def .jobs { grid-template-columns:1fr; }
+  .jobnote { margin:6px auto 0; max-width:240px; font-size:12px; line-height:1.4; color:var(--muted); }
+
+  /* Looping drawings play 3 times, then stop; a Replay button plays them 3 times again */
+  .qb.q1 { animation:climb1 9s ease-in-out 3 both; }
+  .qb.q2 { animation:climb2 9s ease-in-out 3 both; }
+  .rung .ans.a1 { animation:ans1 9s ease 3 both; } .rung .ans.a2 { animation:ans2 9s ease 3 both; }
+  .ring .orbit { animation:spin 14s linear 3; }
+  .mdots i { animation:dotlit 3.2s ease calc(var(--i) * .3s) 3 both; }
+  /* context bank: slices travel at half the earlier speed, one on the track at a time */
+  .slicetrack .sl { animation:ship 7.2s cubic-bezier(.45,.05,.55,.95) var(--d) 3 both; }
+  .replay { font:inherit; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid var(--line2); background:var(--card); color:var(--ink2); cursor:pointer; white-space:nowrap; animation:fadein .3s ease; }
+  .replay:hover { border-color:var(--ink2); }
+  .pright { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+  .alt { margin-top:10px; gap:6px; } .alt button { font-size:12.5px; padding:5px 9px; }
+  .src { margin-top:10px; padding-top:8px; font-size:11.5px; }
+  .n .nl.sm { font-size:13.5px; letter-spacing:-.01em; }
+  .fride { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; font-size:12px; }
+  .fride .ff { border:1px dashed var(--line2); border-radius:7px; padding:2px 8px; background:var(--card2); font-weight:600; color:var(--ink2); white-space:nowrap; }
+  .fride .ff.in { border-style:solid; }
   .pipe { gap:5px; margin-bottom:8px; }
   .pipe .pg { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
   .capline { font-size:12px; gap:2px 12px; margin-bottom:8px; }
@@ -725,6 +749,7 @@
     .phead h3 { margin:0; font-size:18px; line-height:1.3; }
     .info #zone, .info #title { display:none; }
     .deck { grid-template-columns:1fr; }
+    .jobs { grid-template-columns:1fr; }
   }
 </style>
 </head>
@@ -814,8 +839,8 @@
             <span class="rd el">Η κύρια AI session που μιλάς. Σχεδιάζει, δίνει brief σε έναν Team lead ανά Milestone, ελέγχει, κάνει merge, σου κάνει report.</span>
             <span class="ans a2"><span class="en">answered here</span><span class="el">απαντήθηκε εδώ</span></span></div>
           <div class="rung" style="--c:var(--lead)"><span class="rn"><i></i>Team lead</span>
-            <span class="rd en">One AI agent that owns one Milestone, from plan to merged pull request.</span>
-            <span class="rd el">Ένας AI agent που έχει ένα Milestone, από το plan μέχρι το merged pull request.</span>
+            <span class="rd en">One AI agent for one Milestone, with two jobs:<span class="jobs"><span class="job"><b>Supervises the Milestone</b>owns it from plan to merged pull request: splits it into Tasks, briefs the Engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, cleans up.</span><span class="job"><b>Context bank of the Milestone</b>researches once and gives each Engineer only the slice it needs. <span class="tag-ag">agreed design</span></span></span></span>
+            <span class="rd el">Ένας AI agent για ένα Milestone, με δύο δουλειές:<span class="jobs"><span class="job"><b>Επιβλέπει το Milestone</b>το έχει από το plan μέχρι το merged pull request: το χωρίζει σε Tasks, δίνει briefs στους Engineers, ελέγχει τη δουλειά τους, τρέχει το review loop, μαζεύει το evidence, ανοίγει το pull request, καθαρίζει.</span><span class="job"><b>Context bank του Milestone</b>κάνει την έρευνα μία φορά και δίνει σε κάθε Engineer μόνο το κομμάτι που χρειάζεται. <span class="tag-ag">agreed design</span></span></span></span>
             <span class="ans a1"><span class="en">answered here</span><span class="el">απαντήθηκε εδώ</span></span></div>
           <div class="rung" style="--c:var(--eng)"><span class="rn"><i></i>Engineers</span>
             <span class="rd"><span class="rc eng"><i></i>Implementer</span><span class="rc eng"><i></i>Tester</span><span class="rc eng"><i></i>Polisher</span><span class="rc eng"><i></i>Reviewer</span><span class="rc eng"><i></i>Scout</span> <span class="tag-ag">Scout: agreed design</span><br>
@@ -845,7 +870,7 @@
           </div>
         </div>
         <div class="nlegend">
-          <div class="nlg-m a-up" style="--d:.2s"><span class="ulab">Milestone</span><span class="en">One goal for one Team lead. One branch, one pull request, one full review. About 5 to 8 Tasks <span class="guess">a guess</span> (the example is smaller).</span><span class="el">Ένας στόχος για έναν Team lead. Ένα branch, ένα pull request, ένα πλήρες review. Περίπου 5 με 8 Tasks <span class="guess">μαντεψιά</span> (το παράδειγμα είναι μικρότερο).</span></div>
+          <div class="nlg-m a-up" style="--d:.2s"><span class="ulab">Milestone</span><span class="en">One goal for one Team lead. One branch, one pull request, one full review. Up to 8 Tasks <span class="guess">a guess</span>.</span><span class="el">Ένας στόχος για έναν Team lead. Ένα branch, ένα pull request, ένα πλήρες review. Έως 8 Tasks <span class="guess">μαντεψιά</span>.</span></div>
           <div class="a-up" style="--d:.5s"><span class="ulab">Task</span><span class="en">Half a day to a day of a human developer's work <span class="guess">a guess</span>. One Engineer finishes it inside its own context window. One commit, its own evidence, a light Task check.</span><span class="el">Μισή έως μία μέρα δουλειάς ενός ανθρώπου developer <span class="guess">μαντεψιά</span>. Ένας Engineer το τελειώνει μέσα στο δικό του context window. Ένα commit, δικό του evidence, ένα ελαφρύ Task check.</span></div>
           <div class="nlg-a a-up" style="--d:.8s"><span class="ulab">Assignment</span><span class="en">One Engineer started once: one brief in, one report out. A Task that needs rework has two (see 6.2).</span><span class="el">Ένας Engineer που ξεκινά μία φορά: ένα brief μέσα, ένα report έξω. Ένα Task που θέλει rework έχει δύο (δες το 6.2).</span></div>
         </div>
@@ -863,16 +888,16 @@
       <div class="bank">
         <div>
           <div class="vessel"><i style="--d:.1s">spec</i><i style="--d:.35s">code</i><i style="--d:.6s"><span class="en">decisions</span><span class="el">αποφάσεις</span></i><i style="--d:.85s">Milestone Notes</i></div>
-          <div class="vcap"><span class="rc lead"><i></i>Team lead</span><br><span class="en">the context bank of TASK-6, researched once</span><span class="el">το context bank του TASK-6, ερευνημένο μία φορά</span></div>
+          <div class="vcap"><span class="rc lead"><i></i>Team lead</span><br><span class="en">the context bank of TASK-6, researched once</span><span class="el">το context bank του TASK-6, ερευνημένο μία φορά</span><div class="jobnote"><span class="en">This is one of the Team lead's two jobs. The other: it supervises the Milestone (see Roles).</span><span class="el">Αυτή είναι η μία από τις δύο δουλειές του Team lead. Η άλλη: επιβλέπει το Milestone (δες Ρόλοι).</span></div></div>
         </div>
         <div>
-          <div class="slicetrack"><span class="sl" style="--d:0s">15–30k tokens</span><span class="sl" style="--d:1.2s">15–30k tokens</span><span class="sl" style="--d:2.4s">15–30k tokens</span>
+          <div class="slicetrack"><span class="sl" style="--d:0s">15–30k tokens</span><span class="sl" style="--d:2.4s">15–30k tokens</span><span class="sl" style="--d:4.8s">15–30k tokens</span>
             <div class="stl"><span class="en">one slice per brief</span><span class="el">ένα κομμάτι ανά brief</span> <span class="guess"><span class="en">a guess</span><span class="el">μαντεψιά</span></span></div></div>
         </div>
         <div class="wins">
-          <div class="win"><div class="wh"><span class="rc eng"><i></i>Implementer · 6.1</span><span class="muted"><span class="en">context window</span><span class="el">context window</span></span></div><div class="wbar"><span class="ws" style="--d:.6s"></span><span class="soft"></span><span class="hard"></span></div></div>
-          <div class="win"><div class="wh"><span class="rc eng"><i></i>Implementer · 6.2</span><span class="muted">context window</span></div><div class="wbar"><span class="ws" style="--d:1.8s"></span><span class="soft"></span><span class="hard"></span></div></div>
-          <div class="win"><div class="wh"><span class="rc eng"><i></i>Tester</span><span class="muted">context window</span></div><div class="wbar"><span class="ws" style="--d:3s"></span><span class="soft"></span><span class="hard"></span></div></div>
+          <div class="win"><div class="wh"><span class="rc eng"><i></i>Implementer · 6.1</span><span class="muted"><span class="en">context window</span><span class="el">context window</span></span></div><div class="wbar"><span class="ws" style="--d:1.9s"></span><span class="soft"></span><span class="hard"></span></div></div>
+          <div class="win"><div class="wh"><span class="rc eng"><i></i>Implementer · 6.2</span><span class="muted">context window</span></div><div class="wbar"><span class="ws" style="--d:4.3s"></span><span class="soft"></span><span class="hard"></span></div></div>
+          <div class="win"><div class="wh"><span class="rc eng"><i></i>Tester</span><span class="muted">context window</span></div><div class="wbar"><span class="ws" style="--d:6.7s"></span><span class="soft"></span><span class="hard"></span></div></div>
           <div class="wkey"><span><i style="background:var(--lead)"></i><span class="en">slice from the Team lead</span><span class="el">κομμάτι από τον Team lead</span></span><span><i style="background:color-mix(in srgb, var(--eng) 18%, var(--card));border:1px solid var(--line2)"></i><span class="en">free for the work</span><span class="el">ελεύθερο για τη δουλειά</span></span><span><i style="background:var(--warn)"></i><span class="en">soft limit 200k</span><span class="el">soft limit 200k</span></span><span><i style="background:var(--bad)"></i><span class="en">hard limit 300k</span><span class="el">hard limit 300k</span></span></div>
         </div>
       </div>
@@ -895,7 +920,7 @@
           <div class="words">
             <div class="wrow a-slide" style="--d:.1s"><b>Delivery Cycle</b><span class="en">One product Milestone Flow plus the Pit Stop after it.</span><span class="el">Ένα product Milestone Flow μαζί με το Pit Stop που ακολουθεί.</span></div>
             <div class="wrow a-slide" style="--d:.25s"><b>Milestone Flow</b><span class="en">8 Stages, Brief to Close: segments 1–8, under the outer Milestone Flow arc (see the key).</span><span class="el">8 Stages, από Brief μέχρι Close: κομμάτια 1–8, κάτω από το εξωτερικό τόξο του Milestone Flow (δες το υπόμνημα).</span></div>
-            <div class="wrow a-slide" style="--d:.4s"><b>Pit Stop</b><span class="en">3 Stages between two product Milestones: Agent Rating, Owner Decision, Repair: segments 9–11, under the outer Pit Stop arc. Short, bounded, then back to the product.</span><span class="el">3 Stages ανάμεσα σε δύο product Milestones: Agent Rating, Owner Decision, Repair: κομμάτια 9–11, κάτω από το εξωτερικό τόξο του Pit Stop. Σύντομο, με όριο, μετά πίσω στο product.</span></div>
+            <div class="wrow a-slide" style="--d:.4s"><b>Pit Stop</b><span class="en">3 Stages between two product Milestones: Agent Quick Triage, Owner Decision, Repair: segments 9–11, under the outer Pit Stop arc. Short, bounded, then back to the product.</span><span class="el">3 Stages ανάμεσα σε δύο product Milestones: Agent Quick Triage, Owner Decision, Repair: κομμάτια 9–11, κάτω από το εξωτερικό τόξο του Pit Stop. Σύντομο, με όριο, μετά πίσω στο product.</span></div>
             <div class="wrow a-slide" style="--d:.55s"><b>Round</b><span class="en">One pass of a Stage that repeats: Build runs a Round per Task, Review repeats in Rounds.</span><span class="el">Ένα πέρασμα από ένα Stage που επαναλαμβάνεται: το Build έχει ένα Round ανά Task, το Review επαναλαμβάνεται σε Rounds.</span></div>
             <div class="wrow a-slide" style="--d:.7s"><b>Catch-up</b><span class="en">Every third Delivery Cycle, or once the Machinery Friction Inbox passes 15 Friction Reports: a Pit Stop with no Skip.</span><span class="el">Κάθε τρίτο Delivery Cycle, ή μόλις το Machinery Friction Inbox ξεπεράσει τα 15 Friction Reports: ένα Pit Stop χωρίς Skip.</span></div>
           </div>
@@ -988,7 +1013,7 @@
       <div class="defs">
         <div class="def"><div class="dt"><span class="rc owner"><i></i>Owner</span></div>The human. Sets goals, answers what only the owner can answer, reads Milestone reports.</div>
         <div class="def"><div class="dt"><span class="rc manager"><i></i>Manager</span></div>The main AI session the owner talks to. Plans, briefs a Team lead, decides on the owner's behalf within decision rights, examines the pull request, merges it, reports.</div>
-        <div class="def"><div class="dt"><span class="rc lead"><i></i>Team lead</span></div>One AI agent that owns one Milestone: splits it, briefs Engineers, checks their work, runs the review loop, proves it, opens the pull request, cleans up.</div>
+        <div class="def"><div class="dt"><span class="rc lead"><i></i>Team lead</span></div>One AI agent for one Milestone, with two jobs.<div class="jobs"><div class="job"><b>Supervises the Milestone</b> owns it from plan to merged pull request: splits it into Tasks, briefs the Engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, cleans up.</div><div class="job"><b>Context bank of the Milestone</b> researches once and gives each Engineer only the slice it needs. <span class="tag-ag">agreed design</span></div></div></div>
         <div class="def"><div class="dt"><span class="rc eng"><i></i>Engineers</span></div>One job each, one brief in, one report out.<ul><li><b>Implementer</b> builds test-first</li><li><b>Tester</b> checks edge cases, adds missing tests</li><li><b>Polisher</b> tidies, behaviour unchanged</li><li><b>Reviewer</b> fresh every Round, never edits</li><li><b>Scout</b> read-only researcher <span class="tag-ag">agreed design</span></li></ul></div>
       </div>
       <div class="tip">Source: docs/company-protocol/README.md › Roles, › Who talks to whom</div>
@@ -1001,7 +1026,7 @@
       <div class="defs">
         <div class="def"><div class="dt"><span class="rc owner"><i></i>Owner</span></div>Ο άνθρωπος. Βάζει στόχους, απαντά ό,τι μόνο ο owner μπορεί, διαβάζει τα Milestone reports.</div>
         <div class="def"><div class="dt"><span class="rc manager"><i></i>Manager</span></div>Η κύρια AI session που μιλάει ο owner. Σχεδιάζει, δίνει brief σε Team lead, αποφασίζει για λογαριασμό του owner μέσα στα decision rights, ελέγχει το pull request, κάνει merge, κάνει report.</div>
-        <div class="def"><div class="dt"><span class="rc lead"><i></i>Team lead</span></div>Ένας AI agent που έχει ένα Milestone: το χωρίζει, δίνει briefs στους Engineers, ελέγχει τη δουλειά τους, τρέχει το review loop, το αποδεικνύει, ανοίγει το pull request, καθαρίζει.</div>
+        <div class="def"><div class="dt"><span class="rc lead"><i></i>Team lead</span></div>Ένας AI agent για ένα Milestone, με δύο δουλειές.<div class="jobs"><div class="job"><b>Επιβλέπει το Milestone</b> το έχει από το plan μέχρι το merged pull request: το χωρίζει σε Tasks, δίνει briefs στους Engineers, ελέγχει τη δουλειά τους, τρέχει το review loop, μαζεύει το evidence, ανοίγει το pull request, καθαρίζει.</div><div class="job"><b>Context bank του Milestone</b> κάνει την έρευνα μία φορά και δίνει σε κάθε Engineer μόνο το κομμάτι που χρειάζεται. <span class="tag-ag">agreed design</span></div></div></div>
         <div class="def"><div class="dt"><span class="rc eng"><i></i>Engineers</span></div>Μία δουλειά ο καθένας, ένα brief μέσα, ένα report έξω.<ul><li><b>Implementer</b> χτίζει test-first</li><li><b>Tester</b> ελέγχει edge cases, προσθέτει tests που λείπουν</li><li><b>Polisher</b> τακτοποιεί, η συμπεριφορά μένει ίδια</li><li><b>Reviewer</b> καινούργιος σε κάθε Round, δεν αλλάζει κώδικα</li><li><b>Scout</b> ερευνητής, μόνο διαβάζει <span class="tag-ag">agreed design</span></li></ul></div>
       </div>
       <div class="tip">Source: docs/company-protocol/README.md › Roles, › Who talks to whom</div>
@@ -1016,7 +1041,7 @@
       <div class="whybox"><div class="wt">🤔 Why it matters</div><ol><li>The sizes come from context windows, not calendars: a Task must fit inside one Engineer's window.</li><li>So a Milestone splits into Tasks, and a Task into one Assignment, or two when it needs rework.</li></ol></div>
       <div class="eq"><span class="v lead">Milestone</span><span class="opx">⊃</span><span class="v">Task</span><span class="opx">⊃</span><span class="v eng">Assignment</span><div class="lbl">one goal ⊃ one context window ⊃ one start</div></div>
       <div class="defs three">
-        <div class="def"><div class="dt">Milestone</div>One goal for one Team lead. One branch, one pull request, one full review. About 5 to 8 Tasks <span class="guess">a guess</span> (the example is smaller).<div class="levels"><span>TASK-6</span></div></div>
+        <div class="def"><div class="dt">Milestone</div>One goal for one Team lead. One branch, one pull request, one full review. Up to 8 Tasks <span class="guess">a guess</span>.<div class="levels"><span>TASK-6</span></div></div>
         <div class="def"><div class="dt">Task</div>Half a day to a day of a human developer's work <span class="guess">a guess</span>. One Engineer finishes it inside its own context window. One commit, its own evidence, a light Task check.<div class="levels"><span>6.1</span><span>6.2</span><span>6.3</span><span>6.4</span></div></div>
         <div class="def"><div class="dt">Assignment</div>One Engineer started once: one brief in, one report out. A Task that needs rework has two Assignments.<div class="levels"><span>6.2 → 2 Assignments</span></div></div>
       </div>
@@ -1027,7 +1052,7 @@
       <div class="whybox"><div class="wt">🤔 Γιατί μετράει</div><ol><li>Τα μεγέθη βγαίνουν από τα context windows, όχι από το ημερολόγιο: ένα Task πρέπει να χωράει στο window ενός Engineer.</li><li>Άρα ένα Milestone σπάει σε Tasks, και ένα Task σε ένα Assignment, ή δύο όταν θέλει rework.</li></ol></div>
       <div class="eq"><span class="v lead">Milestone</span><span class="opx">⊃</span><span class="v">Task</span><span class="opx">⊃</span><span class="v eng">Assignment</span><div class="lbl">ένας στόχος ⊃ ένα context window ⊃ ένα ξεκίνημα</div></div>
       <div class="defs three">
-        <div class="def"><div class="dt">Milestone</div>Ένας στόχος για έναν Team lead. Ένα branch, ένα pull request, ένα πλήρες review. Περίπου 5 με 8 Tasks <span class="guess">μαντεψιά</span> (το παράδειγμα είναι μικρότερο).<div class="levels"><span>TASK-6</span></div></div>
+        <div class="def"><div class="dt">Milestone</div>Ένας στόχος για έναν Team lead. Ένα branch, ένα pull request, ένα πλήρες review. Έως 8 Tasks <span class="guess">μαντεψιά</span>.<div class="levels"><span>TASK-6</span></div></div>
         <div class="def"><div class="dt">Task</div>Μισή έως μία μέρα δουλειάς ενός ανθρώπου developer <span class="guess">μαντεψιά</span>. Ένας Engineer το τελειώνει μέσα στο δικό του context window. Ένα commit, δικό του evidence, ένα ελαφρύ Task check.<div class="levels"><span>6.1</span><span>6.2</span><span>6.3</span><span>6.4</span></div></div>
         <div class="def"><div class="dt">Assignment</div>Ένας Engineer που ξεκινά μία φορά: ένα brief μέσα, ένα report έξω. Ένα Task που θέλει rework έχει δύο Assignments.<div class="levels"><span>6.2 → 2 Assignments</span></div></div>
       </div>
@@ -1044,7 +1069,7 @@
       <div class="defs">
         <div class="def"><div class="dt">Delivery Cycle</div>One product Milestone Flow plus the Pit Stop after it.</div>
         <div class="def"><div class="dt">Flow</div>A fixed path of Stages. Milestone Flow: 8 Stages. Pit Stop: 3 Stages.</div>
-        <div class="def"><div class="dt">Stage</div>One box on the graph: Brief, Research, Build, Harden, Review, Prove, Examine, Close · Agent Rating, Owner Decision, Repair.</div>
+        <div class="def"><div class="dt">Stage</div>One box on the graph: Brief, Research, Build, Harden, Review, Prove, Examine, Close · Agent Quick Triage, Owner Decision, Repair.</div>
         <div class="def"><div class="dt">Step</div>The smallest of the four: one move inside a Stage, one line of the walk-through.</div>
         <div class="def"><div class="dt">Round</div>One pass of a Stage that repeats. Build: one Round per Task. Review: Rounds until APPROVE.</div>
         <div class="def"><div class="dt">Catch-up</div>Every third Delivery Cycle, or as soon as the Machinery Friction Inbox passes 15 Friction Reports: Skip is not allowed, so the Machinery Friction Inbox ends empty by decision.</div>
@@ -1058,7 +1083,7 @@
       <div class="defs">
         <div class="def"><div class="dt">Delivery Cycle</div>Ένα product Milestone Flow μαζί με το Pit Stop που ακολουθεί.</div>
         <div class="def"><div class="dt">Flow</div>Μια σταθερή διαδρομή από Stages. Milestone Flow: 8 Stages. Pit Stop: 3 Stages.</div>
-        <div class="def"><div class="dt">Stage</div>Ένα κουτί στο graph: Brief, Research, Build, Harden, Review, Prove, Examine, Close · Agent Rating, Owner Decision, Repair.</div>
+        <div class="def"><div class="dt">Stage</div>Ένα κουτί στο graph: Brief, Research, Build, Harden, Review, Prove, Examine, Close · Agent Quick Triage, Owner Decision, Repair.</div>
         <div class="def"><div class="dt">Step</div>Το μικρότερο από τα τέσσερα: μία κίνηση μέσα σε ένα Stage, μία γραμμή του walk-through.</div>
         <div class="def"><div class="dt">Round</div>Ένα πέρασμα από ένα Stage που επαναλαμβάνεται. Build: ένα Round ανά Task. Review: Rounds μέχρι το APPROVE.</div>
         <div class="def"><div class="dt">Catch-up</div>Κάθε τρίτο Delivery Cycle, ή μόλις το Machinery Friction Inbox ξεπεράσει τα 15 Friction Reports: δεν επιτρέπεται Skip, άρα το Machinery Friction Inbox αδειάζει με αποφάσεις.</div>
@@ -1077,7 +1102,7 @@
         <div class="def wide"><div class="dt">🗒️ Milestone Notes <span class="tag-ag">agreed design</span></div>One page, written by the Team lead, updated at each Task completion, trimmed before the pull request. Holds only four things:
           <ul><li>rejected options and why</li><li>traps that were hit</li><li>what was left out on purpose</li><li>how to prove the work</li></ul>Never how the code works (the code says that) and never status (Backlog says that).</div>
         <div class="def"><div class="dt">🧾 Cost line <span class="tag-ag">agreed design</span></div>One per Assignment: tokens, tool calls, duration, brief size. Later also: starting load, exploration, building, rework. Used to learn how to size Tasks.</div>
-        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>A problem an agent met while working, with a proposed fix. Today a file in <code>docs/improvements/</code>. It waits in the Machinery Friction Inbox.</div>
+        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>One problem an agent met while working, with a proposed fix: <b>one finding, one file</b>. An Engineer names it in its report; the Team lead writes each real one as a file in <code>docs/improvements/</code> on the Milestone branch. It reaches the Machinery Friction Inbox when the pull request is merged. Nothing is extracted afterwards. In the Pit Stop the agents first quick-triage the Machinery Friction Inbox, then you decide the top five as Triage Cards.</div>
         <div class="def"><div class="dt">✅ Evidence <span class="tag-pr">in the protocol today</span></div>For each acceptance criterion, the test or command that proves it. The Manager examines it as a skeptic.</div>
         <div class="def"><div class="dt">✉️ Milestone report <span class="tag-pr">in the protocol today</span></div>What the Manager sends you at Close: what was delivered, the Evidence in brief, decisions taken for you, the pull request, what is next.</div>
       </div>
@@ -1092,7 +1117,7 @@
         <div class="def wide"><div class="dt">🗒️ Milestone Notes <span class="tag-ag">agreed design</span></div>Μία σελίδα, γραμμένη από τον Team lead, ενημερώνεται σε κάθε Task που τελειώνει, κόβεται πριν το pull request. Κρατά μόνο τέσσερα πράγματα:
           <ul><li>επιλογές που απορρίφθηκαν και γιατί</li><li>παγίδες που βρέθηκαν</li><li>τι αφέθηκε έξω επίτηδες</li><li>πώς αποδεικνύεται η δουλειά</li></ul>Ποτέ πώς δουλεύει ο κώδικας (το λέει ο κώδικας) και ποτέ status (το λέει το Backlog).</div>
         <div class="def"><div class="dt">🧾 Cost line <span class="tag-ag">agreed design</span></div>Ένα ανά Assignment: tokens, tool calls, διάρκεια, μέγεθος brief. Αργότερα και: αρχικό φορτίο, εξερεύνηση, χτίσιμο, rework. Από αυτά μαθαίνουμε πώς να βγάζουμε μέγεθος στα Tasks.</div>
-        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>Ένα πρόβλημα που βρήκε ένας agent ενώ δούλευε, με μια προτεινόμενη λύση. Σήμερα ένα αρχείο στο <code>docs/improvements/</code>. Περιμένει στο Machinery Friction Inbox.</div>
+        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>Ένα πρόβλημα που βρήκε ένας agent ενώ δούλευε, με μια προτεινόμενη λύση: <b>ένα εύρημα, ένα αρχείο</b>. Ένας Engineer το αναφέρει στο report του· ο Team lead γράφει κάθε πραγματικό ως αρχείο στο <code>docs/improvements/</code> στο branch του Milestone. Φτάνει στο Machinery Friction Inbox όταν γίνει merge το pull request. Τίποτα δεν εξάγεται μετά. Στο Pit Stop οι agents κάνουν πρώτα quick triage στο Machinery Friction Inbox, μετά εσύ αποφασίζεις τα πέντε πρώτα ως Triage Cards.</div>
         <div class="def"><div class="dt">✅ Evidence <span class="tag-pr">in the protocol today</span></div>Για κάθε acceptance criterion, το test ή το command που το αποδεικνύει. Ο Manager το εξετάζει με καχυποψία.</div>
         <div class="def"><div class="dt">✉️ Milestone report <span class="tag-pr">in the protocol today</span></div>Αυτό που σου στέλνει ο Manager στο Close: τι παραδόθηκε, το Evidence σύντομα, αποφάσεις που πάρθηκαν για σένα, το pull request, τι ακολουθεί.</div>
       </div>
@@ -1105,7 +1130,7 @@
   <div class="pane" data-tab="5" data-label="🃏 Triage values and outcomes" data-label-el="🃏 Triage: τιμές και outcomes">
     <div class="sc en" style="--c:var(--owner)">
       <div class="sch"><span class="num">5</span><b>🃏 Triage values and outcomes</b><span class="when tag-ag">agreed design</span></div>
-      <div class="whybox"><div class="wt">🤔 Why it matters</div><ol><li>Agents measure, you choose: three values rated in Agent Rating, one outcome picked by you in Owner Decision.</li><li>The outcome is about WHEN and how much you care, never about how big the fix is.</li></ol></div>
+      <div class="whybox"><div class="wt">🤔 Why it matters</div><ol><li>Agents measure, you choose: three values rated in Agent Quick Triage, one outcome picked by you in Owner Decision.</li><li>The outcome is about WHEN and how much you care, never about how big the fix is.</li></ol></div>
       <div class="eq"><span class="v">Impact</span><span class="opx">+</span><span class="v">Complexity</span><span class="opx">+</span><span class="v">Risk</span><span class="opx">→</span><span class="v man">Triage Card</span><span class="opx">→</span><span class="op o-fix">Fix Now</span><span class="op o-sched">Schedule</span><span class="op o-skip">Skip</span><span class="op o-decl">Decline</span><div class="lbl">agents rate it · you decide when</div></div>
       <div class="defs three">
         <div class="def"><div class="dt">Impact</div>How much the friction hurts.<div class="levels"><span>Blocker</span><span>Critical</span><span>Major</span><span>Minor</span></div></div>
@@ -1123,7 +1148,7 @@
     </div>
     <div class="sc el" style="--c:var(--owner)">
       <div class="sch"><span class="num">5</span><b>🃏 Triage: τιμές και outcomes</b><span class="when tag-ag">agreed design</span></div>
-      <div class="whybox"><div class="wt">🤔 Γιατί μετράει</div><ol><li>Οι agents μετράνε, εσύ διαλέγεις: τρεις τιμές από το Agent Rating, ένα outcome από σένα στο Owner Decision.</li><li>Το outcome αφορά το ΠΟΤΕ και πόσο σε νοιάζει, ποτέ το πόσο μεγάλη είναι η διόρθωση.</li></ol></div>
+      <div class="whybox"><div class="wt">🤔 Γιατί μετράει</div><ol><li>Οι agents μετράνε, εσύ διαλέγεις: τρεις τιμές από το Agent Quick Triage, ένα outcome από σένα στο Owner Decision.</li><li>Το outcome αφορά το ΠΟΤΕ και πόσο σε νοιάζει, ποτέ το πόσο μεγάλη είναι η διόρθωση.</li></ol></div>
       <div class="eq"><span class="v">Impact</span><span class="opx">+</span><span class="v">Complexity</span><span class="opx">+</span><span class="v">Risk</span><span class="opx">→</span><span class="v man">Triage Card</span><span class="opx">→</span><span class="op o-fix">Fix Now</span><span class="op o-sched">Schedule</span><span class="op o-skip">Skip</span><span class="op o-decl">Decline</span><div class="lbl">οι agents βαθμολογούν · εσύ αποφασίζεις πότε</div></div>
       <div class="defs three">
         <div class="def"><div class="dt">Impact</div>Πόσο πονάει το friction.<div class="levels"><span>Blocker</span><span>Critical</span><span>Major</span><span>Minor</span></div></div>
@@ -1317,12 +1342,12 @@ function sClose(cycle) {
   const items = [
     ['lead', L(`marks ${m} Done, as the last commit on the branch`, `σημειώνει το ${m} Done, ως τελευταίο commit στο branch`)],
     ['manager', L('squash-merges the pull request', 'κάνει squash-merge το pull request')],
-    ['lead', L('removes its worktree, branch and test artifacts', 'σβήνει το worktree, το branch και τα test artifacts του')],
-    ['manager', L('sends you the Milestone report', 'σου στέλνει το Milestone report')]
+    ['lead', L('removes its worktree, branch and test artifacts', 'σβήνει το worktree, το branch και τα test artifacts του')]
   ];
   return sh(8, 'Close', 'manager', rc('manager') + rc('lead')) +
     (cycle > 1 ? `<div class="cycban">${ring(56, { small: true, w: 8 })}<div><b>Delivery Cycle ${cycle}</b>${L('The third cycle: its Pit Stop will be a Catch-up.', 'Ο τρίτος κύκλος: το Pit Stop του θα είναι Catch-up.')}</div></div>` : '') +
     `<div class="checks">${items.map(([k, t], i) => `<div class="ck go a-slide" style="${D(.15 + i * .4)}"><span class="tick">✓</span>${rc(k)}<span>${t}</span></div>`).join('')}</div>
+    <div class="fride">${[0, 1].map(i => `<span class="ff a-slide" style="${D(.8 + i * .25)}">📄 Friction Report · ${L('1 finding', '1 εύρημα')}</span>`).join('')}<span class="harrow a-up" style="${D(1.3)}">→ ${L('ride the merge', 'μαζί με το merge')} →</span><span class="ff in a-pop" style="${D(1.6)}">📥 Machinery Friction Inbox</span></div>
     <div class="mail"><span class="env" style="${D(1.9)}">✉️ Milestone report</span><span class="harrow">→</span>${rc('owner', L('Owner · you', 'Owner · εσύ'))}<span class="zone warn">${L('YOU READ A REPORT', 'ΔΙΑΒΑΖΕΙΣ ΕΝΑ REPORT')}</span></div>
     <div class="note2">${L('In it: what was delivered, the Evidence in brief, decisions taken for you (reversible), the pull request, what is next.', 'Μέσα: τι παραδόθηκε, το Evidence σύντομα, αποφάσεις που πάρθηκαν για σένα (αναστρέψιμες), το pull request, τι ακολουθεί.')}</div>`;
 }
@@ -1331,7 +1356,7 @@ function sRating(catchup) {
     ? [`<div class="ibr a-slide" style="${D(.2)}"><b>${CARDS[3].t}</b> <span class="skc">skip counter <b>2/2</b></span><div class="tvs">${tv('Impact', 'Minor', .6)}${tv('Complexity', 'Medium', .75)}${tv('Risk', 'Low', .9)}</div></div>`]
       .concat([0, 1, 2, 3].map(i => `<div class="ibr a-slide" style="${D(.45 + i * .25)}">${sk(55 + i * 8)}<div class="tvs">${tv('Impact', '…', 1.1 + i * .3)}${tv('Complexity', '…', 1.2 + i * .3)}${tv('Risk', '…', 1.3 + i * .3)}</div></div>`))
     : CARDS.map((c, i) => `<div class="ibr a-slide" style="${D(.15 + i * .2)}"><b>${c.t}</b><div class="tvs">${tv('Impact', c.v[0], 1.2 + i * .35) + tv('Complexity', c.v[1], 1.3 + i * .35) + tv('Risk', c.v[2], 1.4 + i * .35)}</div></div>`);
-  return sh(9, 'Agent Rating', 'manager', rc('manager') + rc('eng', 'Scout')) +
+  return sh(9, 'Agent Quick Triage', 'manager', rc('manager') + rc('eng', 'Scout')) +
     (catchup ? `<div class="ban">⛔ Catch-up Pit Stop · ${L('every third Delivery Cycle, or once the Machinery Friction Inbox passes 15 Friction Reports · Skip not allowed', 'κάθε τρίτο Delivery Cycle, ή μόλις το Machinery Friction Inbox ξεπεράσει τα 15 Friction Reports · δεν επιτρέπεται Skip')}</div>` : '') +
     `<div class="inbox"><div class="ibh"><span>📥 Machinery Friction Inbox</span><span class="muted">${L('each Friction Report: read the files involved, then rate', 'κάθε Friction Report: διάβασε τα αρχεία που αφορά, μετά βαθμολόγησε')}</span></div>${rows.join('')}${catchup ? `<div class="ibr muted">${L('… every other Friction Report in the Machinery Friction Inbox, same rule', '… κάθε άλλο Friction Report στο Machinery Friction Inbox, ίδιος κανόνας')}</div>` : ''}</div>
     <div class="note2">${L('Duplicates and already-solved ones: the Manager closes them itself, with a reason.', 'Διπλά και ήδη λυμένα: τα κλείνει ο ίδιος ο Manager, με αιτία.')} ${L('Impact = how much it hurts · Complexity = how much work the fix is · Risk = how far a wrong fix spreads.', 'Impact = πόσο πονάει · Complexity = πόση δουλειά η διόρθωση · Risk = πόσο απλώνεται μια λάθος διόρθωση.')}</div>`;
@@ -1410,8 +1435,8 @@ const st = {
     src: AGREED, scene: sResearch }),
   build: () => ({ node: 'build', zone: 'good', sec: 7200, dwell: 7000,
     title: L('Build: one Round per Task, one writer at a time', 'Build: ένα Round ανά Task, ένας writer τη φορά'),
-    desc: L('<ol><li>For each Task, the Team lead writes a brief with only the context it needs.</li><li>An Implementer builds it test-first and returns one report.</li><li>The Team lead runs the Task check.</li><li>Pass → one commit, one Cost line, a Milestone Notes update.</li><li>Next Task. One writer in the worktree at a time.</li><li>After 6.4 → Harden.</li></ol>', '<ol><li>Για κάθε Task, ο Team lead γράφει ένα brief μόνο με το context που χρειάζεται.</li><li>Ένας Implementer το χτίζει test-first και επιστρέφει ένα report.</li><li>Ο Team lead κάνει το Task check.</li><li>Περνά → ένα commit, ένα Cost line, ένα update στα Milestone Notes.</li><li>Επόμενο Task. Ένας writer τη φορά στο worktree.</li><li>Μετά το 6.4 → Harden.</li></ol>'),
-    src: `${P} › Lifecycle of a task, step 3 · Tasks, Assignments, Cost lines, Milestone Notes: ${AGREED}`,
+    desc: L('<ol><li>For each Task, the Team lead writes a brief with only the context it needs.</li><li>An Implementer builds it test-first and returns one report; the Team lead runs the Task check.</li><li>Pass → one commit, one Cost line, a Milestone Notes update.</li><li>Friction on the way: the Implementer names it in its report; the Team lead writes each real one as a Friction Report file on the branch.</li><li>Next Task, one writer at a time. After 6.4 → Harden.</li></ol>', '<ol><li>Για κάθε Task, ο Team lead γράφει ένα brief μόνο με το context που χρειάζεται.</li><li>Ένας Implementer το χτίζει test-first και επιστρέφει ένα report· ο Team lead κάνει το Task check.</li><li>Περνά → ένα commit, ένα Cost line, ένα update στα Milestone Notes.</li><li>Friction στην πορεία: ο Implementer το αναφέρει στο report του· ο Team lead γράφει κάθε πραγματικό ως αρχείο Friction Report στο branch.</li><li>Επόμενο Task, ένας writer τη φορά. Μετά το 6.4 → Harden.</li></ol>'),
+    src: `${P} › Lifecycle of a task, step 3 · › Retrospective and improvements · Tasks, Assignments, Cost lines, Milestone Notes: ${AGREED}`,
     scene: () => sBuild(ALL4) }),
   harden: () => ({ node: 'harden', zone: 'good', sec: 1800, dwell: 5200,
     title: L('Tester, then Polisher, harden the whole Milestone', 'Ο Tester και μετά ο Polisher θωρακίζουν όλο το Milestone'),
@@ -1433,12 +1458,12 @@ const st = {
     src: `${P} › Lifecycle of a task, step 7 · › Evidence`, scene: () => sExamine(fail) }),
   close: cycle => ({ node: 'close', zone: 'warn', sec: 600, dwell: 5000,
     title: L('Close: merge, clean up, and your Milestone report', 'Close: merge, καθάρισμα και το Milestone report σου'),
-    desc: L(`<ol><li>The Team lead marks ${cycle === 1 ? 'TASK-6' : 'the Milestone'} Done.</li><li>The Manager squash-merges the pull request.</li><li>The Team lead cleans up its worktree, branch and test artifacts.</li><li>The Manager sends you the Milestone report. You read it: ~10 min (a guess).</li><li>→ Pit Stop.</li></ol>`, `<ol><li>Ο Team lead σημειώνει ${cycle === 1 ? 'το TASK-6' : 'το Milestone'} Done.</li><li>Ο Manager κάνει squash-merge το pull request.</li><li>Ο Team lead καθαρίζει το worktree, το branch και τα test artifacts του.</li><li>Ο Manager σου στέλνει το Milestone report. Το διαβάζεις: ~10 min (μαντεψιά).</li><li>→ Pit Stop.</li></ol>`),
-    src: `${P} › Lifecycle of a task, steps 8–11 · › Reports to the owner`, scene: () => sClose(cycle) }),
+    desc: L(`<ol><li>The Team lead marks ${cycle === 1 ? 'TASK-6' : 'the Milestone'} Done.</li><li>The Manager squash-merges the pull request. Its Friction Report files (one finding each) land in the Machinery Friction Inbox with it.</li><li>The Team lead cleans up its worktree, branch and test artifacts.</li><li>The Manager sends you the Milestone report. You read it: ~10 min (a guess).</li><li>→ Pit Stop.</li></ol>`, `<ol><li>Ο Team lead σημειώνει ${cycle === 1 ? 'το TASK-6' : 'το Milestone'} Done.</li><li>Ο Manager κάνει squash-merge το pull request. Τα αρχεία Friction Report του (ένα εύρημα το καθένα) μπαίνουν μαζί του στο Machinery Friction Inbox.</li><li>Ο Team lead καθαρίζει το worktree, το branch και τα test artifacts του.</li><li>Ο Manager σου στέλνει το Milestone report. Το διαβάζεις: ~10 min (μαντεψιά).</li><li>→ Pit Stop.</li></ol>`),
+    src: `${P} › Lifecycle of a task, steps 8–11 · › Reports to the owner · › Retrospective and improvements`, scene: () => sClose(cycle) }),
   rating: catchup => ({ node: 'rating', zone: 'good', sec: 1200, dwell: 5600,
-    title: catchup ? L('Agent Rating in a Catch-up: the whole Machinery Friction Inbox gets rated', 'Agent Rating σε Catch-up: βαθμολογείται όλο το Machinery Friction Inbox') : L('Agent Rating: every Friction Report gets three values', 'Agent Rating: κάθε Friction Report παίρνει τρεις τιμές'),
-    desc: catchup ? L('<ol><li>Third Delivery Cycle: this Pit Stop is a Catch-up (the other trigger: the Machinery Friction Inbox passes 15 Friction Reports).</li><li>The Manager, with Scouts, rates every Friction Report: Impact, Complexity, Risk.</li><li>Duplicates and already-solved ones: closed by the Manager, with a reason.</li><li>"Mutation runner follow-ups" is back with skip counter 2/2.</li></ol>', '<ol><li>Τρίτο Delivery Cycle: αυτό το Pit Stop είναι Catch-up (η άλλη αφορμή: το Machinery Friction Inbox ξεπερνά τα 15 Friction Reports).</li><li>Ο Manager, με Scouts, βαθμολογεί κάθε Friction Report: Impact, Complexity, Risk.</li><li>Διπλά και ήδη λυμένα: τα κλείνει ο Manager, με αιτία.</li><li>Το «Mutation runner follow-ups» ξαναγυρίζει με skip counter 2/2.</li></ol>')
-      : L('<ol><li>The Pit Stop starts: between two product Milestones, short and bounded.</li><li>The Manager, with Scouts, reads the files each Friction Report involves.</li><li>Each gets Impact (Blocker / Critical / Major / Minor), Complexity (Small / Medium / Large), Risk (Low / Medium / High).</li><li>Duplicates and already-solved ones: the Manager closes them itself, with a reason.</li><li>The top five go to you as Triage Cards.</li></ol>', '<ol><li>Ξεκινά το Pit Stop: ανάμεσα σε δύο product Milestones, σύντομο και με όριο.</li><li>Ο Manager, με Scouts, διαβάζει τα αρχεία που αφορά κάθε Friction Report.</li><li>Το καθένα παίρνει Impact (Blocker / Critical / Major / Minor), Complexity (Small / Medium / Large), Risk (Low / Medium / High).</li><li>Διπλά και ήδη λυμένα: τα κλείνει ο ίδιος ο Manager, με αιτία.</li><li>Τα πέντε πρώτα έρχονται σε σένα ως Triage Cards.</li></ol>'),
+    title: catchup ? L('Agent Quick Triage in a Catch-up: the whole Machinery Friction Inbox', 'Agent Quick Triage σε Catch-up: όλο το Machinery Friction Inbox') : L('Agent Quick Triage: every Friction Report gets three quick values', 'Agent Quick Triage: κάθε Friction Report παίρνει τρεις γρήγορες τιμές'),
+    desc: catchup ? L('<ol><li>Third Delivery Cycle: this Pit Stop is a Catch-up (the other trigger: the Machinery Friction Inbox passes 15 Friction Reports).</li><li>The Manager, with Scouts, gives every Friction Report a quick Impact, Complexity and Risk.</li><li>Duplicates and already-solved ones: closed by the Manager, with a reason.</li><li>"Mutation runner follow-ups" is back with skip counter 2/2.</li></ol>', '<ol><li>Τρίτο Delivery Cycle: αυτό το Pit Stop είναι Catch-up (η άλλη αφορμή: το Machinery Friction Inbox ξεπερνά τα 15 Friction Reports).</li><li>Ο Manager, με Scouts, δίνει σε κάθε Friction Report γρήγορα Impact, Complexity και Risk.</li><li>Διπλά και ήδη λυμένα: τα κλείνει ο Manager, με αιτία.</li><li>Το «Mutation runner follow-ups» ξαναγυρίζει με skip counter 2/2.</li></ol>')
+      : L('<ol><li>The Pit Stop starts: between two product Milestones, short and bounded.</li><li>The Machinery Friction Inbox holds Friction Reports, one finding per file; this Milestone\'s arrived with the merge. Nothing is extracted now.</li><li>The Manager, with Scouts, reads the files each one involves and gives it a quick, approximate Impact (Blocker / Critical / Major / Minor), Complexity (Small / Medium / Large) and Risk (Low / Medium / High).</li><li>Duplicates and already-solved ones: the Manager closes them itself, with a reason.</li><li>Then you decide the top five, as Triage Cards.</li></ol>', '<ol><li>Ξεκινά το Pit Stop: ανάμεσα σε δύο product Milestones, σύντομο και με όριο.</li><li>Το Machinery Friction Inbox έχει Friction Reports, ένα εύρημα ανά αρχείο· του τελευταίου Milestone ήρθαν με το merge. Τίποτα δεν εξάγεται τώρα.</li><li>Ο Manager, με Scouts, διαβάζει τα αρχεία που αφορά το καθένα και του δίνει γρήγορα, κατά προσέγγιση, Impact (Blocker / Critical / Major / Minor), Complexity (Small / Medium / Large) και Risk (Low / Medium / High).</li><li>Διπλά και ήδη λυμένα: τα κλείνει ο ίδιος ο Manager, με αιτία.</li><li>Μετά αποφασίζεις εσύ τα πέντε πρώτα, ως Triage Cards.</li></ol>'),
     src: AGREED, scene: () => sRating(catchup) }),
   decision: catchup => ({ node: 'decision', zone: 'bad', sec: 900, dwell: 7600,
     title: catchup ? L('Owner Decision, Catch-up: no Skip, the Machinery Friction Inbox ends empty', 'Owner Decision, Catch-up: χωρίς Skip, το Machinery Friction Inbox αδειάζει') : L('Owner Decision: five Triage Cards, one at a time', 'Owner Decision: πέντε Triage Cards, μία τη φορά'),
@@ -1447,8 +1472,8 @@ const st = {
     src: AGREED, scene: () => sDecision(catchup) }),
   repair: catchup => ({ node: 'repair', zone: 'good', sec: 3600, dwell: 5200,
     title: L('Repair: one Team lead takes every Machinery Improvement Order due now', 'Repair: ένας Team lead παίρνει κάθε Machinery Improvement Order για τώρα'),
-    desc: catchup ? L('<ol><li>One Team lead takes every Machinery Improvement Order due now: the Machinery Improvement Orders from this Catch-up\'s Fix Now Triage Cards, and those from Schedule Triage Cards whose Pit Stop has come.</li><li>It plans, decomposes, and groups them into Milestones and pull requests.</li><li>Each runs through the same Milestone Flow. → next Brief.</li></ol>', '<ol><li>Ένας Team lead παίρνει κάθε Machinery Improvement Order για τώρα: τα Fix Now αυτού του Catch-up, και τα Schedule που ήρθε το Pit Stop τους.</li><li>Τα σχεδιάζει, τα χωρίζει, και τα ομαδοποιεί σε Milestones και pull requests.</li><li>Το καθένα περνά από το ίδιο Milestone Flow. → επόμενο Brief.</li></ol>')
-      : L('<ol><li>Due now: the two Machinery Improvement Orders from Fix Now Triage Cards 1 and 3.</li><li>One Team lead plans and decomposes them.</li><li>It is free to group Machinery Improvement Orders into Milestones and pull requests: three two-line fixes become one pull request.</li><li>Each runs through the same Milestone Flow.</li><li>The Schedule Machinery Improvement Order waits for the next Pit Stop. → next Brief.</li></ol>', '<ol><li>Για τώρα: τα δύο Machinery Improvement Orders από τις Triage Cards 1 και 3 (Fix Now).</li><li>Ένας Team lead τα σχεδιάζει και τα χωρίζει.</li><li>Είναι ελεύθερος να ομαδοποιήσει Machinery Improvement Orders σε Milestones και pull requests: τρεις διορθώσεις δύο γραμμών γίνονται ένα pull request.</li><li>Το καθένα περνά από το ίδιο Milestone Flow.</li><li>Το Schedule περιμένει το επόμενο Pit Stop. → επόμενο Brief.</li></ol>'),
+    desc: catchup ? L('<ol><li>One Team lead takes every Machinery Improvement Order due now: the Machinery Improvement Orders from this Catch-up\'s Fix Now Triage Cards, and those from Schedule Triage Cards whose Pit Stop has come.</li><li>It plans, decomposes, and groups them into Milestones and pull requests.</li><li>A Machinery Improvement Order runs through the same Milestone Flow as product work. What differs for machinery work (how it is reviewed and proven) is not designed yet. → next Brief.</li></ol>', '<ol><li>Ένας Team lead παίρνει κάθε Machinery Improvement Order για τώρα: τα Fix Now αυτού του Catch-up, και τα Schedule που ήρθε το Pit Stop τους.</li><li>Τα σχεδιάζει, τα χωρίζει, και τα ομαδοποιεί σε Milestones και pull requests.</li><li>Ένα Machinery Improvement Order περνά από το ίδιο Milestone Flow με τη δουλειά στο product. Τι διαφέρει για τη δουλειά στο machinery (πώς γίνεται το review και πώς αποδεικνύεται) δεν έχει σχεδιαστεί ακόμα. → επόμενο Brief.</li></ol>')
+      : L('<ol><li>Due now: the two Machinery Improvement Orders from Fix Now Triage Cards 1 and 3.</li><li>One Team lead plans and decomposes them.</li><li>It is free to group Machinery Improvement Orders into Milestones and pull requests: three two-line fixes become one pull request.</li><li>A Machinery Improvement Order runs through the same Milestone Flow as product work. What differs for machinery work (how it is reviewed and proven) is not designed yet.</li><li>The Schedule Machinery Improvement Order waits for the next Pit Stop. → next Brief.</li></ol>', '<ol><li>Για τώρα: τα δύο Machinery Improvement Orders από τις Triage Cards 1 και 3 (Fix Now).</li><li>Ένας Team lead τα σχεδιάζει και τα χωρίζει.</li><li>Είναι ελεύθερος να ομαδοποιήσει Machinery Improvement Orders σε Milestones και pull requests: τρεις διορθώσεις δύο γραμμών γίνονται ένα pull request.</li><li>Ένα Machinery Improvement Order περνά από το ίδιο Milestone Flow με τη δουλειά στο product. Τι διαφέρει για τη δουλειά στο machinery (πώς γίνεται το review και πώς αποδεικνύεται) δεν έχει σχεδιαστεί ακόμα.</li><li>Το Schedule περιμένει το επόμενο Pit Stop. → επόμενο Brief.</li></ol>'),
     src: AGREED, scene: () => sRepair(catchup) })
 };
 const CONFIG = {
@@ -1513,7 +1538,7 @@ const CONFIG = {
     prove: [961, 74, 'Prove', 'Team lead', 'lead', 6],
     examine: [1136, 74, 'Examine', 'Manager', 'manager', 7],
     close: [1311, 74, 'Close', 'Manager + Team lead', 'manager', 8],
-    rating: [1311, 196, 'Agent Rating', 'Manager + Scouts', 'manager', 9],
+    rating: [1311, 196, 'Agent Quick Triage', 'Manager + Scouts', 'manager', 9],
     decision: [1116, 196, 'Owner Decision', L('Owner · you', 'Owner · εσύ'), 'owner', 10],
     repair: [921, 196, 'Repair', 'Team lead', 'lead', 11]
   }),
@@ -1542,7 +1567,7 @@ const QUIZ = () => [
     q: L('During Build of Task 6.3, the Implementer finds that a lint rule fails at random. It can still finish the Task. What happens about the lint rule?', 'Στο Build του Task 6.3, ο Implementer βρίσκει ότι ένας lint rule αποτυγχάνει τυχαία. Μπορεί όμως να τελειώσει το Task. Τι γίνεται με τον lint rule;'),
     opts: [
       { t: L('The Implementer fixes the rule on the spot, since the change is only two lines long.', 'Ο Implementer διορθώνει τον rule επιτόπου, αφού η αλλαγή είναι μόνο δύο γραμμές.'), why: L('Only friction that stops the work outright gets a fix during a Milestone. This one does not stop it, however small the fix.', 'Μόνο friction που σταματά εντελώς τη δουλειά διορθώνεται μέσα σε Milestone. Αυτό δεν τη σταματά, όσο μικρή κι αν είναι η διόρθωση.') },
-      { t: L('A Friction Report goes to the Machinery Friction Inbox; the fix waits for the Pit Stop.', 'Ένα Friction Report πάει στο Machinery Friction Inbox· η διόρθωση περιμένει το Pit Stop.'), why: L('During a Milestone friction is only recorded. Agent Rating rates it at the next Pit Stop, and you decide it if it reaches the top five Triage Cards.', 'Μέσα σε Milestone το friction μόνο καταγράφεται. Το Agent Rating το βαθμολογεί στο επόμενο Pit Stop, κι εσύ το αποφασίζεις αν φτάσει στις πέντε πρώτες Triage Cards.') },
+      { t: L('A Friction Report goes to the Machinery Friction Inbox; the fix waits for the Pit Stop.', 'Ένα Friction Report πάει στο Machinery Friction Inbox· η διόρθωση περιμένει το Pit Stop.'), why: L('During a Milestone friction is only recorded. Agent Quick Triage rates it at the next Pit Stop, and you decide it if it reaches the top five Triage Cards.', 'Μέσα σε Milestone το friction μόνο καταγράφεται. Το Agent Quick Triage το βαθμολογεί στο επόμενο Pit Stop, κι εσύ το αποφασίζεις αν φτάσει στις πέντε πρώτες Triage Cards.') },
       { t: L('The Team lead pauses TASK-6 and asks the Manager whether the rule should be fixed now.', 'Ο Team lead παγώνει το TASK-6 και ρωτά τον Manager αν πρέπει να διορθωθεί τώρα ο rule.'), why: L('Nothing needs deciding now, so there is no question to send up. Pausing costs the Milestone time for nothing.', 'Δεν υπάρχει κάτι να αποφασιστεί τώρα, άρα δεν υπάρχει ερώτηση για πάνω. Το πάγωμα κοστίζει χρόνο στο Milestone χωρίς λόγο.') },
       { t: L('It reaches you as a question, because the rule is part of the Machinery you own.', 'Έρχεται σε σένα ως ερώτηση, γιατί ο rule είναι μέρος του Machinery που σου ανήκει.'), why: L('The decision-rights test does not catch it: no money, no data, nothing seen outside, no secret, no scope change, easy to undo.', 'Το τεστ των decision rights δεν το πιάνει: ούτε χρήματα, ούτε δεδομένα, τίποτα προς τα έξω, κανένα secret, καμία αλλαγή scope, αναιρείται εύκολα.') }],
     right: 1, back: { label: L('Flows · A · Build', 'Flows · A · Build'), page: 'flows', scen: 'a', idx: 2 } },
@@ -1648,7 +1673,14 @@ function showPic(i, opts = {}) {
   curPic = i;
   const n = PICS().length;
   PICS().forEach(p => p.classList.toggle('on', +p.dataset.p === i));
-  $$('.ptab').forEach(t => t.classList.toggle('on', +t.dataset.p === i));
+  // The Replay slot sits under the drawing's status tag, in its header, so it stays in view.
+  const pane = PICS()[i]; let slot = pane.querySelector('.pslot');
+  if (!slot) {
+    const tag = pane.querySelector('.pph > .tag-ag, .pph > .tag-pr'), wrap = document.createElement('div');
+    slot = document.createElement('span'); slot.className = 'pslot'; wrap.className = 'pright';
+    if (tag) { tag.replaceWith(wrap); wrap.append(tag, slot); } else { pane.querySelector('.pph').appendChild(wrap); wrap.append(slot); }
+  }
+  armReplay(pane, slot);  $$('.ptab').forEach(t => t.classList.toggle('on', +t.dataset.p === i));
   $('#pprev').disabled = i === 0;
   $('#pprev').textContent = L('← Back', '← Πίσω');
   $('#phint').textContent = PIC_HINT()[i];
@@ -1741,7 +1773,7 @@ function graph(steps, curAt) {
       + (cur ? `<rect class="halo" x="${x - 85}" y="${y - 32}" width="170" height="64" rx="16"/>` : '')
       + `<rect class="box" x="${x - 79}" y="${y - 26}" width="158" height="52" rx="12"/>`
       + `<circle class="nnum" cx="${x - 64}" cy="${y - 26}" r="11" fill="var(--${role})"/><text class="nnt" x="${x - 64}" y="${y - 25.5}">${num}</text>`
-      + `<text class="nl" x="${x - 68}" y="${y - 2}">${t}</text><text class="nt2" x="${x - 68}" y="${y + 15}">${tag}</text>`
+      + `<text class="nl ${t.length > 15 ? 'sm' : ''}" x="${x - 68}" y="${y - 2}">${t}</text><text class="nt2" x="${x - 68}" y="${y + 15}">${tag}</text>`
       + `<circle class="sdot" cx="${x + 70}" cy="${y - 26}" r="6" fill="var(--${z})"/>`
       + '</g>';
   }
@@ -1818,6 +1850,7 @@ function render() {
   if (gw && C && gw.scrollWidth > gw.clientWidth) { const x = C[0] / 1400 * gw.scrollWidth - gw.clientWidth / 2; gw.scrollTo({ left: Math.max(0, x), behavior: RM || !move ? 'auto' : 'smooth' }); }
   $$('#tl div').forEach(d => d.onclick = () => { side = null; idx = +d.dataset.i; render(); });
   $('#totals').innerHTML = Object.entries(ZONES).map(([k, zz]) => { const t = steps.filter(x => x.zone === k).reduce((a, x) => a + x.sec, 0); return t ? `<span>${zz.total}: <b style="color:var(--${k})">${dur(t)}</b> <span class="muted">(${clockWord(k)})</span></span>` : ''; }).join('');
+  armReplay($('#scene'), $('#scene .sh') || $('#scene'));
   playBtn();
   if (last && page === 'flows') mark('flow:' + scen);
   if (playing) schedule();
@@ -1837,8 +1870,25 @@ function keepInView() {
     if (gp.top < top - 2) scrollBy({ top: gp.top - top, behavior });
   }
 }
-let sideFrom = null;
-// The Stage a side path left from: the step that offered it, else the side's default node.
+// Looping drawings play 3 times, scene animations once. When every animation in a container has finished,
+// a Replay button appears in its slot; it plays the same animations again (3 times for the looping ones).
+function armReplay(el, slot) {
+  if (!el || !slot) return;
+  slot.querySelectorAll('.replay').forEach(b => b.remove());
+  if (RM) return;
+  const anims = el.getAnimations({ subtree: true }).filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity);
+  if (!anims.length) return;
+  const token = el._replay = {};
+  Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+    if (el._replay !== token || !el.isConnected || !el.checkVisibility()) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'replay';
+    b.innerHTML = '<span class="en">↻ Replay</span><span class="el">↻ Ξανά</span>';
+    b.onclick = () => { b.remove(); anims.forEach(a => { a.cancel(); a.play(); }); armReplay(el, slot); };
+    slot.appendChild(b);
+  });
+}
+let sideFrom = null;// The Stage a side path left from: the step that offered it, else the side's default node.
 function sideOrigin() { const s = CONFIG.sides()[side]; return s && s.from.includes(sideFrom) ? sideFrom : s && s.node; }
 // Autoplay: walks the current scenario by itself; any manual move restarts the timer; stops at the scenario's last step.
 function playBtn() { const b = $('#play'); b.classList.toggle('on', playing); b.textContent = playing ? L('❚❚ Pause', '❚❚ Παύση') : L('▶ Play', '▶ Play'); }
