@@ -176,12 +176,14 @@ The manager decides on the owner's behalf, including major technical decisions: 
 
 The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a branch and force-pushing it as the Rebase rule says, under that rule in [the pull-request flow](#pull-requests); the manager approves those, not the owner.
 
+Removing what a task's own agents created for testing is also the manager's decision, not the owner's: test reports, the mutation runner's scratch copies, the Compose smoke test's stack, and the containers, networks, volumes and scratch databases a team lead started. Anything the task did not create stays under "Destructive" below.
+
 These always go to the owner first:
 
 - A real OpenRouter generation outside the local test runs that [the owner preferences](../OWNER-PREFERENCES.md#testing-with-real-money) allow, or any other spending.
 - Any other write outside this checkout: a direct or forced push to `main`, a release, a deployment, a change to repository settings, or a message to anyone.
 - Secrets, accounts, sign-ins, and anything that needs the owner's device.
-- Destructive or irreversible actions, such as deleting data or rewriting published history outside the Rebase rule.
+- Destructive or irreversible actions, such as deleting data or rewriting published history, outside the Rebase rule and the test-artifact cleanup above.
 - A change to the approved V1 scope or to a decision recorded in the spec.
 - A change to this protocol or to the agent instruction files.
 
