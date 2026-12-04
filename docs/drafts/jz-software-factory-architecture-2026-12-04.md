@@ -198,7 +198,9 @@ M4, the manager's view of the owner's proposal:
 - Cost: one more agent start per Release Batch, and the owner talks to two agents in Planning instead of one.
 M5, proposed: what counts as a Stack Choice (the owner decides) rather than a library choice (the Solutions Architect decides and records). A choice is a Stack Choice when it is in one of these categories, or when replacing it later would touch a large part of the code:
 
-| Category | Examples |
+The examples only show what a choice in each category looks like, so an agent recognises one. They are not defaults of the factory and not recommendations for any project. The categories belong to the factory, not to one project; a category a project never meets (a UI framework for a server) simply never comes up.
+
+| Category | What such a choice looks like |
 |---|---|
 | Language or runtime | TypeScript, Node, Bun, Deno |
 | UI framework or rendering approach | React, Svelte, Astro; server or client rendering |
