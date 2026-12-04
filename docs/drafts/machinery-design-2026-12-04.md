@@ -13,7 +13,7 @@ Product, Tooling, Machinery. Two lanes in the same Backlog tool (product, machin
 ## Units of work (U1-U9)
 
 - Milestone -> Task -> Assignment. A Team lead owns one Milestone.
-- Milestone: one branch, one pull request, one full review loop; about 5 to 8 Tasks. In Backlog: a top-level entry (TASK-6); its Tasks are sub-entries (TASK-6.1). Backlog's own "milestone" feature is not used (it holds only name, description, due date; verified on 1.57.4).
+- Milestone: one branch, one pull request, one full review loop; up to 8 Tasks, with no minimum. In Backlog: a top-level entry (TASK-6); its Tasks are sub-entries (TASK-6.1). Backlog's own "milestone" feature is not used (it holds only name, description, due date; verified on 1.57.4).
 - Task: half a day to a day of a human developer's work; one Engineer finishes it inside its context window (soft 200k, hard 300k tokens); one commit, its own evidence, a light Task check.
 - Assignment: one Engineer started once: one brief in, one report out.
 - Team lead researches first (Scouts allowed, read-only) and hands each Engineer the context it needs ("context bank").
@@ -28,12 +28,12 @@ Delivery Cycle = one product Milestone Flow + the Pit Stop after it.
 
 Milestone Flow, 8 Stages (names not yet reviewed by the owner): Brief (Manager), Research (Team lead + Scouts), Build (per Task), Harden (Tester, Polisher), Review (Rounds, fresh Reviewer), Prove (Team lead: evidence, pull request), Examine (Manager), Close (merge, cleanup, milestone report).
 
-Pit Stop, 3 Stages: Agent Rating, Owner Decision, Repair.
+Pit Stop, 3 Stages: Agent Quick Triage, Owner Decision, Repair.
 
 ## Pit Stop rules (agreed, not yet in force)
 
 - During a Milestone friction is only recorded (Friction Report in the Machinery Friction Inbox, docs/improvements/). Exception: friction that stops product work gets the smallest unblocking fix at once.
-- Agent Rating: every Friction Report gets Impact (Blocker/Critical/Major/Minor), Complexity (Small/Medium/Large), Risk (Low/Medium/High = how far a wrong fix spreads). The Manager may skip or decline items below the owner's top five; duplicates and solved ones it closes with a reason.
+- Agent Quick Triage: every Friction Report gets Impact (Blocker/Critical/Major/Minor), Complexity (Small/Medium/Large), Risk (Low/Medium/High = how far a wrong fix spreads). The Manager may skip or decline items below the owner's top five; duplicates and solved ones it closes with a reason.
 - Owner Decision: top five as Triage Cards, one at a time, each with the Manager's recommended outcome. Outcomes are about WHEN, never size:
   - Fix Now: Machinery Improvement Order due before the next product Milestone.
   - Schedule: Machinery Improvement Order due in the Pit Stop after the next product Milestone; does not return as a card.
@@ -72,6 +72,26 @@ For a fresh session, as the owner asked:
 
 - The architecture of the machinery seen from higher up, including a possible start-of-day moment that follows the calendar and not the Delivery Cycle.
 - The Manager role: its responsibilities are too broad today; narrow them, and define when a new Manager is created.
+
+Added by the owner after reading the Delivery Cycle Explainer HTML (4 December 2026), all for that same session:
+
+- **The system's name: "JZ Software Factory".**
+- **What a Task is, concretely.** "Half a day to a day" is too vague. Define a Task by things an agent can check.
+- **How a Task is worked is configurable, by instructions, not by a harness with config files.** The opinionated part stays (Manager, Team lead as supervisor and context bank). Below that, a project chooses its way: implementation first then tests, red-to-green test-driven development, or stricter spec-driven development. The owner leans to red-to-green as the default.
+- **The Planning phase, before the Delivery Cycle.** A vague request becomes a spec through an interview and refinement. The spec is one file in the repository (product and technical decisions together; later perhaps a folder with a PRD and a spec), tracked and pushed. It is decomposed into Milestones and Tasks, and each Milestone links back to the spec. The Delivery Cycle starts from that decomposition. The Explainer HTML shows no spec input today.
+- **Light coupling to Addy Osmani's agent skills.** The system must run without them and work best with them. This repository already installs them (`skills-lock.json`, source `addyosmani/agent-skills`). The owner wants to use them to the full first, then consider others (he named Matt Pocock's) or adapt them. Making the system skill-agnostic is for later.
+- **The Tester's job and a new role (the owner's proposal, to design, not to argue).** The Tester writes tests (unit, integration, perhaps end-to-end) from the same context as the Implementer, without seeing the code. A new agent role runs one node that holds both the Implementer and the Tester: it joins code and tests, runs them, and judges whether a failure is the Implementer's or the Tester's, so that this does not fill the Team lead's context. That makes four levels at this node; check that both Claude Code and Codex support it (Codex allows deeper nesting; Claude Code is not verified beyond three).
+- **The yardstick for every addition:** the goal is a system as autonomous as possible without losing quality. Each added agent or step is judged by whether its gain in robustness and quality outweighs its cost in tokens and time. Cost lines give the numbers.
+- **Repair is not designed.** A Machinery Improvement Order runs through the Milestone Flow, but how machinery work is reviewed and proven differs from product work and is open.
+
+Changed after that reading, already settled:
+
+- The owner reads in three levels: a **Three-Minute Overview HTML** first (a slide-style page, Next and Previous only, the gist in two to three minutes; the owner approved the name), then the **Explainer HTML** for a focused, more detailed view, then asking an agent. The Overview is added beside the Explainer HTML and does not replace it. The prompt for building the first one is [here](explainer-rebuild-prompt-2026-12-04.md).
+
+- A Milestone has **up to 8 Tasks**. There is no minimum, so an agent does not split work only to reach a number.
+- The first Pit Stop Stage is **Agent Quick Triage** (was "Agent Rating"): quick and approximate.
+- The Team lead has two jobs: it **supervises the Milestone** (owns it from plan to merged pull request) and is its **context bank**.
+- One Friction Report is one finding in one file, written during the Milestone and arriving in the Machinery Friction Inbox when the pull request is merged. Nothing is extracted afterwards.
 
 ## Work in progress lives in the repository
 
