@@ -8,7 +8,9 @@ Working record of the design conversation started from [the session prompt](arch
 |---|---|---|---|
 | A1 | Session scope | Moments that follow the calendar (a start of the day, when Idea Drafts reach the owner) are left out of this session. The session designs the factory independent of time. | Agreed |
 | A2 | Way of working | Top-down: first every phase at the highest level, with its input and output only; then deeper into each phase. Architecture is shown with diagrams. | Agreed |
-| A3 | Phases of the factory | Five phases, each one's output the next one's input; see below. | Proposed, owner to confirm |
+| A3 | Phases of the factory | Five phases, each one's output the next one's input; see below. The diagram shows only the phases and how they connect. | Agreed |
+| A4 | Self-improvement and self-maintenance | Missing from the phases picture (today only the Pit Stop inside Delivery). Left out for now to keep the picture simple; to be integrated later. | Deferred by the owner |
+| P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
 
 ## A3. The phases (first draft, proposed by the manager)
 
