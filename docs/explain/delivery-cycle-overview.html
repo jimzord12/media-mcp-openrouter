@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Cycle · Three-Minute Overview</title>
+<!--
+  Delivery Cycle Three-Minute Overview HTML. Read first; the Delivery Cycle
+  Explainer HTML (delivery-cycle.html) is one level deeper. It explains a design
+  kept in docs/drafts/machinery-design-2026-12-04.md and is never the source of
+  a rule. Self-contained: no network, no libraries.
+-->
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fbfaf7; --fg: #1c1d21; --mut: #686c75; --card: #ffffff; --line: #d8d4cc;
+  --o: #c76f12; --m: #2f6fde; --t: #8a4fd6; --e: #0d8f80; --ok: #1d8f4e; --warn: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15161a; --fg: #ececef; --mut: #a2a7b0; --card: #1f2127; --line: #3a3e48;
+    --o: #f2a65a; --m: #6aa0ff; --t: #b48cff; --e: #34c3b0; --ok: #4ade80; --warn: #fb923c;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+}
+button { font: inherit; color: inherit; }
+.top { display: flex; justify-content: flex-end; padding: 10px 16px 0; }
+#lang {
+  background: none; border: 1.5px solid var(--line); border-radius: 999px;
+  padding: 3px 12px; font-size: .8rem; font-weight: 600; color: var(--mut); cursor: pointer;
+}
+main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; min-height: 0; }
+
+/* The track: the one picture that stays on screen. */
+/* Wide screens: one row, Milestone Flow then Pit Stop, the rail returning underneath. */
+.track {
+  position: relative; display: grid; grid-template-columns: repeat(8, 1fr) 2px repeat(3, 1fr);
+  grid-template-rows: 42px; gap: 10px; padding: 14px 18px 24px; flex: none;
+}
+.track svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.track path { fill: none; stroke: var(--line); stroke-width: 2; }
+.tb {
+  --c: var(--line);
+  position: relative; z-index: 1; border-radius: 9px; background: var(--card);
+  border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center;
+  font-size: .82rem; font-weight: 600; line-height: 1.1; text-align: center; padding: 0 6px 0 10px;
+  overflow: hidden;
+}
+.tb::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); opacity: .3; }
+.tb:not(.lit) { border-color: color-mix(in srgb, var(--line) 60%, var(--bg)); }
+.tb.ps { border-style: dashed; }
+.tb .nm { display: none; }
+.tb.named .nm { display: block; }
+.tb.lit { border-color: var(--c); border-width: 2px; animation: lightup .8s ease-out both; animation-delay: var(--td, 0s); }
+.tb.lit::before { opacity: 1; }
+.tb.intro { animation: fadein .5s ease-out both; animation-delay: var(--td, 0s); }
+.tb .bd {
+  position: absolute; top: 3px; right: 4px; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--c); color: var(--bg); font-size: .7rem; display: grid; place-items: center;
+  animation: pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--td, 0s);
+}
+.tb[data-id=br] { grid-area: 1 / 1; } .tb[data-id=re] { grid-area: 1 / 2; } .tb[data-id=bu] { grid-area: 1 / 3; }
+.tb[data-id=ha] { grid-area: 1 / 4; } .tb[data-id=rv] { grid-area: 1 / 5; } .tb[data-id=pr] { grid-area: 1 / 6; }
+.tb[data-id=ex] { grid-area: 1 / 7; } .tb[data-id=cl] { grid-area: 1 / 8; } .tb[data-id=tr] { grid-area: 1 / 10; }
+.tb[data-id=od] { grid-area: 1 / 11; } .tb[data-id=rp] { grid-area: 1 / 12; }
+/* Narrow screens: Milestone Flow in two rows that snake, Pit Stop in a third row. */
+@media (max-width: 899px) {
+  .track { grid-template-columns: repeat(4, 1fr); grid-template-rows: 34px 34px 34px; gap: 10px 8px; padding: 12px 14px; }
+  .tb { font-size: .7rem; padding: 0 3px 0 8px; }
+  .tb[data-id=rv] { grid-area: 2 / 4; } .tb[data-id=pr] { grid-area: 2 / 3; } .tb[data-id=ex] { grid-area: 2 / 2; }
+  .tb[data-id=cl] { grid-area: 2 / 1; } .tb[data-id=tr] { grid-area: 3 / 1; } .tb[data-id=od] { grid-area: 3 / 2; }
+  .tb[data-id=rp] { grid-area: 3 / 3; }
+}
+#dot {
+  position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--fg); z-index: 2; display: none; box-shadow: 0 0 0 3px var(--bg);
+}
+
+/* One slide */
+#slide {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 20px; padding: 10px 0;
+}
+h1 { font-size: clamp(1.5rem, 3.3vw, 2.3rem); margin: 0; line-height: 1.15; letter-spacing: -.01em; max-width: 26ch; }
+h1.big { font-size: clamp(1.9rem, 4.6vw, 3.1rem); }
+.line { font-size: clamp(1.05rem, 1.9vw, 1.3rem); margin: 0; max-width: 36ch; }
+.kicker { font-size: .85rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.status { font-size: .85rem; color: var(--mut); margin: 0; border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; }
+.mut { color: var(--mut); }
+.arr { color: var(--mut); font-size: 1.4rem; }
+
+/* Animations: each plays once when its slide appears and ends in the element's own (finished) style. */
+.a-up { animation: up .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0s); }
+.a-in { animation: fadein .8s ease-out both; animation-delay: var(--d, 0s); }
+.a-pop { animation: pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
+.a-travel { animation: travel 1.8s cubic-bezier(.4, 0, .2, 1) both; animation-delay: var(--d, 0s); }
+.a-grow { animation: grow 1s ease-out both; animation-delay: var(--d, 0s); transform-origin: left; }
+.a-drop { animation: drop 1s cubic-bezier(.3, .9, .3, 1) both; animation-delay: var(--d, 0s); }
+@keyframes up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes travel { from { opacity: 0; transform: translateX(-90px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-34px); } }
+@keyframes lightup { from { border-color: var(--line); transform: scale(.94); } }
+@keyframes climb { from { transform: translateY(54px); } }
+@keyframes run { from { left: 0; } }
+@keyframes tidy { from { width: var(--w0); } }
+@keyframes rec { from { border-color: var(--line); background: transparent; } }
+
+/* Click for more */
+.more { cursor: pointer; background: none; border: none; padding: 0; text-align: inherit; }
+.more::after {
+  content: "+"; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border-radius: 50%;
+  border: 1.5px solid var(--mut); color: var(--mut); font-size: .75em; font-weight: 700; margin-left: .4em;
+  vertical-align: .12em; line-height: 1;
+}
+.more[aria-expanded=true]::after { content: "\2212"; }
+/* On a box, the sign sits in its top-right corner. */
+.more.card, .more.plan, .more.tcard { position: relative; }
+.more.card::after, .more.plan::after, .more.tcard::after { position: absolute; top: 8px; right: 10px; margin: 0; }
+.more:focus-visible, .nb:focus-visible, #lang:focus-visible, a:focus-visible { outline: 2px solid var(--m); outline-offset: 3px; }
+.note {
+  max-width: 46ch; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--mut);
+  border-radius: 10px; padding: 10px 14px; font-size: .98rem; text-align: left; margin: 0;
+}
+
+/* Scene parts */
+.legend { display: grid; gap: 12px; text-align: left; font-size: clamp(1.05rem, 1.9vw, 1.25rem); }
+.lg { display: flex; align-items: center; gap: 12px; }
+.sw { width: 30px; height: 20px; border-radius: 6px; border: 2px solid var(--mut); flex: none; display: grid; place-items: center; font-style: normal; font-size: .9rem; }
+.sw.ps { border-style: dashed; }
+.sw.nx { border-color: transparent; }
+
+.inrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.plan {
+  border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 32px 10px 14px; opacity: .75;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.plan small { color: var(--mut); }
+.doc { width: 62px; height: 76px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--card); display: grid; place-items: center; font-weight: 600; color: var(--mut); }
+.mcard { border: 1.5px solid var(--m); border-radius: 12px; background: var(--card); padding: 12px 16px; max-width: 250px; }
+.blocks { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.blocks i { width: 30px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--e) 45%, transparent); }
+
+.ladder { position: relative; display: grid; gap: 8px; width: min(330px, 100%); padding-left: 38px; text-align: left; }
+.rung {
+  height: 46px; border-radius: 10px; border: 1.5px solid var(--line); border-left: 6px solid var(--c);
+  background: var(--card); display: flex; align-items: center; padding: 0 14px; font-weight: 600; font-size: 1.05rem;
+}
+.qdot {
+  position: absolute; left: 4px; top: 119px; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+  animation: climb 1.8s ease-in-out both; animation-delay: var(--d, 0s);
+}
+
+.jobs { display: grid; gap: 8px; font-size: clamp(1.02rem, 1.8vw, 1.22rem); }
+.jobs p { margin: 0; }
+.bank { display: flex; align-items: center; gap: 22px; justify-content: center; }
+.av { width: 30px; height: 30px; border-radius: 50%; background: var(--c); flex: none; }
+.av.sm { width: 20px; height: 20px; }
+.agent { display: flex; align-items: center; gap: 10px; }
+.win { width: 170px; height: 16px; border-radius: 8px; background: color-mix(in srgb, var(--line) 60%, transparent); display: flex; overflow: hidden; }
+.win.sm { width: 110px; height: 12px; }
+.seg { display: block; height: 100%; width: 33.4%; background: var(--t); }
+.win.sm .seg { width: 30%; }
+.seg.s1 { opacity: .55; } .seg.s2 { opacity: .78; } .seg.s3 { opacity: 1; }
+.engs { display: grid; gap: 12px; }
+
+.pair { display: flex; align-items: center; gap: 16px; justify-content: center; }
+.card {
+  --c: var(--line);
+  background: var(--card); border: 1.5px solid var(--line); border-top: 5px solid var(--c); border-radius: 14px;
+  padding: 12px 18px 14px; width: 280px; text-align: left;
+}
+.card .ch { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.card .ch b { font-size: 1.15rem; }
+.who { font-size: .88rem; color: var(--c); font-weight: 700; }
+.io { margin-top: 8px; font-size: 1.02rem; }
+.io i, .rounds i { font-style: normal; color: var(--mut); padding: 0 4px; }
+.inside { margin-top: 6px; color: var(--mut); font-size: .93rem; }
+.link { position: relative; width: 64px; height: 2px; background: var(--line); flex: none; }
+.link .dot {
+  position: absolute; top: -6px; left: calc(100% - 14px); width: 14px; height: 14px; border-radius: 50%;
+  background: var(--fg); animation: run 1.8s ease-in-out both; animation-delay: var(--d, 0s);
+}
+.ticks { display: flex; gap: 8px; margin-top: 8px; color: var(--ok); font-weight: 700; font-size: 1.1rem; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(520px, 100%); }
+.tiles::after { position: absolute; right: -9px; top: -9px; margin: 0; background: var(--bg); z-index: 1; }
+button.tiles { position: relative; }
+.tile { height: 58px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); position: relative; overflow: hidden; }
+.tile .fill { position: absolute; inset: 0; background: color-mix(in srgb, var(--e) 24%, transparent); }
+.tile .tk { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ok); font-size: 1.4rem; font-weight: 700; }
+
+.code { display: grid; gap: 8px; margin-top: 14px; }
+.code i { display: block; height: 8px; border-radius: 4px; background: var(--line); width: var(--w); animation: tidy 1.6s ease-in-out both; animation-delay: var(--d, 0s); }
+
+.rounds { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.round { border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); padding: 10px 16px; min-width: 120px; }
+.round small { display: block; color: var(--mut); font-size: .82rem; }
+.round b.bad { color: var(--warn); } .round b.good { color: var(--ok); }
+
+.outs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(760px, 100%); }
+.out { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 10px; font-weight: 600; display: grid; place-items: center; }
+
+.inbox { display: grid; justify-items: center; gap: 8px; }
+.chip { border: 1.5px solid var(--m); color: var(--m); border-radius: 999px; padding: 2px 12px; font-weight: 600; font-size: .9rem; }
+.tray {
+  width: min(320px, 100%); height: 70px; border: 2px solid var(--line); border-top: none; border-radius: 0 0 14px 14px;
+  display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 10px;
+}
+.file { width: 32px; height: 40px; border-radius: 5px; border: 1.5px solid var(--warn); background: var(--card); position: relative; }
+.file::before, .file::after { content: ""; position: absolute; left: 6px; right: 6px; height: 2px; background: color-mix(in srgb, var(--warn) 55%, transparent); top: 12px; }
+.file::after { top: 20px; right: 12px; }
+.trayname { font-weight: 600; color: var(--mut); }
+
+.three { display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+.three .arr { align-self: center; }
+.three .card { width: 230px; border-top-style: dashed; }
+.three .card p { margin: 6px 0 0; }
+
+.tcard {
+  width: min(400px, 100%); background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px;
+  box-shadow: 6px 6px 0 -1.5px var(--card), 6px 6px 0 0 var(--line), 12px 12px 0 -1.5px var(--card), 12px 12px 0 0 var(--line);
+  display: grid; gap: 12px; justify-items: center; text-align: center;
+}
+.tcard .th { font-weight: 700; color: var(--o); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.opt { border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 600; font-size: .95rem; }
+.opt.rec { border-color: var(--o); background: color-mix(in srgb, var(--o) 16%, transparent); animation: rec .8s ease-out both; animation-delay: var(--d, 0s); }
+.rtag { font-size: .82rem; color: var(--o); font-weight: 600; }
+
+.youlist { display: grid; gap: 12px; text-align: left; font-size: clamp(1.05rem, 1.9vw, 1.25rem); }
+.youlist div { display: flex; align-items: center; gap: 12px; }
+.num { width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: var(--bg); display: grid; place-items: center; font-size: .85rem; font-weight: 700; flex: none; }
+.num.blank { background: none; border: 1.5px solid var(--mut); }
+.deeper { color: var(--m); font-weight: 600; text-decoration: none; border-bottom: 1.5px solid currentColor; }
+
+/* Navigation */
+.nav { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 10px 16px 18px; flex: none; }
+.nb {
+  padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card);
+  font-weight: 600; cursor: pointer; min-width: 128px; white-space: nowrap;
+}
+#next { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.nb:disabled { opacity: .3; cursor: default; }
+#prog { color: var(--mut); font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; }
+
+@media (max-width: 700px) {
+  main { padding: 0 12px; }
+  .tb { font-size: .66rem; }
+  #slide { gap: 14px; }
+  .pair, .three { flex-direction: column; gap: 10px; }
+  .link { width: 2px; height: 26px; }
+  .link .dot { left: -6px; top: calc(100% - 14px); animation-name: rundown; }
+  .card, .three .card { width: min(320px, 100%); padding: 10px 14px 12px; }
+  .outs { grid-template-columns: repeat(2, 1fr); }
+  .bank { gap: 14px; }
+  .win { width: 110px; }
+  .win.sm { width: 80px; }
+  .nb { min-width: 0; padding: 10px 14px; }
+}
+@media (max-width: 420px) {
+  #prev .lbl { display: none; }
+  #prev { min-width: 48px; }
+}
+/* Large screens: the scene is drawn at 1.3x so it reads like a slide, not a page. */
+@media (min-width: 1100px) and (min-height: 760px) {
+  main { max-width: 1120px; }
+  .track { grid-template-rows: 54px; }
+  .tb { font-size: .84rem; line-height: 1.05; }
+  #slide { zoom: 1.3; }
+}
+@keyframes rundown { from { top: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="top"><button id="lang" type="button"></button></div>
+<main id="app">
+  <div class="track" id="track" aria-hidden="true">
+    <svg id="rail"><path id="railpath"/></svg>
+    <div id="dot"></div>
+  </div>
+  <section id="slide" aria-live="polite"></section>
+</main>
+<nav class="nav">
+  <button class="nb" id="prev" type="button"></button>
+  <span id="prog"></span>
+  <button class="nb" id="next" type="button"></button>
+</nav>
+<script>
+'use strict';
+let lang = 'el';
+try { lang = localStorage.getItem('dc-overview-lang') || 'el'; } catch (e) { /* storage may be blocked */ }
+const T = (en, el) => (lang === 'en' ? en : el);
+const d = s => `style="--d:${s}s"`;
+const dc = (s, c) => `style="--d:${s}s;--c:var(--${c})"`;
+
+// The track: Milestone Flow (8 Stages) then Pit Stop (3 Stages). Colour = the role that runs the Stage.
+const BOXES = [
+  ['br', 'Brief', 'm'], ['re', 'Research', 't'], ['bu', 'Build', 'e'], ['ha', 'Harden', 'e'],
+  ['rv', 'Review', 'e'], ['pr', 'Prove', 't'], ['ex', 'Examine', 'm'], ['cl', 'Close', 'm'],
+  ['tr', 'Agent Quick Triage', 'm', 1], ['od', 'Owner Decision', 'o', 1], ['rp', 'Repair', 't', 1]
+];
+const MF = BOXES.slice(0, 8).map(b => b[0]);
+const PS = BOXES.slice(8).map(b => b[0]);
+const ALL = MF.concat(PS);
+
+const NOTES = {
+  plan: ['Planning will turn a request into a spec through an interview, then cut it into Milestones and Tasks. Each Milestone links back to its spec.',
+         'Το Planning θα κάνει ένα αίτημα spec μέσα από μια συνέντευξη και μετά θα το κόψει σε Milestones και Tasks. Κάθε Milestone δείχνει πίσω στο spec του.'],
+  bank: ['Each Engineer starts with a small brief, so its context window stays free for the work. The big picture stays with the Team lead.',
+         'Κάθε Engineer ξεκινά με ένα μικρό brief, άρα το context window του μένει ελεύθερο για τη δουλειά. Τη μεγάλη εικόνα την κρατά ο Team lead.'],
+  build: ['How a Task is built (tests first or code first) will become a project setting. Not decided yet.',
+          'Το πώς χτίζεται ένα Task (πρώτα tests ή πρώτα code) θα γίνει ρύθμιση του project. Δεν έχει αποφασιστεί ακόμη.'],
+  fresh: ['It never saw the work being made, and its brief holds no opinion of the code. That keeps the review neutral.',
+          'Δεν είδε τη δουλειά να γίνεται, και το brief του δεν έχει γνώμη για τον code. Έτσι το review μένει ουδέτερο.'],
+  repair: ['What you chose to fix becomes a Machinery Improvement Order and runs through the same Milestone Flow. How machinery work is reviewed and proven is not designed yet.',
+           'Ό,τι αποφάσισες να φτιαχτεί γίνεται Machinery Improvement Order και περνά από το ίδιο Milestone Flow. Το πώς γίνεται review και proof στο machinery δεν έχει σχεδιαστεί ακόμη.'],
+  card: ['Fix Now: before the next Milestone. Schedule: in the Pit Stop after it. Skip: it comes back, twice at most. Decline: closed with a reason.',
+         'Fix Now: πριν το επόμενο Milestone. Schedule: στο Pit Stop μετά από αυτό. Skip: ξαναέρχεται, το πολύ δύο φορές. Decline: κλείνει με έναν λόγο.']
+};
+const more = (key, cls, inner, delay, c) =>
+  `<button type="button" class="more ${cls}" data-note="${key}" aria-expanded="false" ${delay == null ? '' : c ? dc(delay, c) : d(delay)}>${inner}</button>`;
+const card = (c, name, who, io, inside, delay, extra) =>
+  `<div class="card a-up" ${dc(delay, c)}><div class="ch">${name ? `<b>${name}</b>` : ''}<span class="who">${who}</span></div>` +
+  `<div class="io">${io}</div>${inside ? `<div class="inside">${inside}</div>` : ''}${extra || ''}</div>`;
+const arrow = `<i>→</i>`;
+
+// Each slide: tr = how the track looks, h = the scene. One point per slide.
+const SLIDES = [
+  { tr: { intro: true }, h: () => `
+    <div class="kicker a-in" ${d(.2)}>JZ Software Factory</div>
+    <h1 class="big a-up" ${d(.5)}>${T('The Delivery Cycle in three minutes', 'Το Delivery Cycle σε τρία λεπτά')}</h1>
+    <p class="line a-up" ${d(1)}>${T('How the agents deliver work.', 'Πώς οι agents παραδίδουν δουλειά.')}</p>
+    <p class="status a-in" ${d(1.8)}>${T('Agreed 4 December 2026, not yet in the protocol', 'Συμφωνήθηκε 4 Δεκεμβρίου 2026, δεν είναι ακόμη στο protocol')}</p>` },
+
+  { tr: { lit: ALL, named: [], dot: true }, h: () => `
+    <h1 class="a-up">${T('The Delivery Cycle', 'Το Delivery Cycle')}</h1>
+    <div class="legend">
+      <div class="lg a-up" ${d(.6)}><i class="sw"></i>${T('Milestone Flow: deliver the work', 'Milestone Flow: παραδίδει τη δουλειά')}</div>
+      <div class="lg a-up" ${d(4.6)}><i class="sw ps"></i>${T('Pit Stop: fix the machinery', 'Pit Stop: φτιάχνει το machinery')}</div>
+      <div class="lg a-up" ${d(6.6)}><i class="sw nx">↻</i>${T('Then the next Milestone', 'Μετά το επόμενο Milestone')}</div>
+    </div>` },
+
+  { tr: { lit: ['br'], td: 3.1 }, h: () => `
+    <h1 class="a-up">${T('What goes in: a Milestone', 'Τι μπαίνει: ένα Milestone')}</h1>
+    <div class="inrow">
+      ${more('plan', 'plan a-up', `<b>Planning</b><small>${T('not designed yet', 'δεν έχει σχεδιαστεί')}</small>`, .3)}
+      <span class="arr a-in" ${d(.7)}>→</span>
+      <div class="doc a-up" ${d(.9)}>spec</div>
+      <span class="arr a-in" ${d(1.3)}>→</span>
+      <div class="mcard a-travel" ${d(1.4)}><b>Manage the OpenRouter key</b><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
+    </div>
+    <p class="line a-up" ${d(3.4)}>${T('One goal, up to 8 Tasks, cut from a spec.', 'Ένας στόχος, έως 8 Tasks, κομμένο από ένα spec.')}</p>` },
+
+  { tr: {}, h: () => `
+    <h1 class="a-up">${T('Who works on it', 'Ποιος δουλεύει')}</h1>
+    <div class="ladder">
+      <div class="rung a-up" ${dc(.3, 'o')}>${T('Owner (you)', 'Owner (εσύ)')}</div>
+      <div class="rung a-up" ${dc(.5, 'm')}>Manager</div>
+      <div class="rung a-up" ${dc(.7, 't')}>Team lead</div>
+      <div class="rung a-up" ${dc(.9, 'e')}>Engineers</div>
+      <span class="qdot" ${d(1.6)}>?</span>
+    </div>
+    <p class="line a-up" ${d(3.2)}>${T('A question climbs only as high as it must.', 'Μια ερώτηση ανεβαίνει μόνο όσο χρειάζεται.')}</p>` },
+
+  { tr: {}, h: () => `
+    <h1 class="a-up">${T('The Team lead\'s two jobs', 'Οι δύο δουλειές του Team lead')}</h1>
+    <div class="jobs">
+      <p class="a-up" ${d(.4)}>${T('Supervisor: owns the Milestone to the merge', 'Επόπτης: έχει το Milestone ως το merge')}</p>
+      <p class="a-up" ${d(.9)}>${more('bank', '', T('Context bank: researches once, hands each Engineer its slice', 'Context bank: ερευνά μία φορά, δίνει σε κάθε Engineer το κομμάτι του'))}</p>
+    </div>
+    <div class="bank a-up" ${d(1.3)}>
+      <div class="agent"><span class="av" style="--c:var(--t)"></span><div class="win"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></div></div>
+      <span class="arr">→</span>
+      <div class="engs">
+        ${[1, 2, 3].map(k => `<div class="agent"><span class="av sm" style="--c:var(--e)"></span><div class="win sm"><i class="seg s${k} a-grow" ${d(1.6 + k * .8)}></i></div></div>`).join('')}
+      </div>
+    </div>` },
+
+  { tr: { lit: MF, named: MF, seq: .3 }, h: () => `
+    <h1 class="a-up">${T('Milestone Flow: 8 Stages', 'Milestone Flow: 8 Stages')}</h1>` },
+
+  { tr: { lit: ['br', 're'] }, h: () => `
+    <h1 class="a-up">${T('Brief, then Research', 'Brief, μετά Research')}</h1>
+    <div class="pair">
+      ${card('m', '', 'Manager', `Milestone ${arrow} brief`, T('goal, decisions, limits', 'στόχος, αποφάσεις, όρια'), .3)}
+      <div class="link a-in" ${d(1)}><span class="dot" ${d(1.2)}></span></div>
+      ${card('t', '', 'Team lead', T(`brief ${arrow} plan of Tasks`, `brief ${arrow} πλάνο Tasks`), T('reads code and spec once', 'διαβάζει code και spec μία φορά'), 2.4)}
+    </div>` },
+
+  { tr: { lit: ['bu'] }, h: () => `
+    <h1 class="a-up">${T('Build: one Task at a time', 'Build: ένα Task τη φορά')}</h1>
+    ${more('build', 'tiles a-up', [0, 1, 2, 3].map(i => `<span class="tile"><span class="fill a-grow" ${d(.8 + i * 1.1)}></span><span class="tk a-pop" ${d(1.7 + i * 1.1)}>✓</span></span>`).join(''), .3)}
+    <p class="line a-up" ${d(.5)}>${T('Each Task: a brief in, one checked commit out', 'Κάθε Task: μπαίνει ένα brief, βγαίνει ένα ελεγμένο commit')}</p>
+    <p class="line mut a-up" ${d(.7)}>${T('Engineer builds, Team lead checks', 'Ο Engineer χτίζει, ο Team lead ελέγχει')}</p>` },
+
+  { tr: { lit: ['ha'] }, h: () => `
+    <h1 class="a-up">Harden</h1>
+    <div class="card a-up" ${dc(.3, 'e')}>
+      <div class="ch"><span class="who">${T('Tester, then Polisher', 'Tester, μετά Polisher')}</span></div>
+      <div class="io">${T(`built Tasks ${arrow} edge cases tested, code tidied`, `χτισμένα Tasks ${arrow} edge cases ελεγμένα, code τακτοποιημένος`)}</div>
+      <div class="code">
+        <i style="--w:72%;--w0:94%;--d:1.2s"></i><i style="--w:72%;--w0:40%;--d:1.4s"></i>
+        <i style="--w:72%;--w0:88%;--d:1.6s"></i><i style="--w:50%;--w0:22%;--d:1.8s"></i>
+      </div>
+    </div>` },
+
+  { tr: { lit: ['rv'] }, h: () => `
+    <h1 class="a-up">Review</h1>
+    <p class="line a-up" ${d(.3)}>${more('fresh', '', T('A fresh Reviewer each Round', 'Ένας καινούργιος Reviewer σε κάθε Round'))}</p>
+    <div class="rounds">
+      <div class="round a-up" ${d(1)}><small>Round 1</small><b class="bad">Findings</b></div>
+      <span class="a-in" ${d(2.2)}>${arrow}${T('fix', 'διόρθωση')}${arrow}</span>
+      <div class="round a-up" ${d(3.2)}><small>Round 2</small><b class="good">Approve</b></div>
+    </div>` },
+
+  { tr: { lit: ['pr', 'ex'] }, h: () => `
+    <h1 class="a-up">${T('Prove, then Examine', 'Prove, μετά Examine')}</h1>
+    <div class="pair">
+      ${card('t', '', 'Team lead', T(`proof for each acceptance criterion ${arrow} pull request`, `απόδειξη για κάθε acceptance criterion ${arrow} pull request`), '', .3,
+        `<div class="ticks"><span class="a-pop" ${d(1)}>✓</span><span class="a-pop" ${d(1.4)}>✓</span><span class="a-pop" ${d(1.8)}>✓</span></div>`)}
+      <div class="link a-in" ${d(2.2)}><span class="dot" ${d(2.4)}></span></div>
+      ${card('m', '', 'Manager', T(`pull request ${arrow} approved`, `pull request ${arrow} εγκρίνεται`), T('reruns the proof, as a skeptic', 'ξανατρέχει την απόδειξη, με καχυποψία'), 3.6)}
+    </div>` },
+
+  { tr: { lit: ['cl'], named: ['cl'] }, h: () => `
+    <h1 class="a-up">${T('What comes out', 'Τι βγαίνει')}</h1>
+    <p class="line mut a-up" ${d(.3)}>${T('At Close, the Manager merges and reports.', 'Στο Close, ο Manager κάνει merge και αναφέρει.')}</p>
+    <div class="outs">
+      <div class="out a-drop" ${d(1)}>${T('Merged pull request', 'Pull request με merge')}</div>
+      <div class="out a-drop" ${d(1.7)}>${T('The proof', 'Η απόδειξη')}</div>
+      <div class="out a-drop" ${d(2.4)}>${T('Milestone Notes, one page', 'Milestone Notes, μία σελίδα')}</div>
+      <div class="out a-drop" ${d(3.1)}>${T('Milestone report to you', 'Milestone report σε σένα')}</div>
+    </div>` },
+
+  { tr: { lit: ['cl'] }, h: () => `
+    <h1 class="a-up">${T('Friction is written down, not fixed', 'Η τριβή καταγράφεται, δεν διορθώνεται')}</h1>
+    <p class="line a-up" ${d(.4)}>${T('Friction Report: one finding, one file', 'Friction Report: ένα εύρημα, ένα αρχείο')}</p>
+    <div class="inbox">
+      <span class="chip a-pop" ${d(1.2)}>merge</span>
+      <div class="tray a-in" ${d(.8)}><span class="file a-drop" ${d(1.8)}></span><span class="file a-drop" ${d(2.5)}></span></div>
+      <span class="trayname a-in" ${d(.8)}>Machinery Friction Inbox</span>
+    </div>
+    <p class="line mut a-up" ${d(3.2)}>${T('It arrives with the merge.', 'Φτάνει με το merge.')}</p>` },
+
+  { tr: { lit: PS, seq: .9, td: .3 }, h: () => `
+    <h1 class="a-up">Pit Stop</h1>
+    <div class="three">
+      <div class="card a-up" ${dc(.6, 'm')}><span class="who">Manager</span><p>${T('rates each report roughly', 'βαθμολογεί πρόχειρα κάθε report')}</p></div>
+      <span class="arr a-in" ${d(1.3)}>→</span>
+      <div class="card a-up" ${dc(1.5, 'o')}><span class="who">${T('you', 'εσύ')}</span><p>${T('decide five Triage Cards', 'αποφασίζεις πέντε Triage Cards')}</p></div>
+      <span class="arr a-in" ${d(2.2)}>→</span>
+      ${more('repair', 'card a-up', `<span class="who">Team lead</span><p>${T('fixes what\'s due', 'φτιάχνει ό,τι λήγει')}</p>`, 2.4, 't')}
+    </div>` },
+
+  { tr: { lit: ['od'] }, h: () => `
+    <h1 class="a-up">${T('Five Triage Cards, one at a time', 'Πέντε Triage Cards, μία τη φορά')}</h1>
+    ${more('card', 'tcard a-up', `<span class="th">Triage Card</span>
+      <span class="opts"><span class="opt rec" ${d(1.6)}>Fix Now</span><span class="opt">Schedule</span><span class="opt">Skip</span><span class="opt">Decline</span></span>
+      <span class="rtag a-pop" ${d(1.8)}>${T('Manager recommends', 'πρόταση του Manager')}</span>`, .7)}
+    <p class="line a-up" ${d(2.6)}>${T('You decide when, not how big.', 'Αποφασίζεις πότε, όχι πόσο μεγάλο.')}</p>` },
+
+  { tr: { lit: ['cl', 'od'], named: [], marks: { cl: 1, od: 2 }, seq: 1, td: .5 }, h: () => `
+    <h1 class="a-up">${T('Where you come in', 'Πού μπαίνεις εσύ')}</h1>
+    <div class="youlist">
+      <div class="a-up" ${d(.5)}><span class="num" style="--c:var(--m)">1</span>${T('Read the Milestone report', 'Διαβάζεις το Milestone report')}</div>
+      <div class="a-up" ${d(1.5)}><span class="num" style="--c:var(--o)">2</span>${T('Decide five Triage Cards', 'Αποφασίζεις πέντε Triage Cards')}</div>
+      <div class="a-up" ${d(2.5)}><span class="num blank"></span>${T('Otherwise: only what decision rights send up', 'Αλλιώς: μόνο ό,τι στέλνουν τα decision rights')}</div>
+    </div>
+    <a class="deeper a-in" ${d(3.3)} href="delivery-cycle.html">${T('Go deeper →', 'Πιο βαθιά →')}</a>` }
+];
+
+const track = document.getElementById('track');
+const slideEl = document.getElementById('slide');
+const dot = document.getElementById('dot');
+const railPath = document.getElementById('railpath');
+const rail = document.getElementById('rail');
+const prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+const prog = document.getElementById('prog'), langB = document.getElementById('lang');
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const boxEl = {};
+for (const [id, name, c, ps] of BOXES) {
+  const b = document.createElement('div');
+  b.className = 'tb'; b.dataset.id = id; b.style.setProperty('--c', `var(--${c})`);
+  b.innerHTML = `<span class="nm">${name}</span>`;
+  if (ps) b.dataset.ps = '1';
+  track.appendChild(b); boxEl[id] = b;
+}
+
+function railPoints() {
+  const tr = track.getBoundingClientRect();
+  const c = id => { const r = boxEl[id].getBoundingClientRect(); return [r.left - tr.left + r.width / 2, r.top - tr.top + r.height / 2]; };
+  const pts = ALL.map(c);
+  const br = pts[0], rp = pts[pts.length - 1];
+  if (matchMedia('(max-width: 899px)').matches) {
+    const xr = tr.width - 6, yt = 6;
+    pts.push([xr, rp[1]], [xr, yt], [br[0], yt], br);
+  } else {
+    const yb = tr.height - 8;
+    pts.push([rp[0], yb], [br[0], yb], br);
+  }
+  return { pts, w: tr.width, h: tr.height };
+}
+function drawRail() {
+  const { pts, w, h } = railPoints();
+  rail.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  railPath.setAttribute('d', 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L'));
+  return pts;
+}
+
+let dotAnim = null;
+function runDot() {
+  const pts = drawRail();
+  let total = 0; const acc = [0];
+  for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); acc.push(total); }
+  dot.style.display = 'block';
+  const frames = pts.map((p, i) => ({ transform: `translate(${p[0]}px, ${p[1]}px)`, offset: acc[i] / total }));
+  if (reduced()) { dot.style.transform = frames[0].transform; return; }
+  dotAnim = dot.animate(frames, { duration: 6000, delay: 600, easing: 'linear', fill: 'both' });
+}
+
+function setTrack(cfg) {
+  if (dotAnim) { dotAnim.cancel(); dotAnim = null; }
+  dot.style.display = 'none';
+  for (const id of ALL) { const b = boxEl[id]; b.className = 'tb'; b.style.removeProperty('--td'); const bd = b.querySelector('.bd'); if (bd) bd.remove(); }
+  void track.offsetWidth; // restart the box animations
+  const lit = cfg.lit || []; // a lit box shows its name unless cfg.named says otherwise
+  ALL.forEach((id, i) => {
+    const b = boxEl[id];
+    if (b.dataset.ps) b.classList.add('ps');
+    if (cfg.intro) { b.classList.add('intro'); b.style.setProperty('--td', `${.2 + i * .12}s`); }
+    const k = lit.indexOf(id);
+    if (k >= 0) {
+      b.classList.add('lit');
+      b.style.setProperty('--td', `${(cfg.td || 0) + (cfg.seq ? k * cfg.seq : 0)}s`);
+    }
+    if ((cfg.named || lit).includes(id)) b.classList.add('named');
+    if (cfg.marks && cfg.marks[id]) b.insertAdjacentHTML('beforeend', `<span class="bd">${cfg.marks[id]}</span>`);
+  });
+  if (cfg.dot) runDot();
+}
+
+let idx = 0;
+function show(i) {
+  idx = Math.max(0, Math.min(SLIDES.length - 1, i));
+  const s = SLIDES[idx];
+  document.documentElement.lang = lang;
+  slideEl.innerHTML = s.h() + '<p class="note a-up" id="note" hidden></p>';
+  setTrack(s.tr);
+  prog.textContent = `${idx + 1} / ${SLIDES.length}`;
+  prevB.disabled = idx === 0; nextB.disabled = idx === SLIDES.length - 1;
+  prevB.innerHTML = `← <span class="lbl">${T('Previous', 'Προηγούμενο')}</span>`;
+  prevB.setAttribute('aria-label', T('Previous', 'Προηγούμενο'));
+  nextB.textContent = T('Next →', 'Επόμενο →');
+  langB.textContent = lang === 'en' ? 'Ελληνικά' : 'English';
+  langB.setAttribute('aria-label', lang === 'en' ? 'Ελληνικά' : 'English');
+  if (location.hash !== `#${idx + 1}`) history.replaceState(null, '', `#${idx + 1}`);
+}
+
+slideEl.addEventListener('click', e => {
+  const m = e.target.closest('.more'); if (!m) return;
+  const note = document.getElementById('note');
+  const open = m.getAttribute('aria-expanded') === 'true';
+  m.setAttribute('aria-expanded', String(!open));
+  note.hidden = open;
+  if (!open) note.textContent = T(...NOTES[m.dataset.note]);
+});
+prevB.addEventListener('click', () => show(idx - 1));
+nextB.addEventListener('click', () => show(idx + 1));
+langB.addEventListener('click', () => {
+  lang = lang === 'en' ? 'el' : 'en';
+  try { localStorage.setItem('dc-overview-lang', lang); } catch (e) { /* ignore */ }
+  show(idx);
+});
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+});
+let sx = null, sy = null;
+document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (sx == null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(idx + (dx < 0 ? 1 : -1));
+}, { passive: true });
+addEventListener('resize', () => { if (!dotAnim) drawRail(); });
+
+const start = parseInt(location.hash.slice(1), 10);
+show(Number.isFinite(start) ? start - 1 : 0);
+drawRail();
+</script>
+</body>
+</html>
