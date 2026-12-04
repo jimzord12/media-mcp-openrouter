@@ -32,7 +32,7 @@ Working record of the design conversation started from [the session prompt](arch
 | T1 | What a Task is | A definition an agent can check, in section T. The five tests hold; the limits are set by T2. | Agreed |
 | T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. Agreed after the manager's push-back: up to 5 criteria and up to 8 files, in a metadata block at the top of the Task definition file. See section T. | Agreed |
 | W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
-| W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Proposed, owner to confirm |
+| W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Agreed |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
@@ -290,7 +290,7 @@ Subject 6 (the Tester who writes tests without seeing the code) plugs into Test 
 
 W1, agreed with the owner's change: **Contract First is the default.** The Team lead may pick Test First or Build then Test for a Task only by showing why, against the signals in W2. This replaces "stricter only". The owner expects the Team lead to pick a looser Way most of the time; the default is the safe fall-back when it is not sure.
 
-W2, proposed: the signals. The Team lead answers them for each Task and writes the answers in the Task, one line each.
+W2, agreed: the signals. The Team lead answers them for each Task and writes the answers in the Task, one line each.
 
 **Contract First stays** if any of these is true:
 
