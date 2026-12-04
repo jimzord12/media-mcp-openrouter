@@ -34,6 +34,7 @@ Working record of the design conversation started from [the session prompt](arch
 | W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
 | W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Agreed |
 | RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Agreed (option A) |
+| SK1 | How an installed skill is adapted | A committed overlay skill under a new name, in section SK. | Proposed, owner to confirm |
 | B1 | The blind Tester and the Referee | The owner's design, in section B. The Referee is a sibling of the Engineers: three levels (option A). | Agreed |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
@@ -349,3 +350,15 @@ For machinery Tasks, the T1 footprint test reads "one principle per Task" instea
 Cost: about 6 agent runs and 6 judgments per staged order. Gain: proof that the change changes behaviour, and every scenario is a stored case for S10.
 
 The owner's reason for paying the cost: machinery files are the factory's real value, reused across projects once proven.
+
+## SK. Agent skills (in progress)
+
+Already settled: A7 (one skill per Step at most; each Step says what it does without the skill, so the factory runs without skills) and A8 (the skill pack is a Project Choice). The owner's plan: use Addy Osmani's skills fully first, then consider others or adapt them.
+
+What is left: how a skill is adapted. Installed skills are restored from `skills-lock.json` and ignored by Git (`docs/CONVENTIONS.md`, Skills), so an edit to an installed copy is lost at the next restore and never reaches another project.
+
+SK1, proposed: an adaptation is a **new skill, committed, under a new name** (for example `jz-spec-driven-development`), that says which installed skill and version it starts from and what it changes. The Step's Skills field then names the new skill. The installed original stays untouched and keeps updating.
+
+Changing a Step's skill is machinery work: it goes through Repair and its behaviour check (RP1), the same as any instruction change.
+
+Cost: an adapted skill no longer receives upstream fixes; someone has to compare it with each new upstream version. Gain: adaptations survive restores, travel with the framework to other projects, and are proven before use.
