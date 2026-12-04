@@ -87,7 +87,7 @@ The team lead never merges its own pull request, and never marks its task Done b
 Every change reaches `main` through a pull request that the manager squash-merges. Nobody pushes to `main` directly.
 
 - **Branch:** `task-N-short-name` for a task, or a short descriptive name for small work. One task, one branch, one pull request.
-- **Rebase:** a team lead may rebase its task branch, for example onto the latest `main`, while no one outside its own team commits to it. A branch it already pushed is then pushed with `git push --force-with-lease`, never a plain `--force`. Each rebase and each such push needs the manager's approval: the team lead sends the exact command and why, and runs it after the go.
+- **Rebase:** the agent that owns a branch may rebase it, for example onto the latest `main`, while only the team that owns the task commits to it. A branch already pushed is then pushed with `git push --force-with-lease --force-if-includes origin <branch>`, never a plain `--force`. A team lead asks the manager before each rebase and each such push, with the exact command and why, and runs it after the go; the manager decides for its own branch. After a rebase, rerun the full verification and update the evidence. A rebase that needed conflict resolution runs the review loop again.
 - **Before pushing:** the repository is public. Read the whole diff for secrets, tokens, signed links, private identifiers, and local paths. `.local/` and `.env` files are never committed. A push that would publish any of these is stopped and reported to the manager.
 - **Title:** `TASK-N: <what the task delivers>`.
 - **Description:** the team lead's report. It says what was done and why, the decisions taken, the Evidence section, and what is still open. It never contains a credential or a private identifier.
@@ -174,14 +174,14 @@ There is one manager at a time. Until the owner approves, the outgoing manager i
 
 The manager decides on the owner's behalf, including major technical decisions: design, libraries and tools, refactors, task order, how to split work, and which review findings to take. It records each such decision in the task notes with its reason, and lists them in the next milestone report so the owner can reverse one.
 
-The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a task branch and pushing it with `--force-with-lease`, under the rule above, which the manager approves.
+The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a branch and pushing it with `--force-with-lease`, under the Rebase rule in [the pull-request flow](#pull-requests); the manager approves those, not the owner.
 
 These always go to the owner first:
 
 - A real OpenRouter generation outside the local test runs that [the owner preferences](../OWNER-PREFERENCES.md#testing-with-real-money) allow, or any other spending.
 - Any other write outside this checkout: a direct or forced push to `main`, a release, a deployment, a change to repository settings, or a message to anyone.
 - Secrets, accounts, sign-ins, and anything that needs the owner's device.
-- Destructive or irreversible actions, such as deleting data or rewriting published history outside the rebase rule above.
+- Destructive or irreversible actions, such as deleting data or rewriting published history outside the Rebase rule.
 - A change to the approved V1 scope or to a decision recorded in the spec.
 - A change to this protocol or to the agent instruction files.
 
