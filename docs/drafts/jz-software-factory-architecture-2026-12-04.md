@@ -14,8 +14,9 @@ Working record of the design conversation started from [the session prompt](arch
 | A6 | A template per level | Phase Template, Stage Template and Step Template each extend the Process Element Template. A Phase must contain at least one Stage, a Stage at least one Step. The owner's idea. | Agreed |
 | A7 | Skills in the templates | The owner wants the skills an element uses, each skill's input and output, and their order and parallelism captured. Decided: no separate skill graph. One Step uses at most one skill; input, output, order and parallelism live on the Steps (see below). | Agreed (manager's proposal) |
 | A8 | JZ Software Factory as a framework | Grown in this repository as its own top-level directory: an opinionated core plus a small set of project choices (like Next.js). Version 1 meets the owner's needs only, with just enough flexibility to experiment (for example Osmani's skills in one project, Matt Pocock's in another). | Agreed in principle; the manager's cautions below |
-| P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. | Agreed: each input has one kind (Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction) and one source (Owner, Users, Delivery); see "P1 revised" below. | Agreed |
-| P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. | Proposed, owner to confirm |
+| P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. Each input has one kind (Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction) and one source (Owner, Users, Delivery); see "P1 revised" below. | Agreed |
+| P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report (the manager's push-back, owner to confirm). | Agreed, one point open |
+| A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
 
 ## A3. The phases (first draft, proposed by the manager)
@@ -108,9 +109,11 @@ Which Stages each input kind runs:
 | Kind | 1 | 2 | 3 | 4 | 5 approver |
 |---|---|---|---|---|---|
 | Feature Request | yes | yes | yes | new spec or section | Owner |
-| Enhancement Request | yes | yes, short | only if several options | delta spec | Owner |
-| Bug Report | yes | no | no | delta spec: expected versus actual | Manager (the spec does not change) |
-| Performance Report | yes | yes, short: the target | no | delta spec with a measurable target | Owner |
-| Spec Correction | yes | yes, short: the missing decision | no | spec edit | Owner |
+| Enhancement Request | yes | yes, short | yes | delta spec | Owner |
+| Bug Report | yes | no | no (proposed; owner to confirm) | delta spec: expected versus actual | Manager (the spec does not change) |
+| Performance Report | yes | yes, short: the target | yes | delta spec with a measurable target | Owner |
+| Spec Correction | yes | yes, short: the missing decision | yes | spec edit | Owner |
 
-Cost: Stages 2, 3 and 5 take the owner's time; the paths keep that to the kinds that change what the software is meant to do.
+Owner involvement: Stages 2 and 3 always need the owner. Stage 4 needs the owner for the assumptions check (the agent lists its assumptions before writing; the owner corrects them). Stage 5 needs the owner as approver on every path but a Bug Report.
+
+Cost: Stages 2 to 5 take the owner's time; the paths keep that to the kinds that change what the software is meant to do.
