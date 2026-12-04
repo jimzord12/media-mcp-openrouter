@@ -20,7 +20,7 @@ Working record of the design conversation started from [the session prompt](arch
 | 4 Release | Merged Milestones on `main` | A live version, deployed and smoke-proven | Not designed |
 | 5 Feedback | Real use: users, bug reports, logs | Idea Drafts and bug reports, which go back to Planning | Not designed |
 
-Delivery repeats once per Milestone. Feedback closes the loop back to Planning.
+Each phase hands exactly one thing to the next (its handover): the output of one phase is the input of the next. Delivery repeats once per Milestone. Feedback's Idea Drafts become new ideas, which closes the loop back to Planning. The owner asked that diagrams of the phases show these connections and the direction of flow.
 
 Points for the owner, with the manager's recommendation:
 
