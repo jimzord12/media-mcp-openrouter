@@ -7,7 +7,7 @@ How this project does things that recur: where files live, how they are kept in 
 | [AGENTS.md](../AGENTS.md) | What every agent must know in every session, and where to read more |
 | This file | How recurring work is done. Read when doing that work. No dates and no history |
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
-| [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, handovers, and how each tool runs them |
+| [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, which role decides what, handovers, and how each tool runs them |
 
 ## Local setup checks
 
@@ -20,7 +20,7 @@ Run all three in a new checkout or worktree before the first build, test or comm
 ## Commands that are easy to get wrong
 
 - **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
-- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the manager. The teardown removes only what the run created, so a smoke run is the manager's to approve, not the owner's (the protocol's [Decisions](company-protocol/README.md#decisions); in Codex, see [codex.md](company-protocol/codex.md#limits)).
+- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the manager. The teardown removes only what the run created, so a smoke run is the manager's to approve, not the owner's (see "Pre-approved" in [decision rights](company-protocol/decision-rights.md#pre-approved); in Codex, see [codex.md](company-protocol/codex.md#limits)).
 
 ## Agent docs, skills and profiles
 

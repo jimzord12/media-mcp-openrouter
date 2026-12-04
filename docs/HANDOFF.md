@@ -25,7 +25,7 @@ Written by the outgoing manager on 2 December 2026 for the first manager handove
 
 **What has run, and what has not**
 
-TASK-6 was the first task under the protocol. The team lead and engineer flow, the conversation between team lead and manager, a task worktree, the retrospective reports and the manager handover all worked, with the gaps recorded in `docs/improvements/`. Not yet run: two team leads at the same time, and a team lead on the Fable model. Fix the protocol through a proposal in `docs/improvements/`, and take protocol changes to the owner.
+TASK-6 was the first task under the protocol. The team lead and engineer flow, the conversation between team lead and manager, a task worktree, the retrospective reports and the manager handover all worked, with the gaps recorded in `docs/improvements/`. Not yet run: two team leads at the same time, and a team lead on the Fable model. Fix the protocol through a proposal in `docs/improvements/`, and take protocol changes to the owner, except as [decision rights](company-protocol/decision-rights.md#how-the-lists-change) allows.
 
 **Decisions taken on the owner's behalf that the owner can still reverse**
 
@@ -38,9 +38,8 @@ TASK-6 was the first task under the protocol. The team lead and engineer flow, t
 
 **Standing permissions and limits**
 
-- The owner allows pushing task branches, opening pull requests, squash-merging them into `main`, and deleting merged branches.
 - Since 2 December 2026 the owner allows real OpenRouter calls in local test runs on a test-only key with a $5 limit set at OpenRouter, where they replace complex mocking. [The owner preferences](OWNER-PREFERENCES.md#testing-with-real-money) give the rules. The owner approved the matching line in `AGENTS.md` the same day. The `team-lead` profile still forbids calling OpenRouter, so a team lead needs that lifted by the owner, or the manager makes the real calls.
-- Still the owner's alone: any other spending or real OpenRouter generation, deployments and releases, direct or forced pushes to `main`, repository settings, secrets and sign-ins, destructive actions, V1 scope, and changes to the protocol or the agent instruction files.
+- What is still the owner's alone, and what the owner has pre-approved (the pull-request flow among it), is in [decision rights](company-protocol/decision-rights.md).
 - The repository is public. Commits use the owner's GitHub noreply address. [The conventions](CONVENTIONS.md#local-setup-checks) say how to check it before the first commit.
 
 **How the owner works**

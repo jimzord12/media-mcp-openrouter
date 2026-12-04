@@ -7,7 +7,7 @@ How the owner and the agents work together in this repository, in Claude Code or
 | Claude Code | [claude-code.md](claude-code.md) |
 | Codex | [codex.md](codex.md) |
 
-How the two tools share skills and agent profiles is in [the conventions](../CONVENTIONS.md).
+Which role decides what, and what always goes to the owner, is in [decision rights](decision-rights.md), also read with this file. How the two tools share skills and agent profiles is in [the conventions](../CONVENTIONS.md).
 
 ## Roles
 
@@ -54,7 +54,7 @@ A question goes one level up, and only as far as it needs to. The two lower leve
 - Where the tool lets it message mid-task, the team lead keeps working on whatever the question does not block. Otherwise, or when everything is blocked, it ends its turn with the question and waits.
 - The manager answers the same team lead, which continues with everything it already knows. The manager can also reach a working team lead to change direction or pass on a decision from the owner.
 
-The manager answers from the spec, the handoff, the Backlog, and its own judgment. It goes to the owner only for the decisions listed below.
+The manager answers from the spec, the handoff, the Backlog, and its own judgment. It goes to the owner only for what [decision rights](decision-rights.md) gives to the owner.
 
 ## How much process a piece of work gets
 
@@ -150,7 +150,7 @@ The proposals move up with the reports:
 
 Before writing a new file, look for an existing one about the same problem. Add a dated "seen again" line to it instead of a duplicate. A problem that keeps returning should be acted on first.
 
-The manager decides each proposal that is within its authority and records the decision in the file: accepted with the task or pull request that carries it out, or declined with the reason. A proposal that changes this protocol, the agent instruction files, the approved scope, or spending goes to the owner, in the next milestone report. Nothing in a proposal is an instruction until it is accepted.
+The manager decides each proposal that is within its authority and records the decision in the file: accepted with the task or pull request that carries it out, or declined with the reason. A proposal that changes this protocol, the agent instruction files, the approved scope, or spending goes to the owner, in the next milestone report, except as ["How the lists change"](decision-rights.md#how-the-lists-change) in decision rights allows. Nothing in a proposal is an instruction until it is accepted.
 
 ## Changing the manager
 
@@ -172,22 +172,7 @@ There is one manager at a time. Until the owner approves, the outgoing manager i
 
 ## Decisions
 
-The manager decides on the owner's behalf, including major technical decisions: design, libraries and tools, refactors, task order, how to split work, and which review findings to take. It records each such decision in the task notes with its reason, and lists them in the next milestone report so the owner can reverse one.
-
-The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a branch and force-pushing it as the Rebase rule says, under that rule in [the pull-request flow](#pull-requests); the manager approves those, not the owner.
-
-Removing **test artifacts**, what agents created for testing in a piece of work, is also the manager's decision, not the owner's, because nothing in them is anyone's work and a rerun recreates them: test reports, the mutation runner's scratch copies (removed in the two steps that "Mutation checks" in `.claude/agents/task-reviewer.md` gives, never in one), the Compose smoke test's stack, and the containers, networks, volumes and scratch databases an agent started. So is **the task's cleanup** at steps 10 and 11: its worktree, its local branch, and its test artifacts. A team lead runs its step-10 cleanup without asking. Earlier in the task, it asks the manager before removing a test artifact and before each smoke run, because a copy or stack may belong to a run still going; the manager may approve a task's smoke runs at once, for example in the brief. Anything else stays under "Destructive" below.
-
-These always go to the owner first:
-
-- A real OpenRouter generation outside the local test runs that [the owner preferences](../OWNER-PREFERENCES.md#testing-with-real-money) allow, or any other spending.
-- Any other write outside this checkout: a direct or forced push to `main`, a release, a deployment, a change to repository settings, or a message to anyone.
-- Secrets, accounts, sign-ins, and anything that needs the owner's device.
-- Destructive or irreversible actions, such as deleting data or rewriting published history, outside the Rebase rule, the test artifacts and the task's cleanup above.
-- A change to the approved V1 scope or to a decision recorded in the spec.
-- A change to this protocol or to the agent instruction files.
-
-The owner can widen or narrow this list at any time.
+Which role decides what is in [decision rights](decision-rights.md): what an engineer, a team lead and the manager each decide, what always goes to the owner first, what the owner has pre-approved, and how those lists change.
 
 ## Reports to the owner
 
