@@ -34,8 +34,9 @@ A subject the owner is shown (how the protocol or the machinery works) is kept a
 | Explainer HTML | `<subject>.html` | The focused, interactive view one level deeper, for a question the Overview raised |
 
 - A kept subject starts with its Overview. It gets an Explainer HTML as well when the subject needs more depth than the Overview can show.
-- Each page explains rules, or an agreed design, kept elsewhere; its status line says which. It is never the source of a rule.
-- A change to anything a page shows, a rule or a draft, updates every page that shows it in the same pull request. An Overview and the Explainer HTML on the same subject never disagree.
+- Each page explains rules, or an agreed design, kept elsewhere; its status line says whether what it shows is in force. It is never the source of a rule.
+- Each page names every file it explains by its path, for example in a comment at its top.
+- A change to anything a page shows, a rule or a draft, updates every page that shows it in the same pull request. Find them by searching `docs/explain/` for the changed file's path. An Overview and the Explainer HTML on the same subject never disagree.
 
 ## Agent docs, skills and profiles
 
