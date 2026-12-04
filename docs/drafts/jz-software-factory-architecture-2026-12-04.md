@@ -25,8 +25,9 @@ Working record of the design conversation started from [the session prompt](arch
 | R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. | Open |
 | M1 | Manager lifespan | One Manager per Release Batch: born when the owner picks a batch, ends after its Release. Bug batches may run beside a normal batch, which makes R4 necessary to solve. | Agreed |
 | M2 | The Manager is an overseer | It mostly examines other agents' work and decides; it does work itself only when starting an agent is not worth it. Planning and the other phases are run by agents it starts and whose output it examines. The owner's idea. | Agreed |
-| M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). To test in the other three before M2 relies on it. | Agreed, to run |
-| M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Manager's counter-proposal in section M. | Open, owner to choose |
+| M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). In the CLI versions the owner will use Herdr, which makes it certain there. Left to test: the Codex app. | Agreed, to run (Codex app only) |
+| M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Agreed: **Product Analyst** (Planning Intake, Intent Interview, product side of Option Shaping) and **Solutions Architect** (technical side of Option Shaping, Spec Writing, Decomposition's Survey and Slicing), as in section M. | Agreed |
+| M5 | Stack Choices go to the owner | The owner is a full-stack web developer and wants a say in big, impactful technical choices, and may research an unfamiliar option before answering. The Solutions Architect brings a Stack Choice to the owner with a short comparison and waits; smaller library choices it decides and records. Which choices count: section M. This moves those choices from the Manager to the owner's list in decision rights. | Proposed, owner to confirm the categories |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -195,3 +196,18 @@ M4, the manager's view of the owner's proposal:
 - **Solutions Architect** is a good name. Proposed scope: the technical side of Option Shaping, Spec Writing, and also Decomposition's Survey and Slicing, which are architecture work.
 - Technical options shown to the owner only when a choice passes the decision-rights test (hard to undo, costs money, changes the approved scope); for example REST against WebSockets. A library choice is decided and recorded by the Solutions Architect, as the Manager decides libraries today.
 - Cost: one more agent start per Release Batch, and the owner talks to two agents in Planning instead of one.
+M5, proposed: what counts as a Stack Choice (the owner decides) rather than a library choice (the Solutions Architect decides and records). A choice is a Stack Choice when it is in one of these categories, or when replacing it later would touch a large part of the code:
+
+| Category | Examples |
+|---|---|
+| Language or runtime | TypeScript, Node, Bun, Deno |
+| UI framework or rendering approach | React, Svelte, Astro; server or client rendering |
+| Communication style | REST, WebSockets, GraphQL, RPC |
+| Schema and validation | Zod, Valibot, TypeBox |
+| Data fetching and client state | TanStack Query, SWR |
+| Data storage and its access layer | PostgreSQL, SQLite; Drizzle, Prisma |
+| Authentication approach | Sessions, tokens, a provider |
+| Hosting and deployment target | Northflank, Cloudflare |
+| Testing framework | Vitest, Playwright |
+
+Everything else (a date library, a small utility) is a library choice. Cost: Planning waits while the owner researches; that is the owner's chosen trade.
