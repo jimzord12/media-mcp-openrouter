@@ -98,14 +98,14 @@ h1.big { font-size: clamp(1.9rem, 4.6vw, 3.1rem); }
 .kicker { font-size: .85rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
 .status { font-size: .85rem; color: var(--mut); margin: 0; border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; }
 .mut { color: var(--mut); }
-h1, .line, .io, .jobs p, .card p, .out, .lg { text-wrap: balance; }
+h1, .line, .io, .jobs p, .card p, .out, .lg, .youlist span { text-wrap: balance; }
 .arr { color: var(--mut); font-size: 1.4rem; }
 
 /* Animations: each plays once when its slide appears and ends in the element's own (finished) style. */
 .a-up { animation: up .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0s); }
 .a-in { animation: fadein .8s ease-out both; animation-delay: var(--d, 0s); }
 .a-pop { animation: pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
-.a-travel { animation: travel 1.8s cubic-bezier(.4, 0, .2, 1) both; animation-delay: var(--d, 0s); }
+.a-travel { animation: travel 1.3s cubic-bezier(.4, 0, .2, 1) both; animation-delay: var(--d, 0s); }
 .a-grow { animation: grow 1s ease-out both; animation-delay: var(--d, 0s); transform-origin: left; }
 .a-drop { animation: drop 1s cubic-bezier(.3, .9, .3, 1) both; animation-delay: var(--d, 0s); }
 @keyframes up { from { opacity: 0; transform: translateY(12px); } }
@@ -208,7 +208,8 @@ button.tiles { position: relative; }
 .tile .tk { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ok); font-size: 1.4rem; font-weight: 700; }
 
 .code { display: grid; gap: 8px; margin-top: 14px; }
-.code i { display: block; height: 8px; border-radius: 4px; background: var(--line); width: var(--w); animation: tidy 1.6s ease-in-out both; animation-delay: var(--d, 0s); }
+.nw { white-space: nowrap; }
+.code i { display: block; height: 8px; border-radius: 4px; background: var(--line); width: var(--w); animation: tidy .5s ease-in-out both; animation-delay: var(--d, 0s); }
 
 .rounds { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .round { border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); padding: 10px 16px; min-width: 120px; }
@@ -243,7 +244,9 @@ button.tiles { position: relative; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .opt { border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 600; font-size: .95rem; }
 .opt.rec { border-color: var(--o); background: color-mix(in srgb, var(--o) 16%, transparent); animation: rec .8s ease-out both; animation-delay: var(--d, 0s); }
-.rtag { font-size: .82rem; color: var(--o); font-weight: 600; }
+.rtag { font-size: .78rem; color: var(--o); font-weight: 600; }
+.recw { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.opts { align-items: flex-start; }
 
 .youlist { display: grid; gap: 12px; text-align: left; font-size: clamp(1.05rem, 1.9vw, 1.25rem); }
 .youlist div { display: flex; align-items: center; gap: 12px; }
@@ -271,7 +274,7 @@ button.tiles { position: relative; }
   .card, .three .card { width: min(320px, 100%); padding: 10px 14px 12px; }
   .outs { grid-template-columns: repeat(2, 1fr); }
   .inrow, .rounds { flex-direction: column; gap: 8px; }
-  .inrow .arr { transform: rotate(90deg); }
+  .inrow .arr, .three .arr { transform: rotate(90deg); }
   .via i { display: none; }
   .via::before { content: "\2193  "; }
   .bank { gap: 14px; }
@@ -357,7 +360,7 @@ const SLIDES = [
     <div class="kicker a-in" ${d(.2)}>JZ Software Factory</div>
     <h1 class="big a-up" ${d(.5)}>${T('The Delivery Cycle in three minutes', 'Το Delivery Cycle σε τρία λεπτά')}</h1>
     <p class="line a-up" ${d(1)}>${T('How the agents deliver work.', 'Πώς οι agents παραδίδουν δουλειά.')}</p>
-    <p class="status a-in" ${d(1.8)}>${T('Agreed 4 December 2026, not yet in the protocol', 'Συμφωνήθηκε στις 4 Δεκεμβρίου 2026, δεν είναι ακόμη στο protocol')}</p>` },
+    <p class="status a-in" ${d(1.4)}>${T('Agreed 4 December 2026, not yet in the protocol', 'Συμφωνήθηκε στις 4 Δεκεμβρίου 2026, δεν είναι ακόμη στο protocol')}</p>` },
 
   { tr: { lit: ALL, named: [], dot: true }, h: () => `
     <h1 class="a-up">${T('The Delivery Cycle', 'Το Delivery Cycle')}</h1>
@@ -367,16 +370,16 @@ const SLIDES = [
       <div class="lg a-up" ${d(1.3)}><i class="sw nx">↻</i>${T('Then the next Milestone', 'Και ξανά, το επόμενο Milestone')}</div>
     </div>` },
 
-  { tr: { lit: ['br'], td: 3.3 }, h: () => `
+  { tr: { lit: ['br'], td: 2.4 }, h: () => `
     <h1 class="a-up">${T('What goes in: a Milestone', 'Τι μπαίνει: ένα Milestone')}</h1>
+    <p class="line a-up" ${d(.2)}>${T('One goal, up to 8 Tasks, cut from a spec.', 'Ένας στόχος, έως 8 Tasks, από ένα spec.')}</p>
     <div class="inrow">
-      ${more('plan', 'plan a-up', `<b>Planning</b><small>${T('not designed yet', 'δεν έχει σχεδιαστεί')}</small>`, .3)}
+      ${more('plan', 'plan a-up', `<b>Planning</b><small>${T('not designed yet', 'δεν έχει σχεδιαστεί')}</small>`, .5)}
       <span class="arr a-in" ${d(.7)}>→</span>
-      <div class="doc a-up" ${d(.9)}>spec</div>
-      <span class="arr a-in" ${d(1.3)}>→</span>
-      <div class="mcard a-travel" ${d(1.4)}><b>Manage the OpenRouter key</b><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
-    </div>
-    <p class="line a-up" ${d(4.1)}>${T('One goal, up to 8 Tasks, cut from a spec.', 'Ένας στόχος, έως 8 Tasks, από ένα spec.')}</p>` },
+      <div class="doc a-up" ${d(.7)}>spec</div>
+      <span class="arr a-in" ${d(.9)}>→</span>
+      <div class="mcard a-travel" ${d(1)}><b>Manage the OpenRouter key</b><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
+    </div>` },
 
   { tr: {}, h: () => `
     <h1 class="a-up">${T('Who works on it', 'Ποιοι δουλεύουν σε αυτό')}</h1>
@@ -387,7 +390,7 @@ const SLIDES = [
       <div class="rung a-up" ${dc(.9, 'e')}>Engineers</div>
       <span class="qdot" ${d(1.6)}>?</span>
     </div>
-    <p class="line a-up" ${d(3.2)}>${T('A question climbs only as high as it must.', 'Μια ερώτηση ανεβαίνει μόνο όσο χρειάζεται.')}</p>` },
+    <p class="line a-up" ${d(1.1)}>${T('A question climbs only as high as it must.', 'Μια ερώτηση ανεβαίνει μόνο όσο χρειάζεται.')}</p>` },
 
   { tr: {}, h: () => `
     <h1 class="a-up">${T('Team lead: two jobs', 'Team lead: δύο δουλειές')}</h1>
@@ -405,14 +408,14 @@ const SLIDES = [
 
   { tr: { lit: MF, named: MF, seq: .3 }, h: () => `
     <h1 class="a-up">${T('Milestone Flow: 8 Stages', 'Milestone Flow: 8 Stages')}</h1>
-    <p class="status a-in" ${d(3)}>${T('Stage names not yet reviewed by you', 'Τα ονόματα των Stages δεν τα έχεις εγκρίνει ακόμη')}</p>` },
+    <p class="status a-in" ${d(1)}>${T('Stage names not yet reviewed by you', 'Τα ονόματα των Stages δεν τα έχεις ελέγξει ακόμη')}</p>` },
 
   { tr: { lit: ['br', 're'] }, h: () => `
     <h1 class="a-up">${T('Brief, then Research', 'Brief, μετά Research')}</h1>
     <div class="pair">
       ${card('m', '', 'Manager', `Milestone ${arrow} brief`, T('goal, decisions, limits', 'στόχος, αποφάσεις, όρια'), .3)}
-      <div class="link a-in" ${d(1)}><span class="dot" ${d(1.2)}></span></div>
-      ${card('t', '', 'Team lead', T(`brief ${arrow} plan of Tasks`, `brief ${arrow} πλάνο Tasks`), T('reads code and spec once', 'διαβάζει code και spec μία φορά'), 2.4)}
+      <div class="link a-in" ${d(.9)}><span class="dot" ${d(2)}></span></div>
+      ${card('t', '', 'Team lead', T(`brief ${arrow} plan of Tasks`, `brief ${arrow} πλάνο Tasks`), T('reads code and spec once', 'διαβάζει code και spec μία φορά'), 1.2)}
     </div>` },
 
   { tr: { lit: ['bu'] }, h: () => `
@@ -425,10 +428,10 @@ const SLIDES = [
     <h1 class="a-up">Harden</h1>
     <div class="card a-up" ${dc(.3, 'e')}>
       <div class="ch"><span class="who">${T('Tester, then Polisher', 'Tester, μετά Polisher')}</span></div>
-      <div class="io">${T(`built Tasks ${arrow} edge cases tested, code tidied`, `χτισμένα Tasks ${arrow} edge cases ελεγμένα, code τακτοποιημένος`)}</div>
+      <div class="io">${T(`built Tasks ${arrow} <span class="nw">edge cases</span> tested, code tidied`, `χτισμένα Tasks ${arrow} <span class="nw">edge cases</span> ελεγμένα, code τακτοποιημένος`)}</div>
       <div class="code">
-        <i style="--w:72%;--w0:94%;--d:1.2s"></i><i style="--w:72%;--w0:40%;--d:1.4s"></i>
-        <i style="--w:72%;--w0:88%;--d:1.6s"></i><i style="--w:50%;--w0:22%;--d:1.8s"></i>
+        <i style="--w:72%;--w0:94%;--d:.9s"></i><i style="--w:72%;--w0:40%;--d:1.4s"></i>
+        <i style="--w:72%;--w0:88%;--d:1.9s"></i><i style="--w:50%;--w0:22%;--d:2.4s"></i>
       </div>
     </div>` },
 
@@ -439,65 +442,64 @@ const SLIDES = [
       <div class="io">${T(`finished work ${arrow} approval`, `τελειωμένη δουλειά ${arrow} έγκριση`)}</div>
     </div>
     <div class="rounds">
-      <div class="round a-up" ${d(1.2)}><small>Round 1</small><b class="bad">Findings</b></div>
-      <span class="via a-in" ${d(2.2)}>${arrow}${T('Team lead fixes', 'ο Team lead διορθώνει')}${arrow}</span>
-      <div class="round a-up" ${d(3.2)}><small>Round 2</small><b class="good">Approve</b></div>
+      <div class="round a-up" ${d(.8)}><small>Round 1</small><b class="bad">Findings</b></div>
+      <span class="via a-in" ${d(1.4)}>${arrow}${T('Team lead fixes', 'ο Team lead διορθώνει')}${arrow}</span>
+      <div class="round a-up" ${d(1.8)}><small>Round 2</small><b class="good">Approve</b></div>
     </div>` },
 
   { tr: { lit: ['pr', 'ex'] }, h: () => `
     <h1 class="a-up">${T('Prove, then Examine', 'Prove, μετά Examine')}</h1>
     <div class="pair">
-      ${card('t', '', 'Team lead', T(`reviewed work ${arrow} pull request with proof`, `δουλειά με review ${arrow} pull request με απόδειξη`), '', .3,
-        `<div class="ticks"><span class="a-pop" ${d(1)}>✓</span><span class="a-pop" ${d(1.4)}>✓</span><span class="a-pop" ${d(1.8)}>✓</span></div>`)}
-      <div class="link a-in" ${d(2.2)}><span class="dot" ${d(2.4)}></span></div>
-      ${card('m', '', 'Manager', T(`pull request ${arrow} approved`, `pull request ${arrow} εγκεκριμένο`), T('reruns the proof, as a skeptic', 'ξανατρέχει την απόδειξη, με καχυποψία'), 4.3)}
+      ${card('t', '', 'Team lead', T(`reviewed work ${arrow} <span class="nw">pull request</span> with proof`, `δουλειά με review ${arrow} <span class="nw">pull request</span> με απόδειξη`), '', .3,
+        `<div class="ticks"><span class="a-pop" ${d(.7)}>✓</span><span class="a-pop" ${d(.9)}>✓</span><span class="a-pop" ${d(1.1)}>✓</span></div>`)}
+      <div class="link a-in" ${d(1.3)}><span class="dot" ${d(2.2)}></span></div>
+      ${card('m', '', 'Manager', T(`<span class="nw">pull request</span> ${arrow} approved`, `<span class="nw">pull request</span> ${arrow} εγκεκριμένο`), T('reruns the proof, as a skeptic', 'ξανατρέχει την απόδειξη, με καχυποψία'), 1.5)}
     </div>` },
 
   { tr: { lit: ['cl'], named: ['cl'] }, h: () => `
     <h1 class="a-up">${T('What comes out', 'Τι βγαίνει')}</h1>
     <p class="line mut a-up" ${d(.3)}>${T('The Manager merges and reports.', 'Ο Manager κάνει merge και σου στέλνει report.')}</p>
     <div class="outs">
-      <div class="out a-drop" ${d(1)}>${T('Merged pull request', 'Pull request που έγινε merge')}</div>
-      <div class="out a-drop" ${d(1.7)}>${T('The proof', 'Απόδειξη')}</div>
-      <div class="out a-drop" ${d(2.4)}>${T('Milestone Notes, one page', 'Milestone Notes, μία σελίδα')}</div>
-      <div class="out a-drop" ${d(3.1)}>${T('Milestone report to you', 'Milestone report σε σένα')}</div>
+      <div class="out a-drop" ${d(.5)}>${T('Merged pull request', 'Pull request που έγινε merge')}</div>
+      <div class="out a-drop" ${d(.85)}>${T('The proof', 'Απόδειξη')}</div>
+      <div class="out a-drop" ${d(1.2)}>${T('Milestone Notes, one page', 'Milestone Notes, μία σελίδα')}</div>
+      <div class="out a-drop" ${d(1.55)}>${T('Milestone report to you', 'Milestone report σε σένα')}</div>
     </div>` },
 
   { tr: { lit: ['cl'] }, h: () => `
     <h1 class="a-up">${T('Friction is written down, not fixed', 'Η τριβή καταγράφεται, δεν διορθώνεται')}</h1>
     <p class="line a-up" ${d(.4)}>${T('Friction Report: one finding, one file', 'Friction Report: ένα εύρημα, ένα αρχείο')}</p>
     <div class="inbox">
-      <span class="chip a-pop" ${d(1.2)}>merge</span>
-      <div class="tray a-in" ${d(.8)}><span class="file a-drop" ${d(1.8)}></span><span class="file a-drop" ${d(2.5)}></span></div>
-      <span class="trayname a-in" ${d(.8)}>Machinery Friction Inbox</span>
+      <span class="chip a-pop" ${d(1)}>merge</span>
+      <div class="tray a-in" ${d(.7)}><span class="file a-drop" ${d(1.7)}></span><span class="file a-drop" ${d(2.3)}></span></div>
+      <span class="trayname a-in" ${d(.7)}>Machinery Friction Inbox</span>
     </div>
-    <p class="line mut a-up" ${d(3.2)}>${T('It arrives with the merge.', 'Φτάνει με το merge.')}</p>` },
+    <p class="line mut a-up" ${d(1.2)}>${T('It arrives with the merge.', 'Φτάνει με το merge.')}</p>` },
 
-  { tr: { lit: PS, seq: .9, td: .3 }, h: () => `
+  { tr: { lit: PS, seq: .5, td: .4 }, h: () => `
     <h1 class="a-up">Pit Stop</h1>
     <div class="three">
-      <div class="card a-up" ${dc(.6, 'm')}><span class="who">Manager</span><p>${T('rough ratings', 'πρόχειρες βαθμολογίες')}</p></div>
-      <span class="arr a-in" ${d(1.3)}>→</span>
-      <div class="card a-up" ${dc(1.5, 'o')}><span class="who">${T('you', 'εσύ')}</span><p>${T('decide the Triage Cards', 'αποφασίζεις για τις Triage Cards')}</p></div>
-      <span class="arr a-in" ${d(2.2)}>→</span>
-      ${more('repair', 'card a-up', `<span class="who">Team lead</span><p>${T('fixes what\'s due', 'κάνει τις επισκευές')}</p><p class="mut">${T('not designed yet', 'δεν έχει σχεδιαστεί')}</p>`, 2.4, 't')}
+      <div class="card a-up" ${dc(.4, 'm')}><span class="who">Manager</span><p>${T('rough ratings', 'πρόχειρες βαθμολογίες')}</p></div>
+      <span class="arr a-in" ${d(.7)}>→</span>
+      <div class="card a-up" ${dc(.9, 'o')}><span class="who">${T('you', 'εσύ')}</span><p>${T('decide the Triage Cards', 'αποφασίζεις για τις Triage Cards')}</p></div>
+      <span class="arr a-in" ${d(1.2)}>→</span>
+      ${more('repair', 'card a-up', `<span class="who">Team lead</span><p>${T('fixes what\'s due', 'κάνει τις επισκευές')}</p><p class="mut">${T('not designed yet', 'δεν έχει σχεδιαστεί')}</p>`, 1.4, 't')}
     </div>` },
 
   { tr: { lit: ['od'] }, h: () => `
     <h1 class="a-up">${T('Up to five Triage Cards, one at a time', 'Έως πέντε Triage Cards, μία τη φορά')}</h1>
     ${more('card', 'tcard a-up', `<span class="th">Triage Card</span>
-      <span class="opts"><span class="opt rec" ${d(1.6)}>Fix Now</span><span class="opt">Schedule</span><span class="opt">Skip</span><span class="opt">Decline</span></span>
-      <span class="rtag a-pop" ${d(2.4)}>${T('recommended', 'πρόταση')}</span>`, .7)}
-    <p class="line a-up" ${d(2.6)}>${T('You decide when, not how big.', 'Αποφασίζεις πότε, όχι πόσο μεγάλο.')}</p>` },
+      <span class="opts"><span class="recw"><span class="opt rec" ${d(1.4)}>Fix Now</span><span class="rtag a-pop" ${d(1.6)}>${T('recommended', 'προτείνεται')}</span></span><span class="opt">Schedule</span><span class="opt">Skip</span><span class="opt">Decline</span></span>`, .4)}
+    <p class="line a-up" ${d(1)}>${T('You decide when, not how big.', 'Αποφασίζεις πότε, όχι πόσο μεγάλο.')}</p>` },
 
   { tr: { lit: ['cl', 'od'], named: [], marks: ['cl', 'od'], seq: 1, td: .5 }, h: () => `
     <h1 class="a-up">${T('Where you come in', 'Πού μπαίνεις εσύ')}</h1>
     <div class="youlist">
-      <div class="a-up" ${d(.5)}><span class="num" style="--c:var(--m)"></span>${T('Read the Milestone report', 'Διαβάζεις το Milestone report')}</div>
-      <div class="a-up" ${d(1.5)}><span class="num" style="--c:var(--o)"></span>${T('Decide the Triage Cards', 'Αποφασίζεις για τις Triage Cards')}</div>
-      <div class="a-up" ${d(2.5)}><span class="num blank"></span>${T('Otherwise: only what decision rights send up', 'Αλλιώς: μόνο ό,τι σου στέλνουν τα decision rights')}</div>
+      <div class="a-up" ${d(.4)}><span class="num" style="--c:var(--m)"></span><span>${T('Read the Milestone report', 'Διαβάζεις το Milestone report')}</span></div>
+      <div class="a-up" ${d(.9)}><span class="num" style="--c:var(--o)"></span><span>${T('Decide the Triage Cards', 'Αποφασίζεις για τις Triage Cards')}</span></div>
+      <div class="a-up" ${d(1.4)}><span class="num blank"></span><span>${T('Otherwise: only what decision rights send up', 'Αλλιώς: μόνο ό,τι σου στέλνουν τα decision rights')}</span></div>
     </div>
-    <a class="deeper a-in" ${d(3.3)} href="delivery-cycle.html">${T('Go deeper →', 'Πιο βαθιά →')}</a>` }
+    <a class="deeper a-in" ${d(1.7)} href="delivery-cycle.html">${T('Go deeper →', 'Πιο βαθιά →')}</a>` }
 ];
 
 const track = document.getElementById('track');
