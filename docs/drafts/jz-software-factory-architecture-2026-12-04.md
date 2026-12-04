@@ -34,7 +34,7 @@ Working record of the design conversation started from [the session prompt](arch
 | W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
 | W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Agreed |
 | RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Proposed, owner to confirm |
-| B1 | The blind Tester and the Referee | The owner's design, in section B. Open: where the Referee sits (three or four levels). | Proposed, owner to confirm |
+| B1 | The blind Tester and the Referee | The owner's design, in section B. The Referee is a sibling of the Engineers: three levels (option A). | Agreed |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
