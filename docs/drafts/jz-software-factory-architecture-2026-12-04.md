@@ -21,7 +21,8 @@ Working record of the design conversation started from [the session prompt](arch
 | R1 | Release unit | One batch = one Planning run = one spec = one Release. The owner picks a batch from the pool of waiting requests (GitHub issues, the owner's ideas, Idea Drafts) and approves the deploy. A batch with mixed kinds takes the strictest Planning path. An urgent bug is always a batch of its own, because a Release waits for the slowest item in its batch. Planning therefore accepts a batch of inputs, not one input. | Agreed |
 | R2 | Glossary terms for the pool and the batch | **Work Request Pool** (every request waiting for Planning) and **Release Batch** (the requests taken into one Planning run, which become one spec and one Release). Once Planning ends, nothing joins or leaves a Release Batch without a new spec. | Agreed (manager's names) |
 | R3 | Release Stages | Three Stages; see section R. | Agreed |
-| F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Proposed, owner to confirm |
+| F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Agreed |
+| X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
@@ -161,7 +162,7 @@ R3, agreed: the Release Stages. Inspiration: `shipping-and-launch`.
 Left out on purpose for version 1, as the rigor level is balanced and the audience small: feature flags, staged rollout, error budgets. A failed Release adds Release as a fourth source of requests (next to Owner, Users and Delivery).
 ## F. Feedback (in progress)
 
-F1, proposed: the Feedback Stages. Input: real use (GitHub issues from users, the live service's error logs, the owner's own notes). Output: Work Requests in the Work Request Pool. Feedback never picks a Release Batch; the owner does.
+F1, agreed: the Feedback Stages. Input: real use (GitHub issues from users, the live service's error logs, the owner's own notes). Output: Work Requests in the Work Request Pool. Feedback never picks a Release Batch; the owner does.
 
 | Stage | Purpose | Produces | Run by | Skill | Done when |
 |---|---|---|---|---|---|
