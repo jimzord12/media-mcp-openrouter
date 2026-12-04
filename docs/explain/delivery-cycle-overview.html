@@ -240,7 +240,7 @@ button.tiles { position: relative; }
 .tcard {
   width: min(400px, 100%); background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px;
   box-shadow: 6px 6px 0 -1.5px var(--card), 6px 6px 0 0 var(--line), 12px 12px 0 -1.5px var(--card), 12px 12px 0 0 var(--line);
-  display: grid; gap: 12px; justify-items: center; text-align: center;
+  display: grid; gap: 12px; justify-items: center; text-align: center; margin-bottom: 12px;
 }
 .tcard .th { font-weight: 700; color: var(--o); }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -382,7 +382,7 @@ const SLIDES = [
       <span class="arr a-in" ${d(.7)}>→</span>
       <div class="doc a-up" ${d(.7)}>spec</div>
       <span class="arr a-in" ${d(.9)}>→</span>
-      <div class="mcard a-travel" ${d(1)}><b>Manage the OpenRouter key</b><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
+      <div class="mcard a-travel" ${d(1.25)}><b>Manage the OpenRouter key</b><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
     </div>` },
 
   { tr: {}, h: () => `
@@ -424,9 +424,9 @@ const SLIDES = [
 
   { tr: { lit: ['bu'] }, h: () => `
     <h1 class="a-up">${T('Build: one Task at a time', 'Build: ένα Task τη φορά')}</h1>
-    ${more('build', 'tiles a-up', [0, 1, 2, 3].map(i => `<span class="tile"><span class="fill a-grow" ${d(1 + i * 1.6)}></span><span class="tk a-pop" ${d(2 + i * 1.6)}>✓</span></span>`).join(''), .3)}
+    <div class="tiles a-up" ${d(.3)}>${[0, 1, 2, 3].map(i => `<span class="tile"><span class="fill a-grow" ${d(1 + i * 1.6)}></span><span class="tk a-pop" ${d(2 + i * 1.6)}>✓</span></span>`).join('')}</div>
     <p class="line a-up" ${d(.5)}>${T('Each Task: a brief in, one checked commit out', 'Κάθε Task: μπαίνει ένα brief, βγαίνει ένα ελεγμένο commit')}</p>
-    <p class="line mut a-up" ${d(.7)}>${T('Engineer builds, Team lead checks', 'Ο Engineer χτίζει, ο Team lead ελέγχει')}</p>` },
+    <p class="line mut a-up" ${d(.7)}>${more('build', '', T('Engineer builds, Team lead checks', 'Ο Engineer χτίζει, ο Team lead ελέγχει'))}</p>` },
 
   { tr: { lit: ['ha'] }, h: () => `
     <h1 class="a-up">Harden</h1>
