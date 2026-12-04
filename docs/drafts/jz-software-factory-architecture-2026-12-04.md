@@ -23,7 +23,8 @@ Working record of the design conversation started from [the session prompt](arch
 | R3 | Release Stages | Three Stages; see section R. | Agreed |
 | F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Agreed |
 | R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. Agreed: option B, a branch per batch (section R4 at the end). | Agreed |
-| R5 | Batch size cap | The owner's idea: score each request, cap the batch's sum. Section R5. | Proposed, owner to confirm |
+| R5 | Batch size cap | The owner's idea: score each request, cap the batch's sum. Section R5, with the manager's five changes. | Agreed |
+| W9 | How the design is written into the protocol | Section W9. | Proposed, owner to confirm |
 | M1 | Manager lifespan | One Manager per Release Batch: born when the owner picks a batch, ends after its Release. Bug batches may run beside a normal batch, which makes R4 necessary to solve. | Agreed |
 | M2 | The Manager is an overseer | It mostly examines other agents' work and decides; it does work itself only when starting an agent is not worth it. Planning and the other phases are run by agents it starts and whose output it examines. The owner's idea. | Agreed |
 | M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). In the CLI versions the owner will use Herdr, which makes it certain there. Left to test: the Codex app. | Agreed, to run (Codex app only) |
@@ -376,7 +377,7 @@ The problem: an urgent bug batch may run beside a normal batch (M1). If both mer
 
 Why B: `main` then always equals what is released, which makes rollback and the S10 replays (start from a known commit) simpler. The cost is kept small by the merge-`main`-in-at-once rule and by small batches.
 
-## R5. Batch size cap (proposal)
+## R5. Batch size cap (agreed, with the manager's five changes)
 
 The owner's idea: before a set of picked requests becomes a Release Batch, an agent scores each one from 1 to 5 for how big the job is (complexity, blast radius, tests to write, all flattened into one number). The batch has a cap (an example: 20). The sum tells the owner whether there is room to add more or a need to remove some. It enforces the "small batches" rule that R4's option B depends on.
 
@@ -389,3 +390,18 @@ The manager's changes:
 5. An urgent bug batch is exempt.
 
 The cap and the anchors sit in a metadata block, like the Task limits. Start lower than 20, about 8 (roughly two Milestones), and let S10 move it.
+
+## W9. Writing it into the protocol (proposal)
+
+Nothing is written into the protocol until the owner says so. This section decides how, for when he does.
+
+The size: almost every agent doc changes (the Company protocol, decision rights, both tool mechanics files, the agent profiles, the conventions), new roles are added, and the framework directory (A8) is new.
+
+| Option | How | Gain | Cost |
+|---|---|---|---|
+| A. Build beside, then switch (manager's recommendation) | Write the factory in `jz-software-factory/` in Milestones while today's protocol stays in force; one final pull request points `AGENTS.md` at it and retires the old files | Work never runs on a half-old, half-new protocol; each Milestone is reviewed on its own; the switch is one reversible step | Two protocols exist for a while; a fix to the old one in that time must be copied |
+| B. Replace in place, piece by piece | Each Milestone rewrites part of `docs/company-protocol/` | No duplicate | Agents work on a mixed protocol between Milestones; R4's problem, for instructions |
+
+Under A, the writing is itself a batch run by today's protocol: this record is its spec; each Milestone goes through the agent docs review, and RP1's behaviour check where a scenario can be staged. A first Milestone order: the framework skeleton, the templates (A5, A6) and the glossary; Planning and Decomposition with their roles; Delivery (Task, Task Ways, Referee); Release, Feedback, batch branches and the batch cap; the Pit Stop, Repair and skills; then the switch.
+
+Before the switch: the M3 spike (Codex app) and the owner's review of the Delivery Stage names.
