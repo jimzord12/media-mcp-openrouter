@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-04T16:10:13Z'
+updated_date: '2026-12-04T16:14:49Z'
 labels: []
 dependencies:
   - TASK-5
@@ -63,4 +63,6 @@ Tester found a second JPEG could follow the first top-level image. The new frami
 Round 1 requested changes. Three Required findings: refuse disabled storage before issuing or spending a grant, validate a single primary WebP image chunk, and prove that simultaneous cross-account reservations cannot exceed the transient byte cap. Six of seven review mutations were detected, while removing the global reservation lock survived. Correcting all three for a fresh review.
 
 Round 1 corrections: disabled live storage refuses link issuance and existing-link submission before spending the grant or reserving bytes. WebP validation checks complete chunk framing and exactly one static primary image while retaining extended static metadata and alpha. A PostgreSQL synchronization gate now overlaps reservations for two accounts with room for one image, and asserts one success and one 429. Full shared lint, typecheck, 605 unit and 106 integration tests passed.
+
+Round 2 confirmed all three earlier findings fixed and caught all eight independent mutations, including removal of the quota lock. A new Critical finding remains: an expired or incomplete input could be treated as reclaimed by a different storage target, freeing its reservation while the original object still existed. Reserving with a stable storage target identity and validating it during reads and reclamation is in progress.
 <!-- SECTION:NOTES:END -->
