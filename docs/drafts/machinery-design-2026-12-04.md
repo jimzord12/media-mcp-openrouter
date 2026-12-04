@@ -49,9 +49,21 @@ Pit Stop, 3 Stages: Agent Rating, Owner Decision, Repair.
 - OPEN: when drafts surface to the owner. The owner thinks it may belong at the start of a day; to be decided when the system is architected further.
 - First Machinery Idea Draft: a kit for the explanation pages (engine + animated blocks + one shared test command, tested once; one content file per page), like the Atlas skill.
 
+## Proof and evidence (P1-P8)
+
+Goal: the Manager can judge from the proof alone, with high confidence, that the work really functions.
+
+- P1 Two levels. Each Task carries light evidence: the tests that pin its behaviour and their result. Each Milestone carries full evidence.
+- P2 Milestone evidence is a Proof Walk: the real feature used on the real local stack, once per acceptance criterion, covering the happy path and the high-impact edge cases.
+- P3 The form follows the surface: a screen gives screenshots; an API or MCP call gives the real request and response; a background job gives the log lines and the stored rows before and after.
+- P4 The Proof Walk is a script that can be run again; the Manager reruns it instead of trusting the pictures.
+- P5 The Tester does the Proof Walk, not the Engineer who built the work.
+- P6 Each proof is shown able to fail: the feature is broken on purpose in a scratch copy and the proof goes red.
+- P7 Storage: pictures and short videos are attached to the pull request (`gh pr comment <n> --attach <file>`, GitHub CLI 2.99 or newer; 10 MB per image, 10 MB per video on a free plan; free, outside the repository's size). The Proof Walk script and its text output are committed. Google Drive is only a fallback. The repository is public: synthetic data only, never a key in a picture.
+- P8 The owner receives the milestone report with five or six pictures from the Proof Walk.
+
 ## Still to discuss
 
-- Evidence and proof at Task and Milestone level (owner wants proof the Manager can judge alone; screenshots for the Milestone; a recorded walk of the real feature).
 - When idea drafts surface (above).
 - The owner's review of the Stage names.
 - Writing all of this into the protocol (its own piece of work).

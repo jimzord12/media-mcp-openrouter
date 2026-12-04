@@ -43,6 +43,13 @@ Stated by the owner on 2 December 2026.
 - The limit is set at OpenRouter, not in the code: the owner made a test-only key with a $5 limit that expires on 9 December 2026. It is in the ignored `.local/openrouter-test.env` as `OPENROUTER_TEST_API_KEY`. When it runs out or expires, ask the owner for a new one.
 - CI and release smoke tests still make no paid call, as Decision 13 of the spec requires. Real calls belong to local test runs, and each one is recorded in the task notes with its model, settings and cost.
 
+## Paying to remove friction
+
+Stated by the owner on 4 December 2026.
+
+- The owner is willing to pay for GitHub Pro (about $48 a year) when the free plan gets in the way: for example a proof picture or short video that exceeds the 10 MB attachment limit, or a Pro feature that would clearly make the work easier.
+- This is not a standing permission to spend. When that point is reached, the manager says so with the reason, and the owner buys the plan.
+
 ## Models and effort for agents
 
 Set by the owner on 2 December 2026. The agent profiles in `.claude/agents/` carry these values.
