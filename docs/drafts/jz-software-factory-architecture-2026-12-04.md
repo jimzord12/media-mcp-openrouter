@@ -34,7 +34,7 @@ Working record of the design conversation started from [the session prompt](arch
 | W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
 | W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Agreed |
 | RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Agreed (option A) |
-| SK1 | How an installed skill is adapted | A committed overlay skill under a new name, in section SK. | Proposed, owner to confirm |
+| SK1 | How an installed skill is adapted | A committed overlay skill under a new name, in section SK. | Agreed |
 | B1 | The blind Tester and the Referee | The owner's design, in section B. The Referee is a sibling of the Engineers: three levels (option A). | Agreed |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
@@ -357,8 +357,20 @@ Already settled: A7 (one skill per Step at most; each Step says what it does wit
 
 What is left: how a skill is adapted. Installed skills are restored from `skills-lock.json` and ignored by Git (`docs/CONVENTIONS.md`, Skills), so an edit to an installed copy is lost at the next restore and never reaches another project.
 
-SK1, proposed: an adaptation is a **new skill, committed, under a new name** (for example `jz-spec-driven-development`), that says which installed skill and version it starts from and what it changes. The Step's Skills field then names the new skill. The installed original stays untouched and keeps updating.
+SK1, agreed: an adaptation is a **new skill, committed, under a new name** (for example `jz-spec-driven-development`), that says which installed skill and version it starts from and what it changes. The Step's Skills field then names the new skill. The installed original stays untouched and keeps updating.
 
 Changing a Step's skill is machinery work: it goes through Repair and its behaviour check (RP1), the same as any instruction change.
 
 Cost: an adapted skill no longer receives upstream fixes; someone has to compare it with each new upstream version. Gain: adaptations survive restores, travel with the framework to other projects, and are proven before use.
+
+## R4. Half-delivered batches on `main` (proposal)
+
+The problem: an urgent bug batch may run beside a normal batch (M1). If both merge their Milestones into `main`, the bug batch's Release also ships the normal batch's unfinished Milestones.
+
+| Option | How | Gain | Cost |
+|---|---|---|---|
+| A. One batch in Delivery at a time | Batches queue | Simplest | An urgent bug waits for a whole Milestone, or the running batch must pause |
+| B. A batch branch per Release Batch (manager's recommendation) | Each batch's Milestones merge into `batch/<name>`, cut from `main`; Release merges that branch into `main`; after any Release, the Manager of every other open batch merges `main` into its batch branch at once | Bugs ship alone and fast; `main` holds only released work | A long-lived branch per batch; conflicts grow with the batch's length; CI must run on batch branches |
+| C. Feature flags | Unfinished work merges dark | No long-lived branches | Left out of Release on purpose (R3); flag code in every feature |
+
+Why B: `main` then always equals what is released, which makes rollback and the S10 replays (start from a known commit) simpler. The cost is kept small by the merge-`main`-in-at-once rule and by small batches.
