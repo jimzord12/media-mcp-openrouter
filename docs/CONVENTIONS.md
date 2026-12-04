@@ -8,7 +8,7 @@ How this project does things that recur: where files live, how they are kept in 
 | This file | How recurring work is done. Read when doing that work. No dates and no history |
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
 | [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, which role decides what, handovers, and how each tool runs them |
-| [explain/](explain/) | Explainer HTML pages: interactive pages that show the owner how the system works. Each one explains rules, or an agreed design, kept elsewhere; its status line says which. It is never the source of a rule |
+| [explain/](explain/) | Pages that show the owner how the system works, in the two kinds [Explanation pages](#explanation-pages) describes. Never the source of a rule |
 | [drafts/](drafts/README.md) | Work in progress with no home yet, kept in the repository so the owner can read it from any device. Nothing in it is a rule |
 
 ## Local setup checks
@@ -23,6 +23,20 @@ Run all three in a new checkout or worktree before the first build, test or comm
 
 - **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
 - **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the manager. The teardown removes only what the run created, so a smoke run is the manager's to approve, not the owner's (see "Pre-approved" in [decision rights](company-protocol/decision-rights.md#pre-approved); in Codex, see [codex.md](company-protocol/codex.md#limits)).
+
+## Explanation pages
+
+A subject the owner is shown (how the protocol or the machinery works) is kept as pages in `docs/explain/`, in two kinds. There are two because a detailed page read first shows too much at once.
+
+| Kind | File | What it is |
+|---|---|---|
+| Three-Minute Overview HTML | `<subject>-overview.html` | Read first. Slides, one point each, moved through with Next and Previous: what goes in, what comes out, who does what, and where the owner is needed, in two to three minutes |
+| Explainer HTML | `<subject>.html` | The focused, interactive view one level deeper, for a question the Overview raised |
+
+- A kept subject starts with its Overview. It gets an Explainer HTML as well when the subject needs more depth than the Overview can show.
+- Each page explains rules, or an agreed design, kept elsewhere; its status line says whether what it shows is in force. It is never the source of a rule.
+- Each page names every file it explains by its path, for example in a comment at its top.
+- An Overview and the Explainer HTML on the same subject never disagree, so a change to anything a page shows, a rule or a draft, updates every page that shows it in the same pull request. Find them by searching `docs/explain/` for the changed file's path, then also update the page of the other kind on the same subject (`<subject>.html` beside `<subject>-overview.html`), if there is one, because it may not name every source.
 
 ## Agent docs, skills and profiles
 
@@ -59,6 +73,6 @@ Read the skill for the phase of work before starting it, and follow its steps:
 
 A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, until a round approves. The skill's "When to run it" table says which changes need it.
 
-When the change alters something an Explainer HTML in `docs/explain/` shows, update that page in the same pull request. A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
+When the change alters something a page in `docs/explain/` shows, update those pages as [Explanation pages](#explanation-pages) says. A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 
 Inside a Backlog task this review runs beside [the task review loop](company-protocol/README.md#review-loop), and its open findings go up after three rounds the same way.
