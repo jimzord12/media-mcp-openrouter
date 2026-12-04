@@ -24,7 +24,7 @@ The owner likes to be walked to the exact spot. Do the setup, then say what to d
 
 - **A credential or key:** never ask for it in the chat. Create the ignored file with the variable name already in it, open it in the owner's editor (VS Code) with the cursor where the value goes, and say "paste it exactly here, then save". Check afterwards that a value is there, without printing it.
 - **An image or a video to review:** open it in the default native app for that file type. Do not only give a path.
-- **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text.
+- **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text. Since 4 December 2026, a page that explains how this project's way of working (the protocol, the machinery) works is kept: it becomes an Explainer HTML in `docs/explain/` (see [the conventions](CONVENTIONS.md)).
 - The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
 
 ## Background work
@@ -47,7 +47,7 @@ Stated by the owner on 2 December 2026.
 
 Stated by the owner on 4 December 2026.
 
-- The owner is willing to pay for GitHub Pro (about $48 a year) when the free plan gets in the way: for example a proof picture or short video that exceeds the 10 MB attachment limit, or a Pro feature that would clearly make the work easier.
+- The owner is willing to pay for GitHub Pro (about $48 a year) when the free plan gets in the way: for example a short proof video over the free plan's 10 MB attachment limit (Pro raises video attachments to 100 MB; the image limit stays 10 MB on both), or a Pro feature that would clearly make the work easier.
 - This is not a standing permission to spend. When that point is reached, the manager says so with the reason, and the owner buys the plan.
 
 ## Models and effort for agents

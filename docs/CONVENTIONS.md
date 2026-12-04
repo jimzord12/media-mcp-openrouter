@@ -8,6 +8,8 @@ How this project does things that recur: where files live, how they are kept in 
 | This file | How recurring work is done. Read when doing that work. No dates and no history |
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
 | [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, which role decides what, handovers, and how each tool runs them |
+| [explain/](explain/) | Explainer HTML pages: interactive pages that show the owner how the system works. Each one explains rules, or an agreed design, kept elsewhere; its status line says which. It is never the source of a rule |
+| [drafts/](drafts/README.md) | Work in progress with no home yet, kept in the repository so the owner can read it from any device. Nothing in it is a rule |
 
 ## Local setup checks
 
@@ -56,5 +58,7 @@ Read the skill for the phase of work before starting it, and follow its steps:
 ### Reviewing a change to agent docs
 
 A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, until a round approves. The skill's "When to run it" table says which changes need it.
+
+When the change alters something an Explainer HTML in `docs/explain/` shows, update that page in the same pull request. A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 
 Inside a Backlog task this review runs beside [the task review loop](company-protocol/README.md#review-loop), and its open findings go up after three rounds the same way.

@@ -2,7 +2,7 @@
 
 Working record of a design conversation. Not yet written into the protocol, so nothing here is a rule yet (see [the drafts README](README.md)).
 
-## Naming rule (standing)
+## Naming rule (agreed, not yet in force)
 
 A term must explain itself to someone away for weeks; prefer the longer contextual name. Terms go in a root GLOSSARY.md plus nested ones for a folder that is its own system (today: the company protocol). One definition per term; root points to nested; only our own or overloaded terms; the docs reviewer checks new terms against it.
 
@@ -30,7 +30,7 @@ Milestone Flow, 8 Stages (names not yet reviewed by the owner): Brief (Manager),
 
 Pit Stop, 3 Stages: Agent Rating, Owner Decision, Repair.
 
-## Pit Stop rules
+## Pit Stop rules (agreed, not yet in force)
 
 - During a Milestone friction is only recorded (Friction Report in the Machinery Friction Inbox, docs/improvements/). Exception: friction that stops product work gets the smallest unblocking fix at once.
 - Agent Rating: every Friction Report gets Impact (Blocker/Critical/Major/Minor), Complexity (Small/Medium/Large), Risk (Low/Medium/High = how far a wrong fix spreads). The Manager may skip or decline items below the owner's top five; duplicates and solved ones it closes with a reason.
@@ -75,8 +75,8 @@ For a fresh session, as the owner asked:
 
 ## Work in progress lives in the repository
 
-The owner works from several devices, so drafts and half-finished designs are committed and pushed, in `docs/drafts/` when they have no home yet, and never kept only on one machine.
+Now a rule in `AGENTS.md`, so it is no longer part of this draft.
 
 ## Explanation page
 
-`docs/explain/delivery-cycle.html`, committed once its review loop passes.
+`docs/explain/delivery-cycle.html`, the Delivery Cycle Explainer HTML, shows this design.
