@@ -12,9 +12,10 @@ Working record of the design conversation started from [the session prompt](arch
 | A4 | Self-improvement and self-maintenance | Missing from the phases picture (today only the Pit Stop inside Delivery). Left out for now to keep the picture simple; to be integrated later. | Deferred by the owner |
 | A5 | One base template for Phase, Stage and Step | Every Phase, Stage and Step is described with the same small base (the Process Element Template, below), which each level may extend but never strip. | Agreed (8 fields) |
 | A6 | A template per level | Phase Template, Stage Template and Step Template each extend the Process Element Template. A Phase must contain at least one Stage, a Stage at least one Step. The owner's idea. | Agreed |
-| A7 | Skills in the templates | The owner wants the skills an element uses, each skill's input and output, and their order and parallelism captured. The manager pushes back on a separate skill graph; see below. | Open, owner to decide |
+| A7 | Skills in the templates | The owner wants the skills an element uses, each skill's input and output, and their order and parallelism captured. Decided: no separate skill graph. One Step uses at most one skill; input, output, order and parallelism live on the Steps (see below). | Agreed (manager's proposal) |
 | A8 | JZ Software Factory as a framework | Grown in this repository as its own top-level directory: an opinionated core plus a small set of project choices (like Next.js). Version 1 meets the owner's needs only, with just enough flexibility to experiment (for example Osmani's skills in one project, Matt Pocock's in another). | Agreed in principle; the manager's cautions below |
-| P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. | Spec Correction agreed; owner adds Feature Request and Enhancement Request; manager proposes splitting source from kind (below) |
+| P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. | Agreed: each input has one kind (Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction) and one source (Owner, Users, Delivery); see "P1 revised" below. | Agreed |
+| P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. | Proposed, owner to confirm |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
 
 ## A3. The phases (first draft, proposed by the manager)
@@ -91,3 +92,25 @@ Proposed instead: one Step uses at most one skill. Input, output and order then 
 - A framework is extracted from one working use, not designed ahead of it. Keep version 1 to the decisions this project needs.
 - Draw the line on day one between the Factory Core (fixed: the roles, the phases, the templates) and Project Choices (the skill pack, the way a Task is worked, the rigor level). The core never reads a project's name.
 - Directory name proposed: `jz-software-factory/` at the repository root. It holds the design and, later, the core. This project's own choices stay outside it.
+
+## P2. Planning Stages (proposed by the manager)
+
+| Stage | Purpose | Produces | Run by | Skill it works best with | Done when |
+|---|---|---|---|---|---|
+| 1 Planning Intake | Name the input's kind and source, find duplicates, choose the path below | Classified Planning Request | Manager | none | Kind, source and path recorded |
+| 2 Intent Interview | Find what is really wanted, one question at a time | Statement of Intent (outcome, user, success, constraint, out of scope) | Manager with the owner | `interview-me` | The owner says an explicit yes |
+| 3 Option Shaping | Widen a rough intent into options, then choose one | Chosen Option, with the rejected ones and why | Manager with the owner | `idea-refine` (not installed yet) | The owner picks one |
+| 4 Spec Writing | Surface assumptions, then write the spec or delta spec; a capability map first when the request holds several independent capabilities | Draft Spec | Manager for now (see subject 3) | `spec-driven-development` | Every success criterion is testable |
+| 5 Spec Approval | A fresh reviewer looks for gaps and untestable criteria, then the approver says yes | Approved Spec | Fresh reviewer, then the approver | none | The approver's explicit yes |
+
+Which Stages each input kind runs:
+
+| Kind | 1 | 2 | 3 | 4 | 5 approver |
+|---|---|---|---|---|---|
+| Feature Request | yes | yes | yes | new spec or section | Owner |
+| Enhancement Request | yes | yes, short | only if several options | delta spec | Owner |
+| Bug Report | yes | no | no | delta spec: expected versus actual | Manager (the spec does not change) |
+| Performance Report | yes | yes, short: the target | no | delta spec with a measurable target | Owner |
+| Spec Correction | yes | yes, short: the missing decision | no | spec edit | Owner |
+
+Cost: Stages 2, 3 and 5 take the owner's time; the paths keep that to the kinds that change what the software is meant to do.
