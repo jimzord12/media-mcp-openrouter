@@ -30,10 +30,29 @@ describe('validateUploadImage', () => {
     expect(image).toEqual({ bytes, contentType, width: 8, height: 6 });
   });
 
+  it('accepts a progressive JPEG and preserves its original bytes', async () => {
+    const bytes = await sharp(await makeImage('jpeg'))
+      .jpeg({ progressive: true })
+      .toBuffer();
+    await expect(validateUploadImage(bytes, 'image/jpeg')).resolves.toEqual({
+      bytes,
+      contentType: 'image/jpeg',
+      width: 8,
+      height: 6,
+    });
+  });
+
   it.each(formats)('refuses a truncated %s', async (format, contentType) => {
     const image = await makeImage(format);
     const truncated = image.subarray(0, image.length - 4);
     await expect(validateUploadImage(truncated, contentType)).rejects.toMatchObject(invalidImage);
+  });
+
+  it('refuses two JPEG images concatenated as one upload', async () => {
+    const first = await makeImage('jpeg');
+    const second = await makeImage('jpeg', 3, 5);
+    const bytes = Buffer.concat([first, second]);
+    await expect(validateUploadImage(bytes, 'image/jpeg')).rejects.toMatchObject(invalidImage);
   });
 
   it('refuses a PNG with damaged pixel data', async () => {

@@ -41,18 +41,46 @@ function isStaticPng(bytes: Buffer): boolean {
   return false;
 }
 
+function isSingleJpeg(bytes: Buffer): boolean {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return false;
+
+  // Walk top-level markers so an embedded thumbnail cannot end the image.
+  // ITU-T T.81, B.1 and B.2: https://www.w3.org/Graphics/JPEG/itu-t81.pdf#page=35
+  let offset = 2;
+  let inScan = false;
+  while (offset < bytes.length) {
+    if (inScan) {
+      offset = bytes.indexOf(0xff, offset);
+      if (offset === -1) return false;
+    } else if (bytes[offset] !== 0xff) {
+      return false;
+    }
+
+    while (bytes[offset] === 0xff) offset++;
+    const marker = bytes[offset++];
+    if (marker === undefined) return false;
+    const restart = marker >= 0xd0 && marker <= 0xd7;
+    // A stuffed byte or restart marker continues the current entropy-coded scan.
+    if (inScan && (marker === 0x00 || restart)) continue;
+    if (marker === 0xd9) return offset === bytes.length;
+    if (marker === 0xd8 || marker === 0x00 || restart) return false;
+
+    inScan = marker === 0xda;
+    if (marker === 0x01) continue; // TEM is a standalone marker.
+    if (offset + 2 > bytes.length) return false;
+    const length = bytes.readUInt16BE(offset);
+    if (length < 2 || offset + length > bytes.length) return false;
+    offset += length;
+  }
+  return false;
+}
+
 function matchesImageContainer(bytes: Buffer, contentType: UploadImageMimeType): boolean {
   switch (contentType) {
     case 'image/png':
       return isStaticPng(bytes);
     case 'image/jpeg':
-      return (
-        bytes.length >= 5 &&
-        bytes[0] === 0xff &&
-        bytes[1] === 0xd8 &&
-        bytes[2] === 0xff &&
-        bytes.readUInt16BE(bytes.length - 2) === 0xffd9
-      );
+      return isSingleJpeg(bytes);
     case 'image/webp':
       return (
         bytes.length >= 12 &&

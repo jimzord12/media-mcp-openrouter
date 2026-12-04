@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-03T20:23:43Z'
+updated_date: '2026-12-04T08:59:15Z'
 labels: []
 dependencies:
   - TASK-5
@@ -55,4 +55,6 @@ Manager approved a provisional authenticated MCP inspection path that resolves a
 Fake object bytes are process-local. Manager approved documenting that fixture limitation and testing service recreation against the same fake store and durable PostgreSQL. Missing objects after a fake process restart must fail safely and expired metadata must clear. Live storage uses private S3 versions.
 
 The interrupted storage slice resumed with the original engineer. 108 focused storage/configuration tests, 588 shared unit tests, 87 PostgreSQL integration tests, lint and typecheck passed. PR 20 addresses the toolchain and commit-identity setup issues encountered in this task.
+
+Manual and container evidence: desktop Chromium at a 390 by 844 viewport posted a synthetic 12 by 8 PNG selected as last_frame. No horizontal overflow; fragment stripped from the location, receipt returned and verified via authenticated MCP. This is a desktop browser check; native shared attachments remain for TASK-2. Compose smoke passed all 25 checks on PostgreSQL 18 with five migrations; compiled Linux runtime also decoded PNG, JPEG and WebP and preserved the original bytes.
 <!-- SECTION:NOTES:END -->

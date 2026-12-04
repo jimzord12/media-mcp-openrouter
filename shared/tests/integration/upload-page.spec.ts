@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
 import sharp from 'sharp';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
 import { closeHttpServer } from '../../src/shutdown.ts';
 import { MAX_UPLOAD_IMAGE_BYTES } from '../../src/uploads/image.ts';
@@ -19,6 +19,7 @@ describe('shared mobile uploads over HTTP and MCP', () => {
   let app: TestApp;
   let log: CapturedLog;
   let users: ReturnType<typeof createUserService>;
+  let objects: ReturnType<typeof createFakeUploadObjectStore>;
   let origin: string;
   let png: Uint8Array<ArrayBuffer>;
 
@@ -26,7 +27,8 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
     users = createUserService(database.handle.db);
-    const uploads = createUploadService(database.handle.db, createFakeUploadObjectStore());
+    objects = createFakeUploadObjectStore();
+    const uploads = createUploadService(database.handle.db, objects);
     png = Uint8Array.from(
       await sharp({ create: { width: 4, height: 3, channels: 3, background: '#486adc' } })
         .png()
@@ -155,6 +157,36 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     expect(logs.includes(stranger.token)).toBe(false);
   });
 
+  it.each([
+    ['jpeg', 'image/jpeg', 'last_frame'],
+    ['webp', 'image/webp', 'reference'],
+  ] as const)('reports an uploaded %s with its selected role through MCP', async (format, contentType, role) => {
+    const owner = await users.create(`Upload ${format}`);
+    const { url, grant } = await issue(owner.token);
+    const bytes = Uint8Array.from(
+      await sharp({ create: { width: 5, height: 6, channels: 3, background: '#a94b63' } })
+        .toFormat(format)
+        .toBuffer(),
+    );
+    const upload = await post(url, grant, role, { 'content-type': contentType }, bytes);
+    expect(upload.status).toBe(201);
+    const { reference } = (await upload.json()) as { reference: string };
+    const { client } = await connectClient(mcp(), owner.token, 'legacy');
+    try {
+      const result = await client.callTool({ name: 'inspect_upload', arguments: { reference } });
+      expect(result.structuredContent).toEqual({
+        reference,
+        role,
+        content_type: contentType,
+        byte_length: bytes.byteLength,
+        width: 5,
+        height: 6,
+      });
+    } finally {
+      await client.close();
+    }
+  });
+
   it('rejects cross-origin preflight, foreign origin, bad role, invalid content, unsafe URL bodies and oversize images before a valid retry', async () => {
     const owner = await users.create('Upload with retries');
     const { url, grant } = await issue(owner.token);
@@ -181,6 +213,9 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     const invalidImage = await post(url, grant, 'reference', {}, `${origin}/healthz`);
     expect(invalidImage.status).toBe(400);
     await invalidImage.body?.cancel();
+    const empty = await post(url, grant, 'reference', {}, null);
+    expect(empty.status).toBe(400);
+    await empty.body?.cancel();
     const oversized = await post(url, grant, 'reference', {}, new Uint8Array(MAX_UPLOAD_IMAGE_BYTES + 1));
     expect(oversized.status).toBe(413);
     await oversized.body?.cancel();
@@ -197,5 +232,31 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     const retired = await post(url, grant, 'last_frame');
     expect(retired.status).toBe(404);
     await retired.body?.cancel();
+  });
+
+  it('keeps storage error details and credentials out of the response and logs', async () => {
+    const owner = await users.create('Storage failure');
+    const { url, grant } = await issue(owner.token);
+    const storageDetail = 'synthetic private storage request details';
+    const put = vi.spyOn(objects, 'put').mockRejectedValueOnce(new Error(storageDetail));
+    try {
+      const failed = await post(url, grant);
+      expect(failed.status).toBe(503);
+      expect(failed.headers.get('cache-control')).toContain('no-store');
+      expect(await failed.json()).toEqual({
+        error: { code: 'not_ready', message: 'Upload storage is unavailable' },
+      });
+
+      const retry = await post(url, grant);
+      expect(retry.status).toBe(404);
+      await retry.body?.cancel();
+      const logs = log.text();
+      expect(logs).toContain('request failed');
+      for (const privateValue of [storageDetail, grant, owner.token]) {
+        expect(logs.includes(privateValue)).toBe(false);
+      }
+    } finally {
+      put.mockRestore();
+    }
   });
 });

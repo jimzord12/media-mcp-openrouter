@@ -98,6 +98,24 @@ describe('mobile upload lifecycle', () => {
     await expect(uploads.saveUpload(current.grant, 'reference', image)).rejects.toMatchObject(unavailable);
   });
 
+  it('removes expired grants at their deadline and retains fresh grants', async () => {
+    const owner = await account('Grant cleanup');
+    const uploads = service();
+    const used = await uploads.issueGrant(owner.id, owner.tokenHash);
+    const unused = await uploads.issueGrant(owner.id, owner.tokenHash);
+    await uploads.saveUpload(used.grant, 'reference', image);
+    now++;
+    const fresh = await uploads.issueGrant(owner.id, owner.tokenHash);
+    now = unused.expiresAt.getTime();
+
+    await expect(uploads.cleanup()).resolves.toEqual({ reclaimed: 0, failed: 0 });
+    const remaining = await database.handle.pool.query('select token_hash from upload_grants where user_id = $1', [
+      owner.id,
+    ]);
+    expect(remaining.rows.map((row) => row.token_hash)).toEqual([hashToken(fresh.grant)]);
+    await expect(uploads.isGrantEligible(fresh.grant)).resolves.toBe(true);
+  });
+
   it('confines metadata and claimed bytes to the owner and the durable job across service recreation', async () => {
     const owner = await account('Upload owner');
     const other = await account('Other account');
@@ -127,6 +145,8 @@ describe('mobile upload lifecycle', () => {
 
     await expect(uploads.claim(other.id, saved.reference, 'job-1')).rejects.toEqual(unknown);
     await expect(uploads.claim(owner.id, saved.reference, 'job-1')).resolves.toEqual(saved);
+    await expect(uploads.inspect(owner.id, saved.reference)).rejects.toEqual(unknown);
+    await expect(uploads.claim(owner.id, saved.reference, 'other-job')).rejects.toEqual(unknown);
     await expect(uploads.readClaimed(owner.id, saved.reference, 'other-job')).rejects.toEqual(unknown);
     await expect(uploads.readClaimed(other.id, saved.reference, 'job-1')).rejects.toEqual(unknown);
 
@@ -141,6 +161,7 @@ describe('mobile upload lifecycle', () => {
     expect((await service().readClaimed(owner.id, saved.reference, 'job-1')).bytes).toEqual(image.bytes);
 
     await service().releaseConsumed(owner.id, saved.reference, 'job-1');
+    await expect(service().claim(owner.id, saved.reference, 'job-1')).rejects.toEqual(unknown);
     await expect(service().readClaimed(owner.id, saved.reference, 'job-1')).rejects.toEqual(unknown);
     expect((await service().cleanup()).reclaimed).toBe(1);
     await service().releaseConsumed(owner.id, saved.reference, 'job-1');
@@ -163,6 +184,29 @@ describe('mobile upload lifecycle', () => {
       unavailable,
     );
     await expect(service().claim(owner.id, saved.reference, 'next-job')).resolves.toEqual(saved);
+  });
+
+  it('fails safely on missing fake-store bytes and still reclaims expired metadata', async () => {
+    const owner = await account('Fake store restart');
+    const uploads = service();
+    const claimedGrant = await uploads.issueGrant(owner.id, owner.tokenHash);
+    const unclaimedGrant = await uploads.issueGrant(owner.id, owner.tokenHash);
+    const claimed = await uploads.saveUpload(claimedGrant.grant, 'first_frame', image);
+    const unclaimed = await uploads.saveUpload(unclaimedGrant.grant, 'last_frame', image);
+    await uploads.claim(owner.id, claimed.reference, 'saved-job');
+
+    objects = createFakeUploadObjectStore();
+    const restarted = service();
+    await expect(restarted.readClaimed(owner.id, claimed.reference, 'saved-job')).rejects.toMatchObject({
+      message: 'Upload storage is unavailable',
+      status: 503,
+    });
+
+    now += 60 * minute;
+    await expect(restarted.cleanup()).resolves.toEqual({ reclaimed: 1, failed: 0 });
+    await expect(restarted.inspect(owner.id, unclaimed.reference)).rejects.toMatchObject(unavailable);
+    await restarted.releaseConsumed(owner.id, claimed.reference, 'saved-job');
+    await expect(restarted.cleanup()).resolves.toEqual({ reclaimed: 1, failed: 0 });
   });
 
   it('keeps an active PUT reserved through concurrent rotation and removes it after the write finishes', async () => {
