@@ -45,7 +45,7 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 20px;
 /* Wide screens: one row, Milestone Flow then Pit Stop, the rail returning underneath. */
 .track {
   position: relative; display: grid; grid-template-columns: repeat(8, 1fr) 2px repeat(3, 1fr);
-  grid-template-rows: 42px; gap: 10px; padding: 14px 18px 24px; flex: none;
+  grid-template-rows: 48px; gap: 10px; padding: 14px 18px 24px; flex: none;
 }
 .track svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .track path { fill: none; stroke: var(--line); stroke-width: 2; }
@@ -98,7 +98,9 @@ h1.big { font-size: clamp(1.9rem, 4.6vw, 3.1rem); }
 .kicker { font-size: .85rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
 .status { font-size: .85rem; color: var(--mut); margin: 0; border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; }
 .mut { color: var(--mut); }
-h1, .line, .io, .jobs p, .card p, .out, .lg, .youlist span { text-wrap: balance; }
+h1, .line, .io, .jobs p, .card p, .out, .lg, .youlist span, .status { text-wrap: balance; }
+.out.a-drop { animation-duration: .35s; }
+.ticks .a-pop { animation-duration: .3s; }
 .arr { color: var(--mut); font-size: 1.4rem; }
 
 /* Animations: each plays once when its slide appears and ends in the element's own (finished) style. */
@@ -338,14 +340,16 @@ const NOTES = {
          'Το Planning θα μετατρέπει ένα αίτημα σε spec μέσα από μια συνέντευξη και μετά θα το κόβει σε Milestones και Tasks. Κάθε Milestone δείχνει πίσω στο spec του.'],
   bank: ['Each Engineer starts with a small brief, so its context window stays free for the work. The big picture stays with the Team lead.',
          'Κάθε Engineer ξεκινά με ένα μικρό brief, άρα το context window του μένει ελεύθερο για τη δουλειά. Τη μεγάλη εικόνα την κρατά ο Team lead.'],
-  build: ['How a Task is built (tests first or code first) will become a project setting. Not decided yet.',
-          'Το πώς χτίζεται ένα Task (πρώτα tests ή πρώτα code) θα γίνει ρύθμιση του project. Δεν έχει αποφασιστεί ακόμη.'],
+  build: ['How a Task is built (tests first, code first, or spec-driven) will become each project\'s choice. Not decided yet.',
+          'Το πώς χτίζεται ένα Task (πρώτα tests, πρώτα code, ή spec-driven) θα γίνει επιλογή κάθε project. Δεν έχει αποφασιστεί ακόμη.'],
+  unblock: ['One exception: friction that stops the product work gets the smallest fix that unblocks it, at once.',
+            'Μία εξαίρεση: τριβή που σταματά τη δουλειά του product παίρνει αμέσως τη μικρότερη διόρθωση που την ξεμπλοκάρει.'],
   fresh: ['It never saw the work being made, and its brief holds no opinion of the code. That keeps the review neutral.',
           'Δεν είδε τη δουλειά να γίνεται, και το brief του δεν έχει γνώμη για τον code. Έτσι το review μένει ουδέτερο.'],
   repair: ['What you chose to fix becomes a Machinery Improvement Order and runs through the same Milestone Flow. How machinery work is reviewed and proven is not designed yet.',
            'Ό,τι αποφάσισες να φτιαχτεί γίνεται Machinery Improvement Order και περνά από το ίδιο Milestone Flow. Το πώς γίνεται review και proof στο machinery δεν έχει σχεδιαστεί ακόμη.'],
   card: ['Fix Now: before the next Milestone. Schedule: in the Pit Stop after it. Skip: it comes back, twice at most. Decline: closed with a reason.',
-         'Fix Now: πριν το επόμενο Milestone. Schedule: στο Pit Stop μετά από αυτό. Skip: ξαναέρχεται, το πολύ δύο φορές. Decline: κλείνει με έναν λόγο.']
+         'Fix Now: πριν από το επόμενο Milestone. Schedule: στο Pit Stop μετά από αυτό. Skip: ξαναέρχεται, το πολύ δύο φορές. Decline: κλείνει με έναν λόγο.']
 };
 const more = (key, cls, inner, delay, c) =>
   `<button type="button" class="more ${cls}" data-note="${key}" aria-expanded="false" ${delay == null ? '' : c ? dc(delay, c) : d(delay)}>${inner}</button>`;
@@ -402,7 +406,7 @@ const SLIDES = [
       <div class="agent"><span class="av" style="--c:var(--t)"></span><div class="win"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></div></div>
       <span class="arr">→</span>
       <div class="engs">
-        ${[1, 2, 3].map(k => `<div class="agent"><span class="av sm" style="--c:var(--e)"></span><div class="win sm"><i class="seg s${k} a-grow" ${d(1.6 + k * .8)}></i></div></div>`).join('')}
+        ${[1, 2, 3].map(k => `<div class="agent"><span class="av sm" style="--c:var(--e)"></span><div class="win sm"><i class="seg s${k} a-grow" ${d(1.4 + k * 1.05)}></i></div></div>`).join('')}
       </div>
     </div>` },
 
@@ -451,9 +455,9 @@ const SLIDES = [
     <h1 class="a-up">${T('Prove, then Examine', 'Prove, μετά Examine')}</h1>
     <div class="pair">
       ${card('t', '', 'Team lead', T(`reviewed work ${arrow} <span class="nw">pull request</span> with proof`, `δουλειά με review ${arrow} <span class="nw">pull request</span> με απόδειξη`), '', .3,
-        `<div class="ticks"><span class="a-pop" ${d(.7)}>✓</span><span class="a-pop" ${d(.9)}>✓</span><span class="a-pop" ${d(1.1)}>✓</span></div>`)}
+        `<div class="ticks"><span class="a-pop" ${d(.5)}>✓</span><span class="a-pop" ${d(.85)}>✓</span><span class="a-pop" ${d(1.2)}>✓</span></div>`)}
       <div class="link a-in" ${d(1.3)}><span class="dot" ${d(2.2)}></span></div>
-      ${card('m', '', 'Manager', T(`<span class="nw">pull request</span> ${arrow} approved`, `<span class="nw">pull request</span> ${arrow} εγκεκριμένο`), T('reruns the proof, as a skeptic', 'ξανατρέχει την απόδειξη, με καχυποψία'), 1.5)}
+      ${card('m', '', 'Manager', T(`<span class="nw">pull request</span> ${arrow} approved`, `<span class="nw">pull request</span> ${arrow} εγκεκριμένο`), T('reruns the proof, as a skeptic', 'ξανατρέχει την απόδειξη, με καχυποψία'), 1.55)}
     </div>` },
 
   { tr: { lit: ['cl'], named: ['cl'] }, h: () => `
@@ -468,10 +472,10 @@ const SLIDES = [
 
   { tr: { lit: ['cl'] }, h: () => `
     <h1 class="a-up">${T('Friction is written down, not fixed', 'Η τριβή καταγράφεται, δεν διορθώνεται')}</h1>
-    <p class="line a-up" ${d(.4)}>${T('Friction Report: one finding, one file', 'Friction Report: ένα εύρημα, ένα αρχείο')}</p>
+    <p class="line a-up" ${d(.4)}>${more('unblock', '', T('Friction Report: one finding, one file', 'Friction Report: ένα εύρημα, ένα αρχείο'))}</p>
     <div class="inbox">
       <span class="chip a-pop" ${d(1)}>merge</span>
-      <div class="tray a-in" ${d(.7)}><span class="file a-drop" ${d(1.7)}></span><span class="file a-drop" ${d(2.3)}></span></div>
+      <div class="tray a-in" ${d(.7)}><span class="file a-drop" ${d(1.7)}></span><span class="file a-drop" ${d(2.75)}></span></div>
       <span class="trayname a-in" ${d(.7)}>Machinery Friction Inbox</span>
     </div>
     <p class="line mut a-up" ${d(1.2)}>${T('It arrives with the merge.', 'Φτάνει με το merge.')}</p>` },
@@ -483,7 +487,7 @@ const SLIDES = [
       <span class="arr a-in" ${d(.7)}>→</span>
       <div class="card a-up" ${dc(.9, 'o')}><span class="who">${T('you', 'εσύ')}</span><p>${T('decide the Triage Cards', 'αποφασίζεις για τις Triage Cards')}</p></div>
       <span class="arr a-in" ${d(1.2)}>→</span>
-      ${more('repair', 'card a-up', `<span class="who">Team lead</span><p>${T('fixes what\'s due', 'κάνει τις επισκευές')}</p><p class="mut">${T('not designed yet', 'δεν έχει σχεδιαστεί')}</p>`, 1.4, 't')}
+      ${more('repair', 'card a-up', `<span class="who">Team lead</span><p>${T('fixes what\'s due', 'φτιάχνει τα τρέχοντα')}</p><p class="mut">${T('not designed yet', 'δεν έχει σχεδιαστεί')}</p>`, 1.4, 't')}
     </div>` },
 
   { tr: { lit: ['od'] }, h: () => `
