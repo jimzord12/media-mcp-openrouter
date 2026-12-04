@@ -29,7 +29,9 @@ Working record of the design conversation started from [the session prompt](arch
 | M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Agreed: **Product Analyst** (Planning Intake, Intent Interview, product side of Option Shaping) and **Solutions Architect** (technical side of Option Shaping, Spec Writing, Decomposition's Survey and Slicing), as in section M. | Agreed |
 | M5 | Stack Choices go to the owner | The owner is a full-stack web developer and wants a say in big, impactful technical choices, and may research an unfamiliar option before answering. The Solutions Architect brings a Stack Choice to the owner with a short comparison and waits; smaller library choices it decides and records. Which choices count: section M. This moves those choices from the Manager to the owner's list in decision rights. | Agreed (9 categories) |
 | M6 | Who runs each phase | Role map in section M. | Agreed |
-| T1 | What a Task is | A definition an agent can check, in section T. | Proposed, owner to confirm |
+| T1 | What a Task is | A definition an agent can check, in section T. The five tests hold; the owner finds 3 criteria and 5 files too rigid. | Tests agreed; limits open (T2) |
+| T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. See section T. | Open |
+| S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -242,3 +244,26 @@ T1, proposed: a Task is the smallest piece of a Milestone that one Engineer can 
 The lower bound: a Task must change something someone could check. "Add a type" or "rename a helper" is part of a Task, not a Task, because each Task costs a full brief and examination.
 
 Left out on purpose: a time estimate (an agent cannot check it) and token counts (they change with the model).
+
+T2, open. The owner: 3 criteria and 5 files are too rigid; if capped, up to 5 criteria and up to 15 files, and the values should sit in a config file or a metadata section, not in the prose, so they are easy to change for experiments.
+
+The manager's push-back:
+
+- 5 criteria: fine.
+- 15 files: too large as a default. The `planning-and-task-breakdown` skill calls 5 to 8 files Large and 8 or more "too large, break it down". Proposed default 8; the experiments in S10 decide whether 15 is better.
+- Where the values live: a metadata block at the top of the Task definition file (one place, read by every agent that uses it), not a separate config file. This keeps the owner's rule from subject 5, "instructions, not a harness and config files", and still gives one place to change.
+
+## S10. Factory evaluation (new subject, added by the owner)
+
+To discuss after subject 9. The owner's idea: prepare to reproduce this project's development so the factory can be tested on real work and measured.
+
+- Store Task definitions (and the specs above them) in a form that can be fed to the factory again.
+- Add metrics and analytics so a change to the factory can be judged better or worse.
+- What matters: quality, speed and cost.
+- The tunable values are the experiment's coefficients, for example Task size against model: smaller Tasks may cost more tokens on Opus but run well, faster and cheaper, on Sonnet or Haiku.
+
+The manager's first notes, for when the subject opens:
+
+- A replayable case needs three things together: the spec or Task, the commit the work started from, and the checks that judge the result. A Task alone cannot be replayed, because the code it ran on has moved on.
+- Agent runs vary from one run to the next. One run per setting cannot tell a real gain from noise, so each setting needs several runs, and the cost multiplies.
+- Quality needs a measure an agent cannot game: the hidden checks of the case, not the agent's own tests.
