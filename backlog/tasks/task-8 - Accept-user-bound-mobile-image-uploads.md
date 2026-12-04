@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-04T08:59:15Z'
+updated_date: '2026-12-04T14:09:18Z'
 labels: []
 dependencies:
   - TASK-5
@@ -57,4 +57,8 @@ Fake object bytes are process-local. Manager approved documenting that fixture l
 The interrupted storage slice resumed with the original engineer. 108 focused storage/configuration tests, 588 shared unit tests, 87 PostgreSQL integration tests, lint and typecheck passed. PR 20 addresses the toolchain and commit-identity setup issues encountered in this task.
 
 Manual and container evidence: desktop Chromium at a 390 by 844 viewport posted a synthetic 12 by 8 PNG selected as last_frame. No horizontal overflow; fragment stripped from the location, receipt returned and verified via authenticated MCP. This is a desktop browser check; native shared attachments remain for TASK-2. Compose smoke passed all 25 checks on PostgreSQL 18 with five migrations; compiled Linux runtime also decoded PNG, JPEG and WebP and preserved the original bytes.
+
+Tester found a second JPEG could follow the first top-level image. The new framing check preserves progressive JPEGs and embedded thumbnails and rejects trailing images. Unit and integration suites passed 596 and 102 tests. The tester's mutation run caught all 23 changes, including byte limits, grant validity, ownership, claim and release, and exact-version cleanup, with zero survivors, invalid cases, or runner errors. The runner's own two-case proof killed both with all tests enabled; excluding the byte-limit test produced exactly its expected survivor.
+
+Round 1 requested changes. Three Required findings: refuse disabled storage before issuing or spending a grant, validate a single primary WebP image chunk, and prove that simultaneous cross-account reservations cannot exceed the transient byte cap. Six of seven review mutations were detected, while removing the global reservation lock survived. Correcting all three for a fresh review.
 <!-- SECTION:NOTES:END -->
