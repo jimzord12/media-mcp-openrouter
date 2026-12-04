@@ -10,8 +10,11 @@ Working record of the design conversation started from [the session prompt](arch
 | A2 | Way of working | Top-down: first every phase at the highest level, with its input and output only; then deeper into each phase. Architecture is shown with diagrams. | Agreed |
 | A3 | Phases of the factory | Five phases, each one's output the next one's input; see below. The diagram shows only the phases and how they connect. | Agreed |
 | A4 | Self-improvement and self-maintenance | Missing from the phases picture (today only the Pit Stop inside Delivery). Left out for now to keep the picture simple; to be integrated later. | Deferred by the owner |
-| A5 | One base template for Phase, Stage and Step | Every Phase, Stage and Step is described with the same small base (the Process Element Template, below), which each level may extend but never strip. The owner's idea; flexible enough, not rigid. | Proposed, owner to confirm the fields |
-| P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. | Proposed, owner to confirm the names |
+| A5 | One base template for Phase, Stage and Step | Every Phase, Stage and Step is described with the same small base (the Process Element Template, below), which each level may extend but never strip. | Agreed (8 fields) |
+| A6 | A template per level | Phase Template, Stage Template and Step Template each extend the Process Element Template. A Phase must contain at least one Stage, a Stage at least one Step. The owner's idea. | Agreed |
+| A7 | Skills in the templates | The owner wants the skills an element uses, each skill's input and output, and their order and parallelism captured. The manager pushes back on a separate skill graph; see below. | Open, owner to decide |
+| A8 | JZ Software Factory as a framework | Grown in this repository as its own top-level directory: an opinionated core plus a small set of project choices (like Next.js). Version 1 meets the owner's needs only, with just enough flexibility to experiment (for example Osmani's skills in one project, Matt Pocock's in another). | Agreed in principle; the manager's cautions below |
+| P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. | Spec Correction agreed; owner adds Feature Request and Enhancement Request; manager proposes splitting source from kind (below) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
 
 ## A3. The phases (first draft, proposed by the manager)
@@ -59,3 +62,32 @@ Extensions: a Phase adds nothing yet; a Stage may add Rounds (it repeats); a Ste
 | Spec Correction | Delivery, when it finds the spec wrong or missing a decision | "The spec never says what happens to a cancelled job" |
 
 Machinery inputs are out, with self-improvement (A4).
+
+## P1 revised. Input kind and source, separated (proposed by the manager)
+
+The owner renamed User Feature Request to Feature Request and added Enhancement Request. The manager's push-back: "Owner Idea" is a source, not a kind, so the list mixed two things. Proposed: every Planning input has one kind and one source.
+
+| Kind | Means | Planning path |
+|---|---|---|
+| Feature Request | A capability that does not exist yet | New spec, or a new section of one |
+| Enhancement Request | A change to a capability already shipped | Delta spec |
+| Bug Report | Shipped behaviour differs from the spec | Delta spec, often very short |
+| Performance Report | Shipped behaviour is too slow or too costly | Delta spec with a measurable target |
+| Spec Correction | Delivery found the spec wrong or missing a decision | Spec edit before the Milestone continues |
+
+Sources: Owner, Users (through Feedback), Delivery. A kind is kept only if it changes what Planning does; Feature and Enhancement pass that test because they lead to different spec paths.
+
+## A7. Skills in the templates: the manager's push-back
+
+The need is real: a Stage that uses skills A, B and C should say that B needs A's output and C can run beside them. The manager's objection is to recording it as a skill graph beside the Steps:
+
+- It would be a second workflow inside the workflow. Steps already have Accepts, Produces and an order; a skill graph would repeat them and drift from them.
+- It would couple the factory to one skill pack, against the agreed light coupling: with the skills removed, the Stage would lose its flow.
+
+Proposed instead: one Step uses at most one skill. Input, output and order then live where they already are: the Step's Accepts and Produces, and the parent Stage's Contains, which marks which Steps run after which and which can run in parallel. The Step also says what it does without the skill. Swapping skill packs then changes only the Skills field of some Steps.
+
+## A8. The framework: the manager's cautions
+
+- A framework is extracted from one working use, not designed ahead of it. Keep version 1 to the decisions this project needs.
+- Draw the line on day one between the Factory Core (fixed: the roles, the phases, the templates) and Project Choices (the skill pack, the way a Task is worked, the rigor level). The core never reads a project's name.
+- Directory name proposed: `jz-software-factory/` at the repository root. It holds the design and, later, the core. This project's own choices stay outside it.
