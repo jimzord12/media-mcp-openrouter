@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { addAbortSignal, Readable } from 'node:stream';
 import {
   DeleteObjectCommand,
@@ -13,7 +14,7 @@ import { AppError } from '../errors.ts';
 import { MAX_UPLOAD_IMAGE_BYTES, type UploadImageMimeType } from './image.ts';
 
 export interface UploadObjectStore {
-  readonly configured: boolean;
+  readonly namespace: string | null;
   put(key: string, bytes: Buffer, contentType: UploadImageMimeType): Promise<{ versionId: string }>;
   read(key: string, versionId: string, byteLength: number): Promise<Buffer>;
   delete(key: string, versionId: string): Promise<void>;
@@ -154,8 +155,15 @@ export function createS3UploadObjectStore(
   requestHandler?: S3ClientConfig['requestHandler'],
 ): UploadObjectStore {
   const { bucket, endpoint, region, accessKeyId, secretAccessKey } = storage;
+  const origin = new URL(endpoint).origin;
+  // The target stays the same when credentials rotate. Persist an opaque ID for its location.
+  const namespace =
+    's3:' +
+    createHash('sha256')
+      .update(JSON.stringify([origin, bucket]))
+      .digest('hex');
   const client = new S3Client({
-    endpoint,
+    endpoint: origin,
     region,
     credentials: { accessKeyId, secretAccessKey },
     forcePathStyle: true,
@@ -170,7 +178,7 @@ export function createS3UploadObjectStore(
   });
 
   return {
-    configured: true,
+    namespace,
     put: (key, bytes, contentType) =>
       storageOperation(async (abortSignal) => {
         requireUploadKey(key);
@@ -234,7 +242,7 @@ export function createFakeUploadObjectStore(): UploadObjectStore {
   const objects = new Map<string, Map<string, Buffer>>();
   let nextVersion = 0;
   return {
-    configured: true,
+    namespace: 'fake',
     async put(key, bytes) {
       requireUploadKey(key);
       requireByteLength(bytes.length);
@@ -273,7 +281,7 @@ export function createUploadObjectStore(config: Pick<Config, 'mediaProvider' | '
     throw storageUnavailable();
   };
   return {
-    configured: false,
+    namespace: null,
     put: unavailable,
     read: unavailable,
     delete: unavailable,

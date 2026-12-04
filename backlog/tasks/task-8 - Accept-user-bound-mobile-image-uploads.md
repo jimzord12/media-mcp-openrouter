@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-04T16:14:49Z'
+updated_date: '2026-12-04T21:10:42Z'
 labels: []
 dependencies:
   - TASK-5
@@ -65,4 +65,6 @@ Round 1 requested changes. Three Required findings: refuse disabled storage befo
 Round 1 corrections: disabled live storage refuses link issuance and existing-link submission before spending the grant or reserving bytes. WebP validation checks complete chunk framing and exactly one static primary image while retaining extended static metadata and alpha. A PostgreSQL synchronization gate now overlaps reservations for two accounts with room for one image, and asserts one success and one 429. Full shared lint, typecheck, 605 unit and 106 integration tests passed.
 
 Round 2 confirmed all three earlier findings fixed and caught all eight independent mutations, including removal of the quota lock. A new Critical finding remains: an expired or incomplete input could be treated as reclaimed by a different storage target, freeing its reservation while the original object still existed. Reserving with a stable storage target identity and validating it during reads and reclamation is in progress.
+
+Round 2 correction: upload reservations record their storage namespace before any PUT. The service matches the configured target before inspecting, reading, claiming or reclaiming a record. Changed or disabled storage preserves pending and finalized obligations and their reserved bytes. The original target can resume cleanup, including after credential rotation. Migration 0005 retains early development records with an unknown namespace for operator reconciliation and preserves existing TASK-7 data. Tests passed for clean and populated migration paths, 606 unit tests and 110 PostgreSQL integration tests.
 <!-- SECTION:NOTES:END -->

@@ -147,6 +147,8 @@ export const uploads = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
     objectKey: text('object_key').notNull().unique(),
+    // Older rows have no verified target. Keep their reservation until the target is established.
+    storageNamespace: text('storage_namespace'),
     versionId: text('version_id'),
     role: text('role', { enum: uploadRoles }).notNull(),
     contentType: text('content_type', { enum: ['image/png', 'image/jpeg', 'image/webp'] }).notNull(),
@@ -159,7 +161,7 @@ export const uploads = pgTable(
     cleanupAfter: timestamp('cleanup_after', { withTimezone: true }),
   },
   (table) => [
-    index('uploads_cleanup_idx').on(table.cleanupAfter, table.id),
+    index('uploads_target_cleanup_idx').on(table.storageNamespace, table.cleanupAfter, table.id),
     index('uploads_user_id_idx').on(table.userId),
     check('uploads_positive_size', sql`${table.byteLength} > 0 and ${table.width} > 0 and ${table.height} > 0`),
     check('uploads_version_has_expiration', sql`(${table.versionId} is null) = (${table.expiresAt} is null)`),

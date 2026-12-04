@@ -104,7 +104,10 @@ export function createUploadService(
     tempByteLimit = defaultUploadTempByteLimit,
   }: { now?: () => Date; unclaimedTtlMs?: number; tempByteLimit?: number } = {},
 ): UploadService {
-  async function reserveUpload(grant: string, role: UploadRole, image: ValidatedUploadImage) {
+  const namespace = objects.namespace;
+  const onTarget = namespace === null ? sql`false` : eq(uploads.storageNamespace, namespace);
+
+  async function reserveUpload(grant: string, role: UploadRole, image: ValidatedUploadImage, storageNamespace: string) {
     return db.transaction(
       async (tx) => {
         // Serialize the sum and insertion across replicas. The transaction releases the lock before any PUT.
@@ -125,6 +128,7 @@ export function createUploadService(
           id,
           userId: eligible.userId,
           objectKey: uploadObjectKey(id),
+          storageNamespace,
           role,
           contentType: image.contentType,
           byteLength: image.bytes.length,
@@ -149,7 +153,7 @@ export function createUploadService(
       const [row] = await tx
         .select({ id: uploads.id, objectKey: uploads.objectKey })
         .from(uploads)
-        .where(lte(uploads.cleanupAfter, tickAt))
+        .where(and(onTarget, lte(uploads.cleanupAfter, tickAt)))
         .orderBy(uploads.cleanupAfter, uploads.id)
         .limit(1)
         .for('update', { skipLocked: true });
@@ -172,7 +176,7 @@ export function createUploadService(
 
   return {
     async issueGrant(userId, mcpTokenHash) {
-      if (!objects.configured) throw storageUnavailable();
+      if (namespace === null) throw storageUnavailable();
       const issued = issueSecret(grantPrefix);
       return db.transaction(async (tx) => {
         const [owner] = await tx
@@ -190,7 +194,7 @@ export function createUploadService(
     async isGrantEligible(grant) {
       if (!grant || !grantPattern.test(grant)) return false;
       const [eligible] = await eligibleGrant(db, grant, now());
-      if (eligible && !objects.configured) throw storageUnavailable();
+      if (eligible && namespace === null) throw storageUnavailable();
       return eligible !== undefined;
     },
 
@@ -199,11 +203,15 @@ export function createUploadService(
       if (!uploadRoles.includes(role)) {
         throw new AppError('invalid_request', 'Choose a valid image role', { status: 400, expose: true });
       }
-      if (!objects.configured) throw storageUnavailable();
+      if (namespace === null) throw storageUnavailable();
 
-      const reservation = await reserveUpload(grant, role, image);
+      const reservation = await reserveUpload(grant, role, image, namespace);
       return db.transaction(async (tx) => {
-        const [row] = await tx.select().from(uploads).where(eq(uploads.id, reservation.id)).for('update');
+        const [row] = await tx
+          .select()
+          .from(uploads)
+          .where(and(eq(uploads.id, reservation.id), onTarget))
+          .for('update');
         // Start the PUT early enough to leave time for a remote commit after a local timeout.
         if (
           !row?.cleanupAfter ||
@@ -236,13 +244,13 @@ export function createUploadService(
       const [row] = await db
         .select()
         .from(uploads)
-        .where(and(ownedUpload(userId, reference), unclaimed(now())));
+        .where(and(ownedUpload(userId, reference), onTarget, unclaimed(now())));
       if (!row) throw referenceUnavailable();
       return metadata(row);
     },
 
     async claim(userId, reference, claimId, tx) {
-      const owned = ownedUpload(userId, reference);
+      const owned = and(ownedUpload(userId, reference), onTarget);
       async function claimInTransaction(transaction: UploadTransaction) {
         const [row] = await transaction.select().from(uploads).where(owned).for('update');
         if (!row?.expiresAt || row.consumedAt) throw referenceUnavailable();
@@ -256,7 +264,7 @@ export function createUploadService(
     },
 
     async readClaimed(userId, reference, claimId) {
-      const owned = ownedUpload(userId, reference);
+      const owned = and(ownedUpload(userId, reference), onTarget);
       return db.transaction(async (tx) => {
         const [row] = await tx
           .select()
@@ -281,6 +289,7 @@ export function createUploadService(
       const tickAt = now();
       await db.delete(uploadGrants).where(lte(uploadGrants.expiresAt, tickAt));
       const result = { reclaimed: 0, failed: 0 };
+      if (namespace === null) return result;
       for (let index = 0; index < cleanupBatchSize; index++) {
         const outcome = await cleanupOne(tickAt);
         if (!outcome) break;

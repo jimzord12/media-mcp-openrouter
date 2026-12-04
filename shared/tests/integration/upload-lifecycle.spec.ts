@@ -5,6 +5,7 @@ import { runMigrations } from '../../src/db/client.ts';
 import { type ValidatedUploadImage, validateUploadImage } from '../../src/uploads/image.ts';
 import {
   createFakeUploadObjectStore,
+  createS3UploadObjectStore,
   createUploadObjectStore,
   type UploadObjectStore,
 } from '../../src/uploads/objects.ts';
@@ -16,6 +17,21 @@ const minute = 60_000;
 const unavailable = { code: 'not_found', status: 404, expose: true };
 const storageUnavailable = { code: 'not_ready', status: 503, expose: true, message: 'Upload storage is unavailable' };
 const full = { status: 429, expose: true };
+
+function s3BackedByFixture(
+  fixture: UploadObjectStore,
+  bucket = 'upload-target-a',
+  keyRevision = 'initial',
+): UploadObjectStore {
+  const { namespace } = createS3UploadObjectStore({
+    bucket,
+    endpoint: 'https://uploads.example.test',
+    region: 'fixture-region',
+    accessKeyId: `${keyRevision}-fixture-id`,
+    secretAccessKey: `${keyRevision}-fixture-key`,
+  });
+  return { ...fixture, namespace };
+}
 
 describe('mobile upload lifecycle', () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -89,11 +105,111 @@ describe('mobile upload lifecycle', () => {
     await uploads.saveUpload(grant, 'reference', image);
     now += 60 * minute;
 
-    await expect(disabledService().cleanup()).resolves.toEqual({ reclaimed: 0, failed: 1 });
+    await expect(disabledService().cleanup()).resolves.toEqual({ reclaimed: 0, failed: 0 });
     const reserved = await database.handle.pool.query('select byte_length from uploads');
     expect(reserved.rows).toEqual([{ byte_length: image.bytes.length }]);
-    now += minute;
+    expect((await database.handle.pool.query('select 1 from upload_grants')).rowCount).toBe(0);
     await expect(uploads.cleanup()).resolves.toEqual({ reclaimed: 1, failed: 0 });
+  });
+
+  it('keeps expired and ambiguously written bytes reserved for their original target across configuration changes', async () => {
+    const owner = await account('Target-specific cleanup');
+    const fixture = createFakeUploadObjectStore();
+    objects = s3BackedByFixture(fixture);
+    const original = service();
+    const readyGrant = await original.issueGrant(owner.id, owner.tokenHash);
+    const ready = await original.saveUpload(readyGrant.grant, 'reference', image);
+    const pendingGrant = await original.issueGrant(owner.id, owner.tokenHash);
+    let pendingKey = '';
+    let pendingVersion = '';
+    let targetBeforePut: string | null | undefined;
+    objects.put = async (key, bytes, type) => {
+      const { rows } = await database.handle.pool.query('select * from uploads where object_key = $1', [key]);
+      targetBeforePut = rows[0]?.storage_namespace;
+      pendingKey = key;
+      ({ versionId: pendingVersion } = await fixture.put(key, bytes, type));
+      throw new Error('test response lost');
+    };
+    await expect(original.saveUpload(pendingGrant.grant, 'first_frame', image)).rejects.toMatchObject(
+      storageUnavailable,
+    );
+    expect(pendingKey).not.toBe('');
+    const readyKey = `uploads/${ready.reference.slice(5)}`;
+    const { rows: reserved } = await database.handle.pool.query(
+      'select object_key, version_id, byte_length from uploads order by version_id nulls last',
+    );
+    expect(reserved).toEqual([
+      { object_key: readyKey, version_id: expect.any(String), byte_length: image.bytes.length },
+      { object_key: pendingKey, version_id: null, byte_length: image.bytes.length },
+    ]);
+
+    for (const other of [
+      createFakeUploadObjectStore(),
+      s3BackedByFixture(createFakeUploadObjectStore(), 'upload-target-b'),
+    ]) {
+      now += 60 * minute;
+      const reclaim = vi.fn(other.deleteAllVersions.bind(other));
+      objects = { ...other, deleteAllVersions: reclaim };
+      const current = service();
+      const otherGrant = await current.issueGrant(owner.id, owner.tokenHash);
+      const otherUpload = await current.saveUpload(otherGrant.grant, 'last_frame', image);
+      now += 60 * minute;
+      await expect(current.cleanup()).resolves.toEqual({ reclaimed: 1, failed: 0 });
+      expect(reclaim.mock.calls).toEqual([[`uploads/${otherUpload.reference.slice(5)}`]]);
+      const retryGrant = await current.issueGrant(owner.id, owner.tokenHash);
+      await expect(
+        service(2 * image.bytes.length).saveUpload(retryGrant.grant, 'reference', image),
+      ).rejects.toMatchObject(full);
+      await expect(fixture.read(readyKey, reserved[0].version_id, image.bytes.length)).resolves.toEqual(image.bytes);
+      await expect(fixture.read(pendingKey, pendingVersion, image.bytes.length)).resolves.toEqual(image.bytes);
+    }
+
+    expect(targetBeforePut).toMatch(/^s3:/);
+    objects = s3BackedByFixture(fixture, 'upload-target-a', 'rotated');
+    await expect(service().cleanup()).resolves.toEqual({ reclaimed: 2, failed: 0 });
+    await expect(fixture.read(readyKey, reserved[0].version_id, image.bytes.length)).rejects.toMatchObject(
+      storageUnavailable,
+    );
+    await expect(fixture.read(pendingKey, pendingVersion, image.bytes.length)).rejects.toMatchObject(
+      storageUnavailable,
+    );
+    expect((await database.handle.pool.query('select 1 from uploads')).rowCount).toBe(0);
+    const restored = service(image.bytes.length);
+    const retryGrant = await restored.issueGrant(owner.id, owner.tokenHash);
+    await expect(restored.saveUpload(retryGrant.grant, 'reference', image)).resolves.toMatchObject({
+      role: 'reference',
+    });
+  });
+
+  it('limits unclaimed references and claimed reads to the matching target across credential rotation', async () => {
+    const owner = await account('Target-specific references');
+    const fixture = createFakeUploadObjectStore();
+    objects = s3BackedByFixture(fixture);
+    const original = service();
+    const { grant } = await original.issueGrant(owner.id, owner.tokenHash);
+    const saved = await original.saveUpload(grant, 'reference', image);
+    const read = vi.fn(fixture.read.bind(fixture));
+    const wrongTargets = [
+      createFakeUploadObjectStore(),
+      s3BackedByFixture(createFakeUploadObjectStore(), 'upload-target-b'),
+      createUploadObjectStore({ mediaProvider: 'openrouter', uploadStorage: null }),
+    ].map((store) => createUploadService(database.handle.db, { ...store, read }, { now: () => new Date(now) }));
+    for (const wrongTarget of wrongTargets) {
+      await expect(wrongTarget.inspect(owner.id, saved.reference)).rejects.toMatchObject(unavailable);
+      await expect(wrongTarget.claim(owner.id, saved.reference, 'job')).rejects.toMatchObject(unavailable);
+    }
+
+    objects = s3BackedByFixture(fixture, 'upload-target-a', 'rotated');
+    await expect(service().claim(owner.id, saved.reference, 'job')).resolves.toEqual(saved);
+    for (const wrongTarget of wrongTargets) {
+      await expect(wrongTarget.claim(owner.id, saved.reference, 'job')).rejects.toMatchObject(unavailable);
+      await expect(wrongTarget.readClaimed(owner.id, saved.reference, 'job')).rejects.toMatchObject(unavailable);
+    }
+    expect(read).not.toHaveBeenCalled();
+    await expect(service().readClaimed(owner.id, saved.reference, 'job')).resolves.toEqual({
+      ...saved,
+      bytes: image.bytes,
+    });
   });
 
   it('stores the grant by hash, checks it without spending it, and accepts only one concurrent writer', async () => {

@@ -44,6 +44,8 @@ Keep it with the database, because losing it makes every stored OpenRouter key u
 
 Unclaimed references expire after one hour by default (`UPLOAD_UNCLAIMED_TTL_SECONDS`). Cleanup runs at startup and then waits `UPLOAD_CLEANUP_INTERVAL_SECONDS` between sweeps (30 seconds by default). `UPLOAD_TEMP_BYTE_LIMIT` caps temporary upload reservations across accounts (64 MiB by default). Fake mode keeps image bytes in the service process, so re-upload after a restart. Uploads in OpenRouter mode require private S3-compatible storage with object versioning. The [example environment file](shared/.env.example) lists the storage settings.
 
+The upload reservation records its storage target before writing bytes. Changing the S3 endpoint or bucket, switching to fake mode, or disabling storage leaves existing reservations counted against the temporary byte limit. Restore the original target so the service can use its references and reclaim eligible uploads. You can rotate S3 credentials while keeping the same endpoint and bucket. Stop earlier upload development builds before applying the storage namespace migration. Their existing uploads stay reserved until an operator verifies their original storage and reconciles them.
+
 The owner's personal Claude Max account sent `x-api-key` on web and Android. Native image attachment transfer on the shared connector still needs verification in TASK-2. The existing private Sites connector has verified native first-frame transfer on Android. [Claude header evidence](https://github.com/jimzord12/media-mcp-openrouter/pull/21) · [Sites Android evidence](docs/HANDOFF.md#verification-and-known-limits)
 
 ## Pick up the project

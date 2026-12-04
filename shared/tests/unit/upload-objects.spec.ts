@@ -239,6 +239,30 @@ describe('S3 transient inputs', () => {
 });
 
 describe('storage selection and fixtures', () => {
+  it('identifies the storage target by backend, normalized endpoint and bucket across credential rotations', () => {
+    const original = createS3UploadObjectStore(storage).namespace;
+    expect(original).toMatch(/^s3:[0-9a-f]{64}$/);
+    expect(
+      createS3UploadObjectStore({
+        ...storage,
+        endpoint: 'HTTPS://STORAGE.EXAMPLE.TEST:443/',
+        accessKeyId: 'rotated-fixture-id',
+        secretAccessKey: 'rotated-fixture-value',
+      }).namespace,
+    ).toBe(original);
+    expect(createS3UploadObjectStore({ ...storage, bucket: 'other-fixture' }).namespace).not.toBe(original);
+    expect(createS3UploadObjectStore({ ...storage, endpoint: 'https://other.example.test' }).namespace).not.toBe(
+      original,
+    );
+    expect(createS3UploadObjectStore({ ...storage, endpoint: 'https://storage.example.test:8443' }).namespace).not.toBe(
+      original,
+    );
+    const fake = createUploadObjectStore({ mediaProvider: 'fake', uploadStorage: storage }).namespace;
+    expect(fake).toBe(createFakeUploadObjectStore().namespace);
+    expect(fake).not.toBe(original);
+    expect(createUploadObjectStore({ mediaProvider: 'openrouter', uploadStorage: null }).namespace).toBeNull();
+  });
+
   it('gives fake mode its own deterministic private versions even with S3 configurations present', async () => {
     const store = createUploadObjectStore({ mediaProvider: 'fake', uploadStorage: storage });
     const repeat = createFakeUploadObjectStore();
