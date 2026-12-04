@@ -29,8 +29,9 @@ Working record of the design conversation started from [the session prompt](arch
 | M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Agreed: **Product Analyst** (Planning Intake, Intent Interview, product side of Option Shaping) and **Solutions Architect** (technical side of Option Shaping, Spec Writing, Decomposition's Survey and Slicing), as in section M. | Agreed |
 | M5 | Stack Choices go to the owner | The owner is a full-stack web developer and wants a say in big, impactful technical choices, and may research an unfamiliar option before answering. The Solutions Architect brings a Stack Choice to the owner with a short comparison and waits; smaller library choices it decides and records. Which choices count: section M. This moves those choices from the Manager to the owner's list in decision rights. | Agreed (9 categories) |
 | M6 | Who runs each phase | Role map in section M. | Agreed |
-| T1 | What a Task is | A definition an agent can check, in section T. The five tests hold; the owner finds 3 criteria and 5 files too rigid. | Tests agreed; limits open (T2) |
-| T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. See section T. | Open |
+| T1 | What a Task is | A definition an agent can check, in section T. The five tests hold; the limits are set by T2. | Agreed |
+| T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. Agreed after the manager's push-back: up to 5 criteria and up to 8 files, in a metadata block at the top of the Task definition file. See section T. | Agreed |
+| W1 | How a Task is worked | A Task Way per project, in section W. | Proposed, owner to confirm |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
@@ -245,7 +246,7 @@ The lower bound: a Task must change something someone could check. "Add a type" 
 
 Left out on purpose: a time estimate (an agent cannot check it) and token counts (they change with the model).
 
-T2, open. The owner: 3 criteria and 5 files are too rigid; if capped, up to 5 criteria and up to 15 files, and the values should sit in a config file or a metadata section, not in the prose, so they are easy to change for experiments.
+T2, agreed: option A below (5 criteria, 8 files, in a metadata block). The owner: 3 criteria and 5 files are too rigid; if capped, up to 5 criteria and up to 15 files, and the values should sit in a config file or a metadata section, not in the prose, so they are easy to change for experiments.
 
 The manager's push-back:
 
@@ -267,3 +268,21 @@ The manager's first notes, for when the subject opens:
 - A replayable case needs three things together: the spec or Task, the commit the work started from, and the checks that judge the result. A Task alone cannot be replayed, because the code it ran on has moved on.
 - Agent runs vary from one run to the next. One run per setting cannot tell a real gain from noise, so each setting needs several runs, and the cost multiplies.
 - Quality needs a measure an agent cannot game: the hidden checks of the case, not the agent's own tests.
+
+## W. How a Task is worked (in progress)
+
+The fixed part is the Manager and the Team lead (the supervisor and context bank of a Milestone). Below the Team lead, a project chooses how a Task is worked, by instructions, not by a harness or config files.
+
+W1, proposed: a **Task Way** is a Stage Template whose Steps say how one Task goes from brief to proven. The framework ships three; a project names its default in its Project Choices, in the same metadata block style as T2.
+
+| Task Way | Steps | Gain | Cost |
+|---|---|---|---|
+| Build then Test | Implement; write tests; run; fix | Fewest turns | Tests tend to confirm the code as written, not the criteria |
+| Test First (red to green), the owner's leaning for the default | Write failing tests from the criteria; confirm they fail; implement until green; tidy | Tests come from the criteria, before the code exists | One more turn per Task |
+| Contract First (stricter) | Write the Task's contract (inputs, outputs, errors, the interface it touches); the Team lead examines it; then Test First | Interface mistakes caught before any code | One more examination per Task; worth it for interfaces others depend on |
+
+"Spec-driven" at Task level is named Contract First here, because the spec already exists from Planning; what a Task can add is a smaller contract under it.
+
+Choosing per Task: the Team lead may pick a stricter Way than the project default for a risky Task, never a looser one, and says why in the Task. The push-back: a free choice per Task makes every Task a judgment call and muddies the S10 measurements, because results would mix Ways.
+
+Subject 6 (the Tester who writes tests without seeing the code) plugs into Test First and Contract First as a change to who runs the test Steps, not as a fourth Way.
