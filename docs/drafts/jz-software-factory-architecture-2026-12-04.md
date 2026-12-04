@@ -16,7 +16,8 @@ Working record of the design conversation started from [the session prompt](arch
 | A8 | JZ Software Factory as a framework | Grown in this repository as its own top-level directory: an opinionated core plus a small set of project choices (like Next.js). Version 1 meets the owner's needs only, with just enough flexibility to experiment (for example Osmani's skills in one project, Matt Pocock's in another). | Agreed in principle; the manager's cautions below |
 | P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. Each input has one kind (Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction) and one source (Owner, Users, Delivery); see "P1 revised" below. | Agreed |
 | D1 | When Tasks are cut | Just in time: Decomposition produces the Milestone Map only; each Milestone's Team lead cuts its Tasks in Delivery's Research Stage, and the Manager examines them. | Agreed |
-| D2 | Decomposition Stages | Three Stages; see section D. | Proposed, owner to confirm |
+| D2 | Decomposition Stages | Three Stages; see section D. | Agreed |
+| D3 | Change to Delivery | Delivery's Research Stage gains a job: the Team lead cuts the Milestone's Tasks there, and the Manager examines them (follows from D1). | Agreed |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
@@ -126,7 +127,7 @@ Problem, as the manager restated it: Decomposition takes one Approved Spec (or d
 
 D1, agreed (option B): when Tasks are cut. The manager pushes back on cutting every Milestone's Tasks up front: Tasks for a later Milestone go stale as the earlier ones change the code, and they would be cut by an agent without the context the Milestone's Team lead builds in its Research Stage. Proposed: Decomposition produces the full Milestone Map only; each Milestone's Tasks are cut just in time by its Team lead in Delivery's Research Stage, and the Manager examines them. Alternative: everything up front, as first described.
 
-D2, proposed: the Decomposition Stages.
+D2, agreed: the Decomposition Stages.
 
 | Stage | Purpose | Produces | Run by | Skill | Done when |
 |---|---|---|---|---|---|
