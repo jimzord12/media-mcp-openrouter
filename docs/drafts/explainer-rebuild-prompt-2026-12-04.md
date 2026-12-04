@@ -1,18 +1,26 @@
-# Prompt for a fresh session: rebuild the Delivery Cycle Explainer HTML as a three-minute presentation
+# Prompt for a fresh session: build the Delivery Cycle Three-Minute Overview HTML
 
-Draft, written on 4 December 2026 for the owner to hand to a fresh session. Nothing here is a rule. Delete this file in the pull request that delivers the rebuilt page.
+Draft, written on 4 December 2026 for the owner to hand to a fresh session. Nothing here is a rule. Delete this file in the pull request that delivers the new page.
 
 ---
 
 ## Your job in one paragraph
 
-Rebuild `docs/explain/delivery-cycle.html` so that the owner understands the whole Delivery Cycle in two to three minutes, moving through it with Next and Previous like a slide deck. The page that exists today is accurate and was reviewed, but it fails at its purpose: it shows too much at once and takes real effort to follow. You are not fixing it. You are replacing its form and cutting most of its content, while keeping its facts.
+Build a new page, `docs/explain/delivery-cycle-overview.html`, so that the owner understands the whole Delivery Cycle in two to three minutes, moving through it with Next and Previous like a slide deck. It is the first page of a new kind, a **Three-Minute Overview HTML**. It does not replace the Delivery Cycle Explainer HTML (`docs/explain/delivery-cycle.html`), which stays as it is: do not edit that page.
+
+The owner reads in three levels:
+
+1. **Three-Minute Overview HTML**: the gist. What goes in, what comes out, who does what, where he is needed.
+2. **Explainer HTML**: the focused, interactive view with more detail, for when the gist raised a question about one part.
+3. **Asking an agent**: for anything deeper.
+
+The Explainer HTML that exists today is accurate and was reviewed, but as a first read it shows too much at once and takes real effort to follow. The Overview is what he opens first.
 
 ## Who it is for and what he said
 
 The reader is the owner of this project. He is a product owner and designer who no longer reads code, reads a great deal of text every day, and forgets details between sessions. He decides how the system is designed, so he needs the shape of it, not its manual.
 
-His words about the current page:
+His words about the Explainer HTML as a first read:
 
 > "there's too much information on screen at once. It's overwhelming, and it takes a lot of effort to follow."
 
@@ -25,6 +33,10 @@ His words about what he wants:
 > "I care about how the system works at a high level: the key points, each part's input and output, and a little of what happens inside. If I need more, I'll ask."
 
 > "apply the same rule as for good slides: little text, little data, and animations instead of walls of information."
+
+On keeping both pages:
+
+> "I don't think that this should replace what we have built here ... we start with that, so we get the gist of what's going on. Once we have the gist, and for some reason we want to go deeper, we can see the explainer HTML. And if I want to go even deeper, I can ask you directly."
 
 On interaction:
 
@@ -56,9 +68,9 @@ If a slide needs more words than the limit, it is two slides, or it holds someth
 
 **The picture carries the meaning; the text names it.** Prefer one diagram that stays on screen and changes from slide to slide (a part lights up, something moves from one box to the next, a number counts up) over a new layout on every slide. The reader should feel one continuous picture being built, the way a good animated explainer video does it.
 
-**Animation that helps reading.** An animation plays once when its slide appears and ends in a clear finished state. Nothing loops beside text. Going back to a slide plays it again. The owner complained about exactly this on the current page ("some animations you have made them loop forever, which is kinda bad for something that you need to read") and asked for slower motion where something travels. Respect reduced-motion settings: show the finished state at once.
+**Animation that helps reading.** An animation plays once when its slide appears and ends in a clear finished state. Nothing loops beside text. Going back to a slide plays it again. The owner complained about exactly this on the Explainer HTML ("some animations you have made them loop forever, which is kinda bad for something that you need to read") and asked for slower motion where something travels. Respect reduced-motion settings: show the finished state at once.
 
-**Controls.** Next and Previous buttons, the left and right arrow keys, and a swipe on a phone. A thin progress mark (for example "5 / 14") so he knows how much is left. The only other permanent controls allowed are the ones you agree with him in the decision step below (language, theme). No other buttons on screen.
+**Controls.** Next and Previous buttons, the left and right arrow keys, and a swipe on a phone. A thin progress mark (for example "5 / 14") so he knows how much is left. The only other permanent controls allowed are the ones you agree with him in the decision step below (language, theme). No other buttons on screen. The last slide carries one quiet link, "Go deeper", to the Delivery Cycle Explainer HTML.
 
 **Click for more, used rarely.** Where one extra fact really helps a design decision, an element can be clicked to show a short note in place, closed by clicking again or by moving on. Mark such elements with one quiet, consistent sign so he never has to hunt. If you find yourself adding a note to most slides, the slides are wrong.
 
@@ -68,7 +80,7 @@ If a slide needs more words than the limit, it is two slides, or it holds someth
 
 The facts come from these files. Read them before you plan anything:
 
-- `docs/drafts/machinery-design-2026-12-04.md`: the design record. It is the source for everything "agreed, not yet in force", and its last sections hold the owner's corrections after he read the current page.
+- `docs/drafts/machinery-design-2026-12-04.md`: the design record. It is the source for everything "agreed, not yet in force", and its last sections hold the owner's corrections after he read the Explainer HTML.
 - `docs/company-protocol/README.md` and `docs/company-protocol/decision-rights.md`: what is in force today.
 - `docs/explain/delivery-cycle.html` as it is on `main`: use it as a checked source of wording, of the running example and of the Greek terms. Do not reuse its layout or its engine.
 
@@ -84,7 +96,7 @@ The story, at the level he wants. This is a starting point for your storyboard, 
 8. The Pit Stop: Agent Quick Triage, Owner Decision (five Triage Cards; Fix Now, Schedule, Skip, Decline), Repair. Then the next Milestone.
 9. Where the Owner is needed: a report to read at Close, a decision at the Pit Stop, and otherwise only when decision rights send a question up. This is the point he cares about most; give it its own slide near the end.
 
-Use one running example throughout, the one the current page uses: the Milestone "Manage the OpenRouter key" with four Tasks.
+Use one running example throughout, the one the Explainer HTML uses: the Milestone "Manage the OpenRouter key" with four Tasks.
 
 **Corrections the owner already made. All of them must hold in the new page:**
 
@@ -113,9 +125,7 @@ Use one running example throughout, the one the current page uses: the Milestone
 
 ## What to leave out
 
-Cutting is most of this job. The current page has four chapters, five scenarios, side paths, a clickable timeline, a legend, a state badge on every step, six glossary cards and a quiz. None of that is required. Leave out rework paths, the three-rounds rule, Catch-up Pit Stops, skip counters, Cost lines and the triage values unless one of them is the single "more" note on a slide. If the owner wants a part back, he will ask.
-
-Whether the detailed page is deleted or kept beside the new one is the owner's decision, listed below.
+Cutting is most of this job. The Explainer HTML has four chapters, five scenarios, side paths, a clickable timeline, a legend, a state badge on every step, six glossary cards and a quiz. None of that belongs in the Overview; it stays where it is, one level down. Leave out rework paths, the three-rounds rule, Catch-up Pit Stops, skip counters, Cost lines and the triage values unless one of them is the single "more" note on a slide. If the owner wants a part, he opens the Explainer HTML or asks.
 
 ## How to work
 
@@ -125,7 +135,7 @@ Follow the repository's instructions first (`AGENTS.md`, `CLAUDE.md`, `docs/CONV
 
 | Decision | A starting recommendation |
 |---|---|
-| What happens to the current detailed page | Delete it; Git keeps it. Two pages would have to be kept true together |
+| The name of the new kind of page | "Three-Minute Overview HTML", proposed to the owner on 4 December 2026; confirm he kept it |
 | Languages | Keep English and Greek with a small switch, Greek first, as today; it costs one small control |
 | Light and dark | Follow the device setting; no button |
 | The quiz | Drop it from the page |
@@ -134,7 +144,7 @@ Follow the repository's instructions first (`AGENTS.md`, `CLAUDE.md`, `docs/CONV
 
 **2. Storyboard before code, and get his go on it.** Write the storyboard as a table and show it to him in chat: for each slide its number, its one point, what is drawn, what moves, the exact words on screen, and any "more" note. This is the cheapest place to find out that the level is wrong. A storyboard he can read in two minutes predicts a page he can read in three. Commit the storyboard to `docs/drafts/` on your branch so he can read it from another device. Do not build until he agrees.
 
-**3. Build it small.** One self-contained HTML file: inline CSS and JavaScript, no network, no libraries. Keep it far smaller than the current 230 KB file; the size of that file was the main reason every change to it took long. A slide deck needs a list of slides, one stage for the drawing and a few dozen lines of navigation. Make it work at phone width (390 px), on a desktop screen with no vertical scrolling inside a slide at 1440×900, in light and dark. The repository is public: no private identifiers, local paths, keys or real user data.
+**3. Build it small.** One self-contained HTML file: inline CSS and JavaScript, no network, no libraries. Keep it far smaller than the Explainer HTML's 230 KB; the size of that file was the main reason every change to it took long. A slide deck needs a list of slides, one stage for the drawing and a few dozen lines of navigation. Make it work at phone width (390 px), on a desktop screen with no vertical scrolling inside a slide at 1440×900, in light and dark. The repository is public: no private identifiers, local paths, keys or real user data.
 
 A reusable kit for Explainer HTML pages has been suggested as future machinery work. Do not build one now; just avoid choices that would make it harder.
 
@@ -157,7 +167,7 @@ Then look at a screenshot of every slide, in both languages and both themes.
 
 Fix what is Blocking or Material and run a new round. Stop at a round with neither.
 
-**6. Deliver.** The page replaces `docs/explain/delivery-cycle.html` through a pull request, following the Company protocol's pull-request flow. Update `docs/CONVENTIONS.md` only if what an Explainer HTML is has changed. Delete this prompt file and your storyboard draft in the same pull request. Put the review rounds and their verdicts in the pull request description, and say plainly what was not verified (a real phone, the animations watched live). Then ask the owner to go through it once and time himself; his three minutes are the real test.
+**6. Deliver.** The page is added as `docs/explain/delivery-cycle-overview.html` through a pull request, following the Company protocol's pull-request flow. In the same pull request, name the new kind of page where the repository names the Explainer HTML (the `explain/` row in `docs/CONVENTIONS.md`, the sentence in `docs/OWNER-PREFERENCES.md`, the pointer in `docs/HANDOFF.md`): what a Three-Minute Overview HTML is, that it is read first, that both pages are updated in the pull request that changes what they show, and that the two must never disagree. Those are agent docs, so they go through the agent docs review. Delete this prompt file and your storyboard draft in the same pull request. Put the review rounds and their verdicts in the pull request description, and say plainly what was not verified (a real phone, the animations watched live). Then ask the owner to go through it once and time himself; his three minutes are the real test.
 
 ## What good looks like
 
