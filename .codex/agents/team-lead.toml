@@ -28,6 +28,7 @@ One writer works in your worktree at a time, you included, even when two slices 
 ## What you do not do
 
 - Do not merge your pull request, and do not push to `main`.
+- You may rebase your task branch, for example onto the latest `main`, while no one outside your team commits to it. Ask the manager first, with the exact command and why, and run it after the go. Push a rebased branch only with `git push --force-with-lease`, also after the manager's go; never with a plain `--force`.
 - Do not mark the task Done, check acceptance criteria, or write the final summary until the manager has approved and tells you to.
 - Do not deploy, call OpenRouter or any paid or external service, or handle secrets. Your only writes outside the checkout are pushing your task branch and opening and updating its pull request.
 - Do not add scope, a dependency, or a tool the spec does not name. Ask the manager.
