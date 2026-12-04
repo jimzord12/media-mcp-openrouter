@@ -31,7 +31,8 @@ Working record of the design conversation started from [the session prompt](arch
 | M6 | Who runs each phase | Role map in section M. | Agreed |
 | T1 | What a Task is | A definition an agent can check, in section T. The five tests hold; the limits are set by T2. | Agreed |
 | T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. Agreed after the manager's push-back: up to 5 criteria and up to 8 files, in a metadata block at the top of the Task definition file. See section T. | Agreed |
-| W1 | How a Task is worked | A Task Way per project, in section W. | Proposed, owner to confirm |
+| W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
+| W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Proposed, owner to confirm |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
@@ -286,3 +287,19 @@ W1, proposed: a **Task Way** is a Stage Template whose Steps say how one Task go
 Choosing per Task: the Team lead may pick a stricter Way than the project default for a risky Task, never a looser one, and says why in the Task. The push-back: a free choice per Task makes every Task a judgment call and muddies the S10 measurements, because results would mix Ways.
 
 Subject 6 (the Tester who writes tests without seeing the code) plugs into Test First and Contract First as a change to who runs the test Steps, not as a fourth Way.
+
+W1, agreed with the owner's change: **Contract First is the default.** The Team lead may pick Test First or Build then Test for a Task only by showing why, against the signals in W2. This replaces "stricter only". The owner expects the Team lead to pick a looser Way most of the time; the default is the safe fall-back when it is not sure.
+
+W2, proposed: the signals. The Team lead answers them for each Task and writes the answers in the Task, one line each.
+
+**Contract First stays** if any of these is true:
+
+1. The Task adds or changes an interface something else uses: another Task, another Milestone, or an outside caller (a public API, a tool schema, a database schema, a file format).
+2. The Task touches authentication, permissions, money or cost, or deletes data.
+3. A criterion is about errors that cross a boundary (what a caller sees when something fails).
+
+**Test First** is allowed when none of the above is true and every criterion is a behaviour a test can check before the code exists.
+
+**Build then Test** is allowed only when, in addition, the behaviour cannot usefully be tested before the code exists: visual layout, wiring that only joins finished parts, or a spike whose code is thrown away.
+
+The manager's push-back: if the answers become copy-pasted boilerplate, the default means nothing. Two guards: the answers are one line per signal, quick to write and to check, and the Manager's Examine looks at them. Recording the Way and its answers in every Task also gives S10 a variable to measure: whether looser Ways chosen this way cost quality.
