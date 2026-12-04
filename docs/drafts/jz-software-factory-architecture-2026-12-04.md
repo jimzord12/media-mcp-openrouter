@@ -33,6 +33,7 @@ Working record of the design conversation started from [the session prompt](arch
 | T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. Agreed after the manager's push-back: up to 5 criteria and up to 8 files, in a metadata block at the top of the Task definition file. See section T. | Agreed |
 | W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
 | W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Agreed |
+| B1 | The blind Tester and the Referee | The owner's design, in section B. Open: where the Referee sits (three or four levels). | Proposed, owner to confirm |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
@@ -303,3 +304,30 @@ W2, agreed: the signals. The Team lead answers them for each Task and writes the
 **Build then Test** is allowed only when, in addition, the behaviour cannot usefully be tested before the code exists: visual layout, wiring that only joins finished parts, or a spike whose code is thrown away.
 
 The manager's push-back: if the answers become copy-pasted boilerplate, the default means nothing. Two guards: the answers are one line per signal, quick to write and to check, and the Manager's Examine looks at them. Recording the Way and its answers in every Task also gives S10 a variable to measure: whether looser Ways chosen this way cost quality.
+
+## B. The blind Tester and the Referee (in progress)
+
+The owner's design, to be designed and not argued away: the Tester writes tests from the same context as the Implementer without seeing the code; a new agent joins code and tests, runs them, and judges which side a failure belongs to, so the Team lead's context stays clean.
+
+What the tools support, checked first:
+
+- Codex: deeper nesting works; the protocol uses three levels by choice (`docs/company-protocol/codex.md`, Limits).
+- Claude Code: three levels are proven (Manager, Team lead, Engineers; `docs/company-protocol/claude-code.md`, Limits). A fourth is not verified.
+
+B1, proposed:
+
+- The input of both Engineers is the Task's contract (Contract First) or its criteria (Test First). The Implementer never sees the tests; the Tester never sees the code. Each works in its own worktree.
+- The **Referee** (new role) joins both, runs the tests, and gives the Team lead one verdict: green, or each failure with its side.
+  - Code side: the code breaks the contract. Back to the Implementer, with the failing case described in contract terms, not the test's code, so the Implementer cannot write to the test.
+  - Test side: the test asserts something the contract does not say. Back to the Tester, with the clause it misread.
+  - Contract side: the contract allows both readings. Up to the Team lead, who fixes the contract; both sides then rework.
+- At most 3 Referee rounds per Task; the fourth goes to the Team lead. Like the Task limits, the number sits in the metadata block.
+- Build then Test keeps today's way: the Implementer writes its own tests. No blind Tester, no Referee.
+- Today's `tester` profile (edge cases after implementing, by mutation) is a different job. Whether it stays, after the Referee's green, is left for subject 7 or the protocol.
+
+Open: where the Referee sits.
+
+- **A, three levels:** the Team lead starts the Implementer and the Tester in parallel, then the Referee with both results. The Referee is a sibling, not a parent. Works today in both tools.
+- **B, four levels (the owner's shape):** the Team lead starts a Referee that starts both Engineers and runs the whole loop. The Team lead's context is cleaner still (one brief, one verdict). Works in Codex; Claude Code needs a spike.
+
+Cost of B1: one more agent per Task, and the two Engineers' runs in parallel. Gain: tests that come from the contract, not from the code.
