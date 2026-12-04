@@ -1,11 +1,11 @@
 ---
 id: TASK-8
 title: Accept user-bound mobile image uploads
-status: In Progress
+status: Done
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-04T21:17:13Z'
+updated_date: '2026-12-04T21:18:40Z'
 labels: []
 dependencies:
   - TASK-5
@@ -24,9 +24,9 @@ Claude custom connector file transfer is limited. The owner approved a small mob
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Short-lived user-bound links accept bounded PNG, JPEG and WebP files and assign first frame, last frame and reference roles.
-- [ ] #2 The user gets input references that cannot be used by another account. Invalid content, oversize files and unsafe URLs are rejected.
-- [ ] #3 Unclaimed and consumed inputs are cleaned up. Preserve verified native transfer paths when available and record any limitations.
+- [x] #1 Short-lived user-bound links accept bounded PNG, JPEG and WebP files and assign first frame, last frame and reference roles.
+- [x] #2 The user gets input references that cannot be used by another account. Invalid content, oversize files and unsafe URLs are rejected.
+- [x] #3 Unclaimed and consumed inputs are cleaned up. Preserve verified native transfer paths when available and record any limitations.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -70,3 +70,9 @@ Round 2 correction: upload reservations record their storage namespace before an
 
 Round 3 APPROVE on 4f6f213: zero Critical, Required and Optional findings; two FYIs confirm earlier corrections. All three criteria proven by independent review. Nine of nine independently chosen mutations caught. Final verification: root 28 tests, shared 606 unit and 110 PostgreSQL integration tests, lint with five canaries, typecheck, build and Drizzle migration checks passed. Final Compose smoke passed all 25 checks on PostgreSQL 18.7, recording all six migrations; compiled Linux runtime preserved PNG, JPEG and WebP bytes. Desktop Chromium at 390 by 844 uploaded a synthetic last frame and authenticated MCP inspection resolved it on the final implementation.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Added account-bound, single-use mobile image links and reference inspection for bounded PNG/JPEG/WebP, with PostgreSQL ownership and reservations tied to the private storage target. Verified desktop Chromium upload at mobile width, 606 unit, 110 integration, 28 Sites/profile and 25 Compose checks; three independent reviews culminated in approval. Native shared attachments remain TASK-2, durable video consumption TASK-9, live storage readiness TASK-14.
+<!-- SECTION:FINAL_SUMMARY:END -->
