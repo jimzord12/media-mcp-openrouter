@@ -77,7 +77,7 @@ Whoever spawns the implementer also runs the review loop and collects the eviden
 7. **Manager** reads the diff on the pull request and examines the evidence as a skeptic. What does not hold goes back to the same team lead as a message, and the team lead pushes fixes to the same branch.
 8. **Manager** approves. The team lead then records the manager's final summary, checks the acceptance criteria the manager confirmed, and marks the task Done, as the last commit on the branch.
 9. **Manager** squash-merges the pull request, deletes the remote branch, and tells the team lead.
-10. **Team lead** cleans up after itself and confirms: a worktree it created itself is removed first (`git worktree remove`, then `git worktree prune`), the local task branch is deleted, stale remote references are pruned (`git fetch --prune`), and any scratch copies, containers or databases it started are gone. It asks to be released.
+10. **Team lead** cleans up after itself and confirms: a worktree it created itself is removed first (`git worktree remove`, then `git worktree prune`), the local task branch is deleted, stale remote references are pruned (`git fetch --prune`), and any test reports, scratch copies, containers or databases it started are gone. It asks to be released.
 11. **Manager** verifies the cleanup with `git worktree list`, `git branch --all` and the container list, removes a worktree the harness created for the team lead, releases the team lead by not continuing it again, and reports the milestone to the owner.
 
 The team lead never merges its own pull request, and never marks its task Done before the manager approves.
@@ -176,12 +176,14 @@ The manager decides on the owner's behalf, including major technical decisions: 
 
 The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a branch and force-pushing it as the Rebase rule says, under that rule in [the pull-request flow](#pull-requests); the manager approves those, not the owner.
 
+Removing **test artifacts**, what agents created for testing in a piece of work, is also the manager's decision, not the owner's, because nothing in them is anyone's work and a rerun recreates them: test reports, the mutation runner's scratch copies (removed in the two steps that "Mutation checks" in `.claude/agents/task-reviewer.md` gives, never in one), the Compose smoke test's stack, and the containers, networks, volumes and scratch databases an agent started. So is **the task's cleanup** at steps 10 and 11: its worktree, its local branch, and its test artifacts. A team lead runs its step-10 cleanup without asking. Earlier in the task, it asks the manager before removing a test artifact and before each smoke run, because a copy or stack may belong to a run still going; the manager may approve a task's smoke runs at once, for example in the brief. Anything else stays under "Destructive" below.
+
 These always go to the owner first:
 
 - A real OpenRouter generation outside the local test runs that [the owner preferences](../OWNER-PREFERENCES.md#testing-with-real-money) allow, or any other spending.
 - Any other write outside this checkout: a direct or forced push to `main`, a release, a deployment, a change to repository settings, or a message to anyone.
 - Secrets, accounts, sign-ins, and anything that needs the owner's device.
-- Destructive or irreversible actions, such as deleting data or rewriting published history outside the Rebase rule.
+- Destructive or irreversible actions, such as deleting data or rewriting published history, outside the Rebase rule, the test artifacts and the task's cleanup above.
 - A change to the approved V1 scope or to a decision recorded in the spec.
 - A change to this protocol or to the agent instruction files.
 
