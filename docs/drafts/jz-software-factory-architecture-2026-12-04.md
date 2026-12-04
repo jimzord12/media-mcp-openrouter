@@ -15,7 +15,7 @@ Working record of the design conversation started from [the session prompt](arch
 | A7 | Skills in the templates | The owner wants the skills an element uses, each skill's input and output, and their order and parallelism captured. Decided: no separate skill graph. One Step uses at most one skill; input, output, order and parallelism live on the Steps (see below). | Agreed (manager's proposal) |
 | A8 | JZ Software Factory as a framework | Grown in this repository as its own top-level directory: an opinionated core plus a small set of project choices (like Next.js). Version 1 meets the owner's needs only, with just enough flexibility to experiment (for example Osmani's skills in one project, Matt Pocock's in another). | Agreed in principle; the manager's cautions below |
 | P1 | Planning Input Kinds | Planning accepts a fixed list of input kinds, named so an agent knows what can arrive (below). Not a schema. Each input has one kind (Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction) and one source (Owner, Users, Delivery); see "P1 revised" below. | Agreed |
-| P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report (the manager's push-back, owner to confirm). | Agreed, one point open |
+| P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
 
@@ -110,7 +110,7 @@ Which Stages each input kind runs:
 |---|---|---|---|---|---|
 | Feature Request | yes | yes | yes | new spec or section | Owner |
 | Enhancement Request | yes | yes, short | yes | delta spec | Owner |
-| Bug Report | yes | no | no (proposed; owner to confirm) | delta spec: expected versus actual | Manager (the spec does not change) |
+| Bug Report | yes | no | no | delta spec: expected versus actual | Manager (the spec does not change) |
 | Performance Report | yes | yes, short: the target | yes | delta spec with a measurable target | Owner |
 | Spec Correction | yes | yes, short: the missing decision | yes | spec edit | Owner |
 
