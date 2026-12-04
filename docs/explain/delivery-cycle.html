@@ -865,8 +865,8 @@
             <span class="rd el">Η κύρια AI session που μιλάς. Σχεδιάζει, δίνει brief σε έναν Team lead ανά Milestone, ελέγχει, κάνει merge, σου κάνει report.</span>
             <span class="ans a2"><span class="en">answered here</span><span class="el">απαντήθηκε εδώ</span></span></div>
           <div class="rung" style="--c:var(--lead)"><span class="rn"><i></i>Team lead</span>
-            <span class="rd en">One AI agent for one Milestone, with two jobs:<span class="jobs"><span class="job"><b>Supervises the Milestone</b><span class="jd">owns it from plan to merged pull request: splits it into Tasks, briefs the Engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, cleans up.</span></span><span class="job"><b>Context bank of the Milestone</b><span class="jd">researches once and gives each Engineer only the slice it needs. <span class="tag-ag">agreed design</span></span></span></span></span>
-            <span class="rd el">Ένας AI agent για ένα Milestone, με δύο δουλειές:<span class="jobs"><span class="job"><b>Επιβλέπει το Milestone</b><span class="jd">το έχει από το plan μέχρι το merged pull request: το χωρίζει σε Tasks, δίνει briefs στους Engineers, ελέγχει τη δουλειά τους, τρέχει το review loop, μαζεύει το evidence, ανοίγει το pull request, καθαρίζει.</span></span><span class="job"><b>Context bank του Milestone</b><span class="jd">κάνει την έρευνα μία φορά και δίνει σε κάθε Engineer μόνο το κομμάτι που χρειάζεται. <span class="tag-ag">agreed design</span></span></span></span></span>
+            <span class="rd en">One AI agent for one Milestone, with two jobs:<span class="jobs"><span class="job"><b>Supervises the Milestone</b><span class="jd">owns it from plan to merged pull request: splits it into Tasks, briefs the Engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, cleans up.</span></span><span class="job"><b>Context bank of the Milestone <span class="tag-ag">agreed design</span></b><span class="jd">researches once and gives each Engineer only the slice it needs.</span></span></span></span>
+            <span class="rd el">Ένας AI agent για ένα Milestone, με δύο δουλειές:<span class="jobs"><span class="job"><b>Επιβλέπει το Milestone</b><span class="jd">το έχει από το plan μέχρι το merged pull request: το χωρίζει σε Tasks, δίνει briefs στους Engineers, ελέγχει τη δουλειά τους, τρέχει το review loop, μαζεύει το evidence, ανοίγει το pull request, καθαρίζει.</span></span><span class="job"><b>Context bank του Milestone <span class="tag-ag">agreed design</span></b><span class="jd">κάνει την έρευνα μία φορά και δίνει σε κάθε Engineer μόνο το κομμάτι που χρειάζεται.</span></span></span></span>
             <span class="ans a1"><span class="en">answered here</span><span class="el">απαντήθηκε εδώ</span></span></div>
           <div class="rung" style="--c:var(--eng)"><span class="rn"><i></i>Engineers</span>
             <span class="rd"><span class="rc eng"><i></i>Implementer</span><span class="rc eng"><i></i>Tester</span><span class="rc eng"><i></i>Polisher</span><span class="rc eng"><i></i>Reviewer</span><span class="rc eng"><i></i>Scout</span> <span class="tag-ag">Scout: agreed design</span><br>
@@ -1128,7 +1128,7 @@
         <div class="def wide"><div class="dt">🗒️ Milestone Notes <span class="tag-ag">agreed design</span></div>One page, written by the Team lead, updated at each Task completion, trimmed before the pull request. Holds only four things:
           <ul><li>rejected options and why</li><li>traps that were hit</li><li>what was left out on purpose</li><li>how to prove the work</li></ul>Never how the code works (the code says that) and never status (Backlog says that).</div>
         <div class="def"><div class="dt">🧾 Cost line <span class="tag-ag">agreed design</span></div>One per Assignment: tokens, tool calls, duration, brief size. Later also: starting load, exploration, building, rework. Used to learn how to size Tasks.</div>
-        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>One problem an agent met while working, with a proposed fix: <b>one finding, one file</b>. An Engineer names it in its report; the Team lead writes each real one as a file in <code>docs/improvements/</code> on the Milestone branch. It reaches the Machinery Friction Inbox when the pull request is merged. Nothing is extracted afterwards. In the Pit Stop the agents first quick-triage the Machinery Friction Inbox, then you decide the top five as Triage Cards. <span class="tag-ag">agreed design</span></div>
+        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>One problem an agent met while working, with a proposed fix: <b>one finding, one file</b>. An Engineer names it in its report; the Team lead writes each real one as a file in <code>docs/improvements/</code> on the Milestone branch.<br><span class="tag-ag">agreed design</span> It reaches the Machinery Friction Inbox when the pull request is merged. Nothing is extracted afterwards. In the Pit Stop the agents first quick-triage the Machinery Friction Inbox, then you decide the top five as Triage Cards.</div>
         <div class="def"><div class="dt">✅ Evidence <span class="tag-pr">in the protocol today</span></div>For each acceptance criterion, the test or command that proves it. The Manager examines it as a skeptic.</div>
         <div class="def"><div class="dt">✉️ Milestone report <span class="tag-pr">in the protocol today</span></div>What the Manager sends you at Close: what was delivered, the Evidence in brief, decisions taken for you, the pull request, what is next.</div>
       </div>
@@ -1143,7 +1143,7 @@
         <div class="def wide"><div class="dt">🗒️ Milestone Notes <span class="tag-ag">agreed design</span></div>Μία σελίδα, γραμμένη από τον Team lead, ενημερώνεται σε κάθε Task που τελειώνει, κόβεται πριν το pull request. Κρατά μόνο τέσσερα πράγματα:
           <ul><li>επιλογές που απορρίφθηκαν και γιατί</li><li>παγίδες που βρέθηκαν</li><li>τι αφέθηκε έξω επίτηδες</li><li>πώς αποδεικνύεται η δουλειά</li></ul>Ποτέ πώς δουλεύει ο κώδικας (το λέει ο κώδικας) και ποτέ status (το λέει το Backlog).</div>
         <div class="def"><div class="dt">🧾 Cost line <span class="tag-ag">agreed design</span></div>Ένα ανά Assignment: tokens, tool calls, διάρκεια, μέγεθος brief. Αργότερα και: αρχικό φορτίο, εξερεύνηση, χτίσιμο, rework. Από αυτά μαθαίνουμε πώς να βγάζουμε μέγεθος στα Tasks.</div>
-        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>Ένα πρόβλημα που βρήκε ένας agent ενώ δούλευε, με μια προτεινόμενη λύση: <b>ένα εύρημα, ένα αρχείο</b>. Ένας Engineer το αναφέρει στο report του· ο Team lead γράφει κάθε πραγματικό ως αρχείο στο <code>docs/improvements/</code> στο branch του Milestone. Φτάνει στο Machinery Friction Inbox όταν γίνει merge το pull request. Τίποτα δεν εξάγεται μετά. Στο Pit Stop οι agents κάνουν πρώτα quick triage στο Machinery Friction Inbox, μετά εσύ αποφασίζεις τα πέντε πρώτα ως Triage Cards. <span class="tag-ag">agreed design</span></div>
+        <div class="def"><div class="dt">⚠️ Friction Report <span class="tag-pr">in the protocol today</span></div>Ένα πρόβλημα που βρήκε ένας agent ενώ δούλευε, με μια προτεινόμενη λύση: <b>ένα εύρημα, ένα αρχείο</b>. Ένας Engineer το αναφέρει στο report του· ο Team lead γράφει κάθε πραγματικό ως αρχείο στο <code>docs/improvements/</code> στο branch του Milestone.<br><span class="tag-ag">agreed design</span> Φτάνει στο Machinery Friction Inbox όταν γίνει merge το pull request. Τίποτα δεν εξάγεται μετά. Στο Pit Stop οι agents κάνουν πρώτα quick triage στο Machinery Friction Inbox, μετά εσύ αποφασίζεις τα πέντε πρώτα ως Triage Cards.</div>
         <div class="def"><div class="dt">✅ Evidence <span class="tag-pr">in the protocol today</span></div>Για κάθε acceptance criterion, το test ή το command που το αποδεικνύει. Ο Manager το εξετάζει με καχυποψία.</div>
         <div class="def"><div class="dt">✉️ Milestone report <span class="tag-pr">in the protocol today</span></div>Αυτό που σου στέλνει ο Manager στο Close: τι παραδόθηκε, το Evidence σύντομα, αποφάσεις που πάρθηκαν για σένα, το pull request, τι ακολουθεί.</div>
       </div>
@@ -1203,7 +1203,8 @@
 
 <script>
 /* ======================= LANGUAGE ======================= */
-const TITLE = { en: 'The Delivery Cycle', el: 'Το Delivery Cycle' };
+// The owner's name for this page, in both languages; the brand in the top bar stays "The Delivery Cycle".
+const TITLE = { en: 'Delivery Cycle Explainer HTML', el: 'Delivery Cycle Explainer HTML' };
 const LANG_KEY = 'delivery-cycle-lang';
 let lang = 'el';
 try { const saved = localStorage.getItem(LANG_KEY); if (saved === 'en' || saved === 'el') lang = saved; } catch (e) {}
@@ -1617,7 +1618,7 @@ const QUIZ = () => [
     q: L('At one Pit Stop you gave Fix Now both to a two-line fix and to a redesign. Why is that fine?', 'Σε ένα Pit Stop έδωσες Fix Now και σε μια διόρθωση δύο γραμμών και σε ένα redesign. Γιατί αυτό είναι εντάξει;'),
     opts: [
       { t: L('It is not fine: the redesign should be Schedule, because its Complexity is Large.', 'Δεν είναι εντάξει: το redesign έπρεπε να είναι Schedule, γιατί το Complexity του είναι Large.'), why: L('The outcome is never about size. Complexity records size separately; the outcome says when.', 'Το outcome δεν αφορά ποτέ το μέγεθος. Το Complexity κρατά το μέγεθος χωριστά· το outcome λέει πότε.') },
-      { t: L('Fix Now skips the Milestone Flow, so how big each fix is no longer matters.', 'Το Fix Now παρακάμπτει το Milestone Flow, άρα το μέγεθος κάθε διόρθωσης δεν μετράει.'), why: L('Every Machinery Improvement Order runs through the same Milestone Flow, review and all.', 'Κάθε Machinery Improvement Order περνά από το ίδιο Milestone Flow, με review και όλα.') },
+      { t: L('Fix Now skips the Milestone Flow, so how big each fix is no longer matters.', 'Το Fix Now παρακάμπτει το Milestone Flow, άρα το μέγεθος κάθε διόρθωσης δεν μετράει.'), why: L('Every Machinery Improvement Order runs through the same Milestone Flow; it skips nothing.', 'Κάθε Machinery Improvement Order περνά από το ίδιο Milestone Flow· δεν παρακάμπτει τίποτα.') },
       { t: L('The outcome says when, not how big; the Repair Team lead sizes and groups the work.', 'Το outcome λέει πότε, όχι πόσο μεγάλο· ο Team lead του Repair κρίνει μέγεθος και ομαδοποιεί.'), why: L('Both matter to you before the next product Milestone. Sizing is the Team lead\'s job in Repair: it can split the redesign and fold the two-line fix in with other Machinery Improvement Orders.', 'Και τα δύο σε νοιάζουν πριν το επόμενο product Milestone. Το μέγεθος είναι δουλειά του Team lead στο Repair: μπορεί να σπάσει το redesign και να βάλει τη μικρή διόρθωση μαζί με άλλα Machinery Improvement Orders.') },
       { t: L('Fix Now means the Manager fixes both directly, so sizing is the Manager\'s job.', 'Fix Now σημαίνει ότι ο Manager τα διορθώνει απευθείας, άρα το μέγεθος είναι δικό του θέμα.'), why: L('Fix Now becomes a Machinery Improvement Order due now; one Team lead takes them all in Repair.', 'Το Fix Now γίνεται Machinery Improvement Order για τώρα· ένας Team lead τα παίρνει όλα στο Repair.') }],
     right: 2, back: { label: L('Flows · A · Repair', 'Flows · A · Repair'), page: 'flows', scen: 'a', idx: 10 } },
@@ -1627,7 +1628,7 @@ const QUIZ = () => [
       { t: L('Nothing changes: a Catch-up happens only every third Delivery Cycle, not before.', 'Τίποτα: Catch-up γίνεται μόνο κάθε τρίτο Delivery Cycle, όχι νωρίτερα.'), why: L('There are two triggers: every third Delivery Cycle, or as soon as the Machinery Friction Inbox passes 15 Friction Reports. 17 passes 15.', 'Υπάρχουν δύο αφορμές: κάθε τρίτο Delivery Cycle, ή μόλις το Machinery Friction Inbox ξεπεράσει τα 15 Friction Reports. Το 17 ξεπερνά το 15.') },
       { t: L('It becomes a Catch-up: no Skip, so the Machinery Friction Inbox ends empty.', 'Γίνεται Catch-up: χωρίς Skip, άρα το Machinery Friction Inbox αδειάζει.'), why: L('Passing 15 triggers a Catch-up, whatever the cycle number. Skip is not allowed, so every Friction Report is fixed, scheduled or declined.', 'Το πέρασμα των 15 φέρνει Catch-up, όποιος κι αν είναι ο αριθμός του κύκλου. Δεν επιτρέπεται Skip, άρα κάθε Friction Report διορθώνεται, προγραμματίζεται ή απορρίπτεται.') },
       { t: L('You decide the top five Triage Cards; the other 12 wait for the next Pit Stop.', 'Αποφασίζεις τις πέντε πρώτες Triage Cards· τα άλλα 12 περιμένουν το επόμενο Pit Stop.'), why: L('That is a normal Pit Stop. Past 15 the Pit Stop becomes a Catch-up.', 'Αυτό είναι κανονικό Pit Stop. Πάνω από 15 το Pit Stop γίνεται Catch-up.') },
-      { t: L('The Manager declines the two oldest Friction Reports to get back under 15.', 'Ο Manager κάνει Decline τα δύο παλιότερα Friction Reports για να πέσει κάτω από 15.'), why: L('The Manager closes only duplicates and already-solved Friction Reports. Every other outcome is yours.', 'Ο Manager κλείνει μόνο τα διπλά και τα ήδη λυμένα Friction Reports. Κάθε άλλο outcome είναι δικό σου.') }],
+      { t: L('The Manager declines the two oldest Friction Reports to get back under 15.', 'Ο Manager κάνει Decline τα δύο παλιότερα Friction Reports για να πέσει κάτω από 15.'), why: L('Passing 15 already made this Pit Stop a Catch-up; declining two afterwards does not undo it. The Manager may decline Friction Reports below your top five on their merits, never to get under a count.', 'Το πέρασμα των 15 έκανε ήδη αυτό το Pit Stop Catch-up· ένα Decline σε δύο μετά δεν το αναιρεί. Ο Manager μπορεί να κάνει Decline σε Friction Reports κάτω από τις πέντε πρώτες σου με βάση την αξία τους, ποτέ για να πέσει κάτω από έναν αριθμό.') }],
     right: 1, back: { label: L('Flows · E · Owner Decision', 'Flows · E · Owner Decision'), page: 'flows', scen: 'e', idx: 2 } }
 ];
 
@@ -1707,7 +1708,8 @@ function showPic(i, opts = {}) {
     if (tag) { tag.replaceWith(wrap); wrap.append(tag, slot); } else { pane.querySelector('.pph').appendChild(wrap); wrap.append(slot); }
   }
   placeBubbles();
-  armReplay(pane, slot);
+  // A language switch redraws the same drawing: keep a finished one finished, with its Replay button.
+  if (!(opts.keep && pane.classList.contains('ended'))) armReplay(pane, slot);
   $$('.ptab').forEach(t => t.classList.toggle('on', +t.dataset.p === i));
   $('#pprev').disabled = i === 0;
   $('#pprev').textContent = L('← Back', '← Πίσω');
@@ -2019,7 +2021,7 @@ function setLang(l) {
   try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
   $$('#langsw button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   quiet = true;
-  buildChapters(); buildPicTabs(); showPic(curPic); buildTabs(); showTab(curTab); controls(); render(); quizRender(); progress();
+  buildChapters(); buildPicTabs(); showPic(curPic, { keep: true }); buildTabs(); showTab(curTab); controls(); render(); quizRender(); progress();
   quiet = false;
 }
 $$('#langsw button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
