@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@task-8-lead'
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-04T21:10:42Z'
+updated_date: '2026-12-04T21:17:13Z'
 labels: []
 dependencies:
   - TASK-5
@@ -67,4 +67,6 @@ Round 1 corrections: disabled live storage refuses link issuance and existing-li
 Round 2 confirmed all three earlier findings fixed and caught all eight independent mutations, including removal of the quota lock. A new Critical finding remains: an expired or incomplete input could be treated as reclaimed by a different storage target, freeing its reservation while the original object still existed. Reserving with a stable storage target identity and validating it during reads and reclamation is in progress.
 
 Round 2 correction: upload reservations record their storage namespace before any PUT. The service matches the configured target before inspecting, reading, claiming or reclaiming a record. Changed or disabled storage preserves pending and finalized obligations and their reserved bytes. The original target can resume cleanup, including after credential rotation. Migration 0005 retains early development records with an unknown namespace for operator reconciliation and preserves existing TASK-7 data. Tests passed for clean and populated migration paths, 606 unit tests and 110 PostgreSQL integration tests.
+
+Round 3 APPROVE on 4f6f213: zero Critical, Required and Optional findings; two FYIs confirm earlier corrections. All three criteria proven by independent review. Nine of nine independently chosen mutations caught. Final verification: root 28 tests, shared 606 unit and 110 PostgreSQL integration tests, lint with five canaries, typecheck, build and Drizzle migration checks passed. Final Compose smoke passed all 25 checks on PostgreSQL 18.7, recording all six migrations; compiled Linux runtime preserved PNG, JPEG and WebP bytes. Desktop Chromium at 390 by 844 uploaded a synthetic last frame and authenticated MCP inspection resolved it on the final implementation.
 <!-- SECTION:NOTES:END -->
