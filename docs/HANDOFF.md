@@ -49,6 +49,7 @@ TASK-6 was the first task under the protocol. The team lead and engineer flow, t
 - Prefers plain language and a concrete example when something technical needs a decision.
 - Engineering rigor is balanced, for a hobby service with a few trusted users. Money, other users' data, secrets and saved work stay at full depth.
 - Reads short replies only, one subject each, with any decision made eye-catching. [The owner preferences](OWNER-PREFERENCES.md) give the rules.
+- On 4 December 2026 the owner agreed a new design for how the agents work (units of work, the Delivery Cycle, proof), not yet written into the protocol. Its record and its open questions are in [the machinery design draft](drafts/machinery-design-2026-12-04.md), and [the Delivery Cycle Explainer HTML](explain/delivery-cycle.html) shows it.
 - Asked for the "tech lead" to be called "team lead". Done on 2 December 2026 in the protocol, the instruction files and the profiles. Older task notes and improvement records still say "tech lead", which is the same role.
 - May use the protocol's earlier names. "First mate" means manager, "captain" means team lead, and "sailor" means engineer.
 
