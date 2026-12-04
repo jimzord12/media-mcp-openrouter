@@ -27,7 +27,8 @@ Working record of the design conversation started from [the session prompt](arch
 | M2 | The Manager is an overseer | It mostly examines other agents' work and decides; it does work itself only when starting an agent is not worth it. Planning and the other phases are run by agents it starts and whose output it examines. The owner's idea. | Agreed |
 | M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). In the CLI versions the owner will use Herdr, which makes it certain there. Left to test: the Codex app. | Agreed, to run (Codex app only) |
 | M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Agreed: **Product Analyst** (Planning Intake, Intent Interview, product side of Option Shaping) and **Solutions Architect** (technical side of Option Shaping, Spec Writing, Decomposition's Survey and Slicing), as in section M. | Agreed |
-| M5 | Stack Choices go to the owner | The owner is a full-stack web developer and wants a say in big, impactful technical choices, and may research an unfamiliar option before answering. The Solutions Architect brings a Stack Choice to the owner with a short comparison and waits; smaller library choices it decides and records. Which choices count: section M. This moves those choices from the Manager to the owner's list in decision rights. | Proposed, owner to confirm the categories |
+| M5 | Stack Choices go to the owner | The owner is a full-stack web developer and wants a say in big, impactful technical choices, and may research an unfamiliar option before answering. The Solutions Architect brings a Stack Choice to the owner with a short comparison and waits; smaller library choices it decides and records. Which choices count: section M. This moves those choices from the Manager to the owner's list in decision rights. | Agreed (9 categories) |
+| M6 | Who runs each phase | Role map in section M. | Proposed, owner to confirm |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -213,3 +214,14 @@ The examples only show what a choice in each category looks like, so an agent re
 | Testing framework | Vitest, Playwright |
 
 Everything else (a date library, a small utility) is a library choice. Cost: Planning waits while the owner researches; that is the owner's chosen trade.
+M6, proposed: who runs each phase, and what the Manager keeps.
+
+| Phase | Run by | The Manager's part |
+|---|---|---|
+| Planning | Product Analyst, then Solutions Architect (sessions the owner talks to) | Starts and briefs them; examines the Draft Spec before the owner's approval |
+| Decomposition | Solutions Architect (same session as Planning, which already holds the context) | Examines the Draft Milestone Map; approves it when the owner is not the approver |
+| Delivery | A Team lead per Milestone, with its Engineers (as today); Repair by a Team lead | Brief, Examine, merge, milestone report; runs the Pit Stop's Agent Quick Triage and brings the Triage Cards to the owner |
+| Release | Release Engineer (new role) | Examines the Release Candidate before the owner's Deploy Approval; reports the Release |
+| Feedback | Product Analyst, in a session of its own outside any batch, started by the owner | None: Feedback is outside a batch, so outside a Manager's life |
+
+The Manager keeps: starting and briefing each role, examining each phase's output, decisions on the owner's behalf, merging, reports, the Pit Stop's triage, and a closing report when its Release Batch ends. It hands off every piece of hands-on work. New roles: Product Analyst, Solutions Architect, Release Engineer. Cost: three more agent starts per batch, each re-reading its own instructions; the gain is a Manager whose context holds only briefs, examinations and decisions.
