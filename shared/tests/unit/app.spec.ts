@@ -1,10 +1,19 @@
 import { DrizzleQueryError } from 'drizzle-orm/errors';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { callerIdentityHeaders } from '../../src/auth/middleware.ts';
 import { issueToken } from '../../src/auth/secrets.ts';
 import type { Readiness } from '../../src/db/client.ts';
 import { AppError } from '../../src/errors.ts';
-import { adminToken, buildTestApp, principal, type TestApp, unused, userToken } from '../support/app.ts';
+import {
+  adminToken,
+  buildTestApp,
+  principal,
+  stubUploads,
+  type TestApp,
+  testOrigin,
+  unused,
+  userToken,
+} from '../support/app.ts';
 import { type ConnectMode, connectClient, initializeRequest, postMcp } from '../support/mcp.ts';
 
 const testApp = (readiness: Readiness = { ready: true }) => buildTestApp({ checkReadiness: async () => readiness }).app;
@@ -36,6 +45,31 @@ describe('health routes', () => {
     const response = await testApp().request('/nope');
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: { code: 'not_found', message: 'Not found' } });
+  });
+});
+
+describe('mobile upload request preflight', () => {
+  it('refuses an ineligible grant without pulling a request body', async () => {
+    const isGrantEligible = vi.fn(async () => false);
+    const { app } = buildTestApp({ uploads: { ...stubUploads, isGrantEligible } });
+    const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => controller.close());
+    const url = `${testOrigin}/uploads/open`;
+    const grant = 'mmug_' + 'A'.repeat(43);
+    const init = {
+      method: 'POST',
+      headers: {
+        origin: testOrigin,
+        'content-type': 'image/png',
+        'x-upload-grant': grant,
+        'x-upload-role': 'reference',
+      },
+      body: new ReadableStream({ pull }, { highWaterMark: 0 }),
+      duplex: 'half' as const,
+    };
+    const response = await app.fetch(new Request(url, init));
+    expect(response.status).toBe(404);
+    expect(isGrantEligible).toHaveBeenCalledExactlyOnceWith(grant);
+    expect(pull).not.toHaveBeenCalled();
   });
 });
 
@@ -71,6 +105,8 @@ describe('MCP endpoint', () => {
       'set_openrouter_key',
       'replace_openrouter_key',
       'clear_openrouter_key',
+      'create_upload_link',
+      'inspect_upload',
     ]);
     await client.close();
   });

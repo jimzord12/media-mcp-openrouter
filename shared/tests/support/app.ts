@@ -3,6 +3,7 @@ import { issueToken } from '../../src/auth/secrets.ts';
 import type { SettingsAccess } from '../../src/auth/settings-access.ts';
 import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import type { KeyStore } from '../../src/openrouter/key-store.ts';
+import type { UploadService } from '../../src/uploads/service.ts';
 import type { UserService } from '../../src/users/service.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
 import { type CapturedLog, captureLog } from './log.ts';
@@ -27,6 +28,17 @@ export const stubUsers: UserService = {
 };
 
 export const stubFixtureJobs: FixtureJobService = { submit: unused, lookup: unused };
+
+export const stubUploads: UploadService = {
+  issueGrant: unused,
+  isGrantEligible: unused,
+  saveUpload: unused,
+  inspect: unused,
+  claim: unused,
+  readClaimed: unused,
+  releaseConsumed: unused,
+  cleanup: unused,
+};
 
 export const stubKeyStore: KeyStore = { status: unused, readCurrent: unused, change: unused, readForJob: unused };
 
@@ -54,6 +66,7 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}): { app: T
     keyStore: stubKeyStore,
     settingsAccess: stubSettingsAccess,
     openRouter: createFakeOpenRouterClient(),
+    uploads: stubUploads,
     ...overrides,
   });
   return { app, log };

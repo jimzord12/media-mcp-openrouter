@@ -7,6 +7,8 @@ import type { Logger } from '../logger.ts';
 import type { OpenRouterClient } from '../openrouter/client.ts';
 import type { KeyStore } from '../openrouter/key-store.ts';
 import { registerKeyTools } from '../openrouter/tools.ts';
+import type { UploadService } from '../uploads/service.ts';
+import { registerUploadTools } from '../uploads/tools.ts';
 import type { Principal } from '../users/service.ts';
 import type { FixtureJobService } from '../videos/fixture-jobs.ts';
 import { registerVideoTools } from '../videos/tools.ts';
@@ -21,17 +23,19 @@ export interface McpDependencies {
   keyStore: KeyStore;
   settingsAccess: SettingsAccess;
   openRouter: OpenRouterClient;
+  uploads: UploadService;
 }
 
 const callerSchema = z.object({
   principal: z.object({ userId: z.uuid(), label: z.string() }),
   requestId: z.string(),
+  mcpTokenHash: z.string().regex(/^[0-9a-f]{64}$/),
 });
 type Caller = z.infer<typeof callerSchema>;
 
 /** The verified caller travels to the MCP layer as auth info. The token itself is left behind. */
-export function principalAuthInfo(principal: Principal, requestId: string): AuthInfo {
-  return { token: '[redacted]', clientId: principal.userId, scopes: [], extra: { principal, requestId } };
+export function principalAuthInfo(principal: Principal, requestId: string, mcpTokenHash: string): AuthInfo {
+  return { token: '[redacted]', clientId: principal.userId, scopes: [], extra: { principal, requestId, mcpTokenHash } };
 }
 
 function callerFrom(authInfo: AuthInfo | undefined): Caller {
@@ -46,7 +50,7 @@ function callerFrom(authInfo: AuthInfo | undefined): Caller {
  * This file owns the transport and the two service-level tools. Each feature module
  * registers its own tools through a `register...Tools` function.
  */
-function buildServer(deps: McpDependencies, { principal, requestId }: Caller): McpServer {
+function buildServer(deps: McpDependencies, { principal, requestId, mcpTokenHash }: Caller): McpServer {
   const server = new McpServer(serverInfo);
   const logger = deps.logger.child({ requestId, userId: principal.userId });
 
@@ -83,6 +87,13 @@ function buildServer(deps: McpDependencies, { principal, requestId }: Caller): M
     config: deps.config,
     logger,
     principal,
+  });
+  registerUploadTools(server, {
+    uploads: deps.uploads,
+    publicOrigin: deps.config.publicOrigin,
+    logger,
+    principal,
+    mcpTokenHash,
   });
 
   return server;

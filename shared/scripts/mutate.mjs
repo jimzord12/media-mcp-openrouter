@@ -1,28 +1,44 @@
 // Mutation check: applies exact-string mutations one at a time and reports which ones the tests do not catch.
 //
-//   node scripts/mutate.mjs <mutations.json> [--unit-only]    (or: pnpm run mutate ...)
+//   node scripts/mutate.mjs <mutations.json> [--unit-only] [--skip-test <pattern>]
 //
+// Write the list as a .json file, using a PowerShell single-quoted here-string to keep dollar signs literal.
 // The JSON file is an array of { "file": "src/...", "find": "<exact text>", "replace": "<exact text>", "note": "..." },
 // with file relative to shared/. find must occur exactly once in the file. The script never edits this checkout: it
 // copies shared/ to <repo root>/.review-mutate-<random>/shared (git-ignored), links node_modules into it with a
 // junction, runs the unit and, unless --unit-only, the integration project once without mutations and then once per
 // mutation, and removes the copy at the end. The integration project needs TEST_DATABASE_URL, as for test:integration.
+// --skip-test excludes full Vitest test names matching the regex from both baseline and mutation runs.
 // Exit code: 0 when every mutation was killed, 1 when one survived, was invalid or could not be tested, 2 on a failed
-// baseline.
+// baseline or invalid command-line arguments.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 
 const shared = path.resolve(import.meta.dirname, '..');
 const repoRoot = path.resolve(shared, '..');
-const args = process.argv.slice(2);
-const unitOnly = args.includes('--unit-only');
-const listFile = args.find((arg) => !arg.startsWith('--'));
-if (!listFile) {
-  console.error('Usage: node scripts/mutate.mjs <mutations.json> [--unit-only]');
-  process.exit(2);
+function commandLine() {
+  try {
+    const { values, positionals } = parseArgs({
+      options: { 'unit-only': { type: 'boolean' }, 'skip-test': { type: 'string' } },
+      allowPositionals: true,
+    });
+    const [listFile] = positionals;
+    if (!listFile || positionals.length !== 1) throw new Error('Provide exactly one mutations file.');
+    const pattern = values['skip-test'];
+    if (pattern === '') throw new Error('--skip-test needs a non-empty regular expression.');
+    // Search the entire name inside the lookahead, retaining any anchors in the supplied pattern.
+    const skipPattern = pattern === undefined ? undefined : `^(?![\\s\\S]*(?:${new RegExp(pattern).source}))`;
+    return { listFile, unitOnly: values['unit-only'], skipPattern };
+  } catch (error) {
+    console.error(error.message);
+    console.error('Usage: node scripts/mutate.mjs <mutations.json> [--unit-only] [--skip-test <pattern>]');
+    process.exit(2);
+  }
 }
+const { listFile, unitOnly, skipPattern } = commandLine();
 const mutations = JSON.parse(fs.readFileSync(path.resolve(listFile), 'utf8'));
 if (!Array.isArray(mutations)) throw new Error('The mutations file must hold a JSON array.');
 const projects = unitOnly ? ['unit'] : ['unit', 'integration'];
@@ -43,6 +59,7 @@ function runProject(project) {
   const caches = ['--no-cache', '--no-fsModuleCache', '--fsModuleCachePath=.mutate-cache', '--configLoader=native'];
   const options = [...caches, '--reporter=json'];
   const vitestArgs = ['run', '--project', project, ...options, '--outputFile=.mutate-report.json'];
+  if (skipPattern) vitestArgs.push('-t', skipPattern);
   const run = spawnSync(process.execPath, [vitest, ...vitestArgs], { cwd: scratch, encoding: 'utf8' });
   let report;
   try {
@@ -52,12 +69,15 @@ function runProject(project) {
   }
   const failures = report ? report.numFailedTestSuites + report.numFailedTests : 0;
   if (run.status === 0 && report?.success === true) return { outcome: 'passed' };
-  if (run.status !== 0 && failures > 0) {
+  if (!run.error && run.status > 0 && failures > 0) {
     const failed = report.testResults?.filter((file) => file.status === 'failed') ?? [];
-    return {
-      outcome: 'failed',
-      output: `Failed: ${failed.map((file) => path.relative(scratch, file.name)).join(', ')}`,
-    };
+    const details = failed.flatMap((file) => {
+      const tests = file.assertionResults.filter((test) => test.status === 'failed');
+      return tests.length
+        ? tests.map((test) => test.fullName)
+        : [`${path.relative(scratch, file.name)} (suite failure)`];
+    });
+    return { outcome: 'failed', output: details.join(', ') };
   }
   return { outcome: 'error', output: `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? ''}`.trim() };
 }
@@ -99,7 +119,7 @@ function check(mutation) {
 function runMutated() {
   for (const project of projects) {
     const run = runProject(project);
-    if (run.outcome === 'failed') return { result: 'killed', detail: project };
+    if (run.outcome === 'failed') return { result: 'killed', detail: `${project}: ${run.output}` };
     if (run.outcome === 'error') return { result: 'error', detail: `${project} did not run: ${tail(run.output)}` };
   }
   return { result: 'SURVIVED', detail: projects.join(' and ') };
@@ -122,10 +142,12 @@ try {
     }
   }
   if (exitCode === 0) {
-    const results = mutations.map((mutation) => ({ mutation, ...check(mutation) }));
-    for (const { mutation, result, detail } of results) {
-      console.log(`${result.padEnd(8)} ${mutation?.file}: ${label(mutation)} (${detail})`);
-    }
+    const results = mutations.map((mutation) => {
+      const { result, detail } = check(mutation);
+      const line = `${result.padEnd(8)} ${mutation?.file}: ${label(mutation)} (${detail})`;
+      console.log(line.replace(/\r?\n/g, '\\n'));
+      return { mutation, result };
+    });
     const count = (name) => results.filter((entry) => entry.result === name).length;
     console.log(
       `\n${results.length} mutations: ${count('killed')} killed, ${count('SURVIVED')} survived, ${count('invalid')} invalid, ${count('error')} errors.`,

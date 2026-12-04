@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from 'hono';
 import { AppError } from '../errors.ts';
 import type { UserEnv } from '../http/env.ts';
 import type { UserService } from '../users/service.ts';
-import { secretsMatch } from './secrets.ts';
+import { hashToken, secretsMatch } from './secrets.ts';
 
 /**
  * Headers that carry an identity on other deployments, such as the Sites ingress. This
@@ -39,9 +39,12 @@ export function requireAdmin(adminToken: string): MiddlewareHandler {
 /** Resolves `x-api-key` to an active user. The admin token is never consulted here. */
 export function requireUser(users: Pick<UserService, 'authenticate'>): MiddlewareHandler<UserEnv> {
   return async (c, next) => {
-    const principal = await users.authenticate(c.req.header('x-api-key'));
+    const token = c.req.header('x-api-key');
+    if (!token) throw unauthorized();
+    const principal = await users.authenticate(token);
     if (!principal) throw unauthorized();
     c.set('principal', principal);
+    c.set('mcpTokenHash', hashToken(token));
     await next();
   };
 }

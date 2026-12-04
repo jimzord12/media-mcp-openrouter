@@ -172,6 +172,7 @@ The key form’s existing deployment has owner-only access. Any proposal to dist
 |---|---|
 | Local tests | All 23 tests pass with the live spending-cap fix, including provider payment refusal, admission past the former cap, idempotency, ownership, quotas, media, and retention. |
 | Shared service | In `shared/`: lint, typecheck, and build are clean, and 529 unit tests and 87 integration tests pass on PostgreSQL 18. The Compose smoke run now has 25 checks. The Worker tests are unchanged. |
+| Shared upload fallback | TASK-8 exercised the upload page in desktop Chromium at a 390 by 844 viewport. A synthetic PNG uploaded as `last_frame` returned a reference that authenticated MCP inspection resolved. The Android native attachment path for the shared connector is still pending in TASK-2. |
 | Sites v12 | Owner-only visibility was confirmed. A synthetic PNG arrived byte-for-byte, and a separate lookup returned the expected MP4 digest. This proves hosted fixture transport on the existing connector. |
 | Native Android | Earlier testing on the existing Work plugin started text and first-frame image videos and looked them up later. ChatGPT re-encoded a PNG attachment as WebP. Both clips played to the end in a Chrome Custom Tab. |
 | Desktop web | An earlier inline-player attempt reported “Couldn't open app.” The host-side cause was not established. |

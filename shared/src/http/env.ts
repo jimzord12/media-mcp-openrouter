@@ -5,4 +5,4 @@ import type { Principal } from '../users/service.ts';
 export type AppEnv = { Variables: { requestId: string; logger: Logger } };
 
 /** Routes behind `requireUser`, where the signed-in principal is always set. */
-export type UserEnv = { Variables: AppEnv['Variables'] & { principal: Principal } };
+export type UserEnv = { Variables: AppEnv['Variables'] & { principal: Principal; mcpTokenHash: string } };

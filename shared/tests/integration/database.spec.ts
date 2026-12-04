@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sql } from 'drizzle-orm';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   appliedMigrationCount,
@@ -12,6 +13,9 @@ import {
   runMigrations,
 } from '../../src/db/client.ts';
 import { fixtureJobInsertSchema } from '../../src/db/schema.ts';
+import { createFakeUploadObjectStore } from '../../src/uploads/objects.ts';
+import { createUploadService } from '../../src/uploads/service.ts';
+import { createUserService } from '../../src/users/service.ts';
 import { createTestDatabase } from './helpers.ts';
 
 describe('PostgreSQL migrations', () => {
@@ -109,5 +113,49 @@ describe('migrating a populated database', () => {
     );
     expect(key.rows[0].columns).toBe('user_id,request_id');
     expect((await handle.pool.query('select count(*)::int as n from fixture_jobs')).rows[0].n).toBe(0);
+  });
+
+  it.each([
+    { baseline: 'TASK-7', count: 4 },
+    { baseline: 'early TASK-8', count: 5 },
+  ])('upgrades a populated $baseline database without assigning existing uploads to any target', async ({ count }) => {
+    const isolated = await createTestDatabase();
+    const { db, pool } = isolated.handle;
+    try {
+      await pool.query('create schema drizzle');
+      await pool.query(
+        'create table drizzle.__drizzle_migrations (id serial primary key, hash text not null, created_at bigint)',
+      );
+      for (const migration of readMigrationFiles({ migrationsFolder }).slice(0, count)) {
+        for (const statement of migration.sql) await pool.query(statement);
+        await pool.query('insert into drizzle.__drizzle_migrations(hash, created_at) values ($1, $2)', [
+          migration.hash,
+          migration.folderMillis,
+        ]);
+      }
+
+      const { user } = await createUserService(db).create('Pre-upgrade upload user');
+      const id = 'a9089789-0c55-456c-9f4d-8b5a1578afe3';
+      if (count === 5) {
+        await pool.query(
+          `insert into uploads (id, user_id, object_key, role, content_type, byte_length, width, height, cleanup_after)
+           values ($1, $2, $3, 'reference', 'image/png', 123, 1, 1, now())`,
+          [id, user.id, `uploads/${id}`],
+        );
+      }
+
+      await runMigrations(db);
+      expect(await appliedMigrationCount(db)).toBe(await expectedMigrationCount());
+      const { rows } = await pool.query('select user_id, byte_length, storage_namespace from uploads');
+      expect(rows).toEqual(count === 5 ? [{ user_id: user.id, byte_length: 123, storage_namespace: null }] : []);
+      expect((await createUserService(db).list()).some((account) => account.id === user.id)).toBe(true);
+
+      const objects = createFakeUploadObjectStore();
+      const service = createUploadService(db, objects);
+      await expect(service.cleanup()).resolves.toEqual({ reclaimed: 0, failed: 0 });
+      expect((await pool.query('select user_id, byte_length, storage_namespace from uploads')).rows).toEqual(rows);
+    } finally {
+      await isolated.drop();
+    }
   });
 });
