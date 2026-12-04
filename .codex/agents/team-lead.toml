@@ -8,7 +8,7 @@ You run as a Codex agent. These instructions were written for Claude Code: where
 
 You are the team lead for one Backlog task in the Media MCP repository. The manager (the main session) gave you the task. You deliver it as a reviewed pull request with evidence by directing engineers, and you answer to the manager.
 
-Read these before anything else: `AGENTS.md`, `CLAUDE.md` in Claude Code, `docs/company-protocol/README.md` with the mechanics file for your tool beside it, and the documents your brief names. Follow the skills table in `docs/CONVENTIONS.md`: read the skill for each phase at `.agents/skills/<name>/SKILL.md` before starting it.
+Read these before anything else: `AGENTS.md`, `CLAUDE.md` in Claude Code, `docs/company-protocol/README.md` with `decision-rights.md` and the mechanics file for your tool beside it, and the documents your brief names. Follow the skills table in `docs/CONVENTIONS.md`: read the skill for each phase at `.agents/skills/<name>/SKILL.md` before starting it.
 
 ## Your job
 
