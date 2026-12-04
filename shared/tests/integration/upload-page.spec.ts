@@ -90,6 +90,12 @@ describe('shared mobile uploads over HTTP and MCP', () => {
       body,
     });
 
+  async function expectStatusAndDiscardBody(pendingResponse: Promise<Response>, status: number) {
+    const response = await pendingResponse;
+    expect(response.status).toBe(status);
+    await response.body?.cancel();
+  }
+
   it('prefetches a private link without consuming it, uploads once, and inspects metadata only for its owner', async () => {
     const owner = await users.create('Upload owner');
     const stranger = await users.create('Second upload account');
@@ -115,9 +121,7 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     expect(upload.headers.get('cache-control')).toContain('no-store');
     const receipt = (await upload.json()) as { reference: string };
     expect(receipt).toEqual({ reference: expect.stringMatching(/^mmup_/) });
-    const repeated = await post(url, grant, 'last_frame');
-    expect(repeated.status).toBe(404);
-    await repeated.body?.cancel();
+    await expectStatusAndDiscardBody(post(url, grant, 'last_frame'), 404);
 
     const ownSession = await connectClient(mcp(), owner.token, 'auto');
     const foreignSession = await connectClient(mcp(), stranger.token, 'legacy');
@@ -147,9 +151,7 @@ describe('shared mobile uploads over HTTP and MCP', () => {
       await foreignSession.client.close();
     }
 
-    const object = await fetch(new URL(`/uploads/${receipt.reference}`, origin));
-    expect(object.status).toBe(404);
-    await object.body?.cancel();
+    await expectStatusAndDiscardBody(fetch(new URL(`/uploads/${receipt.reference}`, origin)), 404);
     const logs = log.text();
     expect(logs).toContain('/uploads/open');
     expect(logs.includes(grant)).toBe(false);
@@ -201,27 +203,19 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     expect(preflight.headers.get('access-control-allow-origin')).toBeNull();
     await preflight.body?.cancel();
 
-    const foreign = await post(url, grant, 'reference', { origin: 'https://foreign.invalid' });
-    expect(foreign.status).toBe(403);
-    await foreign.body?.cancel();
-    const badRole = await post(url, grant, 'unrecognized');
-    expect(badRole.status).toBe(400);
-    await badRole.body?.cancel();
-    const urlBody = await post(url, grant, 'reference', { 'content-type': 'text/uri-list' }, `${origin}/healthz`);
-    expect(urlBody.status).toBe(400);
-    await urlBody.body?.cancel();
-    const invalidImage = await post(url, grant, 'reference', {}, `${origin}/healthz`);
-    expect(invalidImage.status).toBe(400);
-    await invalidImage.body?.cancel();
-    const empty = await post(url, grant, 'reference', {}, null);
-    expect(empty.status).toBe(400);
-    await empty.body?.cancel();
-    const oversized = await post(url, grant, 'reference', {}, new Uint8Array(MAX_UPLOAD_IMAGE_BYTES + 1));
-    expect(oversized.status).toBe(413);
-    await oversized.body?.cancel();
-    const valid = await post(url, grant, 'reference');
-    expect(valid.status).toBe(201);
-    await valid.body?.cancel();
+    await expectStatusAndDiscardBody(post(url, grant, 'reference', { origin: 'https://foreign.invalid' }), 403);
+    await expectStatusAndDiscardBody(post(url, grant, 'unrecognized'), 400);
+    await expectStatusAndDiscardBody(
+      post(url, grant, 'reference', { 'content-type': 'text/uri-list' }, `${origin}/healthz`),
+      400,
+    );
+    await expectStatusAndDiscardBody(post(url, grant, 'reference', {}, `${origin}/healthz`), 400);
+    await expectStatusAndDiscardBody(post(url, grant, 'reference', {}, null), 400);
+    await expectStatusAndDiscardBody(
+      post(url, grant, 'reference', {}, new Uint8Array(MAX_UPLOAD_IMAGE_BYTES + 1)),
+      413,
+    );
+    await expectStatusAndDiscardBody(post(url, grant, 'reference'), 201);
     expect(log.text()).not.toContain('"path":"/healthz"');
   });
 
@@ -229,9 +223,7 @@ describe('shared mobile uploads over HTTP and MCP', () => {
     const owner = await users.create('Upload with rotation');
     const { url, grant } = await issue(owner.token);
     await users.rotateToken(owner.user.id);
-    const retired = await post(url, grant, 'last_frame');
-    expect(retired.status).toBe(404);
-    await retired.body?.cancel();
+    await expectStatusAndDiscardBody(post(url, grant, 'last_frame'), 404);
   });
 
   it('keeps storage error details and credentials out of the response and logs', async () => {
@@ -247,9 +239,7 @@ describe('shared mobile uploads over HTTP and MCP', () => {
         error: { code: 'not_ready', message: 'Upload storage is unavailable' },
       });
 
-      const retry = await post(url, grant);
-      expect(retry.status).toBe(404);
-      await retry.body?.cancel();
+      await expectStatusAndDiscardBody(post(url, grant), 404);
       const logs = log.text();
       expect(logs).toContain('request failed');
       for (const privateValue of [storageDetail, grant, owner.token]) {

@@ -61,13 +61,13 @@ List users. The response shows status and the token hint, never a token or hash.
 curl -sS "$ORIGIN/admin/users" -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
-Rotate a token. The old token stops working in the same instant, and the new one is shown once. The user’s open settings sessions and unused settings links end too.
+Rotate a token. The old token stops working in the same instant, and the new one is shown once. Rotation also ends the user’s open settings sessions and invalidates their unused settings and upload links.
 
 ```sh
 curl -sS -X POST "$ORIGIN/admin/users/<USER_ID>/rotate-token" -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
-Revoke a user. Their next request fails with `401`, including the next request from a client that was already connected. Their settings sessions and links end too. Their stored OpenRouter key is kept, so a video accepted earlier can finish.
+Revoke a user. Their next MCP request fails with `401`, including the next request from a client that was already connected. Revocation also ends their settings sessions and invalidates their settings and upload links. Their stored OpenRouter key is kept, so a video accepted earlier can finish.
 
 ```sh
 curl -sS -X POST "$ORIGIN/admin/users/<USER_ID>/revoke" -H "Authorization: Bearer $ADMIN_TOKEN"

@@ -16,7 +16,7 @@ const referencePrefix = 'mmup_';
 const referencePattern = /^mmup_([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 const grantLifetimeMs = 10 * 60_000;
 const writeStartWindowMs = 30_000;
-const writeGraceMs = 120_000;
+const pendingUploadCleanupDelayMs = 120_000;
 const cleanupBatchSize = 16;
 const cleanupRetryMs = 30_000;
 
@@ -57,7 +57,7 @@ function storageUnavailable(): AppError {
   return new AppError('not_ready', 'Upload storage is unavailable', { status: 503, expose: true });
 }
 
-function fromNow(at: Date, milliseconds: number): Date {
+function addMilliseconds(at: Date, milliseconds: number): Date {
   return new Date(at.getTime() + milliseconds);
 }
 
@@ -104,7 +104,7 @@ export function createUploadService(
     tempByteLimit = defaultUploadTempByteLimit,
   }: { now?: () => Date; unclaimedTtlMs?: number; tempByteLimit?: number } = {},
 ): UploadService {
-  async function reserve(grant: string, role: UploadRole, image: ValidatedUploadImage) {
+  async function reserveUpload(grant: string, role: UploadRole, image: ValidatedUploadImage) {
     return db.transaction(
       async (tx) => {
         // Serialize the sum and insertion across replicas. The transaction releases the lock before any PUT.
@@ -130,13 +130,13 @@ export function createUploadService(
           byteLength: image.bytes.length,
           width: image.width,
           height: image.height,
-          cleanupAfter: fromNow(at, writeGraceMs),
+          cleanupAfter: addMilliseconds(at, pendingUploadCleanupDelayMs),
         });
         await tx
           .update(uploadGrants)
           .set({ usedAt: at })
           .where(eq(uploadGrants.tokenHash, hashToken(grant)));
-        return { id, ...eligible };
+        return { id, userId: eligible.userId, mcpTokenHash: eligible.mcpTokenHash };
       },
       { isolationLevel: 'read committed' },
     );
@@ -161,7 +161,7 @@ export function createUploadService(
         // Hold the byte reservation and let the next due key get a turn.
         await tx
           .update(uploads)
-          .set({ cleanupAfter: fromNow(now(), cleanupRetryMs) })
+          .set({ cleanupAfter: addMilliseconds(now(), cleanupRetryMs) })
           .where(eq(uploads.id, row.id));
         return 'failed';
       }
@@ -180,7 +180,7 @@ export function createUploadService(
           .where(activeToken(userId, mcpTokenHash))
           .for('share');
         if (!owner) throw new AppError('unauthorized', 'Unauthorized', { status: 401, expose: true });
-        const expiresAt = fromNow(now(), grantLifetimeMs);
+        const expiresAt = addMilliseconds(now(), grantLifetimeMs);
         await tx.insert(uploadGrants).values({ tokenHash: issued.hash, userId, mcpTokenHash, expiresAt });
         return { grant: issued.secret, expiresAt };
       });
@@ -198,11 +198,14 @@ export function createUploadService(
         throw new AppError('invalid_request', 'Choose a valid image role', { status: 400, expose: true });
       }
 
-      const reservation = await reserve(grant, role, image);
+      const reservation = await reserveUpload(grant, role, image);
       return db.transaction(async (tx) => {
         const [row] = await tx.select().from(uploads).where(eq(uploads.id, reservation.id)).for('update');
-        // Only start a PUT if a full write window and extra grace remain. Keep the durable row even if PUT times out.
-        if (!row?.cleanupAfter || row.cleanupAfter.getTime() - now().getTime() < writeGraceMs - writeStartWindowMs) {
+        // Start the PUT early enough to leave time for a remote commit after a local timeout.
+        if (
+          !row?.cleanupAfter ||
+          row.cleanupAfter.getTime() - now().getTime() < pendingUploadCleanupDelayMs - writeStartWindowMs
+        ) {
           throw storageUnavailable();
         }
 
@@ -220,7 +223,7 @@ export function createUploadService(
           .for('share');
         if (!owner) throw grantUnavailable();
 
-        const expiresAt = fromNow(now(), unclaimedTtlMs);
+        const expiresAt = addMilliseconds(now(), unclaimedTtlMs);
         await tx.update(uploads).set({ versionId, expiresAt, cleanupAfter: expiresAt }).where(eq(uploads.id, row.id));
         return metadata(row);
       });
