@@ -22,7 +22,8 @@ Working record of the design conversation started from [the session prompt](arch
 | R2 | Glossary terms for the pool and the batch | **Work Request Pool** (every request waiting for Planning) and **Release Batch** (the requests taken into one Planning run, which become one spec and one Release). Once Planning ends, nothing joins or leaves a Release Batch without a new spec. | Agreed (manager's names) |
 | R3 | Release Stages | Three Stages; see section R. | Agreed |
 | F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Agreed |
-| R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. | Open |
+| R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. Agreed: option B, a branch per batch (section R4 at the end). | Agreed |
+| R5 | Batch size cap | The owner's idea: score each request, cap the batch's sum. Section R5. | Proposed, owner to confirm |
 | M1 | Manager lifespan | One Manager per Release Batch: born when the owner picks a batch, ends after its Release. Bug batches may run beside a normal batch, which makes R4 necessary to solve. | Agreed |
 | M2 | The Manager is an overseer | It mostly examines other agents' work and decides; it does work itself only when starting an agent is not worth it. Planning and the other phases are run by agents it starts and whose output it examines. The owner's idea. | Agreed |
 | M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). In the CLI versions the owner will use Herdr, which makes it certain there. Left to test: the Codex app. | Agreed, to run (Codex app only) |
@@ -363,7 +364,7 @@ Changing a Step's skill is machinery work: it goes through Repair and its behavi
 
 Cost: an adapted skill no longer receives upstream fixes; someone has to compare it with each new upstream version. Gain: adaptations survive restores, travel with the framework to other projects, and are proven before use.
 
-## R4. Half-delivered batches on `main` (proposal)
+## R4. Half-delivered batches on `main` (agreed: option B)
 
 The problem: an urgent bug batch may run beside a normal batch (M1). If both merge their Milestones into `main`, the bug batch's Release also ships the normal batch's unfinished Milestones.
 
@@ -374,3 +375,17 @@ The problem: an urgent bug batch may run beside a normal batch (M1). If both mer
 | C. Feature flags | Unfinished work merges dark | No long-lived branches | Left out of Release on purpose (R3); flag code in every feature |
 
 Why B: `main` then always equals what is released, which makes rollback and the S10 replays (start from a known commit) simpler. The cost is kept small by the merge-`main`-in-at-once rule and by small batches.
+
+## R5. Batch size cap (proposal)
+
+The owner's idea: before a set of picked requests becomes a Release Batch, an agent scores each one from 1 to 5 for how big the job is (complexity, blast radius, tests to write, all flattened into one number). The batch has a cap (an example: 20). The sum tells the owner whether there is room to add more or a need to remove some. It enforces the "small batches" rule that R4's option B depends on.
+
+The manager's changes:
+
+1. **Anchor the score to the factory's own units**, so it can be checked afterwards: 1 = one Task; 2 = two or three Tasks; 3 = one Milestone; 4 = two Milestones; 5 = too big to batch, split it first (like an XL Task). Comparing the score with the Tasks and Milestones actually cut gives S10 a calibration measure.
+2. **Score when a request enters the pool, not when the owner picks.** Signal Triage (Feedback) already handles each user request, and Planning Intake can score the owner's own; the sum is then instant while the owner picks, with no extra phase.
+3. **Re-check at Spec Approval.** A score before the spec is a guess. If the spec's size goes over the cap, the batch is split before Planning ends (R1: nothing leaves a batch after Planning without a new spec).
+4. **Keep risk out of the number.** Blast radius and risk already decide the Task Way (W2) and the review; folded into size, a small risky change would take room from the batch without making the batch longer.
+5. An urgent bug batch is exempt.
+
+The cap and the anchors sit in a metadata block, like the Task limits. Start lower than 20, about 8 (roughly two Milestones), and let S10 move it.
