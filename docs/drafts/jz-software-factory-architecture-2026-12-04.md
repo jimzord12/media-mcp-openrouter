@@ -117,3 +117,9 @@ Which Stages each input kind runs:
 Owner involvement: Stages 2 and 3 always need the owner. Stage 4 needs the owner for the assumptions check (the agent lists its assumptions before writing; the owner corrects them). Stage 5 needs the owner as approver on every path but a Bug Report.
 
 Cost: Stages 2 to 5 take the owner's time; the paths keep that to the kinds that change what the software is meant to do.
+
+## D. Decomposition (in progress)
+
+Problem, as the manager restated it: Decomposition takes one Approved Spec (or delta spec) and turns it into Milestones, in order, each linked to the spec sections it delivers, and ready for Delivery. Fixed already: a Milestone is one branch and one pull request with up to 8 Tasks; what a Task is stays subject 4. Inspiration: `planning-and-task-breakdown` (dependency graph, vertical slices, each task with acceptance criteria and verification, checkpoints).
+
+D1, open: when Tasks are cut. The manager pushes back on cutting every Milestone's Tasks up front: Tasks for a later Milestone go stale as the earlier ones change the code, and they would be cut by an agent without the context the Milestone's Team lead builds in its Research Stage. Proposed: Decomposition produces the full Milestone Map only; each Milestone's Tasks are cut just in time by its Team lead in Delivery's Research Stage, and the Manager examines them. Alternative: everything up front, as first described.
