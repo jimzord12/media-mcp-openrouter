@@ -6,7 +6,7 @@ Draft, written on 4 December 2026 for the owner to hand to a fresh session. Noth
 
 ## Your job in one paragraph
 
-Build a new page, `docs/explain/delivery-cycle-overview.html`, so that the owner understands the whole Delivery Cycle in two to three minutes, moving through it with Next and Previous like a slide deck. It is the first page of a new kind, a **Three-Minute Overview HTML**. It does not replace the Delivery Cycle Explainer HTML (`docs/explain/delivery-cycle.html`), which stays as it is: do not edit that page.
+Build a new page, `docs/explain/delivery-cycle-overview.html`, so that the owner understands the whole Delivery Cycle in two to three minutes, moving through it with Next and Previous like a slide deck. It is the first page of a new kind, a **Three-Minute Overview HTML** (the owner approved the name on 4 December 2026). It does not replace the Delivery Cycle Explainer HTML (`docs/explain/delivery-cycle.html`), which stays as it is: do not edit that page.
 
 The owner reads in three levels:
 
@@ -135,7 +135,6 @@ Follow the repository's instructions first (`AGENTS.md`, `CLAUDE.md`, `docs/CONV
 
 | Decision | A starting recommendation |
 |---|---|
-| The name of the new kind of page | "Three-Minute Overview HTML", proposed to the owner on 4 December 2026; confirm he kept it |
 | Languages | Keep English and Greek with a small switch, Greek first, as today; it costs one small control |
 | Light and dark | Follow the device setting; no button |
 | The quiz | Drop it from the page |
