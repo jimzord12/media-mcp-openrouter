@@ -87,7 +87,7 @@ The team lead never merges its own pull request, and never marks its task Done b
 Every change reaches `main` through a pull request that the manager squash-merges. Nobody pushes to `main` directly.
 
 - **Branch:** `task-N-short-name` for a task, or a short descriptive name for small work. One task, one branch, one pull request.
-- **Rebase:** the agent that owns a branch may rebase it, for example onto the latest `main`, while only the team that owns the task commits to it. A branch already pushed is then pushed with `git push --force-with-lease --force-if-includes origin <branch>`, never a plain `--force`. A team lead asks the manager before each rebase and each such push, with the exact command and why, and runs it after the go; the manager decides for its own branch. After a rebase, rerun the full verification and update the evidence. A rebase that needed conflict resolution runs the review loop again.
+- **Rebase:** the agent that owns a branch may rebase it, for example onto the latest `main`, while nobody else commits to it. A branch already pushed is then pushed with `git push --force-with-lease --force-if-includes origin <branch>`, never a plain `--force`. A team lead asks the manager first, with the exact commands (the rebase, and the push when the branch was pushed) and why, and runs them after one go; the manager decides for its own branch. After a rebase, rerun the full verification and update the evidence. A rebase that needed conflict resolution runs the review loop again.
 - **Before pushing:** the repository is public. Read the whole diff for secrets, tokens, signed links, private identifiers, and local paths. `.local/` and `.env` files are never committed. A push that would publish any of these is stopped and reported to the manager.
 - **Title:** `TASK-N: <what the task delivers>`.
 - **Description:** the team lead's report. It says what was done and why, the decisions taken, the Evidence section, and what is still open. It never contains a credential or a private identifier.
@@ -174,7 +174,7 @@ There is one manager at a time. Until the owner approves, the outgoing manager i
 
 The manager decides on the owner's behalf, including major technical decisions: design, libraries and tools, refactors, task order, how to split work, and which review findings to take. It records each such decision in the task notes with its reason, and lists them in the next milestone report so the owner can reverse one.
 
-The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a branch and pushing it with `--force-with-lease`, under the Rebase rule in [the pull-request flow](#pull-requests); the manager approves those, not the owner.
+The owner has given the manager and its team leads standing permission for the pull-request flow above: pushing task branches to the project's GitHub repository, opening pull requests, squash-merging them into `main`, and deleting merged branches. It covers rebasing a branch and force-pushing it as the Rebase rule says, under that rule in [the pull-request flow](#pull-requests); the manager approves those, not the owner.
 
 These always go to the owner first:
 
