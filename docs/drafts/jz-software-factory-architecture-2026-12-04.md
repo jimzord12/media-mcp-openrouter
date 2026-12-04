@@ -23,7 +23,10 @@ Working record of the design conversation started from [the session prompt](arch
 | R3 | Release Stages | Three Stages; see section R. | Agreed |
 | F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Agreed |
 | R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. | Open |
-| M1 | Manager lifespan | See section M. | Open, owner to choose |
+| M1 | Manager lifespan | One Manager per Release Batch: born when the owner picks a batch, ends after its Release. Bug batches may run beside a normal batch, which makes R4 necessary to solve. | Agreed |
+| M2 | The Manager is an overseer | It mostly examines other agents' work and decides; it does work itself only when starting an agent is not worth it. Planning and the other phases are run by agents it starts and whose output it examines. The owner's idea. | Agreed |
+| M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). To test in the other three before M2 relies on it. | Agreed, to run |
+| M4 | Planning roles | Owner proposed a Product Owner (intent) and a Solutions or Systems Architect (shaping, with technical choices). Manager's counter-proposal in section M. | Open, owner to choose |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -185,3 +188,10 @@ M1, open: the Manager's lifespan.
 | A. Long-lived (today) | Its context is stale; a handover | Keeps cross-batch knowledge in one head | Context grows without limit; handovers are costly and come at random moments |
 | B. One per Release Batch (manager's recommendation) | The owner picks a Release Batch; it ends after Release | Context bounded by one batch; a clear answer to "when"; the start-up cost is re-reading the protocol | Cross-batch knowledge must live in the repository; parallel batches hit R4 |
 | C. One per phase run | Each phase starts | Smallest context | The owner re-explains the batch at each phase; Planning's intent is lost before Delivery |
+M4, the manager's view of the owner's proposal:
+
+- Two roles are worth their cost only if they split at a handover. They do: the Statement of Intent and the chosen product option are a clean handover from the first role to the second.
+- "Product Owner" collides with "Owner", the human. In Scrum the product owner is the person who decides the product, and here that is the owner. Proposed name: **Product Analyst** (runs Planning Intake, Intent Interview and the product side of Option Shaping).
+- **Solutions Architect** is a good name. Proposed scope: the technical side of Option Shaping, Spec Writing, and also Decomposition's Survey and Slicing, which are architecture work.
+- Technical options shown to the owner only when a choice passes the decision-rights test (hard to undo, costs money, changes the approved scope); for example REST against WebSockets. A library choice is decided and recorded by the Solutions Architect, as the Manager decides libraries today.
+- Cost: one more agent start per Release Batch, and the owner talks to two agents in Planning instead of one.
