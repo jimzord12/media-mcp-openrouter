@@ -13,6 +13,8 @@ import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
 import type { OpenRouterClient } from './openrouter/client.ts';
 import type { KeyStore } from './openrouter/key-store.ts';
 import { createSettingsRoutes } from './openrouter/settings-routes.ts';
+import { createUploadRoutes } from './uploads/routes.ts';
+import type { UploadService } from './uploads/service.ts';
 import type { UserService } from './users/service.ts';
 import type { FixtureJobService } from './videos/fixture-jobs.ts';
 
@@ -25,6 +27,7 @@ export interface AppDependencies {
   keyStore: KeyStore;
   settingsAccess: SettingsAccess;
   openRouter: OpenRouterClient;
+  uploads: UploadService;
 }
 
 const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
@@ -39,6 +42,7 @@ export function createApp(deps: AppDependencies) {
     keyStore: deps.keyStore,
     settingsAccess: deps.settingsAccess,
     openRouter: deps.openRouter,
+    uploads: deps.uploads,
   });
 
   // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.
@@ -73,6 +77,7 @@ export function createApp(deps: AppDependencies) {
   });
 
   app.route('/admin', createAdminRoutes(users, config.adminBearerToken));
+  app.route('/uploads', createUploadRoutes(deps.uploads, config.publicOrigin));
 
   app.route(
     '/settings',
@@ -86,9 +91,12 @@ export function createApp(deps: AppDependencies) {
 
   const userRoutes = new Hono<UserEnv>();
   userRoutes.use(requireUser(users));
-  userRoutes.all('/', (c) =>
-    mcp.fetch(c.req.raw, { authInfo: principalAuthInfo(c.get('principal'), c.get('requestId')) }),
-  );
+  userRoutes.all('/', (c) => {
+    c.header('Cache-Control', 'private, no-store');
+    return mcp.fetch(c.req.raw, {
+      authInfo: principalAuthInfo(c.get('principal'), c.get('requestId'), c.get('mcpTokenHash')),
+    });
+  });
   app.route('/mcp', userRoutes);
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));

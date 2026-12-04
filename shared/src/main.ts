@@ -7,6 +7,9 @@ import { createLogger } from './logger.ts';
 import { createKeyStore, noActiveJobs } from './openrouter/key-store.ts';
 import { selectOpenRouterClient } from './openrouter/provider.ts';
 import { closeHttpServer, shutdownSequence } from './shutdown.ts';
+import { startUploadCleanup } from './uploads/cleanup.ts';
+import { createUploadObjectStore } from './uploads/objects.ts';
+import { createUploadService } from './uploads/service.ts';
 import { createUserService } from './users/service.ts';
 import { createFixtureJobService } from './videos/fixture-jobs.ts';
 
@@ -14,6 +17,11 @@ const config = loadConfig();
 const logger = createLogger(config);
 const database = connectDatabase(config);
 database.pool.on('error', (error) => logger.error({ err: error }, 'idle database connection failed'));
+
+const uploads = createUploadService(database.db, createUploadObjectStore(config), {
+  unclaimedTtlMs: config.uploadUnclaimedTtlMs,
+  tempByteLimit: config.uploadTempByteLimit,
+});
 
 const app = createApp({
   config,
@@ -27,7 +35,10 @@ const app = createApp({
   }),
   settingsAccess: createSettingsAccess(database.db),
   openRouter: selectOpenRouterClient(config.mediaProvider, fetch),
+  uploads,
 });
+
+const stopUploadCleanup = startUploadCleanup(uploads, config.uploadCleanupIntervalMs, logger);
 
 const server = serve({ fetch: app.fetch, hostname: config.host, port: config.port }, (address) => {
   logger.info({ host: address.address, port: address.port, provider: config.mediaProvider }, 'listening');
@@ -40,10 +51,14 @@ async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, 'shutting down');
   const forced = setTimeout(() => process.exit(1), 10_000);
   forced.unref();
+  const cleanupStopped = stopUploadCleanup();
   await shutdownSequence({
     stopAccepting: () => closeHttpServer(server),
     closeMcp: () => app.closeMcp(),
-    closeDatabase: () => database.close(),
+    closeDatabase: async () => {
+      await cleanupStopped;
+      await database.close();
+    },
     graceMs: 5000,
   });
   clearTimeout(forced);

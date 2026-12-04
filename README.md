@@ -34,7 +34,17 @@ From `shared/`, `docker compose up --build` starts the development stack on `htt
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Keep it with the database, because losing it makes every stored OpenRouter key unreadable. `PUBLIC_ORIGIN` is the https origin users reach the service on, and builds the settings links. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`, and Compose defaults it to `http://localhost:8080`. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). Users enter their own OpenRouter keys on the [settings pages](docs/SETTINGS.md). The service runs the fake provider by default.
+Keep it with the database, because losing it makes every stored OpenRouter key unreadable. `PUBLIC_ORIGIN` is the HTTPS origin users reach the service on, and builds the settings and upload links. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`, and Compose defaults it to `http://localhost:8080`. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). Users enter their own OpenRouter keys on the [settings pages](docs/SETTINGS.md). The service runs the fake provider by default.
+
+### Upload an image from your phone
+
+1. In your connected chat, ask for a private image upload link (`create_upload_link`). Ask for one link for each image you want to send.
+2. Open each link in your browser within 10 minutes. Choose **First frame**, **Last frame**, or **Reference**, pick a static PNG, JPEG, or WebP up to 4 MiB, and tap **Upload image**. Each link accepts one upload for the account that requested it. Open the link using the same origin configured in `PUBLIC_ORIGIN`.
+3. Copy the upload reference and paste it back into the same chat. `inspect_upload` checks the role, format, size, and dimensions for your account. Video submission using those references is tracked in TASK-9. TASK-9 will let the durable job claim the input and release it for cleanup once the job no longer needs it.
+
+Unused references expire after one hour by default (`UPLOAD_UNCLAIMED_TTL_SECONDS`). Cleanup runs at startup and then waits `UPLOAD_CLEANUP_INTERVAL_SECONDS` between sweeps (30 seconds by default). `UPLOAD_TEMP_BYTE_LIMIT` caps temporary uploads and reservations across accounts (64 MiB by default). Fake mode keeps image bytes in the service process, so re-upload after a restart. OpenRouter mode stores the bytes in private S3-compatible storage with object versioning. The [example environment file](shared/.env.example) lists the storage settings.
+
+The owner's personal Claude Max account sent `x-api-key` on web and Android. Native image attachment transfer on the shared connector still needs verification in TASK-2. The existing private Sites connector has verified native first-frame transfer on Android. [Claude header evidence](https://github.com/jimzord12/media-mcp-openrouter/pull/21) · [Sites Android evidence](docs/HANDOFF.md#verification-and-known-limits)
 
 ## Pick up the project
 
