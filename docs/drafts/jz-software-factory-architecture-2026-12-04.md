@@ -20,6 +20,7 @@ Working record of the design conversation started from [the session prompt](arch
 | D3 | Change to Delivery | Delivery's Research Stage gains a job: the Team lead cuts the Milestone's Tasks there, and the Manager examines them (follows from D1). | Agreed |
 | R1 | Release unit | One batch = one Planning run = one spec = one Release. The owner picks a batch from the pool of waiting requests (GitHub issues, the owner's ideas, Idea Drafts) and approves the deploy. A batch with mixed kinds takes the strictest Planning path. An urgent bug is always a batch of its own, because a Release waits for the slowest item in its batch. Planning therefore accepts a batch of inputs, not one input. | Agreed |
 | R2 | Glossary terms for the pool and the batch | **Work Request Pool** (every request waiting for Planning) and **Release Batch** (the requests taken into one Planning run, which become one spec and one Release). Once Planning ends, nothing joins or leaves a Release Batch without a new spec. | Agreed (manager's names) |
+| R3 | Release Stages | Three Stages; see section R. | Proposed, owner to confirm |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
 | P0 | Planning, inspiration | Planning is designed with Addy Osmani's Define-phase skills in mind: `interview-me`, `idea-refine`, `spec-driven-development`. | Agreed |
@@ -148,3 +149,12 @@ R1 is in the decision table. Glossary candidates, for the root GLOSSARY.md when 
 | Work Batch | Release Batch | The requests the owner takes from the pool into one Planning run; it becomes one spec and one Release. |
 
 The manager's reasons: the pool's items are requests, already named so in P1 ("Feature Request", "Bug Report"), and "input" says nothing to someone away for weeks; "Release Batch" says what the batch becomes, which is the rule an agent must not break (nothing joins or leaves it after Planning without a new spec).
+R3, proposed: the Release Stages. Inspiration: `shipping-and-launch`.
+
+| Stage | Purpose | Produces | Run by | Skill | Done when |
+|---|---|---|---|---|---|
+| 1 Release Readiness | Run the pre-launch checklist on `main` (no secret, migrations safe, configuration set), write the release notes from the spec, write the rollback plan | Release Candidate | Manager for now | `shipping-and-launch` | Checklist passed, notes and rollback plan written |
+| 2 Deploy Approval | The owner reads the notes and the rollback plan and says yes; a deployment is always on the owner's list | Approved Release, with its version tag | Owner | none | The owner's explicit yes |
+| 3 Deploy and Verify | Deploy, run the smoke Proof Walk against the live service with synthetic data, watch the logs for a short window; on failure, run the rollback plan | Live version, or a rollback | Manager for now | `shipping-and-launch` | Smoke proof green, or rollback done and a Bug Report in the Work Request Pool |
+
+Left out on purpose for version 1, as the rigor level is balanced and the audience small: feature flags, staged rollout, error budgets. A failed Release adds Release as a fourth source of requests (next to Owner, Users and Delivery).
