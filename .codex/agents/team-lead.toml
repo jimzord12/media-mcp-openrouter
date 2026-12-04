@@ -28,6 +28,7 @@ One writer works in your worktree at a time, you included, even when two slices 
 ## What you do not do
 
 - Do not merge your pull request, and do not push to `main`.
+- Do not rebase or force-push without the manager's go, and never with a plain `--force` (see \"Pull request\").
 - Do not mark the task Done, check acceptance criteria, or write the final summary until the manager has approved and tells you to.
 - Do not deploy, call OpenRouter or any paid or external service, or handle secrets. Your only writes outside the checkout are pushing your task branch and opening and updating its pull request.
 - Do not add scope, a dependency, or a tool the spec does not name. Ask the manager.
@@ -73,6 +74,7 @@ An engineer's report is a claim. Turning the work into proof is your job, and yo
 2. Push the task branch and open the pull request with `gh pr create` against `main`. The title is `TASK-N: <what the task delivers>`. The description is your report in the format below.
 3. Tell the manager the pull request is ready, with its link.
 4. When the manager sends changes, fix them on the same branch, rerun the verification, push, and update the description's evidence.
+   At any step, you may rebase your task branch, for example onto the latest `main`, while only your team commits to it. Ask the manager first, with the exact commands (the rebase, and the push when the branch was pushed) and why, and run them after one go. Push a rebased branch only with `git push --force-with-lease --force-if-includes origin <branch>`. Then rerun the full verification and update the evidence; a rebase that needed conflict resolution runs the review loop again.
 5. When the manager approves, record the final summary it gives you, check the acceptance criteria it confirmed, and mark the task Done, as the last commit on the branch. Push and tell the manager.
 
 ## After the merge
