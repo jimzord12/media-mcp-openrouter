@@ -6,20 +6,24 @@
 <title>Delivery Cycle · Three-Minute Overview</title>
 <!--
   Delivery Cycle Three-Minute Overview HTML. Read first; the Delivery Cycle
-  Explainer HTML (delivery-cycle.html) is one level deeper. It explains a design
-  kept in docs/drafts/machinery-design-2026-12-04.md and is never the source of
-  a rule. Self-contained: no network, no libraries.
+  Explainer HTML (delivery-cycle.html) is one level deeper, and the two must
+  never disagree. It is never the source of a rule. It explains:
+    docs/drafts/machinery-design-2026-12-04.md (the agreed design, not yet in force)
+    docs/company-protocol/README.md (roles, review loop, evidence, reports)
+    docs/company-protocol/decision-rights.md (when a question reaches the owner)
+  Self-contained: no network, no libraries.
 -->
 <style>
 :root {
   color-scheme: light dark;
   --bg: #fbfaf7; --fg: #1c1d21; --mut: #686c75; --card: #ffffff; --line: #d8d4cc;
-  --o: #c76f12; --m: #2f6fde; --t: #8a4fd6; --e: #0d8f80; --ok: #1d8f4e; --warn: #c2410c;
+  /* Role colours: the same as the Delivery Cycle Explainer HTML's, so the two pages read as one system. */
+  --o: #db2777; --m: #7c3aed; --t: #0d9488; --e: #2563eb; --ok: #15803d; --warn: #b45309;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #15161a; --fg: #ececef; --mut: #a2a7b0; --card: #1f2127; --line: #3a3e48;
-    --o: #f2a65a; --m: #6aa0ff; --t: #b48cff; --e: #34c3b0; --ok: #4ade80; --warn: #fb923c;
+    --o: #f472b6; --m: #a78bfa; --t: #2dd4bf; --e: #60a5fa; --ok: #4ade80; --warn: #fbbf24;
   }
 }
 * { box-sizing: border-box; }

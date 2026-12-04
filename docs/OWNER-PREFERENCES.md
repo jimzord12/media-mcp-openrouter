@@ -24,7 +24,8 @@ The owner likes to be walked to the exact spot. Do the setup, then say what to d
 
 - **A credential or key:** never ask for it in the chat. Create the ignored file with the variable name already in it, open it in the owner's editor (VS Code) with the cursor where the value goes, and say "paste it exactly here, then save". Check afterwards that a value is there, without printing it.
 - **An image or a video to review:** open it in the default native app for that file type. Do not only give a path.
-- **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text. Since 4 December 2026, a page that explains how this project's way of working (the protocol, the machinery) works is kept in `docs/explain/`: a Three-Minute Overview HTML, read first for the gist, and an Explainer HTML where the subject needs more depth (see [the conventions](CONVENTIONS.md#explanation-pages)). Since the same day the owner reads such a subject in three levels: the Overview, then the Explainer HTML when the gist raised a question, then asking an agent. An Explainer HTML read first showed him too much at once.
+- **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text.
+- **How this project's way of working works (the protocol, the machinery):** since 4 December 2026 the owner reads such a subject in three levels: a Three-Minute Overview HTML first for the gist, then the Explainer HTML when the gist raised a question, then asking an agent. An Explainer HTML read first showed him too much at once. Both pages are kept in `docs/explain/` (see [the conventions](CONVENTIONS.md#explanation-pages)); point him to the Overview first.
 - The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
 
 ## Background work
