@@ -33,7 +33,7 @@ Working record of the design conversation started from [the session prompt](arch
 | T2 | Task limits: values and where they live | Owner: up to 5 criteria and up to 15 files, kept out of the prose so they are easy to change for experiments. Agreed after the manager's push-back: up to 5 criteria and up to 8 files, in a metadata block at the top of the Task definition file. See section T. | Agreed |
 | W1 | How a Task is worked | Three Task Ways, in section W. The owner's change: Contract First is the default; the Team lead may pick a looser Way only by showing why. | Agreed |
 | W2 | Signals for picking a looser Way | A checklist the Team lead runs per Task, in section W. | Agreed |
-| RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Proposed, owner to confirm |
+| RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Agreed (option A) |
 | B1 | The blind Tester and the Referee | The owner's design, in section B. The Referee is a sibling of the Engineers: three levels (option A). | Agreed |
 | S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
@@ -337,7 +337,7 @@ Cost of B1: one more agent per Task, and the two Engineers' runs in parallel. Ga
 
 The problem: Repair (the Pit Stop's third Stage, `docs/drafts/machinery-design-2026-12-04.md`) changes instructions, skills and agent profiles. A code reviewer cannot judge such a change and a test cannot prove it. Today only the agent docs review exists, and it judges form (the right file, no duplication, actionable), not whether agents now behave differently.
 
-RP1, proposed: two checks for each Machinery Improvement Order.
+RP1, agreed (option A): two checks for each Machinery Improvement Order.
 
 1. **Form:** the agent docs review, as today, by a fresh `agent-docs-reviewer`.
 2. **Effect, a behaviour check (red to green for instructions):** the Team lead writes the scenario that went wrong (the situation, the brief, the expected behaviour) from the order's evidence. A fresh agent runs the scenario on the old instructions (it should go wrong: red) and on the new ones (it should go right: green); a judge agent, given only the expected behaviour, rules on each run. Because agent runs vary, each side runs 3 times and green needs all 3. The count sits in the metadata block.
@@ -347,3 +347,5 @@ When a scenario cannot be staged (the failure needs a whole Milestone to show), 
 For machinery Tasks, the T1 footprint test reads "one principle per Task" instead of a file count, because one instruction change can rightly touch many files.
 
 Cost: about 6 agent runs and 6 judgments per staged order. Gain: proof that the change changes behaviour, and every scenario is a stored case for S10.
+
+The owner's reason for paying the cost: machinery files are the factory's real value, reused across projects once proven.
