@@ -22,6 +22,8 @@ Working record of the design conversation started from [the session prompt](arch
 | R2 | Glossary terms for the pool and the batch | **Work Request Pool** (every request waiting for Planning) and **Release Batch** (the requests taken into one Planning run, which become one spec and one Release). Once Planning ends, nothing joins or leaves a Release Batch without a new spec. | Agreed (manager's names) |
 | R3 | Release Stages | Three Stages; see section R. | Agreed |
 | F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Agreed |
+| R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. | Open |
+| M1 | Manager lifespan | See section M. | Open, owner to choose |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -172,3 +174,14 @@ F1, agreed: the Feedback Stages. Input: real use (GitHub issues from users, the 
 - The Work Request Pool lives in Backlog, as draft entries (where the Product Idea Drafts already are), each linking its GitHub issue. One pool, in the tool the agents already use.
 - A Blocker is an escalation to the owner at once; everything else waits for the owner to pick a Release Batch.
 - Replying to users on their issues is a message to someone, so it stays on the owner's list; version 1 does not reply.
+## M. The Manager role (in progress)
+
+Problem, as the manager restated it: today the protocol gives the Manager planning, briefing Team leads, decisions on the owner's behalf, examining pull requests, merging, milestone reports, improvement decisions and its own handover. This design adds running Planning, Decomposition, Release and Feedback. Its context fills, its quality falls, and handovers come often. Hard limit: only a session the owner talks to can interview the owner; the agents it starts cannot. To design: what the Manager keeps and what it hands to other roles, and when a new Manager is created.
+
+M1, open: the Manager's lifespan.
+
+| Option | New Manager when | For | Against |
+|---|---|---|---|
+| A. Long-lived (today) | Its context is stale; a handover | Keeps cross-batch knowledge in one head | Context grows without limit; handovers are costly and come at random moments |
+| B. One per Release Batch (manager's recommendation) | The owner picks a Release Batch; it ends after Release | Context bounded by one batch; a clear answer to "when"; the start-up cost is re-reading the protocol | Cross-batch knowledge must live in the repository; parallel batches hit R4 |
+| C. One per phase run | Each phase starts | Smallest context | The owner re-explains the batch at each phase; Planning's intent is lost before Delivery |
