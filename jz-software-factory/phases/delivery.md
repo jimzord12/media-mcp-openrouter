@@ -916,7 +916,7 @@ The Manager shows the cards one at a time. Each shows what happened, its ratings
 - **A Repair Milestone** is a Milestone that carries out Machinery Improvement Orders. Its orders take the place that the spec sections have for another Milestone.
 - **It merges like any Milestone,** into the Batch Branch, so the changed Machinery is what the batch's next Milestone works by.
 - **No Pit Stop follows a Repair Milestone.** Friction met during Repair is written as Friction Reports, as in any Milestone, and waits for the next Pit Stop. Friction that the Team lead meets before its first branch exists is written on that branch once it is cut.
-- **A fix that is code is delivered as code.** When an order's fix is code, such as a script or a tool, the Team lead cuts it as a Milestone of its own. It takes that Milestone through the Milestone Flow from Research to Close, as written, in place of Steps 3 to 6. Its tests and its Proof Walk prove it: the Form Check and the Behaviour Check are for changes to the Machinery. In everything else it is a Repair Milestone: Repair Briefing is its brief, its orders stand where the spec sections do, no Pit Stop follows it, and its Result Recording marks its orders done and closes their Friction Reports as fixed, as [Repair Milestone Closing](#repair-milestone-closing) says.
+- **A fix that is code is delivered as code.** When an order's fix is code, such as a script or a tool, the Team lead cuts it as a Milestone of its own. It takes that Milestone through the Milestone Flow from Research to Close, as written, in place of Steps 3 to 6. Its tests and its Proof Walk prove it: the Form Check and the Behaviour Check are for changes to the Machinery. In everything else it is a Repair Milestone: Repair Briefing is its brief, its orders stand where the spec sections do, no Pit Stop follows it, and its Result Recording marks its orders done, closes their Friction Reports as fixed, and, when it is the Repair's last Milestone, writes in the Pit Stop log that the Pit Stop has ended, as [Repair Milestone Closing](#repair-milestone-closing) says.
 - **Two things hold for every Milestone of a Repair,** whichever of the two ways it goes:
   - The Team lead cuts its branch from the Batch Branch at the start of its Round, so that it holds the ones merged before it. Its first commit there gives the Milestone its entry in the project's backlog, with its orders, marked as under way.
   - Cleanup Verification lets the Team lead go, and removes its worktree, only after the last one.
@@ -996,6 +996,7 @@ The differences:
 
 - **It runs in passes,** as Review runs in Rounds. One pass is a new fresh Reviewer, briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed), and then the Implementer's fixes of its findings. The change is reviewed against its orders and their Friction Reports. The passes end when a Reviewer approves.
 - **The limit.** At most the Repair Form Check Pass Limit of passes. When the last pass allowed does not approve, the findings still open go to the Manager, which decides each one as [Open Findings Decision](#open-findings-decision) says.
+- **Every pass counts toward the limit,** also one that reads a rework the [Behaviour Check](#behaviour-check) sent back. The reason: a change that needs pass after pass is not settling, whatever sent it back.
 - The Team lead keeps each pass's brief word for word. It is part of the evidence.
 
 ### Behaviour Check
@@ -1007,7 +1008,7 @@ The differences:
 | Produces | The Repair Milestone, each of its orders proven, marked for observation, or left for the next Pit Stop with its change taken off the branch |
 | Run by | Team lead, with the fresh agents it starts |
 | Contains | none: a Step has no children |
-| Done when | Each order is in one of three cases. It is proven: its old side is red, its new side is green, and its scenario and every ruling are committed on the Repair Milestone's branch. Or it is marked as Proven by Observation, with its reason. Or the Manager has decided it at the Behaviour Check Attempt Limit |
+| Done when | Each order is in one of three cases. It is proven: its old side is red, its new side is green, and its scenario and every ruling are committed on the Repair Milestone's branch. Or it is marked as Proven by Observation, with its reason. Or the Manager has decided, at the Behaviour Check Attempt Limit, that it is not done in this Pit Stop, and its change is off the branch |
 | Skills | none: the Step starts runs and judges and reads their rulings |
 
 - **The two sides.** The old side is the Machinery at the commit the Repair Milestone's branch was cut from. The new side is the Machinery at the branch's last commit.
