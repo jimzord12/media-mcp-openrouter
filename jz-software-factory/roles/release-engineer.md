@@ -34,5 +34,5 @@ To the Manager that started it:
 - A missing merge of the main branch into the Batch Branch: merging is the Manager's.
 - A rollback, at once, when it starts one. The Manager tells the owner.
 - A rollback that itself fails, at once.
-- Any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it. The Manager writes the Friction Report, as [Release](../phases/release.md#release) says.
+- Any friction it met, when it meets it, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it. The Manager writes the Friction Report, as [Release](../phases/release.md#release) says.
 - Anything outside its Stages.
