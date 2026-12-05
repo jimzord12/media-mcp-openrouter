@@ -21,11 +21,12 @@ The Release Batch:
 
 - **One Release Batch is one Release.** An Urgent Bug Batch goes through the same three Stages.
 - **Release Readiness works on the Batch Branch, never on the main branch.** The Batch Branch is merged into the main branch only after the owner's yes, by the Manager, as the first Step of [Deploy and Verify](#deploy-and-verify). The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
-- **After any Release, every other open Release Batch merges the main branch into its Batch Branch at once.** The released batch's Batch Branch is deleted at the merge, so every Batch Branch that still exists belongs to an open Release Batch. The Manager of the released batch names them in its closing report and tells each one's Manager: itself where it can reach that Manager, and through the owner where it cannot. The Manager of each open batch merges the main branch into its Batch Branch before anything else is merged into that branch. It tells the Team lead of any Milestone under way, which takes the Batch Branch into the Milestone's branch. The reason: a Batch Branch that falls behind the main branch grows conflicts with every Release, and its own Release would be checked against a main branch that has moved.
+- **"Released work only" is about the product's code and a batch's own files.** The records kept outside any Release Batch live on the main branch: the Work Request Pool and the signal lists of [Feedback](feedback.md#feedback), which says where the Work Request Pool is kept. The reason: they belong to no batch, so no Batch Branch could carry them, and every role must find one pool.
+- **After any Release, every other open Release Batch merges the main branch into its Batch Branch at once.** The released batch's Batch Branch is deleted at the merge, so every Batch Branch that still exists, named as [Planning](planning.md#planning) names it, belongs to an open Release Batch. The Manager of the released batch names them in its closing report and tells each one's Manager: itself where it can reach that Manager, and through the owner where it cannot. The Manager of each open batch merges the main branch into its Batch Branch before anything else is merged into that branch. It tells the Team lead of any Milestone under way, which takes the Batch Branch into the Milestone's branch. The reason: a Batch Branch that falls behind the main branch grows conflicts with every Release, and its own Release would be checked against a main branch that has moved.
 
 How the work is kept:
 
-- **The Release Engineer changes no product code.** What a check finds wrong in the software goes to the Manager, and a fix reaches the Batch Branch only through [Delivery](delivery.md). Release Readiness then runs again from its first Step.
+- **The Release Engineer changes no product code.** What a check finds wrong in the software goes to the Manager, and a fix reaches the Batch Branch only through [Delivery](delivery.md). The Manager adds the fix to the Milestone Map as one more Milestone and is its approver, as it is for the Milestone Map of a batch of Bug Reports, and Delivery runs for it. A fault that shows the spec wrong, or missing a decision, is a Spec Correction instead, and takes [that path](planning.md#planning). Release Readiness then runs again from its first Step.
 - **Every Handover inside Release is written down.** [Release Candidate Cut](#release-candidate-cut) ends on one commit, and every check of Release runs on that commit's code. Each later Step of Release Readiness and Deploy Approval writes its record as a file on the Batch Branch, kept beside the Approved Spec's file, in a commit that changes only Release's own files: the checklist's results, the release notes, the rollback plan, the Manager's examination and the owner's yes. The Release Candidate is the Batch Branch with these files, and its last commit is the one that is tagged and deployed. None of these files holds a secret.
 
 What Release leaves out:
@@ -34,7 +35,7 @@ What Release leaves out:
 
 A failed Release:
 
-- **The rollback plan restores the last live version, and the main branch keeps the merge.** A Bug Report with Release as its Request Source enters the Work Request Pool. The fix is a later Release Batch, cut from the main branch, which therefore holds the code to fix. Until that fix is released, the main branch is ahead of the live version, and the closing report says so.
+- **The rollback plan restores the last live version, and the main branch keeps the merge.** A Bug Report with Release as its Request Source enters the Work Request Pool. The fix is a later Release Batch, cut from the main branch, which therefore holds the code to fix. Until that fix is released, the main branch is ahead of the live version, and the closing report says so. Any Release that starts meanwhile meets this in its [Pre-launch Checklist](#pre-launch-checklist).
 
 ```mermaid
 flowchart LR
@@ -44,7 +45,7 @@ flowchart LR
 
 Legend: ● the owner is always needed in this Stage. ○ the owner is needed only on some paths. No dot: the owner takes no part.
 
-Release Readiness needs the owner when the new version needs a value only the owner can set, such as a secret. Deploy and Verify needs the owner when a rollback itself fails.
+Release Readiness needs the owner when the new version needs a value only the owner can set, such as a secret, or when the Release would ship a version that was rolled back. Deploy and Verify needs the owner when a rollback itself fails.
 
 ## Tunable values
 
@@ -72,13 +73,14 @@ Each Step of this Stage hands on what it accepted with what it added, so the Man
 |---|---|
 | Purpose | Fix the one commit whose code the rest of Release checks, approves and deploys |
 | Accepts | Every Milestone of the Release Batch, merged into its Batch Branch |
-| Produces | The Batch Branch, cut: one commit with every Milestone and the main branch merged in, and the project's checks green on it |
+| Produces | The Batch Branch, cut: one commit that holds every Milestone and the main branch, with the project's checks green on it |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
-| Done when | Every Milestone of the Milestone Map is marked done in the project's backlog and merged into the Batch Branch, the Pit Stop after each has ended, the main branch is merged into the Batch Branch, and the project's checks are green on the resulting commit |
-| Skills | none: the Step is a merge and a run of the checks |
+| Done when | Every Milestone of the Milestone Map is marked done in the project's backlog and merged into the Batch Branch, the Pit Stop after each has ended, the Batch Branch holds the main branch's head, and the project's checks are green on the Batch Branch's last commit |
+| Skills | none: the Step is a check of the branch and a run of the checks |
 
-A merge of the main branch that conflicts, or a check that fails, is a fault in the software. It goes to the Manager, as [the rule on product code](#release) says.
+- **The Release Engineer merges nothing.** The Batch Branch already holds the main branch, because its Manager merges the main branch in after every Release. When it does not, the Release Engineer tells the Manager, which merges.
+- **A check that fails is a fault in the software.** It goes to the Manager, as [the rule on product code](#release) says.
 
 ### Pre-launch Checklist
 
@@ -87,7 +89,7 @@ A merge of the main branch that conflicts, or a check that fails, is a fault in 
 | Purpose | Catch what would break or leak once the version is live, before anyone approves it |
 | Accepts | The Batch Branch, cut |
 | Produces | The Batch Branch, cut, with the checklist's results |
-| Run by | The Release Engineer, with the owner for a value only the owner can set |
+| Run by | The Release Engineer, with the owner for a value only the owner can set, and for a Release that would ship a rolled-back version |
 | Contains | none: a Step has no children |
 | Done when | Each item of the list below is recorded as passed, with how it was checked. A value only the owner can set, such as a secret, is set by the owner before its item passes |
 | Skills | `shipping-and-launch`. Without it: check each item of the list below, and record how it was checked |
@@ -98,6 +100,7 @@ The list:
 2. **Every data migration** can run on the live data and can be undone, or the rollback plan says what happens to it.
 3. **Every configuration value and secret** the new version needs is set for the live service.
 4. **The smoke Proof Walk's script is ready.** It is a short script that uses the live version once for each main path the batch changes, with synthetic data only. It is drawn from the Proof Walks of the batch's Milestones, and follows [the rules of a Proof Walk](delivery.md#proof-walk-run), except that it runs against the live version. Its proofs were shown able to fail in their Milestones.
+5. **The main branch's head is the live version.** It is not when an earlier Release was rolled back and its fix is not yet released: this Release would then ship the rolled-back version too. The item passes only when this batch carries that fix, and its release notes, its rollback plan and its smoke Proof Walk then cover the rolled-back batch as well. Otherwise it fails, and the Manager takes it to the owner, who decides whether this Release waits for the fix.
 
 - **A failing item goes to the Manager.** The Release Engineer does not fix the software itself, as [the rule on product code](#release) says.
 - **A value only the owner can set** goes to the Manager, which takes it to the owner. The Release Engineer never asks for a secret to be sent to it: the owner sets the value for the live service, and the item records that it is set.
@@ -111,8 +114,8 @@ The list:
 | Produces | The Batch Branch, cut, with the checklist's results and the release notes |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
-| Done when | The notes say, for each Work Request of the batch, what changes for a user, written from the Approved Spec and the milestone reports. They claim nothing the spec does not hold, and they name the version tag proposed for this Release |
-| Skills | none: the notes are written from the spec and the milestone reports |
+| Done when | The notes say, for each Work Request of the batch, what changes for a user, written from the Approved Spec and from the summary recorded on each Milestone's entry in the project's backlog. They claim nothing the spec does not hold, and they name the version tag proposed for this Release |
+| Skills | none: the notes are written from the spec and the Milestones' entries |
 
 ### Rollback Plan Writing
 
@@ -162,7 +165,7 @@ What does not hold goes back to the Release Engineer, which fixes it and hands t
 
 - **Each Release needs its own yes.** No role deploys on an earlier yes, or on a yes given for another version.
 - **The yes also covers the rollback plan.** The Release Engineer runs it without asking again.
-- **A main branch that moved voids the candidate.** If the main branch moves after Release Candidate Cut, because another Release Batch was released, the candidate is no longer what was checked. The Manager merges the main branch into the Batch Branch, and Release Readiness and Deploy Approval run again from their first Steps.
+- **A main branch that moved voids the candidate.** If the main branch moves after Release Candidate Cut, because another Release Batch was released, the Release Candidate is no longer what was checked. The Manager merges the main branch into the Batch Branch, and Release Readiness and Deploy Approval run again from their first Steps.
 
 ### Deploy Decision
 
@@ -214,6 +217,8 @@ A no goes back to Release Readiness with the owner's reason, which runs again fr
 | Done when | The main branch's head is the tagged commit, and the Batch Branch is deleted |
 | Skills | none: the Step is a merge |
 
+The merge is a fast-forward: the Batch Branch already holds the main branch, so the main branch moves to the tagged commit and no new commit is made.
+
 The Manager merges, and not the Release Engineer. The reason: merging stays with the Manager in every Phase, and the merge into the main branch is the one that most needs the overseer. The Manager then tells the Release Engineer, which deploys.
 
 ### Deploy
@@ -222,7 +227,7 @@ The Manager merges, and not the Release Engineer. The reason: merging stays with
 |---|---|
 | Purpose | Make the approved version the one the live service runs |
 | Accepts | The main branch, at the tagged commit |
-| Produces | The live service, running the tagged version |
+| Produces | The live service, running the tagged version, or the failed deploy, listed |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
 | Done when | The live service runs the tagged version, or the deploy failed and the failure is listed |
@@ -242,6 +247,8 @@ A deploy that fails is a failure of the Release. The Release Engineer lists it, 
 | Done when | The script from the [Pre-launch Checklist](#pre-launch-checklist) has run against the live version, with synthetic data, and each proof is green or listed as failing |
 | Skills | none: the Step runs the script and records what happens |
 
+A failing proof is a failure of the Release. The Release Engineer does not run Step 4, and runs Step 5.
+
 ### Log Watch
 
 | Field | Value |
@@ -259,7 +266,7 @@ A deploy that fails is a failure of the Release. The Release Engineer lists it, 
 | Field | Value |
 |---|---|
 | Purpose | Restore the last live version when the new one fails, and turn the failure into a request |
-| Accepts | The live version, with its smoke Proof Walk's result and its log watch, each failure listed. After a failed deploy: the failed deploy, listed |
+| Accepts | What the last Step that ran produced, with its failure listed: the failed deploy, the failing proof, or the error in the logs |
 | Produces | The last live version restored, and a Bug Report in the Work Request Pool |
 | Run by | The Release Engineer, with the owner when the rollback itself fails |
 | Contains | none: a Step has no children |
@@ -269,8 +276,8 @@ A deploy that fails is a failure of the Release. The Release Engineer lists it, 
 This Step runs only when Step 2, 3 or 4 listed a failure. When none did, Step 6 follows Step 4.
 
 - **The Release Engineer does not ask first.** The owner approved the rollback plan with the deploy, as [Deploy Approval](#deploy-approval) says.
-- **The Bug Report has no Size Score yet.** It gets one in Planning's [Request Classification](planning.md#request-classification), like any Work Request that has none.
-- **A rollback is told to the owner at once,** as an escalation, and not left for the closing report.
+- **The Bug Report has no Size Score yet.** It gets one when [Planning](planning.md#request-classification) classifies it, like any Work Request that has none.
+- **A rollback is told to the owner at once,** as an escalation, and not left for the closing report. The Release Engineer tells the Manager when it starts the rollback, and the Manager tells the owner.
 
 ### Release Reporting
 

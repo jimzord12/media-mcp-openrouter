@@ -38,7 +38,7 @@ To the owner, in its own session:
 - What is wanted: the Statement of Intent is the owner's, and it stands only with the owner's explicit yes.
 - Which product option is built.
 - Which Work Requests leave a Release Batch that is over the Batch Size Cap, a Tunable Value of [Planning](../phases/planning.md#tunable-values), and which parts of a split Work Request stay.
-- In Feedback: a Blocker, at once, and a request to change the Machinery, as [Signal Classification](../phases/feedback.md#signal-classification) says.
+- In Feedback: a Blocker, at once, and a request to change the Machinery, as [Signal Triage](../phases/feedback.md#signal-classification) says.
 - In Feedback: anything that would be a reply to a user, as [the rule on replies](../phases/feedback.md#feedback) says.
 
 To the Manager that started it:

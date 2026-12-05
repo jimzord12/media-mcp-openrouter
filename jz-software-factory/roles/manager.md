@@ -51,11 +51,15 @@ In Build, Harden and Prove the Manager takes part only when the Team lead brings
 The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md). The Manager:
 
 - Starts and briefs the Release Engineer once every Milestone of the Release Batch is through Delivery, its Pit Stop included, as [Release](../phases/release.md#release) says.
-- Examines the Release Candidate before the owner sees it, in [Release Candidate Examination](../phases/release.md#release-candidate-examination).
-- Brings the Release Candidate to the owner and writes the owner's answer on it, in [Deploy Decision](../phases/release.md#deploy-decision).
-- Merges the Batch Branch into the main branch after the owner's yes, and deletes the Batch Branch, in [Batch Branch Merge](../phases/release.md#batch-branch-merge).
-- Sends the closing report, in [Release Reporting](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
+- Examines the Release Candidate before the owner sees it, as [Release Readiness](../phases/release.md#release-candidate-examination) says.
+- Brings the Release Candidate to the owner and writes the owner's answer on it, as [Deploy Approval](../phases/release.md#deploy-decision) says.
+- Merges the Batch Branch into the main branch after the owner's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
+- Sends [the closing report](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
 - As the Manager of an open Release Batch that is told of another batch's Release, merges the main branch into its own Batch Branch at once, by [the rule on the main branch](../phases/release.md#release).
+
+In Release the Manager decides whether the Release Candidate is ready for the owner, and how a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).
+
+In Release it sends up to the owner: the Release Candidate, for the deploy's yes; a value only the owner can set; a rollback, at once, as an escalation; and a rollback that itself failed, for the owner to decide what happens next.
 
 ### How it works with a Team lead
 

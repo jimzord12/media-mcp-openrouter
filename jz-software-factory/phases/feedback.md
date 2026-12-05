@@ -20,7 +20,7 @@ Who runs it and when:
 What it feeds:
 
 - **Feedback never picks a Release Batch.** The owner does. Feedback only fills the Work Request Pool.
-- **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use.
+- **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use. The entries and the signal lists are kept on the main branch, as [Release](release.md#release) says of records that belong to no Release Batch.
 - **A Blocker goes to the owner at once,** as [Signal Classification](#signal-classification) says. Everything else waits in the Work Request Pool until the owner picks a Release Batch.
 
 How the run is kept:
@@ -92,7 +92,7 @@ The three sources:
 | Field | Value |
 |---|---|
 | Purpose | Turn each Raw Signal into a Work Request the owner can judge at a glance, or say why it is none |
-| Accepts | The Raw Signals of the run, on the run's signal list |
+| Accepts | The Raw Signals of the run, each with its source and a link, on the run's signal list |
 | Produces | Work Requests in the Work Request Pool |
 | Run by | The Product Analyst |
 | Contains | 1 Duplicate Check, 2 Bug Reproduction, 3 Signal Classification, 4 Size Scoring, 5 Pool Entry |
@@ -106,14 +106,15 @@ Each Step of this Stage hands on the signal list with what it added. A Raw Signa
 | Field | Value |
 |---|---|
 | Purpose | Keep one Work Request for one problem, however many times it was reported |
-| Accepts | The Raw Signals of the run, on the run's signal list |
+| Accepts | The Raw Signals of the run, each with its source and a link, on the run's signal list |
 | Produces | The signal list, with every Raw Signal marked as new or as merged |
 | Run by | The Product Analyst |
 | Contains | none: a Step has no children |
-| Done when | Every Raw Signal is marked as new, or as merged into a named Work Request of the Work Request Pool or a named new Raw Signal of the run |
+| Done when | Every Raw Signal is marked as new, or as merged into a named Work Request, of the Work Request Pool or of a Release Batch not yet released, or into a named new Raw Signal of the run |
 | Skills | none: the check compares what is reported |
 
 - **A Raw Signal that repeats a Work Request already in the Work Request Pool** is merged into it. The signal list records its link and anything new it shows, and [Pool Entry](#pool-entry) adds them to that Work Request.
+- **A Raw Signal that repeats a Work Request of a Release Batch not yet released** is merged into it on the signal list, which keeps its link. Nothing is written on that Work Request: the batch is its Manager's, and its fix is already under way. The reason for looking there: a fault is reported again most often while its fix is being built.
 - **Raw Signals of the run that repeat each other** become one: one stays new, and the others are merged into it. Its Work Request carries the links of all of them and anything new each shows.
 
 ### Bug Reproduction
@@ -144,10 +145,10 @@ Each Step of this Stage hands on the signal list with what it added. A Raw Signa
 | Done when | Each new Raw Signal has exactly one kind, one source and one Impact recorded, or is closed with a reason |
 | Skills | none: classifying follows the rules below |
 
-- **Kind:** one of Feature Request, Enhancement Request, Bug Report, Performance Report. [Request Classification](planning.md#request-classification) says what a kind is. Never Spec Correction, which only Delivery raises.
+- **Kind:** one of Feature Request, Enhancement Request, Bug Report, Performance Report. [Planning](planning.md#request-classification) says what a kind is. Never Spec Correction, which only Delivery raises.
 - **Source:** a Raw Signal from the owner's notes has the owner as its Request Source. Every other Raw Signal has users, through Feedback.
 - **Impact:** rated by [the Impact scale](delivery.md#agent-quick-triage).
-- **A Blocker goes to the owner at once.** As soon as a Raw Signal is rated Blocker, the Product Analyst finishes that one Raw Signal's triage first, [Size Scoring](#size-scoring) and [Pool Entry](#pool-entry), so that it is in the Work Request Pool. It then tells the owner, in its own session, as an escalation with the Work Request, and goes on with the rest. It does not wait for the owner's answer. The reason: a Blocker stops users now, and only the owner can pick the Release Batch that fixes it.
+- **A Blocker goes to the owner at once.** As soon as a Raw Signal is rated Blocker, the Product Analyst finishes that one Raw Signal's triage first, [Size Scoring](#size-scoring) and [Pool Entry](#pool-entry), so that it is in the Work Request Pool. It then tells the owner, in its own session, as an escalation with the Work Request, and goes on with the rest. It does not wait for the owner's answer. The reason: a Blocker cannot wait for the owner's next pick, and only the owner can pick the Release Batch that fixes it.
 - **Closed with a reason:** a Raw Signal that asks for no change to the software, such as a question, or a fault already fixed in the live version. A question that seems to call for a reply is told to the owner, as [the rule on replies](#feedback) says. The Raw Signals merged into a closed one are closed with it, for the same reason.
 - **A request to change the Machinery** is not a Work Request either. It is closed with that reason and told to the owner, in the Product Analyst's session. The reason: Feedback has no path for it, and the Machinery is changed only by the owner's decision.
 
@@ -163,8 +164,8 @@ Each Step of this Stage hands on the signal list with what it added. A Raw Signa
 | Done when | Each new Raw Signal that is not closed has one Size Score |
 | Skills | none: the score follows Planning's scale |
 
-- **The scale is Planning's.** [Request Classification](planning.md#request-classification) gives the scale and the rule that risk stays out of it, and [Planning's Tunable values](planning.md#tunable-values) give the anchors.
-- **A request scored with the Split Size Score still enters the Work Request Pool.** It is split when the owner picks it, as the [Batch Size Check](planning.md#batch-size-check) says.
+- **The scale is Planning's.** [Planning](planning.md#request-classification) gives the scale and the rule that risk stays out of it, and [its Tunable values](planning.md#tunable-values) give the anchors.
+- **A request scored with the Split Size Score,** a Tunable Value of Planning, still enters the Work Request Pool. It is split when the owner picks it, as [Planning's check of the batch's size](planning.md#batch-size-check) says.
 
 ### Pool Entry
 
@@ -175,7 +176,7 @@ Each Step of this Stage hands on the signal list with what it added. A Raw Signa
 | Produces | Work Requests in the Work Request Pool |
 | Run by | The Product Analyst |
 | Contains | none: a Step has no children |
-| Done when | Each new Raw Signal that is not closed is a draft entry in the project's backlog with its kind, its source, its Impact, its Size Score, its evidence and the link back, and with the links of the Raw Signals merged into it. Each Raw Signal merged into a Work Request already in the Work Request Pool has its link, and anything new it shows, added to that Work Request. The signal list says, for every Raw Signal, whether it is in the Work Request Pool, merged into a named Work Request, or closed with a reason |
+| Done when | Each new Raw Signal that is not closed is a draft entry in the project's backlog with its kind, its source, its Impact, its Size Score, its evidence and the link back, and with the links of the Raw Signals merged into it. Each Raw Signal merged into a Work Request already in the Work Request Pool has its link, and anything new it shows, added to that Work Request. One merged into a Work Request of a Release Batch not yet released is recorded on the signal list only. The signal list says, for every Raw Signal, whether it is in the Work Request Pool, merged into a named Work Request, or closed with a reason |
 | Skills | none: the Step writes draft entries |
 
 The evidence is the reproduction, or "not reproduced" with what was tried. A Raw Signal that reports no fault has its own description as its evidence, with anything private or secret taken out.
