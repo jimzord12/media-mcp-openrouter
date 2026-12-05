@@ -1,10 +1,10 @@
 ---
 id: TASK-18
 title: Write the factory's Delivery phase
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T00:24:02Z'
-updated_date: '2026-12-05T01:46:25Z'
+updated_date: '2026-12-05T01:48:49Z'
 labels: []
 dependencies:
   - TASK-16
@@ -25,9 +25,9 @@ Scope: the Delivery phase: the Milestone Flow's eight Stages (DN) with the Manag
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Delivery is written as a Phase file whose Milestone Flow Stages follow the TASK-16 templates and the DN names
-- [ ] #2 The Task definition, the three Task Ways with their signals, and the Tester, Referee and Edge-case Tester match T1, T2, W1, W2, B1 and DN
-- [ ] #3 The agent docs review approves the change
+- [x] #1 Delivery is written as a Phase file whose Milestone Flow Stages follow the TASK-16 templates and the DN names
+- [x] #2 The Task definition, the three Task Ways with their signals, and the Tester, Referee and Edge-case Tester match T1, T2, W1, W2, B1 and DN
+- [x] #3 The agent docs review approves the change
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -77,3 +77,9 @@ Rebase and rounds 6 and 7, 2026-12-05:
 - Round 7: APPROVED, 0 Blocking, 0 Material, 2 Minor, 2 Notes. Nothing edited after it. Open for the next reviewed change: R7-1 Result Recording does not say where the Manager's summary is recorded; R7-2 nothing marks the Milestone's entry as under way, while team-lead.md says the entry holds the status; notes R7-3 (who tells the waiting Team lead how a Spec Correction ended) and R7-4.
 - Verification rerun on the last content commit: 23 factory files; status line on line 3 of each; 247 relative links and anchors resolve; LF only; no conflict marker; delivery.md 8 Stages and the block, 32 Steps, 32 of 32 Step tables in order; 144 glossary rows, 0 duplicates; no limit as a number in a sentence.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wrote the factory's Delivery phase in jz-software-factory/: the Milestone Flow's eight Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) with 32 Steps, the Task Tests and limits, the three Task Ways under Build with Contract First as the factory default and the Way Signals, the blind Tester and the Referee beside the Implementer, and ten role files from the Manager to the Scout. Nothing is in force until the Switch. Agent docs review approved in round 4, round 5 after later edits, and round 7 after the rebase onto TASK-17. Decisions taken for the owner: the Implementer writes the Task Contract and the Team lead examines it; on a Spec Correction only the Tasks that need the answer wait.
+<!-- SECTION:FINAL_SUMMARY:END -->
