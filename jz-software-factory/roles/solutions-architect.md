@@ -13,7 +13,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 
 - **[The Manager](../GLOSSARY.md#roles) of the Release Batch starts it and briefs it** with the Product Analyst's Handover.
 - **It works in a session the owner can talk to.** A Stack Choice and the Assumptions Check need the owner's answers.
-- **One session runs both Phases.** Decomposition is run by the session that ran Planning, because it already holds the spec's context.
+- **One session runs both Phases,** as [Decomposition](../phases/decomposition.md) says.
 - **It may start Scouts** to look things up during the Spec and Code Survey.
 
 ## What it decides
@@ -64,7 +64,7 @@ A technical choice is a Stack Choice when either of these is true:
 How a Stack Choice goes to the owner:
 
 1. The Solutions Architect writes a short comparison: the options, what each gives and costs for this spec, and the one it recommends.
-2. It brings the comparison to the owner and waits. The owner may want to research an option first. Planning waits meanwhile: that is the owner's chosen trade.
+2. It brings the comparison to the owner and waits. The owner may want to research an option first. Planning waits meanwhile: a late Stack Choice costs less than a wrong one.
 3. It records the owner's decision in the Chosen Option, with the options not taken and why.
 
-The reason for the rule: the owner wants a say in the choices that are costly to undo, and none in the ones that are not.
+The reason for the rule: a choice that is costly to undo is the owner's to make, and one that is not is not worth the owner's time.

@@ -9,13 +9,13 @@
 | Produces | An Approved Spec: one file in the repository |
 | Run by | The Product Analyst, then the Solutions Architect |
 | Contains | 1 Planning Intake, 2 Intent Interview, 3 Option Shaping, 4 Spec Writing, 5 Spec Approval |
-| Done when | The spec file is in the repository and records the explicit yes of its approver: the owner, or the Manager when every Work Request of the batch is a Bug Report |
+| Done when | The spec file is in the repository and records the explicit yes of its approver, the owner or the Manager as [Spec Approval](#spec-approval) says |
 | Skills | none: the Steps name their skills |
 
 Who runs it:
 
-- [The Product Analyst](../roles/product-analyst.md) runs Planning Intake, the Intent Interview and the product side of Option Shaping. [The Solutions Architect](../roles/solutions-architect.md) runs the technical side of Option Shaping, Spec Writing and the Spec Size Re-check.
-- Each works in a session the owner can talk to, because their Stages need the owner's answers.
+- The Run by field of each Stage and Step says which role runs it: [the Product Analyst](../roles/product-analyst.md) or [the Solutions Architect](../roles/solutions-architect.md).
+- Each of the two works in a session the owner can talk to, because their Stages need the owner's answers.
 - [The Manager](../GLOSSARY.md#roles) starts and briefs both, examines the Draft Spec before the approver sees it, and is the approver when [Spec Approval](#spec-approval) says so.
 
 The Release Batch:
@@ -78,8 +78,8 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Skills | none: classifying follows the rules below |
 
 - **Kind and source.** Each Work Request has one Planning Input Kind and one Request Source. The kind says what is asked. The source says who asks. A request from the owner is not a kind of its own. A request to change the Machinery is not a Work Request and does not enter Planning. A kind exists only because it changes what Planning does, so a new kind is added only with a path of its own.
-- **Duplicates.** A Work Request that repeats another, in the batch or in the Work Request Pool, is merged into it.
-- **Size Score.** A Work Request gets its Size Score when it enters the Work Request Pool, so that the sum is ready while the owner picks. Feedback scores the requests it adds. This Step scores every Work Request of the batch that has none yet, such as the owner's own.
+- **Duplicates.** A Work Request that repeats another, in the batch or in the Work Request Pool, is merged with it into one Work Request, which stays in the batch.
+- **Size Score.** A Work Request gets its Size Score when it enters the Work Request Pool, so that the sum is ready while the owner picks. [Feedback](../GLOSSARY.md#feedback) scores the requests it adds, by the same scale. This Step scores every Work Request of the batch that has none yet, such as the owner's own.
 - **The scale.** The Size Score counts the work in the factory's own units, by the anchors in [Tunable values](#tunable-values). The reason: a score in Tasks and Milestones can be compared afterwards with the Tasks and Milestones that were cut.
 - **Risk stays out of the Size Score.** Risk already decides how a Task is worked and reviewed in Delivery. Folded into size, a small risky change would take room in the batch without making the batch longer.
 
@@ -95,7 +95,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Done when | The sum of the batch's Size Scores is recorded and is at most the Batch Size Cap, and no Work Request in the batch has the Split Size Score. Or the batch is exempt |
 | Skills | none: the check is a sum and a comparison |
 
-- **Tell the owner the sum and the Batch Size Cap.** The owner then sees whether there is room to add a Work Request or a need to take some out.
+- **Tell the owner the sum and the Batch Size Cap.** The owner then sees whether there is room to add a Work Request or a need to take some out. A Work Request the owner adds goes through [Request Classification](#request-classification) first.
 - **Over the Batch Size Cap:** the owner chooses which Work Requests go back to the Work Request Pool. The Product Analyst never chooses, because only the owner picks a Release Batch.
 - **A Work Request with the Split Size Score** is split into smaller Work Requests before it may stay. Each part is classified and scored like any other, the owner picks which parts stay in the batch, and the rest go to the Work Request Pool.
 - **Exempt:** an Urgent Bug Batch, and a run of Planning for a Spec Correction. Neither can wait or shed work: the fix is urgent, and a Milestone waits on the correction. Their Work Requests still get a Size Score in [Request Classification](#request-classification).
@@ -173,12 +173,14 @@ One Statement of Intent covers every Work Request of the batch. On a path whose 
 | Produces | The Chosen Option |
 | Run by | The Product Analyst for the product side, then the Solutions Architect for the technical side, each with the owner |
 | Contains | 1 Product Options, 2 Product Option Choice, 3 Technical Options |
-| Done when | The Chosen Option names the product option the owner picked, the rejected ones with the reason for each, and each technical choice with who decided it |
+| Done when | The Chosen Option holds the Statement of Intent, the product option the owner picked, the rejected ones with the reason for each, and each technical choice with who decided it |
 | Skills | none: the Steps name their skills |
 
 Option Shaping is required on every path that runs it: no batch skips it because the first idea looks good enough.
 
-The Product Analyst's work ends after Product Option Choice. It hands the Statement of Intent and the product option the owner picked to the Solutions Architect.
+The Product Analyst's work ends after Product Option Choice. What that Step produces is its Handover to the Solutions Architect.
+
+The Statement of Intent travels with the options through every Step, and the Chosen Option holds it, so that the spec is written from what the owner said and not from a summary of it.
 
 ### Product Options
 
@@ -186,7 +188,7 @@ The Product Analyst's work ends after Product Option Choice. It hands the Statem
 |---|---|
 | Purpose | Put more than one way to meet the intent in front of the owner |
 | Accepts | The Statement of Intent |
-| Produces | The product options: different ways to meet the Statement of Intent, each with what it gives and what it costs |
+| Produces | The Statement of Intent, with the product options: different ways to meet it, each with what it gives and what it costs |
 | Run by | The Product Analyst |
 | Contains | none: a Step has no children |
 | Done when | More than one option is written, and each says what it gives and what it costs |
@@ -197,8 +199,8 @@ The Product Analyst's work ends after Product Option Choice. It hands the Statem
 | Field | Value |
 |---|---|
 | Purpose | Have the owner, not an agent, choose what the software will do |
-| Accepts | The product options |
-| Produces | The product option the owner picked, with the rejected ones and the reason for each |
+| Accepts | The Statement of Intent, with the product options |
+| Produces | The Statement of Intent, with the product option the owner picked, the rejected ones and the reason for each |
 | Run by | The Product Analyst, with the owner |
 | Contains | none: a Step has no children |
 | Done when | The owner has picked one option, and the pick and the reasons are written down |
@@ -209,7 +211,7 @@ The Product Analyst's work ends after Product Option Choice. It hands the Statem
 | Field | Value |
 |---|---|
 | Purpose | Settle the technical choices the product option needs, with the big ones decided by the owner |
-| Accepts | The product option the owner picked, with the rejected ones and the reason for each |
+| Accepts | The Statement of Intent, with the product option the owner picked, the rejected ones and the reason for each |
 | Produces | The Chosen Option |
 | Run by | The Solutions Architect, with the owner for each Stack Choice |
 | Contains | none: a Step has no children |
@@ -230,7 +232,9 @@ The Product Analyst's work ends after Product Option Choice. It hands the Statem
 | Done when | Every success criterion of the Draft Spec says how it is tested |
 | Skills | none: the Steps name their skills |
 
-The Draft Spec is one file for the whole Release Batch. It carries the Statement of Intent, the Chosen Option and the technical choices forward, so that one file holds the product decisions and the technical ones. The form of each Work Request's part is in [Planning Path Selection](#planning-path-selection).
+The Draft Spec is one file for the whole Release Batch. It carries what the Chosen Option holds forward, so that one file holds the product decisions and the technical ones.
+
+Each Step of this Stage hands on what it accepted with what it added, so Spec Drafting has all of it. "The planning input" below means the Chosen Option, or on a Bug Report's path the Classified Planning Requests. The form of each Work Request's part is in [Planning Path Selection](#planning-path-selection).
 
 ### Assumptions Check
 
@@ -238,7 +242,7 @@ The Draft Spec is one file for the whole Release Batch. It carries the Statement
 |---|---|
 | Purpose | Catch a wrong assumption before it is written into the spec |
 | Accepts | The Chosen Option. On a Bug Report's path: the Classified Planning Requests |
-| Produces | The list of assumptions, as the owner corrected it |
+| Produces | The planning input, with the list of assumptions as the owner corrected it |
 | Run by | The Solutions Architect, with the owner |
 | Contains | none: a Step has no children |
 | Done when | The list is written, and the owner has corrected it or confirmed it |
@@ -251,8 +255,8 @@ The Assumptions Check runs on every Planning Path. On a Bug Report's path it is 
 | Field | Value |
 |---|---|
 | Purpose | Keep a batch that holds several independent capabilities from becoming one tangled spec |
-| Accepts | The list of assumptions, as the owner corrected it |
-| Produces | The list of assumptions, with the Capability Map |
+| Accepts | The planning input, with the list of assumptions as the owner corrected it |
+| Produces | The planning input, with the list of assumptions and the Capability Map |
 | Run by | The Solutions Architect |
 | Contains | none: a Step has no children |
 | Done when | Every independent capability of the batch is on the Capability Map exactly once |
@@ -265,7 +269,7 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Field | Value |
 |---|---|
 | Purpose | Write the spec, the Delta Spec or the spec edit that the batch's kinds call for |
-| Accepts | The list of assumptions, with the Capability Map when there is one |
+| Accepts | The planning input, with the list of assumptions, and the Capability Map when there is one |
 | Produces | The Draft Spec |
 | Run by | The Solutions Architect |
 | Contains | none: a Step has no children |

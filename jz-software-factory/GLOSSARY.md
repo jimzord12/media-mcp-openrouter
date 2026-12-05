@@ -100,7 +100,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Intent Interview | The Stage of Planning that finds what is really wanted, by asking the owner one question at a time. |
 | Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
 | Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one. |
-| Chosen Option | What Option Shaping produces: the option the owner picked, with the rejected ones and why, and the technical choices made for it. |
+| Chosen Option | What Option Shaping produces: the option the owner picked, with the Statement of Intent it answers, the rejected ones and why, and the technical choices made for it. |
 | Stack Choice | A technical choice big enough that the owner decides it. |
 | Library Choice | A technical choice that is not a Stack Choice. |
 | Spec Writing | The Stage of Planning that checks the assumptions, then writes the spec or the Delta Spec. |
