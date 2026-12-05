@@ -20,7 +20,7 @@ The factory has two parts, and every file belongs to exactly one.
 
 | Part | Holds | Where it lives | Who changes it |
 |---|---|---|---|
-| Factory Core | The roles, the Phases with their Stages and Steps, the templates, the glossary, the writing conventions and the Overlay Skills | This directory | The factory, for every project at once |
+| Factory Core | The roles, the Phases with their Stages and Steps, the templates, the glossary, the writing conventions, the rules of Factory Evaluation and the Overlay Skills | This directory | The factory, for every project at once |
 | Project Choices | What one project chooses for itself: the rows of the Project Choices Template, and nothing else | One file in the project, outside this directory, written from [the Project Choices Template](templates/project-choices-template.md) | The project |
 
 Two rules keep the parts apart:
@@ -74,6 +74,8 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | How the Machinery is changed and proven: Repair, the Form Check and the Behaviour Check | [phases/delivery.md](phases/delivery.md#repair) |
 | How a Release Batch becomes a live version: the Release Candidate, the owner's Deploy Approval, the merge into the main branch, the rollback, and what every other open Release Batch does after a Release | [phases/release.md](phases/release.md) |
 | How real use becomes Work Requests: the signal list, Signal Triage, a Blocker, and the Size Score a Work Request gets when it enters the Work Request Pool | [phases/feedback.md](phases/feedback.md) |
+| How real work is kept to measure changes to the factory: what an Evaluation Case is and where it lives, the Evaluation Benchmark, and what is not decided yet | [factory-evaluation.md](factory-evaluation.md) |
+| The form for one Evaluation Case's file | [templates/evaluation-case-template.md](templates/evaluation-case-template.md) |
 | How a Step's skill is changed, and how an installed skill is adapted | [templates/step-template.md](templates/step-template.md#changing-or-adapting-a-skill) |
 | What the Manager does, decides and sends up | [roles/manager.md](roles/manager.md) |
 | What the Product Analyst does, decides and sends up | [roles/product-analyst.md](roles/product-analyst.md) |

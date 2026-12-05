@@ -2,6 +2,7 @@
 
 - **Status:** proposed
 - **Raised by:** team lead, TASK-19, 2026-12-05
+- **Seen again:** 2026-12-05, team lead, TASK-21. E1 says a case names "the commit the Task started from" and "the tests merged with it", but the record and the Delivery text did not say how a Milestone's pull request is merged (a squash would drop every such commit), where the approved Task Contract is kept, who writes down a Task's start, which tests belong to which Task, or which agents' cost a case holds. Two went to the manager before writing; the read-only check and review rounds 1 and 2 found the rest (1 Blocking and 6 Material findings).
 
 ## Problem
 

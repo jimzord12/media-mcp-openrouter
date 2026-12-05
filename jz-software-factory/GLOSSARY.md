@@ -34,6 +34,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Stage Template | The form for a Stage: the Process Element Template plus what a Stage adds. |
 | Step Template | The form for a Step: the Process Element Template as a Step fills it. |
 | Project Choices Template | The form a project copies to write its Project Choices. |
+| Evaluation Case Template | The form for one Evaluation Case's file. |
 | Phase | One of the five top-level parts of the factory's loop: Planning, Decomposition, Delivery, Release, Feedback. A Phase contains Stages. |
 | Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
 | Step | The smallest Process Element: one piece of work inside a Stage, with no children. |
@@ -139,6 +140,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Prove | The Stage of the Milestone Flow in which the Team lead gathers the evidence and opens the pull request. |
 | Examine | The Stage of the Milestone Flow in which the Manager checks the pull request and its evidence. |
 | Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
+| Evaluation Case Recording | The Step of Close in which the Team lead writes the Evaluation Case of each Task of the Milestone. |
+| Pull Request Merge | The Step of Close in which the Manager merges the Milestone's pull request into its Batch Branch. |
 | Task Way | How one Task goes from its brief to proven: a fixed run of Steps. One of: Contract First, Test First, Build then Test. |
 | Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
 | Test First | The Task Way in which a Tester writes failing tests from the criteria while the Implementer writes the code without seeing them, and the Referee joins the two. |
@@ -197,7 +200,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Term | Means |
 |---|---|
 | Factory Evaluation | Measuring whether a change to the factory made it better or worse, in quality, speed and cost, by running real past work again. |
-| Evaluation Case | One Task kept so that it can be run again: the Task, the commit it started from, its Hidden Checks, and the measures of the real run. |
+| Evaluation Case | One Task, or one scenario of a Behaviour Check, kept so that it can be run again: for a Task, the Task, the commit it started from, its Hidden Checks, and the measures of the real run; for a scenario, its situation and brief, the commit of the old instructions, the behaviour expected, and the rulings of the real run. |
 | Hidden Checks | The tests merged with a Task in its real run. A Replay never sees them. They judge its result. |
 | Replay | One new run of an Evaluation Case by the factory, to compare with the real run. |
 | Evaluation Benchmark | The fixed set of Evaluation Cases that every change to the factory is replayed against. |

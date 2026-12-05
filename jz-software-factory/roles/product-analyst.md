@@ -41,7 +41,7 @@ To the owner, in its own session:
 - Which Work Requests leave a Release Batch that is over the Batch Size Cap, a Tunable Value of [Planning](../phases/planning.md#tunable-values), and which parts of a split Work Request stay.
 - In Feedback: a Blocker, at once, and a request to change the Machinery, as [Signal Triage](../phases/feedback.md#signal-classification) says.
 - In Feedback: anything that would be a reply to a user, as [the rule on replies](../phases/feedback.md#feedback) says.
-- In Feedback: a pull request of its own whose diff holds more than records. It does not merge it, and tells the owner.
+- In Feedback: what a pull request of its own holds beyond records. It merges the records alone, leaves the rest on its branch, and tells the owner, as [Release](../phases/release.md#release) says.
 
 To the Manager that started it:
 

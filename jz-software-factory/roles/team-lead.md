@@ -18,16 +18,16 @@ The Team lead lives for the whole Milestone and keeps its context.
 | Stage of [Delivery](../phases/delivery.md) | The Team lead |
 |---|---|
 | [Research](../phases/delivery.md#research) | Studies the Milestone, cuts the Tasks by the Task Tests, and picks each Task's Task Way by the Way Signals |
-| [Build](../phases/delivery.md#build) | Takes each Task through its Task Way: briefs the Implementer and the Tester, starts the Referee, acts on the Referee Verdict, then checks and commits the Task |
+| [Build](../phases/delivery.md#build) | Takes each Task through its Task Way: writes down the Task's start, briefs the Implementer and the Tester, starts the Referee, acts on the Referee Verdict, then checks and commits the Task |
 | [Harden](../phases/delivery.md#harden) | Sends the Edge-case Tester, has the gaps fixed, and sends the Polisher |
 | [Review](../phases/delivery.md#review) | Briefs a fresh Reviewer for each Round and has the findings fixed |
 | [Prove](../phases/delivery.md#prove) | Runs the full verification itself, writes the evidence, and opens the pull request |
 | [Examine](../phases/delivery.md#examine) | Has what the Manager sends back fixed |
-| [Close](../phases/delivery.md#close) | Records the result once the Manager has approved, and cleans up after the Manager's merge |
+| [Close](../phases/delivery.md#close) | Once the Manager has approved, writes the Evaluation Cases and then records the result, and cleans up after the Manager's merge |
 
 When the Manager tells it that another Release Batch was released, the Team lead takes the Batch Branch into the Milestone's branch before it goes on, as [Delivery's rule on the Batch Branch](../phases/delivery.md#delivery) says.
 
-In every Stage, the Team lead writes a Friction Report for each friction it met and each one its agents name in their reports, on the Milestone's branch. Once it has recorded the Milestone's result, in [Close](../phases/delivery.md#close), the branch takes no more commits, so it tells the Manager of the friction instead, and the Manager writes the report. It does not fix the friction, except as [Delivery's rule on friction](../phases/delivery.md#delivery) allows.
+In every Stage, the Team lead writes a Friction Report for each friction it met and each one its agents name in their reports, on the Milestone's branch. Once it has recorded the Milestone's result, in [Close](../phases/delivery.md#close), the branch takes no more commits, so it tells the Manager of the friction instead, and the Manager writes the report. When [Pull Request Merge](../phases/delivery.md#pull-request-merge) sends the pull request back, the branch takes commits again until it records the Milestone's result again. It does not fix the friction, except as [Delivery's rule on friction](../phases/delivery.md#delivery) allows.
 
 ### Its part in Repair
 
