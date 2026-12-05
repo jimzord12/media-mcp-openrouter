@@ -1,10 +1,10 @@
 ---
 id: TASK-21
 title: Write how the factory captures evaluation cases
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T07:35:38Z'
-updated_date: '2026-12-05T09:21:23Z'
+updated_date: '2026-12-05T09:23:51Z'
 labels: []
 dependencies:
   - TASK-20
@@ -24,9 +24,9 @@ Scope: E1 and S10: every Task becomes an evaluation case, captured as it is work
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The case format, its capture Step in Delivery and its home are written on the templates
-- [ ] #2 E1's input, hidden checks and measures are carried, with the open questions named
-- [ ] #3 The agent docs review approves the change
+- [x] #1 The case format, its capture Step in Delivery and its home are written on the templates
+- [x] #2 E1's input, hidden checks and measures are carried, with the open questions named
+- [x] #3 The agent docs review approves the change
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -65,4 +65,12 @@ Evidence (2026-12-05):
 - Verification: script over every .md in jz-software-factory: 0 broken links or anchors, every file has the status line, 0 em dashes. Commit identity noreply on every commit. No Docker, pnpm, database or unit tests: docs only. Behaviour check: none, nothing is in force.
 
 Open: where a project keeps its folder of Evaluation Cases (the Switch, TASK-22); a Batch Branch taken in partway through a Task leaves a starting commit from before the take-in (experiment design); whether an Urgent Bug Batch counts toward Evaluation Benchmark Start; nobody examines a case file's content beyond the Manager's check that it exists; Request Classification is used in delivery.md without a glossary row (older miss).
+
+Manager's approval (2026-12-05): criteria 1 to 3 confirmed. Both flagged decisions confirmed and recorded as taken for the owner: (1) a Task that changes only the Machinery gets no case of its own, its order's Behaviour Check scenario is the case; (2) R9-5 as written: the Product Analyst merges the records alone, closes the first pull request, leaves the rest on its branch and tells the owner.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wrote how the factory captures evaluation cases: factory-evaluation.md (the Evaluation Case's input, Hidden Checks and measures, Behaviour Check scenarios as cases, the Evaluation Benchmark, and what is not decided yet), the Evaluation Case Template, and Evaluation Case Recording as the first Step of Close, with Build recording each Task's start and Milestones merged keeping their commits. Also took TASK-19's and TASK-20's leftovers and brought the Manager's own lists in line. Nothing is in force until the Switch. Agent docs review approved in round 6. Decisions taken for the owner: Milestone pull requests are merged without a squash; a Machinery-only Task gets no case of its own; who picks the benchmark and runs a Replay stays open.
+<!-- SECTION:FINAL_SUMMARY:END -->
