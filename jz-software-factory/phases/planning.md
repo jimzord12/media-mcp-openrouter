@@ -9,7 +9,7 @@
 | Produces | An Approved Spec: one file in the repository |
 | Run by | The Product Analyst, then the Solutions Architect |
 | Contains | 1 Planning Intake, 2 Intent Interview, 3 Option Shaping, 4 Spec Writing, 5 Spec Approval |
-| Done when | The spec file is in the repository and records the explicit yes of Spec Approval's approver |
+| Done when | The spec file is in the repository and records the explicit yes of its approver: the owner, or the Manager when every Work Request of the batch is a Bug Report |
 | Skills | none: the Steps name their skills |
 
 Who runs it:
@@ -24,7 +24,7 @@ The Release Batch:
 - **A batch of mixed kinds takes one path.** [Planning Path Selection](#planning-path-selection) says which.
 - **An urgent bug is always an Urgent Bug Batch.** A Release waits for the slowest Work Request in its batch, so an urgent fix travels alone.
 - **The batch can change only while Planning runs.** At the [Batch Size Check](#batch-size-check) the owner may add a Work Request or take one out, and the [Spec Size Re-check](#spec-size-re-check) may send some back to the Work Request Pool. Once Planning ends, nothing joins or leaves a Release Batch without a new spec.
-- **A Spec Correction belongs to the batch whose spec it corrects.** It comes from [Delivery](../GLOSSARY.md#delivery) while that batch is running, and it is not picked from the pool. Planning runs for it alone, on its own path, and ends in an edit of that batch's Approved Spec.
+- **A Spec Correction belongs to the batch whose spec it corrects.** It comes from [Delivery](../GLOSSARY.md#delivery) while that batch is running, and it is not picked from the Work Request Pool. Planning runs for it alone, on its own path, and ends in an edit of that batch's Approved Spec. In that run the Spec Correction is the whole input: where a Stage below says "the batch", read the Spec Correction.
 - **A Spec Correction only corrects.** It fixes what the running batch's spec has wrong or leaves undecided. A change that adds scope the Approved Spec did not hold is not a Spec Correction: it is a new Work Request for the Work Request Pool. The reason: a Spec Correction is exempt from the size checks, so it must not carry new work into a batch.
 
 Every Handover inside Planning is written down, with any yes it needs written on it. The next Stage may be run by another role in another session, and the Manager examines from what is written.
@@ -51,8 +51,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Size Score 2 Anchor | Two or three Tasks | The work a Work Request with a Size Score of 2 is expected to need |
 | Size Score 3 Anchor | One Milestone | The work a Work Request with a Size Score of 3 is expected to need |
 | Size Score 4 Anchor | Two Milestones | The work a Work Request with a Size Score of 4 is expected to need |
-| Size Score 5 Anchor | More than two Milestones | The work a Work Request with a Size Score of 5 is expected to need |
-| Split Size Score | 5 | A Work Request with this Size Score is too big for a Release Batch and is split first |
+| Split Size Score | 5 | The Size Score of a Work Request that needs more work than the largest anchor. It is too big for a Release Batch and is split first |
 
 ## Planning Intake
 
@@ -60,7 +59,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 |---|---|
 | Purpose | Name what arrived, settle what is in the batch, and choose the path the batch takes through Planning |
 | Accepts | A Release Batch |
-| Produces | The Classified Planning Requests: every Work Request of the batch with its Planning Input Kind, its Request Source and the batch's Planning Path recorded |
+| Produces | The Classified Planning Requests: every Work Request of the batch with its Planning Input Kind, its Request Source and its Planning Path recorded |
 | Run by | The Product Analyst |
 | Contains | 1 Request Classification, 2 Batch Size Check, 3 Planning Path Selection |
 | Done when | Every Work Request of the batch has its kind, its source and its Size Score recorded on it, and the batch's Planning Path is recorded |
@@ -78,7 +77,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Done when | Each Work Request has exactly one kind, one source and one Size Score recorded on it, and each duplicate is merged into the request it repeats |
 | Skills | none: classifying follows the rules below |
 
-- **Kind and source.** Each Work Request has one Planning Input Kind and one Request Source. The kind says what is asked. The source says who asks. A request from the owner is not a kind of its own. A kind exists only because it changes what Planning does, so a new kind is added only with a path of its own.
+- **Kind and source.** Each Work Request has one Planning Input Kind and one Request Source. The kind says what is asked. The source says who asks. A request from the owner is not a kind of its own. A request to change the Machinery is not a Work Request and does not enter Planning. A kind exists only because it changes what Planning does, so a new kind is added only with a path of its own.
 - **Duplicates.** A Work Request that repeats another, in the batch or in the Work Request Pool, is merged into it.
 - **Size Score.** A Work Request gets its Size Score when it enters the Work Request Pool, so that the sum is ready while the owner picks. Feedback scores the requests it adds. This Step scores every Work Request of the batch that has none yet, such as the owner's own.
 - **The scale.** The Size Score counts the work in the factory's own units, by the anchors in [Tunable values](#tunable-values). The reason: a score in Tasks and Milestones can be compared afterwards with the Tasks and Milestones that were cut.
@@ -89,16 +88,16 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Field | Value |
 |---|---|
 | Purpose | Keep the Release Batch small, so that its branch stays short-lived and its Release does not wait long |
-| Accepts | The Work Requests of the batch, each with its Size Score |
-| Produces | The Release Batch, with Size Scores that add up to no more than the Batch Size Cap |
+| Accepts | The Work Requests of the batch, each with its Planning Input Kind, its Request Source and its Size Score, and no duplicate among them |
+| Produces | The Release Batch, settled: its Size Scores add up to no more than the Batch Size Cap, or it is exempt |
 | Run by | The Product Analyst, with the owner when the batch must change |
 | Contains | none: a Step has no children |
 | Done when | The sum of the batch's Size Scores is recorded and is at most the Batch Size Cap, and no Work Request in the batch has the Split Size Score. Or the batch is exempt |
 | Skills | none: the check is a sum and a comparison |
 
 - **Tell the owner the sum and the Batch Size Cap.** The owner then sees whether there is room to add a Work Request or a need to take some out.
-- **Over the cap:** the owner chooses which Work Requests go back to the Work Request Pool. The Product Analyst never chooses, because only the owner picks a Release Batch.
-- **A Work Request with the Split Size Score** is split into smaller Work Requests before it may stay. Each part is classified and scored like any other, the owner picks which parts stay in the batch, and the rest go to the pool.
+- **Over the Batch Size Cap:** the owner chooses which Work Requests go back to the Work Request Pool. The Product Analyst never chooses, because only the owner picks a Release Batch.
+- **A Work Request with the Split Size Score** is split into smaller Work Requests before it may stay. Each part is classified and scored like any other, the owner picks which parts stay in the batch, and the rest go to the Work Request Pool.
 - **Exempt:** an Urgent Bug Batch, and a run of Planning for a Spec Correction. Neither can wait or shed work: the fix is urgent, and a Milestone waits on the correction. Their Work Requests still get a Size Score in [Request Classification](#request-classification).
 
 ### Planning Path Selection
@@ -106,7 +105,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Field | Value |
 |---|---|
 | Purpose | Choose which Stages the batch runs, so that the owner's time goes to the kinds that change what the software is meant to do |
-| Accepts | The Release Batch, as the Batch Size Check left it |
+| Accepts | The Release Batch, settled |
 | Produces | The Classified Planning Requests |
 | Run by | The Product Analyst |
 | Contains | none: a Step has no children |
@@ -118,7 +117,7 @@ Planning Intake, Spec Writing and Spec Approval run on every Planning Path. The 
 | Planning Input Kind | Intent Interview | Option Shaping | Spec Writing ends in | Spec Approval's approver |
 |---|---|---|---|---|
 | Feature Request | Runs in full | Runs | A new spec, or a new section of one | The owner |
-| Enhancement Request | Runs, short: the change wanted | Runs | A Delta Spec | The owner |
+| Enhancement Request | Runs, short | Runs | A Delta Spec | The owner |
 | Performance Report | Runs, short: the target | Runs | A Delta Spec with a target that can be measured | The owner |
 | Spec Correction | Runs, short: the missing decision | Runs | An edit of the spec | The owner |
 | Bug Report | Does not run | Does not run | A Delta Spec: the expected behaviour against the actual | The Manager |
@@ -139,7 +138,7 @@ Planning Intake, Spec Writing and Spec Approval run on every Planning Path. The 
 | Done when | The written Statement of Intent carries the owner's explicit yes |
 | Skills | none: the Steps name their skills |
 
-One Statement of Intent covers every Work Request of the batch. On a path whose row in [Planning Path Selection](#planning-path-selection) says "short", the interview asks only about the subject that row names.
+One Statement of Intent covers every Work Request of the batch. On a path whose row in [Planning Path Selection](#planning-path-selection) says "short", the interview asks only what the change needs, and stays on the subject when the row names one.
 
 ### Intent Questions
 
@@ -210,7 +209,7 @@ The Product Analyst's work ends after Product Option Choice. It hands the Statem
 | Field | Value |
 |---|---|
 | Purpose | Settle the technical choices the product option needs, with the big ones decided by the owner |
-| Accepts | The Statement of Intent and the product option the owner picked |
+| Accepts | The product option the owner picked, with the rejected ones and the reason for each |
 | Produces | The Chosen Option |
 | Run by | The Solutions Architect, with the owner for each Stack Choice |
 | Contains | none: a Step has no children |
@@ -228,7 +227,7 @@ The Product Analyst's work ends after Product Option Choice. It hands the Statem
 | Produces | The Draft Spec |
 | Run by | The Solutions Architect |
 | Contains | 1 Assumptions Check, 2 Capability Mapping, 3 Spec Drafting |
-| Done when | Every success criterion of the Draft Spec can be tested |
+| Done when | Every success criterion of the Draft Spec says how it is tested |
 | Skills | none: the Steps name their skills |
 
 The Draft Spec is one file for the whole Release Batch. It carries the Statement of Intent, the Chosen Option and the technical choices forward, so that one file holds the product decisions and the technical ones. The form of each Work Request's part is in [Planning Path Selection](#planning-path-selection).
@@ -245,7 +244,7 @@ The Draft Spec is one file for the whole Release Batch. It carries the Statement
 | Done when | The list is written, and the owner has corrected it or confirmed it |
 | Skills | `spec-driven-development`. Without it: list what is assumed about the request, its users, the technology and the scope, and ask the owner to correct the list before anything is written |
 
-The Assumptions Check runs on every Planning Path. On a Bug Report's path it is the one place where Planning needs the owner.
+The Assumptions Check runs on every Planning Path. On a Bug Report's path it is the one place where Planning always needs the owner.
 
 ### Capability Mapping
 
@@ -253,7 +252,7 @@ The Assumptions Check runs on every Planning Path. On a Bug Report's path it is 
 |---|---|
 | Purpose | Keep a batch that holds several independent capabilities from becoming one tangled spec |
 | Accepts | The list of assumptions, as the owner corrected it |
-| Produces | The Capability Map |
+| Produces | The list of assumptions, with the Capability Map |
 | Run by | The Solutions Architect |
 | Contains | none: a Step has no children |
 | Done when | Every independent capability of the batch is on the Capability Map exactly once |
@@ -266,7 +265,7 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Field | Value |
 |---|---|
 | Purpose | Write the spec, the Delta Spec or the spec edit that the batch's kinds call for |
-| Accepts | The list of assumptions, and the Capability Map when there is one |
+| Accepts | The list of assumptions, with the Capability Map when there is one |
 | Produces | The Draft Spec |
 | Run by | The Solutions Architect |
 | Contains | none: a Step has no children |
@@ -284,7 +283,7 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Contains | 1 Spec Size Re-check, 2 Spec Review, 3 Draft Spec Examination, 4 Spec Sign-off |
 | Done when | The spec file records the approver's explicit yes |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one pass through the Steps, with a new fresh Reviewer. A finding in the Spec Review or the Draft Spec Examination, or a no from the approver, sends the Draft Spec back to [Spec Drafting](#spec-drafting), and the corrected Draft Spec starts the next Round. The repeating ends with the approver's explicit yes. No limit is set |
+| Rounds | One Round is one pass through the Steps, with a new fresh Reviewer. A finding in the Spec Review or the Draft Spec Examination, or a no from the approver, ends the Round: the Solutions Architect corrects the Draft Spec, and the corrected Draft Spec starts the next Round. The repeating ends with the approver's explicit yes. No limit is set |
 
 **The approver** is the owner, unless every Work Request of the Release Batch is a Bug Report. Then the approver is the Manager. The reason: a Bug Report asks for behaviour the spec already describes, so approving its Delta Spec does not change what the software is meant to do. The table in [Planning Path Selection](#planning-path-selection) gives the approver for each kind, and a mixed batch has the approver of its strictest path.
 
@@ -297,10 +296,11 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Produces | The Draft Spec, of a size that fits one Release Batch |
 | Run by | The Solutions Architect, with the owner when the batch must be split |
 | Contains | none: a Step has no children |
-| Done when | Each Work Request is scored again from its part of the Draft Spec, the new scores are recorded beside the first ones, and their sum is at most the Batch Size Cap. Or the batch is exempt |
+| Done when | Each Work Request is scored again from its part of the Draft Spec, the new scores are recorded beside the first ones, their sum is at most the Batch Size Cap, and none has the Split Size Score. Or the batch is exempt |
 | Skills | none: the check is a sum and a comparison |
 
-- **Over the cap:** the batch is split before Planning ends. The owner chooses which Work Requests go back to the Work Request Pool, and the Solutions Architect takes their parts out of the Draft Spec.
+- **Over the Batch Size Cap:** the batch is split before Planning ends. The owner chooses which Work Requests go back to the Work Request Pool, and the Solutions Architect takes their parts out of the Draft Spec.
+- **A Work Request that now has the Split Size Score** goes back to the Work Request Pool, and its part comes out of the Draft Spec. It is split before it may enter a Release Batch again.
 - **Exempt:** the same batches as in the [Batch Size Check](#batch-size-check).
 - The scale and what stays out of the score are in [Request Classification](#request-classification).
 
@@ -309,8 +309,8 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Field | Value |
 |---|---|
 | Purpose | Have someone who did not write the spec look for what its writer cannot see |
-| Accepts | The Draft Spec |
-| Produces | The Reviewer's findings on the Draft Spec |
+| Accepts | The Draft Spec, of a size that fits one Release Batch |
+| Produces | The Draft Spec, with the Reviewer's findings |
 | Run by | A fresh Reviewer, started by the Manager |
 | Contains | none: a Step has no children |
 | Done when | The Reviewer's report lists each gap and each success criterion that cannot be tested, or says that it found none |
@@ -321,7 +321,7 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Field | Value |
 |---|---|
 | Purpose | Keep a Draft Spec that is not ready away from the owner |
-| Accepts | The Draft Spec, and the Reviewer's findings |
+| Accepts | The Draft Spec, with the Reviewer's findings |
 | Produces | The Draft Spec, examined by the Manager |
 | Run by | The Manager |
 | Contains | none: a Step has no children |

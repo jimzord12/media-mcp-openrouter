@@ -100,11 +100,11 @@ The terms are grouped by where they are used. Each term appears once.
 | Intent Interview | The Stage of Planning that finds what is really wanted, by asking the owner one question at a time. |
 | Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
 | Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one. |
-| Chosen Option | What Option Shaping produces: the option the owner picked, with the rejected ones and why. |
+| Chosen Option | What Option Shaping produces: the option the owner picked, with the rejected ones and why, and the technical choices made for it. |
 | Stack Choice | A technical choice big enough that the owner decides it. |
 | Library Choice | A technical choice that is not a Stack Choice. |
 | Spec Writing | The Stage of Planning that checks the assumptions, then writes the spec or the Delta Spec. |
-| Assumptions Check | The Step of Spec Writing in which the Solutions Architect lists what it assumes before it writes, and the owner corrects the list. |
+| Assumptions Check | The Step of Spec Writing in which what is assumed is listed before the spec is written, and the owner corrects the list. |
 | Capability Map | The list of independent capabilities in a request, written before the spec when a request holds several. |
 | Draft Spec | What Spec Writing produces: a spec in which every success criterion can be tested, not yet approved. |
 | Spec Approval | The Stage of Planning in which a fresh Reviewer looks for gaps and criteria that cannot be tested, and then the approver says yes. |

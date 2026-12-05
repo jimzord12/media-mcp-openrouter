@@ -9,12 +9,12 @@
 | Produces | The Milestone Map: the Milestones in order, each linked to the spec sections it delivers |
 | Run by | The Solutions Architect |
 | Contains | 1 Spec and Code Survey, 2 Milestone Slicing, 3 Milestone Map Approval |
-| Done when | The Milestone Map records the explicit yes of Milestone Map Approval's approver, and each of its Milestones is recorded in the project's backlog |
+| Done when | The Milestone Map records the explicit yes of its approver, the owner or the Manager as [Milestone Map Approval](#milestone-map-approval) says, and each of its Milestones is recorded in the project's backlog |
 | Skills | none: the Steps name their skills |
 
 - **Decomposition produces the Milestone Map only. It does not cut Tasks.** Each Milestone's Tasks are cut just in time, by its [Team lead](../GLOSSARY.md#roles) in the Research Stage of [Delivery](../GLOSSARY.md#delivery), and the Manager examines them. The reason: Tasks cut up front for a later Milestone go stale as the earlier Milestones change the code, and they would be cut without the context a Team lead builds in Research.
 - **Who runs it.** [The Solutions Architect](../roles/solutions-architect.md) runs the Spec and Code Survey and Milestone Slicing, in the same session in which it ran Planning, because that session already holds the context. [The Manager](../GLOSSARY.md#roles) examines the Draft Milestone Map, and is the approver when [Milestone Map Approval](#milestone-map-approval) says so.
-- **Decomposition runs again whenever the spec changes.** A new Approved Spec for the same Release Batch, as after a Spec Correction, goes through Decomposition again. Planning's Intent Interview is not repeated for it.
+- **Decomposition runs again whenever the spec changes.** A new Approved Spec for the same Release Batch, as after a Spec Correction, goes through Decomposition again. This is why Decomposition is a Phase of its own and not a part of Planning.
 
 ```mermaid
 flowchart LR
@@ -78,10 +78,10 @@ Legend: ● the owner is always needed in this Stage. ○ the owner is needed on
 |---|---|
 | Purpose | Make each Milestone a vertical piece of the spec, so that it ends in something that works |
 | Accepts | The Dependency Map |
-| Produces | The Milestones, not yet in order, each with its spec links and its proof idea |
+| Produces | The Milestones, not yet in order, each with its spec links, its proof idea, and what its spec sections depend on and risk |
 | Run by | The Solutions Architect |
 | Contains | none: a Step has no children |
-| Done when | Each Milestone links to the spec sections it delivers and has a proof idea, and every success criterion of the spec belongs to exactly one Milestone |
+| Done when | Each Milestone links to the spec sections it delivers, has a proof idea, and carries what the Dependency Map says its sections depend on and risk. Every success criterion of the spec belongs to exactly one Milestone |
 | Skills | `planning-and-task-breakdown`. Without it: cut so that each Milestone goes through every layer it needs and ends in something that can be shown working, never one layer across the whole spec |
 
 - **Vertical.** A Milestone delivers something a Proof Walk can show. Its proof idea says, in a line or two, what that Proof Walk will show.
@@ -92,12 +92,12 @@ Legend: ● the owner is always needed in this Stage. ○ the owner is needed on
 | Field | Value |
 |---|---|
 | Purpose | Put the Milestones in the order Delivery takes them |
-| Accepts | The Milestones, not yet in order |
+| Accepts | The Milestones, not yet in order, each with its spec links, its proof idea, and what its spec sections depend on and risk |
 | Produces | The Draft Milestone Map |
 | Run by | The Solutions Architect |
 | Contains | none: a Step has no children |
 | Done when | The Milestones are numbered in order, each names the Milestones it depends on, and none comes before one it depends on |
-| Skills | none: the order follows from the Dependency Map |
+| Skills | none: the order follows the rule below |
 
 The riskiest Milestone comes first, as far as the dependencies allow. The reason: a risk that proves real is cheapest to meet before other Milestones are built on it.
 
@@ -112,25 +112,26 @@ The riskiest Milestone comes first, as far as the dependencies allow. The reason
 | Contains | 1 Milestone Map Review, 2 Milestone Map Examination, 3 Milestone Map Sign-off, 4 Milestone Recording |
 | Done when | The Milestone Map records the approver's explicit yes, and each of its Milestones is recorded in the project's backlog |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one pass through Steps 1 to 3, with a new fresh Reviewer. A finding in the Milestone Map Review or the Milestone Map Examination, or a no from the approver, sends the Draft Milestone Map back to [Milestone Slicing](#milestone-slicing), and the corrected Draft Milestone Map starts the next Round. The repeating ends with the approver's explicit yes. No limit is set |
+| Rounds | One Round is one pass through the first three Steps, with a new fresh Reviewer. A finding in the Milestone Map Review or the Milestone Map Examination, or a no from the approver, ends the Round: the Solutions Architect corrects the Draft Milestone Map, and the corrected Draft Milestone Map starts the next Round. The repeating ends with the approver's explicit yes, and Milestone Recording follows once. No limit is set |
 
-**The approver** depends on the Planning Input Kinds of the Work Requests the spec came from:
+**The approver** depends on what the run of Planning that produced the spec was for:
 
-| The Release Batch holds | Approver | Why |
+| Planning ran for | Approver | Why |
 |---|---|---|
-| At least one Feature Request, Enhancement Request or Performance Report | The owner | The order in which things ship is a product choice |
-| Nothing but Bug Reports and Spec Corrections | The Manager | Such a spec usually makes one Milestone, so there is no order to choose |
+| A Release Batch that holds at least one Feature Request, Enhancement Request or Performance Report | The owner | The order in which things ship is a product choice |
+| A Release Batch that holds only Bug Reports | The Manager | Such a spec usually makes one Milestone, so there is no order to choose |
+| A Spec Correction, whatever the batch it corrects holds | The Manager | The same |
 
 ### Milestone Map Review
 
 | Field | Value |
 |---|---|
 | Purpose | Have someone who did not cut the Milestones check them against the spec |
-| Accepts | The Draft Milestone Map, and the Approved Spec |
-| Produces | The Reviewer's findings on the Draft Milestone Map |
+| Accepts | The Draft Milestone Map |
+| Produces | The Draft Milestone Map, with the Reviewer's findings |
 | Run by | A fresh Reviewer, started by the Manager |
 | Contains | none: a Step has no children |
-| Done when | The Reviewer's report says, for every success criterion of the spec, which one Milestone it belongs to, and says whether the order has a cycle. It lists each criterion with no Milestone or with more than one |
+| Done when | The Reviewer's report says, for every success criterion of the Approved Spec, which one Milestone it belongs to, and says whether the order has a cycle. It lists each criterion with no Milestone or with more than one |
 | Skills | none: the two checks are the whole review |
 
 ### Milestone Map Examination
@@ -138,7 +139,7 @@ The riskiest Milestone comes first, as far as the dependencies allow. The reason
 | Field | Value |
 |---|---|
 | Purpose | Keep a Draft Milestone Map that is not ready away from the owner |
-| Accepts | The Draft Milestone Map, and the Reviewer's findings |
+| Accepts | The Draft Milestone Map, with the Reviewer's findings |
 | Produces | The Draft Milestone Map, examined by the Manager |
 | Run by | The Manager |
 | Contains | none: a Step has no children |

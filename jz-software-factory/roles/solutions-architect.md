@@ -14,8 +14,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 - **[The Manager](../GLOSSARY.md#roles) of the Release Batch starts it and briefs it** with the Product Analyst's Handover.
 - **It works in a session the owner can talk to.** A Stack Choice and the Assumptions Check need the owner's answers.
 - **One session runs both Phases.** Decomposition is run by the session that ran Planning, because it already holds the spec's context.
-- **It may start Scouts** to look things up while it researches.
-- **It cuts Milestones, never Tasks.** [Decomposition](../phases/decomposition.md) says why.
+- **It may start Scouts** to look things up during the Spec and Code Survey.
 
 ## What it decides
 
@@ -30,7 +29,7 @@ To the owner, in its own session:
 
 - Every Stack Choice, as [Stack Choices](#stack-choices) says.
 - Its list of assumptions, for the owner to correct, before it writes the spec.
-- Which Work Requests leave a Release Batch that the written spec shows to be over the Batch Size Cap.
+- Which Work Requests leave a Release Batch that the written spec shows to be over the Batch Size Cap, a Tunable Value of [Planning](../phases/planning.md#tunable-values).
 
 To the Manager that started it:
 
@@ -55,7 +54,7 @@ A technical choice is a Stack Choice when either of these is true:
 | Data fetching and client state | TanStack Query, SWR |
 | Data storage and its access layer | PostgreSQL, SQLite; Drizzle, Prisma |
 | Authentication approach | Sessions, tokens, a provider |
-| Hosting and deployment target | Northflank, Cloudflare |
+| Hosting and deployment target | A container platform, an edge network, a virtual server |
 | Testing framework | Vitest, Playwright |
 
 - **The examples are not defaults.** They only show what a choice in each category looks like, so that an agent recognises one. They are not the factory's defaults and not recommendations for any project.
