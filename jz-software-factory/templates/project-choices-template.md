@@ -1,0 +1,35 @@
+# Project Choices Template
+
+> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
+
+The form for a project's Project Choices: the few things a project chooses for itself, as [Factory Core and Project Choices](../README.md#factory-core-and-project-choices) describes. Everything else is the Factory Core and is the same in every project.
+
+## How a project uses it
+
+- Copy the form below into one file in the project, outside the factory's directory. The project's root instruction file points at it.
+- Fill every Value cell. The choices are a [Tunable Values Block](../writing-conventions.md#tunable-values-block), and its rules apply. A change to a value also updates its line under "Why these choices".
+- Keep the rows as they are. The rows of the form are the full list of Project Choices, and this file owns that list. A project does not add a row: a new kind of choice is a change to the Factory Core, made in this template.
+
+## The form
+
+```markdown
+# Project Choices
+
+What this project chooses within the JZ Software Factory.
+
+## Tunable values
+
+| Name | Value | Meaning |
+|---|---|---|
+| Skill Pack | <the pack and where it is installed from, or "none"> | Which Skill Pack this project installs, and from where |
+| Default Task Way | <one Task Way> | The Task Way a Team lead starts from for each Task. The Delivery Phase says when another may be picked. One of the Task Ways in the factory glossary |
+| Rigor Level | <the level, in a word or two> | How much robustness the work must buy. "What the Rigor Level means here" says what it covers |
+
+## What the Rigor Level means here
+
+<What is always in scope at full depth, what is in scope but kept shallow, and what is out of scope unless a Task says otherwise.>
+
+## Why these choices
+
+<One line for each choice: the reason, so a later reader can tell whether it still holds.>
+```

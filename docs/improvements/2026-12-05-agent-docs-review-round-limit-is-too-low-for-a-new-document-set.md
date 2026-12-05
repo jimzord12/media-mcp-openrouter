@@ -1,0 +1,16 @@
+# The three-round limit stops the agent docs review of a new document set too early
+
+- **Status:** proposed
+- **Raised by:** team lead, TASK-16, 2026-12-05
+
+## Problem
+
+Two rules give the agent docs review different round limits. The review skill (`.agents/skills/agent-docs-review/references/loop.md`) runs up to ten rounds, tells the requester after six, and plans two rounds up front for a new protocol or a rewrite of many files. The conventions (`docs/CONVENTIONS.md`, "Reviewing a change to agent docs") send the open findings up after three rounds, like the task review loop.
+
+TASK-16 added eight new agent-facing files. Each round leads with different lenses, so each found new things: 6 Material findings, then 4, then 1, all fixed as they came. After round three nothing was knowingly open, but no round had approved, so the team lead had to stop and ask the manager for a fourth round. That cost a round trip and nothing else.
+
+## Proposal
+
+Let the manager's brief set the round limit for the agent docs review when a task adds a new document set or rewrites many files, for example "up to five rounds". Three stays the default for an ordinary change.
+
+Alternative considered: count a round only when a finding from an earlier round is still open. It is harder to state and to check.
