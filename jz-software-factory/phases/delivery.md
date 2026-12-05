@@ -31,7 +31,7 @@ Three rules hold in every Stage:
 
 - **A report is a claim.** Whoever receives a report checks the work behind it: the Team lead reads each diff and each test output itself, and the Manager examines the pull request and reruns its proof. The reason: an agent that reports its own work cannot see what it missed.
 - **The Milestone lives on the Batch Branch.** The Milestone's branch is cut from its Release Batch's Batch Branch, and its pull request merges back into the Batch Branch, never into the main branch. The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
-- **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager sends a Spec Correction to the Work Request Pool. Planning's description says how a Spec Correction is taken through Planning. The Tasks that need the answer wait until the corrected spec is approved, and then go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. A change that would add scope is not a Spec Correction: it is a Work Request of another kind, and the Milestone does not wait for it.
+- **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. A change that would add scope is not a Spec Correction: it is a Work Request of another kind for the Work Request Pool, and the Milestone does not wait for it.
 
 > **Pit Stop: not written yet.** A [Pit Stop](../GLOSSARY.md#delivery) follows each Milestone Flow, after Close. Together they are one Delivery Cycle. The Pit Stop's Stages are not described in the factory yet. Until they are, this file ends at Close. Two things wait for that description: where friction met during a Milestone is written down, and the Owner Needed Marker of this Phase, which is read again from the Pit Stop's Stages once they exist.
 
@@ -55,11 +55,11 @@ Three rules hold in every Stage:
 | Accepts | One Milestone from the Milestone Map |
 | Produces | The Milestone's brief, held by its Team lead |
 | Run by | Manager |
-| Contains | 1 Check the Milestone can start, 2 Brief the Team lead |
+| Contains | 1 Milestone Start Check, 2 Milestone Briefing |
 | Done when | A Team lead holds the brief and works on the Milestone's branch |
 | Skills | none: the Steps name their skills |
 
-### Check the Milestone can start
+### Milestone Start Check
 
 | Field | Value |
 |---|---|
@@ -73,7 +73,7 @@ Three rules hold in every Stage:
 
 A Milestone that fails this check does not start. The Manager takes up the next Milestone of the Milestone Map that passes it, or waits.
 
-### Brief the Team lead
+### Milestone Briefing
 
 | Field | Value |
 |---|---|
@@ -101,13 +101,13 @@ The brief holds:
 | Accepts | The Milestone's brief |
 | Produces | The Milestone's Tasks, examined by the Manager |
 | Run by | Team lead. The Manager runs the last Step |
-| Contains | 1 Study the Milestone, 2 Cut the Tasks, 3 Pick each Task's Task Way, 4 Examine the Tasks |
+| Contains | 1 Milestone Study, 2 Task Cutting, 3 Task Way Choice, 4 Task Examination |
 | Done when | The Manager has approved the Tasks |
 | Skills | none: the Steps name their skills |
 
 Tasks are cut here and not in Decomposition. The reason: Tasks cut long before they are built go stale as earlier Milestones change the code, and they would be cut without what the Team lead learns in this Stage.
 
-### Study the Milestone
+### Milestone Study
 
 | Field | Value |
 |---|---|
@@ -121,7 +121,7 @@ Tasks are cut here and not in Decomposition. The reason: Tasks cut long before t
 
 [The Team lead's file](../roles/team-lead.md#milestone-notes) says what the Milestone Notes hold.
 
-### Cut the Tasks
+### Task Cutting
 
 | Field | Value |
 |---|---|
@@ -133,9 +133,9 @@ Tasks are cut here and not in Decomposition. The reason: Tasks cut long before t
 | Done when | Every acceptance criterion of the Milestone belongs to a Task, every Task passes the five Task Tests, and the Tasks number at most the Milestone Task Limit |
 | Skills | `planning-and-task-breakdown`. Without it, the Team lead lists what depends on what, then cuts Tasks until each passes the Task Tests |
 
-The Tasks are recorded under the Milestone's entry in the Milestone Map.
+The Tasks are recorded under the Milestone's entry in the project's backlog, where [Decomposition](decomposition.md#milestone-recording) recorded the Milestone.
 
-The Task Tests, run on every Task. A Task that fails one is split, or merged with another:
+The Task Tests, run on every Task. A Task that fails one is fixed, most often by being split or merged with another:
 
 1. **One outcome.** The title names one change someone could observe. An "and" in the title means two Tasks.
 2. **Few criteria.** The Task has at most the Task Criteria Limit of acceptance criteria, and each one can be tested.
@@ -150,7 +150,7 @@ Two more rules for cutting:
 
 A Task is not sized by time or by tokens. An agent cannot check a time estimate, and token counts change with the model.
 
-### Pick each Task's Task Way
+### Task Way Choice
 
 | Field | Value |
 |---|---|
@@ -184,7 +184,7 @@ How the Team lead picks:
 
 The answers are one line each, so that they are quick to write and quick to check. The reason for writing them in every Task: a default that is waved away with copied text protects nothing, and the Manager can only check answers it can read.
 
-### Examine the Tasks
+### Task Examination
 
 | Field | Value |
 |---|---|
@@ -196,7 +196,7 @@ The answers are one line each, so that they are quick to write and quick to chec
 | Done when | The Manager has checked each Task against the Task Tests and each answer to the Way Signals against the Task, and approves. What does not hold goes back to the Team lead, which cuts again or picks again |
 | Skills | none: the Step is checking the Tasks against the rules above |
 
-This Step runs again later for any Task that is cut again or whose criteria change: after a Spec Correction, after a Contract Side verdict on a Task worked Test First, or when the Team lead cuts it again at the Referee Round Limit. Such a Task is not built further until the Manager has approved it again.
+This Step runs again later for any Task that is cut again or whose criteria change: after a Spec Correction, after a Contract Side verdict on a Task worked Test First, or when the Team lead, at the Referee Round Limit, cuts it again or changes its criteria. Such a Task is not built further until the Manager has approved it again.
 
 ## Build
 
@@ -206,7 +206,7 @@ This Step runs again later for any Task that is cut again or whose criteria chan
 | Accepts | The Milestone's Tasks, examined by the Manager |
 | Produces | The Milestone's Tasks, each one a commit on the Milestone's branch with its tests green |
 | Run by | Team lead, with the Implementer, the Tester and the Referee |
-| Contains | 1 Write the Task Contract, 2 Examine the Task Contract, 3a Write the tests without seeing the code, 3b Write the code, 4 Referee the code and the tests, 5 Write the tests after the code, 6 Check and commit the Task. A Task runs only the Steps of its Task Way, as the table below says |
+| Contains | 1 Task Contract Writing, 2 Task Contract Examination, 3a Blind Test Writing, 3b Code Writing, 4 Refereeing, 5 After-code Test Writing, 6 Task Check and Commit. A Task runs only the Steps of its Task Way, as the table below says |
 | Done when | Every Task of the Milestone is committed on the Milestone's branch |
 | Skills | none: the Steps name their skills |
 | Rounds | One Round takes one Task through its Task Way. The Tasks are taken one at a time, in their order. The Rounds end when the last Task is committed. Build has no limit of its own: the Milestone Task Limit bounds the Tasks |
@@ -227,7 +227,7 @@ In Contract First and Test First, two Engineers work from the same input without
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
 
-### Write the Task Contract
+### Task Contract Writing
 
 | Field | Value |
 |---|---|
@@ -241,7 +241,7 @@ In Build then Test there is no Tester and no Referee. The Implementer writes its
 
 This is one Assignment. It writes the contract and no code.
 
-### Examine the Task Contract
+### Task Contract Examination
 
 | Field | Value |
 |---|---|
@@ -253,7 +253,7 @@ This is one Assignment. It writes the contract and no code.
 | Done when | Every criterion of the Task can be traced to a clause of the contract, every clause gives the names and shapes a caller will use, and the Team lead approves. A contract that does not hold goes back to Step 1 |
 | Skills | none: the Step is reading the contract against the criteria |
 
-### Write the tests without seeing the code
+### Blind Test Writing
 
 | Field | Value |
 |---|---|
@@ -265,7 +265,7 @@ This is one Assignment. It writes the contract and no code.
 | Done when | Every clause of the contract has a test, and each test fails in the Tester's worktree, where the Task's code does not exist |
 | Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause and confirms that it fails for want of the code |
 
-### Write the code
+### Code Writing
 
 | Field | Value |
 |---|---|
@@ -277,7 +277,7 @@ This is one Assignment. It writes the contract and no code.
 | Done when | The code covers every clause of the contract, and the project's static checks pass |
 | Skills | `incremental-implementation`. Without it, the Implementer builds the Task in small pieces and runs the static checks after each |
 
-### Referee the code and the tests
+### Refereeing
 
 | Field | Value |
 |---|---|
@@ -300,9 +300,9 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 
 - One verdict can hold failures on more than one side. Each side reworks its own.
 - After the rework, the Referee runs again: a new Referee Round.
-- **The limit.** A Task takes at most the Referee Round Limit of Referee Rounds. When the last one allowed is not green, no further Referee Round starts. The open failures go to the Team lead, which reads them itself and decides what changes: the contract, the cut of the Task, or an Engineer's brief. A Task that is cut again goes to the Manager first, as [Examine the Tasks](#examine-the-tasks) says. The Task then runs its Task Way again from the Step that the decision changed, with its count of Referee Rounds started anew. The reason for the limit: a Task that does not settle has a fault that neither Engineer can see from its side.
+- **The limit.** A Task takes at most the Referee Round Limit of Referee Rounds. When the last one allowed is not green, no further Referee Round starts. The open failures go to the Team lead, which reads them itself and decides what changes: the contract, the cut of the Task, or an Engineer's brief. A Task that is cut again, or whose criteria change, goes to the Manager first, as [Task Examination](#task-examination) says. The Task then runs its Task Way again from the Step that the decision changed, with its count of Referee Rounds started anew. The reason for the limit: a Task that does not settle has a fault that neither Engineer can see from its side.
 
-### Write the tests after the code
+### After-code Test Writing
 
 | Field | Value |
 |---|---|
@@ -316,7 +316,7 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 
 The Implementer may run this Step and Step 3b in one Assignment.
 
-### Check and commit the Task
+### Task Check and Commit
 
 | Field | Value |
 |---|---|
@@ -342,13 +342,13 @@ What proves a Task is light: the tests that pin its behaviour, and their result.
 | Accepts | The Milestone's Tasks, each one a commit on the Milestone's branch |
 | Produces | The Milestone, hardened: its edge cases tested, its Proof Walk written and green, its code tidy |
 | Run by | Team lead, with the Edge-case Tester, the Implementer and the Polisher |
-| Contains | 1 Find the edge cases, 2 Do the Proof Walk, 3 Fix what Harden found, 4 Tidy the Milestone |
+| Contains | 1 Edge-case Search, 2 Proof Walk Run, 3 Harden Fixes, 4 Milestone Tidying |
 | Done when | The tests and the Proof Walk are green on the tidied code |
 | Skills | none: the Steps name their skills |
 
 From this Stage on, the Engineers work on the Milestone's branch, one at a time. The Team lead checks each Engineer's change before the next Step starts, and the change is then a commit on the Milestone's branch.
 
-### Find the edge cases
+### Edge-case Search
 
 | Field | Value |
 |---|---|
@@ -360,7 +360,7 @@ From this Stage on, the Engineers work on the Milestone's branch, one at a time.
 | Done when | Every edge case that the project's Rigor Level puts in scope has a test or is listed as failing, and every edge case left out on purpose is named with the reason |
 | Skills | none: the Step probes the code and writes the missing tests |
 
-### Do the Proof Walk
+### Proof Walk Run
 
 | Field | Value |
 |---|---|
@@ -381,7 +381,7 @@ The rules of a Proof Walk:
 - **The Engineer that built the work does not do it.** The Edge-case Tester does.
 - **Where it is kept.** The script and its text output are committed. Pictures and short videos are attached to the pull request, outside the repository. The data is synthetic, and no picture shows a secret.
 
-### Fix what Harden found
+### Harden Fixes
 
 | Field | Value |
 |---|---|
@@ -395,7 +395,7 @@ The rules of a Proof Walk:
 
 This Step runs only when Step 1 or Step 2 listed a failing case. When neither did, the branch already has no failing case left, and Step 4 follows Step 2.
 
-### Tidy the Milestone
+### Milestone Tidying
 
 | Field | Value |
 |---|---|
@@ -417,12 +417,12 @@ Tidying comes before Review, so that nothing reaches the Batch Branch that no Re
 | Accepts | The Milestone, hardened |
 | Produces | The Milestone, reviewed |
 | Run by | Team lead, with a fresh [Reviewer](../roles/reviewer.md) in each Round. The Manager runs the last Step |
-| Contains | 1 Brief a fresh Reviewer, 2 Review the Milestone, 3 Fix the findings, 4 Settle the findings still open. Steps 1 to 3 are one Round. Step 4 runs only when the last Round allowed did not approve |
+| Contains | 1 Reviewer Briefing, 2 Milestone Review, 3 Review Fixes, 4 Open Findings Decision. Steps 1 to 3 are one Round. Step 4 runs only when the last Round allowed did not approve |
 | Done when | A Round's Reviewer approves with no finding that must be fixed, or the Manager has settled every finding still open |
 | Skills | none: the Steps name their skills |
 | Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. At most the Review Round Limit |
 
-### Brief a fresh Reviewer
+### Reviewer Briefing
 
 | Field | Value |
 |---|---|
@@ -436,7 +436,7 @@ Tidying comes before Review, so that nothing reaches the Batch Branch that no Re
 
 The Team lead keeps each Round's brief word for word. It is part of the evidence.
 
-### Review the Milestone
+### Milestone Review
 
 | Field | Value |
 |---|---|
@@ -448,7 +448,7 @@ The Team lead keeps each Round's brief word for word. It is part of the evidence
 | Done when | The Reviewer has read the whole change against the Milestone's spec sections and criteria, and has reported its verdict and its findings |
 | Skills | `code-review-and-quality`. Without it, the Reviewer reads the whole change for correctness, for what the tests do not cover, and for fit with the code around it |
 
-### Fix the findings
+### Review Fixes
 
 | Field | Value |
 |---|---|
@@ -464,7 +464,7 @@ The Team lead keeps each Round's brief word for word. It is part of the evidence
 - The Team lead takes an optional finding when it is cheap and clearly right. One taken after an approval is fixed in this Step too, and the evidence names it, so that the Manager checks it in Examine.
 - When the Team lead believes a finding is wrong, it checks the finding by experiment and keeps the result as evidence. It does not argue with the finding in the next brief.
 
-### Settle the findings still open
+### Open Findings Decision
 
 | Field | Value |
 |---|---|
@@ -486,11 +486,11 @@ The Team lead has each finding that is to be fixed fixed as in Step 3. No furthe
 | Accepts | The Milestone, reviewed |
 | Produces | The Milestone's pull request, with its milestone evidence |
 | Run by | Team lead |
-| Contains | 1 Run the full verification, 2 Write the evidence, 3 Open the pull request |
+| Contains | 1 Full Verification, 2 Evidence Writing, 3 Pull Request Opening |
 | Done when | The pull request is open against the Batch Branch, and the Manager has been told |
 | Skills | none: the Steps name their skills |
 
-### Run the full verification
+### Full Verification
 
 | Field | Value |
 |---|---|
@@ -502,7 +502,7 @@ The Team lead has each finding that is to be fixed fixed as in Step 3. No furthe
 | Done when | The Team lead has itself run every check the project has and the Proof Walk on the last commit, and all are green |
 | Skills | none: the Step runs commands and reads their output |
 
-### Write the evidence
+### Evidence Writing
 
 | Field | Value |
 |---|---|
@@ -528,7 +528,7 @@ The evidence holds:
 
 The evidence is the Team lead's report on the Milestone. It is never left out. When a piece of work needs no proof, the evidence says so and says why.
 
-### Open the pull request
+### Pull Request Opening
 
 | Field | Value |
 |---|---|
@@ -548,13 +548,13 @@ The evidence is the Team lead's report on the Milestone. It is never left out. W
 | Accepts | The Milestone's pull request, with its milestone evidence |
 | Produces | The pull request, approved by the Manager |
 | Run by | Manager |
-| Contains | 1a Read the diff against the evidence, 1b Test the evidence, 2 Approve or send back |
+| Contains | 1a Diff Reading, 1b Evidence Testing, 2 Approval Decision |
 | Done when | The Manager has approved the pull request |
 | Skills | none: the Steps name their skills |
 
 The Manager examines. It does not review: only the independent Reviewer reviews.
 
-### Read the diff against the evidence
+### Diff Reading
 
 | Field | Value |
 |---|---|
@@ -566,7 +566,7 @@ The Manager examines. It does not review: only the independent Reviewer reviews.
 | Done when | The Manager has read the whole diff and compared it with the evidence, the Milestone's spec sections and each Task's answers to the Way Signals |
 | Skills | none: the Step is reading |
 
-### Test the evidence
+### Evidence Testing
 
 | Field | Value |
 |---|---|
@@ -584,7 +584,7 @@ The Manager asks of each proof:
 - Would it fail if the behaviour broke? The Manager checks by rerunning a command, or by breaking the code in a scratch copy.
 - Are the edge cases that the Rigor Level calls for covered?
 
-### Approve or send back
+### Approval Decision
 
 | Field | Value |
 |---|---|
@@ -596,7 +596,7 @@ The Manager asks of each proof:
 | Done when | Both lists are empty, and the Manager has approved and given the Team lead its summary of what was delivered |
 | Skills | none: the Step is a decision |
 
-What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit. When no Round is left, the Manager checks the fix itself, as it does after [Settle the findings still open](#settle-the-findings-still-open).
+What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit. When no Round is left, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
 
 A criterion that the evidence itself lists as not proven is not a mismatch. The Manager decides whether the Milestone can be merged without that proof, and the milestone report tells the owner.
 
@@ -608,11 +608,11 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Accepts | The pull request, approved by the Manager |
 | Produces | The Milestone merged into its Batch Branch, with its milestone report |
 | Run by | Manager, with the Team lead |
-| Contains | 1 Record the result, 2 Merge the pull request, 3 Clean up, 4 Verify the cleanup, 5 Send the milestone report |
+| Contains | 1 Result Recording, 2 Pull Request Merge, 3 Cleanup, 4 Cleanup Verification, 5 Milestone Reporting |
 | Done when | The pull request is merged, the cleanup is verified, and the milestone report is sent |
 | Skills | none: the Steps name their skills |
 
-### Record the result
+### Result Recording
 
 | Field | Value |
 |---|---|
@@ -621,12 +621,12 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Produces | The pull request, with the Milestone and its Tasks marked done |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The last commit on the branch marks the Milestone and its Tasks done in the Milestone's entry in the Milestone Map, ticks the criteria the Manager confirmed, and records the Manager's summary |
+| Done when | The last commit on the branch marks the Milestone and its Tasks done in the Milestone's entry in the project's backlog, ticks the criteria the Manager confirmed, and records the Manager's summary |
 | Skills | none: the Step is one commit |
 
 The Team lead never marks the Milestone done before the Manager approves.
 
-### Merge the pull request
+### Pull Request Merge
 
 | Field | Value |
 |---|---|
@@ -635,12 +635,12 @@ The Team lead never marks the Milestone done before the Manager approves.
 | Produces | The Milestone merged into its Batch Branch |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has seen that the last commit changes only the Milestone's entry in the Milestone Map, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
+| Done when | The Manager has seen that the last commit changes only the Milestone's entry in the project's backlog, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
 | Skills | none: the Step is a merge |
 
 The Team lead never merges its own pull request.
 
-### Clean up
+### Cleanup
 
 | Field | Value |
 |---|---|
@@ -652,7 +652,7 @@ The Team lead never merges its own pull request.
 | Done when | The Team lead has removed the worktrees, the local branches and the test leftovers that it and its agents created, and has told the Manager so |
 | Skills | none: the Step removes what the Milestone created |
 
-### Verify the cleanup
+### Cleanup Verification
 
 | Field | Value |
 |---|---|
@@ -666,7 +666,7 @@ The Team lead never merges its own pull request.
 
 The Team lead cannot remove the worktree it works in, so the Manager, which gave it that worktree, removes it. Anything else the Manager finds left goes back to the Team lead to remove.
 
-### Send the milestone report
+### Milestone Reporting
 
 | Field | Value |
 |---|---|

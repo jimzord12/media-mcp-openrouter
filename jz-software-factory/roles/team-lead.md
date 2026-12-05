@@ -39,7 +39,7 @@ The Team lead keeps the Milestone Notes: one page about the Milestone, for whoev
 
 - **They hold only four things:** the options that were rejected and why, the traps, what was left out on purpose, and how to prove the work.
 - **They are one file on the Milestone's branch,** linked from the pull request, so that they are merged with the work they describe.
-- **They never hold** how the work was done, or its status. The code and the commits say how. The Milestone's entry in the Milestone Map says the status.
+- **They never hold** how the work was done, or its status. The code and the commits say how. The Milestone's entry in the project's backlog says the status.
 - **They are brought up to date** each time a Task is committed.
 - **They are trimmed** before the pull request is opened, so that one page stays one page.
 
@@ -55,7 +55,7 @@ Inside its Milestone:
 - Which agents to start, and what their briefs say.
 - Which optional findings of a Reviewer to take.
 
-The Team lead records each decision with its reason in [the milestone evidence](../phases/delivery.md#write-the-evidence).
+The Team lead records each decision with its reason in [the milestone evidence](../phases/delivery.md#evidence-writing).
 
 ## What it sends up
 
@@ -63,6 +63,7 @@ To the Manager:
 
 - A choice that adds scope, a dependency, or a tool the spec does not name. It asks before the choice is built.
 - A spec it finds wrong, or missing a decision the Milestone needs.
+- A Task that it cut again, or whose criteria changed, for the Manager to examine again before the Task is built further.
 - A Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
 - The findings still open when [the Review Round Limit](../phases/delivery.md#tunable-values) is reached.
 - A challenge to its brief.

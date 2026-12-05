@@ -10,7 +10,7 @@ A Scout is a read-only agent that a role starts to look something up while it re
 - **It is read-only.** It changes no file.
 - **Several Scouts may work at once,** because none of them writes.
 
-In Delivery, a Team lead starts Scouts while it [studies the Milestone](../phases/delivery.md#study-the-milestone).
+In Delivery, a Team lead starts Scouts while it [studies the Milestone](../phases/delivery.md#milestone-study).
 
 Like [an Engineer](engineer.md#what-it-does), a Scout gets one brief and returns one report, sees only its brief, and starts no agent.
 

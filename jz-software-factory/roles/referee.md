@@ -6,7 +6,7 @@ The Referee is the agent that joins the Implementer's code and the Tester's test
 
 ## What it does
 
-The Referee works in [Build](../phases/delivery.md#referee-the-code-and-the-tests), on a Task whose Task Way is Contract First or Test First. Each pass is one Referee Round.
+The Referee works in [Build](../phases/delivery.md#refereeing), on a Task whose Task Way is Contract First or Test First. Each pass is one Referee Round.
 
 - **It joins the code and the tests and runs the tests.** Its report says where the joined work is.
 - **It gives one Referee Verdict:** green, or every failure with its side. [The glossary](../GLOSSARY.md#delivery) says what each side means.
@@ -32,4 +32,4 @@ Whose side each failure is on.
 
 To the Team lead: the Referee Verdict. A failure it cannot place on a side goes in the verdict as Contract Side, with the reason.
 
-What happens after each verdict, and how many Referee Rounds a Task may take, is in [Build](../phases/delivery.md#referee-the-code-and-the-tests).
+What happens after each verdict, and how many Referee Rounds a Task may take, is in [Build](../phases/delivery.md#refereeing).

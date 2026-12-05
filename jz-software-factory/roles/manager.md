@@ -21,6 +21,15 @@ Across the Release Batch the Manager keeps these, and nothing else:
 
 The file of each Phase says what the Manager does in that Phase.
 
+### Its part in Planning and Decomposition
+
+The Product Analyst and the Solutions Architect run [Planning](../phases/planning.md), and the Solutions Architect runs [Decomposition](../phases/decomposition.md). The Manager starts and briefs both roles. In the two approval Stages, [Spec Approval](../phases/planning.md#spec-approval) and [Milestone Map Approval](../phases/decomposition.md#milestone-map-approval), it starts each Round's fresh Reviewer, examines the draft before the approver sees it, and is the approver where the Stage says so.
+
+Two rules for those Stages are the Manager's:
+
+- **It keeps the count of Rounds.** The Manager starts each Round's Reviewer, so it knows the Round's number. It writes that number on the draft each time it starts a Reviewer, and reads it there when the work goes on in a new session. The reason: [the Approval Round Limit](../phases/planning.md#tunable-values) can only be kept if the count outlives the session that counted.
+- **A yes is recorded as the yes of whoever gave it.** When the Approval Round Limit is reached, the Manager takes what is still open to the owner, also where the Manager is the approver. When the owner then approves the draft itself, the yes recorded is the owner's. When the owner gives more Rounds, the Manager stays the approver, and the yes recorded is the Manager's. The reason: the record must show whose decision a later reader goes back to.
+
 ### Its part in Delivery
 
 A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manager's part is five of the eight Stages:
@@ -43,6 +52,8 @@ In Build, Harden and Prove the Manager takes part only when the Team lead brings
 
 ## What it decides
 
+In Planning and Decomposition: whether a draft is ready for its approver, and the yes itself where the Manager is the approver.
+
 In Delivery:
 
 - Whether a Milestone can start, and what its brief says.
@@ -64,4 +75,4 @@ To the owner:
 
 Each of these is an escalation, except the last, which the milestone report states.
 
-To the Work Request Pool: a Spec Correction, when a Team lead finds the spec wrong or missing a decision. [Delivery](../phases/delivery.md) says what waits for it.
+To Planning: a Spec Correction, when a Team lead finds the spec wrong or missing a decision. The Manager starts the run of Planning for it. [Delivery](../phases/delivery.md) says what waits for it.
