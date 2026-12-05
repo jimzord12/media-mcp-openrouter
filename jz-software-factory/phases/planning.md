@@ -29,6 +29,9 @@ The Release Batch:
 
 Every Handover inside Planning is written down, with any yes it needs written on it. The next Stage may be run by another role in another session, and the Manager examines from what is written.
 
+- **Planning Intake writes on the Work Requests themselves.** Each Work Request's kind, source and Size Score, and the batch's Planning Path, are recorded on the Work Requests. Every later Stage and Step reads them there, beside what it accepts: the Accepts fields after Planning Intake do not repeat them.
+- **Every later Handover is a file in the repository,** kept where the spec file will be, until the Draft Spec carries it forward.
+
 ```mermaid
 flowchart LR
     Intake["○ 1 Planning Intake"] -->|"Classified Planning Requests"| Interview["○ 2 Intent Interview"]
@@ -59,7 +62,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 |---|---|
 | Purpose | Name what arrived, settle what is in the batch, and choose the path the batch takes through Planning |
 | Accepts | A Release Batch |
-| Produces | The Classified Planning Requests: every Work Request of the batch with its Planning Input Kind, its Request Source and its Planning Path recorded |
+| Produces | The Classified Planning Requests: every Work Request of the batch with its Planning Input Kind and its Request Source recorded, with the batch's Planning Path |
 | Run by | The Product Analyst |
 | Contains | 1 Request Classification, 2 Batch Size Check, 3 Planning Path Selection |
 | Done when | Every Work Request of the batch has its kind, its source and its Size Score recorded on it, and the batch's Planning Path is recorded |
@@ -77,7 +80,7 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Done when | Each Work Request has exactly one kind, one source and one Size Score recorded on it, and each duplicate is merged into the request it repeats |
 | Skills | none: classifying follows the rules below |
 
-- **Kind and source.** Each Work Request has one Planning Input Kind and one Request Source. The kind says what is asked. The source says who asks. A request from the owner is not a kind of its own. A request to change the Machinery is not a Work Request and does not enter Planning. A kind exists only because it changes what Planning does, so a new kind is added only with a path of its own.
+- **Kind and source.** Each Work Request has one Planning Input Kind and one Request Source. The kind says what is asked. The source says who asks. A request from the owner is not a kind of its own. A request to change the Machinery is not a Work Request and does not enter Planning. A request that arrives as a Spec Correction but adds scope the Approved Spec did not hold gets the kind that fits it and goes to the Work Request Pool. A kind exists only because it changes what Planning does, so a new kind is added only with a path of its own.
 - **Duplicates.** A Work Request that repeats another, in the batch or in the Work Request Pool, is merged with it into one Work Request, which stays in the batch.
 - **Size Score.** A Work Request gets its Size Score when it enters the Work Request Pool, so that the sum is ready while the owner picks. [Feedback](../GLOSSARY.md#feedback) scores the requests it adds, by the same scale. This Step scores every Work Request of the batch that has none yet, such as the owner's own.
 - **The scale.** The Size Score counts the work in the factory's own units, by the anchors in [Tunable values](#tunable-values). The reason: a score in Tasks and Milestones can be compared afterwards with the Tasks and Milestones that were cut.
@@ -203,7 +206,7 @@ The Statement of Intent travels with the options through every Step, and the Cho
 | Produces | The Statement of Intent, with the product option the owner picked, the rejected ones and the reason for each |
 | Run by | The Product Analyst, with the owner |
 | Contains | none: a Step has no children |
-| Done when | The owner has picked one option, and the pick and the reasons are written down |
+| Done when | The owner has picked one option, and the pick and the reasons are written down. When the owner rejects every option, Product Options runs again with the owner's reasons |
 | Skills | none: the owner chooses |
 
 ### Technical Options
@@ -344,4 +347,4 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Done when | The spec file is in the repository and records who approved it and their explicit yes |
 | Skills | none: the approver decides |
 
-When the Manager is the approver, its yes follows its own Draft Spec Examination. Planning ends here, and the Release Batch is closed to change.
+The Solutions Architect asks the approver for the yes and writes the answer into the spec file. When the Manager is the approver, its yes follows its own Draft Spec Examination. Planning ends here, and the Release Batch is closed to change.

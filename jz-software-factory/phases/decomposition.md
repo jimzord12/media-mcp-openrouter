@@ -14,7 +14,15 @@
 
 - **Decomposition produces the Milestone Map only. It does not cut Tasks.** Each Milestone's Tasks are cut just in time, by its [Team lead](../GLOSSARY.md#roles) in the Research Stage of [Delivery](../GLOSSARY.md#delivery), and the Manager examines them. The reason: Tasks cut up front for a later Milestone go stale as the earlier Milestones change the code, and they would be cut without the context a Team lead builds in Research.
 - **Who runs it.** [The Solutions Architect](../roles/solutions-architect.md) runs the Spec and Code Survey and Milestone Slicing, in the same session in which it ran Planning, because that session already holds the context. [The Manager](../GLOSSARY.md#roles) examines the Draft Milestone Map, and is the approver when [Milestone Map Approval](#milestone-map-approval) says so.
-- **Decomposition runs again whenever the spec changes.** A new Approved Spec for the same Release Batch, as after a Spec Correction, goes through Decomposition again. This is why Decomposition is a Phase of its own and not a part of Planning. Such a run keeps the Milestones already merged or under way as they are. It changes only the Milestones the changed spec sections touch, and Milestone Recording updates their entries in the project's backlog instead of adding new ones.
+- **Decomposition runs again whenever the spec changes.** A new Approved Spec for the same Release Batch, as after a Spec Correction, goes through Decomposition again. This is why Decomposition is a Phase of its own and not a part of Planning. Such a run changes only what the changed spec sections touch:
+
+  | The changed section belongs to | The run |
+  |---|---|
+  | A Milestone already merged | Leaves that Milestone as it is, and cuts a new Milestone for the change |
+  | The Milestone under way, which waits on the correction | Gives that Milestone the changed section and updates its entry in the project's backlog. It then continues |
+  | A Milestone not yet started | Changes that Milestone in place and updates its entry |
+
+  Every other Milestone keeps its place and its entry.
 - **Every Stage and Step reads the Approved Spec.** It is a file in the repository, so each element reads it beside what it accepts. The Accepts fields name only what the element before hands on.
 
 ```mermaid
@@ -159,7 +167,7 @@ The riskiest Milestone comes first, as far as the dependencies allow. The reason
 | Done when | The Milestone Map records who approved it and their explicit yes |
 | Skills | none: the approver decides |
 
-When the Manager is the approver, its yes follows its own Milestone Map Examination.
+The Solutions Architect asks the approver for the yes and writes the answer on the Milestone Map. When the Manager is the approver, its yes follows its own Milestone Map Examination.
 
 ### Milestone Recording
 

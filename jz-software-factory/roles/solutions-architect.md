@@ -11,7 +11,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 | [Planning](../phases/planning.md) | The technical side of [Option Shaping](../phases/planning.md#option-shaping), after the owner has picked a product option. All of [Spec Writing](../phases/planning.md#spec-writing). In [Spec Approval](../phases/planning.md#spec-approval): the second check of the batch's size, and the corrections a Round sends back |
 | [Decomposition](../phases/decomposition.md) | The [Spec and Code Survey](../phases/decomposition.md#spec-and-code-survey) and [Milestone Slicing](../phases/decomposition.md#milestone-slicing). In [Milestone Map Approval](../phases/decomposition.md#milestone-map-approval): the recording of the approved Milestones, and the corrections a Round sends back |
 
-- **[The Manager](../GLOSSARY.md#roles) of the Release Batch starts it and briefs it** with the Product Analyst's Handover.
+- **[The Manager](../GLOSSARY.md#roles) of the Release Batch starts it and briefs it** with the Product Analyst's Handover and the batch's Work Requests, as Planning Intake recorded them.
 - **It works in a session the owner can talk to.** A Stack Choice and the Assumptions Check need the owner's answers.
 - **One session runs both Phases,** as [Decomposition](../phases/decomposition.md) says.
 - **It may start Scouts** to look things up during the Spec and Code Survey.
