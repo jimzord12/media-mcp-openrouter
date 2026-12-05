@@ -1,0 +1,20 @@
+# Two tasks that write sibling factory files in parallel share rules that neither brief settles
+
+- **Status:** proposed
+- **Raised by:** team lead, TASK-17, 2026-12-05
+
+## Problem
+
+TASK-17 (Planning, Decomposition) and TASK-18 (Delivery and its roles) ran at the same time in separate worktrees and write files of one document set. Three things belonged to both and were in neither brief:
+
+- Whether a Step's name is a glossary term. The templates and the glossary rules could be read either way, and the two tasks would have written about fifty Steps between them.
+- The name and the owning file of a Tunable Value one task uses and the other owns (the most Tasks in a Milestone).
+- What the other task's files must say so that this task's rules are reachable (Delivery linking the rule that a Spec Correction only corrects; the Manager's role file pointing at its duties in Planning and Decomposition; Feedback scoring a Work Request when it enters the pool).
+
+Each cost a question to the manager in the middle of the work, and the manager had to relay the answer to the other team lead. The last group is still only a note in this task's report.
+
+## Proposal
+
+When the manager splits one document set across tasks that run in parallel, the briefs carry a short "shared with the other task" list: the conventions both must follow, each name one task uses and the other owns, with its owning file, and where each task leaves obligations for the other (one file on `main`, or the other task's notes).
+
+Alternative considered: run such tasks one after the other. It removes the problem and doubles the elapsed time.

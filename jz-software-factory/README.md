@@ -66,6 +66,10 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | The fields every Phase, Stage and Step is described with | [templates/process-element-template.md](templates/process-element-template.md) |
 | The form for a Phase, a Stage or a Step | [templates/phase-template.md](templates/phase-template.md), [templates/stage-template.md](templates/stage-template.md), [templates/step-template.md](templates/step-template.md) |
 | The form for a project's own choices | [templates/project-choices-template.md](templates/project-choices-template.md) |
+| How a Release Batch becomes an Approved Spec: the Planning Paths, the approver, the Size Score and the Batch Size Cap | [phases/planning.md](phases/planning.md) |
+| How an Approved Spec becomes the Milestone Map, and who approves it | [phases/decomposition.md](phases/decomposition.md) |
+| What the Product Analyst does, decides and sends up | [roles/product-analyst.md](roles/product-analyst.md) |
+| What the Solutions Architect does, decides and sends up, and which technical choices are Stack Choices | [roles/solutions-architect.md](roles/solutions-architect.md) |
 
 Two folders hold the Phases and the roles. A file added there gets its row in the table above in the same change.
 
