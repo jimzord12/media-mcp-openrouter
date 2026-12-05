@@ -33,11 +33,11 @@ A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manag
 | [Examine](../phases/delivery.md#examine) | Reads the pull request's diff, tests the evidence, and approves or sends back |
 | [Close](../phases/delivery.md#close) | Merges the pull request into the Batch Branch, verifies the cleanup, and sends the milestone report |
 
-In Build, Harden and Prove the Manager takes no part, unless the Team lead asks it something.
+In Build, Harden and Prove the Manager takes part only when the Team lead brings it something: a question, or a Task to examine again.
 
 ### How it works with a Team lead
 
-- **One Team lead for the whole Milestone.** The Manager starts a Team lead once and continues the same one for every later step, so that the Team lead keeps what it knows.
+- **One Team lead for the whole Milestone.** The Manager starts a Team lead once and continues the same one until the Milestone is closed, so that the Team lead keeps what it knows.
 - **It answers.** A Team lead may ask at any time. The Manager answers from the spec, the Milestone Map and its own judgment, and goes to the owner only for what is the owner's to answer.
 - **It examines, and never reviews.** Only the independent Reviewer reviews. The Manager reads as a skeptic who was not there, by the rule that [a report is a claim](../phases/delivery.md#delivery).
 

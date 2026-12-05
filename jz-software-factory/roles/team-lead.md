@@ -55,7 +55,7 @@ Inside its Milestone:
 - Which agents to start, and what their briefs say.
 - Which optional findings of a Reviewer to take.
 
-The Team lead records each decision with its reason in [the Milestone's evidence](../phases/delivery.md#write-the-evidence).
+The Team lead records each decision with its reason in [the milestone evidence](../phases/delivery.md#write-the-evidence).
 
 ## What it sends up
 

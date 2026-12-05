@@ -22,7 +22,7 @@ The Referee works in [Build](../phases/delivery.md#referee-the-code-and-the-test
 
 The Team lead starts the Referee beside the Implementer and the Tester, not above them: it gives the Referee both results, and the Referee starts no agent. The reason for a Referee at all: the Team lead gets one verdict, and its context stays free of test output.
 
-[The rules that every started agent follows](engineer.md#what-it-does) hold for the Referee: one brief in, one report out.
+Like [an Engineer](engineer.md#what-it-does), the Referee gets one brief and returns one report, sees only its brief, and starts no agent.
 
 ## What it decides
 

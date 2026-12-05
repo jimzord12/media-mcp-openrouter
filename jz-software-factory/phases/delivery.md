@@ -234,7 +234,7 @@ In Build then Test there is no Tester and no Referee. The Implementer writes its
 | Purpose | Fix the Task's interface before anyone builds or tests against it |
 | Accepts | One Task and the context the Team lead hands on |
 | Produces | The Task Contract, as a draft |
-| Run by | Implementer |
+| Run by | [Implementer](../roles/implementer.md) |
 | Contains | none: a Step has no children |
 | Done when | The contract states the Task's inputs, its outputs, its errors and the interface it touches, with the names and shapes a caller will use |
 | Skills | none: the contract is written from the Task's criteria and the spec |
@@ -322,7 +322,7 @@ The Implementer may run this Step and Step 3b in one Assignment.
 |---|---|
 | Purpose | Turn the Engineers' reports into a proven Task on the Milestone's branch |
 | Accepts | The Referee Verdict, when it is green. In Build then Test, the Task's code with its tests |
-| Produces | The Task as one commit on the Milestone's branch, with its evidence |
+| Produces | The Task as one commit on the Milestone's branch, with its tests green |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
 | Done when | The Team lead has read the diff and the test output itself, the proof of every criterion of the Task has run green, the Task is one commit on the Milestone's branch, and the Milestone Notes are current |
@@ -332,7 +332,7 @@ In Contract First and Test First, the commit is the work the Referee joined: the
 
 What the Team lead finds wrong is not fixed outside the Task Way. In Contract First and Test First it goes back as the Referee Verdict's sides do: to the Implementer or to the Tester, and then through a new Referee Round. In Build then Test it goes back to the Implementer.
 
-A Task's evidence is light: the tests that pin its behaviour, and their result. The full evidence belongs to the Milestone and is gathered in [Harden](#harden) and [Prove](#prove).
+What proves a Task is light: the tests that pin its behaviour, and their result. The full proof belongs to the Milestone: the milestone evidence, gathered in [Harden](#harden) and [Prove](#prove).
 
 ## Harden
 
@@ -484,7 +484,7 @@ The Team lead has each finding that is to be fixed fixed as in Step 3. No furthe
 |---|---|
 | Purpose | Turn the finished work into proof that someone else can check |
 | Accepts | The Milestone, reviewed |
-| Produces | The Milestone's pull request, with its evidence |
+| Produces | The Milestone's pull request, with its milestone evidence |
 | Run by | Team lead |
 | Contains | 1 Run the full verification, 2 Write the evidence, 3 Open the pull request |
 | Done when | The pull request is open against the Batch Branch, and the Manager has been told |
@@ -508,7 +508,7 @@ The Team lead has each finding that is to be fixed fixed as in Step 3. No furthe
 |---|---|
 | Purpose | Let the Manager judge from the proof alone whether the work functions |
 | Accepts | The result of every check, run on the final code |
-| Produces | The Milestone's evidence |
+| Produces | The milestone evidence |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
 | Done when | The evidence holds every item in the list below, and the Milestone Notes are trimmed |
@@ -533,8 +533,8 @@ The evidence is the Team lead's report on the Milestone. It is never left out. W
 | Field | Value |
 |---|---|
 | Purpose | Put the Milestone and its evidence where the Manager examines them |
-| Accepts | The Milestone's evidence |
-| Produces | The Milestone's pull request, with its evidence |
+| Accepts | The milestone evidence |
+| Produces | The Milestone's pull request, with its milestone evidence |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
 | Done when | The Team lead has read the whole diff for anything secret or private and found none, the pull request is open against the Batch Branch with the evidence as its description and the Proof Walk's pictures attached, and the Manager has been told |
@@ -545,7 +545,7 @@ The evidence is the Team lead's report on the Milestone. It is never left out. W
 | Field | Value |
 |---|---|
 | Purpose | Decide, as a skeptic, whether the proof shows that the work functions |
-| Accepts | The Milestone's pull request, with its evidence |
+| Accepts | The Milestone's pull request, with its milestone evidence |
 | Produces | The pull request, approved by the Manager |
 | Run by | Manager |
 | Contains | 1a Read the diff against the evidence, 1b Test the evidence, 2 Approve or send back |
@@ -559,7 +559,7 @@ The Manager examines. It does not review: only the independent Reviewer reviews.
 | Field | Value |
 |---|---|
 | Purpose | Find what the evidence claims that the diff does not hold, and what the diff holds that the evidence leaves out |
-| Accepts | The Milestone's pull request, with its evidence |
+| Accepts | The Milestone's pull request, with its milestone evidence |
 | Produces | The Manager's list of what does not match |
 | Run by | Manager |
 | Contains | none: a Step has no children |
@@ -571,7 +571,7 @@ The Manager examines. It does not review: only the independent Reviewer reviews.
 | Field | Value |
 |---|---|
 | Purpose | Check that each proof shows the thing it claims, and not only something near it |
-| Accepts | The Milestone's pull request, with its evidence |
+| Accepts | The Milestone's pull request, with its milestone evidence |
 | Produces | The Manager's list of proofs that do not hold |
 | Run by | Manager |
 | Contains | none: a Step has no children |
@@ -671,7 +671,7 @@ The Team lead cannot remove the worktree it works in, so the Manager, which gave
 | Field | Value |
 |---|---|
 | Purpose | Tell the owner what was delivered, in a form the owner can take in at a glance |
-| Accepts | The cleanup, verified by the Manager, and the Milestone's evidence |
+| Accepts | The cleanup, verified by the Manager, and the milestone evidence |
 | Produces | The milestone report |
 | Run by | Manager |
 | Contains | none: a Step has no children |

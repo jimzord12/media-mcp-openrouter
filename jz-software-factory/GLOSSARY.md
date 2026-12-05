@@ -141,13 +141,14 @@ The terms are grouped by where they are used. Each term appears once.
 | Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
 | Task Way | How one Task goes from its brief to proven: a fixed run of Steps. One of: Contract First, Test First, Build then Test. |
 | Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
-| Test First | The Task Way in which failing tests are written from the criteria before the code, and the code is then written until they pass. |
+| Test First | The Task Way in which a Tester writes failing tests from the criteria while the Implementer writes the code without seeing them, and the Referee joins the two. |
 | Build then Test | The Task Way in which the Implementer writes the code and then its own tests. |
 | Task Contract | The small contract of one Task: its inputs, its outputs, its errors and the interface it touches. |
 | Way Signals | The questions a Team lead answers for each Task to show which Task Way fits it. |
 | Referee Round | One pass in which the Referee runs the tests against the code and gives its Referee Verdict. It is counted for one Task and is not a Round of a Stage. |
 | Referee Verdict | What the Referee tells the Team lead: green, or each failure with its side. Code Side: the code breaks the contract. Test Side: the test asserts something the contract does not say. Contract Side: the contract allows both readings. |
-| Proof Walk | The full evidence of a Milestone: the real feature used on the real local stack, once for each acceptance criterion, as a script that can be run again. A smoke Proof Walk is the short one run against the live version. |
+| milestone evidence | The Team lead's report on a Milestone: what proves each acceptance criterion, the decisions taken, and what is still open. "The evidence" for short. |
+| Proof Walk | The part of the milestone evidence that shows the real feature used on the real local stack, once for each acceptance criterion, as a script that can be run again. A smoke Proof Walk is the short one run against the live version. |
 | milestone report | The report the owner gets when a Milestone is merged. |
 | closing report | The Manager's last report, when its Release Batch ends. |
 | escalation | Any other report to the owner. |

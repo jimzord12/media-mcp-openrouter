@@ -13,7 +13,7 @@ This file holds what is true of every Engineer. Each Engineer's own file says wh
 | [Edge-case Tester](edge-case-tester.md) | Looks for edge cases after the code exists, and does the Proof Walk | Harden |
 | [Polisher](polisher.md) | Tidies finished work without changing what it does | Harden |
 
-The [Referee](referee.md), the [Reviewer](reviewer.md) and a [Scout](scout.md) are not Engineers, but the rules in "What it does" and "What it sends up" below hold for them too.
+The [Referee](referee.md), the [Reviewer](reviewer.md) and a [Scout](scout.md) are not Engineers. Three of the rules below hold for them too: one brief in and one report out, it sees only its brief, and it starts no agent.
 
 ## What it does
 

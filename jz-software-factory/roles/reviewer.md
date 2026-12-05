@@ -12,7 +12,7 @@ A Stage that needs a review starts a Reviewer and says what is reviewed and agai
 - **It reads and tests. It never edits.** It changes no file and starts no agent.
 - **It reports a verdict and its findings.** The verdict is approve, or changes needed. Each finding is marked as one that must be fixed or as optional, and says where it is and why it matters.
 
-[The rules that every started agent follows](engineer.md#what-it-does) hold for a Reviewer: one brief in, one report out.
+Like [an Engineer](engineer.md#what-it-does), a Reviewer gets one brief and returns one report, sees only its brief, and starts no agent.
 
 ## How a Reviewer is briefed
 
