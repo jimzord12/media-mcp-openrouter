@@ -31,7 +31,7 @@ Three rules hold in every Stage:
 
 - **A report is a claim.** Whoever receives a report checks the work behind it: the Team lead reads each diff and each test output itself, and the Manager examines the pull request and reruns its proof. The reason: an agent that reports its own work cannot see what it missed.
 - **The Milestone lives on the Batch Branch.** The Milestone's branch is cut from its Release Batch's Batch Branch, and its pull request merges back into the Batch Branch, never into the main branch. The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
-- **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. A change that would add scope is not a Spec Correction: it is a Work Request of another kind for the Work Request Pool, and the Milestone does not wait for it.
+- **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. When Planning finds that the change adds scope, it is no Spec Correction: it goes to the Work Request Pool, as [Request Classification](planning.md#request-classification) says, and the Tasks that waited go on without it.
 
 > **Pit Stop: not written yet.** A [Pit Stop](../GLOSSARY.md#delivery) follows each Milestone Flow, after Close. Together they are one Delivery Cycle. The Pit Stop's Stages are not described in the factory yet. Until they are, this file ends at Close. Two things wait for that description: where friction met during a Milestone is written down, and the Owner Needed Marker of this Phase, which is read again from the Pit Stop's Stages once they exist.
 
@@ -133,7 +133,7 @@ Tasks are cut here and not in Decomposition. The reason: Tasks cut long before t
 | Done when | Every acceptance criterion of the Milestone belongs to a Task, every Task passes the five Task Tests, and the Tasks number at most the Milestone Task Limit |
 | Skills | `planning-and-task-breakdown`. Without it, the Team lead lists what depends on what, then cuts Tasks until each passes the Task Tests |
 
-The Tasks are recorded under the Milestone's entry in the project's backlog, where [Decomposition](decomposition.md#milestone-recording) recorded the Milestone.
+Each Task gets an entry under the Milestone's entry in the project's backlog, where [Decomposition](decomposition.md#milestone-recording) recorded the Milestone.
 
 The Task Tests, run on every Task. A Task that fails one is fixed, most often by being split or merged with another:
 
@@ -621,7 +621,7 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Produces | The pull request, with the Milestone and its Tasks marked done |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The last commit on the branch marks the Milestone and its Tasks done in the Milestone's entry in the project's backlog, ticks the criteria the Manager confirmed, and records the Manager's summary |
+| Done when | The last commit on the branch marks the Milestone's entry and its Tasks' entries done in the project's backlog, ticks the criteria the Manager confirmed, and records the Manager's summary |
 | Skills | none: the Step is one commit |
 
 The Team lead never marks the Milestone done before the Manager approves.
@@ -635,7 +635,7 @@ The Team lead never marks the Milestone done before the Manager approves.
 | Produces | The Milestone merged into its Batch Branch |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has seen that the last commit changes only the Milestone's entry in the project's backlog, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
+| Done when | The Manager has seen that the last commit changes only the Milestone's entry and its Tasks' entries in the project's backlog, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
 | Skills | none: the Step is a merge |
 
 The Team lead never merges its own pull request.

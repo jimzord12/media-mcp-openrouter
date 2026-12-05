@@ -71,6 +71,7 @@ To the owner:
 
 - A finding still open after Review that is a real risk to what the owner wants protected.
 - A question that only the owner can answer.
+- What is still open when Spec Approval or Milestone Map Approval reaches the Approval Round Limit.
 - An acceptance criterion that was merged without proof.
 
 Each of these is an escalation, except the last, which the milestone report states.
