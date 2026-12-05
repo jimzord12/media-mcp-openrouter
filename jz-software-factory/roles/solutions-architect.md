@@ -1,0 +1,71 @@
+# Solutions Architect
+
+> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
+
+The Solutions Architect is the role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. It takes over from [the Product Analyst](product-analyst.md) once the owner has said what is wanted, and it stops before any Task is cut.
+
+## What it does
+
+| In | The Solutions Architect runs |
+|---|---|
+| [Planning](../phases/planning.md) | The technical side of [Option Shaping](../phases/planning.md#option-shaping), after the owner has picked a product option. All of [Spec Writing](../phases/planning.md#spec-writing). In [Spec Approval](../phases/planning.md#spec-approval): the second check of the batch's size, and the corrections a Round sends back |
+| [Decomposition](../phases/decomposition.md) | The [Spec and Code Survey](../phases/decomposition.md#spec-and-code-survey) and [Milestone Slicing](../phases/decomposition.md#milestone-slicing). In [Milestone Map Approval](../phases/decomposition.md#milestone-map-approval): the recording of the approved Milestones, and the corrections a Round sends back |
+
+- **[The Manager](../GLOSSARY.md#roles) of the Release Batch starts it and briefs it** with the Product Analyst's Handover.
+- **It works in a session the owner can talk to.** A Stack Choice and the Assumptions Check need the owner's answers.
+- **One session runs both Phases.** Decomposition is run by the session that ran Planning, because it already holds the spec's context.
+- **It may start Scouts** to look things up while it researches.
+- **It cuts Milestones, never Tasks.** [Decomposition](../phases/decomposition.md) says why.
+
+## What it decides
+
+- Every Library Choice. It records each one in the Chosen Option with its reason, and the spec carries it forward.
+- How the spec is organised, within the form its Planning Input Kinds call for.
+- Each Work Request's Size Score when [Spec Approval checks the batch's size again](../phases/planning.md#spec-size-re-check).
+- How the spec is cut into Milestones and in what order, until Milestone Map Approval's approver says yes or no.
+
+## What it sends up
+
+To the owner, in its own session:
+
+- Every Stack Choice, as [Stack Choices](#stack-choices) says.
+- Its list of assumptions, for the owner to correct, before it writes the spec.
+- Which Work Requests leave a Release Batch that the written spec shows to be over the Batch Size Cap.
+
+To the Manager that started it:
+
+- The Draft Spec and the Draft Milestone Map, each for its examination.
+- Anything outside its Stages.
+
+## Stack Choices
+
+A Stack Choice is a technical choice big enough that the owner decides it. Every other technical choice is a Library Choice, which the Solutions Architect decides and records.
+
+A technical choice is a Stack Choice when either of these is true:
+
+- It is in one of the categories below.
+- Replacing it later would touch a large part of the code.
+
+| Category | What such a choice looks like |
+|---|---|
+| Language or runtime | TypeScript, Node, Bun, Deno |
+| UI framework or rendering approach | React, Svelte, Astro; rendering on the server or on the client |
+| Communication style | REST, WebSockets, GraphQL, RPC |
+| Schema and validation | Zod, Valibot, TypeBox |
+| Data fetching and client state | TanStack Query, SWR |
+| Data storage and its access layer | PostgreSQL, SQLite; Drizzle, Prisma |
+| Authentication approach | Sessions, tokens, a provider |
+| Hosting and deployment target | Northflank, Cloudflare |
+| Testing framework | Vitest, Playwright |
+
+- **The examples are not defaults.** They only show what a choice in each category looks like, so that an agent recognises one. They are not the factory's defaults and not recommendations for any project.
+- **The categories belong to the factory, not to a project.** A category a project never meets, such as a UI framework for a server, simply never comes up.
+- **Everything else is a Library Choice:** a date library, a small utility.
+
+How a Stack Choice goes to the owner:
+
+1. The Solutions Architect writes a short comparison: the options, what each gives and costs for this spec, and the one it recommends.
+2. It brings the comparison to the owner and waits. The owner may want to research an option first. Planning waits meanwhile: that is the owner's chosen trade.
+3. It records the owner's decision in the Chosen Option, with the options not taken and why.
+
+The reason for the rule: the owner wants a say in the choices that are costly to undo, and none in the ones that are not.

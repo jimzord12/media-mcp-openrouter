@@ -28,7 +28,7 @@ This file owns the fields. The template for each level says only what that level
 ## Rules for every level
 
 - **A level may add fields. It never drops one.** A field that does not apply says "none" and why.
-- **Name, Accepts, Produces and Run by use glossary terms.** A named kind is a term in [the glossary](../GLOSSARY.md).
+- **Name, Accepts, Produces and Run by use glossary terms.** A named kind is a term in [the glossary](../GLOSSARY.md). Its [rules for terms](../GLOSSARY.md#rules-for-terms) say when a Step's name, and what one Step hands the next, need no entry there.
 - **Produces is one thing.** An element hands exactly one thing on. The next element accepts it, or the part of it that element works on. An element that runs after parallel ones accepts what each of them produced.
 - **Contains lists the children in order, numbered.** Children that may run at the same time share a number and take a letter: 1, 2a, 2b, 3 means 2a and 2b may run in parallel after 1, and 3 runs after both.
 - **Done when can be checked.** An agent must be able to tell from what exists whether the element is done. "The spec is good" cannot be checked. "Every success criterion names its test" can. When someone must approve, the field names who.

@@ -10,6 +10,7 @@ Every term the JZ Software Factory coins, with its one definition. A definition 
 - **One definition for each term, here.** Other factory files use the term as written here and do not define it again. The one exception: the section that describes a term may open with this file's definition, word for word.
 - **Only the factory's own terms.** A term is listed when the factory coined it, or when it is an ordinary word the factory uses in a narrower sense, such as "Task". Ordinary words in their ordinary sense are not listed.
 - **A new term arrives with its definition.** A change that coins a term adds it here in the same change. The reviewer of that change checks the new term against this file: no second name for a thing that has one, no second meaning for a name in use.
+- **A Step's table is its definition.** A Step's name follows these rules and carries capitals, but it is not listed here: its table in its Phase file defines it. The same holds for what one Step hands the next inside its Stage, which is described in plain words. Either is listed here, like any term, once a file other than its own Phase file uses it.
 - **Write a term exactly as shown here, capitals included.** Most terms carry capitals, so a reader can tell "a Task" from a task in the ordinary sense. A few are shown without, such as "owner", and are written without.
 - **This is the glossary of this directory.** A project's own glossary points here and does not repeat these terms.
 
@@ -69,11 +70,11 @@ The terms are grouped by where they are used. Each term appears once.
 |---|---|
 | Work Request | One request for a change to the software, waiting for Planning. It has one Planning Input Kind and one Request Source. |
 | Work Request Pool | Every Work Request that waits for Planning. The owner picks from it. |
-| Release Batch | The Work Requests the owner takes from the Work Request Pool into one run of Planning. A Release Batch becomes one spec and one Release. After Planning, nothing joins or leaves it without a new spec. |
+| Release Batch | The Work Requests the owner takes from the Work Request Pool into one run of Planning. A Release Batch becomes one spec and one Release. |
 | Urgent Bug Batch | A Release Batch that holds one urgent Bug Report and nothing else, so the fix does not wait for other work. |
 | Batch Branch | The Git branch of one Release Batch. The batch's Milestones merge into it, and Release merges it into the main branch, so the main branch holds released work only. |
 | Batch Size Cap | The most that the Size Scores of one Release Batch may add up to. |
-| Size Score | A number for how big one Work Request is, counted in the factory's own units of work: Tasks and Milestones. Risk is not part of it. |
+| Size Score | A number for how big one Work Request is, counted in the factory's own units of work: Tasks and Milestones. |
 | Milestone | One deliverable piece of a spec: one branch, one pull request and one full review, owned by one Team lead and made of Tasks. It delivers something a Proof Walk can show. |
 | Task | The smallest piece of a Milestone that one Engineer can finish and prove alone. It passes the Task Tests. |
 | Task Tests | The checks a Team lead runs on every Task it cuts: one outcome, few criteria and each one testable, each criterion names its proof, a small footprint, and it stands alone once merged. |
@@ -85,14 +86,14 @@ The terms are grouped by where they are used. Each term appears once.
 | Term | Means |
 |---|---|
 | Planning | The first Phase. It turns a Release Batch into an Approved Spec. |
-| Planning Input Kind | What sort of Work Request an input is. One of: Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction. A kind exists only because it changes what Planning does. |
+| Planning Input Kind | What sort of Work Request an input is. One of: Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction. |
 | Feature Request | A Work Request for a capability that does not exist yet. |
 | Enhancement Request | A Work Request to change a capability that is already shipped. |
 | Bug Report | A Work Request that says shipped behaviour differs from the spec. |
 | Performance Report | A Work Request that says shipped behaviour is too slow or costs too much. |
 | Spec Correction | A Work Request from Delivery, which found the spec wrong or missing a decision. |
 | Request Source | Where a Work Request comes from. One of: the owner; users, through Feedback; Delivery, as a Spec Correction; Release, when a Release fails. |
-| Planning Path | The Stages of Planning that one Planning Input Kind runs, and the kind of spec they end in. A Release Batch of mixed kinds takes the strictest path among them. |
+| Planning Path | The Stages of Planning that one Planning Input Kind runs, and the kind of spec they end in. |
 | Delta Spec | A spec that describes only a change to behaviour already shipped. |
 | Planning Intake | The Stage of Planning that names each input's kind and source, finds duplicates and chooses the Planning Path. |
 | Classified Planning Request | What Planning Intake produces: an input with its kind, its source and its Planning Path recorded. |
@@ -100,10 +101,10 @@ The terms are grouped by where they are used. Each term appears once.
 | Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
 | Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one. |
 | Chosen Option | What Option Shaping produces: the option the owner picked, with the rejected ones and why. |
-| Stack Choice | A technical choice big enough that the owner decides it: one in a named category, or one whose later replacement would touch a large part of the code. |
-| Library Choice | A technical choice that is not a Stack Choice. The Solutions Architect decides it and records it. |
+| Stack Choice | A technical choice big enough that the owner decides it. |
+| Library Choice | A technical choice that is not a Stack Choice. |
 | Spec Writing | The Stage of Planning that checks the assumptions, then writes the spec or the Delta Spec. |
-| Assumptions Check | The moment in Spec Writing when the agent lists what it assumes before it writes, and the owner corrects the list. |
+| Assumptions Check | The Step of Spec Writing in which the Solutions Architect lists what it assumes before it writes, and the owner corrects the list. |
 | Capability Map | The list of independent capabilities in a request, written before the spec when a request holds several. |
 | Draft Spec | What Spec Writing produces: a spec in which every success criterion can be tested, not yet approved. |
 | Spec Approval | The Stage of Planning in which a fresh Reviewer looks for gaps and criteria that cannot be tested, and then the approver says yes. |
@@ -113,10 +114,10 @@ The terms are grouped by where they are used. Each term appears once.
 
 | Term | Means |
 |---|---|
-| Decomposition | The second Phase. It turns an Approved Spec into the Milestone Map. It does not cut Tasks. |
+| Decomposition | The second Phase. It turns an Approved Spec into the Milestone Map. |
 | Spec and Code Survey | The Stage of Decomposition that reads the spec and the code it touches, and maps what depends on what and where the risks are. |
 | Dependency Map | What the Spec and Code Survey produces: every spec section, what it depends on, and its risks. |
-| Milestone Slicing | The Stage of Decomposition that cuts the spec into Milestones, riskiest first, each one a vertical piece that a Proof Walk can show. |
+| Milestone Slicing | The Stage of Decomposition that cuts the spec into Milestones and puts them in order. |
 | Draft Milestone Map | What Milestone Slicing produces: the Milestones with their spec links, their proof idea and their dependencies, not yet approved. |
 | Milestone Map Approval | The Stage of Decomposition in which a fresh Reviewer checks the Draft Milestone Map against the spec, the approver says yes, and the Milestones are recorded. |
 | Milestone Map | What Decomposition produces: the approved Milestones in order, each linked to the spec sections it delivers. |
