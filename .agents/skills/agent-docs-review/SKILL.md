@@ -56,7 +56,9 @@ round one.
 
 - The intent: the feedback or behaviour the change is meant to produce, in the requester's own
   words where they exist, with the example that triggered it.
-- The change: the diff, or the list of touched paths and the project root.
+- The change: the diff written to a file the reviewer can read, with the list of touched paths
+  and the project root. The reviewer has no shell, so it cannot produce the diff itself; save it
+  outside the repository, for example `git diff main...HEAD -- <paths>` into a scratch folder.
 - The round number and the two lead lenses for the round.
 - Every earlier round's report with the author's disposition of each finding.
 - Decisions already settled that the review may not reopen.

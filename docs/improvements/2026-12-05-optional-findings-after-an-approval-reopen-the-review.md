@@ -1,7 +1,8 @@
 # Taking a round's optional findings after it approved costs a whole new review round each time
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** team lead, TASK-20, 2026-12-05
+- **Decided by:** owner, 2026-12-05, accepted. Carried out in the agent docs review skill's loop, "When to stop", on branch `docs/review-diff-and-artefact-map`
 - **Seen again:** 2026-12-05, team lead, TASK-21. The manager's brief asked for what this file proposes: after an approving round, the next round got only the diff of the optional fixes, as a file. Round 3 approved the whole change; rounds 4, 5 and 6 read only the diff of the fixes (77 lines in round 4, fewer after) and took about 90, 65 and 30 seconds, against about 270 seconds for a full round. Round 5 still found one Material finding, which a fix of round 4's optional findings had caused, so the short round is worth keeping. Minor findings were not limited, and each short round raised new ones on its own diff only.
 
 ## Problem
