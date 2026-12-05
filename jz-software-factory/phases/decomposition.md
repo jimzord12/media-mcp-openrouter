@@ -121,7 +121,7 @@ The riskiest Milestone comes first, as far as the dependencies allow. The reason
 | Contains | 1 Milestone Map Review, 2 Milestone Map Examination, 3 Milestone Map Sign-off, 4 Milestone Recording |
 | Done when | The Milestone Map records the approver's explicit yes, and each of its Milestones is recorded in the project's backlog |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one pass through the first three Steps, with a new fresh Reviewer. A finding in the Milestone Map Review or the Milestone Map Examination, or a no from the approver, ends the Round: the Solutions Architect corrects the Draft Milestone Map, and the corrected Draft Milestone Map starts the next Round. The repeating ends with the approver's explicit yes, and Milestone Recording follows once. No limit is set |
+| Rounds | One Round is one pass through the first three Steps, with a new fresh Reviewer. A finding in the Milestone Map Review or the Milestone Map Examination, or a no from the approver, ends the Round: the Solutions Architect corrects the Draft Milestone Map, and the corrected Draft Milestone Map starts the next Round. The repeating ends with the approver's explicit yes, and Milestone Recording follows once. The limit is the Approval Round Limit, a Tunable Value of [Planning](planning.md#tunable-values): after that many Rounds without a yes, the Manager takes the open findings to the owner, and the owner says how the Stage goes on |
 
 **The approver** depends on what the run of Planning that produced the spec was for:
 
