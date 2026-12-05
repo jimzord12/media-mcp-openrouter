@@ -20,7 +20,7 @@ The factory has two parts, and every file belongs to exactly one.
 
 | Part | Holds | Where it lives | Who changes it |
 |---|---|---|---|
-| Factory Core | The roles, the Phases with their Stages and Steps, the templates, the glossary and the writing conventions | This directory | The factory, for every project at once |
+| Factory Core | The roles, the Phases with their Stages and Steps, the templates, the glossary, the writing conventions and the Overlay Skills | This directory | The factory, for every project at once |
 | Project Choices | What one project chooses for itself: the rows of the Project Choices Template, and nothing else | One file in the project, outside this directory, written from [the Project Choices Template](templates/project-choices-template.md) | The project |
 
 Two rules keep the parts apart:
@@ -53,7 +53,7 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | 4 Release | Every Milestone of the Release Batch, merged | A live version, deployed and proven by a smoke Proof Walk |
 | 5 Feedback | The live version, in real use | Work Requests in the Work Request Pool |
 
-- Delivery takes the Milestone Map one Milestone at a time and runs once for each. A Pit Stop follows each Milestone. Release starts when the last Milestone is merged, and accepts them all together.
+- Delivery takes the Milestone Map one Milestone at a time and runs once for each. A Pit Stop follows each Milestone. Release starts when every Milestone is through Delivery, its Pit Stop included, and accepts them all together.
 - Feedback closes the loop. Its Work Requests wait in the Work Request Pool until the owner picks a new Release Batch.
 - A Phase may also send a Work Request back to the pool on its own. The Phase's file says when.
 
@@ -69,8 +69,12 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | How a Release Batch becomes an Approved Spec: the Planning Paths, the approver, the Size Score and the Batch Size Cap | [phases/planning.md](phases/planning.md) |
 | How an Approved Spec becomes the Milestone Map, and who approves it | [phases/decomposition.md](phases/decomposition.md) |
 | How one Milestone is delivered: the Milestone Flow, what a Task is, the Task Ways, the Proof Walk | [phases/delivery.md](phases/delivery.md) |
+| How friction is written down: the Friction Report | [phases/delivery.md](phases/delivery.md#delivery) |
+| What follows each Milestone: the Pit Stop, the Impact scale, the states of a Friction Report, the Triage Cards and the owner's four outcomes | [phases/delivery.md](phases/delivery.md#agent-quick-triage) |
+| How the Machinery is changed and proven: Repair, the Form Check and the Behaviour Check | [phases/delivery.md](phases/delivery.md#repair) |
 | How a Release Batch becomes a live version: the Release Candidate, the owner's Deploy Approval, the merge into the main branch, the rollback, and what every other open Release Batch does after a Release | [phases/release.md](phases/release.md) |
 | How real use becomes Work Requests: the signal list, Signal Triage, a Blocker, and the Size Score a Work Request gets when it enters the Work Request Pool | [phases/feedback.md](phases/feedback.md) |
+| How a Step's skill is changed, and how an installed skill is adapted | [templates/step-template.md](templates/step-template.md#changing-or-adapting-a-skill) |
 | What the Manager does, decides and sends up | [roles/manager.md](roles/manager.md) |
 | What the Product Analyst does, decides and sends up | [roles/product-analyst.md](roles/product-analyst.md) |
 | What the Solutions Architect does, decides and sends up, and which technical choices are Stack Choices | [roles/solutions-architect.md](roles/solutions-architect.md) |
@@ -79,9 +83,10 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | What every Engineer does, and each Engineer's job | [roles/engineer.md](roles/engineer.md), then [roles/implementer.md](roles/implementer.md), [roles/tester.md](roles/tester.md), [roles/edge-case-tester.md](roles/edge-case-tester.md), [roles/polisher.md](roles/polisher.md) |
 | What the other agents a role starts do | [roles/referee.md](roles/referee.md), [roles/reviewer.md](roles/reviewer.md), [roles/scout.md](roles/scout.md) |
 
-Two folders hold the Phases and the roles. A file added there gets its row in the table above in the same change.
+Two folders hold the Phases and the roles. A file added there gets its row in the table above in the same change. A third holds the Overlay Skills.
 
 | Folder | Holds | Written from |
 |---|---|---|
 | `phases/` | One file for each Phase, named after it (`phases/planning.md`). The file describes the Phase, then each of its Stages, then each Stage's Steps. | The Phase, Stage and Step Templates |
 | `roles/` | One file for each role, named after it (`roles/team-lead.md`): what the role does, what it decides, and what it sends up. | No template |
+| `skills/` | One folder for each Overlay Skill, named after it. The folder exists once the factory has an Overlay Skill. | [The Step Template's rule for adapting a skill](templates/step-template.md#changing-or-adapting-a-skill) |

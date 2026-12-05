@@ -1,0 +1,16 @@
+# Taking a round's optional findings after it approved costs a whole new review round each time
+
+- **Status:** proposed
+- **Raised by:** team lead, TASK-20, 2026-12-05
+
+## Problem
+
+The agent docs review ends when a round approves. A round that approves still lists Minor findings, and the rule for TASK-20 was to take them before deciding on another round, never after the last verdict, so that the branch holds no text no reviewer read. Each such edit then needs a full fresh round, with a reviewer that reads every file again and finds new Minor things.
+
+In TASK-20 rounds 4, 7, 8, 9 and 10 approved. Rounds 4, 7, 8 and 9 each carried three to eight Minor findings, all taken, and each time a full round followed. One of them paid for itself: a Minor fix after round 4 caused two Material findings in round 5. The others found only more Minor findings. The review used all ten rounds, and the last round's three Minor findings stay open because nothing may follow the last verdict.
+
+## Proposal
+
+After an approval, the round that checks the optional fixes is a short one: the reviewer is given the diff of those fixes and reads only them and what they touch, by the lenses of the cold walk and of ownership. It may raise Material findings only. Minor findings on text an earlier round already approved are listed for the next reviewed change to those files and do not reopen the loop. Say so in the review skill's loop, under "When to stop".
+
+Alternative considered: never take optional findings after an approval. Round 5 shows the cost: real improvements would wait for a later task, and a later task reads them without this one's context.
