@@ -14,13 +14,12 @@
 
 Who runs it:
 
-- The Run by field of each Stage and Step says which role runs it: [the Product Analyst](../roles/product-analyst.md) or [the Solutions Architect](../roles/solutions-architect.md).
-- Each of the two works in a session the owner can talk to, because their Stages need the owner's answers.
+- The Run by field of each Stage and Step says which role runs it: [the Product Analyst](../roles/product-analyst.md) or [the Solutions Architect](../roles/solutions-architect.md). Their files say how each works with the owner.
 - [The Manager](../GLOSSARY.md#roles) starts and briefs both, examines the Draft Spec before the approver sees it, and is the approver when [Spec Approval](#spec-approval) says so.
 
 The Release Batch:
 
-- **One Release Batch is one run of Planning, one spec and one Release.** Planning therefore accepts the batch as a whole and writes one spec for it.
+- **One Release Batch is one run of Planning, one spec and one Release.** Planning therefore accepts the batch as a whole and writes one spec for it. Each Spec Correction adds one more run, which edits that spec.
 - **A batch of mixed kinds takes one path.** [Planning Path Selection](#planning-path-selection) says which.
 - **An urgent bug is always an Urgent Bug Batch.** A Release waits for the slowest Work Request in its batch, so an urgent fix travels alone.
 - **The batch can change only while Planning runs.** At the [Batch Size Check](#batch-size-check) the owner may add a Work Request or take one out, and the [Spec Size Re-check](#spec-size-re-check) may send some back to the Work Request Pool. Once Planning ends, nothing joins or leaves a Release Batch without a new spec.
@@ -347,4 +346,4 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Done when | The spec file is in the repository and records who approved it and their explicit yes |
 | Skills | none: the approver decides |
 
-The Solutions Architect asks the approver for the yes and writes the answer into the spec file. When the Manager is the approver, its yes follows its own Draft Spec Examination. Planning ends here, and the Release Batch is closed to change.
+The Solutions Architect asks the approver for the yes and writes the answer into the spec file. When the Manager is the approver, its yes follows its own Draft Spec Examination. Planning ends here.

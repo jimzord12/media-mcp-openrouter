@@ -2,7 +2,7 @@
 
 > **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
 
-Every term the JZ Software Factory coins, with its one definition. A definition here says what the term means. The rules around it (who does it, when, how often) are in the file that describes it.
+Every term the JZ Software Factory coins, except as [the rules for terms](#rules-for-terms) say, with its one definition. A definition here says what the term means. The rules around it (who does it, when, how often) are in the file that describes it.
 
 ## Rules for terms
 

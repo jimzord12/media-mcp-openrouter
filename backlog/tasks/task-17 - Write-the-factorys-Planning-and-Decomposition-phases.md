@@ -4,7 +4,7 @@ title: Write the factory's Planning and Decomposition phases
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:01Z'
-updated_date: '2026-12-05T01:04:18Z'
+updated_date: '2026-12-05T01:25:33Z'
 labels: []
 dependencies:
   - TASK-16
@@ -62,4 +62,20 @@ Decisions taken by the team lead:
 - A Work Request with the top Size Score is split by the Product Analyst and the owner picks which parts stay (the record says only 'split it first').
 - The examined Draft Spec goes to the Manager after the fresh Reviewer and before the approver (M6); the size re-check runs first in Spec Approval so a split happens before review.
 - The Milestones are recorded 'in the project's backlog': the Factory Core does not name a tool.
+
+Review (agent docs review, the whole review loop for this docs-only task), 2026-12-05:
+- Check against the record and the templates (fresh read-only agent): every in-scope statement of P0, P1, P2, R1, R2, R5, D1, D2, M4, M5, M6 carried or left out as a non-rule; 27 structure and term problems reported, fixed except those declined below.
+- Round 1: FINDINGS, 0 Blocking, 2 Material, 5 Minor, 2 Notes. Materials and Minors fixed (R1-3 in part); Notes declined.
+- Round 2: FINDINGS, 0 Blocking, 2 Material, 4 Minor, 3 Notes. Materials and Minors fixed; R2-8 fixed; R2-7 recorded for TASK-18.
+- Round 3: APPROVED, 0 Blocking, 0 Material, 5 Minor, 4 Notes. Taken after the verdict, as the reviewer worded them: R3-1, R3-2, R3-3, R3-5. Declined: R3-4 (the two Phase files and the two role files open in slightly different shapes; cosmetic).
+Decisions taken in the check and the review (team lead; for the manager to confirm):
+- The Chosen Option holds the Statement of Intent, and each Step of Planning hands on what it accepted with what it added, so no input is lost between sessions.
+- Planning Intake records on the Work Requests; later Handovers of Planning are files in the repository, where the spec file will be.
+- A re-run of Decomposition after a Spec Correction: merged Milestone untouched and a new Milestone for the change; the Milestone under way takes the changed section and continues; a Milestone not started is changed in place.
+- A Work Request re-scored at the Split Size Score in Spec Approval goes back to the pool to be split.
+- The Solutions Architect asks the approver for the yes and writes it down, in both Sign-off Steps.
+- The hosting examples of the Stack Choice categories are generic (the record's two are this project's own hosts; the Factory Core names no project). The other eight rows keep the record's examples.
+- No Size Score 5 anchor row: the Split Size Score row carries it, so one cell changes it.
+Open for other tasks: delivery.md (TASK-18) owns the Milestone Task Limit and should link Planning's rule that a Spec Correction only corrects; the Manager's role file should point at its duties in Planning and Decomposition; Feedback (batch 2) scores a Work Request when it enters the pool, by Planning's scale; where a spec file and the project's backlog live is not yet a Project Choice.
+Final verification, 2026-12-05: 12 factory files; status line on line 3 of each; LF only; all relative links and heading anchors resolve except decomposition.md -> delivery.md#tunable-values (TASK-18's file, expected); planning.md 1 Phase, 5 Stages, 15 Steps; decomposition.md 1 Phase, 3 Stages, 8 Steps; every element has the seven base fields in order and Contains matches its child headings; 9 Stack Choice categories. Behaviour check (RP1): none, nothing is in force.
 <!-- SECTION:NOTES:END -->
