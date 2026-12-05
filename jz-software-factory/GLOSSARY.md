@@ -32,6 +32,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Phase Template | The form for a Phase: the Process Element Template as a Phase fills it. |
 | Stage Template | The form for a Stage: the Process Element Template plus what a Stage adds. |
 | Step Template | The form for a Step: the Process Element Template as a Step fills it. |
+| Project Choices Template | The form a project copies to write its Project Choices. |
 | Phase | One of the five top-level parts of the factory's loop: Planning, Decomposition, Delivery, Release, Feedback. A Phase contains Stages. |
 | Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
 | Step | The smallest Process Element: one piece of work inside a Stage, with no children. |

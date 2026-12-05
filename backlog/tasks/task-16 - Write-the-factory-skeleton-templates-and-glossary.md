@@ -4,7 +4,7 @@ title: Write the factory skeleton, templates and glossary
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:00Z'
-updated_date: '2026-12-05T00:46:55Z'
+updated_date: '2026-12-05T00:51:59Z'
 labels: []
 dependencies: []
 documentation:
@@ -61,4 +61,8 @@ Decisions taken in review:
 - A Step names the skill the Factory Core is written with; a project whose Skill Pack lacks it runs the Step's "without it" line; naming another skill is a Factory Core change (the design record parks per-project slots, X1).
 - Owner Needed marks on the Phase diagram: Planning filled, Decomposition and Delivery hollow, Release filled, Feedback none.
 - Skills on a Phase or Stage says "none: the Steps name their skills" (A7: skills live on Steps).
+
+Round 4 (agent docs review): APPROVED, 0 Blocking, 0 Material, 4 Minor (all four taken after the verdict, as the reviewer worded them), 3 Notes (for TASK-17/18, with the manager).
+Manager's instruction before round 4: glossary entries that are plain English dropped: approver, live version, Rollback Plan. The manager confirmed decisions 1 to 8 and the name Tunable Values Block.
+Final verification, 2026-12-05: 8 factory files; status line on line 3 of each; all relative links and heading anchors resolve; LF only; 131 glossary terms, 0 duplicates. Behaviour check (RP1): none, nothing is in force.
 <!-- SECTION:NOTES:END -->

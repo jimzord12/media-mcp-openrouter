@@ -2,7 +2,7 @@
 
 > **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](#the-switch), agents work by the Company protocol and nothing in this file is a rule.
 
-The JZ Software Factory ("the factory") is a framework for building software with agents and one owner. It takes a request from an idea to a live version, and it brings what real use shows back in as new requests. It is opinionated: the roles, the Phases and the shape of every instruction are fixed. A project chooses only a few things for itself.
+The JZ Software Factory is the framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. It is opinionated: the roles, the Phases and the shape of every instruction are fixed. A project chooses only a few things for itself.
 
 The factory is instructions that agents read. It has no scripts and no configuration parser.
 

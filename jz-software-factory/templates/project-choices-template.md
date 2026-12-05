@@ -21,7 +21,7 @@ What this project chooses within the JZ Software Factory.
 
 | Name | Value | Meaning |
 |---|---|---|
-| Skill Pack | <the pack and where it is installed from, or "none"> | The agent skills this project installs |
+| Skill Pack | <the pack and where it is installed from, or "none"> | Which Skill Pack this project installs, and from where |
 | Default Task Way | <one Task Way> | The Task Way a Team lead starts from for each Task. The Delivery Phase says when another may be picked. One of the Task Ways in the factory glossary |
 | Rigor Level | <the level, in a word or two> | How much robustness the work must buy. "What the Rigor Level means here" says what it covers |
 

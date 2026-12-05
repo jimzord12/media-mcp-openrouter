@@ -51,9 +51,9 @@ The block looks like this. The row is an invented example.
 The rules:
 
 - **One owner.** A Tunable Value lives in the file whose rule uses it, and nowhere else. There is no separate configuration file.
-- **First section.** The block is the file's first section, headed `## Tunable values`, after the title, the status line and the opening lines. A file with no Tunable Value has no block.
+- **First section.** The block is the file's first section, headed `## Tunable values`, after the title, the status line and the opening text. In a Phase file the opening text is the Phase's table and the text under it. A file with no Tunable Value has no block.
 - **A name that explains itself.** Each value has a name written with capitals, unique in the factory. The Meaning cell says in one line what the value sets. The glossary may define the thing a Tunable Value is about. It never gives the value.
-- **Sentences use the name, never the value.** Write "at most the Draft Return Limit", not "at most 2". Another file that needs the value names it and links to the file that owns it.
+- **Sentences use the name, never the value.** Write "at most the Draft Return Limit", not "at most 2". Another file that needs the value names it and links to the file that owns it. A project's choice is named without a link, as the last paragraph of this section says.
 - **One row for each value.** A value with several parts, such as the steps of a scale, gets one row for each part.
 - **A closed set says so.** When the value must be one of a fixed list, the Meaning cell names the list or links to it.
 - **Changing a value** means changing its Value cell. Nothing else needs editing, because nothing else holds the value.
