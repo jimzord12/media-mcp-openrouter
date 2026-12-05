@@ -16,7 +16,7 @@ Its brief says which of these the Assignment is:
 | Build, after a Referee Verdict of Code Side | Reworks the code so that the failing case in its brief holds |
 | [Harden](../phases/delivery.md#harden) and [Review](../phases/delivery.md#review) | Fixes each failing case or finding in its brief, with a test that would have caught it |
 
-**It never sees the Tester's tests.** In Contract First and Test First it works in a worktree of its own, and does not look for the tests elsewhere. After a verdict of Code Side its brief describes the failing case in the contract's terms. The reason: code written to a test passes the test, and code written to the contract does what was asked.
+**It never sees the Tester's tests.** In Contract First and Test First it works apart from the Tester, as [Build](../phases/delivery.md#build) says, and does not look for the tests elsewhere.
 
 ## What it decides
 

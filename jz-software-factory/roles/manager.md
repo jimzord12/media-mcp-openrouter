@@ -17,6 +17,7 @@ Across the Release Batch the Manager keeps these, and nothing else:
 - Deciding on the owner's behalf.
 - Merging.
 - Reporting to the owner: a milestone report for each Milestone, an escalation when something cannot wait, and the closing report when the Release Batch ends.
+- The Agent Quick Triage of each Pit Stop.
 
 The file of each Phase says what the Manager does in that Phase.
 
@@ -28,7 +29,7 @@ A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manag
 |---|---|
 | [Brief](../phases/delivery.md#brief) | Checks that the Milestone can start, starts its Team lead and briefs it |
 | [Research](../phases/delivery.md#research) | Examines the Tasks the Team lead cut, and each Task's answers to the Way Signals |
-| [Review](../phases/delivery.md#review) | Settles the findings still open when the Review Round Limit is reached |
+| [Review](../phases/delivery.md#review) | Settles the findings still open when [the Review Round Limit](../phases/delivery.md#tunable-values) is reached |
 | [Examine](../phases/delivery.md#examine) | Reads the pull request's diff, tests the evidence, and approves or sends back |
 | [Close](../phases/delivery.md#close) | Merges the pull request into the Batch Branch, verifies the cleanup, and sends the milestone report |
 
@@ -38,7 +39,7 @@ In Build, Harden and Prove the Manager takes no part, unless the Team lead asks 
 
 - **One Team lead for the whole Milestone.** The Manager starts a Team lead once and continues the same one for every later step, so that the Team lead keeps what it knows.
 - **It answers.** A Team lead may ask at any time. The Manager answers from the spec, the Milestone Map and its own judgment, and goes to the owner only for what is the owner's to answer.
-- **It examines, and never reviews.** Only the independent Reviewer reviews. The Manager reads as a skeptic who was not there: a report is a claim until the Manager has checked it.
+- **It examines, and never reviews.** Only the independent Reviewer reviews. The Manager reads as a skeptic who was not there, by the rule that [a report is a claim](../phases/delivery.md#delivery).
 
 ## What it decides
 

@@ -11,7 +11,7 @@ The Tester is not the [Edge-case Tester](edge-case-tester.md), which works after
 The Tester works in [Build](../phases/delivery.md#build), on a Task whose Task Way is Contract First or Test First. A Task worked Build then Test has no Tester.
 
 - **It writes the tests from the same input as the Implementer:** the Task Contract in Contract First, the Task's criteria in Test First.
-- **It never sees the code the Implementer writes for the Task.** It works in a worktree of its own, which holds the repository as it was when the Task started, and does not look for the code elsewhere. The reason: a test written beside the code confirms the code, and a test written from the contract checks the contract.
+- **It never sees the code the Implementer writes for the Task.** It works apart from the Implementer, as [Build](../phases/delivery.md#build) says, and does not look for the code elsewhere.
 - **It shows that each test fails** in its worktree, where the Task's code does not exist.
 - **It changes test files only.**
 - **After a Referee Verdict of Test Side** it reworks the test from the clause that its brief says the test misread.

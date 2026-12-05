@@ -52,14 +52,14 @@ The terms are grouped by where they are used. Each term appears once.
 | Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts the other roles, examines what they produce, and decides. |
 | Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
 | Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. |
-| Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone, is its Context Bank, and cuts its Tasks. |
+| Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone and is its Context Bank. |
 | Context Bank | The Team lead's second job: it researches the Milestone first and hands each Engineer the context that Engineer needs. |
 | Engineer | An agent a Team lead starts for one Assignment. It gets one brief, does one job and returns one report. |
 | Implementer | The Engineer that writes a Task's code. |
-| Tester | The Engineer that writes a Task's tests from the Task Contract or the criteria, without seeing the code. It works during Build. |
+| Tester | The Engineer that writes a Task's tests from the Task Contract or the criteria, without seeing the code. |
 | Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. |
-| Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. It works during Harden. |
-| Polisher | The Engineer that tidies finished work without changing what it does. It works during Harden. |
+| Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. |
+| Polisher | The Engineer that tidies finished work without changing what it does. |
 | Reviewer | A fresh, independent agent that reviews finished work and never edits it. |
 | Scout | A read-only agent that a role starts to look something up while it researches. |
 | Release Engineer | The role that runs the Release Phase. |
