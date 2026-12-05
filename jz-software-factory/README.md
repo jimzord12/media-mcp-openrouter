@@ -68,8 +68,13 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | The form for a project's own choices | [templates/project-choices-template.md](templates/project-choices-template.md) |
 | How a Release Batch becomes an Approved Spec: the Planning Paths, the approver, the Size Score and the Batch Size Cap | [phases/planning.md](phases/planning.md) |
 | How an Approved Spec becomes the Milestone Map, and who approves it | [phases/decomposition.md](phases/decomposition.md) |
+| How one Milestone is delivered: the Milestone Flow, what a Task is, the Task Ways, the Proof Walk | [phases/delivery.md](phases/delivery.md) |
+| What the Manager does, decides and sends up | [roles/manager.md](roles/manager.md) |
 | What the Product Analyst does, decides and sends up | [roles/product-analyst.md](roles/product-analyst.md) |
 | What the Solutions Architect does, decides and sends up, and which technical choices are Stack Choices | [roles/solutions-architect.md](roles/solutions-architect.md) |
+| What a Team lead does, decides and sends up, and what its Milestone Notes hold | [roles/team-lead.md](roles/team-lead.md) |
+| What every Engineer does, and each Engineer's job | [roles/engineer.md](roles/engineer.md), then [roles/implementer.md](roles/implementer.md), [roles/tester.md](roles/tester.md), [roles/edge-case-tester.md](roles/edge-case-tester.md), [roles/polisher.md](roles/polisher.md) |
+| What the other agents a role starts do | [roles/referee.md](roles/referee.md), [roles/reviewer.md](roles/reviewer.md), [roles/scout.md](roles/scout.md) |
 
 Two folders hold the Phases and the roles. A file added there gets its row in the table above in the same change.
 

@@ -49,17 +49,17 @@ The terms are grouped by where they are used. Each term appears once.
 | Term | Means |
 |---|---|
 | owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy. |
-| Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts and briefs the other roles, examines what each Phase produces, decides on the owner's behalf, merges and reports. It hands off hands-on work. |
+| Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts the other roles, examines what they produce, and decides. |
 | Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
 | Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. |
-| Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone, is its Context Bank, and cuts its Tasks. |
+| Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone and is its Context Bank. |
 | Context Bank | The Team lead's second job: it researches the Milestone first and hands each Engineer the context that Engineer needs. |
 | Engineer | An agent a Team lead starts for one Assignment. It gets one brief, does one job and returns one report. |
 | Implementer | The Engineer that writes a Task's code. |
-| Tester | The Engineer that writes a Task's tests from the Task Contract or the criteria, without seeing the code. It works during Build. |
-| Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. It is started by the Team lead, beside those two Engineers and not above them. |
-| Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. It works during Harden. |
-| Polisher | The Engineer that tidies finished work without changing what it does. It works during Harden. |
+| Tester | The Engineer that writes a Task's tests from the Task Contract or the criteria, without seeing the code. |
+| Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. |
+| Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. |
+| Polisher | The Engineer that tidies finished work without changing what it does. |
 | Reviewer | A fresh, independent agent that reviews finished work and never edits it. |
 | Scout | A read-only agent that a role starts to look something up while it researches. |
 | Release Engineer | The role that runs the Release Phase. |
@@ -77,7 +77,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Size Score | A number for how big one Work Request is, counted in the factory's own units of work: Tasks and Milestones. |
 | Milestone | One deliverable piece of a spec: one branch, one pull request and one full review, owned by one Team lead and made of Tasks. It delivers something a Proof Walk can show. |
 | Task | The smallest piece of a Milestone that one Engineer can finish and prove alone. It passes the Task Tests. |
-| Task Tests | The checks a Team lead runs on every Task it cuts: one outcome, few criteria and each one testable, each criterion names its proof, a small footprint, and it stands alone once merged. |
+| Task Tests | The five checks a Team lead runs on every Task it cuts, to show that one Engineer can finish and prove the Task alone. |
+| Milestone Notes | The Team lead's one page about a Milestone, for whoever reads the work later. |
 | Assignment | One Engineer started once: one brief in, one report out. |
 | Idea Draft | An idea nobody has yet met as a problem, kept as a draft until the owner takes it up. A Product Idea Draft is about the software, a Machinery Idea Draft about the factory. |
 
@@ -140,13 +141,14 @@ The terms are grouped by where they are used. Each term appears once.
 | Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
 | Task Way | How one Task goes from its brief to proven: a fixed run of Steps. One of: Contract First, Test First, Build then Test. |
 | Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
-| Test First | The Task Way in which failing tests are written from the criteria before the code, and the code is then written until they pass. |
+| Test First | The Task Way in which a Tester writes failing tests from the criteria while the Implementer writes the code without seeing them, and the Referee joins the two. |
 | Build then Test | The Task Way in which the Implementer writes the code and then its own tests. |
 | Task Contract | The small contract of one Task: its inputs, its outputs, its errors and the interface it touches. |
 | Way Signals | The questions a Team lead answers for each Task to show which Task Way fits it. |
 | Referee Round | One pass in which the Referee runs the tests against the code and gives its Referee Verdict. It is counted for one Task and is not a Round of a Stage. |
 | Referee Verdict | What the Referee tells the Team lead: green, or each failure with its side. Code Side: the code breaks the contract. Test Side: the test asserts something the contract does not say. Contract Side: the contract allows both readings. |
-| Proof Walk | The full evidence of a Milestone: the real feature used on the real local stack, once for each acceptance criterion, as a script that can be run again. A smoke Proof Walk is the short one run against the live version. |
+| milestone evidence | The Team lead's report on a Milestone: what proves each acceptance criterion, the decisions taken, and what is still open. "The evidence" for short. |
+| Proof Walk | A walk through the real feature on the real local stack, once for each acceptance criterion, as a script that can be run again. In a Milestone it is part of the milestone evidence. A smoke Proof Walk is the short one run against the live version. |
 | milestone report | The report the owner gets when a Milestone is merged. |
 | closing report | The Manager's last report, when its Release Batch ends. |
 | escalation | Any other report to the owner. |
