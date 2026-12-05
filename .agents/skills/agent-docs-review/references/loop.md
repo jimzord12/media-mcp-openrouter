@@ -35,7 +35,7 @@ carries to round six.
 
 | Outcome | When | Reported as |
 |---|---|---|
-| Approved | A round's verdict is APPROVED | Done, with the round count |
+| Approved | A round's verdict is APPROVED and no fixes are taken after it (otherwise a short round, below) | Done, with the round count |
 | Unresolved | Round ten still reports Blocking or Material findings | Not done; the open findings listed at the top of the author's report |
 
 - The loop converges on the absence of Blocking and Material findings, not on a reviewer running
@@ -54,8 +54,7 @@ carries to round six.
   ends the loop; one that returns findings is followed, after the fixes, by another short round.
   Short rounds count toward the round limit; when the approving round was the last one the limit
   allows, the fixes are not taken. A Minor left untaken, by the author or for that reason, is
-  deferred as `report-format.md` defines it: a team lead lists it on its report's `OPEN:` line
-  with the task it goes to.
+  deferred as `report-format.md` defines it, to a named place where it is tracked.
 
 ## A planned second round with a new question
 

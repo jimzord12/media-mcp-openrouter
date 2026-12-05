@@ -59,7 +59,7 @@ round one.
   words where they exist, with the example that triggered it.
 - The change: a file holding the diff, with the list of touched paths and the project root. The
   reviewer has no shell, so it cannot produce the diff itself. Commit the change, run
-  `git fetch`, then save `git diff origin/main...HEAD` with no path filter to a file outside the
+  `git fetch`, then save `git diff origin/<default branch>...HEAD` (`origin/main` in most projects) with no path filter to a file outside the
   repository, so no edit is left out and nothing unrelated comes in.
 - For a short round (`references/loop.md`, "When to stop"), that it is one, with the diff of the
   fixes only.

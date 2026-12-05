@@ -30,8 +30,8 @@ change the profile with it.
 
 The profile's `model` line is a default; change it to suit. Its tools are Read, Grep and Glob,
 so give it a file holding the diff, the touched paths and the project root. Codex has no
-per-agent tool list: the profile
-runs in the parent session's sandbox and stays read-only by its instructions.
+per-agent tool list: the profile runs in the parent session's sandbox and stays read-only by its
+instructions.
 
 ## Use
 
