@@ -20,7 +20,8 @@ Who runs it and when:
 What it feeds:
 
 - **Feedback never picks a Release Batch.** The owner does. Feedback only fills the Work Request Pool.
-- **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use. The entries and the signal lists are kept on the main branch, and the Product Analyst puts them there in a pull request that holds records only, which it merges itself after checking that the diff holds records only, as [Release](release.md#release) says of records that belong to no Release Batch. An entry marked there as taken by a Release Batch is no longer in the Work Request Pool: it belongs to that batch.
+- **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use. The entries and the signal lists are kept on the main branch. An entry marked there as taken by a Release Batch is no longer in the Work Request Pool: it belongs to that batch.
+- **The Product Analyst merges its own records.** It puts the entries and the signal list on the main branch in one pull request, which it merges itself after checking that the diff holds records only, as [Release](release.md#release) says of records that belong to no Release Batch.
 - **A Blocker goes to the owner at once,** as [Signal Classification](#signal-classification) says. Everything else waits in the Work Request Pool until the owner picks a Release Batch.
 
 How the run is kept:
@@ -177,7 +178,7 @@ Each Step of this Stage hands on the signal list with what it added. A Raw Signa
 | Produces | Work Requests in the Work Request Pool |
 | Run by | The Product Analyst |
 | Contains | none: a Step has no children |
-| Done when | Each new Raw Signal that is not closed is a draft entry in the project's backlog with its kind, its source, its Impact, its Size Score, its evidence and the link back, and with the links of the Raw Signals merged into it. Each Raw Signal merged into a Work Request already in the Work Request Pool has its link, and anything new it shows, added to that Work Request. One merged into a Work Request of a Release Batch not yet released is recorded on the signal list only. The signal list says, for every Raw Signal, whether it is in the Work Request Pool, merged into a named Work Request, or closed with a reason. The entries and the signal list are merged into the main branch |
+| Done when | Each new Raw Signal that is not closed is a draft entry in the project's backlog with its kind, its source, its Impact, its Size Score, its evidence and the link back, and with the links of the Raw Signals merged into it. Each Raw Signal merged into a Work Request already in the Work Request Pool has its link, and anything new it shows, added to that Work Request. One merged into a Work Request of a Release Batch not yet released is recorded on the signal list only. The signal list says, for every Raw Signal, whether it is in the Work Request Pool, merged into a named Work Request, or closed with a reason. The Product Analyst has merged the entries and the signal list into the main branch, by [the rule on its own records](#feedback) |
 | Skills | none: the Step writes draft entries |
 
 The evidence is the reproduction, or "not reproduced" with what was tried. A Raw Signal that reports no fault has its own description as its evidence, with anything private or secret taken out.

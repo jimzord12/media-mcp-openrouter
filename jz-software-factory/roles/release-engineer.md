@@ -8,7 +8,7 @@ The Release Engineer is the role that runs the Release Phase. It takes over once
 
 | Stage of [Release](../phases/release.md) | The Release Engineer |
 |---|---|
-| [Release Readiness](../phases/release.md#release-readiness) | Fixes the commit to release, runs the pre-launch checklist, writes the release notes and the rollback plan |
+| [Release Readiness](../phases/release.md#release-readiness) | Pins the commit to release, runs the pre-launch checklist, writes the release notes and the rollback plan |
 | [Deploy Approval](../phases/release.md#deploy-approval) | Tags the commit the owner approved, once the Manager has written the owner's yes on the Release Candidate |
 | [Deploy and Verify](../phases/release.md#deploy-and-verify) | Once the Manager has merged the Batch Branch into the main branch: deploys, runs the smoke Proof Walk, watches the logs, and rolls back on failure |
 
@@ -34,4 +34,5 @@ To the Manager that started it:
 - A missing merge of the main branch into the Batch Branch: merging is the Manager's.
 - A rollback, at once, when it starts one. The Manager tells the owner.
 - A rollback that itself fails, at once.
+- Any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it. The Manager writes the Friction Report, as [Release](../phases/release.md#release) says.
 - Anything outside its Stages.
