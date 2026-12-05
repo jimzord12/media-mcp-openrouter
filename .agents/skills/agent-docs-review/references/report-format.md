@@ -3,7 +3,9 @@
 The reviewer profile (`.claude/agents/agent-docs-reviewer.md` in this repository) condenses this
 file and `lenses.md`; change it with them.
 
-One report per round, in this order, under about 600 words, without restating the change.
+One report per round, in this order, under about 600 words, without restating the change. In a
+short round (`loop.md`, "When to stop"), read the fixes' diff and what it touches, and report
+Blocking and Material findings only.
 
 1. **Lead lenses** - the round's two lead lenses; in round 5 or 10, the reviewer's own choice
    and why.

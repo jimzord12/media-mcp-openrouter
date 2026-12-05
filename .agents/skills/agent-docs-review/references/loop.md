@@ -46,10 +46,13 @@ carries to round six.
   place or the intent is unclear, and the requester may want to step in.
 - A reviewer that re-raises a finding an earlier round declined says why it disagrees; otherwise
   it moves on. This stops two reviewers from arguing through the author.
-- Fixes taken after an APPROVED verdict get a short round. The reviewer is given the diff of
-  those fixes only, reads them and what they touch, and leads with the cold walk and ownership.
-  It raises Blocking and Material findings only; a Minor or Note on text an earlier round
-  approved is listed for the next reviewed change to that file and does not reopen the loop.
+- Fixes taken after an APPROVED verdict get a short round. The author gives the reviewer the diff
+  from the commit the approving round reviewed to the fixes, and says it is a short round. The
+  reviewer reads those fixes and what they touch, leads with The cold walk and Ownership and
+  single source, and raises Blocking and Material findings only. A short round that approves
+  ends the loop; one that returns findings is followed, after the fixes, by another short round.
+  Short rounds count toward the round limit. A Minor the author sees in the fixes is recorded as
+  deferred, with the file named, for the next reviewed change to that file.
 
 ## A planned second round with a new question
 

@@ -29,7 +29,7 @@ change the profile with it.
 | Codex | `.agents/skills/agent-docs-review/` (project) or `~/.agents/skills/agent-docs-review/` (personal) | A TOML file in `.codex/agents/` or `~/.codex/agents/` with `name`, `description`, `model`, `model_reasoning_effort` and the profile's body as `developer_instructions` |
 
 The profile's `model` line is a default; change it to suit. Its tools are Read, Grep and Glob,
-so give it the diff text or the touched paths. Codex has no per-agent tool list: the profile
+so give it a file holding the diff, the touched paths and the project root. Codex has no per-agent tool list: the profile
 runs in the parent session's sandbox and stays read-only by its instructions.
 
 ## Use
