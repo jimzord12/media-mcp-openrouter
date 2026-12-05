@@ -26,7 +26,7 @@ Planning, Step by Step (anchors in jz-software-factory/phases/planning.md):
 - Kept: Spec Size Re-check. The Size Score is a guess made before the spec exists, and this Step is the one that sees the work outgrow Size Score 1. It is what triggers the Exit below.
 - Kept as each kind's Planning Path has it: the Intent Interview runs short for an Enhancement Request or a Performance Report, and does not run for a Bug Report.
 - Candidate to drop: Option Shaping, when the request names one obvious change. This reverses Option Shaping's own rule that no batch skips it "because the first idea looks good enough", so it is the owner's choice. A middle way: the owner gives an explicit yes to the one option instead of choosing among several.
-- Candidate to drop: Capability Mapping. One Task holds one capability.
+- Capability Mapping already runs only when a batch holds several independent capabilities, so one small request skips it today. It becomes a question only if several small requests share a batch (an open question below).
 
 Decomposition (jz-software-factory/phases/decomposition.md):
 - Candidate to drop: the whole Phase, with Milestone Map Approval. The map is one Milestone of one Task. Milestone Recording, or what replaces it, still has to record the Milestone somewhere.
@@ -37,13 +37,14 @@ Delivery (jz-software-factory/phases/delivery.md):
 - Kept: Review by an independent Reviewer, and Examine: the Manager reads the diff and tests the evidence.
 - Kept: Evaluation Case Recording, because judging this path needs the cases (below), and the Pit Stop after the Milestone.
 - Open: the Team lead. For one Task it may be overhead, but the Manager must not fill its context with hands-on work (jz-software-factory/roles/manager.md).
-- Open: the branches. The Milestone's branch could be the only branch, merging into the Batch Branch as today, or the Task could be built on the Batch Branch with no Milestone's branch of its own. Either way, the main branch holds released work only.
+- Open: the branches. Keep the Milestone's branch as Delivery has it, or build the Task on the Batch Branch with no Milestone's branch of its own. Either way, the main branch holds released work only.
+- Every other Delivery Step is kept.
 
 Entry, a proposal:
 - The Work Request is a Bug Report, an Enhancement Request or a Performance Report, with a Size Score of 1. Never a Feature Request.
 - The Manager proposes the path and the owner confirms it, so the owner keeps the choice of how much process a change gets.
 
-Exit: when the Spec Size Re-check, Task Cutting or a Spec Correction shows more than one Task, or a spec that is wrong, the request leaves this path and goes through the full path from the Stage it reached. Nothing grows silently.
+Exit: when the Spec Size Re-check, Task Cutting or a Spec Correction shows more than one Task, or a spec that is wrong, the request leaves this path and goes through the full path from the Stage it reached, after the Stages this path dropped before that point have run. For example, an Enhancement Request that Task Cutting shows to be two Tasks first gets its Option Shaping and its Milestone Map Approval, with the owner. Nothing grows silently.
 
 How to judge it: by Factory Evaluation (jz-software-factory/factory-evaluation.md). A Replay runs one Task from its starting commit, judged by its Hidden Checks, so it can compare the Tasks the two paths produce. It cannot measure what the path drops above the Task: the Planning Stages, Decomposition and the Team lead. Judging those needs more than a Replay, and the experiment design, which is not written yet, has to say how. The path is kept only if quality holds.
 
