@@ -94,13 +94,13 @@ In Delivery:
 - What happens to a Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
 - Each finding still open after the last Round of Review, unless it is the owner's.
 - Whether the evidence holds, and with that whether the pull request is merged.
+- Whether a Team lead may make a fix that changes the Machinery, when only that unblocks its Milestone.
 - Every question a Team lead sends up that is not the owner's.
 
 In the Pit Stop:
 
 - Each open Friction Report's ratings, which reports become Triage Cards, and the outcome it recommends on each.
 - Whether a Friction Report that is no Triage Card is declined or left to wait.
-- Whether a Team lead may make a fix that changes the Machinery, when only that unblocks its Milestone.
 - Each finding still open when a Form Check reaches [the Repair Form Check Pass Limit](../phases/delivery.md#tunable-values), unless it is the owner's, [as in Review](../phases/delivery.md#open-findings-decision).
 - How an order goes on that is not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values), as [the Behaviour Check](../phases/delivery.md#behaviour-check) says.
 
