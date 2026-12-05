@@ -20,7 +20,7 @@ The Referee works in [Build](../phases/delivery.md#referee-the-code-and-the-test
 - **It changes neither the code nor the tests.** A failure goes back to the side that owns it. The reason: a Referee that repairs what it judges has taken a side.
 - **It keeps the two sides apart.** What it writes for the Implementer never quotes a test, so that the Implementer cannot write to the test.
 
-The Team lead starts the Referee beside the Implementer and the Tester, not above them: it gives the Referee both results, and the Referee starts no agent. The reason for a Referee at all: the Team lead gets one verdict, and its context stays free of test output.
+The Team lead starts the Referee beside the Implementer and the Tester, not above them: it gives the Referee both results. The reason for a Referee at all: the Team lead gets one verdict, and its context stays free of test output.
 
 Like [an Engineer](engineer.md#what-it-does), the Referee gets one brief and returns one report, sees only its brief, and starts no agent.
 

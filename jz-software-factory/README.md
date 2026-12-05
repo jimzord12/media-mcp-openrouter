@@ -73,7 +73,7 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | How one Milestone is delivered: the Milestone Flow, what a Task is, the Task Ways, the Proof Walk | [phases/delivery.md](phases/delivery.md) |
 | What the Manager does, decides and sends up | [roles/manager.md](roles/manager.md) |
 | What a Team lead does, decides and sends up, and what its Milestone Notes hold | [roles/team-lead.md](roles/team-lead.md) |
-| What every Engineer does, and each Engineer's job | [roles/engineer.md](roles/engineer.md), then [implementer](roles/implementer.md), [tester](roles/tester.md), [edge-case-tester](roles/edge-case-tester.md), [polisher](roles/polisher.md) |
+| What every Engineer does, and each Engineer's job | [roles/engineer.md](roles/engineer.md), then [roles/implementer.md](roles/implementer.md), [roles/tester.md](roles/tester.md), [roles/edge-case-tester.md](roles/edge-case-tester.md), [roles/polisher.md](roles/polisher.md) |
 | What the other agents a role starts do | [roles/referee.md](roles/referee.md), [roles/reviewer.md](roles/reviewer.md), [roles/scout.md](roles/scout.md) |
 
 Two folders hold the Phases and the roles. A file added there gets its row in the table above in the same change.

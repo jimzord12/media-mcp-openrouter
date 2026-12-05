@@ -2,6 +2,7 @@
 
 - **Status:** proposed
 - **Raised by:** team lead, TASK-16, 2026-12-05
+- **Seen again:** 2026-12-05, team lead, TASK-18. The manager's brief allowed five rounds for eleven new files. The rounds found 7, 5 and 2 Material findings and the fourth approved, with no round trip to the manager. The proposal worked as written.
 
 ## Problem
 

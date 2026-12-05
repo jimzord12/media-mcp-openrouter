@@ -9,7 +9,7 @@ A Reviewer is a fresh, independent agent that reviews finished work and never ed
 A Stage that needs a review starts a Reviewer and says what is reviewed and against what. In Delivery that Stage is [Review](../phases/delivery.md#review), where the Reviewer reads a whole Milestone.
 
 - **It is fresh.** A Reviewer has seen nothing of how the work was made. A new Reviewer is started for each Round, and a Reviewer is never used twice. The reason: its value is that it reads the work without its makers' view of it.
-- **It reads and tests. It never edits.** It changes no file and starts no agent.
+- **It reads and tests. It never edits.** It changes no file.
 - **It reports a verdict and its findings.** The verdict is approve, or changes needed. Each finding is marked as one that must be fixed or as optional, and says where it is and why it matters.
 
 Like [an Engineer](engineer.md#what-it-does), a Reviewer gets one brief and returns one report, sees only its brief, and starts no agent.

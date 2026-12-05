@@ -7,7 +7,7 @@ A Scout is a read-only agent that a role starts to look something up while it re
 ## What it does
 
 - **It answers one question.** The role that starts it asks something that would cost that role much reading: where a thing is in the code, how a part works, what depends on what. The Scout reads, and returns the answer with the places it found it.
-- **It is read-only.** It changes no file and starts no agent.
+- **It is read-only.** It changes no file.
 - **Several Scouts may work at once,** because none of them writes.
 
 In Delivery, a Team lead starts Scouts while it [studies the Milestone](../phases/delivery.md#study-the-milestone).

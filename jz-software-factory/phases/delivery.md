@@ -135,7 +135,7 @@ Tasks are cut here and not in Decomposition. The reason: Tasks cut long before t
 
 The Tasks are recorded under the Milestone's entry in the Milestone Map.
 
-The Task Tests. A Task that fails one is split, or merged with another.
+The Task Tests, run on every Task. A Task that fails one is split, or merged with another:
 
 1. **One outcome.** The title names one change someone could observe. An "and" in the title means two Tasks.
 2. **Few criteria.** The Task has at most the Task Criteria Limit of acceptance criteria, and each one can be tested.
@@ -193,10 +193,10 @@ The answers are one line each, so that they are quick to write and quick to chec
 | Produces | The Milestone's Tasks, examined by the Manager |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has checked each Task against the Task Tests and each answer to the Way Signals against the Task, and approves. What does not hold goes back to the Team lead, which cuts again |
+| Done when | The Manager has checked each Task against the Task Tests and each answer to the Way Signals against the Task, and approves. What does not hold goes back to the Team lead, which cuts again or picks again |
 | Skills | none: the Step is checking the Tasks against the rules above |
 
-This Step runs again later for any Task that is cut again or whose criteria change: after a Spec Correction, after a Contract Side verdict on a Task worked Test First, or when a Task reaches the Referee Round Limit. Such a Task is not built further until the Manager has approved it again.
+This Step runs again later for any Task that is cut again or whose criteria change: after a Spec Correction, after a Contract Side verdict on a Task worked Test First, or when the Team lead cuts it again at the Referee Round Limit. Such a Task is not built further until the Manager has approved it again.
 
 ## Build
 
@@ -621,7 +621,7 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Produces | The pull request, with the Milestone and its Tasks marked done |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The last commit on the branch marks the Milestone and its Tasks done in the Milestone's entry in the Milestone Map, checks the criteria the Manager confirmed, and records the Manager's summary |
+| Done when | The last commit on the branch marks the Milestone and its Tasks done in the Milestone's entry in the Milestone Map, ticks the criteria the Manager confirmed, and records the Manager's summary |
 | Skills | none: the Step is one commit |
 
 The Team lead never marks the Milestone done before the Manager approves.
@@ -635,7 +635,7 @@ The Team lead never marks the Milestone done before the Manager approves.
 | Produces | The Milestone merged into its Batch Branch |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
+| Done when | The Manager has seen that the last commit changes only the Milestone's entry in the Milestone Map, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
 | Skills | none: the Step is a merge |
 
 The Team lead never merges its own pull request.

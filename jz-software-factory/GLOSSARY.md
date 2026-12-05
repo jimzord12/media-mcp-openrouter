@@ -148,7 +148,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Referee Round | One pass in which the Referee runs the tests against the code and gives its Referee Verdict. It is counted for one Task and is not a Round of a Stage. |
 | Referee Verdict | What the Referee tells the Team lead: green, or each failure with its side. Code Side: the code breaks the contract. Test Side: the test asserts something the contract does not say. Contract Side: the contract allows both readings. |
 | milestone evidence | The Team lead's report on a Milestone: what proves each acceptance criterion, the decisions taken, and what is still open. "The evidence" for short. |
-| Proof Walk | The part of the milestone evidence that shows the real feature used on the real local stack, once for each acceptance criterion, as a script that can be run again. A smoke Proof Walk is the short one run against the live version. |
+| Proof Walk | A walk through the real feature on the real local stack, once for each acceptance criterion, as a script that can be run again. In a Milestone it is part of the milestone evidence. A smoke Proof Walk is the short one run against the live version. |
 | milestone report | The report the owner gets when a Milestone is merged. |
 | closing report | The Manager's last report, when its Release Batch ends. |
 | escalation | Any other report to the owner. |
