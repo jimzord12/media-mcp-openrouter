@@ -21,7 +21,9 @@ A Step uses at most one skill.
 - A Step with a skill names that one skill, then says in one line what the Step does without it.
 - Work that needs two skills is two Steps. The second Step accepts what the first one produces, and the Stage's Contains gives their order, or runs them in parallel.
 
-The reason: a skill is a Project Choice, and the factory must run without it. When each Step holds at most one skill and says what it does without it, changing a project's Skill Pack changes only the Skills field of some Steps. The flow of the Stage stays as it is.
+The skill a Step names is the one the Factory Core is written with. A project whose Skill Pack does not hold that skill runs the Step by its "without it" line. Naming another skill in a Step is a change to the Factory Core, like any other change to a Step.
+
+The reason: the factory must run without any skill. When each Step holds at most one skill and says what it does without it, moving the factory to other skills changes only the Skills field of some Steps. The flow of the Stage stays as it is.
 
 ## The form
 

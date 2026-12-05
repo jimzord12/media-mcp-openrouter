@@ -12,7 +12,7 @@ Every term of the factory is defined once, in [the glossary](GLOSSARY.md).
 
 The Switch is the one pull request that puts the factory in force in a project: the project's instruction files point at this directory, and what the project worked by before is retired. Reverting that pull request restores it.
 
-Until the Switch, every file here starts with the status line shown in [the writing conventions](writing-conventions.md#status-line).
+Until the Switch, every file here carries, directly under its title, the status line shown in [the writing conventions](writing-conventions.md#status-line).
 
 ## Factory Core and Project Choices
 
@@ -39,7 +39,7 @@ flowchart LR
     Planning["● 1 Planning"] -->|"Approved Spec"| Decomposition["○ 2 Decomposition"]
     Decomposition -->|"Milestone Map"| Delivery["○ 3 Delivery, once per Milestone"]
     Delivery -->|"merged Milestones"| Release["● 4 Release"]
-    Release -->|"live version"| Feedback["○ 5 Feedback"]
+    Release -->|"live version"| Feedback["5 Feedback"]
     Feedback -->|"Work Requests, from which the owner picks a Release Batch"| Planning
 ```
 
@@ -51,7 +51,7 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | 2 Decomposition | The Approved Spec | The Milestone Map: the Milestones in order, each linked to the spec sections it delivers |
 | 3 Delivery | One Milestone from the Milestone Map | That Milestone merged, with its milestone report |
 | 4 Release | Every Milestone of the Release Batch, merged | A live version, deployed and proven by a smoke Proof Walk |
-| 5 Feedback | Real use of the live version: what users report, what the logs show, the owner's notes | Work Requests in the Work Request Pool |
+| 5 Feedback | The live version, in real use | Work Requests in the Work Request Pool |
 
 - Delivery takes the Milestone Map one Milestone at a time and runs once for each. A Pit Stop follows each Milestone. Release starts when the last Milestone is merged, and accepts them all together.
 - Feedback closes the loop. Its Work Requests wait in the Work Request Pool until the owner picks a new Release Batch.

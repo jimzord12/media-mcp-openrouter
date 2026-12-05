@@ -72,13 +72,13 @@ Every diagram of the factory shows where the owner is needed. Each node the owne
 | No dot | The owner takes no part here. |
 
 - **Taking part** means the node cannot finish without something from the owner: an answer, a choice or an approval. Reading a report afterwards is not taking part.
-- **A parent follows its children.** A node that stands for several elements is filled when the owner is always needed in at least one of them on every path, hollow when the owner is needed in some of them on some paths, and bare otherwise.
+- **A Step's mark follows from its fields.** A Step is filled when its Run by or its Done when names the owner on every path, hollow when only on some paths, and bare otherwise.
+- **A parent follows its children.** A Phase, a Stage, or any node that stands for several elements is filled when the owner is always needed in at least one of them on every path, hollow when the owner is needed in some of them on some paths, and bare otherwise. A diagram does not decide a mark: it reads it from the elements.
 - **Every diagram has the legend.** Put this line under the diagram, worded for what its nodes are:
 
   ```markdown
   Legend: ● the owner is always needed. ○ the owner is needed only on some paths. No dot: the owner takes no part.
   ```
 
-- **The mark follows from the element's fields.** A Phase, Stage or Step is filled when its Run by or its Done when names the owner on every path, and hollow when only on some. A diagram does not decide the mark: it reads it from the element.
 
 The reason: the owner's attention is the scarcest thing in the factory. A reader must see at a glance where the factory stops and waits for the owner.

@@ -22,7 +22,7 @@ The terms are grouped by where they are used. Each term appears once.
 | JZ Software Factory | The framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. |
 | Factory Core | The part of the factory that is the same in every project and never names one. |
 | Project Choices | The few things a project chooses for itself, kept outside the factory's directory. The Project Choices Template lists them. |
-| Skill Pack | The set of installed agent skills a project's Steps may name. A Project Choice. The factory runs without one. |
+| Skill Pack | The set of agent skills a project installs. A Project Choice. A Step that names a skill the pack does not hold runs without it. |
 | Overlay Skill | A skill adapted from an installed one: a new skill, committed, under a new name, that says which installed skill and version it starts from and what it changes. The installed skill stays untouched. |
 | Rigor Level | How much robustness the work must buy. A Project Choice. |
 | The Switch | The one pull request that puts the factory in force in a project: the instruction files point at the factory, and what the project worked by before is retired. |
@@ -136,7 +136,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Prove | The Stage of the Milestone Flow in which the Team lead gathers the evidence and opens the pull request. |
 | Examine | The Stage of the Milestone Flow in which the Manager checks the pull request and its evidence. |
 | Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
-| Task Way | How one Task goes from its brief to proven, written as a Stage whose Steps say how. One of: Contract First, Test First, Build then Test. |
+| Task Way | How one Task goes from its brief to proven: a fixed run of Steps. One of: Contract First, Test First, Build then Test. |
 | Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
 | Test First | The Task Way in which failing tests are written from the criteria before the code, and the code is then written until they pass. |
 | Build then Test | The Task Way in which the Implementer writes the code and then its own tests. |

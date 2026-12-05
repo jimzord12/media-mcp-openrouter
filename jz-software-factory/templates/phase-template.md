@@ -16,7 +16,7 @@ No field. A Phase has the eight base fields and nothing more.
 
 ## The form
 
-Copy this into the Phase's file, `phases/<phase-name>.md`, and fill each cell. Until the Switch, [the status line](../writing-conventions.md#status-line) goes directly under the title. A [Tunable Values Block](../writing-conventions.md#tunable-values-block), when the file has one, comes after the Phase's table and before the first Stage. The Phase's Stages follow, each on [the Stage Template](stage-template.md).
+Copy this into the Phase's file, `phases/<phase-name>.md`, and fill each cell. Until the Switch, [the status line](../writing-conventions.md#status-line) goes directly under the title. A [Tunable Values Block](../writing-conventions.md#tunable-values-block), when the file has one, comes after the Phase's table and the text under it, before the first Stage. The Phase's Stages follow, each on [the Stage Template](stage-template.md).
 
 ```markdown
 # <Phase name>
