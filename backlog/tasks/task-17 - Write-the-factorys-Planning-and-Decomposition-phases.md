@@ -1,10 +1,10 @@
 ---
 id: TASK-17
 title: Write the factory's Planning and Decomposition phases
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T00:24:01Z'
-updated_date: '2026-12-05T01:35:02Z'
+updated_date: '2026-12-05T01:35:41Z'
 labels: []
 dependencies:
   - TASK-16
@@ -24,9 +24,9 @@ Scope: the Planning phase (P0 to P2: input kinds and sources, the five Stages an
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Planning and Decomposition are written as Phase files whose Stages and Steps follow the TASK-16 templates
-- [ ] #2 The Product Analyst and Solutions Architect roles, the nine Stack Choice categories and the batch size cap match M4, M5 and R5
-- [ ] #3 The agent docs review approves the change
+- [x] #1 Planning and Decomposition are written as Phase files whose Stages and Steps follow the TASK-16 templates
+- [x] #2 The Product Analyst and Solutions Architect roles, the nine Stack Choice categories and the batch size cap match M4, M5 and R5
+- [x] #3 The agent docs review approves the change
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -86,3 +86,9 @@ After the manager's examination of the pull request, 2026-12-05:
 - Round 5 (on that change): APPROVED, 0 Blocking, 0 Material, 2 Minor, 1 Note. R5-1 taken after the verdict as worded; R5-2 declined (the rule stays in one place); R5-3 left for the Manager's role file (TASK-18): whose yes is recorded when the owner decides past the limit on a path the Manager approves, and who keeps the Round count.
 - Verification rerun: 12 files, LF only, all links resolve except the expected delivery.md one.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wrote the factory's Planning phase (5 Stages, 15 Steps: Release Batch rules, Planning Paths and approvers, Size Score, Batch Size Cap and Approval Round Limit) and Decomposition phase (3 Stages, 8 Steps), with the Product Analyst and Solutions Architect roles and the nine Stack Choice categories, in jz-software-factory/. Nothing is in force until the Switch. Agent docs review approved in round 5. Decisions taken for the owner: a Spec Correction is exempt from the size checks and may not add scope; Step names get no glossary entry unless used outside their Phase file; the Milestone Task Limit is owned by Delivery.
+<!-- SECTION:FINAL_SUMMARY:END -->
