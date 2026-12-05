@@ -4,7 +4,7 @@ title: Write the factory's Delivery phase
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:02Z'
-updated_date: '2026-12-05T01:35:12Z'
+updated_date: '2026-12-05T01:46:25Z'
 labels: []
 dependencies:
   - TASK-16
@@ -67,4 +67,13 @@ Final verification, 2026-12-05: 19 factory files; status line on line 3 of each;
 
 Manager's answers on the pull request, 2026-12-05: the Spec Correction wording is kept (only the Tasks that need the answer wait); the team lead's decisions are confirmed, the Task Contract writer included.
 Round 5 (agent docs review, at the manager's request, over the edits made after round 4): APPROVED, 0 Blocking, 0 Material, 3 Minor, 2 Notes. Nothing edited after it, so the branch holds no unreviewed text. Left open for the next reviewed change to these files: R5-1 a Test First Task whose criteria change at the Referee Round Limit is not named for re-examination; R5-2 'split, or merged' does not fit a Task that fails Task Test 3; R5-3 team-lead.md 'What it sends up' lacks the Task brought for re-examination.
+
+Rebase and rounds 6 and 7, 2026-12-05:
+- Rebased onto main after TASK-17 (9ce5ad1), with the manager's go. One conflict, in README "Where things are": both tasks' rows kept. GLOSSARY.md merged without conflict.
+- Fitted to what TASK-17 put on main: the 32 Step names now carry capitals, as the glossary's "Rules for terms" says; Delivery links to Planning and Decomposition for a Spec Correction (the Manager starts a run of Planning; it is not sent to the Work Request Pool); Tasks and status are in "the Milestone's entry in the project's backlog", Decomposition's wording; Decomposition's link to delivery.md#tunable-values resolves.
+- roles/manager.md answers TASK-17's two open notes: the Manager keeps the Round count of an approval Stage, written on the draft; a yes is recorded as the yes of whoever gave it.
+- Round 5's three Minor findings fixed before round 6.
+- Round 6 (after the rebase): FINDINGS, 0 Blocking, 1 Material, 2 Minor, 2 Notes. Material and Minor fixed. Notes: where the backlog lives is not yet a Project Choice (deferred with TASK-17's open point); the Manager's "nothing else" list not changed.
+- Round 7: APPROVED, 0 Blocking, 0 Material, 2 Minor, 2 Notes. Nothing edited after it. Open for the next reviewed change: R7-1 Result Recording does not say where the Manager's summary is recorded; R7-2 nothing marks the Milestone's entry as under way, while team-lead.md says the entry holds the status; notes R7-3 (who tells the waiting Team lead how a Spec Correction ended) and R7-4.
+- Verification rerun on the last content commit: 23 factory files; status line on line 3 of each; 247 relative links and anchors resolve; LF only; no conflict marker; delivery.md 8 Stages and the block, 32 Steps, 32 of 32 Step tables in order; 144 glossary rows, 0 duplicates; no limit as a number in a sentence.
 <!-- SECTION:NOTES:END -->
