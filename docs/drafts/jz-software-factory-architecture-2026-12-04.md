@@ -24,7 +24,7 @@ Working record of the design conversation started from [the session prompt](arch
 | F1 | Feedback Stages | Two Stages; the Work Request Pool lives in Backlog; see section F. | Agreed |
 | R4 | Half-delivered batches on `main` | Found while designing the Manager: if two Release Batches run at once, releasing one would also ship the other's Milestones already merged to `main`. Candidate fixes: one batch in Delivery at a time; or each Release Batch merges its Milestones into its own batch branch, and Release merges that branch into `main`. Agreed: option B, a branch per batch (section R4 at the end). | Agreed |
 | R5 | Batch size cap | The owner's idea: score each request, cap the batch's sum. Section R5, with the manager's five changes. | Agreed |
-| S9 | How the design is written into the protocol | Section S9. | Proposed, owner to confirm |
+| S9 | How the design is written into the protocol | Option A: build beside in `jz-software-factory/`, then switch in one pull request, in two batches. Section S9. | Agreed |
 | M1 | Manager lifespan | One Manager per Release Batch: born when the owner picks a batch, ends after its Release. Bug batches may run beside a normal batch, which makes R4 necessary to solve. | Agreed |
 | M2 | The Manager is an overseer | It mostly examines other agents' work and decides; it does work itself only when starting an agent is not worth it. Planning and the other phases are run by agents it starts and whose output it examines. The owner's idea. | Agreed |
 | M3 | Spike: can the owner talk to an agent another agent started? | The manager had said no; the owner is about 95% sure yes in the Claude desktop app, Codex app, Claude Code and Codex CLI. In the Claude desktop app a session can start another session that the owner opens and talks to (verified from the app's own tool description). In the CLI versions the owner will use Herdr, which makes it certain there. Left to test: the Codex app. | Agreed, to run (Codex app only) |
@@ -38,7 +38,8 @@ Working record of the design conversation started from [the session prompt](arch
 | RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Agreed (option A) |
 | SK1 | How an installed skill is adapted | A committed overlay skill under a new name, in section SK. | Agreed |
 | B1 | The blind Tester and the Referee | The owner's design, in section B. The Referee is a sibling of the Engineers: three levels (option A). | Agreed |
-| S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | To discuss |
+| S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | In discussion |
+| E1 | What an evaluation case is, and when capture starts | Section E1. | Proposed, owner to confirm |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -391,7 +392,7 @@ The manager's changes:
 
 The cap and the anchors sit in a metadata block, like the Task limits. Start lower than 20, about 8 (roughly two Milestones), and let S10 move it.
 
-## S9. Writing it into the protocol (proposal)
+## S9. Writing it into the protocol (agreed: option A, in two batches)
 
 Nothing is written into the protocol until the owner says so. This section decides how, for when he does.
 
@@ -405,3 +406,19 @@ The size: almost every agent doc changes (the Company protocol, decision rights,
 Under A, the writing is itself a batch run by today's protocol: this record is its spec; each Milestone goes through the agent docs review, and RP1's behaviour check where a scenario can be staged. A first Milestone order: the framework skeleton, the templates (A5, A6) and the glossary; Planning and Decomposition with their roles; Delivery (Task, Task Ways, Referee); Release, Feedback, batch branches and the batch cap; the Pit Stop, Repair and skills; then the switch.
 
 Before the switch: the M3 spike (Codex app) and the owner's review of the Delivery Stage names.
+
+S9 clarified for the owner: `jz-software-factory/` is a directory in this repository, not a separate repository. Until the switch, agents keep working by `docs/company-protocol/`. The switch happens between batches, with no Milestone running, and changes only agent-facing files: `AGENTS.md` and `CLAUDE.md` point at the framework, the agent profiles are updated and the new roles added, Media MCP's Project Choices are filled in, and the old protocol files are retired. Product code is untouched. Reverting that one pull request restores today's protocol. Moving the framework to its own repository later stays possible.
+
+## E1. What an evaluation case is (proposal)
+
+E1, proposed: every Task the factory works becomes a **case**, captured as it is worked, with no extra run.
+
+- **The input:** the Task (its criteria, contract and Way) and the commit it started from.
+- **The hidden checks:** the tests that were merged with it, after the Referee and the review. A replay never sees them; they judge its result.
+- **The measures of the real run:** quality (hidden checks passed, review findings, Referee rounds), speed (time from brief to merge), cost (tokens and money), and the model of each agent.
+
+Capture starts at the switch, because only then do Tasks have this format. After the first two batches, about 10 cases are picked as a fixed benchmark that every factory change is replayed against; the rest stay as a pool for later.
+
+Where it lives: a case file per Task in the repository, holding numbers and references only, never transcripts or private output.
+
+Open for the experiment design later: how many runs per setting (noise), and whether token counts can be read reliably from both tools (to check before relying on them).
