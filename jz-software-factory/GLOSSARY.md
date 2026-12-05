@@ -1,0 +1,200 @@
+# Factory glossary
+
+> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
+
+Every term the JZ Software Factory coins, with its one definition. A definition here says what the term means. The rules around it (who does it, when, how often) are in the file that describes it.
+
+## Rules for terms
+
+- **A term explains itself.** Someone who was away for weeks must understand it without asking. Prefer the longer name that carries its context: "Work Request Pool", not "the pool".
+- **One definition for each term, here.** Other factory files use the term as written here and do not define it again.
+- **Only the factory's own terms.** A term is listed when the factory coined it, or when it is an ordinary word the factory uses in a narrower sense, such as "Task". Ordinary words in their ordinary sense are not listed.
+- **A new term arrives with its definition.** A change that coins a term adds it here in the same change. The reviewer of that change checks the new term against this file: no second name for a thing that has one, no second meaning for a name in use.
+- **Write a term exactly as shown here, capitals included.** Most terms carry capitals, so a reader can tell "a Task" from a task in the ordinary sense. A few are shown without, such as "owner", and are written without.
+- **This is the glossary of this directory.** A project's own glossary points here and does not repeat these terms.
+
+The terms are grouped by where they are used. Each term appears once.
+
+## The framework
+
+| Term | Means |
+|---|---|
+| JZ Software Factory | The framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. |
+| Factory Core | The part of the factory that is the same in every project: the roles, the Phases with their Stages and Steps, the templates, this glossary and the writing conventions. It never names a project. |
+| Project Choices | The few things a project chooses for itself: its Skill Pack, its default Task Way and its Rigor Level. They live in one file in the project, outside the factory's directory. |
+| Skill Pack | The set of installed agent skills a project's Steps may name. A Project Choice. The factory runs without one. |
+| Overlay Skill | A skill adapted from an installed one: a new skill, committed, under a new name, that says which installed skill and version it starts from and what it changes. The installed skill stays untouched. |
+| Rigor Level | How much robustness the work must buy: what is always checked in depth, what is checked lightly, and what is left out. A Project Choice. |
+| The Switch | The one pull request that puts the factory in force in a project: the instruction files point at the factory, and what the project worked by before is retired. |
+| Machinery | The files that tell agents how to work: instructions, skills and agent profiles. The factory itself is Machinery. The opposite is the product: the software being built. |
+| Process Element | A Phase, a Stage or a Step. All three are described with the same fields. |
+| Process Element Template | The base fields every Process Element is described with. |
+| Phase Template | The form for a Phase: the Process Element Template as a Phase fills it. |
+| Stage Template | The form for a Stage: the Process Element Template plus what a Stage adds. |
+| Step Template | The form for a Step: the Process Element Template as a Step fills it. |
+| Phase | One of the five top-level parts of the factory's loop: Planning, Decomposition, Delivery, Release, Feedback. A Phase contains Stages. |
+| Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
+| Step | The smallest Process Element: one piece of work inside a Stage, with no children. |
+| Round | One pass of a Stage that repeats. |
+| Flow | A named run of Stages inside a Phase that is used as one unit, such as the Milestone Flow. |
+| Handover | The one thing a Process Element hands to the next: what the first produces and the second accepts. |
+| Tunable Value | A number, a limit or a default that someone may want to change. It has a name and lives in one Tunable Values Block. |
+| Tunable Values Block | The short table near the top of a file that holds the Tunable Values the file's rules use. Sentences name a value from it and never repeat the value. |
+| Owner Needed Marker | The dot on a diagram's node that shows the owner is needed there: filled when always, hollow when only on some paths. |
+
+## Roles
+
+| Term | Means |
+|---|---|
+| owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy. |
+| Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts and briefs the other roles, examines what each Phase produces, decides on the owner's behalf, merges and reports. It hands off hands-on work. |
+| Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
+| Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs Decomposition's survey and slicing. |
+| Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone, is its Context Bank, and cuts its Tasks. |
+| Context Bank | The Team lead's second job: it researches the Milestone first and hands each Engineer the context that Engineer needs. |
+| Engineer | An agent a Team lead starts for one Assignment. It gets one brief, does one job and returns one report. |
+| Implementer | The Engineer that writes a Task's code. |
+| Tester | The Engineer that writes a Task's tests from the Task Contract or the criteria, without seeing the code. It works during Build. |
+| Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. It is started by the Team lead, beside those two Engineers and not above them. |
+| Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. It works during Harden. |
+| Polisher | The Engineer that tidies finished work without changing what it does. It works during Harden. |
+| Reviewer | A fresh, independent agent that reviews finished work and never edits it. Only a Reviewer "reviews". |
+| Scout | A read-only agent that a role starts to look something up while it researches. |
+| Release Engineer | The role that runs the Release Phase. |
+
+## Requests, batches and units of work
+
+| Term | Means |
+|---|---|
+| Work Request | One request for a change to the software, waiting for Planning. It has one Planning Input Kind and one Request Source. |
+| Work Request Pool | Every Work Request that waits for Planning. The owner picks from it. |
+| Release Batch | The Work Requests the owner takes from the Work Request Pool into one run of Planning. A Release Batch becomes one spec and one Release. After Planning, nothing joins or leaves it without a new spec. |
+| Urgent Bug Batch | A Release Batch that holds one urgent Bug Report and nothing else, so the fix does not wait for other work. |
+| Batch Branch | The Git branch of one Release Batch. The batch's Milestones merge into it, and Release merges it into the main branch, so the main branch holds released work only. |
+| Batch Size Cap | The most that the Size Scores of one Release Batch may add up to. |
+| Size Score | A number for how big one Work Request is, counted in the factory's own units of work: Tasks and Milestones. Risk is not part of it. |
+| Milestone | One deliverable piece of a spec: one branch, one pull request and one full review, owned by one Team lead and made of Tasks. It delivers something a Proof Walk can show. |
+| Task | The smallest piece of a Milestone that one Engineer can finish and prove alone. It passes the Task Tests. |
+| Task Tests | The checks a Team lead runs on every Task it cuts: one outcome, few criteria and each one testable, each criterion names its proof, a small footprint, and it stands alone once merged. |
+| Assignment | One Engineer started once: one brief in, one report out. |
+| Idea Draft | An idea nobody has yet met as a problem, kept as a draft until the owner takes it up. A Product Idea Draft is about the software, a Machinery Idea Draft about the factory. |
+
+## Planning
+
+| Term | Means |
+|---|---|
+| Planning | The first Phase. It turns a Release Batch into an Approved Spec. |
+| Planning Input Kind | What sort of Work Request an input is. One of: Feature Request, Enhancement Request, Bug Report, Performance Report, Spec Correction. A kind exists only because it changes what Planning does. |
+| Feature Request | A Work Request for a capability that does not exist yet. |
+| Enhancement Request | A Work Request to change a capability that is already shipped. |
+| Bug Report | A Work Request that says shipped behaviour differs from the spec. |
+| Performance Report | A Work Request that says shipped behaviour is too slow or costs too much. |
+| Spec Correction | A Work Request from Delivery, which found the spec wrong or missing a decision. |
+| Request Source | Where a Work Request comes from. One of: Owner; Users, through Feedback; Delivery, as a Spec Correction; Release, when a Release fails. |
+| Planning Path | The Stages of Planning that one Planning Input Kind runs, and the kind of spec they end in. A Release Batch of mixed kinds takes the strictest path among them. |
+| Delta Spec | A spec that describes only a change to behaviour already shipped. |
+| Planning Intake | The Stage of Planning that names each input's kind and source, finds duplicates and chooses the Planning Path. |
+| Classified Planning Request | What Planning Intake produces: an input with its kind, its source and its Planning Path recorded. |
+| Intent Interview | The Stage of Planning that finds what is really wanted, by asking the owner one question at a time. |
+| Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
+| Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one. |
+| Chosen Option | What Option Shaping produces: the option the owner picked, with the rejected ones and why. |
+| Stack Choice | A technical choice big enough that the owner decides it: one in a named category, or one whose later replacement would touch a large part of the code. |
+| Library Choice | A technical choice that is not a Stack Choice. The Solutions Architect decides it and records it. |
+| Spec Writing | The Stage of Planning that checks the assumptions, then writes the spec or the Delta Spec. |
+| Assumptions Check | The moment in Spec Writing when the agent lists what it assumes before it writes, and the owner corrects the list. |
+| Capability Map | The list of independent capabilities in a request, written before the spec when a request holds several. |
+| Draft Spec | What Spec Writing produces: a spec in which every success criterion can be tested, not yet approved. |
+| Spec Approval | The Stage of Planning in which a fresh Reviewer looks for gaps and criteria that cannot be tested, and then the approver says yes. |
+| Approved Spec | What Planning produces: one spec file in the repository, with the approver's explicit yes. |
+
+## Decomposition
+
+| Term | Means |
+|---|---|
+| Decomposition | The second Phase. It turns an Approved Spec into the Milestone Map. It does not cut Tasks. |
+| Spec and Code Survey | The Stage of Decomposition that reads the spec and the code it touches, and maps what depends on what and where the risks are. |
+| Dependency Map | What the Spec and Code Survey produces: every spec section, what it depends on, and its risks. |
+| Milestone Slicing | The Stage of Decomposition that cuts the spec into Milestones, riskiest first, each one a vertical piece that a Proof Walk can show. |
+| Draft Milestone Map | What Milestone Slicing produces: the Milestones with their spec links, their proof idea and their dependencies, not yet approved. |
+| Milestone Map Approval | The Stage of Decomposition in which a fresh Reviewer checks the Draft Milestone Map against the spec, the approver says yes, and the Milestones are recorded. |
+| Milestone Map | What Decomposition produces: the approved Milestones in order, each linked to the spec sections it delivers. |
+
+## Delivery
+
+| Term | Means |
+|---|---|
+| Delivery | The third Phase. It turns one Milestone into a merged pull request with its milestone report. It runs once for each Milestone. |
+| Delivery Cycle | One Milestone Flow and the Pit Stop after it. |
+| Milestone Flow | The Flow that delivers one Milestone. Its Stages, in order: Brief, Research, Build, Harden, Review, Prove, Examine, Close. |
+| Brief | The Stage of the Milestone Flow in which the Manager hands the Milestone to its Team lead. |
+| Research | The Stage of the Milestone Flow in which the Team lead studies the Milestone, cuts its Tasks and picks each Task's Task Way. |
+| Build | The Stage of the Milestone Flow in which each Task is built and tested by its Task Way. |
+| Harden | The Stage of the Milestone Flow in which the finished Tasks are checked for edge cases, walked through as a whole, and tidied. |
+| Review | The Stage of the Milestone Flow in which a fresh Reviewer reviews the Milestone, in Rounds, until one approves. |
+| Prove | The Stage of the Milestone Flow in which the Team lead gathers the evidence and opens the pull request. |
+| Examine | The Stage of the Milestone Flow in which the Manager checks the pull request and its evidence as a skeptic. The Manager "examines"; it does not "review". |
+| Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
+| Task Way | How one Task goes from its brief to proven. One of: Contract First, Test First, Build then Test. |
+| Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
+| Test First | The Task Way in which failing tests are written from the criteria before the code, and the code is then written until they pass. |
+| Build then Test | The Task Way in which the Implementer writes the code and then its own tests. |
+| Task Contract | The small contract of one Task: its inputs, its outputs, its errors and the interface it touches. |
+| Way Signals | The questions a Team lead answers for each Task to show which Task Way fits it. |
+| Referee Round | One pass in which the Referee runs the tests against the code and gives its Referee Verdict. |
+| Referee Verdict | What the Referee tells the Team lead: green, or each failure with its side. Code Side: the code breaks the contract. Test Side: the test asserts something the contract does not say. Contract Side: the contract allows both readings. |
+| Proof Walk | The full evidence of a Milestone: the real feature used on the real local stack, once for each acceptance criterion, as a script that can be run again. A smoke Proof Walk is the short one run against the live version. |
+| milestone report | The report the owner gets when a Milestone is merged. |
+| escalation | Any other report to the owner: something that needs the owner now. |
+| Pit Stop | The Flow that follows each Milestone Flow and looks after the Machinery. Its Stages, in order: Agent Quick Triage, Owner Decision, Repair. |
+| Friction Report | One finding of friction met during a Milestone, in one file. |
+| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop. |
+| Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every Friction Report, quickly and roughly. |
+| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. |
+| Triage Card | One rated Friction Report as it is shown to the owner, with the Manager's recommended outcome. |
+| Owner Decision | The Stage of the Pit Stop in which the owner decides each Triage Card. |
+| Machinery Improvement Order | A decided Triage Card as work to do: a change to the Machinery, with the Pit Stop it is due in. |
+| Repair | The Stage of the Pit Stop in which a Team lead carries out the Machinery Improvement Orders that are due. |
+| Behaviour Check | The proof that a change to the Machinery changes what agents do: the situation that went wrong is staged, and fresh agents run it on the old instructions and on the new ones, with a judge ruling on each run. |
+| Proven by Observation | How a Machinery Improvement Order is proven when its situation cannot be staged: its Triage Card is marked "watching", and the next Pit Stop checks whether the friction came back. |
+
+## Release
+
+| Term | Means |
+|---|---|
+| Release | The fourth Phase, and what one run of it ships: one Release Batch made live as one version. |
+| Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the Rollback Plan. |
+| Release Candidate | What Release Readiness produces: the checked batch with its release notes and its Rollback Plan. |
+| Rollback Plan | The written steps that take the live service back to the version before, used when a deploy fails. |
+| Deploy Approval | The Stage of Release in which the owner reads the release notes and the Rollback Plan and says yes. |
+| Approved Release | What Deploy Approval produces: the Release Candidate with the owner's yes and its version tag. |
+| Deploy and Verify | The Stage of Release that deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
+
+## Feedback
+
+| Term | Means |
+|---|---|
+| Feedback | The fifth Phase. It turns real use of the live version into Work Requests. It runs outside any Release Batch and never picks one. |
+| Signal Collection | The Stage of Feedback that gathers what arrived since the last run. |
+| Raw Signal | One thing real use showed, with its source and a link: a user's issue, an error in the logs, or a note from the owner. |
+| Signal Triage | The Stage of Feedback that removes duplicates, reproduces each bug, and gives each Raw Signal a Planning Input Kind and an Impact before it enters the Work Request Pool. |
+
+## Factory evaluation
+
+| Term | Means |
+|---|---|
+| Factory Evaluation | Measuring whether a change to the factory made it better or worse, in quality, speed and cost, by running real past work again. |
+| Evaluation Case | One Task kept so that it can be run again: the Task, the commit it started from, its Hidden Checks, and the measures of the real run. |
+| Hidden Checks | The tests merged with a Task in its real run. A Replay never sees them. They judge its result. |
+| Replay | One new run of an Evaluation Case by the factory, to compare with the real run. |
+| Evaluation Benchmark | The fixed set of Evaluation Cases that every change to the factory is replayed against. |
+
+## Names not to use
+
+| Not | Use | Why |
+|---|---|---|
+| Slice | Task | One name for the unit of work. |
+| Metadata block | Tunable Values Block | The name says what the block holds. |
+| Product Owner | Product Analyst | "Owner" is the human. |
+| The Manager "reviews" | The Manager "examines" | Only the independent Reviewer reviews. |
+| Tester, for the role in Harden | Edge-case Tester | "Tester" is the role that writes tests without seeing the code. |

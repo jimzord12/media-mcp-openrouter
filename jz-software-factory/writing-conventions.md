@@ -1,0 +1,82 @@
+# Writing conventions for factory files
+
+> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
+
+How a file of the JZ Software Factory is written. Read this before adding or changing a file in this directory.
+
+| You are about to | Read |
+|---|---|
+| Add a file | [Status line](#status-line) |
+| Use or coin a term | [Terms](#terms) |
+| Describe a Phase, a Stage or a Step | [Process Elements](#process-elements) |
+| Write a number, a limit or a default that someone may want to change | [Tunable Values Block](#tunable-values-block) |
+| Draw a diagram | [Owner Needed Marker](#owner-needed-marker) |
+
+## Status line
+
+Until [the Switch](README.md#the-switch), every file in this directory starts with this line, directly under its title. Only the link paths change with the file's folder.
+
+```markdown
+> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
+```
+
+The reason: an agent that opens one factory file alone must not take it for a rule. The Switch removes the line from every file.
+
+## Terms
+
+[The glossary](GLOSSARY.md) owns every term and the rules for naming one. A factory file uses a term exactly as the glossary writes it and does not define it again. A file that coins a term adds it to the glossary in the same change.
+
+## Process Elements
+
+Every Phase, Stage and Step is written with the fields of [the Process Element Template](templates/process-element-template.md), on the form its own template gives. No factory file describes a Phase, a Stage or a Step in another shape.
+
+## Tunable Values Block
+
+A Tunable Value is a number, a limit or a default that someone may want to change, for example to try whether another value works better. The factory keeps such a value out of its sentences and puts it in a Tunable Values Block: a short table near the top of the file whose rule uses the value.
+
+The reason: a value written into prose ends up in several sentences and several files, and changing it means finding them all. A value in one block is changed in one cell.
+
+The block looks like this. The row is an invented example.
+
+```markdown
+## Tunable values
+
+| Name | Value | Meaning |
+|---|---|---|
+| Draft Return Limit | 2 | The most times a draft may go back to its writer |
+```
+
+The rules:
+
+- **One owner.** A Tunable Value lives in the file whose rule uses it, and nowhere else. There is no separate configuration file.
+- **First section.** The block is the file's first section, headed `## Tunable values`, after the title, the status line and the opening lines. A file with no Tunable Value has no block.
+- **A name that explains itself.** Each value has a name written with capitals, unique in the factory. The Meaning cell says in one line what the value sets. The glossary does not list Tunable Values: the block is where a reader finds one.
+- **Sentences use the name, never the value.** Write "at most the Draft Return Limit", not "at most 2". Another file that needs the value names it and links to the file that owns it.
+- **One row for each value.** A value with several parts, such as the steps of a scale, gets one row for each part.
+- **A closed set says so.** When the value must be one of a fixed list, the Meaning cell names the list or links to it.
+- **Changing a value** means changing its Value cell. Nothing else needs editing, because nothing else holds the value.
+- **Read by agents.** The block is a table for readers. Nothing parses it, so it needs no stricter format than this.
+
+A project's own choices are written the same way, in its Project Choices file, from [the Project Choices Template](templates/project-choices-template.md).
+
+## Owner Needed Marker
+
+Every diagram of the factory shows where the owner is needed. Each node the owner takes part in carries a dot at the left of its label.
+
+| Mark | Means |
+|---|---|
+| ● (filled dot) | The owner is always needed here. |
+| ○ (hollow dot) | The owner is needed here only on some paths. |
+| No dot | The owner takes no part here. |
+
+- **Taking part** means the node cannot finish without something from the owner: an answer, a choice or an approval. Reading a report afterwards is not taking part.
+- **A parent follows its children.** A node that stands for several elements is filled when the owner is always needed in at least one of them on every path, hollow when the owner is needed in some of them on some paths, and bare otherwise.
+- **Every diagram has the legend.** Put this line under the diagram, worded for what its nodes are:
+
+  ```markdown
+  Legend: ● the owner is always needed. ○ the owner is needed only on some paths. No dot: the owner takes no part.
+  ```
+
+- **The file that describes an element owns its mark.** A diagram elsewhere copies the mark from there.
+
+The reason: the owner's attention is the scarcest thing in the factory. A reader must see at a glance where the factory stops and waits for the owner.
