@@ -17,7 +17,7 @@ No field. A Step has the eight base fields and nothing more.
 
 A Step uses at most one skill.
 
-- A Step with no skill says "none".
+- A Step with no skill says "none" and why, in a few words.
 - A Step with a skill names that one skill, then says in one line what the Step does without it.
 - Work that needs two skills is two Steps. The second Step accepts what the first one produces, and the Stage's Contains gives their order, or runs them in parallel.
 
@@ -38,5 +38,5 @@ Copy this under the Stage in its Phase's file and fill each cell.
 | Run by | <the role that runs the Step> |
 | Contains | none: a Step has no children |
 | Done when | <the exit check an agent can verify, and who approves, if anyone> |
-| Skills | <"none", or one skill and one line: what the Step does without it> |
+| Skills | <"none" and why, or one skill and one line: what the Step does without it> |
 ```

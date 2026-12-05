@@ -28,8 +28,8 @@ This file owns the fields. The template for each level says only what that level
 ## Rules for every level
 
 - **A level may add fields. It never drops one.** A field that does not apply says "none" and why.
-- **Name, Accepts, Produces and Run by use glossary terms.** A named kind is a term in [the glossary](../GLOSSARY.md). A new kind or a new role is added there in the same change.
-- **Produces is one thing.** An element hands exactly one thing to the next element. What one element produces is what the next one accepts.
+- **Name, Accepts, Produces and Run by use glossary terms.** A named kind is a term in [the glossary](../GLOSSARY.md).
+- **Produces is one thing.** An element hands exactly one thing on. The next element accepts it, or the part of it that element works on. An element that runs after parallel ones accepts what each of them produced.
 - **Contains lists the children in order, numbered.** Children that may run at the same time share a number and take a letter: 1, 2a, 2b, 3 means 2a and 2b may run in parallel after 1, and 3 runs after both.
 - **Done when can be checked.** An agent must be able to tell from what exists whether the element is done. "The spec is good" cannot be checked. "Every success criterion names its test" can. When someone must approve, the field names who.
 - **Skills never carry the flow.** What goes in, what comes out, and what runs after what are in Accepts, Produces and the parent's Contains. A skill only helps do the work. With every skill removed, the element still runs. The Skills field is filled in on Steps only; see [the Step Template](step-template.md#skills).
@@ -45,5 +45,7 @@ A Phase file holds the Phase, then each of its Stages, then each Stage's Steps:
 | Phase | `# <Phase name>`, the file's title |
 | Stage | `## <Stage name>` |
 | Step | `### <Step name>` |
+
+In a Phase file, every `##` heading is a Stage, except `## Tunable values` when the file has [a Tunable Values Block](../writing-conventions.md#tunable-values-block).
 
 Text that explains an element, such as a rule, a table of paths or a diagram, goes under the element's table. It adds to the fields and never replaces one.

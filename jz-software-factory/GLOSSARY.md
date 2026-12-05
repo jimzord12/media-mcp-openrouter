@@ -20,13 +20,13 @@ The terms are grouped by where they are used. Each term appears once.
 | Term | Means |
 |---|---|
 | JZ Software Factory | The framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. |
-| Factory Core | The part of the factory that is the same in every project: the roles, the Phases with their Stages and Steps, the templates, this glossary and the writing conventions. It never names a project. |
-| Project Choices | The few things a project chooses for itself: its Skill Pack, its default Task Way and its Rigor Level. They live in one file in the project, outside the factory's directory. |
+| Factory Core | The part of the factory that is the same in every project and never names one. |
+| Project Choices | The few things a project chooses for itself, kept outside the factory's directory. The Project Choices Template lists them. |
 | Skill Pack | The set of installed agent skills a project's Steps may name. A Project Choice. The factory runs without one. |
 | Overlay Skill | A skill adapted from an installed one: a new skill, committed, under a new name, that says which installed skill and version it starts from and what it changes. The installed skill stays untouched. |
-| Rigor Level | How much robustness the work must buy: what is always checked in depth, what is checked lightly, and what is left out. A Project Choice. |
+| Rigor Level | How much robustness the work must buy. A Project Choice. |
 | The Switch | The one pull request that puts the factory in force in a project: the instruction files point at the factory, and what the project worked by before is retired. |
-| Machinery | The files that tell agents how to work: instructions, skills and agent profiles. The factory itself is Machinery. The opposite is the product: the software being built. |
+| Machinery | The files that tell agents how to work: instructions, skills and agent profiles. The factory itself is Machinery. |
 | Process Element | A Phase, a Stage or a Step. All three are described with the same fields. |
 | Process Element Template | The base fields every Process Element is described with. |
 | Phase Template | The form for a Phase: the Process Element Template as a Phase fills it. |
@@ -36,7 +36,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
 | Step | The smallest Process Element: one piece of work inside a Stage, with no children. |
 | Round | One pass of a Stage that repeats. |
-| Flow | A named run of Stages inside a Phase that is used as one unit, such as the Milestone Flow. |
+| Flow | A named run of Stages that is used as one unit, such as the Milestone Flow. |
 | Handover | The one thing a Process Element hands to the next: what the first produces and the second accepts. |
 | Tunable Value | A number, a limit or a default that someone may want to change. It has a name and lives in one Tunable Values Block. |
 | Tunable Values Block | The short table near the top of a file that holds the Tunable Values the file's rules use. Sentences name a value from it and never repeat the value. |
@@ -58,7 +58,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. It is started by the Team lead, beside those two Engineers and not above them. |
 | Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. It works during Harden. |
 | Polisher | The Engineer that tidies finished work without changing what it does. It works during Harden. |
-| Reviewer | A fresh, independent agent that reviews finished work and never edits it. Only a Reviewer "reviews". |
+| Reviewer | A fresh, independent agent that reviews finished work and never edits it. |
+| approver | Whoever must say an explicit yes before a Stage ends: the owner or the Manager, as the Stage says for each path. |
 | Scout | A read-only agent that a role starts to look something up while it researches. |
 | Release Engineer | The role that runs the Release Phase. |
 
@@ -90,7 +91,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Bug Report | A Work Request that says shipped behaviour differs from the spec. |
 | Performance Report | A Work Request that says shipped behaviour is too slow or costs too much. |
 | Spec Correction | A Work Request from Delivery, which found the spec wrong or missing a decision. |
-| Request Source | Where a Work Request comes from. One of: Owner; Users, through Feedback; Delivery, as a Spec Correction; Release, when a Release fails. |
+| Request Source | Where a Work Request comes from. One of: the owner; users, through Feedback; Delivery, as a Spec Correction; Release, when a Release fails. |
 | Planning Path | The Stages of Planning that one Planning Input Kind runs, and the kind of spec they end in. A Release Batch of mixed kinds takes the strictest path among them. |
 | Delta Spec | A spec that describes only a change to behaviour already shipped. |
 | Planning Intake | The Stage of Planning that names each input's kind and source, finds duplicates and chooses the Planning Path. |
@@ -126,35 +127,37 @@ The terms are grouped by where they are used. Each term appears once.
 |---|---|
 | Delivery | The third Phase. It turns one Milestone into a merged pull request with its milestone report. It runs once for each Milestone. |
 | Delivery Cycle | One Milestone Flow and the Pit Stop after it. |
-| Milestone Flow | The Flow that delivers one Milestone. Its Stages, in order: Brief, Research, Build, Harden, Review, Prove, Examine, Close. |
+| Milestone Flow | The Flow that delivers one Milestone, from Brief to Close. |
 | Brief | The Stage of the Milestone Flow in which the Manager hands the Milestone to its Team lead. |
 | Research | The Stage of the Milestone Flow in which the Team lead studies the Milestone, cuts its Tasks and picks each Task's Task Way. |
 | Build | The Stage of the Milestone Flow in which each Task is built and tested by its Task Way. |
 | Harden | The Stage of the Milestone Flow in which the finished Tasks are checked for edge cases, walked through as a whole, and tidied. |
-| Review | The Stage of the Milestone Flow in which a fresh Reviewer reviews the Milestone, in Rounds, until one approves. |
+| Review | The Stage of the Milestone Flow in which a fresh Reviewer reviews the Milestone, in Rounds. |
 | Prove | The Stage of the Milestone Flow in which the Team lead gathers the evidence and opens the pull request. |
-| Examine | The Stage of the Milestone Flow in which the Manager checks the pull request and its evidence as a skeptic. The Manager "examines"; it does not "review". |
+| Examine | The Stage of the Milestone Flow in which the Manager checks the pull request and its evidence. |
 | Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
-| Task Way | How one Task goes from its brief to proven. One of: Contract First, Test First, Build then Test. |
+| Task Way | How one Task goes from its brief to proven, written as a Stage whose Steps say how. One of: Contract First, Test First, Build then Test. |
 | Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
 | Test First | The Task Way in which failing tests are written from the criteria before the code, and the code is then written until they pass. |
 | Build then Test | The Task Way in which the Implementer writes the code and then its own tests. |
 | Task Contract | The small contract of one Task: its inputs, its outputs, its errors and the interface it touches. |
 | Way Signals | The questions a Team lead answers for each Task to show which Task Way fits it. |
-| Referee Round | One pass in which the Referee runs the tests against the code and gives its Referee Verdict. |
+| Referee Round | One pass in which the Referee runs the tests against the code and gives its Referee Verdict. It is counted for one Task and is not a Round of a Stage. |
 | Referee Verdict | What the Referee tells the Team lead: green, or each failure with its side. Code Side: the code breaks the contract. Test Side: the test asserts something the contract does not say. Contract Side: the contract allows both readings. |
 | Proof Walk | The full evidence of a Milestone: the real feature used on the real local stack, once for each acceptance criterion, as a script that can be run again. A smoke Proof Walk is the short one run against the live version. |
 | milestone report | The report the owner gets when a Milestone is merged. |
-| escalation | Any other report to the owner: something that needs the owner now. |
-| Pit Stop | The Flow that follows each Milestone Flow and looks after the Machinery. Its Stages, in order: Agent Quick Triage, Owner Decision, Repair. |
+| closing report | The Manager's last report, when its Release Batch ends. |
+| escalation | Any other report to the owner. |
+| Pit Stop | The Flow that follows each Milestone Flow and looks after the Machinery, from Agent Quick Triage to Repair. |
 | Friction Report | One finding of friction met during a Milestone, in one file. |
 | Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop. |
 | Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every Friction Report, quickly and roughly. |
-| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. |
+| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. The Pit Stop's description says what each level means. |
 | Triage Card | One rated Friction Report as it is shown to the owner, with the Manager's recommended outcome. |
 | Owner Decision | The Stage of the Pit Stop in which the owner decides each Triage Card. |
 | Machinery Improvement Order | A decided Triage Card as work to do: a change to the Machinery, with the Pit Stop it is due in. |
 | Repair | The Stage of the Pit Stop in which a Team lead carries out the Machinery Improvement Orders that are due. |
+| Form Check | The review of a change to the Machinery for its form: the right file, no duplication, something an agent can act on. A fresh Reviewer runs it. |
 | Behaviour Check | The proof that a change to the Machinery changes what agents do: the situation that went wrong is staged, and fresh agents run it on the old instructions and on the new ones, with a judge ruling on each run. |
 | Proven by Observation | How a Machinery Improvement Order is proven when its situation cannot be staged: its Triage Card is marked "watching", and the next Pit Stop checks whether the friction came back. |
 
@@ -162,7 +165,8 @@ The terms are grouped by where they are used. Each term appears once.
 
 | Term | Means |
 |---|---|
-| Release | The fourth Phase, and what one run of it ships: one Release Batch made live as one version. |
+| Release | The fourth Phase: it makes one Release Batch live as one version. "A Release" is one run of it. |
+| live version | The software as it is deployed and in use: what Release produces. |
 | Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the Rollback Plan. |
 | Release Candidate | What Release Readiness produces: the checked batch with its release notes and its Rollback Plan. |
 | Rollback Plan | The written steps that take the live service back to the version before, used when a deploy fails. |
@@ -195,6 +199,11 @@ The terms are grouped by where they are used. Each term appears once.
 |---|---|---|
 | Slice | Task | One name for the unit of work. |
 | Metadata block | Tunable Values Block | The name says what the block holds. |
-| Product Owner | Product Analyst | "Owner" is the human. |
+| Product Owner | Product Analyst | The owner is the human. |
+| Input Work Pool | Work Request Pool | Its items are requests. |
+| Work Batch | Release Batch | The name says what the batch becomes. |
+| Owner Idea | A Work Request with its kind, and the owner as its Request Source | It names a source, not a kind. |
+| User Feature Request | Feature Request | The kind does not depend on who asks. |
+| Agent Rating | Agent Quick Triage | It is quick and rough. |
 | The Manager "reviews" | The Manager "examines" | Only the independent Reviewer reviews. |
 | Tester, for the role in Harden | Edge-case Tester | "Tester" is the role that writes tests without seeing the code. |

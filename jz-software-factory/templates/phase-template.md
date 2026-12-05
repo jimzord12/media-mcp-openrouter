@@ -11,7 +11,7 @@ No field. A Phase has the eight base fields and nothing more.
 ## What a Phase narrows
 
 - **Contains** lists at least one Stage. A Phase with no Stage is not a Phase.
-- **Accepts** and **Produces** match the Phase's row in [the five Phases](../README.md#the-five-phases): a Phase accepts the Handover of the Phase before it and produces the Handover to the Phase after it.
+- **Accepts** and **Produces** match the Phase's row in [the five Phases](../README.md#the-five-phases).
 - **Skills** says "none: the Steps name their skills".
 
 ## The form
@@ -24,8 +24,8 @@ Copy this into the Phase's file, `phases/<phase-name>.md`, and fill each cell. U
 | Field | Value |
 |---|---|
 | Purpose | <one line: why the Phase exists> |
-| Accepts | <the Handover of the Phase before it, by named kind> |
-| Produces | <the one Handover to the Phase after it> |
+| Accepts | <as the Phase's row in the five Phases says> |
+| Produces | <as the Phase's row in the five Phases says> |
 | Run by | <the role that runs the Phase> |
 | Contains | <its Stages, numbered in order> |
 | Done when | <the exit check an agent can verify, and who approves, if anyone> |
