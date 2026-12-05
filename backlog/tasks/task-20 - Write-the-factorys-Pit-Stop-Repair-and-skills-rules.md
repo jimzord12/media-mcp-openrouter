@@ -1,10 +1,10 @@
 ---
 id: TASK-20
 title: Write the factory's Pit Stop, Repair and skills rules
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T07:35:37Z'
-updated_date: '2026-12-05T08:45:27Z'
+updated_date: '2026-12-05T08:47:40Z'
 labels: []
 dependencies: []
 documentation:
@@ -24,9 +24,9 @@ Scope: the Pit Stop after each Milestone Flow (the machinery design's Pit Stop r
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Pit Stop and Repair are written on the templates inside the Delivery Phase, replacing its placeholder
-- [ ] #2 The machinery design's Pit Stop rules, RP1 and SK1 are carried, and R7-1, R7-2 and round 7's Notes are settled
-- [ ] #3 The agent docs review approves the change
+- [x] #1 The Pit Stop and Repair are written on the templates inside the Delivery Phase, replacing its placeholder
+- [x] #2 The machinery design's Pit Stop rules, RP1 and SK1 are carried, and R7-1, R7-2 and round 7's Notes are settled
+- [x] #3 The agent docs review approves the change
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -70,3 +70,9 @@ Open:
 - Where the Machinery Friction Inbox and the backlog live: Project Choices, TASK-22. Scenarios as evaluation cases: TASK-21. When Idea Drafts reach the owner: open in the records.
 - roles/manager.md outside this task's subsection: the list "keeps these, and nothing else" names Agent Quick Triage but not Owner Decision, and "What it decides" does not name the Pit Stop.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wrote the factory's Pit Stop inside the Delivery Phase: Agent Quick Triage, Owner Decision and Repair (11 Steps), with Friction Reports and their inbox, the Impact, Complexity and Risk scales, Catch-up, and Repair's Form Check and Behaviour Check on old and new instructions; how a Step's skill is changed and an installed skill adapted (Overlay Skills in the factory's skills/ folder); and TASK-18's open items, in jz-software-factory/. Nothing is in force until the Switch. Agent docs review approved in round 10. Decisions taken for the owner: Delivery is done only when its Pit Stop has ended, the batch's last Pit Stop ends before Release, and the Pit Stop's records travel on the Batch Branch.
+<!-- SECTION:FINAL_SUMMARY:END -->
