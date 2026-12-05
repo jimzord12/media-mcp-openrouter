@@ -55,6 +55,7 @@ The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md)
 - Brings the Release Candidate to the owner and writes the owner's answer on it, as [Deploy Approval](../phases/release.md#deploy-decision) says.
 - Merges the Batch Branch into the main branch after the owner's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
 - Sends [the closing report](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
+- Writes the Friction Report of Release after the merge, from what the Release Engineer told it, by [the rule on friction met in Release](../phases/release.md#release).
 - As the Manager of an open Release Batch that is told of another batch's Release, merges the main branch into its own Batch Branch at once, by [the rule on the main branch](../phases/release.md#release).
 
 In Release the Manager decides whether the Release Candidate is ready for the owner, and how a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).

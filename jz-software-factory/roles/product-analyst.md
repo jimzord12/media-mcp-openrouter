@@ -49,4 +49,4 @@ To the Manager that started it:
 - Anything outside its Stages, and any request that does not fit a Planning Input Kind.
 - Any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it. The Manager writes the Friction Report.
 
-In Feedback there is no Manager to tell. The Product Analyst writes the Friction Report itself, into the Machinery Friction Inbox on the main branch, in a pull request that holds records only, by [the rule on records](../phases/release.md#release).
+In Feedback there is no Manager to tell. The Product Analyst writes the Friction Report itself, as [Feedback](../phases/feedback.md#feedback) says.
