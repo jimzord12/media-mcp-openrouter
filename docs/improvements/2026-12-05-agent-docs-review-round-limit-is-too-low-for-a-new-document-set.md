@@ -1,7 +1,8 @@
 # The three-round limit stops the agent docs review of a new document set too early
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** team lead, TASK-16, 2026-12-05
+- **Decided by:** owner, 2026-12-05, accepted with a change: the brief picks the limit from 5, 10 or 15, and 5 is the default. Carried out in `docs/CONVENTIONS.md`, "Reviewing a change to agent docs", on branch `docs/review-limits-and-shared-briefs`
 - **Seen again:** 2026-12-05, team lead, TASK-18. The manager's brief allowed five rounds for eleven new files. The rounds found 7, 5 and 2 Material findings and the fourth approved, with no round trip to the manager. The proposal worked as written.
 
 ## Problem
