@@ -1,7 +1,8 @@
 # The factory design record disagrees with itself, and a brief does not say which part wins
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** team lead, TASK-16, 2026-12-05
+- **Decided by:** owner, 2026-12-05, accepted. Carried out in the Company protocol's lifecycle step 1, by pull request #37
 - **Seen again:** 2026-12-05, team lead, TASK-18. The brief carried the "later section wins" rule, and it settled most cases. Two it did not prevent: the glossary's Test First entry had been written from W1's wording, which B1 later replaced, and only review round 3 caught it; and W2's "in addition" for Build then Test contradicts itself when read literally, so the team lead chose a reading and listed it as a decision.
 
 ## Problem

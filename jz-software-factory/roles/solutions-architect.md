@@ -35,6 +35,7 @@ To the Manager that started it:
 
 - The Draft Spec and the Draft Milestone Map, each for its examination.
 - Anything outside its Stages.
+- Any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it. The Manager writes the Friction Report.
 
 ## Stack Choices
 

@@ -15,15 +15,20 @@ Across the Release Batch the Manager keeps these, and nothing else:
 - Starting and briefing each role.
 - Examining what each Phase produces.
 - Deciding on the owner's behalf.
-- Merging.
+- Bringing the owner what only the owner decides, and recording the answer: the Triage Cards of each Pit Stop, and the Release Candidate.
+- The Batch Branch: cutting it, marking the picked Work Requests, merging the main branch into it after another Release Batch's Release and telling its Team lead to take it in, and, after its own Release, telling the Manager of every other open Release Batch to do the same.
+- Merging: each Milestone into the Batch Branch, the Batch Branch into the main branch, and the pull requests that hold only records.
 - Reporting to the owner: a milestone report for each Milestone, an escalation when something cannot wait, and the closing report when the Release Batch ends.
 - The Agent Quick Triage of each Pit Stop.
+- Writing down what only it holds: the count of Rounds of an approval Stage, the Pit Stop's records, and a Friction Report for friction it met or was told of.
 
-The file of each Phase says what the Manager does in that Phase.
+The subsections below say what the Manager does in each Phase, and the file of each Phase says how.
 
 ### Its part in Planning and Decomposition
 
 The Product Analyst and the Solutions Architect run [Planning](../phases/planning.md), and the Solutions Architect runs [Decomposition](../phases/decomposition.md). The Manager starts and briefs both roles. In the two approval Stages, [Spec Approval](../phases/planning.md#spec-approval) and [Milestone Map Approval](../phases/decomposition.md#milestone-map-approval), it starts each Round's fresh Reviewer, examines the draft before the approver sees it, and is the approver where the Stage says so.
+
+Before Planning Intake starts, the Manager cuts the Release Batch's Batch Branch from the main branch, as [Planning](../phases/planning.md#planning) says.
 
 Two rules for those Stages are the Manager's:
 
@@ -32,7 +37,7 @@ Two rules for those Stages are the Manager's:
 
 ### Its part in Delivery
 
-A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manager's part is five of the eight Stages:
+A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manager's part is five of the Milestone Flow's eight Stages:
 
 | Stage | The Manager |
 |---|---|
@@ -43,6 +48,34 @@ A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manag
 | [Close](../phases/delivery.md#close) | Merges the pull request into the Batch Branch, verifies the cleanup, and sends the milestone report |
 
 In Build, Harden and Prove the Manager takes part only when the Team lead brings it something: a question, or a Task to examine again.
+
+### Its part in the Pit Stop
+
+A Pit Stop follows each Milestone Flow. The Manager runs its first two Stages and starts the third:
+
+| Stage | The Manager |
+|---|---|
+| [Agent Quick Triage](../phases/delivery.md#agent-quick-triage) | Brings the Machinery Friction Inbox up to date, rates every open Friction Report, and picks the Triage Cards |
+| [Owner Decision](../phases/delivery.md#owner-decision) | Brings the Triage Cards to the owner one at a time, each with the outcome it recommends, and records what the owner decides |
+| [Repair](../phases/delivery.md#repair) | Starts and briefs one Team lead for all the Machinery Improvement Orders that are due. It then examines and merges each Repair Milestone as it does any Milestone |
+
+- **It decides alone only what the owner does not see.** A Friction Report that is not a Triage Card it declines with a one-line reason, or leaves to wait. Whether the Machinery changes, and when, is the owner's to decide, on a Triage Card.
+- **It does not change the Machinery itself.** A change to the Machinery is made in Repair, where it is checked twice. The one exception is in [Delivery's rule on friction](../phases/delivery.md#delivery): the smallest fix that unblocks a stopped Milestone, which a Team lead makes once the Manager agrees.
+- **It settles what Repair sends up,** as "What it decides" lists.
+- **It writes friction down at once, until Release starts:** the friction it meets, and the friction told to it by a role that has no Milestone's branch to write on, as [Delivery's rule on friction](../phases/delivery.md#delivery) says. In Release, the rule on friction met in Release holds, as "Its part in Release" says.
+- **It writes the Pit Stop's records down,** as Agent Quick Triage says. The reason: the next Pit Stop may be another Manager's, and that Manager knows only what is written.
+
+### Its part in Release
+
+The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md). The Manager:
+
+- Starts and briefs the Release Engineer once every Milestone of the Release Batch is through Delivery, its Pit Stop included, as [Release](../phases/release.md#release) says.
+- Examines the Release Candidate before the owner sees it, as [Release Readiness](../phases/release.md#release-candidate-examination) says.
+- Brings the Release Candidate to the owner and writes the owner's answer on it, as [Deploy Approval](../phases/release.md#deploy-decision) says.
+- Merges the Batch Branch into the main branch after the owner's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
+- Sends [the closing report](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
+- Writes the Friction Report of Release after the merge, from what the Release Engineer told it, by [the rule on friction met in Release](../phases/release.md#release).
+- As the Manager of an open Release Batch that is told of another batch's Release, merges the main branch into its own Batch Branch at once, by [the rule on the main branch](../phases/release.md#release).
 
 ### How it works with a Team lead
 
@@ -61,7 +94,20 @@ In Delivery:
 - What happens to a Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
 - Each finding still open after the last Round of Review, unless it is the owner's.
 - Whether the evidence holds, and with that whether the pull request is merged.
+- Whether a Team lead may make a fix that changes the Machinery, when only that unblocks its Milestone.
 - Every question a Team lead sends up that is not the owner's.
+
+In the Pit Stop:
+
+- Each open Friction Report's ratings, which reports become Triage Cards, and the outcome it recommends on each.
+- Whether a Friction Report that is no Triage Card is declined or left to wait.
+- Each finding still open when a Form Check reaches [the Repair Form Check Pass Limit](../phases/delivery.md#tunable-values), unless it is the owner's, [as in Review](../phases/delivery.md#open-findings-decision).
+- How an order goes on that is not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values), as [the Behaviour Check](../phases/delivery.md#behaviour-check) says.
+
+In Release:
+
+- Whether the Release Candidate is ready for the owner.
+- How a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).
 
 The Manager records each decision it takes on the owner's behalf with its reason, and lists it in the next milestone report, so that the owner can reverse it.
 
@@ -69,11 +115,16 @@ The Manager records each decision it takes on the owner's behalf with its reason
 
 To the owner:
 
-- A finding still open after Review that is a real risk to what the owner wants protected.
+- A finding still open after Review, or after a Form Check, that is a real risk to what the owner wants protected.
 - A question that only the owner can answer.
 - What is still open when Spec Approval or Milestone Map Approval reaches the Approval Round Limit.
+- In Release: a value only the owner can set.
+- In Release: a Release that would ship a rolled-back version, for the owner to decide whether it waits.
+- In Release: a rollback, at once, and a rollback that itself failed, for the owner to decide what happens next.
+- The Triage Cards of each Pit Stop, for the owner's outcome on each.
+- The Release Candidate, for the deploy's yes.
 - An acceptance criterion that was merged without proof.
 
-Each of these is an escalation, except the last, which the milestone report states.
+Three of these reach the owner in a place of their own: the Triage Cards in Owner Decision, the Release Candidate in Deploy Approval, and the criterion merged without proof in the milestone report. Each of the others is an escalation.
 
 To Planning: a Spec Correction, when a Team lead finds the spec wrong or missing a decision. The Manager starts the run of Planning for it. [Delivery](../phases/delivery.md) says what waits for it.

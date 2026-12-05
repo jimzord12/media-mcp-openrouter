@@ -441,3 +441,11 @@ The owner agreed the Milestone Flow's eight Stage names from `docs/drafts/machin
 "Tester" had come to mean two jobs. Agreed: the blind Tester (B1) works inside Build and keeps the name **Tester**; Harden's role, which finds edge cases after the code exists and does the Proof Walk, is renamed **Edge-case Tester**.
 
 Where the Task Ways act: the Team lead picks each Task's Way in Research, when it cuts the Tasks (W2's signals). Build runs it: Contract First and Test First bring the blind Tester and the Referee into Build; Build then Test leaves the Implementer writing its own tests. Harden, Review and the Stages after are the same for every Way.
+
+## M3 spike result (2026-12-05)
+
+The owner ran the M3 spike and reports a yes: in the Codex app the owner can talk to an agent that another agent started. With the Claude desktop app (verified earlier) and Herdr on the CLI versions, the roles that talk to the owner (the Product Analyst and the Solutions Architect) can be started by the Manager in every tool the owner uses. Nothing in the factory changes.
+
+## S9 go-ahead (2026-12-05)
+
+The owner gave the go-ahead to write the factory in by the S9 plan ("Yes let's start writing the factory"), and later to plan batch 2 ("Yes obviously do"). The plan as approved: batch 1 (TASK-16 to TASK-18, merged), batch 2 (TASK-19 to TASK-21), then the Switch (TASK-22) as a part of its own, whose merge the owner approves. This replaces "waits for the owner's go-ahead" in "Where the session ended".

@@ -34,6 +34,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Stage Template | The form for a Stage: the Process Element Template plus what a Stage adds. |
 | Step Template | The form for a Step: the Process Element Template as a Step fills it. |
 | Project Choices Template | The form a project copies to write its Project Choices. |
+| Evaluation Case Template | The form for one Evaluation Case's file. |
 | Phase | One of the five top-level parts of the factory's loop: Planning, Decomposition, Delivery, Release, Feedback. A Phase contains Stages. |
 | Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
 | Step | The smallest Process Element: one piece of work inside a Stage, with no children. |
@@ -139,6 +140,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Prove | The Stage of the Milestone Flow in which the Team lead gathers the evidence and opens the pull request. |
 | Examine | The Stage of the Milestone Flow in which the Manager checks the pull request and its evidence. |
 | Close | The Stage of the Milestone Flow that merges the pull request, cleans up and sends the milestone report. |
+| Evaluation Case Recording | The Step of Close in which the Team lead writes the Evaluation Case of each Task of the Milestone. |
+| Pull Request Merge | The Step of Close in which the Manager merges the Milestone's pull request into its Batch Branch. |
 | Task Way | How one Task goes from its brief to proven: a fixed run of Steps. One of: Contract First, Test First, Build then Test. |
 | Contract First | The Task Way in which the Task Contract is written and examined first, and Test First follows. |
 | Test First | The Task Way in which a Tester writes failing tests from the criteria while the Implementer writes the code without seeing them, and the Referee joins the two. |
@@ -153,17 +156,23 @@ The terms are grouped by where they are used. Each term appears once.
 | closing report | The Manager's last report, when its Release Batch ends. |
 | escalation | Any other report to the owner. |
 | Pit Stop | The Flow that follows each Milestone Flow and looks after the Machinery, from Agent Quick Triage to Repair. |
-| Friction Report | One finding of friction met during a Milestone, in one file. |
-| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop. |
-| Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every Friction Report, quickly and roughly. |
-| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. The Pit Stop's description says what each level means. |
+| friction | Anything in the Machinery or the tools that cost the work time or quality. A fault in the product is not friction. |
+| Friction Report | One finding of friction met in the work, in one file. It is in one of four states: Open, Ordered, Watching, Closed. Agent Quick Triage's description says what each state means. |
+| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop: a folder in the project's repository. |
+| Pit Stop log | The one file in the Machinery Friction Inbox that lists every Pit Stop: the Milestone it followed, whether it was a Catch-up, and whether it has ended. |
+| Catch-up | A Pit Stop in which nothing may be left to wait: every open Friction Report is decided. |
+| Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every open Friction Report, quickly and roughly, by its Impact, its Complexity and its Risk. |
+| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. Agent Quick Triage's description says what each level means. |
+| Complexity | How much work the fix for a Friction Report is. One of: Small, Medium, Large. Agent Quick Triage's description says what each level means. |
+| Risk | How far a wrong fix for a Friction Report would spread. One of: Low, Medium, High. Agent Quick Triage's description says what each level means. |
 | Triage Card | One rated Friction Report as it is shown to the owner, with the Manager's recommended outcome. |
-| Owner Decision | The Stage of the Pit Stop in which the owner decides each Triage Card. |
-| Machinery Improvement Order | A decided Triage Card as work to do: a change to the Machinery, with the Pit Stop it is due in. |
+| Owner Decision | The Stage of the Pit Stop in which the owner decides each Triage Card, with one of four outcomes: Fix Now, Schedule, Skip, Decline. Its description says what follows each outcome. |
+| Machinery Improvement Order | A decided Triage Card as work to do: a change to the Machinery, with its outcome and the Pit Stop it was made in, which together say when it is due. |
 | Repair | The Stage of the Pit Stop in which a Team lead carries out the Machinery Improvement Orders that are due. |
+| Repair Milestone | A Milestone that carries out Machinery Improvement Orders. Repair's Team lead cuts it, and owns every Repair Milestone of its Repair. The orders take the place of the spec. For a change to the Machinery, the Form Check and the Behaviour Check take the place of Harden and Review. |
 | Form Check | The review of a change to the Machinery for its form: the right file, no duplication, something an agent can act on. A fresh Reviewer runs it. |
 | Behaviour Check | The proof that a change to the Machinery changes what agents do: the situation that went wrong is staged, and fresh agents run it on the old instructions and on the new ones, with a judge ruling on each run. |
-| Proven by Observation | How a Machinery Improvement Order is proven when its situation cannot be staged: its Triage Card is marked "watching", and the next Pit Stop checks whether the friction came back. |
+| Proven by Observation | How a Machinery Improvement Order is proven when a Behaviour Check cannot prove it: its Friction Report is set to Watching, and the next Pit Stop checks whether the friction came back. |
 
 ## Release
 
@@ -174,7 +183,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Release Candidate | What Release Readiness produces: the checked batch with its release notes and its rollback plan. |
 | Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes. |
 | Approved Release | What Deploy Approval produces: the Release Candidate with the owner's yes and its version tag. |
-| Deploy and Verify | The Stage of Release that deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
+| Deploy and Verify | The Stage of Release that merges the Batch Branch into the main branch, deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
 
 ## Feedback
 
@@ -183,14 +192,15 @@ The terms are grouped by where they are used. Each term appears once.
 | Feedback | The fifth Phase. It turns real use of the live version into Work Requests. It runs outside any Release Batch and never picks one. |
 | Signal Collection | The Stage of Feedback that gathers what arrived since the last run. |
 | Raw Signal | One thing real use showed, with its source and a link: a user's issue, an error in the logs, or a note from the owner. |
-| Signal Triage | The Stage of Feedback that removes duplicates, reproduces each bug, and gives each Raw Signal a Planning Input Kind and an Impact before it enters the Work Request Pool. |
+| signal list | The file that one run of Feedback writes: the time it collected up to, every Raw Signal of the run, and what became of each. |
+| Signal Triage | The Stage of Feedback that removes duplicates, reproduces each bug, and gives each Raw Signal a Planning Input Kind, a Request Source, an Impact and a Size Score before it enters the Work Request Pool. |
 
 ## Factory evaluation
 
 | Term | Means |
 |---|---|
 | Factory Evaluation | Measuring whether a change to the factory made it better or worse, in quality, speed and cost, by running real past work again. |
-| Evaluation Case | One Task kept so that it can be run again: the Task, the commit it started from, its Hidden Checks, and the measures of the real run. |
+| Evaluation Case | One Task, or one scenario of a Behaviour Check, kept so that it can be run again: for a Task, the Task, the commit it started from, its Hidden Checks, and the measures of the real run; for a scenario, its situation and brief, the commit of the old instructions, the behaviour expected, and the rulings of the real run. |
 | Hidden Checks | The tests merged with a Task in its real run. A Replay never sees them. They judge its result. |
 | Replay | One new run of an Evaluation Case by the factory, to compare with the real run. |
 | Evaluation Benchmark | The fixed set of Evaluation Cases that every change to the factory is replayed against. |

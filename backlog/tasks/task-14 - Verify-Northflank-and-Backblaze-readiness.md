@@ -4,7 +4,7 @@ title: Verify Northflank and Backblaze readiness
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:40Z'
-updated_date: '2026-12-03T17:51:48Z'
+updated_date: '2026-12-05T22:21:49Z'
 labels: []
 dependencies:
   - TASK-1
@@ -39,4 +39,6 @@ Health review 2026-12-02, deployment hardening to settle here or in TASK-15: (1)
 2026-12-03, manager, Backblaze dashboard, read-only after the owner signed in. Bucket media-mcp-artifacts: Private, created 2 December 2026, endpoint s3.eu-central-003.backblazeb2.com, encryption enabled, Object Lock disabled, lifecycle Keep all versions, 0 files, 0 bytes, 0 snapshots. Caps: daily storage cap 0.00 USD (10 GB), daily download cap 0.00 USD (1 GB), Class B and Class C transactions 2,500 a day each, all at 0 used today, alerts to the owner's address. App key media-mcp-app: scoped to that bucket, no name prefix, no expiry. GAP: its capabilities are wider than the list, read, write and delete in the operator notes: it can also write bucket settings, lifecycle rules, encryption, logging, notifications and replication, and share files. A narrower key is the owner's decision, because it means a new secret. STILL OPEN for criterion 2: proof with injected credentials that file versions can be deleted on disposable data; with Keep all versions, the service must delete versions itself or storage only grows. The values of keys and secrets were not opened or recorded.
 
 2026-12-03, owner's decision: keep the media-mcp-app key as it is for now. Narrow it before real users are let in.
+
+2026-12-06, owner's decision: lower Northflank's billing limit to the smallest value Northflank allows until TASK-15 shows the real monthly cost, then set it just above that. The owner makes the change in the dashboard; the manager shows where in the next session and records the new value.
 <!-- SECTION:NOTES:END -->

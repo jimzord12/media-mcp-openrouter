@@ -4,7 +4,7 @@ title: Verify Claude personal-account compatibility
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
-updated_date: '2026-12-03T19:01:03Z'
+updated_date: '2026-12-05T22:21:49Z'
 labels: []
 dependencies:
   - TASK-1
@@ -35,4 +35,6 @@ Claude is the primary shared client. Prove the request-header path with syntheti
 2026-12-03, manager: adb lists one device. Realme RMX3370, Android 13, Claude app com.anthropic.claude version 1.261130.19. Account tier and the header check are still open; they need a public HTTPS endpoint or tunnel for Claude to reach the service, which is the owner's call.
 
 2026-12-03, manager: criterion 1 proven on the owner's personal Max account. Setup: the shared service in fixture mode (MEDIA_PROVIDER=fake) on this PC with its own throwaway database, behind a temporary Cloudflare quick tunnel that the owner approved; one test user. Web: the owner added a custom connector on claude.ai with the request header x-api-key. The service log shows Claude's first call without a key refused with 401, then three lookups of OAuth metadata (404, the service has none), then five POST /mcp calls at 200 once the header was set. The connector page listed all 7 tools. Android (Realme RMX3370, Android 13, Claude app 1.261130.19): the owner ran get_account and mobile_fixture in the app; the log shows five POST /mcp calls at 200 at that time, and the database held the fixture job under the test user's ID. The log does not record the client, so that the calls came from the phone rests on the owner's report. No change to the auth model is needed. Criteria 2 and 3 stay open: the shared mobile_fixture tool takes no image yet (representation is always none) and there is no upload or playback page, so both wait for TASK-8. Afterwards the tunnel and the service were stopped and the test database and its key files removed. cloudflared 2026.11.2 stays installed for the next test.
+
+2026-12-06, manager: a Cloudflare quick tunnel for a test is now pre-approved (decision rights, 'Cloudflare tunnels for a test'), so the notes above saying a tunnel is the owner's call no longer apply. The owner allowed the manager to drive the phone through ADB for criteria 2 and 3; entering the test key into claude.ai's connector stays with the owner.
 <!-- SECTION:NOTES:END -->

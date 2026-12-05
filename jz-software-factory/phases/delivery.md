@@ -7,12 +7,14 @@
 | Purpose | Turn one Milestone into merged work whose proof the Manager can judge without trusting anyone's word |
 | Accepts | One Milestone from the Milestone Map |
 | Produces | That Milestone merged, with its milestone report |
-| Run by | A [Team lead](../roles/team-lead.md) for each Milestone, with the agents it starts. The [Manager](../roles/manager.md) oversees: it runs Brief and Examine, and its Steps in Research, Review and Close |
-| Contains | 1 Brief, 2 Research, 3 Build, 4 Harden, 5 Review, 6 Prove, 7 Examine, 8 Close |
-| Done when | The Milestone's pull request is merged into its Batch Branch, the cleanup is verified, and the milestone report is sent. The Manager approves the merge |
+| Run by | A [Team lead](../roles/team-lead.md) for each Milestone, with the agents it starts. The [Manager](../roles/manager.md) oversees: it runs Brief and Examine, and its Steps in Research, Review and Close. The Manager also runs Agent Quick Triage, and Owner Decision with the owner. A Team lead runs Repair |
+| Contains | 1 Brief, 2 Research, 3 Build, 4 Harden, 5 Review, 6 Prove, 7 Examine, 8 Close, 9 Agent Quick Triage, 10 Owner Decision, 11 Repair |
+| Done when | The Milestone's pull request is merged into its Batch Branch, the cleanup is verified, the milestone report is sent, and the Pit Stop after the Milestone has ended. The Manager approves the merge |
 | Skills | none: the Steps name their skills |
 
-The eight Stages are the Milestone Flow. Delivery runs it once for each Milestone of the Milestone Map.
+Stages 1 to 8 are the Milestone Flow. Delivery runs it once for each Milestone of the Milestone Map. Stages 9 to 11 are the Pit Stop, which follows each Milestone Flow. The two together are one Delivery Cycle.
+
+The next Milestone's Brief starts only when the Pit Stop has ended. The Pit Stop after the Release Batch's last Milestone ends before Release starts, so the repaired Machinery is released with the batch.
 
 ```mermaid
 flowchart LR
@@ -23,17 +25,28 @@ flowchart LR
     Review --> Prove["6 Prove"]
     Prove --> Examine["7 Examine"]
     Examine --> Close["8 Close"]
+    Close --> Triage["9 Agent Quick Triage"]
+    Triage --> Decision["○ 10 Owner Decision"]
+    Decision --> Repair["○ 11 Repair"]
 ```
 
 Legend: ● the owner is always needed in this Stage. ○ the owner is needed only on some paths. No dot: the owner takes no part.
 
-Three rules hold in every Stage:
+Owner Decision needs the owner whenever it runs. It is hollow because a Pit Stop with no Triage Card does not run it. Repair is hollow because, as in Review, the owner is needed only when a finding still open at the end of its Form Check is a real risk.
+
+Four rules hold in every Stage:
 
 - **A report is a claim.** Whoever receives a report checks the work behind it: the Team lead reads each diff and each test output itself, and the Manager examines the pull request and reruns its proof. The reason: an agent that reports its own work cannot see what it missed.
-- **The Milestone lives on the Batch Branch.** The Milestone's branch is cut from its Release Batch's Batch Branch, and its pull request merges back into the Batch Branch, never into the main branch. The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
-- **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. When Planning finds that the change adds scope, it is no Spec Correction: it goes to the Work Request Pool, as [Request Classification](planning.md#request-classification) says, and the Tasks that waited go on without it.
-
-> **Pit Stop: not written yet.** A [Pit Stop](../GLOSSARY.md#delivery) follows each Milestone Flow, after Close. Together they are one Delivery Cycle. The Pit Stop's Stages are not described in the factory yet. Until they are, this file ends at Close. Two things wait for that description: where friction met during a Milestone is written down, and the Owner Needed Marker of this Phase, which is read again from the Pit Stop's Stages once they exist.
+- **The Milestone lives on the Batch Branch.** The Milestone's branch is cut from its Release Batch's Batch Branch, and its pull request merges back into the Batch Branch, never into the main branch. The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery. When another Release Batch is released, the Batch Branch takes in the main branch, as [Release](release.md#release) says. The Manager then tells the Team lead of a Milestone under way, and the Team lead takes the Batch Branch into the Milestone's branch, by a merge, before it goes on.
+- **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. When Planning finds that the change adds scope, it is no Spec Correction: it goes to the Work Request Pool, as [Request Classification](planning.md#request-classification) says, and the Tasks that waited go on without it. Either way the Manager, which started the run, tells the Team lead how it ended: it gives the changed spec section, or says that the request went to the Work Request Pool.
+- **Friction is written down, not fixed.** Friction is anything in the Machinery or the tools that cost the work time or quality. Such things are an instruction that was unclear or wrong, a rule that did not fit, a tool that failed, a check that was slow or flaky. A fault in the product is not friction.
+  - **A Friction Report** is one finding of friction met in the work, in one file. The file is in the project's Machinery Friction Inbox, a folder in the repository. It says what happened, concretely: the command, the file or the rule. It says what that cost, and, when the writer knows, what would have prevented it.
+  - **The Team lead writes them on the Milestone's branch,** for friction it met itself and for friction its agents name in their reports. They arrive in the inbox when the Milestone's pull request is merged. Nothing is extracted from reports afterwards.
+  - **Until Release starts, the Manager writes one at once** for friction it met itself, and for friction told to it by a role that has no Milestone's branch to write on: a role the Manager started outside a Milestone, or a Team lead after its Result Recording. Each goes into the inbox on the Batch Branch, in a pull request that holds records only, which the Manager merges itself. The reason: what the Manager only remembers is lost when its session ends.
+  - **Friction met in Release or in Feedback** is written as a Friction Report on the main branch, in a pull request that holds records only, as [Release](release.md#release) and [Feedback](feedback.md#feedback) say. It reaches a Release Batch when that batch's Batch Branch is cut from the main branch, and waits in the inbox for the batch's first Pit Stop.
+  - **Nobody changes the Machinery outside [Repair](#repair).** The reason: a change to the rules under running work is unproven, and it takes the Milestone's time. The Pit Stop decides it, with the owner.
+  - **The one exception.** Friction that stops the Milestone's work gets the smallest fix that unblocks it, at once, and no more. The Team lead decides it. When that fix changes the Machinery, the Team lead asks the Manager first. The Friction Report is still written and says what was done, so that the Pit Stop decides the lasting fix.
+  - **An idea is not friction.** An idea that nobody has met as a problem is a Machinery Idea Draft, kept in the project's backlog. It gets no Friction Report.
 
 ## Tunable values
 
@@ -46,6 +59,13 @@ Three rules hold in every Stage:
 | Review Round Limit | 3 | The most Rounds of Review before the findings still open go to the Manager |
 | Milestone Report Picture Limit | 6 | The most pictures from the Proof Walk in one milestone report |
 | Factory Default Task Way | Contract First | The Task Way the factory gives a project to write as its Default Task Way, when the project has no reason to choose another. One of the three Task Ways |
+| Pit Stop Triage Card Limit | 5 | The most Triage Cards the owner is shown in one Pit Stop that is not a Catch-up |
+| Pit Stop Skip Limit | 2 | The most times one Friction Report may get the outcome Skip |
+| Pit Stop Catch-up Interval | 3 | How many Pit Stops lie from one Catch-up to the next, the next Catch-up counted |
+| Pit Stop Catch-up Inbox Limit | 15 | A Pit Stop is also a Catch-up when the Machinery Friction Inbox holds more open Friction Reports than this |
+| Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager |
+| Behaviour Check Runs Per Side | 3 | How many times a Behaviour Check runs its scenario on the old instructions, and as many on the new ones |
+| Behaviour Check Attempt Limit | 2 | The most times a Behaviour Check runs for one Machinery Improvement Order before the Manager decides how the order goes on |
 
 ## Brief
 
@@ -68,7 +88,7 @@ Three rules hold in every Stage:
 | Produces | The Milestone, confirmed ready to start |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | Every Milestone this one depends on is merged into the Batch Branch |
+| Done when | Every Milestone this one depends on is merged into the Batch Branch, and every line of the Pit Stop log carries the mark that its Pit Stop has ended |
 | Skills | none: the check reads the Milestone Map and the Batch Branch |
 
 A Milestone that fails this check does not start. The Manager takes up the next Milestone of the Milestone Map that passes it, or waits.
@@ -91,6 +111,7 @@ The brief holds:
 - The Milestone and the spec sections it delivers.
 - The decisions already made that the Team lead may not reopen.
 - The Batch Branch.
+- The Manager's model, which each Task's Evaluation Case records.
 - Any limit the Manager sets for this Milestone.
 
 ## Research
@@ -116,7 +137,7 @@ Tasks are cut here and not in Decomposition. The reason: Tasks cut long before t
 | Produces | The Milestone Notes, in their first form |
 | Run by | Team lead, with [Scouts](../roles/scout.md) when it needs them |
 | Contains | none: a Step has no children |
-| Done when | The Team lead has read every spec section of the Milestone and the code each one touches, and the Milestone Notes hold the traps it found and how the work will be proven |
+| Done when | The Team lead has read every spec section of the Milestone and the code each one touches, the Milestone Notes hold the traps it found and how the work will be proven, and the Milestone's entry in the project's backlog is marked as under way, on the Milestone's branch |
 | Skills | none: the Step is reading the spec and the code |
 
 [The Team lead's file](../roles/team-lead.md#milestone-notes) says what the Milestone Notes hold.
@@ -196,7 +217,14 @@ The answers are one line each, so that they are quick to write and quick to chec
 | Done when | The Manager has checked each Task against the Task Tests and each answer to the Way Signals against the Task, and approves. What does not hold goes back to the Team lead, which cuts again or picks again |
 | Skills | none: the Step is checking the Tasks against the rules above |
 
-This Step runs again later for any Task that is cut again or whose criteria change: after a Spec Correction, after a Contract Side verdict on a Task worked Test First, or when the Team lead, at the Referee Round Limit, cuts it again or changes its criteria. Such a Task is not built further until the Manager has approved it again.
+This Step runs again later for any Task that is cut again or whose criteria change. That can happen:
+
+- after a Spec Correction;
+- after a request for a Spec Correction that turned out to add scope and went to the Work Request Pool, when a Task that waited for it must change;
+- after a Contract Side verdict on a Task worked Test First;
+- when the Team lead, at the Referee Round Limit, cuts the Task again or changes its criteria.
+
+Such a Task is not built further until the Manager has approved it again.
 
 ## Build
 
@@ -226,6 +254,11 @@ In Contract First and Test First, two Engineers work from the same input without
 - **The reason:** tests written beside the code confirm the code. Tests written from the contract alone check the contract.
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
+
+Two records go into each Task's commit, for the Task's Evaluation Case, as [Factory evaluation](../factory-evaluation.md#what-is-captured) says:
+
+- **A Task's start is written down.** When the Team lead starts a Task's first Assignment, it writes in the Task's entry in the project's backlog the commit the Task starts from and the time. The Task's commit carries them. The reason: [Evaluation Case Recording](#evaluation-case-recording) needs both, and neither can be read back afterwards with certainty.
+- **The approved Task Contract is kept** in the Task's entry, as it was last approved, and is committed with the Task. The reason: the Task's Evaluation Case points at it.
 
 ### Task Contract Writing
 
@@ -325,7 +358,7 @@ The Implementer may run this Step and Step 3b in one Assignment.
 | Produces | The Task as one commit on the Milestone's branch, with its tests green |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The Team lead has read the diff and the test output itself, the proof of every criterion of the Task has run green, the Task is one commit on the Milestone's branch, and the Milestone Notes are current |
+| Done when | The Team lead has read the diff and the test output itself, the proof of every criterion of the Task has run green, the Task is one commit on the Milestone's branch, the Task's entry holds the records [Build](#build) asks for, and the Milestone Notes are current |
 | Skills | none: the Step is reading a diff and running the proofs |
 
 In Contract First and Test First, the commit is the work the Referee joined: the Referee Verdict says where it is, and the Team lead brings it onto the Milestone's branch.
@@ -521,7 +554,11 @@ The evidence holds:
 - **The edge cases:** which were checked and how, and which were left out on purpose.
 - **The Review:** each Round's brief word for word, its verdict and its count of findings.
 - **Each Task's Task Way** and its count of Referee Rounds.
-- **A cost line for each Assignment:** its tokens, its tool calls, its duration and the size of its brief, as far as the tool reports them.
+- **A cost line for each agent the Team lead started,** an Engineer or not. The line holds:
+  - its role, or "run" or "judge" for an agent of a Behaviour Check;
+  - the Task it worked on, when it worked on one, or the order and the side it ran or judged;
+  - its model;
+  - its tokens, its money, its tool calls, its duration and the size of its brief, as far as the tool reports them.
 - **What a test cannot show,** such as a check done by hand, with what was seen.
 - **The decisions the Team lead took,** each with its reason.
 - **What is still open:** what is not done, not proven or put off, and where it goes.
@@ -608,20 +645,39 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Accepts | The pull request, approved by the Manager |
 | Produces | The Milestone merged into its Batch Branch, with its milestone report |
 | Run by | Manager, with the Team lead |
-| Contains | 1 Result Recording, 2 Pull Request Merge, 3 Cleanup, 4 Cleanup Verification, 5 Milestone Reporting |
+| Contains | 1 Evaluation Case Recording, 2 Result Recording, 3 Pull Request Merge, 4 Cleanup, 5 Cleanup Verification, 6 Milestone Reporting |
 | Done when | The pull request is merged, the cleanup is verified, and the milestone report is sent |
 | Skills | none: the Steps name their skills |
+
+### Evaluation Case Recording
+
+| Field | Value |
+|---|---|
+| Purpose | Keep each Task as an Evaluation Case while its numbers still exist |
+| Accepts | The pull request, approved by the Manager |
+| Produces | The pull request, with an Evaluation Case for each of the Milestone's Tasks |
+| Run by | Team lead |
+| Contains | none: a Step has no children |
+| Done when | Each Task of the Milestone has its case file in the project's folder of Evaluation Cases, written on [the Evaluation Case Template](../templates/evaluation-case-template.md) with every cell filled or marked "not reported", in one commit on the Milestone's branch that changes only those files |
+| Skills | none: the Step copies numbers and references that exist, and sorts the tests by Task |
+
+[Factory evaluation](../factory-evaluation.md) owns what a case is and what it holds.
+
+- **It runs after the Manager's approval,** so that the code, the tests and the evidence it reads are final.
+- **It starts no agent and runs nothing again.** It copies what the Task's entry, the Team lead's brief and the milestone evidence already hold.
+- **Its one judgement is which test belongs to which Task.** The Team lead sorts the Milestone's tests by [the rule on the Hidden Checks](../factory-evaluation.md#what-is-captured), and counts each Task's.
+- **The case names the Milestone's pull request,** because its merge, which comes after this Step, ends the time the case measures.
 
 ### Result Recording
 
 | Field | Value |
 |---|---|
 | Purpose | Make the Milestone's record say what was delivered, in the same change that delivers it |
-| Accepts | The pull request, approved by the Manager |
+| Accepts | The pull request, with an Evaluation Case for each of the Milestone's Tasks |
 | Produces | The pull request, with the Milestone and its Tasks marked done |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The last commit on the branch marks the Milestone's entry and its Tasks' entries done in the project's backlog, ticks the criteria the Manager confirmed, and records the Manager's summary |
+| Done when | The last commit on the branch marks the Milestone's entry and its Tasks' entries done in the project's backlog, ticks the criteria the Manager confirmed, and records the Manager's summary in the Milestone's entry |
 | Skills | none: the Step is one commit |
 
 The Team lead never marks the Milestone done before the Manager approves.
@@ -635,10 +691,12 @@ The Team lead never marks the Milestone done before the Manager approves.
 | Produces | The Milestone merged into its Batch Branch |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has seen that the last commit changes only the Milestone's entry and its Tasks' entries in the project's backlog, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
+| Done when | The Manager has seen that the commits made after its approval change only records: the Milestone's Evaluation Cases, Friction Reports, and the Milestone's entry and its Tasks' entries in the project's backlog. It has also seen that each Task has its case file. The pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
 | Skills | none: the Step is a merge |
 
-The Team lead never merges its own pull request.
+- **The Team lead never merges its own pull request.**
+- **The merge keeps the Milestone's commits** in the Batch Branch's history, as they are: it is made with a merge commit, never a squash and never a rebase. The reason: each Evaluation Case names the commit its Task started from and the commit its Hidden Checks are read at, and a Replay starts from them, so they must stay reachable. For the same reason no commit of a Milestone's branch is rewritten once a Task is committed on it.
+- **A Batch Branch taken in after the approval sends the pull request back.** When another Release Batch is released between the Manager's approval and this Step, the Team lead takes the Batch Branch in, and the pull request goes through [Prove](#prove) and [Examine](#examine) again. Close then starts again from its first Step, which writes the cases anew.
 
 ### Cleanup
 
@@ -679,3 +737,327 @@ The Team lead cannot remove the worktree it works in, so the Manager, which gave
 | Skills | none: the report is written from the evidence |
 
 The milestone report says what was delivered, the evidence in brief, the decisions the Manager took on the owner's behalf, the pull request, and the next Milestone. It shows pictures from the Proof Walk, at most the Milestone Report Picture Limit.
+
+## Agent Quick Triage
+
+| Field | Value |
+|---|---|
+| Purpose | Rate what the Milestone taught about the Machinery, quickly and roughly, so that the owner sees only what matters most |
+| Accepts | The Milestone merged into its Batch Branch. Its merge brought the Milestone's Friction Reports into the Machinery Friction Inbox, and this Stage works on the inbox |
+| Produces | The Triage Cards |
+| Run by | Manager |
+| Contains | 1 Inbox Reading, 2 Friction Rating, 3 Triage Card Selection |
+| Done when | Every open Friction Report carries its three ratings and is a Triage Card, declined, or left to wait |
+| Skills | none: the Steps name their skills |
+
+The Pit Stop starts here, when Close ends. This Stage is quick and rough: the Manager rates each Friction Report from the report alone and researches nothing. The reason: a rating only orders the queue, and the owner corrects the order when it decides.
+
+**The Impact scale**, from worst to least:
+
+| Impact | Means |
+|---|---|
+| Blocker | Stops the work or the use it touches, and there is no way around it |
+| Critical | Does not stop it, but the result is wrong, lost or unsafe |
+| Major | The result is right, but reaching it costs much more than it should, or needs a way around |
+| Minor | A small cost or an annoyance |
+
+**Complexity and Risk**, two more ratings, which only the Pit Stop uses:
+
+- **Complexity**, how much work the fix is: Small, one Task; Medium, one Milestone; Large, more than one Milestone.
+- **Risk**, how far a wrong fix spreads: Low, one role or one Step; Medium, several roles, or one Phase; High, every agent, or the whole factory.
+
+**Catch-up.** In a Catch-up nothing is left to wait and nothing is skipped. The reason: a queue that is only ever skimmed from the top grows without end.
+
+- **When.** A Pit Stop is a Catch-up in either of two cases:
+  - The Pit Stop log shows that the Pit Stops since the last Catch-up, this one counted, have reached the Pit Stop Catch-up Interval. Before the first Catch-up, they are counted from the log's first line.
+  - The inbox holds more open Friction Reports than the Pit Stop Catch-up Inbox Limit.
+- **What changes.**
+  - The Pit Stop Triage Card Limit does not hold.
+  - Every open Friction Report that the Manager does not close or decline becomes a Triage Card.
+  - The outcome Skip is not offered.
+  - Owner Decision leaves no open Friction Report.
+
+**The states of a Friction Report.** Each Friction Report is in one of four states, written on the report itself:
+
+| State | Means | Written in | Ends in |
+|---|---|---|---|
+| Open | It waits in the inbox for a decision. It may carry its ratings and its count of Skips | When it is written, or when one that was closed as declined is seen again | [Inbox Reading](#inbox-reading), [Triage Card Selection](#triage-card-selection) or [Outcome Recording](#outcome-recording) |
+| Ordered | A Machinery Improvement Order exists for it | Outcome Recording | The Result Recording of the Repair Milestone that finishes the order |
+| Watching | Its order is merged and is Proven by Observation | That same Result Recording | [Inbox Reading](#inbox-reading) of the next Pit Stop |
+| Closed | Nothing more happens to it. It carries a one-line reason: duplicate, solved, declined, fixed or not fixed | Several Steps, as each says | Only one closed as declined opens again, when the friction is seen again |
+
+"Open Friction Reports" are the ones in the state Open. They are what the Pit Stop Catch-up Inbox Limit counts and what a Catch-up must empty. A Closed Friction Report stays in the folder.
+
+The reasons a Closed Friction Report can carry:
+
+| Reason | Means |
+|---|---|
+| duplicate | It repeats another Friction Report, which it names |
+| solved | The friction can no longer happen, because something changed before any order was made for it |
+| declined | The owner, or the Manager for a report that was no Triage Card, decided that nothing is done about it |
+| fixed | Its Machinery Improvement Order was carried out and proven |
+| not fixed | Its order was carried out, and the friction came back while the report was Watching |
+
+**The Pit Stop's records are files.** The reason: the next Pit Stop may be run by another Manager, which knows only what is written.
+
+- **Where they are written.** The Manager writes on the Friction Reports, in the Pit Stop log and in the project's backlog, on one branch that it cuts from the Batch Branch when Inbox Reading starts. It pushes that branch at the end of each Step, so that a Manager in a new session finds what was written.
+- **When they are merged.** The Manager merges that branch into the Batch Branch itself, in one pull request that changes nothing else, when its part of the Pit Stop ends: after Outcome Recording, or after Triage Card Selection when there is no Triage Card. It then deletes the branch.
+- **Nobody examines that pull request.** It holds records and no rule, and the next Pit Stop reads each of them again.
+- **The Pit Stop log** is one file in the inbox, with one line for each Pit Stop: the Milestone it followed, whether it was a Catch-up, and, once it has ended, that it has ended. That last mark is written with the Manager's records when no Repair follows, and otherwise in the Result Recording of the Repair's last Milestone.
+
+### Inbox Reading
+
+| Field | Value |
+|---|---|
+| Purpose | Bring the inbox up to date, so that only findings still to decide are rated |
+| Accepts | The Milestone merged into its Batch Branch, and with it the Machinery Friction Inbox as it is after that merge |
+| Produces | The open Friction Reports, each one a finding still to decide |
+| Run by | Manager |
+| Contains | none: a Step has no children |
+| Done when | The Manager has read every Open and every Watching Friction Report, has closed each duplicate and each solved one with its reason, and has settled each Watching one. Last, this Pit Stop's line is written in the Pit Stop log, saying whether it is a Catch-up |
+| Skills | none: the Step is reading the inbox and writing a few lines |
+
+- **A duplicate** is closed with a line that names the report it repeats, and that report gets a line saying the friction was seen again.
+- **A repeat of a declined report.** The Manager checks each new report against the ones closed as declined too. When a new report repeats one of them, the declined one is set to Open again, with a line saying the friction was seen again, and the new one is closed as its duplicate. The reason: the reopened report keeps the history of the decision.
+- **Solved** means that the friction can no longer happen, because something has already changed.
+- **A Watching report is settled here.** When a new Friction Report shows that the friction came back, the Watching one is closed as not fixed, and the new one says what was tried. When none does, the Watching one is closed as fixed: it is Proven by Observation.
+- **Whether this is a Catch-up** is decided last, from the Pit Stop log and from the count of open Friction Reports as this Step leaves it.
+
+### Friction Rating
+
+| Field | Value |
+|---|---|
+| Purpose | Give every finding still to decide a rough measure, so that the queue can be ordered |
+| Accepts | The open Friction Reports, each one a finding still to decide |
+| Produces | The open Friction Reports, each with its ratings |
+| Run by | Manager |
+| Contains | none: a Step has no children |
+| Done when | Every open Friction Report has its Impact, its Complexity and its Risk written on it |
+| Skills | none: the ratings come from the report alone, by the scales above |
+
+A report rated in an earlier Pit Stop keeps its ratings, unless the Manager sees that they no longer hold.
+
+### Triage Card Selection
+
+| Field | Value |
+|---|---|
+| Purpose | Choose what the owner sees, and settle the rest without the owner |
+| Accepts | The open Friction Reports, each with its ratings |
+| Produces | The Triage Cards |
+| Run by | Manager |
+| Contains | none: a Step has no children |
+| Done when | Every open Friction Report is a Triage Card with the Manager's recommended outcome, declined with a one-line reason, or left to wait. The Triage Cards number at most the Pit Stop Triage Card Limit, or, in a Catch-up, none is left to wait. When there is no Triage Card, the Manager's records are merged into the Batch Branch |
+| Skills | none: the Step orders the reports by their ratings |
+
+- **The order.** The Manager orders the open reports: the worst Impact first, and among equals the smaller Complexity and the lower Risk first.
+- **A skipped report comes back.** A report the owner skipped in an earlier Pit Stop becomes a Triage Card whatever its rating, before any other. It takes one of the places the limit allows.
+- **The cards.** At most the Pit Stop Triage Card Limit of reports, taken from the top, become Triage Cards. Each carries the Manager's recommended outcome: one of the four outcomes of [Owner Decision](#owner-decision).
+- **The rest the Manager decides itself.** It declines a report with a one-line reason, or leaves it in the inbox to wait. A wait the Manager decides is not a Skip and is not counted.
+- **In a Catch-up** nothing is left to wait, as [Agent Quick Triage](#agent-quick-triage) says.
+
+When there is no Triage Card, Owner Decision does not run. The Manager merges its records, and the Pit Stop goes on to [Repair](#repair), or ends when no Machinery Improvement Order is due.
+
+## Owner Decision
+
+| Field | Value |
+|---|---|
+| Purpose | Have the owner decide what changes in the Machinery, and when, one card at a time |
+| Accepts | The Triage Cards |
+| Produces | The Triage Cards, each decided, with a Machinery Improvement Order for each change the owner wants |
+| Run by | Manager, with the owner |
+| Contains | 1 Triage Card Decision, 2 Outcome Recording |
+| Done when | Every Triage Card carries the owner's outcome, and the Manager's records are merged into the Batch Branch |
+| Skills | none: the Steps name their skills |
+
+This Stage runs only when there is at least one Triage Card.
+
+The four outcomes say when, never how big. The size of the work is Repair's to plan.
+
+| Outcome | What follows |
+|---|---|
+| Fix Now | A Machinery Improvement Order, due in this Pit Stop: its Repair carries it out before the next Milestone starts |
+| Schedule | A Machinery Improvement Order, due in the next Pit Stop. The Friction Report does not come back as a Triage Card |
+| Skip | The Friction Report stays open, its count of Skips goes up by one, and it comes back as a Triage Card in the next Pit Stop. Skip is not offered when the count has reached the Pit Stop Skip Limit, nor in a Catch-up |
+| Decline | The Friction Report is closed with a one-line reason. It opens again when the friction is seen again |
+
+### Triage Card Decision
+
+| Field | Value |
+|---|---|
+| Purpose | Get the owner's decision on each card, with no more reading than the decision needs |
+| Accepts | The Triage Cards |
+| Produces | The Triage Cards, each with the owner's outcome |
+| Run by | Manager, with the owner |
+| Contains | none: a Step has no children |
+| Done when | The owner has picked one outcome for every Triage Card |
+| Skills | none: the Step is showing cards and recording answers |
+
+The Manager shows the cards one at a time. Each shows what happened, its ratings, and the Manager's recommended outcome. The owner picks one of the outcomes offered for it.
+
+### Outcome Recording
+
+| Field | Value |
+|---|---|
+| Purpose | Make each decision a record that the next Manager can act on |
+| Accepts | The Triage Cards, each with the owner's outcome |
+| Produces | The Triage Cards, each decided, with a Machinery Improvement Order for each change the owner wants |
+| Run by | Manager |
+| Contains | none: a Step has no children |
+| Done when | Each outcome is written on its Friction Report, with its state, its reason and its count of Skips. Each Fix Now and each Schedule has a Machinery Improvement Order as an entry in the project's backlog, which names its Friction Report, its outcome, and the Pit Stop it was made in, by the Milestone that the Pit Stop followed, as the Pit Stop log names it. The Manager's records are merged into the Batch Branch |
+| Skills | none: the Step writes what was decided |
+
+## Repair
+
+| Field | Value |
+|---|---|
+| Purpose | Change the Machinery as ordered, and prove that the change changes what agents do |
+| Accepts | The Machinery Improvement Orders due in this Pit Stop: those that Owner Decision made with the outcome Fix Now, and every order from an earlier Pit Stop that is not yet done |
+| Produces | Those orders carried out: each one merged into the Batch Branch, and proven or watched, or left for the next Pit Stop |
+| Run by | One Team lead, with the agents it starts. The Manager runs the first Step, and its own Steps in the Stages that Steps 3 and 6 use |
+| Contains | 1 Repair Briefing, 2 Repair Planning, 3 Repair Milestone Building, 4 Form Check, 5 Behaviour Check, 6 Repair Milestone Closing. Steps 3 to 6 are one Round |
+| Done when | Every Machinery Improvement Order due in this Pit Stop is marked done in the project's backlog, with its Friction Report Closed or Watching, or the Manager has left it for the next Pit Stop, as the [Behaviour Check](#behaviour-check) says |
+| Skills | none: the Steps name their skills |
+| Rounds | One Round takes one Repair Milestone through Steps 3 to 6. The Repair Milestones are taken one at a time, in their order. A Milestone whose fix is code takes the Milestone Flow in the place of those Steps, as the rules below say. The Rounds end when the last one is merged. Repair has no limit of its own |
+
+- **When it runs.** Only when at least one Machinery Improvement Order is due. Every order not yet done is due, except those that the owner gave the outcome Schedule in this same Pit Stop. So Repair takes this Pit Stop's Fix Now orders, and every order from an earlier Pit Stop that is not yet done: one scheduled there, or one left there. Each order says which Pit Stop it was made in, so that a Manager that was not there can tell the two apart.
+- **A Repair Milestone** is a Milestone that carries out Machinery Improvement Orders. Its orders take the place that the spec sections have for another Milestone.
+- **It merges like any Milestone,** into the Batch Branch, so the changed Machinery is what the batch's next Milestone works by.
+- **No Pit Stop follows a Repair Milestone.** Friction met during Repair is written as Friction Reports, as in any Milestone, and waits for the next Pit Stop. Friction that the Team lead meets before its first branch exists is written on that branch once it is cut.
+- **A fix that is code is delivered as code.** When an order's fix is code, such as a script or a tool, the Team lead cuts it as a Milestone of its own. It takes that Milestone through the Milestone Flow from Research to Close, as written, in place of Steps 3 to 6. Its tests and its Proof Walk prove it: the Form Check and the Behaviour Check are for changes to the Machinery. In everything else it is a Repair Milestone: Repair Briefing is its brief, its orders stand where the spec sections do, no Pit Stop follows it, and its Result Recording marks its orders done, closes their Friction Reports as fixed, and, when it is the Repair's last Milestone, writes in the Pit Stop log that the Pit Stop has ended, as [Repair Milestone Closing](#repair-milestone-closing) says. Pull Request Merge allows those records too.
+- **Two things hold for every Milestone of a Repair,** whichever of the two ways it goes:
+  - The Team lead cuts its branch from the Batch Branch at the start of its Round, so that it holds the ones merged before it. Its first commit there gives the Milestone its entry in the project's backlog, with its orders, marked as under way.
+  - Cleanup Verification lets the Team lead go, and removes its worktree, only after the last one.
+- **A change to a skill is a change to the Machinery,** and goes through Repair. [The Step Template](../templates/step-template.md#changing-or-adapting-a-skill) says which changes those are.
+
+**It uses the Milestone Flow.** A Repair Milestone goes through the Stages of the Milestone Flow above, with three of them replaced:
+
+| Stage of the Milestone Flow | In a Repair Milestone |
+|---|---|
+| Brief | Does not run. Repair Briefing briefs one Team lead for every Repair Milestone |
+| Research, Build | Run in Step 3, with the differences named there |
+| Harden, Review | Do not run. The Form Check and the Behaviour Check take their place. The reason: a Reviewer of code cannot judge an instruction, and a test cannot prove one |
+| Prove, Examine, Close | Run in Step 6, with the differences named there |
+
+Steps 3 and 6 have no children of their own. Each hands the Repair Milestone to Stages that are described once, above, as [the Step Template](../templates/step-template.md#what-a-step-narrows) allows.
+
+### Repair Briefing
+
+| Field | Value |
+|---|---|
+| Purpose | Hand every order due to one Team lead that will own the Repair |
+| Accepts | The Machinery Improvement Orders due in this Pit Stop |
+| Produces | The Repair brief, held by its Team lead |
+| Run by | Manager |
+| Contains | none: a Step has no children |
+| Done when | The Manager has started one Team lead, in a worktree of its own, with a brief that holds the role with its file, [Team lead](../roles/team-lead.md), every order due with its Friction Report, the Batch Branch, and the Manager's model |
+| Skills | none: the brief is written from the orders and their Friction Reports |
+
+### Repair Planning
+
+| Field | Value |
+|---|---|
+| Purpose | Group the orders into Milestones, and decide how each order will be proven, before anything changes |
+| Accepts | The Repair brief |
+| Produces | The Repair Milestones, in order, each with its orders, and for each order how it will be proven |
+| Run by | Team lead |
+| Contains | none: a Step has no children |
+| Done when | Every order due belongs to a Repair Milestone, or to a Milestone of code as Repair says. Each order has its scenario written, or is marked as Proven by Observation with the reason its situation cannot be staged |
+| Skills | none: the Step groups the orders and writes scenarios from their evidence |
+
+- **The Team lead alone decides the grouping.** It decides how the orders are grouped into Milestones and pull requests: one order may take several, and several may share one. Orders need not match pull requests one to one, and nobody asks the Team lead to show which pull request answers which Triage Card.
+- **A scenario** is written from the order's evidence, its Friction Report, and has three parts: the situation, the brief an agent would get in it, and the behaviour expected.
+- **A situation cannot be staged** when the failure needs more than one agent's run to show, such as a whole Milestone.
+
+### Repair Milestone Building
+
+| Field | Value |
+|---|---|
+| Purpose | Cut one Repair Milestone into Tasks and make its changes to the Machinery |
+| Accepts | One Repair Milestone |
+| Produces | The Repair Milestone's Tasks, each one a commit on the Repair Milestone's branch |
+| Run by | Team lead, with the Implementer. The Manager runs Task Examination |
+| Contains | none: a Step has no children |
+| Done when | The Repair Milestone's branch is cut from the Batch Branch, and [Research](#research) and [Build](#build) are done for it, as those Stages say, with the differences below |
+| Skills | none: the Stages this Step uses name their skills |
+
+The differences:
+
+- **The branch and the backlog entry** come first, as [Repair](#repair) says for every Milestone of a Repair. Milestone Study finds the entry there and does not mark it again.
+- **Task Test 4 reads "one principle",** as [Task Cutting](#task-cutting) says for a Task that changes the Machinery.
+- **A criterion's proof** is its order's Behaviour Check, or, for a criterion about what a file says, the place in the file that says it.
+- **No Task Way is picked, and Task Way Choice does not run.** The reason: the Way Signals ask about code, and no test pins an instruction. Task Examination checks the Task Tests only.
+- **In Build, each Task runs Code Writing,** in which the Implementer writes the change to the Machinery, then Task Check and Commit. The Task's start is not written down, because such a Task gets no Evaluation Case.
+- **In Task Check and Commit,** a criterion whose proof is a Behaviour Check is checked by reading the change against the order. The Behaviour Check itself runs once, in Step 5, on the whole Repair Milestone.
+
+### Form Check
+
+| Field | Value |
+|---|---|
+| Purpose | Make sure each change is in the right place, in a form an agent can act on |
+| Accepts | The Repair Milestone's Tasks, each one a commit on the Repair Milestone's branch |
+| Produces | The Repair Milestone, its form approved |
+| Run by | A fresh [Reviewer](../roles/reviewer.md) for each pass, briefed by the Team lead. The Implementer fixes |
+| Contains | none: a Step has no children |
+| Done when | A fresh Reviewer has approved with no finding that must be fixed, or every finding still open at the Repair Form Check Pass Limit is settled: by the Manager, or by the owner when the finding is a real risk to what the owner wants protected |
+| Skills | `agent-docs-review`. Without it, the Reviewer checks that each change is in the file that owns the rule, that it repeats and contradicts nothing, and that an agent that never saw the order can act on it |
+
+- **It runs in passes,** as Review runs in Rounds. One pass is a new fresh Reviewer, briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed), and then the Implementer's fixes of its findings. The change is reviewed against its orders and their Friction Reports. The passes end when a Reviewer approves.
+- **The limit.** At most the Repair Form Check Pass Limit of passes. When the last pass allowed does not approve, the findings still open go to the Manager, which decides each one as [Open Findings Decision](#open-findings-decision) says.
+- **Every pass counts toward the limit,** also one that reads a rework the [Behaviour Check](#behaviour-check) sent back. The reason: a change that needs pass after pass is not settling, whatever sent it back. When no pass is left for such a rework, the Manager reads it itself, as it does for a fix it sent back from Examine.
+- The Team lead keeps each pass's brief word for word. It is part of the evidence.
+
+### Behaviour Check
+
+| Field | Value |
+|---|---|
+| Purpose | Prove that each change changes what agents do, and not only what the files say |
+| Accepts | The Repair Milestone, its form approved |
+| Produces | The Repair Milestone, each of its orders proven, marked for observation, or left for the next Pit Stop with its change taken off the branch |
+| Run by | Team lead, with the fresh agents it starts |
+| Contains | none: a Step has no children |
+| Done when | Each order is in one of three cases. It is proven: its old side is red, its new side is green, and its scenario and every ruling are committed on the Repair Milestone's branch. Or it is marked as Proven by Observation, with its reason. Or the Manager has decided, at the Behaviour Check Attempt Limit, that it is not done in this Pit Stop, and its change is off the branch |
+| Skills | none: the Step starts runs and judges and reads their rulings |
+
+- **The two sides.** The old side is the Machinery at the commit the Repair Milestone's branch was cut from. The new side is the Machinery at the branch's last commit.
+- **One run.** A fresh agent is given the scenario's situation and brief and the instructions of one side, and nothing else.
+- **The judge.** For each run, a fresh agent is given only what the run did and the behaviour expected. It is not told which side the run is from, and it has not seen the change. It rules the run right or wrong.
+- **Neither is a role of the factory,** and neither has a role file. A run's brief is the scenario's brief and nothing more, so that the agent acts as the role the scenario puts it in. A judge's brief is the two things it is given and the question.
+- **The count.** Each side is run the Behaviour Check Runs Per Side times. The reason: agent runs vary, so one run cannot tell a real change from chance. The runs are worth their cost because the Machinery is used again in every Milestone and every project, so a change that does not work is paid for many times.
+- **Green and red.** The new side is green when every one of its runs is ruled right. The old side is red when at least one of its runs is ruled wrong.
+- **The old side may run early,** as soon as the Repair Milestone's branch is cut, because the old side does not change after that.
+- **Text changed after this Step.** A change to a file that a scenario reads sends that change through the Form Check and this Step again.
+
+| The check shows | What happens next |
+|---|---|
+| Old side red, new side green | The order is proven |
+| New side not green | The change does not do what was ordered. It is reworked as in Step 3, the Form Check reads what changed, and this Step runs again |
+| Old side not red | The scenario does not stage the failure. The Team lead rewrites it, and this Step runs again |
+
+**The limit.** One order takes at most the Behaviour Check Attempt Limit of runs of this Step. When the last one allowed does not prove the order, the Team lead takes it to the Manager, with the rulings. The Manager decides: the order gets more attempts, or it is Proven by Observation, or it is not done in this Pit Stop. The reason for the limit: a change that does not turn green after rework is most often the wrong change, and that is not the Team lead's to settle alone.
+
+- **An order not done in this Pit Stop** stays due, and the next Pit Stop's Repair takes it again. Its change is taken off the Repair Milestone's branch before Step 6, by a commit that reverts it, and its Friction Report stays Ordered. The reason: a change that is not proven is not merged, because the next Milestone would work by it. The order's scenario and rulings stay on the branch, so that the next Repair starts from them. A Repair Milestone that is left with no change to the Machinery still goes through Step 6: its branch holds those records and any Friction Reports, and they are merged.
+- **An order that is Proven by Observation** has its Friction Report set to Watching in Result Recording, so that it is Watching once the Repair Milestone is merged. The next Pit Stop's [Inbox Reading](#inbox-reading) settles it.
+
+### Repair Milestone Closing
+
+| Field | Value |
+|---|---|
+| Purpose | Prove, examine and merge the Repair Milestone as any Milestone is |
+| Accepts | The Repair Milestone, each of its orders proven, marked for observation, or left for the next Pit Stop with its change taken off the branch |
+| Produces | The Repair Milestone merged into the Batch Branch |
+| Run by | Team lead, with the Manager |
+| Contains | none: a Step has no children |
+| Done when | [Prove](#prove), [Examine](#examine) and [Close](#close) are done for the Repair Milestone, as those Stages say, with the differences below |
+| Skills | none: the Stages this Step uses name their skills |
+
+The differences:
+
+- **There is no Proof Walk.** Full Verification runs every check the project has, without one.
+- **The evidence** holds, in the place of the Proof Walk and the Review: each Form Check pass, with its brief word for word, its verdict and its count of findings; and for each order, its scenario and its rulings, or its Proven by Observation mark with the reason.
+- **In Diff Reading,** the Manager compares the diff with the orders and their Friction Reports, in place of the spec sections and the answers to the Way Signals.
+- **In Evidence Testing,** the Manager reads the rulings against the scenario, and may start a run again, in place of rerunning the Proof Walk.
+- **Evaluation Case Recording** writes one case for each order whose Behaviour Check ran, of its scenario, in place of one for each Task, as [Factory evaluation](../factory-evaluation.md#scenarios-of-a-behaviour-check) says. When no Behaviour Check ran it writes none. Pull Request Merge checks for those files in place of one for each Task.
+- **Result Recording** also marks done each order that this Repair Milestone finishes, and sets its Friction Report to Closed, as fixed, or to Watching. It marks done only the Tasks whose change is still on the branch: a Task whose change was taken off stays open with its order. For the Repair's last Milestone it also writes in the Pit Stop log that the Pit Stop has ended. Pull Request Merge allows those records in the commits made after the approval.
+- **Cleanup Verification** lets the Team lead go only after the last Milestone of the Repair, as [Repair](#repair) says.
+- **A fix the Manager sends back** from Examine goes through the Form Check again, and through the Behaviour Check when a scenario reads the file it changes, in place of a new Round of Review. Those passes and runs count toward their limits. When none is left, the Manager checks the fix itself.
+- **The milestone report** shows no pictures.

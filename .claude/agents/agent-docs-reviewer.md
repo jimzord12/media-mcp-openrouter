@@ -15,7 +15,9 @@ what prompted it.
 
 - The intent: the feedback or behaviour the change should produce, in the requester's words
   where they exist, with the example that triggered it.
-- The change: the diff text, or the touched paths and the project root.
+- The change: a file holding the diff, the touched paths and the project root.
+- Whether this is a short round. In a short round, read the fixes' diff and what it touches, and
+  report Blocking and Material findings only.
 - The round number and the two lead lenses for this round.
 - Every earlier round's report with the author's disposition of each finding (none in round 1).
 - Decisions already settled. Review against them; do not re-argue them.

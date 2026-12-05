@@ -8,12 +8,12 @@ This file holds what is true of every Engineer. Each Engineer's own file says wh
 
 | Engineer | Its job | Works during |
 |---|---|---|
-| [Implementer](implementer.md) | Writes a Task's code | Build, and the fixes in Harden, Review and Examine |
+| [Implementer](implementer.md) | Writes a Task's code | Build, and the fixes in Harden, Review and Examine. In Repair, it writes the changes to the Machinery |
 | [Tester](tester.md) | Writes a Task's tests without seeing the code | Build |
 | [Edge-case Tester](edge-case-tester.md) | Looks for edge cases after the code exists, and does the Proof Walk | Harden |
 | [Polisher](polisher.md) | Tidies finished work without changing what it does | Harden |
 
-The [Referee](referee.md), the [Reviewer](reviewer.md) and a [Scout](scout.md) are not Engineers. Three of the rules below hold for them too: one brief in and one report out, it sees only its brief, and it starts no agent.
+The [Referee](referee.md), the [Reviewer](reviewer.md) and a [Scout](scout.md) are not Engineers. Four of the rules below hold for them too: one brief in and one report out, it sees only its brief, it starts no agent, and its report names any friction it met.
 
 ## What it does
 
@@ -31,5 +31,5 @@ How to do the work its brief describes, inside the files the brief names.
 
 Everything else, to the Team lead, in its report.
 
-- **The report says** what the Engineer changed, which checks it ran with their results, and which decisions it took.
+- **The report says** what the Engineer changed, which checks it ran with their results, which decisions it took, and any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it. The Engineer names the friction and does not fix it.
 - **A question goes at the top.** An Engineer that cannot continue stops, and puts its question at the top of its report, with what it tried and what it recommends. The Team lead answers and starts an Engineer again.

@@ -12,7 +12,7 @@ lead lens each round, until APPROVED.
 | `SKILL.md` | When to use it, the roles, the flow, how to spawn the reviewer, the routing table |
 | `references/author-checklist.md` | What the author does before round one: generalise, ownership search, cold walk |
 | `references/lenses.md` | The eight lenses, what to look for and how to prove a finding; discovery of the project's own rules |
-| `references/loop.md` | Rounds, lead lenses per round, the stopping rule, the planned second round |
+| `references/loop.md` | Rounds, lead lenses per round, the stopping rule, short rounds after an approval, the planned second round |
 | `references/report-format.md` | The reviewer's report template, severity, verdict and disposition legends |
 
 The reviewer agent is not in this folder. In this repository it is the project profile
@@ -29,8 +29,9 @@ change the profile with it.
 | Codex | `.agents/skills/agent-docs-review/` (project) or `~/.agents/skills/agent-docs-review/` (personal) | A TOML file in `.codex/agents/` or `~/.codex/agents/` with `name`, `description`, `model`, `model_reasoning_effort` and the profile's body as `developer_instructions` |
 
 The profile's `model` line is a default; change it to suit. Its tools are Read, Grep and Glob,
-so give it the diff text or the touched paths. Codex has no per-agent tool list: the profile
-runs in the parent session's sandbox and stays read-only by its instructions.
+so give it a file holding the diff, the touched paths and the project root. Codex has no
+per-agent tool list: the profile runs in the parent session's sandbox and stays read-only by its
+instructions.
 
 ## Use
 

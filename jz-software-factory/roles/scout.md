@@ -12,7 +12,7 @@ A Scout is a read-only agent that a role starts to look something up while it re
 
 In Delivery, a Team lead starts Scouts while it [studies the Milestone](../phases/delivery.md#milestone-study).
 
-Like [an Engineer](engineer.md#what-it-does), a Scout gets one brief and returns one report, sees only its brief, and starts no agent.
+Like [an Engineer](engineer.md#what-it-does), a Scout gets one brief and returns one report, sees only its brief, starts no agent, and names in its report any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it.
 
 ## What it decides
 
