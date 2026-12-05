@@ -254,6 +254,11 @@ In Contract First and Test First, two Engineers work from the same input without
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
 
+Two records go into each Task's commit, for the Task's Evaluation Case, as [Factory evaluation](../factory-evaluation.md#what-is-captured) says:
+
+- **A Task's start is written down.** When the Team lead starts a Task's first Assignment, it writes in the Task's entry in the project's backlog the commit the Task starts from and the time. The Task's commit carries them. The reason: [Evaluation Case Recording](#evaluation-case-recording) needs both, and neither can be read back afterwards with certainty.
+- **The approved Task Contract is kept** in the Task's entry, as it was last approved, and is committed with the Task. The reason: the Task's Evaluation Case points at it.
+
 ### Task Contract Writing
 
 | Field | Value |
@@ -548,7 +553,7 @@ The evidence holds:
 - **The edge cases:** which were checked and how, and which were left out on purpose.
 - **The Review:** each Round's brief word for word, its verdict and its count of findings.
 - **Each Task's Task Way** and its count of Referee Rounds.
-- **A cost line for each Assignment:** its tokens, its tool calls, its duration and the size of its brief, as far as the tool reports them.
+- **A cost line for each Assignment:** its model, and its tokens, its money, its tool calls, its duration and the size of its brief, as far as the tool reports them.
 - **What a test cannot show,** such as a check done by hand, with what was seen.
 - **The decisions the Team lead took,** each with its reason.
 - **What is still open:** what is not done, not proven or put off, and where it goes.
@@ -635,16 +640,34 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Accepts | The pull request, approved by the Manager |
 | Produces | The Milestone merged into its Batch Branch, with its milestone report |
 | Run by | Manager, with the Team lead |
-| Contains | 1 Result Recording, 2 Pull Request Merge, 3 Cleanup, 4 Cleanup Verification, 5 Milestone Reporting |
+| Contains | 1 Evaluation Case Recording, 2 Result Recording, 3 Pull Request Merge, 4 Cleanup, 5 Cleanup Verification, 6 Milestone Reporting |
 | Done when | The pull request is merged, the cleanup is verified, and the milestone report is sent |
 | Skills | none: the Steps name their skills |
+
+### Evaluation Case Recording
+
+| Field | Value |
+|---|---|
+| Purpose | Keep each Task as an Evaluation Case while its numbers still exist |
+| Accepts | The pull request, approved by the Manager |
+| Produces | The pull request, with an Evaluation Case for each of the Milestone's Tasks |
+| Run by | Team lead |
+| Contains | none: a Step has no children |
+| Done when | Each Task of the Milestone has its case file in the project's folder of Evaluation Cases, written on [the Evaluation Case Template](../templates/evaluation-case-template.md) with every cell filled or marked "not reported", in one commit on the Milestone's branch that changes only those files |
+| Skills | none: the Step copies numbers and references that exist |
+
+[Factory evaluation](../factory-evaluation.md) owns what a case is and what it holds.
+
+- **It runs after the Manager's approval,** so that the code, the tests and the evidence it reads are final.
+- **It starts no agent and runs nothing again.** It copies what the Task's entry, the milestone evidence and the tool already hold.
+- **The case names the Milestone's pull request,** because its merge, which comes after this Step, ends the time the case measures.
 
 ### Result Recording
 
 | Field | Value |
 |---|---|
 | Purpose | Make the Milestone's record say what was delivered, in the same change that delivers it |
-| Accepts | The pull request, approved by the Manager |
+| Accepts | The pull request, with an Evaluation Case for each of the Milestone's Tasks |
 | Produces | The pull request, with the Milestone and its Tasks marked done |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
@@ -662,10 +685,11 @@ The Team lead never marks the Milestone done before the Manager approves.
 | Produces | The Milestone merged into its Batch Branch |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has seen that the last commit changes only the Milestone's entry and its Tasks' entries in the project's backlog, the pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
+| Done when | The Manager has seen that the commits made after its approval change only the Milestone's Evaluation Cases, and the Milestone's entry and its Tasks' entries in the project's backlog, and that each Task has its case file. The pull request is merged into the Batch Branch, the Milestone's remote branch is deleted, and the Team lead has been told |
 | Skills | none: the Step is a merge |
 
-The Team lead never merges its own pull request.
+- **The Team lead never merges its own pull request.**
+- **The merge keeps the Milestone's commits** in the Batch Branch's history. It is never a squash. The reason: each Evaluation Case names the commit its Task started from and the commit its Hidden Checks are read at, and a Replay starts from them, so they must stay reachable.
 
 ### Cleanup
 
@@ -955,7 +979,7 @@ The differences:
 - **Task Test 4 reads "one principle",** as [Task Cutting](#task-cutting) says for a Task that changes the Machinery.
 - **A criterion's proof** is its order's Behaviour Check, or, for a criterion about what a file says, the place in the file that says it.
 - **No Task Way is picked, and Task Way Choice does not run.** The reason: the Way Signals ask about code, and no test pins an instruction. Task Examination checks the Task Tests only.
-- **In Build, each Task runs Code Writing,** in which the Implementer writes the change to the Machinery, then Task Check and Commit.
+- **In Build, each Task runs Code Writing,** in which the Implementer writes the change to the Machinery, then Task Check and Commit. The Task's start is not written down, because such a Task gets no Evaluation Case.
 - **In Task Check and Commit,** a criterion whose proof is a Behaviour Check is checked by reading the change against the order. The Behaviour Check itself runs once, in Step 5, on the whole Repair Milestone.
 
 ### Form Check
@@ -1024,6 +1048,7 @@ The differences:
 - **The evidence** holds, in the place of the Proof Walk and the Review: each Form Check pass, with its brief word for word, its verdict and its count of findings; and for each order, its scenario and its rulings, or its Proven by Observation mark with the reason.
 - **In Diff Reading,** the Manager compares the diff with the orders and their Friction Reports, in place of the spec sections and the answers to the Way Signals.
 - **In Evidence Testing,** the Manager reads the rulings against the scenario, and may start a run again, in place of rerunning the Proof Walk.
+- **Evaluation Case Recording** writes one case for each scenario of the Behaviour Check, in place of one for each Task, as [Factory evaluation](../factory-evaluation.md#scenarios-of-a-behaviour-check) says. With no scenario it writes none. Pull Request Merge checks for those files in place of one for each Task.
 - **Result Recording** also marks done each order that this Repair Milestone finishes, and sets its Friction Report to Closed, as fixed, or to Watching. It marks done only the Tasks whose change is still on the branch: a Task whose change was taken off stays open with its order. For the Repair's last Milestone it also writes in the Pit Stop log that the Pit Stop has ended. Pull Request Merge allows those changes in the last commit.
 - **Cleanup Verification** lets the Team lead go only after the last Milestone of the Repair, as [Repair](#repair) says.
 - **A fix the Manager sends back** from Examine goes through the Form Check again, and through the Behaviour Check when a scenario reads the file it changes, in place of a new Round of Review. Those passes and runs count toward their limits. When none is left, the Manager checks the fix itself.

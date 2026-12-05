@@ -18,12 +18,12 @@ The Team lead lives for the whole Milestone and keeps its context.
 | Stage of [Delivery](../phases/delivery.md) | The Team lead |
 |---|---|
 | [Research](../phases/delivery.md#research) | Studies the Milestone, cuts the Tasks by the Task Tests, and picks each Task's Task Way by the Way Signals |
-| [Build](../phases/delivery.md#build) | Takes each Task through its Task Way: briefs the Implementer and the Tester, starts the Referee, acts on the Referee Verdict, then checks and commits the Task |
+| [Build](../phases/delivery.md#build) | Takes each Task through its Task Way: writes down the Task's start, briefs the Implementer and the Tester, starts the Referee, acts on the Referee Verdict, then checks and commits the Task |
 | [Harden](../phases/delivery.md#harden) | Sends the Edge-case Tester, has the gaps fixed, and sends the Polisher |
 | [Review](../phases/delivery.md#review) | Briefs a fresh Reviewer for each Round and has the findings fixed |
 | [Prove](../phases/delivery.md#prove) | Runs the full verification itself, writes the evidence, and opens the pull request |
 | [Examine](../phases/delivery.md#examine) | Has what the Manager sends back fixed |
-| [Close](../phases/delivery.md#close) | Records the result once the Manager has approved, and cleans up after the Manager's merge |
+| [Close](../phases/delivery.md#close) | Once the Manager has approved, writes the Evaluation Cases and then records the result, and cleans up after the Manager's merge |
 
 When the Manager tells it that another Release Batch was released, the Team lead takes the Batch Branch into the Milestone's branch before it goes on, as [Delivery's rule on the Batch Branch](../phases/delivery.md#delivery) says.
 
