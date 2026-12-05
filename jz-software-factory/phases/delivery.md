@@ -554,7 +554,7 @@ The evidence holds:
 - **The edge cases:** which were checked and how, and which were left out on purpose.
 - **The Review:** each Round's brief word for word, its verdict and its count of findings.
 - **Each Task's Task Way** and its count of Referee Rounds.
-- **A cost line for each agent the Team lead started,** an Engineer or not: its role, the Task it worked on when it worked on one, its model, and its tokens, its money, its tool calls, its duration and the size of its brief, as far as the tool reports them.
+- **A cost line for each agent the Team lead started,** an Engineer or not: its role, the Task it worked on when it worked on one, or, for a run or a judge of a Behaviour Check, its order and its side, its model, and its tokens, its money, its tool calls, its duration and the size of its brief, as far as the tool reports them.
 - **What a test cannot show,** such as a check done by hand, with what was seen.
 - **The decisions the Team lead took,** each with its reason.
 - **What is still open:** what is not done, not proven or put off, and where it goes.

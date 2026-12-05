@@ -7,10 +7,11 @@ The form for one Evaluation Case's file. [Factory evaluation](../factory-evaluat
 ## How it is used
 
 - **Who fills it:** the Team lead, in [Evaluation Case Recording](../phases/delivery.md#evaluation-case-recording).
-- **One file for each Task.** Copy the form for a Task into one file in the project's folder of Evaluation Cases, named after the Task's entry in the project's backlog. For a scenario of a Behaviour Check, copy the form for a scenario, and name the file after the entry of the scenario's Machinery Improvement Order.
+- **One file for each case.** Copy the form for a Task into one file in the project's folder of Evaluation Cases, named after the Task's entry in the project's backlog. For a scenario of a Behaviour Check, copy the form for a scenario, and name the file after the entry of the scenario's Machinery Improvement Order.
 - **Fill every cell.** Write "not reported" where the tool reports no number. Never estimate one.
 - **References and numbers only.** Nothing else goes in a cell, as [Factory evaluation](../factory-evaluation.md#where-a-case-lives) says.
 - **Only the Input table is ever given to a Replay.**
+- **"How it ended"** in the form for a scenario is one of the three ways [the Behaviour Check](../phases/delivery.md#behaviour-check) can end for an order.
 
 ## The form for a Task
 

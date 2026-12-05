@@ -16,7 +16,7 @@ Across the Release Batch the Manager keeps these, and nothing else:
 - Examining what each Phase produces.
 - Deciding on the owner's behalf.
 - Bringing the owner what only the owner decides, and recording the answer: the Triage Cards of each Pit Stop, and the Release Candidate.
-- The Batch Branch: cutting it, marking the picked Work Requests, and merging the main branch into it after another Release Batch's Release.
+- The Batch Branch: cutting it, marking the picked Work Requests, merging the main branch into it after another Release Batch's Release and telling its Team lead to take it in, and, after its own Release, telling the Manager of every other open Release Batch to do the same.
 - Merging: each Milestone into the Batch Branch, the Batch Branch into the main branch, and the pull requests that hold only records.
 - Reporting to the owner: a milestone report for each Milestone, an escalation when something cannot wait, and the closing report when the Release Batch ends.
 - The Agent Quick Triage of each Pit Stop.
@@ -125,6 +125,6 @@ To the owner:
 - The Release Candidate, for the deploy's yes.
 - An acceptance criterion that was merged without proof.
 
-Each of these is an escalation, except the last three. The Triage Cards reach the owner in Owner Decision, the Release Candidate in Deploy Approval, and the milestone report states the criterion.
+Three of these reach the owner in a place of their own: the Triage Cards in Owner Decision, the Release Candidate in Deploy Approval, and the criterion merged without proof in the milestone report. Each of the others is an escalation.
 
 To Planning: a Spec Correction, when a Team lead finds the spec wrong or missing a decision. The Manager starts the run of Planning for it. [Delivery](../phases/delivery.md) says what waits for it.
