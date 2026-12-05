@@ -3,6 +3,7 @@
 - **Status:** done
 - **Raised by:** team lead, TASK-17, 2026-12-05
 - **Decided by:** owner, 2026-12-05, accepted, with the manager's part added: a decision taken for one task goes to every team lead in the set at once. Changed in review: a task hands another its obligations through a file on `main` or through the manager, not through the other task's notes, because a task file changes only on its own branch. Carried out in the Company protocol's lifecycle step 1, by pull request #37
+- **Seen again:** 2026-12-05, team lead, TASK-19. The brief's shared list worked for what it named. Four shared answers arrived while the task ran, and two of them (the Pit Stop before Release, and how every role reports friction) arrived after the agent docs review had started; the second reopened a review that had approved, for two more rounds. A possible addition: shared answers that add text are gathered before either task's review starts, or the task that receives one late counts on one more round.
 
 ## Problem
 

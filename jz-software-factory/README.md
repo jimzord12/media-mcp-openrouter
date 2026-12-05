@@ -69,9 +69,12 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | How a Release Batch becomes an Approved Spec: the Planning Paths, the approver, the Size Score and the Batch Size Cap | [phases/planning.md](phases/planning.md) |
 | How an Approved Spec becomes the Milestone Map, and who approves it | [phases/decomposition.md](phases/decomposition.md) |
 | How one Milestone is delivered: the Milestone Flow, what a Task is, the Task Ways, the Proof Walk | [phases/delivery.md](phases/delivery.md) |
+| How a Release Batch becomes a live version: the Release Candidate, the owner's Deploy Approval, the merge into the main branch, the rollback, and what every other open Release Batch does after a Release | [phases/release.md](phases/release.md) |
+| How real use becomes Work Requests: the signal list, Signal Triage, a Blocker, and the Size Score a Work Request gets when it enters the Work Request Pool | [phases/feedback.md](phases/feedback.md) |
 | What the Manager does, decides and sends up | [roles/manager.md](roles/manager.md) |
 | What the Product Analyst does, decides and sends up | [roles/product-analyst.md](roles/product-analyst.md) |
 | What the Solutions Architect does, decides and sends up, and which technical choices are Stack Choices | [roles/solutions-architect.md](roles/solutions-architect.md) |
+| What the Release Engineer does, decides and sends up | [roles/release-engineer.md](roles/release-engineer.md) |
 | What a Team lead does, decides and sends up, and what its Milestone Notes hold | [roles/team-lead.md](roles/team-lead.md) |
 | What every Engineer does, and each Engineer's job | [roles/engineer.md](roles/engineer.md), then [roles/implementer.md](roles/implementer.md), [roles/tester.md](roles/tester.md), [roles/edge-case-tester.md](roles/edge-case-tester.md), [roles/polisher.md](roles/polisher.md) |
 | What the other agents a role starts do | [roles/referee.md](roles/referee.md), [roles/reviewer.md](roles/reviewer.md), [roles/scout.md](roles/scout.md) |

@@ -1,0 +1,20 @@
+# The factory design record names what each Phase produces, but not which branch holds it or who merges it
+
+- **Status:** proposed
+- **Raised by:** team lead, TASK-19, 2026-12-05
+
+## Problem
+
+TASK-19 wrote the Release and Feedback Phases from the design record. The record says the main branch holds released work only (R4) and that the Work Request Pool lives in the backlog (F), but not:
+
+- who cuts the Batch Branch, and when;
+- at which Step of Release the Batch Branch is merged into the main branch, and what the main branch holds after a rollback;
+- which branch holds records that belong to no batch (the pool, Feedback's signal lists, Friction Reports written outside Delivery), who merges them, and what picking a batch does to a pool entry.
+
+None of these was in the brief, and each was found one at a time: two before writing, three by the agent docs review. Each cost a question to the manager, and each answer added rules that the next review round then walked and found a further gap in. Of nine review rounds, rounds 2, 3, 5, 6 and 7 were spent mostly on consequences of those answers.
+
+## Proposal
+
+Before a task writes factory text from a design record, the team lead (or the manager, in the brief) walks every artefact the text will name and writes one line for each: which branch and file it lives on, who writes it, who merges it, and which later Step reads it. Lines the record cannot fill go to the manager in one message, before the first slice is written.
+
+Alternative considered: leave such gaps to the Switch. The reviewer rated them Material, because the Steps cannot be walked without them.

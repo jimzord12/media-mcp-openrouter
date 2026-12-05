@@ -25,6 +25,8 @@ The file of each Phase says what the Manager does in that Phase.
 
 The Product Analyst and the Solutions Architect run [Planning](../phases/planning.md), and the Solutions Architect runs [Decomposition](../phases/decomposition.md). The Manager starts and briefs both roles. In the two approval Stages, [Spec Approval](../phases/planning.md#spec-approval) and [Milestone Map Approval](../phases/decomposition.md#milestone-map-approval), it starts each Round's fresh Reviewer, examines the draft before the approver sees it, and is the approver where the Stage says so.
 
+Before Planning Intake starts, the Manager cuts the Release Batch's Batch Branch from the main branch, as [Planning](../phases/planning.md#planning) says.
+
 Two rules for those Stages are the Manager's:
 
 - **It keeps the count of Rounds.** The Manager starts each Round's Reviewer, so it knows the Round's number. It writes that number on the draft each time it starts a Reviewer, and reads it there when the work goes on in a new session. The reason: [the Approval Round Limit](../phases/planning.md#tunable-values) can only be kept if the count outlives the session that counted.
@@ -43,6 +45,22 @@ A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manag
 | [Close](../phases/delivery.md#close) | Merges the pull request into the Batch Branch, verifies the cleanup, and sends the milestone report |
 
 In Build, Harden and Prove the Manager takes part only when the Team lead brings it something: a question, or a Task to examine again.
+
+### Its part in Release
+
+The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md). The Manager:
+
+- Starts and briefs the Release Engineer once every Milestone of the Release Batch is through Delivery, its Pit Stop included, as [Release](../phases/release.md#release) says.
+- Examines the Release Candidate before the owner sees it, as [Release Readiness](../phases/release.md#release-candidate-examination) says.
+- Brings the Release Candidate to the owner and writes the owner's answer on it, as [Deploy Approval](../phases/release.md#deploy-decision) says.
+- Merges the Batch Branch into the main branch after the owner's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
+- Sends [the closing report](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
+- Writes the Friction Report of Release after the merge, from what the Release Engineer told it, by [the rule on friction met in Release](../phases/release.md#release).
+- As the Manager of an open Release Batch that is told of another batch's Release, merges the main branch into its own Batch Branch at once, by [the rule on the main branch](../phases/release.md#release).
+
+In Release the Manager decides whether the Release Candidate is ready for the owner, and how a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).
+
+In Release it sends up to the owner: the Release Candidate, for the deploy's yes; a value only the owner can set; a Release that would ship a rolled-back version, for the owner to decide whether it waits; a rollback, at once, as an escalation; and a rollback that itself failed, for the owner to decide what happens next.
 
 ### How it works with a Team lead
 
