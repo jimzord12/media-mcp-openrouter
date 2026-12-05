@@ -1,5 +1,5 @@
 ---
-id: DRAFT-4
+id: DRAFT-5
 title: 'Machinery Idea Draft: Local Factory Harness (after V1)'
 status: Draft
 assignee: []
