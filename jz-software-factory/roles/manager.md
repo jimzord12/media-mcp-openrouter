@@ -60,7 +60,7 @@ The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md)
 
 In Release the Manager decides whether the Release Candidate is ready for the owner, and how a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).
 
-In Release it sends up to the owner: the Release Candidate, for the deploy's yes; a value only the owner can set; a rollback, at once, as an escalation; and a rollback that itself failed, for the owner to decide what happens next.
+In Release it sends up to the owner: the Release Candidate, for the deploy's yes; a value only the owner can set; a Release that would ship a rolled-back version, for the owner to decide whether it waits; a rollback, at once, as an escalation; and a rollback that itself failed, for the owner to decide what happens next.
 
 ### How it works with a Team lead
 

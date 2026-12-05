@@ -184,7 +184,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Signal Collection | The Stage of Feedback that gathers what arrived since the last run. |
 | Raw Signal | One thing real use showed, with its source and a link: a user's issue, an error in the logs, or a note from the owner. |
 | signal list | The file that one run of Feedback writes: the time it collected up to, every Raw Signal of the run, and what became of each. |
-| Signal Triage | The Stage of Feedback that removes duplicates, reproduces each bug, and gives each Raw Signal a Planning Input Kind, an Impact and a Size Score before it enters the Work Request Pool. |
+| Signal Triage | The Stage of Feedback that removes duplicates, reproduces each bug, and gives each Raw Signal a Planning Input Kind, a Request Source, an Impact and a Size Score before it enters the Work Request Pool. |
 
 ## Factory evaluation
 
