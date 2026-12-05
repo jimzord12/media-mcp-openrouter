@@ -71,6 +71,8 @@ Three rules hold in every Stage:
 | Done when | Every Milestone this one depends on is merged into the Batch Branch |
 | Skills | none: the check reads the Milestone Map and the Batch Branch |
 
+A Milestone that fails this check does not start. The Manager takes up the next Milestone of the Milestone Map that passes it, or waits.
+
 ### Brief the Team lead
 
 | Field | Value |
@@ -85,6 +87,7 @@ Three rules hold in every Stage:
 
 The brief holds:
 
+- The role, with its file: [Team lead](../roles/team-lead.md).
 - The Milestone and the spec sections it delivers.
 - The decisions already made that the Team lead may not reopen.
 - The Batch Branch.
@@ -129,6 +132,8 @@ Tasks are cut here and not in Decomposition. The reason: Tasks cut long before t
 | Contains | none: a Step has no children |
 | Done when | Every acceptance criterion of the Milestone belongs to a Task, every Task passes the five Task Tests, and the Tasks number at most the Milestone Task Limit |
 | Skills | `planning-and-task-breakdown`. Without it, the Team lead lists what depends on what, then cuts Tasks until each passes the Task Tests |
+
+The Tasks are recorded under the Milestone's entry in the Milestone Map.
 
 The Task Tests. A Task that fails one is split, or merged with another.
 
@@ -190,6 +195,8 @@ The answers are one line each, so that they are quick to write and quick to chec
 | Contains | none: a Step has no children |
 | Done when | The Manager has checked each Task against the Task Tests and each answer to the Way Signals against the Task, and approves. What does not hold goes back to the Team lead, which cuts again |
 | Skills | none: the Step is checking the Tasks against the rules above |
+
+This Step runs again later for any Task that is cut again or whose criteria change: after a Spec Correction, after a Contract Side verdict on a Task worked Test First, or when a Task reaches the Referee Round Limit. Such a Task is not built further until the Manager has approved it again.
 
 ## Build
 
@@ -293,7 +300,7 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 
 - One verdict can hold failures on more than one side. Each side reworks its own.
 - After the rework, the Referee runs again: a new Referee Round.
-- **The limit.** A Task takes at most the Referee Round Limit of Referee Rounds. When the last one allowed is not green, no further Referee Round starts. The open failures go to the Team lead, which reads them itself and decides what changes: the contract, the cut of the Task, or an Engineer's brief. A Task that is cut again goes to the Manager first, as in [Examine the Tasks](#examine-the-tasks). The Task then runs its Task Way again from the Step that the decision changed, with its count of Referee Rounds started anew. The reason for the limit: a Task that does not settle has a fault that neither Engineer can see from its side.
+- **The limit.** A Task takes at most the Referee Round Limit of Referee Rounds. When the last one allowed is not green, no further Referee Round starts. The open failures go to the Team lead, which reads them itself and decides what changes: the contract, the cut of the Task, or an Engineer's brief. A Task that is cut again goes to the Manager first, as [Examine the Tasks](#examine-the-tasks) says. The Task then runs its Task Way again from the Step that the decision changed, with its count of Referee Rounds started anew. The reason for the limit: a Task that does not settle has a fault that neither Engineer can see from its side.
 
 ### Write the tests after the code
 
@@ -323,6 +330,8 @@ The Implementer may run this Step and Step 3b in one Assignment.
 
 In Contract First and Test First, the commit is the work the Referee joined: the Referee Verdict says where it is, and the Team lead brings it onto the Milestone's branch.
 
+What the Team lead finds wrong is not fixed outside the Task Way. In Contract First and Test First it goes back as the Referee Verdict's sides do: to the Implementer or to the Tester, and then through a new Referee Round. In Build then Test it goes back to the Implementer.
+
 A Task's evidence is light: the tests that pin its behaviour, and their result. The full evidence belongs to the Milestone and is gathered in [Harden](#harden) and [Prove](#prove).
 
 ## Harden
@@ -336,6 +345,8 @@ A Task's evidence is light: the tests that pin its behaviour, and their result. 
 | Contains | 1 Find the edge cases, 2 Do the Proof Walk, 3 Fix what Harden found, 4 Tidy the Milestone |
 | Done when | The tests and the Proof Walk are green on the tidied code |
 | Skills | none: the Steps name their skills |
+
+From this Stage on, the Engineers work on the Milestone's branch, one at a time. The Team lead checks each Engineer's change before the next Step starts, and the change is then a commit on the Milestone's branch.
 
 ### Find the edge cases
 
@@ -406,7 +417,7 @@ Tidying comes before Review, so that nothing reaches the Batch Branch that no Re
 | Accepts | The Milestone, hardened |
 | Produces | The Milestone, reviewed |
 | Run by | Team lead, with a fresh [Reviewer](../roles/reviewer.md) in each Round. The Manager runs the last Step |
-| Contains | 1 Brief a fresh Reviewer, 2 Review the Milestone, 3 Fix the findings, 4 Settle the findings still open. Steps 1 to 3 are one Round. Step 4 runs only when the Review Round Limit is reached |
+| Contains | 1 Brief a fresh Reviewer, 2 Review the Milestone, 3 Fix the findings, 4 Settle the findings still open. Steps 1 to 3 are one Round. Step 4 runs only when the last Round allowed did not approve |
 | Done when | A Round's Reviewer approves with no finding that must be fixed, or the Manager has settled every finding still open |
 | Skills | none: the Steps name their skills |
 | Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. At most the Review Round Limit |
@@ -449,8 +460,8 @@ The Team lead keeps each Round's brief word for word. It is part of the evidence
 | Done when | Every finding that must be fixed has a fix and a test that would have caught it, and the tests and the Proof Walk are green |
 | Skills | none: each fix is written from its finding |
 
-- This Step runs only when the Reviewer did not approve.
-- The Team lead takes an optional finding when it is cheap and clearly right.
+- This Step runs when the Reviewer did not approve. The last Round allowed is the exception: its findings go to Step 4 as they are.
+- The Team lead takes an optional finding when it is cheap and clearly right. One taken after an approval is fixed in this Step too, and the evidence names it, so that the Manager checks it in Examine.
 - When the Team lead believes a finding is wrong, it checks the finding by experiment and keeps the result as evidence. It does not argue with the finding in the next brief.
 
 ### Settle the findings still open
@@ -458,7 +469,7 @@ The Team lead keeps each Round's brief word for word. It is part of the evidence
 | Field | Value |
 |---|---|
 | Purpose | End a Review that does not converge, by a decision |
-| Accepts | The findings still open after the last Round allowed |
+| Accepts | The Reviewer's report of the last Round allowed, when it did not approve |
 | Produces | A decision on each open finding |
 | Run by | Manager |
 | Contains | none: a Step has no children |
@@ -585,7 +596,7 @@ The Manager asks of each proof:
 | Done when | Both lists are empty, and the Manager has approved and given the Team lead its summary of what was delivered |
 | Skills | none: the Step is a decision |
 
-What does not hold goes back to the same Team lead, as a message. The Team lead fixes it on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit.
+What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit. When no Round is left, the Manager checks the fix itself, as it does after [Settle the findings still open](#settle-the-findings-still-open).
 
 A criterion that the evidence itself lists as not proven is not a mismatch. The Manager decides whether the Milestone can be merged without that proof, and the milestone report tells the owner.
 
@@ -610,7 +621,7 @@ A criterion that the evidence itself lists as not proven is not a mismatch. The 
 | Produces | The pull request, with the Milestone and its Tasks marked done |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The last commit on the branch marks the Milestone and its Tasks done, checks the criteria the Manager confirmed, and records the Manager's summary |
+| Done when | The last commit on the branch marks the Milestone and its Tasks done in the Milestone's entry in the Milestone Map, checks the criteria the Manager confirmed, and records the Manager's summary |
 | Skills | none: the Step is one commit |
 
 The Team lead never marks the Milestone done before the Manager approves.
@@ -650,8 +661,10 @@ The Team lead never merges its own pull request.
 | Produces | The cleanup, verified by the Manager |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has itself listed the worktrees and the branches and found none of the Milestone's left, and no longer continues the Team lead |
+| Done when | The Manager has itself listed the worktrees and the branches, has removed the Team lead's own worktree, has found nothing else of the Milestone's left, and no longer continues the Team lead |
 | Skills | none: the Step lists what is left |
+
+The Team lead cannot remove the worktree it works in, so the Manager, which gave it that worktree, removes it. Anything else the Manager finds left goes back to the Team lead to remove.
 
 ### Send the milestone report
 

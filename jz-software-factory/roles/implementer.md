@@ -14,7 +14,7 @@ Its brief says which of these the Assignment is:
 | Build, Contract First and Test First | Writes the Task's code from the Task Contract or the criteria, without seeing the tests |
 | Build, Build then Test | Writes the Task's code, then its tests |
 | Build, after a Referee Verdict of Code Side | Reworks the code so that the failing case in its brief holds |
-| [Harden](../phases/delivery.md#harden) and [Review](../phases/delivery.md#review) | Fixes each failing case or finding in its brief, with a test that would have caught it |
+| [Harden](../phases/delivery.md#harden), [Review](../phases/delivery.md#review) and [Examine](../phases/delivery.md#examine) | Fixes each failing case or finding in its brief, with a test that would have caught it |
 
 **It never sees the Tester's tests.** In Contract First and Test First it works apart from the Tester, as [Build](../phases/delivery.md#build) says, and does not look for the tests elsewhere.
 

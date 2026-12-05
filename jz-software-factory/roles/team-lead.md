@@ -22,14 +22,14 @@ The Team lead lives for the whole Milestone and keeps its context.
 | [Harden](../phases/delivery.md#harden) | Sends the Edge-case Tester, has the gaps fixed, and sends the Polisher |
 | [Review](../phases/delivery.md#review) | Briefs a fresh Reviewer for each Round and has the findings fixed |
 | [Prove](../phases/delivery.md#prove) | Runs the full verification itself, writes the evidence, and opens the pull request |
-| [Examine](../phases/delivery.md#examine) | Fixes what the Manager sends back |
+| [Examine](../phases/delivery.md#examine) | Has what the Manager sends back fixed |
 | [Close](../phases/delivery.md#close) | Records the result once the Manager has approved, and cleans up after the Manager's merge |
 
 ### The agents it starts
 
 The Team lead starts every agent that works on its Milestone: the [Engineers](engineer.md), the [Referee](referee.md), the [Reviewer](reviewer.md) and any [Scout](scout.md). None of them starts an agent of its own. The reason: the factory then needs three levels of agents and no more, the Manager, the Team lead and the agents a Team lead starts.
 
-- **A brief is complete.** An agent sees only its brief. An Engineer's brief holds the goal, the files in scope, what done looks like, what is already decided or ruled out, the checks to run, the project's Rigor Level, and the context from the Team lead's research that the work needs. A Reviewer's brief holds less, by [its own rules](reviewer.md#how-a-reviewer-is-briefed).
+- **A brief is complete.** An agent sees only its brief. Every brief names the agent's role and its role file. An Engineer's brief also holds the goal, the files in scope, what done looks like, what is already decided or ruled out, the checks to run, the project's Rigor Level, and the context from the Team lead's research that the work needs. A Reviewer's brief holds less, by [its own rules](reviewer.md#how-a-reviewer-is-briefed).
 - **It checks what comes back,** by the rule that [a report is a claim](../phases/delivery.md#delivery).
 - **It answers its agents.** When an agent stops with a question, the Team lead answers from the Task, the spec and the code, and starts an agent again with the answer.
 
@@ -38,7 +38,8 @@ The Team lead starts every agent that works on its Milestone: the [Engineers](en
 The Team lead keeps the Milestone Notes: one page about the Milestone, for whoever reads the work later.
 
 - **They hold only four things:** the options that were rejected and why, the traps, what was left out on purpose, and how to prove the work.
-- **They never hold** how the work was done, or its status. The code and the commits say how. The Milestone's record says the status.
+- **They are one file on the Milestone's branch,** linked from the pull request, so that they are merged with the work they describe.
+- **They never hold** how the work was done, or its status. The code and the commits say how. The Milestone's entry in the Milestone Map says the status.
 - **They are brought up to date** each time a Task is committed.
 - **They are trimmed** before the pull request is opened, so that one page stays one page.
 

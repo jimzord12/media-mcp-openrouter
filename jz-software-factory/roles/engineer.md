@@ -8,7 +8,7 @@ This file holds what is true of every Engineer. Each Engineer's own file says wh
 
 | Engineer | Its job | Works during |
 |---|---|---|
-| [Implementer](implementer.md) | Writes a Task's code | Build, and the fixes of Harden and Review |
+| [Implementer](implementer.md) | Writes a Task's code | Build, and the fixes of every later Stage |
 | [Tester](tester.md) | Writes a Task's tests without seeing the code | Build |
 | [Edge-case Tester](edge-case-tester.md) | Looks for edge cases after the code exists, and does the Proof Walk | Harden |
 | [Polisher](polisher.md) | Tidies finished work without changing what it does | Harden |
