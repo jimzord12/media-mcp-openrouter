@@ -4,7 +4,7 @@ title: Write the factory's Delivery phase
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:02Z'
-updated_date: '2026-12-05T01:28:08Z'
+updated_date: '2026-12-05T01:35:12Z'
 labels: []
 dependencies:
   - TASK-16
@@ -64,4 +64,7 @@ Review (agent docs review; for this docs-only task it is the whole review loop),
 - Round 4: APPROVED, 0 Blocking, 0 Material, 6 Minor, 2 Notes. All eight taken after the verdict, as the reviewer worded them.
 
 Final verification, 2026-12-05: 19 factory files; status line on line 3 of each; 175 relative links and anchors resolve; LF only; delivery.md has 8 Stages and the Tunable Values Block, 32 Steps, each Step table with the seven fields in order; no limit written as a number in a sentence; 143 glossary rows, 0 duplicates. Behaviour check (RP1): none, nothing is in force.
+
+Manager's answers on the pull request, 2026-12-05: the Spec Correction wording is kept (only the Tasks that need the answer wait); the team lead's decisions are confirmed, the Task Contract writer included.
+Round 5 (agent docs review, at the manager's request, over the edits made after round 4): APPROVED, 0 Blocking, 0 Material, 3 Minor, 2 Notes. Nothing edited after it, so the branch holds no unreviewed text. Left open for the next reviewed change to these files: R5-1 a Test First Task whose criteria change at the Referee Round Limit is not named for re-examination; R5-2 'split, or merged' does not fit a Task that fails Task Test 3; R5-3 team-lead.md 'What it sends up' lacks the Task brought for re-examination.
 <!-- SECTION:NOTES:END -->
