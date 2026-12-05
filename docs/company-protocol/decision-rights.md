@@ -65,6 +65,7 @@ The owner has already said yes to these kinds of action, so none of them goes to
   During the task, a team lead asks the manager before removing one, because a copy or a stack may belong to a run still going.
 - **Smoke runs.** A run of [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong), whose teardown removes only what the run created. A team lead asks the manager before each run. The manager may approve all of a task's smoke runs at once, for example in the brief.
 - **The task's cleanup** at steps 10 and 11 of [the lifecycle](README.md#lifecycle-of-a-task): the task's worktree, its local branch, and its test artifacts. A team lead runs its step-10 cleanup without asking.
+- **The next batch of an approved plan.** When the owner has approved a piece of work and how it is split into batches, the manager plans and starts each next batch once the one before it is merged, without asking again. A step the plan itself gives to the owner, such as approving a merge, still goes to the owner.
 
 ## How the lists change
 
