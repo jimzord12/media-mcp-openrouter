@@ -27,7 +27,7 @@ The Team lead lives for the whole Milestone and keeps its context.
 
 When the Manager tells it that another Release Batch was released, the Team lead takes the Batch Branch into the Milestone's branch before it goes on, as [Delivery's rule on the Batch Branch](../phases/delivery.md#delivery) says.
 
-In every Stage, the Team lead writes a Friction Report for each friction it met and each one its agents name in their reports, on the Milestone's branch. Once it has recorded the Milestone's result, in [Close](../phases/delivery.md#close), the branch takes no more commits, unless [Pull Request Merge](../phases/delivery.md#pull-request-merge) sends the pull request back, so it tells the Manager of the friction instead, and the Manager writes the report. It does not fix the friction, except as [Delivery's rule on friction](../phases/delivery.md#delivery) allows.
+In every Stage, the Team lead writes a Friction Report for each friction it met and each one its agents name in their reports, on the Milestone's branch. Once it has recorded the Milestone's result, in [Close](../phases/delivery.md#close), the branch takes no more commits, so it tells the Manager of the friction instead, and the Manager writes the report. When [Pull Request Merge](../phases/delivery.md#pull-request-merge) sends the pull request back, the branch takes commits again until Result Recording runs again. It does not fix the friction, except as [Delivery's rule on friction](../phases/delivery.md#delivery) allows.
 
 ### Its part in Repair
 
