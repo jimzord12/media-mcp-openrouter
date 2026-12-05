@@ -4,7 +4,7 @@ title: Write the factory's Delivery phase
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:02Z'
-updated_date: '2026-12-05T01:00:50Z'
+updated_date: '2026-12-05T01:28:08Z'
 labels: []
 dependencies:
   - TASK-16
@@ -40,3 +40,28 @@ Scope: the Delivery phase: the Milestone Flow's eight Stages (DN) with the Manag
 5. Agent docs review loop, a fresh agent-docs-reviewer each round (up to 5 rounds), to APPROVED.
 6. Evidence (decision ID to file and heading), pull request, report to the manager.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Assumptions and decisions (team lead, 2026-12-05):
+- The team lead wrote the files itself: prose that needs the whole design record in context. Independence comes from a fresh read-only coverage checker and a fresh agent-docs-reviewer each round. No tester by mutation, no polisher: docs only.
+- Setup: commit identity checked (noreply). Docker, pnpm, npm ci and a test database skipped: nothing is built or tested. Installed skills restored.
+- Task Way shape: no new template level. Build is one Stage with fixed Steps; each Task Way is a row of a table under Build that says which Steps it runs. Build repeats in Rounds, one Task each.
+- Owner Needed mark: Delivery stays hollow. Only Review is hollow (the owner decides a finding that is a real risk, after the Review Round Limit). To be read again when the Pit Stop is written.
+- Tunable Values in phases/delivery.md: Milestone Task Limit 8 (manager: Delivery owns it, Decomposition links), Task Criteria Limit 5, Task File Limit 8, Referee Round Limit 3, Review Round Limit 3 (from today's protocol), Milestone Report Picture Limit 6 (P8 "five or six"), Factory Default Task Way Contract First.
+- Gaps in the record filled by the team lead: the Implementer writes the Task Contract in an Assignment of its own (W1 names no writer; the Team lead examines it). The Way Signals set the loosest Way a Task may take, whatever the project's Default Task Way; when unsure, the stricter reading. W2's "in addition" for Build then Test is read as "signals 1 to 3 are all no". "The Tester never sees the code" is read as the code the Implementer writes for the Task. After the Referee Round Limit the Team lead decides what changes and the Way runs again. The Referee edits neither side. Review findings are "must be fixed" or "optional" (no new severity terms). A Task whose cut or criteria change is examined again by the Manager.
+- Spec Correction: Tasks that need the answer wait until the corrected spec is approved; Tasks the answer cannot change go on. The record's table cell says "spec edit before the Milestone continues": for the manager to confirm.
+- New role file roles/engineer.md holds what is true of every Engineer, so the four Engineer files do not repeat it. Reviewer and Scout files are written generically, because other Phases start them too.
+- Glossary: added Milestone Notes and milestone evidence; trimmed rule clauses from Manager, Team lead, Tester, Referee, Edge-case Tester, Polisher, Task Tests; brought Test First and Proof Walk in line with Delivery. No rows for Step names (manager's decision).
+- Left out on purpose: Backlog as the place of record and P7's attach command and size limits (the Factory Core names no tool or project); the cost line's stage two; "Task notes becomes Backlog notes" (declined in TASK-16); the context-window sizes (T1 leaves token counts out).
+
+Review (agent docs review; for this docs-only task it is the whole review loop), 2026-12-05:
+- Coverage check (fresh read-only agent, files against both records and the templates): mapping complete; 10 disagreements and the form departures answered (fixed, or kept as a listed decision).
+- Round 1: FINDINGS, 0 Blocking, 7 Material, 4 Minor. All fixed.
+- Round 2: FINDINGS, 0 Blocking, 5 Material, 4 Minor. All fixed. Deferred: the link to Planning's file and how long a Spec Correction waits (TASK-17); which file each role reads at start (the Switch).
+- Round 3: FINDINGS, 0 Blocking, 2 Material, 3 Minor. All fixed.
+- Round 4: APPROVED, 0 Blocking, 0 Material, 6 Minor, 2 Notes. All eight taken after the verdict, as the reviewer worded them.
+
+Final verification, 2026-12-05: 19 factory files; status line on line 3 of each; 175 relative links and anchors resolve; LF only; delivery.md has 8 Stages and the Tunable Values Block, 32 Steps, each Step table with the seven fields in order; no limit written as a number in a sentence; 143 glossary rows, 0 duplicates. Behaviour check (RP1): none, nothing is in force.
+<!-- SECTION:NOTES:END -->
