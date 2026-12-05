@@ -1,10 +1,10 @@
 ---
 id: TASK-16
 title: Write the factory skeleton, templates and glossary
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T00:24:00Z'
-updated_date: '2026-12-05T00:51:59Z'
+updated_date: '2026-12-05T00:54:28Z'
 labels: []
 dependencies: []
 documentation:
@@ -24,9 +24,9 @@ Scope: the jz-software-factory/ README (what the factory is, Factory Core versus
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 jz-software-factory/ holds a README, the four templates and a glossary, each marked not in force until the switch
-- [ ] #2 Every term the design record coins has exactly one glossary definition, and the templates match A5 to A7 field for field
-- [ ] #3 The agent docs review approves the change
+- [x] #1 jz-software-factory/ holds a README, the four templates and a glossary, each marked not in force until the switch
+- [x] #2 Every term the design record coins has exactly one glossary definition, and the templates match A5 to A7 field for field
+- [x] #3 The agent docs review approves the change
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -66,3 +66,9 @@ Round 4 (agent docs review): APPROVED, 0 Blocking, 0 Material, 4 Minor (all four
 Manager's instruction before round 4: glossary entries that are plain English dropped: approver, live version, Rollback Plan. The manager confirmed decisions 1 to 8 and the name Tunable Values Block.
 Final verification, 2026-12-05: 8 factory files; status line on line 3 of each; all relative links and heading anchors resolve; LF only; 131 glossary terms, 0 duplicates. Behaviour check (RP1): none, nothing is in force.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wrote the JZ Software Factory skeleton in jz-software-factory/: README (the Switch, Factory Core versus Project Choices, the five Phases and their Handovers), writing conventions (status line, Tunable Values Block, Owner Needed Marker), the Process Element, Phase, Stage, Step and Project Choices templates, and a glossary of 131 terms. Nothing is in force until the Switch. Agent docs review approved in round 4. 'Metadata block' is renamed Tunable Values Block. Open items move to TASK-17 and TASK-18.
+<!-- SECTION:FINAL_SUMMARY:END -->
