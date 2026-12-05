@@ -1,10 +1,10 @@
 ---
 id: TASK-19
 title: Write the factory's Release and Feedback phases
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T07:35:36Z'
-updated_date: '2026-12-05T08:27:26Z'
+updated_date: '2026-12-05T08:30:40Z'
 labels: []
 dependencies: []
 documentation:
@@ -23,9 +23,9 @@ Scope: the Release phase (R3: Release Readiness, Deploy Approval, Deploy and Ver
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Release and Feedback are written as Phase files on the templates, with the Release Engineer's role file
-- [ ] #2 R3, R4, F1 and R5's pool-entry scoring are carried, and the Impact levels each have a meaning
-- [ ] #3 The agent docs review approves the change
+- [x] #1 Release and Feedback are written as Phase files on the templates, with the Release Engineer's role file
+- [x] #2 R3, R4, F1 and R5's pool-entry scoring are carried, and the Impact levels each have a meaning
+- [x] #3 The agent docs review approves the change
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -67,4 +67,12 @@ Evidence:
 - Behaviour check (RP1): none, nothing is in force.
 
 Open: the Impact link and two friction links resolve only once TASK-20 is on main; TASK-20's delivery.md and team-lead.md need a link to release.md for the Batch Branch catch-up; README's "Release starts when the last Milestone is merged" (TASK-20); the glossary's Friction Report row (TASK-20); manager.md's own lists do not hold its Release duties (R3-6, R8-5); what a Product Analyst does with a records pull request that holds more than records (R9-5); R9-1 to R9-4; routing to a project's deploy procedure, issue tracker and logs (the Switch).
+
+Manager's approval (2026-12-05): criteria 1 and 3 confirmed. Criterion 2 confirmed with this note: the part 'each Impact level has a meaning' is met by the link to TASK-20's scale in phases/delivery.md, which resolves once TASK-20 merges. Round 9's Minor findings R9-1 to R9-4, the manager.md lists (R3-6, R8-5) and R9-5 go to TASK-21's brief; the text is not changed here. TASK-19 merges first; TASK-20 rebases on it and adds the cross links.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wrote the factory's Release phase (Release Readiness, Deploy Approval, Deploy and Verify: 13 Steps, the Batch Branch merged into main by the Manager after the owner's yes, rollback and a failed Release) and Feedback phase (Signal Collection and Signal Triage: 7 Steps, the Size Score at pool entry, a Blocker told to the owner at once, no replies to users), with the Release Engineer role, in jz-software-factory/. Records kept outside any Release Batch live on the main branch and arrive by records-only pull requests. Nothing is in force until the Switch. Agent docs review approved in round 9. The Impact meanings are TASK-20's and are linked.
+<!-- SECTION:FINAL_SUMMARY:END -->
