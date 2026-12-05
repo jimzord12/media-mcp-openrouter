@@ -169,7 +169,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Repair Milestone | A Milestone that carries out Machinery Improvement Orders. Repair's Team lead cuts it, and owns every Repair Milestone of its Repair. The orders take the place of the spec. For a change to the Machinery, the Form Check and the Behaviour Check take the place of Harden and Review. |
 | Form Check | The review of a change to the Machinery for its form: the right file, no duplication, something an agent can act on. A fresh Reviewer runs it. |
 | Behaviour Check | The proof that a change to the Machinery changes what agents do: the situation that went wrong is staged, and fresh agents run it on the old instructions and on the new ones, with a judge ruling on each run. |
-| Proven by Observation | How a Machinery Improvement Order is proven when its situation cannot be staged: its Friction Report is set to Watching, and the next Pit Stop checks whether the friction came back. |
+| Proven by Observation | How a Machinery Improvement Order is proven when a Behaviour Check cannot prove it: its Friction Report is set to Watching, and the next Pit Stop checks whether the friction came back. |
 
 ## Release
 

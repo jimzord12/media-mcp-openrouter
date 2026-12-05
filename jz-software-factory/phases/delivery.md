@@ -88,7 +88,7 @@ Four rules hold in every Stage:
 | Produces | The Milestone, confirmed ready to start |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | Every Milestone this one depends on is merged into the Batch Branch, and no line of the Pit Stop log lacks its mark that the Pit Stop has ended |
+| Done when | Every Milestone this one depends on is merged into the Batch Branch, and every line of the Pit Stop log carries the mark that its Pit Stop has ended |
 | Skills | none: the check reads the Milestone Map and the Batch Branch |
 
 A Milestone that fails this check does not start. The Manager takes up the next Milestone of the Milestone Map that passes it, or waits.
@@ -730,12 +730,21 @@ The Pit Stop starts here, when Close ends. This Stage is quick and rough: the Ma
 | Major | The result is right, but reaching it costs much more than it should, or needs a way around |
 | Minor | A small cost or an annoyance |
 
-Two more ratings, which only the Pit Stop uses:
+**Complexity and Risk**, two more ratings, which only the Pit Stop uses:
 
 - **Complexity**, how much work the fix is: Small, one Task; Medium, one Milestone; Large, more than one Milestone.
 - **Risk**, how far a wrong fix spreads: Low, one role or one Step; Medium, several roles, or one Phase; High, every agent, or the whole factory.
 
-**Catch-up.** A Pit Stop is a Catch-up when the Pit Stop log shows that, counting this one, the Pit Stops since the last Catch-up, or since the log began, have reached the Pit Stop Catch-up Interval. It is also a Catch-up when the inbox holds more open Friction Reports than the Pit Stop Catch-up Inbox Limit. In a Catch-up nothing is left to wait and nothing is skipped: the Pit Stop Triage Card Limit does not hold, every open Friction Report that the Manager does not close or decline becomes a Triage Card, the outcome Skip is not offered, and Owner Decision leaves no open Friction Report. The reason: a queue that is only ever skimmed from the top grows without end.
+**Catch-up.** In a Catch-up nothing is left to wait and nothing is skipped. The reason: a queue that is only ever skimmed from the top grows without end.
+
+- **When.** A Pit Stop is a Catch-up in either of two cases:
+  - The Pit Stop log shows that the Pit Stops since the last Catch-up, this one counted, have reached the Pit Stop Catch-up Interval. Before the first Catch-up, they are counted from the log's first line.
+  - The inbox holds more open Friction Reports than the Pit Stop Catch-up Inbox Limit.
+- **What changes.**
+  - The Pit Stop Triage Card Limit does not hold.
+  - Every open Friction Report that the Manager does not close or decline becomes a Triage Card.
+  - The outcome Skip is not offered.
+  - Owner Decision leaves no open Friction Report.
 
 **The states of a Friction Report.** Each Friction Report is in one of four states, written on the report itself:
 
@@ -884,7 +893,9 @@ The Manager shows the cards one at a time. Each shows what happened, its ratings
 - **It merges like any Milestone,** into the Batch Branch, so the changed Machinery is what the batch's next Milestone works by.
 - **No Pit Stop follows a Repair Milestone.** Friction met during Repair is written as Friction Reports, as in any Milestone, and waits for the next Pit Stop. Friction that the Team lead meets before its first branch exists is written on that branch once it is cut.
 - **A fix that is code is delivered as code.** When an order's fix is code, such as a script or a tool, the Team lead cuts it as a Milestone of its own. It takes that Milestone through the Milestone Flow from Research to Close, as written, in place of Steps 3 to 6. Its tests and its Proof Walk prove it: the Form Check and the Behaviour Check are for changes to the Machinery. In everything else it is a Repair Milestone: Repair Briefing is its brief, its orders stand where the spec sections do, no Pit Stop follows it, and its Result Recording marks its orders done and closes their Friction Reports as fixed, as [Repair Milestone Closing](#repair-milestone-closing) says.
-- **Two things hold for every Milestone of a Repair,** whichever of the two ways it goes. The Team lead cuts its branch from the Batch Branch at the start of its Round, so that it holds the ones merged before it, and its first commit there gives the Milestone its entry in the project's backlog, with its orders, marked as under way. And Cleanup Verification lets the Team lead go, and removes its worktree, only after the last one.
+- **Two things hold for every Milestone of a Repair,** whichever of the two ways it goes:
+  - The Team lead cuts its branch from the Batch Branch at the start of its Round, so that it holds the ones merged before it. Its first commit there gives the Milestone its entry in the project's backlog, with its orders, marked as under way.
+  - Cleanup Verification lets the Team lead go, and removes its worktree, only after the last one.
 - **A change to a skill is a change to the Machinery,** and goes through Repair. [The Step Template](../templates/step-template.md#changing-or-adapting-a-skill) says which changes those are.
 
 **It uses the Milestone Flow.** A Repair Milestone goes through the Stages of the Milestone Flow above, with three of them replaced:
@@ -972,7 +983,7 @@ The differences:
 | Produces | The Repair Milestone, each of its orders proven, marked for observation, or left for the next Pit Stop with its change taken off the branch |
 | Run by | Team lead, with the fresh agents it starts |
 | Contains | none: a Step has no children |
-| Done when | For each order with a scenario, the old side is red and the new side is green, and the scenario and every ruling are committed on the Repair Milestone's branch. Each other order is marked as Proven by Observation, with its reason, or the Manager has decided it at the Behaviour Check Attempt Limit |
+| Done when | Each order is in one of three cases. It is proven: its old side is red, its new side is green, and its scenario and every ruling are committed on the Repair Milestone's branch. Or it is marked as Proven by Observation, with its reason. Or the Manager has decided it at the Behaviour Check Attempt Limit |
 | Skills | none: the Step starts runs and judges and reads their rulings |
 
 - **The two sides.** The old side is the Machinery at the commit the Repair Milestone's branch was cut from. The new side is the Machinery at the branch's last commit.
