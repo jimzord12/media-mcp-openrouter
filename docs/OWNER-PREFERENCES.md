@@ -14,7 +14,7 @@ How the owner wants to be spoken to. The manager follows this in every reply to 
 
 Make them impossible to miss:
 
-- Start the line with an emoji and put the question in bold, for example `🔴 **Decision needed:** …`.
+- Start the line with an emoji and put the question in bold, for example `❓ **Decision needed:** …`.
 - One decision per reply, with the options and the manager's recommendation.
 - Say what is blocked until the owner answers, and what continues meanwhile.
 
