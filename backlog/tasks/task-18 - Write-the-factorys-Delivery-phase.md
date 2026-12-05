@@ -1,9 +1,10 @@
 ---
 id: TASK-18
 title: Write the factory's Delivery phase
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:02Z'
+updated_date: '2026-12-05T01:00:50Z'
 labels: []
 dependencies:
   - TASK-16
@@ -28,3 +29,14 @@ Scope: the Delivery phase: the Milestone Flow's eight Stages (DN) with the Manag
 - [ ] #2 The Task definition, the three Task Ways with their signals, and the Tester, Referee and Edge-case Tester match T1, T2, W1, W2, B1 and DN
 - [ ] #3 The agent docs review approves the change
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Slice 1: phases/delivery.md - the Phase, its Tunable Values Block, the eight Milestone Flow Stages and their Steps on the TASK-16 templates (DN, M6, D1, D3, T1, T2, W1, W2, B1, R4, P1-P8), with the marked place for the Pit Stop.
+2. Slice 2: roles/ - manager, team-lead, engineer (shared rules), implementer, tester, referee, edge-case-tester, polisher, reviewer, scout.
+3. Slice 3: README routing rows; glossary edits in place (Milestone Notes added; rule clauses trimmed from entries whose owning file now exists).
+4. Fresh read-only coverage check of the files against the design record and the templates; fix gaps.
+5. Agent docs review loop, a fresh agent-docs-reviewer each round (up to 5 rounds), to APPROVED.
+6. Evidence (decision ID to file and heading), pull request, report to the manager.
+<!-- SECTION:PLAN:END -->

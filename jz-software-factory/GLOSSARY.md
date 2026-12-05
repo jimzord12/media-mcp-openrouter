@@ -49,7 +49,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Term | Means |
 |---|---|
 | owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy. |
-| Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts and briefs the other roles, examines what each Phase produces, decides on the owner's behalf, merges and reports. It hands off hands-on work. |
+| Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts the other roles, examines what they produce, and decides. |
 | Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
 | Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. |
 | Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone, is its Context Bank, and cuts its Tasks. |
@@ -57,7 +57,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Engineer | An agent a Team lead starts for one Assignment. It gets one brief, does one job and returns one report. |
 | Implementer | The Engineer that writes a Task's code. |
 | Tester | The Engineer that writes a Task's tests from the Task Contract or the criteria, without seeing the code. It works during Build. |
-| Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. It is started by the Team lead, beside those two Engineers and not above them. |
+| Referee | The agent that joins the Implementer's code and the Tester's tests, runs them, and tells the Team lead whose side each failure is on. |
 | Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. It works during Harden. |
 | Polisher | The Engineer that tidies finished work without changing what it does. It works during Harden. |
 | Reviewer | A fresh, independent agent that reviews finished work and never edits it. |
@@ -77,7 +77,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Size Score | A number for how big one Work Request is, counted in the factory's own units of work: Tasks and Milestones. |
 | Milestone | One deliverable piece of a spec: one branch, one pull request and one full review, owned by one Team lead and made of Tasks. It delivers something a Proof Walk can show. |
 | Task | The smallest piece of a Milestone that one Engineer can finish and prove alone. It passes the Task Tests. |
-| Task Tests | The checks a Team lead runs on every Task it cuts: one outcome, few criteria and each one testable, each criterion names its proof, a small footprint, and it stands alone once merged. |
+| Task Tests | The five checks a Team lead runs on every Task it cuts, to show that one Engineer can finish and prove the Task alone. |
+| Milestone Notes | The Team lead's one page about a Milestone, for whoever reads the work later. |
 | Assignment | One Engineer started once: one brief in, one report out. |
 | Idea Draft | An idea nobody has yet met as a problem, kept as a draft until the owner takes it up. A Product Idea Draft is about the software, a Machinery Idea Draft about the factory. |
 
