@@ -4,7 +4,7 @@ title: Write the factory's Planning and Decomposition phases
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:01Z'
-updated_date: '2026-12-05T01:25:33Z'
+updated_date: '2026-12-05T01:35:02Z'
 labels: []
 dependencies:
   - TASK-16
@@ -78,4 +78,11 @@ Decisions taken in the check and the review (team lead; for the manager to confi
 - No Size Score 5 anchor row: the Split Size Score row carries it, so one cell changes it.
 Open for other tasks: delivery.md (TASK-18) owns the Milestone Task Limit and should link Planning's rule that a Spec Correction only corrects; the Manager's role file should point at its duties in Planning and Decomposition; Feedback (batch 2) scores a Work Request when it enters the pool, by Planning's scale; where a spec file and the project's backlog live is not yet a Project Choice.
 Final verification, 2026-12-05: 12 factory files; status line on line 3 of each; LF only; all relative links and heading anchors resolve except decomposition.md -> delivery.md#tunable-values (TASK-18's file, expected); planning.md 1 Phase, 5 Stages, 15 Steps; decomposition.md 1 Phase, 3 Stages, 8 Steps; every element has the seven base fields in order and Contains matches its child headings; 9 Stack Choice categories. Behaviour check (RP1): none, nothing is in force.
+
+After the manager's examination of the pull request, 2026-12-05:
+- Approval Round Limit (3) added as a Tunable Value in phases/planning.md; both approval Stages name it; glossary row added.
+- Spec Writing stays filled on Planning's Stage diagram: the Assumptions Check runs on every Planning Path with the owner (P2: 'Stage 4 needs the owner for the assumptions check'), and the README's filled Planning depends on it. Reported to the manager.
+- Round 4 (on that change): FINDINGS, 0 Blocking, 1 Material, 4 Minor, 3 Notes. Material and Minors fixed.
+- Round 5 (on that change): APPROVED, 0 Blocking, 0 Material, 2 Minor, 1 Note. R5-1 taken after the verdict as worded; R5-2 declined (the rule stays in one place); R5-3 left for the Manager's role file (TASK-18): whose yes is recorded when the owner decides past the limit on a path the Manager approves, and who keeps the Round count.
+- Verification rerun: 12 files, LF only, all links resolve except the expected delivery.md one.
 <!-- SECTION:NOTES:END -->

@@ -108,7 +108,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Capability Map | The list of independent capabilities in a request, written before the spec when a request holds several. |
 | Draft Spec | What Spec Writing produces: a spec in which every success criterion can be tested, not yet approved. |
 | Spec Approval | The Stage of Planning in which a fresh Reviewer looks for gaps and criteria that cannot be tested, and then the approver says yes. |
-| Approval Round Limit | The most Rounds an approval Stage runs without the approver's yes before the owner decides how it goes on. |
+| Approval Round Limit | The most Rounds Spec Approval or Milestone Map Approval runs without the approver's yes before the owner decides how it goes on. |
 | Approved Spec | What Planning produces: one spec file in the repository, with the approver's explicit yes. |
 
 ## Decomposition
