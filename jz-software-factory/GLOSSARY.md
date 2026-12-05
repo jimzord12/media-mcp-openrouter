@@ -59,7 +59,6 @@ The terms are grouped by where they are used. Each term appears once.
 | Edge-case Tester | The Engineer that looks for edge cases after the code exists and does the Proof Walk. It works during Harden. |
 | Polisher | The Engineer that tidies finished work without changing what it does. It works during Harden. |
 | Reviewer | A fresh, independent agent that reviews finished work and never edits it. |
-| approver | Whoever must say an explicit yes before a Stage ends: the owner or the Manager, as the Stage says for each path. |
 | Scout | A read-only agent that a role starts to look something up while it researches. |
 | Release Engineer | The role that runs the Release Phase. |
 
@@ -166,11 +165,9 @@ The terms are grouped by where they are used. Each term appears once.
 | Term | Means |
 |---|---|
 | Release | The fourth Phase: it makes one Release Batch live as one version. "A Release" is one run of it. |
-| live version | The software as it is deployed and in use: what Release produces. |
-| Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the Rollback Plan. |
-| Release Candidate | What Release Readiness produces: the checked batch with its release notes and its Rollback Plan. |
-| Rollback Plan | The written steps that take the live service back to the version before, used when a deploy fails. |
-| Deploy Approval | The Stage of Release in which the owner reads the release notes and the Rollback Plan and says yes. |
+| Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the rollback plan. |
+| Release Candidate | What Release Readiness produces: the checked batch with its release notes and its rollback plan. |
+| Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes. |
 | Approved Release | What Deploy Approval produces: the Release Candidate with the owner's yes and its version tag. |
 | Deploy and Verify | The Stage of Release that deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
 
