@@ -38,8 +38,8 @@ Working record of the design conversation started from [the session prompt](arch
 | RP1 | How Repair work is reviewed and proven | A review for form plus a behaviour check for effect, in section RP. | Agreed (option A) |
 | SK1 | How an installed skill is adapted | A committed overlay skill under a new name, in section SK. | Agreed |
 | B1 | The blind Tester and the Referee | The owner's design, in section B. The Referee is a sibling of the Engineers: three levels (option A). | Agreed |
-| S10 | New subject: Factory evaluation | Added by the owner, last on the list. See section S10. | In discussion |
-| E1 | What an evaluation case is, and when capture starts | Section E1. | Proposed, owner to confirm |
+| S10 | New subject: Factory evaluation | Added by the owner, last on the list. See sections S10 and E1. | Agreed (E1); experiment details open |
+| E1 | What an evaluation case is, and when capture starts | Section E1. | Agreed |
 | X1 | After version 1: slots with supported presets | The owner's idea, recorded as Backlog DRAFT-1. Not acted on now. | Parked |
 | P2 | Planning Stages | Five Stages, and which ones each input kind runs; see below. Option Shaping is required (the owner's change), except for a Bug Report, whose fix options are a technical choice for Delivery. | Agreed |
 | A9 | Owner Needed marker | Every diagram of the factory marks each node the owner takes part in: a filled dot at the left of the box when the owner is always needed, a hollow dot when only on some paths. | Agreed (the owner's request) |
@@ -409,9 +409,9 @@ Before the switch: the M3 spike (Codex app) and the owner's review of the Delive
 
 S9 clarified for the owner: `jz-software-factory/` is a directory in this repository, not a separate repository. Until the switch, agents keep working by `docs/company-protocol/`. The switch happens between batches, with no Milestone running, and changes only agent-facing files: `AGENTS.md` and `CLAUDE.md` point at the framework, the agent profiles are updated and the new roles added, Media MCP's Project Choices are filled in, and the old protocol files are retired. Product code is untouched. Reverting that one pull request restores today's protocol. Moving the framework to its own repository later stays possible.
 
-## E1. What an evaluation case is (proposal)
+## E1. What an evaluation case is (agreed)
 
-E1, proposed: every Task the factory works becomes a **case**, captured as it is worked, with no extra run.
+E1, agreed: every Task the factory works becomes a **case**, captured as it is worked, with no extra run.
 
 - **The input:** the Task (its criteria, contract and Way) and the commit it started from.
 - **The hidden checks:** the tests that were merged with it, after the Referee and the review. A replay never sees them; they judge its result.
@@ -422,3 +422,15 @@ Capture starts at the switch, because only then do Tasks have this format. After
 Where it lives: a case file per Task in the repository, holding numbers and references only, never transcripts or private output.
 
 Open for the experiment design later: how many runs per setting (noise), and whether token counts can be read reliably from both tools (to check before relying on them).
+
+Hidden checks, as explained to the owner: a replay writes its own code and its own tests, so its own tests cannot judge it. It is judged instead by the tests merged in the real run, already approved and never shown to the replay. Contract First keeps those tests usable, because the contract fixes the names and shapes a replay must use.
+
+## Where the session ended (2026-12-05)
+
+All ten subjects are decided. Still open:
+
+- **M3 spike:** can the owner talk to an agent another agent started, in the Codex app. The owner runs it.
+- **Delivery Stage names:** the owner's review.
+- **A4 self-improvement:** deferred by the owner.
+- **S10 experiment details:** runs per setting, and whether both tools give reliable token counts (to check before relying on cost numbers).
+- **Writing it in (S9):** waits for the owner's go-ahead; then two batches in `jz-software-factory/`, then the switch.
