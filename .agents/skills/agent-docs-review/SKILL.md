@@ -49,7 +49,8 @@ round one.
 3. **Fix** every Blocking and Material finding; decide Minor and Note on merit and write the
    disposition down.
 4. **Repeat** with a new reviewer and the next round's lead lenses until the verdict is APPROVED,
-   or the round limit is reached (`references/loop.md`).
+   or the round limit is reached (`references/loop.md`). Fixes taken after an approval get a
+   short round (`references/loop.md`, "When to stop").
 5. **Report** the loop as one table: round, lead lenses, verdict, what was fixed or declined.
 
 ## What the reviewer is given
