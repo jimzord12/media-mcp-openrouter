@@ -49,14 +49,21 @@ round one.
 3. **Fix** every Blocking and Material finding; decide Minor and Note on merit and write the
    disposition down.
 4. **Repeat** with a new reviewer and the next round's lead lenses until the verdict is APPROVED,
-   or the round limit is reached (`references/loop.md`).
+   or the round limit is reached (`references/loop.md`). Fixes taken after an approval get a
+   short round (`references/loop.md`, "When to stop").
 5. **Report** the loop as one table: round, lead lenses, verdict, what was fixed or declined.
 
 ## What the reviewer is given
 
 - The intent: the feedback or behaviour the change is meant to produce, in the requester's own
   words where they exist, with the example that triggered it.
-- The change: the diff, or the list of touched paths and the project root.
+- The change: a file holding the diff, with the list of touched paths and the project root. The
+  reviewer has no shell, so it cannot produce the diff itself. Commit the change, run
+  `git fetch`, then save `git diff origin/<default branch>...HEAD` (`origin/main` in most
+  projects) with no path filter to a file outside the repository, so no edit is left out and
+  nothing unrelated comes in.
+- For a short round (`references/loop.md`, "When to stop"), that it is one, with the diff of the
+  fixes only.
 - The round number and the two lead lenses for the round.
 - Every earlier round's report with the author's disposition of each finding.
 - Decisions already settled that the review may not reopen.

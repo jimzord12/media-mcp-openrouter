@@ -68,4 +68,4 @@ Inside a Backlog task this review runs beside [the task review loop](company-pro
 | 5 | A change to existing agent docs. Also the limit when the brief names none |
 | 10 | A new document set, such as a new protocol or several new files written together, or a rewrite of many existing files |
 
-The skill's notice after round six goes to the manager. When the limit is reached without approval, the open findings go up to the manager, as in the task review loop.
+The skill's notice after round six goes to the manager. A finding the skill defers goes on the team lead's `OPEN:` line with the task it goes to; when the manager is the author, in its next milestone report. When the limit is reached without approval, the open findings go up to the manager, as in the task review loop.
