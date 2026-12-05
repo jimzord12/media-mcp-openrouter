@@ -4,7 +4,7 @@ title: Switch the project to the JZ Software Factory
 status: To Do
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-05T21:45:15Z'
+updated_date: '2026-12-05T22:08:37Z'
 labels: []
 dependencies:
   - TASK-19
@@ -34,4 +34,6 @@ Batch 3, the Switch (decision S9): the one pull request that puts the factory in
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-05, manager, owner's decisions to carry into the Switch: (1) Succession, replacing open PR #16 (closed): when a Manager or Team lead nears its context limit, checked before it starts the next Task or Milestone, it writes its state into the files the factory already keeps, and a fresh session of the same role continues from them; approval one level up (the owner for a Manager, the Manager for a Team lead). (2) Handoff note: the outgoing session also commits a short HANDOFF-NOTE.md on its branch with only what the files do not say (the exact next action, open questions, work in flight); the successor deletes it in its first commit after taking over; Git history keeps it. Write both into roles/manager.md and roles/team-lead.md. (3) Where the project's backlog, Machinery Friction Inbox and Evaluation Cases live become Project Choices. (4) The brief rules added to the Company protocol on 2026-12-05 (round limit 5 or 10, design-record rule, records map, shared list for parallel tasks) and the pre-approvals in decision rights must survive the Switch.
+
+2026-12-06, manager, owner's decision on PR #29: the explanation pages in docs/explain/ (the Delivery Cycle Three-Minute Overview HTML and the Delivery Cycle Explainer HTML) show today's protocol. At the Switch, update them to the factory or mark them out of date, as docs/CONVENTIONS.md's 'Explanation pages' says.
 <!-- SECTION:NOTES:END -->
