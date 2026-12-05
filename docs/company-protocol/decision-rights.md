@@ -64,6 +64,7 @@ The owner has already said yes to these kinds of action, so none of them goes to
 
   During the task, a team lead asks the manager before removing one, because a copy or a stack may belong to a run still going.
 - **Smoke runs.** A run of [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong), whose teardown removes only what the run created. A team lead asks the manager before each run. The manager may approve all of a task's smoke runs at once, for example in the brief.
+- **Cloudflare tunnels for a test.** The manager opens a temporary Cloudflare quick tunnel, which needs no Cloudflare account, to a service running on this machine, so a client outside it can reach the service during a test, and stops the tunnel, and the service behind it, when the test ends or before its session ends. The reason: the address is temporary and ends with the test. The test's line on data still applies: the tunnel exposes only a service whose data and keys the test created, never one holding real provider keys or data the work did not create. A tunnel that needs a Cloudflare sign-in stays on the owner's list.
 - **The task's cleanup** at steps 10 and 11 of [the lifecycle](README.md#lifecycle-of-a-task): the task's worktree, its local branch, and its test artifacts. A team lead runs its step-10 cleanup without asking.
 
 ## How the lists change
