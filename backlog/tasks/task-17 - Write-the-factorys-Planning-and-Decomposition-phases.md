@@ -57,7 +57,7 @@ Decisions taken by the manager on the owner's behalf (2026-12-05):
 Decisions taken by the team lead:
 - What one Step hands the next inside a Stage is described in plain words, under the same glossary rule (the team lead's extension of the manager's line, to avoid coining about 20 more terms).
 - Rules live under the element that applies them, because a Phase file may hold no ## heading but Stages and Tunable values: Size Score under Request Classification, the cap under Batch Size Check, the paths table under Planning Path Selection, approvers under the two approval Stages. The Stack Choice rule lives in roles/solutions-architect.md (it is about who decides).
-- Spec Approval and Milestone Map Approval repeat in Rounds with no limit: the record gives none, and adding a number would add a Tunable Value the record does not hold.
+- Spec Approval and Milestone Map Approval repeat in Rounds. Replaced by the manager at the pull request: the Rounds are bounded by one Tunable Value, the Approval Round Limit (3), owned by phases/planning.md; past it the Manager takes what is still open to the owner. Reason: no limit is an unbounded loop.
 - Strictest path: the paths table is ordered strictest first; a mixed batch takes its highest row; each request's part of the spec keeps its own kind's form. Mixed batch approver in Decomposition: the owner if any Feature, Enhancement or Performance input is present.
 - A Work Request with the top Size Score is split by the Product Analyst and the owner picks which parts stay (the record says only 'split it first').
 - The examined Draft Spec goes to the Manager after the fresh Reviewer and before the approver (M6); the size re-check runs first in Spec Approval so a split happens before review.
