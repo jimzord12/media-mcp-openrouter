@@ -405,7 +405,7 @@ The size: almost every agent doc changes (the Company protocol, decision rights,
 
 Under A, the writing is itself a batch run by today's protocol: this record is its spec; each Milestone goes through the agent docs review, and RP1's behaviour check where a scenario can be staged. A first Milestone order: the framework skeleton, the templates (A5, A6) and the glossary; Planning and Decomposition with their roles; Delivery (Task, Task Ways, Referee); Release, Feedback, batch branches and the batch cap; the Pit Stop, Repair and skills; then the switch.
 
-Before the switch: the M3 spike (Codex app) and the owner's review of the Delivery Stage names.
+Before the switch: the M3 spike (Codex app). The Delivery Stage names are agreed (section DN).
 
 S9 clarified for the owner: `jz-software-factory/` is a directory in this repository, not a separate repository. Until the switch, agents keep working by `docs/company-protocol/`. The switch happens between batches, with no Milestone running, and changes only agent-facing files: `AGENTS.md` and `CLAUDE.md` point at the framework, the agent profiles are updated and the new roles added, Media MCP's Project Choices are filled in, and the old protocol files are retired. Product code is untouched. Reverting that one pull request restores today's protocol. Moving the framework to its own repository later stays possible.
 
@@ -430,7 +430,14 @@ Hidden checks, as explained to the owner: a replay writes its own code and its o
 All ten subjects are decided. Still open:
 
 - **M3 spike:** can the owner talk to an agent another agent started, in the Codex app. The owner runs it.
-- **Delivery Stage names:** the owner's review.
 - **A4 self-improvement:** deferred by the owner.
 - **S10 experiment details:** runs per setting, and whether both tools give reliable token counts (to check before relying on cost numbers).
 - **Writing it in (S9):** waits for the owner's go-ahead; then two batches in `jz-software-factory/`, then the switch.
+
+## DN. Delivery Stage names (agreed, 2026-12-05)
+
+The owner agreed the Milestone Flow's eight Stage names from `docs/drafts/machinery-design-2026-12-04.md`: Brief, Research, Build, Harden, Review, Prove, Examine, Close.
+
+"Tester" had come to mean two jobs. Agreed: the blind Tester (B1) works inside Build and keeps the name **Tester**; Harden's role, which finds edge cases after the code exists and does the Proof Walk, is renamed **Edge-case Tester**.
+
+Where the Task Ways act: the Team lead picks each Task's Way in Research, when it cuts the Tasks (W2's signals). Build runs it: Contract First and Test First bring the blind Tester and the Referee into Build; Build then Test leaves the Implementer writing its own tests. Harden, Review and the Stages after are the same for every Way.
