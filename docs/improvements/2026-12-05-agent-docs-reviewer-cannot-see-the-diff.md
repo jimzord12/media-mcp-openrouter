@@ -2,6 +2,7 @@
 
 - **Status:** proposed
 - **Raised by:** team lead, TASK-19, 2026-12-05
+- **Seen again:** 2026-12-05, team lead, TASK-20. All ten rounds said the same under "Not checked", each read thirteen files whole at about 100,000 tokens a round, and some compared by eye with the main checkout, which is only right while that checkout sits on `origin/main`. The brief's hand-written list of what changed was wrong once (eight new Tunable Values where there were seven), and only round 9 noticed.
 
 ## Problem
 
