@@ -77,13 +77,13 @@ Each Step of this Stage hands on what it accepted with what it added, so the Man
 |---|---|
 | Purpose | Pin the one commit whose code the rest of Release checks, approves and deploys |
 | Accepts | Every Milestone of the Release Batch, merged into its Batch Branch |
-| Produces | The Batch Branch, cut: one commit that holds every Milestone and the main branch, with the project's checks green on it |
+| Produces | The Batch Branch, cut: one commit that holds every Milestone and every Release the main branch holds, with the project's checks green on it |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
 | Done when | Every Milestone of the Milestone Map is marked done in the project's backlog and merged into the Batch Branch, the Pit Stop after each has ended, the Batch Branch holds every Release that the main branch holds, and the project's checks are green on the Batch Branch's last commit |
 | Skills | none: the Step is a check of the branch and a run of the checks |
 
-- **The Release Engineer merges nothing.** The Batch Branch already holds the main branch, because its Manager merges the main branch in after every Release. When it does not, the Release Engineer tells the Manager, which merges.
+- **The Release Engineer merges nothing.** The Batch Branch already holds every Release the main branch holds, because its Manager merges the main branch in after every Release. When it lacks one, the Release Engineer tells the Manager, which merges. Records that the main branch gained since then are no missing merge.
 - **A check that fails is a fault in the software.** It goes to the Manager, as [the rule on product code](#release) says.
 
 ### Pre-launch Checklist
@@ -221,6 +221,8 @@ A no goes back to Release Readiness with the owner's reason, which runs again fr
 | Contains | none: a Step has no children |
 | Done when | The main branch holds the tagged commit and differs from it only in records kept outside any Release Batch, and the Batch Branch is deleted |
 | Skills | none: the Step is a merge |
+
+Before merging, the Manager checks that the main branch holds no Release that the tagged commit lacks. When it does, another Release Batch was released meanwhile, and the Release Candidate is void, as [Deploy Approval](#deploy-approval) says: nothing is merged.
 
 The merge changes nothing of its own. The Batch Branch already holds every Release, so what the main branch gains is exactly the tagged commit. Where the main branch holds no newer record, the merge is a fast-forward.
 

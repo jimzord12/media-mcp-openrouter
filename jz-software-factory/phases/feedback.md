@@ -21,7 +21,7 @@ What it feeds:
 
 - **Feedback never picks a Release Batch.** The owner does. Feedback only fills the Work Request Pool.
 - **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use. The entries and the signal lists are kept on the main branch. An entry marked there as taken by a Release Batch is no longer in the Work Request Pool: it belongs to that batch.
-- **The Product Analyst merges its own records.** It puts the entries and the signal list on the main branch in one pull request, which it merges itself after checking that the diff holds records only, as [Release](release.md#release) says of records that belong to no Release Batch.
+- **The Product Analyst merges its own records.** It puts the entries and the signal list on the main branch in one pull request, with a Blocker's entry going first in a pull request of its own, which it merges itself after checking that the diff holds records only, as [Release](release.md#release) says of records that belong to no Release Batch.
 - **Friction met in Feedback** becomes a Friction Report in the Machinery Friction Inbox, which the Product Analyst writes itself and puts in the same pull request. The reason: Feedback has no Manager to write it, and the next Batch Branch, cut from the main branch, carries the report into its first Pit Stop.
 - **A Blocker goes to the owner at once,** as [Signal Classification](#signal-classification) says. Everything else waits in the Work Request Pool until the owner picks a Release Batch.
 
@@ -132,7 +132,7 @@ Each Step of this Stage hands on the signal list with what it added. A Raw Signa
 | Done when | Each new Raw Signal that reports a fault has its reproduction recorded, or is marked "not reproduced" with what was tried |
 | Skills | `debugging-and-error-recovery`. Without it: follow the reported steps on a local stack with synthetic data until the fault shows, and record the shortest steps that show it |
 
-- **The local stack runs the live version's code.** The reason: the fault was reported against the live version, which the main branch may be ahead of.
+- **The local stack runs the live version's code:** the version tag the live service runs. After a rollback whose fix is not released, that is not the last version tag on the main branch. The reason: the fault was reported against the live version, which the main branch may be ahead of.
 - **Synthetic data only,** never a user's data or account. The reason: no user's data may enter the Work Request Pool, and the reproduction is the evidence that does.
 - **A fault that could not be reproduced is not closed for that reason alone.** It goes on, marked "not reproduced", so that the owner still sees it and can judge it.
 
