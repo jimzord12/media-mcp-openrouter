@@ -6,7 +6,7 @@ The form for a Step. A Step is a Process Element: [the Process Element Template]
 
 ## What a Step adds
 
-No field. A Step has the eight base fields and nothing more.
+No field. A Step has the base fields and nothing more.
 
 ## What a Step narrows
 

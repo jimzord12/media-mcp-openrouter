@@ -7,7 +7,7 @@ The form for a project's Project Choices: the few things a project chooses for i
 ## How a project uses it
 
 - Copy the form below into one file in the project, outside the factory's directory. The project's root instruction file points at it.
-- Fill every Value cell. The choices are a [Tunable Values Block](../writing-conventions.md#tunable-values-block), and its rules apply.
+- Fill every Value cell. The choices are a [Tunable Values Block](../writing-conventions.md#tunable-values-block), and its rules apply. A change to a value also updates its line under "Why these choices".
 - Keep the rows as they are. The rows of the form are the full list of Project Choices, and this file owns that list. A project does not add a row: a new kind of choice is a change to the Factory Core, made in this template.
 
 ## The form
@@ -21,7 +21,7 @@ What this project chooses within the JZ Software Factory.
 
 | Name | Value | Meaning |
 |---|---|---|
-| Skill Pack | <the pack and where it is installed from, or "none"> | The agent skills this project installs. A Step whose skill is not among them runs without it |
+| Skill Pack | <the pack and where it is installed from, or "none"> | The agent skills this project installs |
 | Default Task Way | <one Task Way> | The Task Way a Team lead starts from for each Task. The Delivery Phase says when another may be picked. One of the Task Ways in the factory glossary |
 | Rigor Level | <the level, in a word or two> | How much robustness the work must buy. "What the Rigor Level means here" says what it covers |
 

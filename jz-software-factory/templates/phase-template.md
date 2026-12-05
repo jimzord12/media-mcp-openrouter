@@ -6,7 +6,7 @@ The form for a Phase. A Phase is a Process Element: [the Process Element Templat
 
 ## What a Phase adds
 
-No field. A Phase has the eight base fields and nothing more.
+No field. A Phase has the base fields and nothing more.
 
 ## What a Phase narrows
 

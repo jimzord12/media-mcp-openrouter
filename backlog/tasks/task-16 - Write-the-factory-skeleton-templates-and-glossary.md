@@ -4,7 +4,7 @@ title: Write the factory skeleton, templates and glossary
 status: In Progress
 assignee: []
 created_date: '2026-12-05T00:24:00Z'
-updated_date: '2026-12-05T00:27:05Z'
+updated_date: '2026-12-05T00:46:55Z'
 labels: []
 dependencies: []
 documentation:
@@ -51,4 +51,14 @@ Assumptions and decisions (team lead, 2026-12-05):
 - The design record's "metadata block" is named Tunable Values Block (naming rule: the name says what the block holds); the glossary records the old name.
 - Decision IDs and dates stay out of the factory files (they are standing files); the mapping from decision IDs lives in the task evidence and the pull request.
 - "Flow" (Delivery Cycle > Flow > Stage > Step) is not a template level: A6 gives Phase > Stage > Step. The glossary defines Flow as a named run of Stages inside a Phase; TASK-18 decides how Delivery writes it.
+
+Review (agent docs review, the task review loop for this docs-only task), 2026-12-05:
+- Coverage check (fresh read-only agent, design record against glossary and templates): no duplicate terms, A5 fields match in name, order and content; gaps fixed (approver, closing report, Form Check, live version added; several definitions reworded to stay within the record).
+- Round 1: FINDINGS, 0 Blocking, 6 Material, 6 Minor. All fixed except the "Task notes" name (declined).
+- Round 2: FINDINGS, 0 Blocking, 4 Material, 3 Minor. All fixed or deferred to TASK-18 (how Delivery writes Task Ways and Flows; Delivery's Owner Needed mark).
+- Round 3: FINDINGS, 0 Blocking, 1 Material, 6 Minor. All fixed. Three rounds without approval: taken to the manager.
+Decisions taken in review:
+- A Step names the skill the Factory Core is written with; a project whose Skill Pack lacks it runs the Step's "without it" line; naming another skill is a Factory Core change (the design record parks per-project slots, X1).
+- Owner Needed marks on the Phase diagram: Planning filled, Decomposition and Delivery hollow, Release filled, Feedback none.
+- Skills on a Phase or Stage says "none: the Steps name their skills" (A7: skills live on Steps).
 <!-- SECTION:NOTES:END -->

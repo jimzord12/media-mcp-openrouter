@@ -32,11 +32,11 @@ Every Phase, Stage and Step is written with the fields of [the Process Element T
 
 ## Tunable Values Block
 
-A Tunable Value is a number, a limit or a default that someone may want to change, for example to try whether another value works better. The factory keeps such a value out of its sentences and puts it in a Tunable Values Block: a short table near the top of the file whose rule uses the value.
+A Tunable Value is a number, a limit or a default that someone may want to change. The factory keeps such a value out of its sentences and puts it in a Tunable Values Block: the short table near the top of a file that holds the Tunable Values the file's rules use.
 
 The reason: a value written into prose ends up in several sentences and several files, and changing it means finding them all. A value in one block is changed in one cell.
 
-A Tunable Value can change without changing the factory's shape. A count that defines the shape, such as the number of Phases, the fields of a template or the skills a Step may use, is a rule and stays in its sentence.
+A Tunable Value can change without changing the factory's shape. A count that defines the shape, such as the number of Phases, the number of fields in a template or the most skills a Step may use, is a rule and stays in its sentence.
 
 The block looks like this. The row is an invented example.
 
@@ -65,6 +65,8 @@ A project's own choices are written the same way, from [the Project Choices Temp
 
 Every diagram of the factory shows where the owner is needed. Each node the owner takes part in carries a dot at the left of its label.
 
+The reason: the owner's attention is the scarcest thing in the factory. A reader must see at a glance where the factory stops and waits for the owner.
+
 | Mark | Means |
 |---|---|
 | ● (filled dot) | The owner is always needed here. |
@@ -79,6 +81,3 @@ Every diagram of the factory shows where the owner is needed. Each node the owne
   ```markdown
   Legend: ● the owner is always needed. ○ the owner is needed only on some paths. No dot: the owner takes no part.
   ```
-
-
-The reason: the owner's attention is the scarcest thing in the factory. A reader must see at a glance where the factory stops and waits for the owner.

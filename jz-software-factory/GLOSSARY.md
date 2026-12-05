@@ -7,7 +7,7 @@ Every term the JZ Software Factory coins, with its one definition. A definition 
 ## Rules for terms
 
 - **A term explains itself.** Someone who was away for weeks must understand it without asking. Prefer the longer name that carries its context: "Work Request Pool", not "the pool".
-- **One definition for each term, here.** Other factory files use the term as written here and do not define it again.
+- **One definition for each term, here.** Other factory files use the term as written here and do not define it again. The one exception: the section that describes a term may open with this file's definition, word for word.
 - **Only the factory's own terms.** A term is listed when the factory coined it, or when it is an ordinary word the factory uses in a narrower sense, such as "Task". Ordinary words in their ordinary sense are not listed.
 - **A new term arrives with its definition.** A change that coins a term adds it here in the same change. The reviewer of that change checks the new term against this file: no second name for a thing that has one, no second meaning for a name in use.
 - **Write a term exactly as shown here, capitals included.** Most terms carry capitals, so a reader can tell "a Task" from a task in the ordinary sense. A few are shown without, such as "owner", and are written without.
@@ -22,10 +22,10 @@ The terms are grouped by where they are used. Each term appears once.
 | JZ Software Factory | The framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. |
 | Factory Core | The part of the factory that is the same in every project and never names one. |
 | Project Choices | The few things a project chooses for itself, kept outside the factory's directory. The Project Choices Template lists them. |
-| Skill Pack | The set of agent skills a project installs. A Project Choice. A Step that names a skill the pack does not hold runs without it. |
+| Skill Pack | The set of agent skills a project installs. |
 | Overlay Skill | A skill adapted from an installed one: a new skill, committed, under a new name, that says which installed skill and version it starts from and what it changes. The installed skill stays untouched. |
-| Rigor Level | How much robustness the work must buy. A Project Choice. |
-| The Switch | The one pull request that puts the factory in force in a project: the instruction files point at the factory, and what the project worked by before is retired. |
+| Rigor Level | How much robustness the work must buy. |
+| The Switch | The one pull request that puts the factory in force in a project: the project's instruction files point at the factory's directory, and what the project worked by before is retired. |
 | Machinery | The files that tell agents how to work: instructions, skills and agent profiles. The factory itself is Machinery. |
 | Process Element | A Phase, a Stage or a Step. All three are described with the same fields. |
 | Process Element Template | The base fields every Process Element is described with. |
@@ -38,8 +38,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Round | One pass of a Stage that repeats. |
 | Flow | A named run of Stages that is used as one unit, such as the Milestone Flow. |
 | Handover | The one thing a Process Element hands to the next: what the first produces and the second accepts. |
-| Tunable Value | A number, a limit or a default that someone may want to change. It has a name and lives in one Tunable Values Block. |
-| Tunable Values Block | The short table near the top of a file that holds the Tunable Values the file's rules use. Sentences name a value from it and never repeat the value. |
+| Tunable Value | A number, a limit or a default that someone may want to change. |
+| Tunable Values Block | The short table near the top of a file that holds the Tunable Values the file's rules use. |
 | Owner Needed Marker | The dot on a diagram's node that shows the owner is needed there: filled when always, hollow when only on some paths. |
 
 ## Roles
@@ -49,7 +49,7 @@ The terms are grouped by where they are used. Each term appears once.
 | owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy. |
 | Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts and briefs the other roles, examines what each Phase produces, decides on the owner's behalf, merges and reports. It hands off hands-on work. |
 | Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
-| Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs Decomposition's survey and slicing. |
+| Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. |
 | Team lead | The role that owns one Milestone from its plan to its merged pull request. It supervises the Milestone, is its Context Bank, and cuts its Tasks. |
 | Context Bank | The Team lead's second job: it researches the Milestone first and hands each Engineer the context that Engineer needs. |
 | Engineer | An agent a Team lead starts for one Assignment. It gets one brief, does one job and returns one report. |

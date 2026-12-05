@@ -10,7 +10,7 @@ Every term of the factory is defined once, in [the glossary](GLOSSARY.md).
 
 ## The Switch
 
-The Switch is the one pull request that puts the factory in force in a project: the project's instruction files point at this directory, and what the project worked by before is retired. Reverting that pull request restores it.
+The Switch is the one pull request that puts the factory in force in a project: the project's instruction files point at the factory's directory, and what the project worked by before is retired. Reverting that pull request restores it.
 
 Until the Switch, every file here carries, directly under its title, the status line shown in [the writing conventions](writing-conventions.md#status-line).
 
@@ -67,9 +67,9 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | The form for a Phase, a Stage or a Step | [templates/phase-template.md](templates/phase-template.md), [templates/stage-template.md](templates/stage-template.md), [templates/step-template.md](templates/step-template.md) |
 | The form for a project's own choices | [templates/project-choices-template.md](templates/project-choices-template.md) |
 
-Two folders are reserved for files that are not written yet. A file added there gets its row in the table above in the same change.
+Two folders hold the Phases and the roles. A file added there gets its row in the table above in the same change.
 
-| Folder | Will hold | Written from |
+| Folder | Holds | Written from |
 |---|---|---|
 | `phases/` | One file for each Phase, named after it (`phases/planning.md`). The file describes the Phase, then each of its Stages, then each Stage's Steps. | The Phase, Stage and Step Templates |
-| `roles/` | One file for each role, named after it (`roles/team-lead.md`): what the role does, what it decides, and what it sends up. | No template yet |
+| `roles/` | One file for each role, named after it (`roles/team-lead.md`): what the role does, what it decides, and what it sends up. | No template |
