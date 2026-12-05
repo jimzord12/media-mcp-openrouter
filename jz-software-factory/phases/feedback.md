@@ -20,12 +20,13 @@ Who runs it and when:
 What it feeds:
 
 - **Feedback never picks a Release Batch.** The owner does. Feedback only fills the Work Request Pool.
-- **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use. The entries and the signal lists are kept on the main branch, and the Product Analyst puts them there in a pull request that holds records only, which it merges itself, as [Release](release.md#release) says of records that belong to no Release Batch. An entry marked there as taken by a Release Batch is no longer in the Work Request Pool: it belongs to that batch.
+- **The Work Request Pool lives in the project's backlog,** as draft entries, beside the Product Idea Drafts. Each Work Request links back to where its Raw Signal came from. The reason: one pool, in the tool the agents already use. The entries and the signal lists are kept on the main branch, and the Product Analyst puts them there in a pull request that holds records only, which it merges itself after checking that the diff holds records only, as [Release](release.md#release) says of records that belong to no Release Batch. An entry marked there as taken by a Release Batch is no longer in the Work Request Pool: it belongs to that batch.
 - **A Blocker goes to the owner at once,** as [Signal Classification](#signal-classification) says. Everything else waits in the Work Request Pool until the owner picks a Release Batch.
 
 How the run is kept:
 
 - **Each run writes one signal list:** a file kept with the project's backlog, named by the time the run collected up to, so that the last run's list is the one whose name sorts last. It holds the time the run collected up to, every Raw Signal of the run, and, after Signal Triage, what became of each. The Steps below write on it in turn, and each Step reads there what the Steps before it wrote.
+- **Every Raw Signal on a finished signal list ends in one of three ways.** In the Work Request Pool: it became a Work Request, and the list names its entry. Merged: it repeated a Work Request or another Raw Signal, and the list names which. Closed: it asks for no change to the software, and the list gives the reason. On the way a Raw Signal is marked "new" until it ends, and one that reports a fault may also be marked "not reproduced", which travels with it as its evidence.
 - **"Since the last run" means since the time on the last run's signal list.** The first run, which finds no signal list, collects everything that exists.
 
 What Feedback does not do:
