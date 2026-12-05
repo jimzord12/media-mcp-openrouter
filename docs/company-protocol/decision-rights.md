@@ -33,7 +33,7 @@ When none applies, the role the next section gives it to decides, records or rep
 | Role | Decides | Sends up |
 |---|---|---|
 | Engineer | How to do the work its brief describes, inside the files the brief names. | Everything else, to the agent that started it, in its report. |
-| Team lead | Inside its task: the slices and their order, how the code is built within the plan and the spec, which engineers to send and what their briefs say, which Optional review findings to take, and its step-10 cleanup. | To the manager: a choice that adds scope, a dependency, or a tool the spec does not name; a challenge to its brief; what "Pre-approved" says it asks for; review findings still open after three rounds; and anything the test or the owner's list catches. |
+| Team lead | Inside its task: the slices and their order, how the code is built within the plan and the spec, which engineers to send and what their briefs say, which Optional review findings to take, and its step-10 cleanup. | To the manager: a choice that adds scope, a dependency, or a tool the spec does not name; a challenge to its brief; what "Pre-approved" says it asks for; task review findings still open after three rounds, or agent docs review findings still open at its round limit; and anything the test or the owner's list catches. |
 | Manager | Across tasks, on the owner's behalf, including major technical decisions: design, libraries and tools, refactors, task order, how to split work, which review findings to take, and everything under "Pre-approved". | To the owner: the owner's list, and anything the test catches. |
 | Owner | The owner's list, and anything else the owner chooses to decide. | |
 

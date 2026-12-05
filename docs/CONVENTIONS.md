@@ -61,4 +61,11 @@ A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.m
 
 When the change alters something an Explainer HTML in `docs/explain/` shows, update that page in the same pull request. A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 
-Inside a Backlog task this review runs beside [the task review loop](company-protocol/README.md#review-loop), and its open findings go up after three rounds the same way.
+Inside a Backlog task this review runs beside [the task review loop](company-protocol/README.md#review-loop). Its round limit is 5 or 10, and the manager's brief names it by the size of the change:
+
+| Round limit | For |
+|---|---|
+| 5 | A change to existing agent docs. Also the limit when the brief names none |
+| 10 | A new document set, such as a new protocol or several new files written together, or a rewrite of many existing files |
+
+The skill's notice after round six goes to the manager. When the limit is reached without approval, the open findings go up to the manager, as in the task review loop.

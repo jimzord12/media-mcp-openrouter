@@ -1,7 +1,8 @@
 # Two tasks that write sibling factory files in parallel share rules that neither brief settles
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** team lead, TASK-17, 2026-12-05
+- **Decided by:** owner, 2026-12-05, accepted, with the manager's part added: a decision taken for one task goes to every team lead in the set at once. Changed in review: a task hands another its obligations through a file on `main` or through the manager, not through the other task's notes, because a task file changes only on its own branch. Carried out in the Company protocol's lifecycle step 1, by pull request #37
 
 ## Problem
 
