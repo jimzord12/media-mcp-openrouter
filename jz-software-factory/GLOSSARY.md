@@ -153,17 +153,23 @@ The terms are grouped by where they are used. Each term appears once.
 | closing report | The Manager's last report, when its Release Batch ends. |
 | escalation | Any other report to the owner. |
 | Pit Stop | The Flow that follows each Milestone Flow and looks after the Machinery, from Agent Quick Triage to Repair. |
-| Friction Report | One finding of friction met during a Milestone, in one file. |
-| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop. |
-| Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every Friction Report, quickly and roughly. |
-| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. The Pit Stop's description says what each level means. |
+| friction | Anything in the Machinery or the tools that cost the work time or quality. A fault in the product is not friction. |
+| Friction Report | One finding of friction met in the work, in one file. It is in one of four states: Open, Ordered, Watching, Closed. Agent Quick Triage's description says what each state means. |
+| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop: a folder in the project's repository. |
+| Pit Stop log | The one file in the Machinery Friction Inbox that lists every Pit Stop: the Milestone it followed, whether it was a Catch-up, and whether it has ended. |
+| Catch-up | A Pit Stop in which nothing may be left to wait: every open Friction Report is decided. |
+| Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every open Friction Report, quickly and roughly, by its Impact, its Complexity and its Risk. |
+| Impact | How much a Friction Report or a Raw Signal hurts. One of, from worst to least: Blocker, Critical, Major, Minor. Agent Quick Triage's description says what each level means. |
+| Complexity | How much work the fix for a Friction Report is. One of: Small, Medium, Large. Agent Quick Triage's description says what each level means. |
+| Risk | How far a wrong fix for a Friction Report would spread. One of: Low, Medium, High. Agent Quick Triage's description says what each level means. |
 | Triage Card | One rated Friction Report as it is shown to the owner, with the Manager's recommended outcome. |
-| Owner Decision | The Stage of the Pit Stop in which the owner decides each Triage Card. |
-| Machinery Improvement Order | A decided Triage Card as work to do: a change to the Machinery, with the Pit Stop it is due in. |
+| Owner Decision | The Stage of the Pit Stop in which the owner decides each Triage Card, with one of four outcomes: Fix Now, Schedule, Skip, Decline. Its description says what follows each outcome. |
+| Machinery Improvement Order | A decided Triage Card as work to do: a change to the Machinery, with its outcome and the Pit Stop it was made in, which together say when it is due. |
 | Repair | The Stage of the Pit Stop in which a Team lead carries out the Machinery Improvement Orders that are due. |
+| Repair Milestone | A Milestone that carries out Machinery Improvement Orders. Repair's Team lead cuts it, and owns every Repair Milestone of its Repair. The orders take the place of the spec. For a change to the Machinery, the Form Check and the Behaviour Check take the place of Harden and Review. |
 | Form Check | The review of a change to the Machinery for its form: the right file, no duplication, something an agent can act on. A fresh Reviewer runs it. |
 | Behaviour Check | The proof that a change to the Machinery changes what agents do: the situation that went wrong is staged, and fresh agents run it on the old instructions and on the new ones, with a judge ruling on each run. |
-| Proven by Observation | How a Machinery Improvement Order is proven when its situation cannot be staged: its Triage Card is marked "watching", and the next Pit Stop checks whether the friction came back. |
+| Proven by Observation | How a Machinery Improvement Order is proven when its situation cannot be staged: its Friction Report is set to Watching, and the next Pit Stop checks whether the friction came back. |
 
 ## Release
 

@@ -22,7 +22,7 @@ The Referee works in [Build](../phases/delivery.md#refereeing), on a Task whose 
 
 The Team lead starts the Referee beside the Implementer and the Tester, not above them: it gives the Referee both results. The reason for a Referee at all: the Team lead gets one verdict, and its context stays free of test output.
 
-Like [an Engineer](engineer.md#what-it-does), the Referee gets one brief and returns one report, sees only its brief, and starts no agent.
+Like [an Engineer](engineer.md#what-it-does), the Referee gets one brief and returns one report, sees only its brief, starts no agent, and names in its report any friction it met, as [Delivery's rule on friction](../phases/delivery.md#delivery) describes it.
 
 ## What it decides
 
