@@ -22,6 +22,9 @@ The Release Batch:
 - **One Release Batch is one Release.** An Urgent Bug Batch goes through the same three Stages.
 - **Release Readiness works on the Batch Branch, never on the main branch.** The Batch Branch is merged into the main branch only after the owner's yes, by the Manager, as the first Step of [Deploy and Verify](#deploy-and-verify). The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
 - **"Released work only" is about the product's code and a batch's own files.** The records kept outside any Release Batch live on the main branch: the Work Request Pool and the signal lists of [Feedback](feedback.md#feedback), which says where the Work Request Pool is kept. The reason: they belong to no batch, so no Batch Branch could carry them, and every role must find one pool.
+  - **Who writes them.** Nothing reaches the main branch except through a pull request, records included. Such a record reaches it in a pull request that holds records only, opened by the role that writes the record. For a Work Request that a Release Batch sends to the Work Request Pool, the batch's Manager merges that pull request. In Feedback, which has no Manager, the Product Analyst merges its own, after checking that the diff holds records only: no code and no Machinery. A diff that holds anything else waits for a Manager.
+  - **Picking marks the entry.** When the Manager cuts the Batch Branch, it marks each picked Work Request's entry on the main branch as taken, with the batch's name. From then on the Work Request belongs to the batch and lives on its Batch Branch. The Work Request Pool is the entries not marked as taken. The reason: without the mark, a request could be picked twice, and nobody could tell which requests a batch not yet released already holds.
+  - **A pull request that holds records only is not a Release.** It does not make the main branch "ahead of the live version", and it does not void a Release Candidate. Where a rule of this Phase says the main branch moved, it means that another Release Batch was released.
 - **After any Release, every other open Release Batch merges the main branch into its Batch Branch at once.** The released batch's Batch Branch is deleted at the merge, so every Batch Branch that still exists, named as [Planning](planning.md#planning) names it, belongs to an open Release Batch. The Manager of the released batch names them in its closing report and tells each one's Manager: itself where it can reach that Manager, and through the owner where it cannot. The Manager of each open batch merges the main branch into its Batch Branch before anything else is merged into that branch. It tells the Team lead of any Milestone under way, which takes the Batch Branch into the Milestone's branch. The reason: a Batch Branch that falls behind the main branch grows conflicts with every Release, and its own Release would be checked against a main branch that has moved.
 
 How the work is kept:
@@ -76,7 +79,7 @@ Each Step of this Stage hands on what it accepted with what it added, so the Man
 | Produces | The Batch Branch, cut: one commit that holds every Milestone and the main branch, with the project's checks green on it |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
-| Done when | Every Milestone of the Milestone Map is marked done in the project's backlog and merged into the Batch Branch, the Pit Stop after each has ended, the Batch Branch holds the main branch's head, and the project's checks are green on the Batch Branch's last commit |
+| Done when | Every Milestone of the Milestone Map is marked done in the project's backlog and merged into the Batch Branch, the Pit Stop after each has ended, the Batch Branch holds every Release that the main branch holds, and the project's checks are green on the Batch Branch's last commit |
 | Skills | none: the Step is a check of the branch and a run of the checks |
 
 - **The Release Engineer merges nothing.** The Batch Branch already holds the main branch, because its Manager merges the main branch in after every Release. When it does not, the Release Engineer tells the Manager, which merges.
@@ -100,7 +103,7 @@ The list:
 2. **Every data migration** can run on the live data and can be undone, or the rollback plan says what happens to it.
 3. **Every configuration value and secret** the new version needs is set for the live service.
 4. **The smoke Proof Walk's script is ready.** It is a short script that uses the live version once for each main path the batch changes, with synthetic data only. It is drawn from the Proof Walks of the batch's Milestones, and follows [the rules of a Proof Walk](delivery.md#proof-walk-run), except that it runs against the live version. Its proofs were shown able to fail in their Milestones.
-5. **The main branch's head is the live version.** It is not when an earlier Release was rolled back and its fix is not yet released: this Release would then ship the rolled-back version too. The item passes only when this batch carries that fix, and its release notes, its rollback plan and its smoke Proof Walk then cover the rolled-back batch as well. Otherwise it fails, and the Manager takes it to the owner, who decides whether this Release waits for the fix.
+5. **The last version tag on the main branch is the live version.** It is not when an earlier Release was rolled back and its fix is not yet released: this Release would then ship the rolled-back version too. The item passes when this batch carries that fix, or when the owner decides that this Release ships without the fix, and the decision is recorded on the item. Either way its release notes, its rollback plan and its smoke Proof Walk then cover the rolled-back batch as well. Otherwise the Manager takes it to the owner. When the owner decides that this Release waits, it starts again from [Release Candidate Cut](#release-candidate-cut) once the fix is released and the main branch is merged in.
 
 - **A failing item goes to the Manager.** The Release Engineer does not fix the software itself, as [the rule on product code](#release) says.
 - **A value only the owner can set** goes to the Manager, which takes it to the owner. The Release Engineer never asks for a secret to be sent to it: the owner sets the value for the live service, and the item records that it is set.
@@ -165,7 +168,7 @@ What does not hold goes back to the Release Engineer, which fixes it and hands t
 
 - **Each Release needs its own yes.** No role deploys on an earlier yes, or on a yes given for another version.
 - **The yes also covers the rollback plan.** The Release Engineer runs it without asking again.
-- **A main branch that moved voids the candidate.** If the main branch moves after Release Candidate Cut, because another Release Batch was released, the Release Candidate is no longer what was checked. The Manager merges the main branch into the Batch Branch, and Release Readiness and Deploy Approval run again from their first Steps.
+- **Another Release voids the Release Candidate.** If another Release Batch is released after Release Candidate Cut, the Release Candidate is no longer what was checked. The Manager merges the main branch into the Batch Branch, and Release Readiness and Deploy Approval run again from their first Steps.
 
 ### Deploy Decision
 
@@ -211,13 +214,13 @@ A no goes back to Release Readiness with the owner's reason, which runs again fr
 |---|---|
 | Purpose | Put the approved version on the main branch, which holds released work only |
 | Accepts | The Approved Release |
-| Produces | The main branch, at the tagged commit |
+| Produces | The main branch, holding the tagged commit |
 | Run by | The Manager |
 | Contains | none: a Step has no children |
-| Done when | The main branch's head is the tagged commit, and the Batch Branch is deleted |
+| Done when | The main branch holds the tagged commit and differs from it only in records kept outside any Release Batch, and the Batch Branch is deleted |
 | Skills | none: the Step is a merge |
 
-The merge is a fast-forward: the Batch Branch already holds the main branch, so the main branch moves to the tagged commit and no new commit is made.
+The merge changes nothing of its own. The Batch Branch already holds every Release, so what the main branch gains is exactly the tagged commit. Where the main branch holds no newer record, the merge is a fast-forward.
 
 The Manager merges, and not the Release Engineer. The reason: merging stays with the Manager in every Phase, and the merge into the main branch is the one that most needs the overseer. The Manager then tells the Release Engineer, which deploys.
 
@@ -226,7 +229,7 @@ The Manager merges, and not the Release Engineer. The reason: merging stays with
 | Field | Value |
 |---|---|
 | Purpose | Make the approved version the one the live service runs |
-| Accepts | The main branch, at the tagged commit |
+| Accepts | The main branch, holding the tagged commit |
 | Produces | The live service, running the tagged version, or the failed deploy, listed |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
@@ -276,6 +279,7 @@ A failing proof is a failure of the Release. The Release Engineer does not run S
 This Step runs only when Step 2, 3 or 4 listed a failure. When none did, Step 6 follows Step 4.
 
 - **The Release Engineer does not ask first.** The owner approved the rollback plan with the deploy, as [Deploy Approval](#deploy-approval) says.
+- **The Bug Report reaches the Work Request Pool as any record does.** The Release Engineer opens a pull request that holds only the Bug Report's entry, and the Manager merges it, as [the rule on records](#release) says.
 - **The Bug Report has no Size Score yet.** It gets one when [Planning](planning.md#request-classification) classifies it, like any Work Request that has none.
 - **A rollback is told to the owner at once,** as an escalation, and not left for the closing report. The Release Engineer tells the Manager when it starts the rollback, and the Manager tells the owner.
 
