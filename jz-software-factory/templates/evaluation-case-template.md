@@ -38,7 +38,7 @@ The form for one Evaluation Case's file. [Factory evaluation](../factory-evaluat
 
 | Item | Value |
 |---|---|
-| Referee Rounds | <the Task's count> |
+| Referee Rounds | <every Referee Round the Task took, those before a count started anew included> |
 | The Milestone's Review | <the Milestone's numbers: its count of Rounds, and each Round's count of findings> |
 | First Assignment started | <date and time> |
 | The Milestone's pull request | <its reference: its merge ends the time measured, and its evidence holds the Milestone's own cost lines> |
@@ -79,12 +79,12 @@ The form for one Evaluation Case's file. [Factory evaluation](../factory-evaluat
 | Runs on each side | <how many> |
 | Old side red | <yes or no> |
 | New side green | <yes or no> |
-| Attempts | <how many runs of the Behaviour Check this order took> |
+| Attempts | <how many runs of the Behaviour Check this order took in this Repair Milestone> |
 | How it ended | <proven, Proven by Observation, or left for the next Pit Stop> |
 
 ## Agents
 
 | Run or judge | Side | Model | Tokens | Money | Duration |
 |---|---|---|---|---|---|
-| <each run and each judge, one row each> | <old or new> | <model> | <tokens> | <money> | <duration> |
+| <each run and each judge of those attempts, one row each> | <old or new> | <model> | <tokens> | <money> | <duration> |
 ```

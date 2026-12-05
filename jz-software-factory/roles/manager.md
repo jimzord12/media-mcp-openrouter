@@ -20,7 +20,7 @@ Across the Release Batch the Manager keeps these, and nothing else:
 - Merging: each Milestone into the Batch Branch, the Batch Branch into the main branch, and the pull requests that hold only records.
 - Reporting to the owner: a milestone report for each Milestone, an escalation when something cannot wait, and the closing report when the Release Batch ends.
 - The Agent Quick Triage of each Pit Stop.
-- Writing down what only it holds: the Pit Stop's records, and a Friction Report for friction it met or was told of.
+- Writing down what only it holds: the count of Rounds of an approval Stage, the Pit Stop's records, and a Friction Report for friction it met or was told of.
 
 The subsections below say what the Manager does in each Phase, and the file of each Phase says how.
 
