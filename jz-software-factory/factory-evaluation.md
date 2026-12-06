@@ -55,7 +55,7 @@ The Tunable Values of the factory are what the experiments will vary, such as th
 
 ## Where a case lives
 
-- **One file for each Task,** in the project's folder of Evaluation Cases, a folder in the project's repository that the project's Project Choices name. The file is named after the Task's entry in the project's backlog, and written on [the Evaluation Case Template](templates/evaluation-case-template.md).
+- **One file for each Task,** in the project's folder of Evaluation Cases: the folder in the project's repository that the project's Project Choices name as the Evaluation Cases Folder. The file is named after the Task's entry in the project's backlog, and written on [the Evaluation Case Template](templates/evaluation-case-template.md).
 - **Numbers and references only.** A reference is a path, a commit, a backlog entry, a pull request or the name of a test. The file never holds a transcript, the text of a brief or a report, code, a test's code, anything the software put out, a user's data or a secret. The reason: the file stays small enough to be read whole and checked, and nothing private can leak through it.
 - **It is one of the batch's own files.** [Evaluation Case Recording](phases/delivery.md#evaluation-case-recording) writes it on the Milestone's branch. It reaches the Batch Branch with the Milestone, and the main branch with the Release.
 - **Every commit a case names stays reachable,** because Milestones are merged keeping their commits, as [Pull Request Merge](phases/delivery.md#pull-request-merge) says.

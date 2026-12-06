@@ -31,4 +31,4 @@ Search this folder before writing a report. When the friction is already here, a
 
 Leave out "Seen again" until it applies. The Pit Stop adds the ratings, the count of Skips, the outcome and the closing reason to the same file, as [Agent Quick Triage](../../jz-software-factory/phases/delivery.md#agent-quick-triage) and [Owner Decision](../../jz-software-factory/phases/delivery.md#owner-decision) describe.
 
-An idea nobody has met as a problem is not friction. It is a Machinery Idea Draft in the project's backlog (`backlog draft create`), not a file here.
+An idea nobody has met as a problem is not friction. It is a Machinery Idea Draft in the project's backlog (`backlog draft create <title> -l machinery,idea`, with the labels that [the conventions](../CONVENTIONS.md#kinds-of-entry-in-the-backlog) give), not a file here.

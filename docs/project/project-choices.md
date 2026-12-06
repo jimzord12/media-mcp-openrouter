@@ -9,7 +9,7 @@ What this project chooses within the JZ Software Factory.
 | Skill Pack | Addy Osmani's agent skills, installed from `skills-lock.json` at the repository root, restored as [the conventions](../CONVENTIONS.md#skills) say | Which Skill Pack this project installs, and from where |
 | Default Task Way | Contract First | The Task Way a Team lead starts from for each Task. The Delivery Phase says when another may be picked. One of the Task Ways in the factory glossary |
 | Rigor Level | balanced | How much robustness the work must buy. "What the Rigor Level means here" says what it covers |
-| Project Backlog | Backlog.md, with its entries in `backlog/`, read and changed through the `backlog` CLI | Where the project's backlog lives: the entries of the Milestones and the Tasks, the Work Request Pool, the Idea Drafts and the Machinery Improvement Orders |
+| Project Backlog | Backlog.md, with its entries in `backlog/`, read and changed through the `backlog` CLI. Its kinds of entry are told apart by labels, as [the conventions](../CONVENTIONS.md#kinds-of-entry-in-the-backlog) say | Where the project's backlog lives: the entries of the Milestones and the Tasks, the Work Request Pool, the Idea Drafts and the Machinery Improvement Orders |
 | Machinery Friction Inbox | [`docs/machinery-friction-inbox/`](../machinery-friction-inbox/README.md) | Where the Friction Reports and the Pit Stop log are kept |
 | Evaluation Cases Folder | [`docs/evaluation-cases/`](../evaluation-cases/README.md) | Where the project's Evaluation Case files are kept |
 
