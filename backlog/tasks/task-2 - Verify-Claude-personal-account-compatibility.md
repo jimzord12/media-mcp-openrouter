@@ -4,7 +4,7 @@ title: Verify Claude personal-account compatibility
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
-updated_date: '2026-12-05T22:21:49Z'
+updated_date: '2026-12-06T07:43:10Z'
 labels: []
 dependencies:
   - TASK-1
@@ -25,6 +25,7 @@ Claude is the primary shared client. Prove the request-header path with syntheti
 - [x] #1 A personal account sends x-api-key on web and real Android calls. Record account tier and app version. Escalate missing headers before changing auth.
 - [ ] #2 Record observed attachment transfer for one and multiple images and first, last and reference roles.
 - [ ] #3 Play a fixture through the mobile fallback. Note iOS coverage if a device is available.
+- [ ] #4 Write what this spike learned about Claude web and the Claude Android app (criteria 1 to 3 and the earlier notes) into docs/CLAUDE-CLIENTS.md, so an agent reproducing the project on a fresh clone need not rerun the spike: client versions and account tier, how the connector and the x-api-key header are set up, the setup steps and commands that worked (fixture mode, quick tunnel, ADB driving), what each case showed, limits and surprises. Date each finding. No keys, private identifiers or local paths; point to .local/DEPLOYMENT.md for those.
 <!-- AC:END -->
 
 ## Implementation Notes
