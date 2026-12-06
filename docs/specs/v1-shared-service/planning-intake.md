@@ -31,7 +31,7 @@ One more fact bears on the choice: the factory's [Release](../../../jz-software-
 
 Under B, DRAFT-8, DRAFT-9 and DRAFT-10 (sum 9) go back to the Work Request Pool for the next batches.
 
-**Owner's choice:** pending.
+**Owner's choice, 6 December 2026: B.** The batch keeps DRAFT-7, DRAFT-11 and DRAFT-12, **sum 8**, within the Batch Size Cap. DRAFT-8, DRAFT-9 and DRAFT-10 leave the batch for the Work Request Pool; the Manager removes their batch mark.
 
 ## Planning Path Selection
 
