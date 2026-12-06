@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { describe, expect, it, vi } from 'vitest';
 import { callerIdentityHeaders } from '../../src/auth/middleware.ts';
@@ -5,6 +6,7 @@ import { issueToken } from '../../src/auth/secrets.ts';
 import type { Readiness } from '../../src/db/client.ts';
 import type { FixtureJob } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
+import { createPlaybackSigner } from '../../src/videos/playback-links.ts';
 import {
   adminToken,
   buildTestApp,
@@ -236,6 +238,22 @@ describe('mobile_fixture playback link', () => {
     expect(description).toContain('playback_url');
     expect(description).toContain('10 minutes');
     expect(description).toContain('no credits');
+    await client.close();
+  });
+
+  it('puts the signing secret in neither the reply nor the log', async () => {
+    const secret = randomBytes(32).toString('base64url');
+    const { app, log } = buildTestApp({ fixtureJobs, now: () => clock, playbackSigner: createPlaybackSigner(secret) });
+    const { client } = await connect(app, 'auto');
+    for (const args of [
+      { action: 'submit', request_id: 'rid_play', prompt: 'synthetic prompt' },
+      { action: 'lookup', request_id: 'rid_play' },
+    ]) {
+      const result = await client.callTool({ name: 'mobile_fixture', arguments: args });
+      expect(result.isError).toBeFalsy();
+      expect(JSON.stringify(result)).not.toContain(secret);
+    }
+    expect(log.text()).not.toContain(secret);
     await client.close();
   });
 
