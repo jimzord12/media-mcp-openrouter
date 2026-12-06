@@ -4,7 +4,7 @@ title: Verify Claude personal-account compatibility
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
-updated_date: '2026-12-06T07:43:10Z'
+updated_date: '2026-12-06T11:15:24Z'
 labels: []
 dependencies:
   - TASK-1
@@ -28,6 +28,16 @@ Claude is the primary shared client. Prove the request-header path with syntheti
 - [ ] #4 Write what this spike learned about Claude web and the Claude Android app (criteria 1 to 3 and the earlier notes) into docs/CLAUDE-CLIENTS.md, so an agent reproducing the project on a fresh clone need not rerun the spike: client versions and account tier, how the connector and the x-api-key header are set up, the setup steps and commands that worked (fixture mode, quick tunnel, ADB driving), what each case showed, limits and surprises. Date each finding. No keys, private identifiers or local paths; point to .local/DEPLOYMENT.md for those.
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Fixture playback path (branch task-2-fixture-playback), so criterion 3 can be run on the phone later. Not the real playback feature: TASK-12 replaces or extends it.
+1. Slice 1: PLAYBACK_SIGNING_SECRET in shared/src/config.ts (validated, distinct from the other two secrets), the link signer and verifier (HMAC-SHA256 over request_id, user id, exp; base64url; constant-time compare; 10 minute lifetime), .env.example, compose.yaml, the smoke script and the env docs.
+2. Slice 2: a copy of the sample MP4 under shared/fixtures, included in the Docker image; GET and HEAD /playback/fixture/<request_id>?exp=&sig= with 200, 206, 416 and one uniform 404 refusal; request log pinned to carry no query string.
+3. Slice 3: mobile_fixture returns playback_url and playback_expires_at on submit and lookup; integration test from the tool to the bytes on a real database, including cross-user denial.
+4. Tester over the edge cases, polisher, neutral review loop until APPROVE, full verification, pull request. TASK-2 stays In Progress and no criterion is checked by this pull request.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -38,4 +48,14 @@ Claude is the primary shared client. Prove the request-header path with syntheti
 2026-12-03, manager: criterion 1 proven on the owner's personal Max account. Setup: the shared service in fixture mode (MEDIA_PROVIDER=fake) on this PC with its own throwaway database, behind a temporary Cloudflare quick tunnel that the owner approved; one test user. Web: the owner added a custom connector on claude.ai with the request header x-api-key. The service log shows Claude's first call without a key refused with 401, then three lookups of OAuth metadata (404, the service has none), then five POST /mcp calls at 200 once the header was set. The connector page listed all 7 tools. Android (Realme RMX3370, Android 13, Claude app 1.261130.19): the owner ran get_account and mobile_fixture in the app; the log shows five POST /mcp calls at 200 at that time, and the database held the fixture job under the test user's ID. The log does not record the client, so that the calls came from the phone rests on the owner's report. No change to the auth model is needed. Criteria 2 and 3 stay open: the shared mobile_fixture tool takes no image yet (representation is always none) and there is no upload or playback page, so both wait for TASK-8. Afterwards the tunnel and the service were stopped and the test database and its key files removed. cloudflared 2026.11.2 stays installed for the next test.
 
 2026-12-06, manager: a Cloudflare quick tunnel for a test is now pre-approved (decision rights, 'Cloudflare tunnels for a test'), so the notes above saying a tunnel is the owner's call no longer apply. The owner allowed the manager to drive the phone through ADB for criteria 2 and 3; entering the test key into claude.ai's connector stays with the owner.
+
+2026-12-06, manager: owner decision, option B for criterion 3: build a fixture MP4 playback path in the shared service now: a bundled sample MP4, a GET route serving it with Content-Type video/mp4, byte ranges (206/416), and a short-lived signed link returned by a tool. TASK-12 builds the real one later. Reason: the shared service had no MP4 and no playback route, so criterion 3 could not be proven. This replaces the 2026-12-03 note that criterion 3 waits for TASK-8.
+
+2026-12-06, team lead (fixture playback, branch task-2-fixture-playback): assumptions and decisions.
+- The link carries no user id. The route reads the fixture jobs that have the request ID (at most one per user) and accepts the link when its signature matches one of them, so the job must exist and belong to the user the link was signed for, and no internal identifier appears in a URL.
+- Every refusal (expired, bad or missing signature or exp, unknown request ID, another user's job) is the service's ordinary 404 not_found answer, the same as an unknown route.
+- A malformed or multi-range Range header is ignored: 200 with the whole file, as RFC 9110 allows.
+- PLAYBACK_SIGNING_SECRET is required at startup in every mode, like the other two secrets, and must differ from both. Lifetime is a 10 minute constant.
+- A link stays valid until it expires even if the user is revoked meanwhile: revocation is TASK-12's scope. The fixture MP4 holds no user data.
+- The shared service reads its own copy, shared/fixtures/sample.mp4; fixtures/sample.mp4 of the Sites Worker is untouched.
 <!-- SECTION:NOTES:END -->
