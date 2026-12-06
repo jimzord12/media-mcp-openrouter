@@ -1,10 +1,10 @@
 ---
 id: TASK-2
 title: Verify Claude personal-account compatibility
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
-updated_date: '2026-12-06T12:47:27Z'
+updated_date: '2026-12-06T12:52:56Z'
 labels: []
 dependencies:
   - TASK-1
@@ -23,9 +23,9 @@ Claude is the primary shared client. Prove the request-header path with syntheti
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 A personal account sends x-api-key on web and real Android calls. Record account tier and app version. Escalate missing headers before changing auth.
-- [ ] #2 Record observed attachment transfer for one and multiple images and first, last and reference roles.
-- [ ] #3 Play a fixture through the mobile fallback. Note iOS coverage if a device is available.
-- [ ] #4 Write what this spike learned about Claude web and the Claude Android app (criteria 1 to 3 and the earlier notes) into docs/CLAUDE-CLIENTS.md, so an agent reproducing the project on a fresh clone need not rerun the spike: client versions and account tier, how the connector and the x-api-key header are set up, the setup steps and commands that worked (fixture mode, quick tunnel, ADB driving), what each case showed, limits and surprises. Date each finding. No keys, private identifiers or local paths; point to .local/DEPLOYMENT.md for those.
+- [x] #2 Record observed attachment transfer for one and multiple images and first, last and reference roles.
+- [x] #3 Play a fixture through the mobile fallback. Note iOS coverage if a device is available.
+- [x] #4 Write what this spike learned about Claude web and the Claude Android app (criteria 1 to 3 and the earlier notes) into docs/CLAUDE-CLIENTS.md, so an agent reproducing the project on a fresh clone need not rerun the spike: client versions and account tier, how the connector and the x-api-key header are set up, the setup steps and commands that worked (fixture mode, quick tunnel, ADB driving), what each case showed, limits and surprises. Date each finding. No keys, private identifiers or local paths; point to .local/DEPLOYMENT.md for those.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -71,4 +71,16 @@ Fixture playback path (branch task-2-fixture-playback), so criterion 3 can be ru
 - Edge cases: the tester ran 50 mutations and added 30 tests; no bug found. The two reviewers ran 49 more; the only real survivor (the secret's alphabet) is now pinned. Left out on purpose: metering, egress caps, deletion and revocation (a revoked user's unexpired link plays for up to 10 minutes), multi-range responses, If-Range, load.
 - Review: round 1 APPROVE (0 Critical, 0 Required, 1 Optional, 3 Nit, 3 FYI); the Optional and two Nits were taken. Round 2 APPROVE (0 Critical, 0 Required, 0 Optional, 1 Nit, 1 FYI). Open Nit: the PLAYBACK_SIGNING_SECRET row in docs/HANDOFF.md sits in a table that mostly lists Sites Worker settings; the row says it belongs to the shared service.
 - For the phone run: the playback response carries Cross-Origin-Resource-Policy: same-origin and X-Frame-Options: SAMEORIGIN from the app-wide secure headers, so opening the link directly works but embedding it from another origin would be blocked.
+
+2026-12-06, manager: criteria 2 and 3 run on the owner's Android phone, driven over ADB, with the shared service in fixture mode behind a quick tunnel and one test user. Claude Android app 1.261202.19, Realme RMX3370, Android 13, Max account, model Fable 5.2 Medium. Synthetic images: a 175-byte 64x36 PNG (red), a 282-byte 48x48 JPEG (green), an 80-byte 32x32 WebP (blue).
+Criterion 2, native attachments: one PNG attached with a request to call mobile_fixture (request t2-native-one) stored representation none, no image hash, and Claude's text description as the prompt; Claude said it could not pass the file to any tool. Three images attached with first, last and reference roles (t2-native-roles): again no bytes; the prompt listed each file name with its colour and correct role. Native attachment bytes do not reach the connector: no tool takes an image, and Claude passes only text.
+Criterion 2, upload page: create_upload_link opened from the chat in a Chrome Custom Tab; each upload logged GET /uploads/open 200 and POST /uploads/open 201. One image as first frame, then two links in one turn for last frame and reference. inspect_upload returned first frame PNG 175 bytes 64x36, last frame JPEG 282 bytes 48x48, reference WebP 80 bytes 32x32, matching the files and the database rows, all owned by the test user.
+Criterion 3, after PR #52 merged: mobile_fixture (t2-playback) returned a 10-minute signed playback_url. Tapping it opened Chrome's native video player in a Custom Tab (not inline in the chat), 0:00 / 0:03. It played to the end; screenshots during playback showed red with a small circle, green with a medium one, blue with a large one. Log: five GET /playback/fixture/t2-playback, four 200 and one 206 (the clip's index is at the end, so the player needed a range); no signature in the log. iOS: no device available, not tested.
+Criterion 4: docs/CLAUDE-CLIENTS.md written with dated findings, the setup and ADB steps, and the test-video prompt; no keys, identifiers or local paths.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Claude web and the Claude Android app work with the shared service on a personal Max account: x-api-key is sent on every call (2026-12-03, rechecked 2026-12-06). Native image attachments never reach a connector, so images go through the upload page, which delivered one and several images with first, last and reference roles intact. The signed fixture playback link (PR #52) plays on Android in Chrome's native player, opened from the chat, with a byte-range request. iOS not tested (no device). Findings for reproduction: docs/CLAUDE-CLIENTS.md.
+<!-- SECTION:FINAL_SUMMARY:END -->
