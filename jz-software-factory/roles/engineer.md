@@ -1,7 +1,5 @@
 # Engineer
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 An Engineer is an agent a Team lead starts for one Assignment. It gets one brief, does one job and returns one report.
 
 This file holds what is true of every Engineer. Each Engineer's own file says what its job is:

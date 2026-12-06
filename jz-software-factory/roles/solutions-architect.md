@@ -1,7 +1,5 @@
 # Solutions Architect
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The Solutions Architect is the role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. It takes over from [the Product Analyst](product-analyst.md) once the owner has said what is wanted, and it stops before any Task is cut.
 
 ## What it does

@@ -1,7 +1,5 @@
 # Planning
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 | Field | Value |
 |---|---|
 | Purpose | Turn the Work Requests the owner picked into one spec that says what will be built and how it will be judged |

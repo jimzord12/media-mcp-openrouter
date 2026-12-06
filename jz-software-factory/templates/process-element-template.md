@@ -1,7 +1,5 @@
 # Process Element Template
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 Every Phase, Stage and Step of the factory is a Process Element. All three are described with the same eight fields, so an agent that can read one can read any of them.
 
 This file owns the fields. The template for each level says only what that level adds or narrows, and gives the form to copy:

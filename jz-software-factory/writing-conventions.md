@@ -1,26 +1,14 @@
 # Writing conventions for factory files
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 How a file of the JZ Software Factory is written. Read this before adding or changing a file in this directory.
 
 | You are about to | Read |
 |---|---|
-| Add a file | [Status line](#status-line) |
+| Add a file | [Where things are](README.md#where-things-are): a file added to a folder there gets its row in the same change |
 | Use or coin a term | [Terms](#terms) |
 | Describe a Phase, a Stage or a Step | [Process Elements](#process-elements) |
 | Write a number, a limit or a default that someone may want to change | [Tunable Values Block](#tunable-values-block) |
 | Draw a diagram | [Owner Needed Marker](#owner-needed-marker) |
-
-## Status line
-
-Until [the Switch](README.md#the-switch), every file in this directory starts with this line, directly under its title. Only the link paths change with the file's folder.
-
-```markdown
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-```
-
-The reason: an agent that opens one factory file alone must not take it for a rule. The line is the one place where a factory file names what a project works by. The Switch removes it from every file.
 
 ## Terms
 
@@ -51,7 +39,7 @@ The block looks like this. The row is an invented example.
 The rules:
 
 - **One owner.** A Tunable Value lives in the file whose rule uses it, and nowhere else. There is no separate configuration file.
-- **First section.** The block is the file's first section, headed `## Tunable values`, after the title, the status line and the opening text. In a Phase file the opening text is the Phase's table and the text under it. A file with no Tunable Value has no block.
+- **First section.** The block is the file's first section, headed `## Tunable values`, after the title and the opening text. In a Phase file the opening text is the Phase's table and the text under it. A file with no Tunable Value has no block.
 - **A name that explains itself.** Each value has a name written with capitals, unique in the factory. The Meaning cell says in one line what the value sets. The glossary may define the thing a Tunable Value is about. It never gives the value.
 - **Sentences use the name, never the value.** Write "at most the Draft Return Limit", not "at most 2". Another file that needs the value names it and links to the file that owns it. A project's choice is named without a link, as the last paragraph of this section says.
 - **One row for each value.** A value with several parts, such as the steps of a scale, gets one row for each part.

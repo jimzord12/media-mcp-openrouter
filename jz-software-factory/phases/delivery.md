@@ -1,7 +1,5 @@
 # Delivery
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 | Field | Value |
 |---|---|
 | Purpose | Turn one Milestone into merged work whose proof the Manager can judge without trusting anyone's word |
@@ -34,19 +32,26 @@ Legend: ● the owner is always needed in this Stage. ○ the owner is needed on
 
 Owner Decision needs the owner whenever it runs. It is hollow because a Pit Stop with no Triage Card does not run it. Repair is hollow because, as in Review, the owner is needed only when a finding still open at the end of its Form Check is a real risk.
 
-Four rules hold in every Stage:
+Five rules hold in every Stage:
 
 - **A report is a claim.** Whoever receives a report checks the work behind it: the Team lead reads each diff and each test output itself, and the Manager examines the pull request and reruns its proof. The reason: an agent that reports its own work cannot see what it missed.
 - **The Milestone lives on the Batch Branch.** The Milestone's branch is cut from its Release Batch's Batch Branch, and its pull request merges back into the Batch Branch, never into the main branch. The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery. When another Release Batch is released, the Batch Branch takes in the main branch, as [Release](release.md#release) says. The Manager then tells the Team lead of a Milestone under way, and the Team lead takes the Batch Branch into the Milestone's branch, by a merge, before it goes on.
 - **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. When Planning finds that the change adds scope, it is no Spec Correction: it goes to the Work Request Pool, as [Request Classification](planning.md#request-classification) says, and the Tasks that waited go on without it. Either way the Manager, which started the run, tells the Team lead how it ended: it gives the changed spec section, or says that the request went to the Work Request Pool.
 - **Friction is written down, not fixed.** Friction is anything in the Machinery or the tools that cost the work time or quality. Such things are an instruction that was unclear or wrong, a rule that did not fit, a tool that failed, a check that was slow or flaky. A fault in the product is not friction.
-  - **A Friction Report** is one finding of friction met in the work, in one file. The file is in the project's Machinery Friction Inbox, a folder in the repository. It says what happened, concretely: the command, the file or the rule. It says what that cost, and, when the writer knows, what would have prevented it.
+  - **A Friction Report** is one finding of friction met in the work, in one file. The file is in the project's Machinery Friction Inbox, a folder in the repository that the project's Project Choices name. It says what happened, concretely: the command, the file or the rule. It says what that cost, and, when the writer knows, what would have prevented it.
   - **The Team lead writes them on the Milestone's branch,** for friction it met itself and for friction its agents name in their reports. They arrive in the inbox when the Milestone's pull request is merged. Nothing is extracted from reports afterwards.
-  - **Until Release starts, the Manager writes one at once** for friction it met itself, and for friction told to it by a role that has no Milestone's branch to write on: a role the Manager started outside a Milestone, or a Team lead after its Result Recording. Each goes into the inbox on the Batch Branch, in a pull request that holds records only, which the Manager merges itself. The reason: what the Manager only remembers is lost when its session ends.
+  - **Until Release starts, the Manager writes one at once** for friction it met itself, and for friction told to it by a role that has no Milestone's branch to write on: a role the Manager started outside a Milestone, or a Team lead after its Result Recording. Each goes into the inbox on the Batch Branch, in a pull request that holds records only, which the Manager reads by [the rule on publishing](#delivery) and merges itself. The reason: what the Manager only remembers is lost when its session ends.
   - **Friction met in Release or in Feedback** is written as a Friction Report on the main branch, in a pull request that holds records only, as [Release](release.md#release) and [Feedback](feedback.md#feedback) say. It reaches a Release Batch when that batch's Batch Branch is cut from the main branch, and waits in the inbox for the batch's first Pit Stop.
   - **Nobody changes the Machinery outside [Repair](#repair).** The reason: a change to the rules under running work is unproven, and it takes the Milestone's time. The Pit Stop decides it, with the owner.
   - **The one exception.** Friction that stops the Milestone's work gets the smallest fix that unblocks it, at once, and no more. The Team lead decides it. When that fix changes the Machinery, the Team lead asks the Manager first. The Friction Report is still written and says what was done, so that the Pit Stop decides the lasting fix.
   - **An idea is not friction.** An idea that nobody has met as a problem is a Machinery Idea Draft, kept in the project's backlog. It gets no Friction Report.
+- **Nothing secret or private is published.** This rule holds in every Phase, wherever a role pushes, opens a pull request or attaches a file to one. A pull request that holds records only is no exception.
+  - **All of it is read first.** Before anything is pushed, or attached to a pull request, whoever publishes it reads all of it for anything secret or private: the whole diff, and each file attached to the pull request, not only the committed ones.
+  - **A binary file is read for what it carries.** A binary file, such as an image, a video, an audio file, a PDF, an archive or an office document, shows nothing in a diff. For each one the diff adds or changes, and each one attached, whoever publishes it reads its readable strings, and for media also its container and stream metadata (`ffprobe -show_format -show_streams`).
+  - **A private identifier** includes a generation or account ID from a provider, a device name, a location and an author.
+  - **Synthetic media made by a committed command is preferred** to media downloaded from a provider or taken on a device, because nothing outside the command goes into it. Its metadata is still read.
+  - **What would publish any of these is not pushed or attached.** It is stopped and goes one level up: to the Team lead for the agents it started, to the Manager for a Team lead or another role it started, and to the owner for the Manager and for the Product Analyst in Feedback.
+  - The reason: a diff cannot show what a binary file carries, and what is published cannot be taken back.
 
 ## Tunable values
 
@@ -63,7 +68,8 @@ Four rules hold in every Stage:
 | Pit Stop Skip Limit | 2 | The most times one Friction Report may get the outcome Skip |
 | Pit Stop Catch-up Interval | 3 | How many Pit Stops lie from one Catch-up to the next, the next Catch-up counted |
 | Pit Stop Catch-up Inbox Limit | 15 | A Pit Stop is also a Catch-up when the Machinery Friction Inbox holds more open Friction Reports than this |
-| Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager |
+| Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager, for a change to existing Machinery files. Also the limit when the Repair brief names none |
+| Repair Form Check Large Change Pass Limit | 10 | The most passes one Form Check may take before the findings still open go to the Manager, for a new set of files written together, or a rewrite of many existing files |
 | Behaviour Check Runs Per Side | 3 | How many times a Behaviour Check runs its scenario on the old instructions, and as many on the new ones |
 | Behaviour Check Attempt Limit | 2 | The most times a Behaviour Check runs for one Machinery Improvement Order before the Manager decides how the order goes on |
 
@@ -113,6 +119,15 @@ The brief holds:
 - The Batch Branch.
 - The Manager's model, which each Task's Evaluation Case records.
 - Any limit the Manager sets for this Milestone.
+
+Three cases add to the brief:
+
+- **A design record is among what the Team lead reads.** A design record is a dated record of a design conversation, whose later sections change earlier ones without editing them. The brief says: inside the record, a later section wins over an earlier one it contradicts, and a section wins over its row in the record's table of decisions, if it has one. The Team lead passes this on in the brief of every agent that reads the record. A disagreement this does not settle goes to the Manager. The reason: a reader that stops at the first section or at the table follows a decision that a later section changed.
+- **The Milestone writes rules from a design record.** The brief says so and asks for a records map, because a design record says what a Step produces but rarely where it lives or who merges it. In Research, before the first Task is built, the Team lead writes one line for each record or file the new rules say someone writes, keeps or reads: the branch and the file it lives on, who writes it, who merges it, and which later Step reads it. It keeps the lines in the Milestone's entry in the project's backlog, and sends the ones the design record cannot fill to the Manager in one message. Build starts once the Manager has answered, if the Team lead sent any. The Team lead passes the lines on in the brief of each Engineer who writes the rules.
+- **Team leads of different Release Batches work at the same time on one set of files,** such as several documents written as one set. Inside one Release Batch the Milestones run one at a time, so this arises only across batches. Each brief lists what the Milestones share: the conventions they all follow, each name or value one Milestone uses and another owns, with its owning file, what each Milestone's files must say for the others' to work, and how one hands another what it must do: in a file on a branch the other can read once the writing Milestone merges, or through the Managers.
+  - A Team lead does not settle a shared item alone. Its question goes to its own Manager, which settles it with the other batch's Manager: itself where it can reach that Manager, and through the owner where it cannot. Each Manager passes the answer to its own Team lead.
+  - When a Milestone in the set merges, its Manager tells the other Manager, which tells its Team lead.
+  - The reason: two Team leads that each settle a shared item alone write two answers to one question.
 
 ## Research
 
@@ -412,7 +427,7 @@ The rules of a Proof Walk:
 - **It is a script that can be run again.** The reason: the Manager reruns it and does not have to trust pictures.
 - **Each proof is shown able to fail.** The feature is broken on purpose in a scratch copy, and the proof goes red there. A proof that cannot fail proves nothing.
 - **The Engineer that built the work does not do it.** The Edge-case Tester does.
-- **Where it is kept.** The script and its text output are committed. Pictures and short videos are attached to the pull request, outside the repository. The data is synthetic, and no picture shows a secret.
+- **Where it is kept.** The script and its text output are committed. Pictures and short videos are attached to the pull request, outside the repository, and each is read before it is attached, by [the rule on publishing](#delivery). The data is synthetic, and no picture shows a secret.
 
 ### Harden Fixes
 
@@ -563,7 +578,7 @@ The evidence holds:
 - **The decisions the Team lead took,** each with its reason.
 - **What is still open:** what is not done, not proven or put off, and where it goes.
 
-The evidence is the Team lead's report on the Milestone. It is never left out. When a piece of work needs no proof, the evidence says so and says why.
+The evidence is the Team lead's report on the Milestone. It is never left out. When a piece of work needs no proof, the evidence says so and says why. After a succession, the Team lead reads the evidence written so far from the Milestone's entry in the project's backlog, where [the Team lead it succeeded](../roles/team-lead.md#when-its-context-runs-low) wrote it.
 
 ### Pull Request Opening
 
@@ -574,7 +589,7 @@ The evidence is the Team lead's report on the Milestone. It is never left out. W
 | Produces | The Milestone's pull request, with its milestone evidence |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The Team lead has read the whole diff for anything secret or private and found none, the pull request is open against the Batch Branch with the evidence as its description and the Proof Walk's pictures attached, and the Manager has been told |
+| Done when | The Team lead has read the whole diff and each file to be attached for anything secret or private, by [the rule on publishing](#delivery), and found none, no Handoff Note is on the branch, the pull request is open against the Batch Branch with the evidence as its description and the Proof Walk's pictures attached, and the Manager has been told |
 | Skills | none: the Step is a push and a pull request |
 
 ## Examine
@@ -707,7 +722,7 @@ The Team lead never marks the Milestone done before the Manager approves.
 | Produces | The cleanup, confirmed by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The Team lead has removed the worktrees, the local branches and the test leftovers that it and its agents created, and has told the Manager so |
+| Done when | The Team lead has removed the worktrees, the local branches and the test leftovers that it, any Team lead it succeeded, and their agents created, and has told the Manager so |
 | Skills | none: the Step removes what the Milestone created |
 
 ### Cleanup Verification
@@ -800,7 +815,7 @@ The reasons a Closed Friction Report can carry:
 
 **The Pit Stop's records are files.** The reason: the next Pit Stop may be run by another Manager, which knows only what is written.
 
-- **Where they are written.** The Manager writes on the Friction Reports, in the Pit Stop log and in the project's backlog, on one branch that it cuts from the Batch Branch when Inbox Reading starts. It pushes that branch at the end of each Step, so that a Manager in a new session finds what was written.
+- **Where they are written.** The Manager writes on the Friction Reports, in the Pit Stop log and in the project's backlog, on one branch that it cuts from the Batch Branch when Inbox Reading starts. It pushes that branch at the end of each Step, after reading what it pushes by [the rule on publishing](#delivery), so that a Manager in a new session finds what was written.
 - **When they are merged.** The Manager merges that branch into the Batch Branch itself, in one pull request that changes nothing else, when its part of the Pit Stop ends: after Outcome Recording, or after Triage Card Selection when there is no Triage Card. It then deletes the branch.
 - **Nobody examines that pull request.** It holds records and no rule, and the next Pit Stop reads each of them again.
 - **The Pit Stop log** is one file in the inbox, with one line for each Pit Stop: the Milestone it followed, whether it was a Catch-up, and, once it has ended, that it has ended. That last mark is written with the Manager's records when no Repair follows, and otherwise in the Result Recording of the Repair's last Milestone.
@@ -949,8 +964,11 @@ Steps 3 and 6 have no children of their own. Each hands the Repair Milestone to 
 | Produces | The Repair brief, held by its Team lead |
 | Run by | Manager |
 | Contains | none: a Step has no children |
-| Done when | The Manager has started one Team lead, in a worktree of its own, with a brief that holds the role with its file, [Team lead](../roles/team-lead.md), every order due with its Friction Report, the Batch Branch, and the Manager's model |
+| Done when | The Manager has started one Team lead, in a worktree of its own, with a brief that holds the role with its file, [Team lead](../roles/team-lead.md), every order due with its Friction Report, the Batch Branch, the Manager's model, and the Form Check's pass limit |
 | Skills | none: the brief is written from the orders and their Friction Reports |
+
+- **The pass limit** is named by the size of the change the orders call for, as [the Form Check](#form-check) says.
+- **The cases that add to a Milestone's brief** add to the Repair brief too, where they apply, as [Milestone Briefing](#milestone-briefing) says.
 
 ### Repair Planning
 
@@ -998,11 +1016,11 @@ The differences:
 | Produces | The Repair Milestone, its form approved |
 | Run by | A fresh [Reviewer](../roles/reviewer.md) for each pass, briefed by the Team lead. The Implementer fixes |
 | Contains | none: a Step has no children |
-| Done when | A fresh Reviewer has approved with no finding that must be fixed, or every finding still open at the Repair Form Check Pass Limit is settled: by the Manager, or by the owner when the finding is a real risk to what the owner wants protected |
+| Done when | A fresh Reviewer has approved with no finding that must be fixed, or every finding still open at the pass limit is settled: by the Manager, or by the owner when the finding is a real risk to what the owner wants protected |
 | Skills | `agent-docs-review`. Without it, the Reviewer checks that each change is in the file that owns the rule, that it repeats and contradicts nothing, and that an agent that never saw the order can act on it |
 
 - **It runs in passes,** as Review runs in Rounds. One pass is a new fresh Reviewer, briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed), and then the Implementer's fixes of its findings. The change is reviewed against its orders and their Friction Reports. The passes end when a Reviewer approves.
-- **The limit.** At most the Repair Form Check Pass Limit of passes. When the last pass allowed does not approve, the findings still open go to the Manager, which decides each one as [Open Findings Decision](#open-findings-decision) says.
+- **The limit.** At most the pass limit of passes. The pass limit is the one the Repair brief names, by the size of the change its orders call for: the Repair Form Check Large Change Pass Limit for a new set of files written together, or a rewrite of many existing files, and the Repair Form Check Pass Limit for a change to existing Machinery files. When the brief names none, the Repair Form Check Pass Limit holds. The reason for two limits: a new set of files, or many files rewritten at once, gives a Reviewer more to find, and takes more passes to settle. When the last pass allowed does not approve, the findings still open go to the Manager, which decides each one as [Open Findings Decision](#open-findings-decision) says.
 - **Every pass counts toward the limit,** also one that reads a rework the [Behaviour Check](#behaviour-check) sent back. The reason: a change that needs pass after pass is not settling, whatever sent it back. When no pass is left for such a rework, the Manager reads it itself, as it does for a fix it sent back from Examine.
 - The Team lead keeps each pass's brief word for word. It is part of the evidence.
 

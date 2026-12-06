@@ -1,7 +1,5 @@
 # Factory glossary
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 Every term the JZ Software Factory coins, except as [the rules for terms](#rules-for-terms) say, with its one definition. A definition here says what the term means. The rules around it (who does it, when, how often) are in the file that describes it.
 
 ## Rules for terms
@@ -22,11 +20,11 @@ The terms are grouped by where they are used. Each term appears once.
 |---|---|
 | JZ Software Factory | The framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. |
 | Factory Core | The part of the factory that is the same in every project and never names one. |
-| Project Choices | The few things a project chooses for itself, kept outside the factory's directory. The Project Choices Template lists them. |
+| Project Choices | The few things a project chooses for itself, kept outside the factory's directory, such as where its backlog, its Machinery Friction Inbox and its Evaluation Cases are kept. The Project Choices Template lists them. |
 | Skill Pack | The set of agent skills a project installs. |
 | Overlay Skill | A skill adapted from an installed one: a new skill, committed, under a new name, that says which installed skill and version it starts from and what it changes. The installed skill stays untouched. |
 | Rigor Level | How much robustness the work must buy. |
-| The Switch | The one pull request that puts the factory in force in a project: the project's instruction files point at the factory's directory, and what the project worked by before is retired. |
+| The Switch | The one pull request that puts the factory in force in a project: the project's instruction files point at the factory's directory, the project's Project Choices file is written, and what the project worked by before is retired. |
 | Machinery | The files that tell agents how to work: instructions, skills and agent profiles. The factory itself is Machinery. |
 | Process Element | A Phase, a Stage or a Step. All three are described with the same fields. |
 | Process Element Template | The base fields every Process Element is described with. |
@@ -64,6 +62,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Reviewer | A fresh, independent agent that reviews finished work and never edits it. |
 | Scout | A read-only agent that a role starts to look something up while it researches. |
 | Release Engineer | The role that runs the Release Phase. |
+| Handoff Note | The short file a Manager or a Team lead commits when a fresh session of its role succeeds it: only what the factory's other files do not say, such as the next action, the open questions and the work in flight. Its successor deletes it. |
 
 ## Requests, batches and units of work
 
@@ -133,6 +132,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Delivery Cycle | One Milestone Flow and the Pit Stop after it. |
 | Milestone Flow | The Flow that delivers one Milestone, from Brief to Close. |
 | Brief | The Stage of the Milestone Flow in which the Manager hands the Milestone to its Team lead. |
+| design record | A dated record of a design conversation, whose later sections change earlier ones without editing them. |
+| records map | One line for each record or file that rules written from a design record say someone writes, keeps or reads: where it lives, who writes it, who merges it, and which later Step reads it. |
 | Research | The Stage of the Milestone Flow in which the Team lead studies the Milestone, cuts its Tasks and picks each Task's Task Way. |
 | Build | The Stage of the Milestone Flow in which each Task is built and tested by its Task Way. |
 | Harden | The Stage of the Milestone Flow in which the finished Tasks are checked for edge cases, walked through as a whole, and tidied. |
@@ -158,7 +159,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Pit Stop | The Flow that follows each Milestone Flow and looks after the Machinery, from Agent Quick Triage to Repair. |
 | friction | Anything in the Machinery or the tools that cost the work time or quality. A fault in the product is not friction. |
 | Friction Report | One finding of friction met in the work, in one file. It is in one of four states: Open, Ordered, Watching, Closed. Agent Quick Triage's description says what each state means. |
-| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop: a folder in the project's repository. |
+| Machinery Friction Inbox | Where Friction Reports wait for the next Pit Stop: a folder in the project's repository, which the project's Project Choices name. |
 | Pit Stop log | The one file in the Machinery Friction Inbox that lists every Pit Stop: the Milestone it followed, whether it was a Catch-up, and whether it has ended. |
 | Catch-up | A Pit Stop in which nothing may be left to wait: every open Friction Report is decided. |
 | Agent Quick Triage | The Stage of the Pit Stop in which the Manager rates every open Friction Report, quickly and roughly, by its Impact, its Complexity and its Risk. |
@@ -219,3 +220,4 @@ The terms are grouped by where they are used. Each term appears once.
 | Agent Rating | Agent Quick Triage | It is quick and rough. |
 | The Manager "reviews" | The Manager "examines" | Only the independent Reviewer reviews. |
 | Tester, for the role in Harden | Edge-case Tester | "Tester" is the role that writes tests without seeing the code. |
+| Handover note | Handoff Note | A Handover is what one Process Element hands the next. |
