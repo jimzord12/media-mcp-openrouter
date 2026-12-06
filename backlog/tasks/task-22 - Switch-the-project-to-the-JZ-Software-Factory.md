@@ -4,7 +4,7 @@ title: Switch the project to the JZ Software Factory
 status: In Progress
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-06T15:13:34Z'
+updated_date: '2026-12-06T15:26:42Z'
 labels: []
 dependencies:
   - TASK-19
@@ -78,4 +78,8 @@ The team lead's own decisions stand: docs/machinery-friction-inbox/ with pit-sto
 2026-12-06, team lead. The owner's decision on models, as the manager's brief gives it (2026-12-06): the roles that existed keep their models (Team lead Fable medium; Implementer Opus medium; Tester, Polisher, Reviewer Opus high); the roles new with the factory run Opus 5.5 at medium: Product Analyst, Solutions Architect, Release Engineer, Referee, Scout, Edge-case Tester. Task review round 2 pointed out that the old tester's job is now the Edge-case Tester's, so that job moves from high to medium; the manager's answer: keep the profiles as briefed, name the point in the pull request for the owner, who is being asked.
 Team lead's decisions in the review fixes: (a) no tester and no polisher engineer was sent, because the change holds no code and both profiles work on code and tests; a link and anchor check by script and the two review loops take their place; (b) the factory's unblocking fix is named beside the lists change as the second change made outside Repair, because the factory already allows it and the project files denied it; (c) a lists-only pull request counts as records-only for the main branch's rules; (d) backlog entries are told apart by labels (work-request, product/idea, machinery/idea, machinery-improvement-order, batch:<name>), written in docs/CONVENTIONS.md, because a draft list shows Work Requests and Idea Drafts together; (e) how the open V1 tasks enter the factory is recorded as open in docs/HANDOFF.md.
 Reviews so far. Task review: round 1 REQUEST CHANGES (2 Required, 2 Optional, 4 Nit), all fixed; round 2 REQUEST CHANGES (1 Required: the Edge-case Tester's effort, answered by the manager as above; 1 Optional and 1 Nit fixed; 2 FYI). Agent docs review (limit 10): round 1 FINDINGS (1 Blocking, 5 Material, 5 Minor, 3 Notes; Blocking, Material and Minor fixed, the Notes declined with reasons); round 2 FINDINGS (4 Material, 3 Minor, 1 Note; Material and Minor fixed, the Note left: the row is a dated record).
+
+2026-12-06, manager's decision: the task review may run up to two more rounds (4 and 5), each with a fresh reviewer and a neutral brief; reason: the findings are shrinking and none is a real risk to the owner; if round 5 does not approve, the open findings go back to the manager. The Edge-case Tester's effort stays as briefed until the owner answers.
+Reviews: task review round 3 REQUEST CHANGES (1 Required: the backlog-label rule did not reach the Manager; 3 Optional, 3 Nit; all fixed). Agent docs review round 3 FINDINGS (2 Material, 4 Minor, 1 Note; Material fixed, R3-5 declined: the status words are plain and every older profile uses the same form); round 4 FINDINGS (1 Material: AGENTS.md let a second session take an open batch beside its Manager; 2 Minor; 3 Notes; Material and Minor fixed, Notes left).
+Team lead's decision: AGENTS.md's Manager line is split by case. With a Batch Branch, a session takes the batch over only on a Handoff Note or the owner's word, and otherwise asks the owner first, because a Release Batch has one Manager at a time. This narrows the manager's wording of decision 6 for the case of an open batch; reported to the manager with the pull request.
 <!-- SECTION:NOTES:END -->

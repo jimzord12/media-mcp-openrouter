@@ -62,6 +62,7 @@ The project's backlog holds several kinds of entry, and a draft list shows them 
 | Milestone, and each Task under it | A task; a Task is a subtask of its Milestone | none |
 
 - **Seeing the labels.** `backlog draft list --plain` prints no labels and cannot filter by one. `backlog draft list --json` gives each draft with its `labels`, and `backlog draft view <ID> --plain` prints one draft's `Labels:` line. A new draft gets its labels with `backlog draft create <title> -l <label>,<label>`.
+- **Changing the labels of an entry.** `backlog draft edit <ID> --add-label <label>` adds one and `--remove-label <label>` removes one, and `backlog task edit` takes the same two options. Never use `-l` on an edit: it replaces every label the entry has.
 - **The Work Request Pool** is the drafts labelled `work-request` that carry no batch label.
 - **A Work Request taken by a Release Batch** also carries the label `batch:<name>`, with the batch's name as in its Batch Branch `batch/<name>`. The factory's [Release](../jz-software-factory/phases/release.md#release) says who adds and removes the mark, and when.
 
