@@ -53,7 +53,7 @@ Stated by the owner on 4 December 2026.
 
 ## Models and effort for agents
 
-Set by the owner on 2 December 2026 for the roles that existed then. Set by the owner on 6 December 2026, with the switch to the JZ Software Factory: those roles keep their models, and the roles new with the factory run Opus 5.5 at medium. The agent profiles in `.claude/agents/` carry these values.
+Set by the owner on 2 December 2026 for the roles that existed then. Set by the owner on 6 December 2026, with the switch to the JZ Software Factory: those roles keep their models, and the roles new with the factory run Opus at medium. "Opus" in the table is the model the profiles' `opus` name resolves to, which was Opus 5.5 on that date. The agent profiles in `.claude/agents/` carry these values.
 
 | Role | Model | Effort | Set on |
 |---|---|---|---|

@@ -70,8 +70,8 @@ Five rules hold in every Stage:
 | Pit Stop Skip Limit | 2 | The most times one Friction Report may get the outcome Skip |
 | Pit Stop Catch-up Interval | 3 | How many Pit Stops lie from one Catch-up to the next, the next Catch-up counted |
 | Pit Stop Catch-up Inbox Limit | 15 | A Pit Stop is also a Catch-up when the Machinery Friction Inbox holds more open Friction Reports than this |
-| Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager, for a change to existing Machinery files. Also the limit when the Repair brief names none |
-| Repair Form Check Large Change Pass Limit | 10 | The most passes one Form Check may take before the findings still open go to the Manager, for a new set of files written together, or a rewrite of many existing files |
+| Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager, for a change to existing Machinery files |
+| Repair Form Check Large Change Pass Limit | 10 | The most passes one Form Check may take before the findings still open go to the Manager, for a large change |
 | Behaviour Check Runs Per Side | 3 | How many times a Behaviour Check runs its scenario on the old instructions, and as many on the new ones |
 | Behaviour Check Attempt Limit | 2 | The most times a Behaviour Check runs for one Machinery Improvement Order before the Manager decides how the order goes on |
 
@@ -943,7 +943,7 @@ The Manager shows the cards one at a time. Each shows what happened, its ratings
 - **A fix that is code is delivered as code.** When an order's fix is code, such as a script or a tool, the Team lead cuts it as a Milestone of its own. It takes that Milestone through the Milestone Flow from Research to Close, as written, in place of Steps 3 to 6. Its tests and its Proof Walk prove it: the Form Check and the Behaviour Check are for changes to the Machinery. In everything else it is a Repair Milestone: Repair Briefing is its brief, its orders stand where the spec sections do, no Pit Stop follows it, and its Result Recording marks its orders done, closes their Friction Reports as fixed, and, when it is the Repair's last Milestone, writes in the Pit Stop log that the Pit Stop has ended, as [Repair Milestone Closing](#repair-milestone-closing) says. Pull Request Merge allows those records too.
 - **Two things hold for every Milestone of a Repair,** whichever of the two ways it goes:
   - The Team lead cuts its branch from the Batch Branch at the start of its Round, so that it holds the ones merged before it. Its first commit there gives the Milestone its entry in the project's backlog, with its orders, marked as under way.
-  - Cleanup Verification lets the Team lead go, and removes its worktree, only after the last one.
+  - Cleanup Verification lets the Team lead go, and removes its worktree, only after the last one. The one exception is [a Manager's succession](../roles/manager.md#when-its-context-runs-low) in the middle of a Repair.
 - **A change to a skill is a change to the Machinery,** and goes through Repair. [The Step Template](../templates/step-template.md#changing-or-adapting-a-skill) says which changes those are.
 
 **It uses the Milestone Flow.** A Repair Milestone goes through the Stages of the Milestone Flow above, with three of them replaced:
