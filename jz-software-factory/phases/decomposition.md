@@ -22,6 +22,7 @@
 
   Every other Milestone keeps its place and its entry.
 - **Every Stage and Step reads the Approved Spec.** It is a file in the repository, so each element reads it beside what it accepts. The Accepts fields name only what the element before hands on.
+- **What Decomposition pushes is read first,** by [Delivery's rule on publishing](delivery.md#delivery), which holds in every Phase.
 
 ```mermaid
 flowchart LR

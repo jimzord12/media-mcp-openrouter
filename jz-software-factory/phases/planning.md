@@ -28,7 +28,7 @@ The Release Batch:
 Every Handover inside Planning is written down, with any yes it needs written on it. The next Stage may be run by another role in another session, and the Manager examines from what is written.
 
 - **Planning Intake writes on the Work Requests themselves.** Each Work Request's kind, source and Size Score, and the batch's Planning Path, are recorded on the Work Requests. Every later Stage and Step reads them there, beside what it accepts: the Accepts fields after Planning Intake do not repeat them.
-- **Every later Handover is a file in the repository,** kept where the spec file will be, until the Draft Spec carries it forward.
+- **Every later Handover is a file in the repository,** kept where the spec file will be, until the Draft Spec carries it forward. Before it is pushed it is read by [Delivery's rule on publishing](delivery.md#delivery), which holds in every Phase.
 
 ```mermaid
 flowchart LR

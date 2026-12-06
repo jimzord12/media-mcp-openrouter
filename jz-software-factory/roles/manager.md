@@ -87,7 +87,7 @@ The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md)
 
 A Manager that nears its context limit is succeeded by a fresh Manager, as [a Team lead is](team-lead.md#when-its-context-runs-low), with these differences:
 
-- **When.** The Manager checks this before it starts the next Milestone, not in the middle of one.
+- **When.** The Manager checks this before it starts the next Milestone, not in the middle of one. Outside Delivery, it checks before it starts the next Stage or the next Round on a draft.
 - **The owner approves.** The outgoing Manager proposes its succession to the owner, and stays the Manager until the owner approves. A Release Batch has one Manager at a time.
 - **The state is already in files.** What the Manager keeps is written down as this file says: the count of Rounds on a draft, the Pit Stop's records, the Friction Reports and the Batch Branch itself. The outgoing Manager brings them up to date, committed and pushed, before it hands over.
 - **Its Handoff Note** holds, besides the exact next action and the open questions, the work in flight: the roles still running, the decisions it took on the owner's behalf that no milestone report has listed yet, and the questions waiting on the owner. The note is at the root of the Batch Branch, in a pull request that holds only the note, which the outgoing Manager merges itself. A Manager that has no Batch Branch yet puts it on the main branch in the same way, in a pull request that holds records only. The successor reads it, and deletes it in the same kind of pull request, as its first act after taking over: before it cuts any branch or starts any role. The reason: a branch cut while the note is in place carries the note with it.
