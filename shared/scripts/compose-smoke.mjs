@@ -1,6 +1,6 @@
 // Builds the Compose stack under a disposable project, then checks migration, readiness,
 // the credential boundaries, the MCP handshake, the OpenRouter settings pages, that the fixture
-// job's signed playback link serves the sample MP4 without a key and refuses an altered signature,
+// job's signed playback link serves the fixture MP4 without a key and refuses an altered signature,
 // and that data survives a container restart and a full down/up cycle. Uses fixtures and the fake
 // provider only. Pass --keep to leave the stack running.
 import { execFileSync } from 'node:child_process';
@@ -147,7 +147,7 @@ async function settingsFlow(token) {
 
 // Plays the fixture job's signed link as a phone would, with no key. The link is never printed.
 async function playbackFlow(playbackUrl) {
-  const sample = readFileSync(path.join(cwd, 'fixtures/sample.mp4'));
+  const sample = readFileSync(path.join(cwd, 'fixtures/fixture-rgb-3s.mp4'));
   const link = new URL(playbackUrl ?? '/', origin);
   check(
     'fixture job returns a playback link',
@@ -171,6 +171,14 @@ async function playbackFlow(playbackUrl) {
     'playback link serves a byte range',
     ranged.status === 206 && head.length === 100 && head.equals(sample.subarray(0, 100)),
     `${ranged.status}, ${head.length} bytes`,
+  );
+  // The clip keeps moov at its end, so a player reads the tail by range before it can play.
+  const tailed = await fetch(link, { headers: { range: 'bytes=-1000' } });
+  const tail = Buffer.from(await tailed.arrayBuffer());
+  check(
+    'playback link serves the last 1,000 bytes by range',
+    tailed.status === 206 && tail.length === 1000 && tail.equals(sample.subarray(sample.length - 1000)),
+    `${tailed.status}, ${tail.length} bytes`,
   );
 
   const altered = new URL(link);

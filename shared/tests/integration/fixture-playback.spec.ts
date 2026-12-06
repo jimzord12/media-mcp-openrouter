@@ -34,7 +34,7 @@ describe('fixture playback through the real services', () => {
   beforeAll(async () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
-    sample = await readFile(path.resolve(import.meta.dirname, '../../fixtures/sample.mp4'));
+    sample = await readFile(path.resolve(import.meta.dirname, '../../fixtures/fixture-rgb-3s.mp4'));
     const users = createUserService(database.handle.db);
     ({ app, log } = buildTestApp({
       users,
@@ -81,7 +81,7 @@ describe('fixture playback through the real services', () => {
     expect(response.headers.get('content-type')).not.toBe('video/mp4');
   }
 
-  it('plays the sample MP4 from the link a submit returns, in full and by range', async () => {
+  it('plays the fixture MP4 from the link a submit returns, in full and by range', async () => {
     const submitted = await fixture(ana.client, { action: 'submit', request_id: 'play_1', prompt: 'ana prompt' });
     expect(submitted).toMatchObject({ request_id: 'play_1', prompt: 'ana prompt' });
     await expectPlays(submitted.playback_url);

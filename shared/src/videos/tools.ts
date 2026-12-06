@@ -51,7 +51,7 @@ export function registerVideoTools(
     {
       title: 'Transport fixture',
       description:
-        'Zero-cost transport test. Submit an exact prompt under a request ID, or look up a job you saved earlier. Request IDs are private to your account. The result holds playback_url, a link to a short sample MP4 that works for 10 minutes without signing in: give it to the user to open. A lookup returns a fresh link. Generates no video and spends no credits.',
+        'Zero-cost transport test. Submit an exact prompt under a request ID, or look up a job you saved earlier. Request IDs are private to your account. The result holds playback_url, a link to a three-second test clip (red, then green, then blue) that works for 10 minutes without signing in: give it to the user to open. A lookup returns a fresh link. Generates no video and spends no credits.',
       inputSchema: fixtureInputSchema,
       annotations: { idempotentHint: true, openWorldHint: false },
     },

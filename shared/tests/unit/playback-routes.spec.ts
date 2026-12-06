@@ -1,18 +1,36 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { callerIdentityHeaders } from '../../src/auth/middleware.ts';
 import type { FixtureJob } from '../../src/db/schema.ts';
 import { loadFixtureVideo } from '../../src/videos/fixture-video.ts';
 import { buildTestApp, stubFixtureJobs, type TestApp, testFixtureVideo, testPlaybackSigner } from '../support/app.ts';
 
+/** The types of the top-level MP4 boxes, in file order, each with the offset it starts at. */
+function topLevelBoxes(video: Uint8Array): { type: string; offset: number }[] {
+  const view = new DataView(video.buffer, video.byteOffset, video.byteLength);
+  const boxes: { type: string; offset: number }[] = [];
+  for (let offset = 0; offset + 8 <= video.byteLength; ) {
+    const size = view.getUint32(offset);
+    boxes.push({ type: Buffer.from(video.subarray(offset + 4, offset + 8)).toString('latin1'), offset });
+    // The clip is small, so every box states its size in 32 bits.
+    expect(size).toBeGreaterThanOrEqual(8);
+    offset += size;
+  }
+  return boxes;
+}
+
 describe('the fixture video', () => {
-  it('is a byte-for-byte copy of the repository sample', async () => {
-    // The Sites Worker owns the root copy; the shared service ships its own beside its sources.
-    const original = await readFile(path.resolve(import.meta.dirname, '../../../fixtures/sample.mp4'));
+  it('is the committed three-second clip, with moov after mdat', async () => {
     const video = await loadFixtureVideo();
-    expect(video.byteLength).toBe(35_785);
-    expect(Buffer.from(video).equals(original)).toBe(true);
+    expect(video.byteLength).toBe(8_814);
+    expect(createHash('sha256').update(video).digest('hex')).toBe(
+      '93bec4779fba6a3de87511980633d8bc5b7b1941ce08b5cf70de70471cd1c97e',
+    );
+    // A player must fetch the end of the file by range to find moov, which is what the clip is for.
+    const boxes = topLevelBoxes(video);
+    const offsetOf = (type: string) => boxes.find((box) => box.type === type)?.offset ?? -1;
+    expect(offsetOf('mdat')).toBeGreaterThan(0);
+    expect(offsetOf('moov')).toBeGreaterThan(offsetOf('mdat'));
   });
 });
 

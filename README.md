@@ -50,7 +50,7 @@ The owner's personal Claude Max account sent `x-api-key` on web and Android. Nat
 
 ### Play the fixture video
 
-Each `mobile_fixture` submit or lookup returns `playback_url`, a link such as `https://<SERVICE_HOST>/playback/fixture/<REQUEST_ID>?exp=...&sig=...`. The link opens a short synthetic MP4 with no sign-in, works for 10 minutes, and supports byte ranges, so phone players can seek. A lookup of the same request ID returns a fresh link. This is a transport test that generates no video. Real signed playback, with metering, comes with TASK-12.
+Each `mobile_fixture` submit or lookup returns `playback_url`, a link such as `https://<SERVICE_HOST>/playback/fixture/<REQUEST_ID>?exp=...&sig=...`. The link opens a three-second synthetic MP4 ([what it is](shared/fixtures/README.md)): red, then green, then blue, with a growing white circle. It needs no sign-in, works for 10 minutes, and supports byte ranges, so phone players can seek. A lookup of the same request ID returns a fresh link. This is a transport test that generates no video. Real signed playback, with metering, comes with TASK-12.
 
 ## Pick up the project
 
