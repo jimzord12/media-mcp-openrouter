@@ -1,10 +1,10 @@
 ---
 id: TASK-22
 title: Switch the project to the JZ Software Factory
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-06T15:55:14Z'
+updated_date: '2026-12-06T17:41:34Z'
 labels: []
 dependencies:
   - TASK-19
@@ -24,9 +24,9 @@ Batch 3, the Switch (decision S9): the one pull request that puts the factory in
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The project's instruction files and profiles point at the factory, and the old protocol files are retired
-- [ ] #2 Media MCP's Project Choices file holds the owner's recorded choices, and no factory file carries the status line
-- [ ] #3 The agent docs review approves the change, and the owner approves the merge
+- [x] #1 The project's instruction files and profiles point at the factory, and the old protocol files are retired
+- [x] #2 Media MCP's Project Choices file holds the owner's recorded choices, and no factory file carries the status line
+- [x] #3 The agent docs review approves the change, and the owner approves the merge
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -91,4 +91,12 @@ Evidence, 2026-12-06, at commit 403251e (before the pull request):
 - Declined in the agent docs review, with reasons: R3-5 (status words without meanings in three profiles: plain words, same form as older profiles); R9-2 and R9-3 (two long bullets: correct text, a restructuring after approval would need a full round); the Notes of rounds 1, 2, 4 and 9.
 - Decisions by the team lead in the review rounds: AGENTS.md splits the Manager line by whether a Batch Branch exists, and with one a session takes the batch over only on a Handoff Note or the owner's word (narrows the manager's answer 6; reason: one Manager for each batch). The Manager checks for succession before each Stage of a Pit Stop and before the next Stage or Round outside Delivery; no Team lead is left running across a Manager's succession, so in Repair the Team lead is let go and a fresh one started (reason: a successor session cannot be relied on to reach it). A Manager's note on main names its batch. Planning and Decomposition point at the rule on publishing. Decision rights name the V1 specification beside "an Approved Spec" (reason: how V1 enters the factory is open). No Tester or Polisher engineer was sent: no code; the link check and two review loops stood in.
 - Friction: two Friction Reports in docs/machinery-friction-inbox/ (no committed link check; nine review rounds for one large change) and Machinery Idea Draft DRAFT-6.
+
+Owner's decisions, 2026-12-06, through the manager: the owner approved PR #56 for merge ("yes, I do approve the PR"), and on the testers' efforts decided "Just swap the efforts": Edge-case Tester Opus high, Tester (blind) Opus medium. Changed in both profiles, the generated Codex profiles (sync-agents --check up to date, its tests 5 pass) and the table in docs/OWNER-PREFERENCES.md. This swap was not reviewed: the manager decided that a swap of two values the owner chose needs no new round. This replaces the earlier note that the Edge-case Tester runs at medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Switch puts the JZ Software Factory in force: the factory files are finished (publishing rule with the binary-metadata check, succession and Handoff Note, location rows, the 5 December brief rules, status line removed), Media MCP's project files live in docs/project/, the instruction files and twelve profiles point at the factory, and the Company protocol is retired. Task review approved in round 4, agent docs review in round 9 of 10; CI green. The owner read the PR and approved the merge on 2026-12-06, and swapped the testers' efforts (Edge-case Tester Opus high, blind Tester Opus medium). Decisions taken on the owner's behalf: the very-small-change path waits for DRAFT 'Small Change Path'; a session without a role brief asks before taking over an open batch; the manager's own reviewer and 'How much process' were not carried over.
+<!-- SECTION:FINAL_SUMMARY:END -->
