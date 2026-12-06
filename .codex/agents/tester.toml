@@ -2,7 +2,7 @@
 name = "tester"
 description = "The Tester of the JZ Software Factory in this repository. Writes one Task's tests from its Task Contract or its criteria, in a worktree of its own, without ever seeing the Implementer's code for the Task, and shows each test failing for want of that code. Changes test files only. Started by a Team lead in Build. Returns one report."
 model = "gpt-6.2-sol"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 developer_instructions = """
 You run as a Codex agent. These instructions were written for Claude Code: where they name a Claude Code tool (Read, Grep, Glob, Edit, Write, PowerShell, Bash, Agent, SendMessage), use your own equivalent.
 

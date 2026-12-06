@@ -53,13 +53,13 @@ Stated by the owner on 4 December 2026.
 
 ## Models and effort for agents
 
-Set by the owner on 2 December 2026 for the roles that existed then. Set by the owner on 6 December 2026, with the switch to the JZ Software Factory: those roles keep their models, and the roles new with the factory run Opus at medium. "Opus" in the table is the model the profiles' `opus` name resolves to, which was Opus 5.5 on that date. The agent profiles in `.claude/agents/` carry these values.
+Set by the owner on 2 December 2026 for the roles that existed then. Set by the owner on 6 December 2026, with the switch to the JZ Software Factory: those roles keep their models, and the roles new with the factory run Opus at medium. "Opus" in the table is the model the profiles' `opus` name resolves to, which was Opus 5.5 on that date. One change on the same day, when the owner read the Switch: "Just swap the efforts". The Tester, which was at high since 2 December 2026, runs at medium, and the Edge-case Tester, which does the work the Tester did before the Switch, runs at high. The agent profiles in `.claude/agents/` carry these values.
 
 | Role | Model | Effort | Set on |
 |---|---|---|---|
 | Team lead | Fable, the same as the Manager | medium | 2 December 2026 |
 | Implementer | Opus | medium | 2 December 2026 |
-| Tester | Opus | high | 2 December 2026 |
+| Tester | Opus | medium | 6 December 2026 |
 | Polisher | Opus | high | 2 December 2026 |
 | Reviewer | Opus | high | 2 December 2026 |
 | Research agents the Manager spawns | Opus | medium | 2 December 2026 |
@@ -68,9 +68,9 @@ Set by the owner on 2 December 2026 for the roles that existed then. Set by the 
 | Release Engineer | Opus | medium | 6 December 2026 |
 | Referee | Opus | medium | 6 December 2026 |
 | Scout | Opus | medium | 6 December 2026 |
-| Edge-case Tester | Opus | medium | 6 December 2026 |
+| Edge-case Tester | Opus | high | 6 December 2026 |
 
-The Codex copies of the profiles in `.codex/agents/` take their model from the table in `scripts/sync-agents.mjs`, which the owner set on 3 December 2026: Opus at medium runs as GPT-6.2-Sol at high, Opus at high as GPT-6.2-Sol at xhigh, Opus at xhigh as GPT-6.2-Astra at medium, and Fable as GPT-6.2-Astra at medium. The roles new with the factory run Opus at medium, so they need no new pair.
+The Codex copies of the profiles in `.codex/agents/` take their model from the table in `scripts/sync-agents.mjs`, which the owner set on 3 December 2026: Opus at medium runs as GPT-6.2-Sol at high, Opus at high as GPT-6.2-Sol at xhigh, Opus at xhigh as GPT-6.2-Astra at medium, and Fable as GPT-6.2-Astra at medium. The roles new with the factory run Opus at medium or at high, so they need no new pair.
 
 The owner calls this role "team lead". It was "tech lead" until 2 December 2026, and older records still use that name.
 
