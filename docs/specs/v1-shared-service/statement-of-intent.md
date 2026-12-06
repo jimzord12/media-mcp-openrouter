@@ -36,4 +36,16 @@ Ways to meet the Statement of Intent. They differ in which tools the live servic
 | B. Generate only | `generate_video` alone; when something is missing or does not fit the model, its reply lists the compatible models and options | One tool less; the reply already must suggest compatible models *(V1 spec, Decision 10)* | No way to see what is on offer without first asking for a video; `list_video_models` moves to a later batch |
 | C. Generate behind a switch | Both tools built and tested, but turned off on the live service until jobs can finish (DRAFT-8) | No live job that is accepted and never finishes | Breaks a success line the owner confirmed: no fake request is accepted on the live service from the phone. Choosing it means changing the Statement of Intent |
 
-**Owner's pick:** pending.
+## Product Option Choice
+
+**The owner picked A, Generate and browse, on 6 December 2026.** Both `generate_video` and `list_video_models` go live in this batch.
+
+Rejected, with the reasons:
+
+- **B. Generate only:** the owner could not see which models, lengths and resolutions exist without first asking for a video. The tool it saves is small, since the catalog and validation already exist.
+- **C. Generate behind a switch:** it breaks a success line of the confirmed Statement of Intent (a fake request accepted on the live service from the phone).
+
+## Notes for the Solutions Architect
+
+- TASK-13 and TASK-15 record dependencies on TASK-10, TASK-11 and TASK-12, which left the batch. They were planned as the release of the whole V1; in this batch the pipeline and the fixture-mode deploy run without them, and TASK-15's smoke checks cover only what exists (no job completion, no real playback).
+- TASK-9's notes hold earlier decisions that still apply: the project's own OpenRouter fetch client (`docs/decisions/0001-openrouter-http-client.md`), the key-revision lock shared with TASK-6, and the deferred health-review items.
