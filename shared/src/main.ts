@@ -12,6 +12,8 @@ import { createUploadObjectStore } from './uploads/objects.ts';
 import { createUploadService } from './uploads/service.ts';
 import { createUserService } from './users/service.ts';
 import { createFixtureJobService } from './videos/fixture-jobs.ts';
+import { loadFixtureVideo } from './videos/fixture-video.ts';
+import { createPlaybackSigner } from './videos/playback-links.ts';
 
 const config = loadConfig();
 const logger = createLogger(config);
@@ -36,6 +38,8 @@ const app = createApp({
   settingsAccess: createSettingsAccess(database.db),
   openRouter: selectOpenRouterClient(config.mediaProvider, fetch),
   uploads,
+  playbackSigner: createPlaybackSigner(config.playbackSigningSecret),
+  fixtureVideo: await loadFixtureVideo(),
 });
 
 const stopUploadCleanup = startUploadCleanup(uploads, config.uploadCleanupIntervalMs, logger);

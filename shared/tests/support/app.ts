@@ -6,6 +6,7 @@ import type { KeyStore } from '../../src/openrouter/key-store.ts';
 import type { UploadService } from '../../src/uploads/service.ts';
 import type { UserService } from '../../src/users/service.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
+import { createPlaybackSigner } from '../../src/videos/playback-links.ts';
 import { type CapturedLog, captureLog } from './log.ts';
 
 export type TestApp = ReturnType<typeof createApp>;
@@ -27,7 +28,7 @@ export const stubUsers: UserService = {
   authenticate: async (token) => (token === userToken ? principal : null),
 };
 
-export const stubFixtureJobs: FixtureJobService = { submit: unused, lookup: unused };
+export const stubFixtureJobs: FixtureJobService = { submit: unused, lookup: unused, findByRequestId: unused };
 
 export const stubUploads: UploadService = {
   issueGrant: unused,
@@ -48,6 +49,12 @@ export const stubSettingsAccess: SettingsAccess = {
   authenticateSession: unused,
 };
 
+/** Signs playback links under a fixed synthetic secret, the same one the test app verifies with. */
+export const testPlaybackSigner = createPlaybackSigner('synthetic-playback-signing-secret-for-tests-only');
+
+/** Stands in for the fixture MP4: 100 distinct bytes, so a wrong range shows. */
+export const testFixtureVideo = Uint8Array.from({ length: 100 }, (_, index) => index);
+
 /** Config validation owns the origin rules, so a test origin needs no TLS. */
 export const testOrigin = 'http://media.test';
 
@@ -67,6 +74,8 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}): { app: T
     settingsAccess: stubSettingsAccess,
     openRouter: createFakeOpenRouterClient(),
     uploads: stubUploads,
+    playbackSigner: testPlaybackSigner,
+    fixtureVideo: testFixtureVideo,
     ...overrides,
   });
   return { app, log };

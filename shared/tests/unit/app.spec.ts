@@ -8,10 +8,10 @@ import {
   adminToken,
   buildTestApp,
   principal,
+  stubFixtureJobs,
   stubUploads,
   type TestApp,
   testOrigin,
-  unused,
   userToken,
 } from '../support/app.ts';
 import { type ConnectMode, connectClient, initializeRequest, postMcp } from '../support/mcp.ts';
@@ -194,7 +194,7 @@ describe('tool failures', () => {
       [principal.userId, 'rid_1', 'PROMPT-TEXT'],
       new Error('connection terminated'),
     );
-    const { app, log } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app, log } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit: () => Promise.reject(failure) } });
     const { client } = await connect(app, 'auto', { 'x-request-id': 'tool-failure-probe' });
     const result = await client.callTool(submit);
 
@@ -225,7 +225,7 @@ describe('tool failures', () => {
 
   it('returns the message of an application error marked safe to expose', async () => {
     const failure = new AppError('conflict', 'Request ID is being processed', { status: 409, expose: true });
-    const { app, log } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app, log } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit: () => Promise.reject(failure) } });
     const { client } = await connect(app, 'legacy');
     const result = await client.callTool(submit);
     expect(result.isError).toBe(true);
@@ -237,7 +237,7 @@ describe('tool failures', () => {
 
   it('hides the message of an application error that is not marked safe to expose', async () => {
     const failure = new AppError('internal', 'secret internal state');
-    const { app } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit: () => Promise.reject(failure) } });
     const { client } = await connect(app, 'legacy');
     const result = await client.callTool(submit);
     expect(result.content).toEqual([{ type: 'text', text: 'Media service unavailable' }]);

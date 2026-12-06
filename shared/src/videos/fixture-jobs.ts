@@ -8,11 +8,17 @@ import type { Principal } from '../users/service.ts';
 export interface FixtureJobService {
   submit(owner: Principal, input: { requestId: string; prompt: string }): Promise<FixtureJob>;
   lookup(owner: Principal, requestId: string): Promise<FixtureJob>;
+  /**
+   * Every user's job with this request ID: at most one per user. This read crosses users on
+   * purpose and exists only for signed playback-link verification, where the signature picks
+   * the owner. Nothing else may use it.
+   */
+  findByRequestId(requestId: string): Promise<FixtureJob[]>;
 }
 
 /**
- * Zero-cost transport jobs. Every statement filters on the owner, so one user's request
- * ID is invisible to another and can be reused by them independently.
+ * Zero-cost transport jobs. Every statement but `findByRequestId` filters on the owner, so one
+ * user's request ID is invisible to another and can be reused by them independently.
  */
 export function createFixtureJobService(db: Database): FixtureJobService {
   const read = async (owner: Principal, requestId: string): Promise<FixtureJob | undefined> => {
@@ -40,6 +46,10 @@ export function createFixtureJobService(db: Database): FixtureJobService {
       // Another user's request ID gets the same answer as one that was never used.
       if (!job) throw new AppError('not_found', 'Unknown request ID.', { status: 404, expose: true });
       return job;
+    },
+
+    async findByRequestId(requestId) {
+      return db.select().from(fixtureJobs).where(eq(fixtureJobs.requestId, requestId));
     },
   };
 }
