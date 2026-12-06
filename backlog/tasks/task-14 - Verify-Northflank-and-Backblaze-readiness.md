@@ -4,7 +4,7 @@ title: Verify Northflank and Backblaze readiness
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:40Z'
-updated_date: '2026-12-05T22:21:49Z'
+updated_date: '2026-12-06T07:43:11Z'
 labels: []
 dependencies:
   - TASK-1
@@ -25,6 +25,7 @@ Use the existing project, PostgreSQL addon and B2 bucket from the local operator
 - [ ] #1 Read-only checks confirm service slots, deployment resources, private PostgreSQL TLS, spend and hard caps. Use no temporary production service slots for spikes.
 - [ ] #2 Verify private B2 bucket policy, lifecycle, scoped credentials, storage and egress using injected credentials. Prove versions can be deleted on disposable data.
 - [ ] #3 Record verified settings and gaps without exposing secrets. Confirm cost headroom and the approved release path.
+- [ ] #4 Write what this spike learned about Northflank and Backblaze B2 (criteria 1 to 3 and the earlier notes) into docs/NORTHFLANK-AND-B2.md, so an agent reproducing the project on a fresh clone need not rerun the spike: plan and limits, the settings checked and where each lives in the dashboard or CLI, the version-deletion proof's steps and commands, key capabilities needed, cost caps, gaps and the owner's decisions on them. Date each finding. No keys, private identifiers or local paths; point to .local/DEPLOYMENT.md for those.
 <!-- AC:END -->
 
 ## Implementation Notes
