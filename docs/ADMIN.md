@@ -21,11 +21,12 @@ Neither credential works in the other’s place. Requests that carry an identity
 
 ## Service settings
 
-Besides `ADMIN_BEARER_TOKEN`, the service needs two settings to start:
+Besides `ADMIN_BEARER_TOKEN`, the service needs three settings to start:
 
 | Setting | Value |
 |---|---|
 | `OPENROUTER_KEY_ENCRYPTION_SECRET` | 32 random bytes in standard base64. It wraps each user’s stored OpenRouter key. A runtime secret. |
+| `PLAYBACK_SIGNING_SECRET` | 32 random bytes in base64url. It signs playback links, which work for 10 minutes. A runtime secret. |
 | `PUBLIC_ORIGIN` | The origin users reach the service on, such as `https://<SERVICE_HOST>`, with no path. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`. |
 
 Generate the encryption secret separately, never from the admin token’s bits. The service refuses to start if both hold the same bytes.
@@ -35,6 +36,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 Keep the encryption secret with the database. Losing it makes every stored key unreadable, and each user must then enter their key again. Users manage their keys through private settings pages. [OpenRouter key settings](SETTINGS.md) describes them.
+
+Generate the playback signing secret separately too, with the `base64url` command shown for the admin token. The service refuses to start if it holds the same bytes as the admin token or the encryption secret. Changing it only invalidates playback links already issued.
 
 ## Operations
 

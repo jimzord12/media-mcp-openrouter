@@ -1,17 +1,21 @@
+import { randomBytes } from 'node:crypto';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { describe, expect, it, vi } from 'vitest';
 import { callerIdentityHeaders } from '../../src/auth/middleware.ts';
 import { issueToken } from '../../src/auth/secrets.ts';
 import type { Readiness } from '../../src/db/client.ts';
+import type { FixtureJob } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
+import { createPlaybackSigner } from '../../src/videos/playback-links.ts';
 import {
   adminToken,
   buildTestApp,
   principal,
+  stubFixtureJobs,
   stubUploads,
   type TestApp,
   testOrigin,
-  unused,
+  testPlaybackSigner,
   userToken,
 } from '../support/app.ts';
 import { type ConnectMode, connectClient, initializeRequest, postMcp } from '../support/mcp.ts';
@@ -182,6 +186,94 @@ describe('mobile_fixture input', () => {
   });
 });
 
+describe('mobile_fixture playback link', () => {
+  const clock = new Date('2026-03-01T12:00:00.000Z');
+  const job: FixtureJob = {
+    userId: principal.userId,
+    requestId: 'rid_play',
+    prompt: 'synthetic prompt',
+    representation: 'none',
+    imageSha256: null,
+    createdAt: new Date('2026-02-28T09:30:00.000Z'),
+  };
+  const fixtureJobs = { ...stubFixtureJobs, submit: async () => job, lookup: async () => job };
+  const savedFields = {
+    request_id: 'rid_play',
+    prompt: 'synthetic prompt',
+    representation: 'none',
+    image_sha256: null,
+    created_at: '2026-02-28T09:30:00.000Z',
+    status: 'available',
+  };
+
+  it.each([
+    ['submit', { action: 'submit', request_id: 'rid_play', prompt: 'synthetic prompt' }],
+    ['lookup', { action: 'lookup', request_id: 'rid_play' }],
+  ])('returns a fresh signed link on %s, beside the saved fields', async (_name, args) => {
+    const { app } = buildTestApp({ fixtureJobs, now: () => clock });
+    const { client } = await connect(app, 'legacy');
+    const result = await client.callTool({ name: 'mobile_fixture', arguments: args });
+    const { playback_url, playback_expires_at, ...saved } = result.structuredContent as Record<string, unknown>;
+    expect(saved).toEqual(savedFields);
+
+    const exp = clock.getTime() / 1000 + 600;
+    expect(playback_expires_at).toBe(new Date(exp * 1000).toISOString());
+    const url = new URL(String(playback_url));
+    expect(url.origin).toBe(testOrigin);
+    expect(url.pathname).toBe('/playback/fixture/rid_play');
+    expect([...url.searchParams.keys()]).toEqual(['exp', 'sig']);
+    expect(url.searchParams.get('exp')).toBe(String(exp));
+    const sig = url.searchParams.get('sig') ?? '';
+    // Signed for the caller's own job, so the route accepts it until it expires.
+    const link = { requestId: 'rid_play', userId: principal.userId, exp, sig };
+    expect(testPlaybackSigner.accepts(link, clock)).toBe(true);
+    expect(testPlaybackSigner.accepts(link, new Date(exp * 1000))).toBe(false);
+    await client.close();
+  });
+
+  it('tells the model what the link is for', async () => {
+    const { client } = await connect(testApp(), 'legacy');
+    const { tools } = await client.listTools();
+    const description = tools.find((tool) => tool.name === 'mobile_fixture')?.description ?? '';
+    expect(description).toContain('playback_url');
+    expect(description).toContain('10 minutes');
+    expect(description).toContain('no credits');
+    await client.close();
+  });
+
+  it('puts the signing secret in neither the reply nor the log', async () => {
+    const secret = randomBytes(32).toString('base64url');
+    const { app, log } = buildTestApp({ fixtureJobs, now: () => clock, playbackSigner: createPlaybackSigner(secret) });
+    const { client } = await connect(app, 'auto');
+    for (const args of [
+      { action: 'submit', request_id: 'rid_play', prompt: 'synthetic prompt' },
+      { action: 'lookup', request_id: 'rid_play' },
+    ]) {
+      const result = await client.callTool({ name: 'mobile_fixture', arguments: args });
+      expect(result.isError).toBeFalsy();
+      expect(JSON.stringify(result)).not.toContain(secret);
+    }
+    expect(log.text()).not.toContain(secret);
+    await client.close();
+  });
+
+  it('keeps the link and its signature out of the log', async () => {
+    const { app, log } = buildTestApp({ fixtureJobs, now: () => clock });
+    const { client } = await connect(app, 'auto');
+    const result = await client.callTool({
+      name: 'mobile_fixture',
+      arguments: { action: 'submit', request_id: 'rid_play', prompt: 'synthetic prompt' },
+    });
+    const { playback_url } = result.structuredContent as { playback_url: string };
+    const sig = new URL(playback_url).searchParams.get('sig') ?? '';
+    expect(sig).not.toBe('');
+    expect(log.records()).toContainEqual(expect.objectContaining({ msg: 'request', path: '/mcp' }));
+    const text = log.text();
+    for (const leaked of [sig, 'sig=', 'playback_url', '/playback/fixture']) expect(text).not.toContain(leaked);
+    await client.close();
+  });
+});
+
 describe('tool failures', () => {
   const submit = {
     name: 'mobile_fixture',
@@ -194,7 +286,7 @@ describe('tool failures', () => {
       [principal.userId, 'rid_1', 'PROMPT-TEXT'],
       new Error('connection terminated'),
     );
-    const { app, log } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app, log } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit: () => Promise.reject(failure) } });
     const { client } = await connect(app, 'auto', { 'x-request-id': 'tool-failure-probe' });
     const result = await client.callTool(submit);
 
@@ -225,7 +317,7 @@ describe('tool failures', () => {
 
   it('returns the message of an application error marked safe to expose', async () => {
     const failure = new AppError('conflict', 'Request ID is being processed', { status: 409, expose: true });
-    const { app, log } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app, log } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit: () => Promise.reject(failure) } });
     const { client } = await connect(app, 'legacy');
     const result = await client.callTool(submit);
     expect(result.isError).toBe(true);
@@ -237,7 +329,7 @@ describe('tool failures', () => {
 
   it('hides the message of an application error that is not marked safe to expose', async () => {
     const failure = new AppError('internal', 'secret internal state');
-    const { app } = buildTestApp({ fixtureJobs: { submit: () => Promise.reject(failure), lookup: unused } });
+    const { app } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit: () => Promise.reject(failure) } });
     const { client } = await connect(app, 'legacy');
     const result = await client.callTool(submit);
     expect(result.content).toEqual([{ type: 'text', text: 'Media service unavailable' }]);

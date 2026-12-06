@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FixtureJob } from '../../src/db/schema.ts';
 import { closeHttpServer, shutdownSequence } from '../../src/shutdown.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
-import { buildTestApp, principal, unused, userToken } from '../support/app.ts';
+import { buildTestApp, principal, stubFixtureJobs, unused, userToken } from '../support/app.ts';
 import { connectClient } from '../support/mcp.ts';
 
 const job: FixtureJob = {
@@ -19,7 +19,7 @@ const job: FixtureJob = {
 
 /** The real app on a real port, with a client speaking the 2026 revision, whose exchanges the handler ends on close. */
 async function startService(submit: FixtureJobService['submit']) {
-  const { app } = buildTestApp({ fixtureJobs: { submit, lookup: unused } });
+  const { app } = buildTestApp({ fixtureJobs: { ...stubFixtureJobs, submit } });
   const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 });
   await new Promise<void>((resolve) => server.once('listening', () => resolve()));
   const { port } = server.address() as AddressInfo;

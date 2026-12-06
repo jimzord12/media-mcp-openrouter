@@ -163,7 +163,12 @@ describe('user provisioning and authentication', () => {
 
     // An identical retry returns the saved job, and reusing the ID with new input is refused.
     const retry = await call(bobClient, { action: 'submit', request_id: 'shared_id', prompt: 'bob prompt' });
-    expect(retry.structuredContent).toEqual(saved.structuredContent);
+    // Only the playback link differs: each reply signs a fresh one.
+    const savedJob = (content: unknown) => {
+      const { playback_url: _url, playback_expires_at: _expires, ...job } = content as Record<string, unknown>;
+      return job;
+    };
+    expect(savedJob(retry.structuredContent)).toEqual(savedJob(saved.structuredContent));
     const changed = await call(bobClient, { action: 'submit', request_id: 'shared_id', prompt: 'other' });
     expect(changed.isError).toBe(true);
     expect(changed.content).toEqual([{ type: 'text', text: 'Request ID already has different inputs.' }]);

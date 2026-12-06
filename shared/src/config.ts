@@ -36,6 +36,13 @@ const serviceVariables = {
     .regex(/^[A-Za-z0-9+/]{43}=$/)
     .refine((value) => Buffer.from(value, 'base64').toString('base64') === value)
     .describe('AES-256-GCM wrapping key for stored OpenRouter keys. Independent of every other credential.'),
+  // 32 random bytes are 43 base64url characters. Shorter values are refused.
+  PLAYBACK_SIGNING_SECRET: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{43,128}$/)
+    .describe(
+      'HMAC key for short-lived playback links: 256 random bits, base64url. Independent of every other credential.',
+    ),
   PUBLIC_ORIGIN: z
     .string()
     .transform((value, context) => {
@@ -161,14 +168,30 @@ const uploadStorageSchema = z
 
 const serviceSchema = z
   .object(serviceVariables)
-  // Reusing the admin credential's bits as the wrapping key would let one leak expose both.
+  // Reusing one credential's bits as another key would let one leak expose both.
   .superRefine((value, context) => {
+    const adminBytes = adminTokenBytes(value.ADMIN_BEARER_TOKEN);
     const secret = Buffer.from(value.OPENROUTER_KEY_ENCRYPTION_SECRET, 'base64');
-    if (adminTokenBytes(value.ADMIN_BEARER_TOKEN).some((bytes) => bytes.equals(secret))) {
+    if (adminBytes.some((bytes) => bytes.equals(secret))) {
       context.addIssue({
         code: 'custom',
         path: ['OPENROUTER_KEY_ENCRYPTION_SECRET'],
         message: 'Must differ from ADMIN_BEARER_TOKEN',
+      });
+    }
+    const playbackBytes = Buffer.from(value.PLAYBACK_SIGNING_SECRET, 'base64url');
+    if (adminBytes.some((bytes) => bytes.equals(playbackBytes))) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PLAYBACK_SIGNING_SECRET'],
+        message: 'Must differ from ADMIN_BEARER_TOKEN',
+      });
+    }
+    if (playbackBytes.equals(secret)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PLAYBACK_SIGNING_SECRET'],
+        message: 'Must differ from OPENROUTER_KEY_ENCRYPTION_SECRET',
       });
     }
     if (value.MODEL_CATALOG_MAX_STALE_SECONDS < value.MODEL_CATALOG_TTL_SECONDS) {
@@ -185,6 +208,7 @@ const serviceSchema = z
     port: value.PORT,
     adminBearerToken: value.ADMIN_BEARER_TOKEN,
     openrouterKeyEncryptionSecret: value.OPENROUTER_KEY_ENCRYPTION_SECRET,
+    playbackSigningSecret: value.PLAYBACK_SIGNING_SECRET,
     publicOrigin: value.PUBLIC_ORIGIN,
     mediaProvider: value.MEDIA_PROVIDER,
     modelCatalogTtlSeconds: value.MODEL_CATALOG_TTL_SECONDS,

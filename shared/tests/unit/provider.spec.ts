@@ -63,6 +63,7 @@ describe('selectModelPolicy', () => {
       ADMIN_BEARER_TOKEN: 'a'.repeat(64),
       DATABASE_URL: 'postgres://media:placeholder@localhost:5432/media',
       OPENROUTER_KEY_ENCRYPTION_SECRET: Buffer.alloc(32, 7).toString('base64'),
+      PLAYBACK_SIGNING_SECRET: Buffer.alloc(32, 9).toString('base64url'),
       PUBLIC_ORIGIN: 'https://media.example.test',
       MEDIA_PROVIDER: 'openrouter',
       VIDEO_DEFAULT_MODEL_TEXT: 'vendor/t',

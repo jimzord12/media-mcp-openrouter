@@ -28,13 +28,13 @@ pnpm run smoke:compose
 
 Run `pnpm run test:integration` with `TEST_DATABASE_URL` pointing at a disposable PostgreSQL 18 server, because the tests change data. For example, run `docker compose up -d postgres` in `shared/` and use `postgres://media:media-local-dev@127.0.0.1:54329/media`.
 
-From `shared/`, `docker compose up --build` starts the development stack on `http://127.0.0.1:8080`, with `/healthz`, `/readyz`, `/admin/*`, `/mcp`, and the private `/settings` pages. Set `ADMIN_BEARER_TOKEN` and `OPENROUTER_KEY_ENCRYPTION_SECRET` first, as [`shared/.env.example`](shared/.env.example) describes. The encryption secret is 32 random bytes in standard base64, generated separately from the admin token:
+From `shared/`, `docker compose up --build` starts the development stack on `http://127.0.0.1:8080`, with `/healthz`, `/readyz`, `/admin/*`, `/mcp`, and the private `/settings` pages. Set `ADMIN_BEARER_TOKEN`, `OPENROUTER_KEY_ENCRYPTION_SECRET` and `PLAYBACK_SIGNING_SECRET` first, as [`shared/.env.example`](shared/.env.example) describes. The encryption secret is 32 random bytes in standard base64, generated separately from the admin token:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Keep it with the database, because losing it makes every stored OpenRouter key unreadable. `PUBLIC_ORIGIN` is the HTTPS origin users reach the service on, and builds the settings and upload links. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`, and Compose defaults it to `http://localhost:8080`. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). Users enter their own OpenRouter keys on the [settings pages](docs/SETTINGS.md). The service runs the fake provider by default.
+Keep it with the database, because losing it makes every stored OpenRouter key unreadable. `PLAYBACK_SIGNING_SECRET` signs 10-minute playback links: 32 random bytes in base64url, generated separately from both. `PUBLIC_ORIGIN` is the HTTPS origin users reach the service on, and builds the settings and upload links. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`, and Compose defaults it to `http://localhost:8080`. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). Users enter their own OpenRouter keys on the [settings pages](docs/SETTINGS.md). The service runs the fake provider by default.
 
 ### Upload an image from your phone
 
@@ -47,6 +47,10 @@ Unclaimed references expire after one hour by default (`UPLOAD_UNCLAIMED_TTL_SEC
 The upload reservation records its storage target before writing bytes. Changing the S3 endpoint or bucket, switching to fake mode, or disabling storage leaves existing reservations counted against the temporary byte limit. Restore the original target so the service can use its references and reclaim eligible uploads. You can rotate S3 credentials while keeping the same endpoint and bucket. Stop earlier upload development builds before applying the storage namespace migration. Their existing uploads stay reserved until an operator verifies their original storage and reconciles them.
 
 The owner's personal Claude Max account sent `x-api-key` on web and Android. Native image attachment transfer on the shared connector still needs verification in TASK-2. The existing private Sites connector has verified native first-frame transfer on Android. [Claude header evidence](https://github.com/jimzord12/media-mcp-openrouter/pull/21) · [Sites Android evidence](docs/HANDOFF.md#verification-and-known-limits)
+
+### Play the fixture video
+
+Each `mobile_fixture` submit or lookup returns `playback_url`, a link such as `https://<SERVICE_HOST>/playback/fixture/<REQUEST_ID>?exp=...&sig=...`. The link opens a three-second synthetic MP4 ([what it is](shared/fixtures/README.md)): red, then green, then blue, with a growing white circle. It needs no sign-in, works for 10 minutes, and supports byte ranges, so phone players can seek. A lookup of the same request ID returns a fresh link. This is a transport test that generates no video. Real signed playback, with metering, comes with TASK-12.
 
 ## Pick up the project
 

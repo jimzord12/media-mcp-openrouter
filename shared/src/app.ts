@@ -17,6 +17,8 @@ import { createUploadRoutes } from './uploads/routes.ts';
 import type { UploadService } from './uploads/service.ts';
 import type { UserService } from './users/service.ts';
 import type { FixtureJobService } from './videos/fixture-jobs.ts';
+import type { PlaybackSigner } from './videos/playback-links.ts';
+import { createPlaybackRoutes } from './videos/playback-routes.ts';
 
 export interface AppDependencies {
   config: Pick<Config, 'mediaProvider' | 'adminBearerToken' | 'publicOrigin'>;
@@ -28,6 +30,10 @@ export interface AppDependencies {
   settingsAccess: SettingsAccess;
   openRouter: OpenRouterClient;
   uploads: UploadService;
+  playbackSigner: PlaybackSigner;
+  fixtureVideo: Uint8Array<ArrayBuffer>;
+  /** The clock playback links are issued and checked against. The real one unless a test stops it. */
+  now?: () => Date;
 }
 
 const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
@@ -35,6 +41,7 @@ const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
 export function createApp(deps: AppDependencies) {
   const { config, logger, checkReadiness, users } = deps;
   const app = new Hono<AppEnv>();
+  const now = deps.now ?? (() => new Date());
   const mcp = createMcpEndpoint({
     config,
     logger,
@@ -43,6 +50,8 @@ export function createApp(deps: AppDependencies) {
     settingsAccess: deps.settingsAccess,
     openRouter: deps.openRouter,
     uploads: deps.uploads,
+    playbackSigner: deps.playbackSigner,
+    now,
   });
 
   // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.
@@ -78,6 +87,16 @@ export function createApp(deps: AppDependencies) {
 
   app.route('/admin', createAdminRoutes(users, config.adminBearerToken));
   app.route('/uploads', createUploadRoutes(deps.uploads, config.publicOrigin));
+  // The signed link is the authorization, so this sits outside `requireUser`.
+  app.route(
+    '/playback',
+    createPlaybackRoutes({
+      fixtureJobs: deps.fixtureJobs,
+      signer: deps.playbackSigner,
+      video: deps.fixtureVideo,
+      now,
+    }),
+  );
 
   app.route(
     '/settings',
