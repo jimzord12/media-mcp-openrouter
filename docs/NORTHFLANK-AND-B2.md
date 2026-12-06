@@ -17,7 +17,8 @@ What the TASK-14 spike learned about the shared target's hosting (Northflank) an
 - **2026-12-03:** 0.00 USD used this period, 0.00 credits, billing health Healthy, an active payment method. Under the team's Billing pages.
 - **Billing limit:** 50.00 USD (2026-12-03, unchanged on 2026-12-06). It is a spending limit, not a zero cap, so metered use up to 50 USD a month is possible.
 - **Owner's decision (2026-12-06):** lower the limit to the smallest value Northflank allows until TASK-15 shows the real monthly cost, then set it just above that. The owner changes it; an agent only records the value.
-- **2026-12-06:** the dashboard's Billing Overview, Usage and Alerts pages showed no control for the limit, and no alerts existed. RESULT_PENDING_OWNER
+- **2026-12-06:** the dashboard's Billing Overview, Usage and Alerts pages showed no control for the limit, and no alerts existed. The owner confirmed it: Northflank offers no way to block spending, so the 50 USD limit stays.
+- **Workaround (owner, 2026-12-06):** the payment method on the team is now a separate card that holds only about 10 USD and is kept for this purpose, so a charge can never exceed that balance. For a fresh setup, use a prepaid or virtual card with a small balance (a few USD) instead of a main card. Recheck the real monthly cost after TASK-15 deploys.
 
 ## Backblaze B2
 
@@ -82,7 +83,7 @@ No step was refused, so the key can delete versions.
 
 | Gap | Owner's decision |
 |---|---|
-| Northflank billing limit is 50 USD, not a zero cap | Lower it to the minimum until TASK-15 (2026-12-06). RESULT_PENDING_OWNER |
+| Northflank billing limit is 50 USD, not a zero cap | Lower it to the minimum until TASK-15 (2026-12-06). It cannot be lowered, so the owner capped exposure with a low-balance card on the account instead (2026-12-06). |
 | App key can change bucket settings and share files | Keep for now; narrow before real users (2026-12-03). |
 | Storage grows forever unless versions are deleted by ID | Built into TASK-11's reclamation. |
 | Deployment hardening (rate limits, TLS-only `DATABASE_URL` in production, pinned base images, `/readyz` detail) | Settle in TASK-15 (TASK-14 notes, 2026-12-02). |
