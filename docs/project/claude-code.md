@@ -35,7 +35,7 @@ Which profile each role runs with is in [the table of roles and profiles](../CON
 
 None of these has run on a real Release Batch in Claude Code. A normal Release Batch confirms or corrects them.
 
-- The roles the owner talks to, started by the Manager. The owner has confirmed that it can open and talk to a session another session started, in the Claude desktop app and through Herdr, but this has not run on a real Release Batch.
+- The roles the owner talks to, started by the Manager. Opening and talking to a session that another session started works in the Claude desktop app and through Herdr, but it has not run on a real Release Batch.
 - Messages between the Manager and a role in a session of its own.
 - A Team lead creating the worktrees for the Implementer, the Tester and the Referee.
 - A Team lead's succession.

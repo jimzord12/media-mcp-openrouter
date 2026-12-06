@@ -4,7 +4,7 @@ title: Switch the project to the JZ Software Factory
 status: In Progress
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-06T15:26:42Z'
+updated_date: '2026-12-06T15:32:53Z'
 labels: []
 dependencies:
   - TASK-19
@@ -12,7 +12,6 @@ dependencies:
   - TASK-21
 documentation:
   - docs/drafts/jz-software-factory-architecture-2026-12-04.md
-  - docs/company-protocol/README.md
 type: docs
 ordinal: 22000
 ---
