@@ -11,6 +11,7 @@ import type { UploadService } from '../uploads/service.ts';
 import { registerUploadTools } from '../uploads/tools.ts';
 import type { Principal } from '../users/service.ts';
 import type { FixtureJobService } from '../videos/fixture-jobs.ts';
+import type { PlaybackSigner } from '../videos/playback-links.ts';
 import { registerVideoTools } from '../videos/tools.ts';
 import { guarded, jsonResult } from './tools.ts';
 
@@ -24,6 +25,9 @@ export interface McpDependencies {
   settingsAccess: SettingsAccess;
   openRouter: OpenRouterClient;
   uploads: UploadService;
+  playbackSigner: PlaybackSigner;
+  /** The clock playback links are issued against, shared with the playback route. */
+  now: () => Date;
 }
 
 const callerSchema = z.object({
@@ -79,7 +83,14 @@ function buildServer(deps: McpDependencies, { principal, requestId, mcpTokenHash
     guarded(logger, 'get_account', async () => jsonResult({ user_id: principal.userId, label: principal.label })),
   );
 
-  registerVideoTools(server, { fixtureJobs: deps.fixtureJobs, logger, principal });
+  registerVideoTools(server, {
+    fixtureJobs: deps.fixtureJobs,
+    playbackSigner: deps.playbackSigner,
+    publicOrigin: deps.config.publicOrigin,
+    now: deps.now,
+    logger,
+    principal,
+  });
   registerKeyTools(server, {
     keyStore: deps.keyStore,
     settingsAccess: deps.settingsAccess,

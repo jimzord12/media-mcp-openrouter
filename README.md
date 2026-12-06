@@ -46,6 +46,10 @@ Unclaimed references expire after one hour by default (`UPLOAD_UNCLAIMED_TTL_SEC
 
 The upload reservation records its storage target before writing bytes. Changing the S3 endpoint or bucket, switching to fake mode, or disabling storage leaves existing reservations counted against the temporary byte limit. Restore the original target so the service can use its references and reclaim eligible uploads. You can rotate S3 credentials while keeping the same endpoint and bucket. Stop earlier upload development builds before applying the storage namespace migration. Their existing uploads stay reserved until an operator verifies their original storage and reconciles them.
 
+### Play the fixture video
+
+Each `mobile_fixture` submit or lookup returns `playback_url`, a link such as `https://<SERVICE_HOST>/playback/fixture/<REQUEST_ID>?exp=...&sig=...`. The link opens a short synthetic MP4 with no sign-in, works for 10 minutes, and supports byte ranges, so phone players can seek. A lookup of the same request ID returns a fresh link. This is a transport test that generates no video. Real signed playback, with metering, comes with TASK-12.
+
 The owner's personal Claude Max account sent `x-api-key` on web and Android. Native image attachment transfer on the shared connector still needs verification in TASK-2. The existing private Sites connector has verified native first-frame transfer on Android. [Claude header evidence](https://github.com/jimzord12/media-mcp-openrouter/pull/21) · [Sites Android evidence](docs/HANDOFF.md#verification-and-known-limits)
 
 ## Pick up the project

@@ -1,7 +1,8 @@
 // Builds the Compose stack under a disposable project, then checks migration, readiness,
-// the credential boundaries, the MCP handshake, the OpenRouter settings pages, and that data
-// survives a container restart and a full down/up cycle. Uses fixtures and the fake provider
-// only. Pass --keep to leave the stack running.
+// the credential boundaries, the MCP handshake, the OpenRouter settings pages, that the fixture
+// job's signed playback link serves the sample MP4 without a key and refuses an altered signature,
+// and that data survives a container restart and a full down/up cycle. Uses fixtures and the fake
+// provider only. Pass --keep to leave the stack running.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -144,6 +145,43 @@ async function settingsFlow(token) {
   );
 }
 
+// Plays the fixture job's signed link as a phone would, with no key. The link is never printed.
+async function playbackFlow(playbackUrl) {
+  const sample = readFileSync(path.join(cwd, 'fixtures/sample.mp4'));
+  const link = new URL(playbackUrl ?? '/', origin);
+  check(
+    'fixture job returns a playback link',
+    link.origin === origin && link.pathname.startsWith('/playback/fixture/'),
+  );
+  const sig = link.searchParams.get('sig') ?? '';
+
+  const played = await fetch(link);
+  const body = Buffer.from(await played.arrayBuffer());
+  check(
+    'playback link serves the fixture MP4 without a key',
+    played.status === 200 &&
+      played.headers.get('content-type') === 'video/mp4' &&
+      body.length === sample.length &&
+      body.equals(sample),
+    `${played.status}, ${body.length} of ${sample.length} bytes`,
+  );
+  const ranged = await fetch(link, { headers: { range: 'bytes=0-99' } });
+  const head = Buffer.from(await ranged.arrayBuffer());
+  check(
+    'playback link serves a byte range',
+    ranged.status === 206 && head.length === 100 && head.equals(sample.subarray(0, 100)),
+    `${ranged.status}, ${head.length} bytes`,
+  );
+
+  const altered = new URL(link);
+  altered.searchParams.set('sig', `${sig.startsWith('A') ? 'B' : 'A'}${sig.slice(1)}`);
+  const refused = await fetch(altered);
+  await refused.body?.cancel();
+  check('playback link with an altered signature is refused', refused.status === 404, String(refused.status));
+  const logs = compose('logs', 'app');
+  check('app logs hold no playback signature', sig.length > 0 && logs.length > 0 && !logs.includes(sig));
+}
+
 async function run() {
   compose('up', '--build', '--detach');
   await waitForReady();
@@ -173,6 +211,7 @@ async function run() {
 
   const submitted = await rpc(token, fixture({ action: 'submit', request_id: requestId, prompt: 'smoke' }));
   check('fixture job saved', submitted.payload?.result?.structuredContent?.status === 'available');
+  await playbackFlow(submitted.payload?.result?.structuredContent?.playback_url);
   const lookup = async () =>
     (await rpc(token, fixture({ action: 'lookup', request_id: requestId }))).payload?.result?.structuredContent;
 

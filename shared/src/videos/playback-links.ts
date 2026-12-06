@@ -29,6 +29,18 @@ const separator = '\n';
 
 const nowSeconds = (now: Date) => Math.floor(now.getTime() / 1000);
 
+/** The absolute link `playback-routes.ts` serves. It names the job but not its user: the signature picks the user. */
+export function fixturePlaybackUrl({
+  publicOrigin,
+  requestId,
+  exp,
+  sig,
+}: { publicOrigin: string; requestId: string } & Pick<PlaybackLink, 'exp' | 'sig'>): string {
+  const url = new URL(`/playback/fixture/${encodeURIComponent(requestId)}`, publicOrigin);
+  url.search = new URLSearchParams({ exp: String(exp), sig }).toString();
+  return url.toString();
+}
+
 /**
  * Short-lived playback links, signed with a key used for nothing else. Request IDs and user
  * IDs never contain the separator; a field that does is refused, so no two jobs share a message.

@@ -32,7 +32,7 @@ export interface AppDependencies {
   uploads: UploadService;
   playbackSigner: PlaybackSigner;
   fixtureVideo: Uint8Array<ArrayBuffer>;
-  /** The clock playback links are checked against. The real one unless a test stops it. */
+  /** The clock playback links are issued and checked against. The real one unless a test stops it. */
   now?: () => Date;
 }
 
@@ -41,6 +41,8 @@ const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
 export function createApp(deps: AppDependencies) {
   const { config, logger, checkReadiness, users } = deps;
   const app = new Hono<AppEnv>();
+  // One clock for the tool that issues playback links and the route that checks them.
+  const now = deps.now ?? (() => new Date());
   const mcp = createMcpEndpoint({
     config,
     logger,
@@ -49,6 +51,8 @@ export function createApp(deps: AppDependencies) {
     settingsAccess: deps.settingsAccess,
     openRouter: deps.openRouter,
     uploads: deps.uploads,
+    playbackSigner: deps.playbackSigner,
+    now,
   });
 
   // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.
@@ -91,7 +95,7 @@ export function createApp(deps: AppDependencies) {
       fixtureJobs: deps.fixtureJobs,
       signer: deps.playbackSigner,
       video: deps.fixtureVideo,
-      now: deps.now ?? (() => new Date()),
+      now,
     }),
   );
 
