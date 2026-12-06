@@ -7,7 +7,11 @@ How this project does things that recur: where files live, how they are kept in 
 | [AGENTS.md](../AGENTS.md) | What every agent must know in every session, and where to read more |
 | This file | How recurring work is done. Read when doing that work. No dates and no history |
 | [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md) | The owner's choices, each dated |
-| [company-protocol/](company-protocol/README.md) | Roles, the task lifecycle, which role decides what, handovers, and how each tool runs them |
+| [../jz-software-factory/](../jz-software-factory/README.md) | The roles, the Phases, the templates and the glossary the project works by: the Factory Core, never changed for this project alone |
+| [project/](project/project-choices.md) | This project's Project Choices, its decision rights, and how each tool runs the factory's steps |
+| [machinery-friction-inbox/](machinery-friction-inbox/README.md) | The Machinery Friction Inbox: the Friction Reports and the Pit Stop log |
+| [evaluation-cases/](evaluation-cases/README.md) | The project's Evaluation Case files |
+| [improvements/](improvements/README.md) | Closed. The improvement proposals written before the factory, kept for their history |
 | [explain/](explain/) | Pages that show the owner how the system works, in the two kinds [Explanation pages](#explanation-pages) describes. Never the source of a rule |
 | [drafts/](drafts/README.md) | Work in progress with no home yet, kept in the repository so the owner can read it from any device. Nothing in it is a rule |
 
@@ -17,16 +21,37 @@ Run all three in a new checkout or worktree before the first build, test or comm
 
 - **Commit identity.** The repository is public, so author and committer are the owner's GitHub noreply address, never a personal address. `git config user.email` must print an address ending in `@users.noreply.github.com`; the address `main` uses is `git log -1 --format=%ae origin/main`. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
 - **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers. If it does not answer within a few minutes, or the start is refused, stop and raise it one level up.
-- **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. Whoever briefs an engineer or reviewer passes that form in the brief.
+- **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. Whoever briefs an Engineer or a Reviewer passes that form in the brief.
+
+## A new worktree
+
+A worktree holds committed work only and has no installed dependencies.
+
+- **Set it up first.** In a new worktree, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills).
+- **Team leads that run at the same time** each need their own worktree and test database, and take turns with [the Compose smoke test](#commands-that-are-easy-to-get-wrong).
+- **An agent cannot remove the worktree it is standing in.**
+- **A test database for a brief.** A brief for a Reviewer, or for an agent that runs the integration tests, gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, never a production credential.
 
 ## Commands that are easy to get wrong
 
 - **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
-- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the manager. The teardown removes only what the run created, so a smoke run is the manager's to approve, not the owner's (see "Pre-approved" in [decision rights](company-protocol/decision-rights.md#pre-approved); in Codex, see [codex.md](company-protocol/codex.md#limits)).
+- **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the Manager. The teardown removes only what the run created, so a smoke run is the Manager's to approve, not the owner's (see "Pre-approved" in [decision rights](project/decision-rights.md#pre-approved); in Codex, see [codex.md](project/codex.md#limits)).
+
+## Publishing in this repository
+
+The repository is public. The factory's rule "Nothing secret or private is published", in [Delivery](../jz-software-factory/phases/delivery.md#delivery), says what is read before anything is pushed or attached to a pull request, and where a find goes. This section says only what this project adds.
+
+- **Secret or private, here:** keys, tokens, signed links, private identifiers and local paths.
+- **Never committed:** `.local/` and `.env` files.
+- **A pull request's description** never contains a credential or a private identifier. Where the evidence quotes a Reviewer's brief word for word, local paths in it are replaced by placeholders such as `<worktree path>`, and the evidence says so.
+- **Commit identity:** every unpublished commit carries the noreply identity that [the local setup checks](#local-setup-checks) set and check.
+- **Title:** a pull request's title is `<the backlog entry's ID>: <what it delivers>`, for example `TASK-N: <what it delivers>`.
+- **Checks:** the workflows in `.github/workflows/` run on pull requests into any branch, within the paths each one names, so they run for a pull request into a Batch Branch too.
+- **Merges:** which merges are pre-approved is in [the decision rights](project/decision-rights.md#pre-approved).
 
 ## Explanation pages
 
-A subject the owner is shown (how the protocol or the machinery works) is kept as pages in `docs/explain/`, in two kinds. There are two because a detailed page read first shows too much at once.
+A subject the owner is shown (how the factory or the Machinery works) is kept as pages in `docs/explain/`, in two kinds. There are two because a detailed page read first shows too much at once.
 
 | Kind | File | What it is |
 |---|---|---|
@@ -49,37 +74,36 @@ Claude Code and Codex both work in this repository and read the same skills and 
 
 ### Skills
 
-Read the skill for the phase of work before starting it, and follow its steps:
+Each Step of the factory names the one skill it works best with in its Skills field, and what to do without it. This table is the short list for work that reads no Step. Read the skill before starting the work, and follow its steps:
 
-| Phase | Skill |
+| Work | Skill |
 |---|---|
-| Starting a task, or unsure which skill applies | `using-agent-skills` |
+| Starting a Task, or unsure which skill applies | `using-agent-skills` |
 | Using a library or API | `source-driven-development`: check the installed version's types and docs first |
-| Writing code | `incremental-implementation` with `test-driven-development`: write the failing test, then the code |
-| After implementing | `code-review-and-quality`, through [the review loop](company-protocol/README.md#review-loop) |
+| Writing code | `incremental-implementation`, with `test-driven-development` for the tests you write |
+| After implementing | `code-review-and-quality`, through the factory's [Review](../jz-software-factory/phases/delivery.md#review) Stage |
 | Release work | `shipping-and-launch` |
 
 - Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
-- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a task worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
+- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
 
 ### Agent profiles
 
+- Which profile each role of the factory runs with is in [the table of roles and profiles](project/claude-code.md#roles-and-profiles).
 - After changing a profile in `.claude/agents/`, run `node scripts/sync-agents.mjs` and commit the generated `.codex/agents/` files with it. CI fails while they are out of date.
 - The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
 - Codex loads the `.codex/` folder only when the project is trusted in Codex. Without it, spawn a general agent and pass the profile's body from `.claude/agents/<name>.md` as its brief.
-- A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `task-reviewer`, limits its writing in Codex by its instructions alone.
+- A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `reviewer`, limits its writing in Codex by its instructions alone.
 
 ### Reviewing a change to agent docs
 
-A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the protocol, skills, agent profiles) is reviewed with the skill in `.agents/skills/agent-docs-review/SKILL.md`: a fresh `agent-docs-reviewer` each round, until a round approves. The skill's "When to run it" table says which changes need it.
+A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the factory, the files in `project/`, skills, agent profiles) is a change to the Machinery.
 
-When the change alters something a page in `docs/explain/` shows, update those pages as [Explanation pages](#explanation-pages) says. A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
-
-Inside a Backlog task this review runs beside [the task review loop](company-protocol/README.md#review-loop). Its round limit is 5 or 10, and the manager's brief names it by the size of the change:
-
-| Round limit | For |
-|---|---|
-| 5 | A change to existing agent docs. Also the limit when the brief names none |
-| 10 | A new document set, such as a new protocol or several new files written together, or a rewrite of many existing files |
-
-The skill's notice after round six goes to the manager. A finding the skill defers goes on the team lead's `OPEN:` line with the task it goes to; when the manager is the author, in its next milestone report. When the limit is reached without approval, the open findings go up to the manager, as in the task review loop.
+- **Where it is made.** In the factory's [Repair](../jz-software-factory/phases/delivery.md#repair). Its [Form Check](../jz-software-factory/phases/delivery.md#form-check) is the agent docs review: the skill in `.agents/skills/agent-docs-review/SKILL.md`, with a fresh `agent-docs-reviewer` each pass, until a pass approves. The skill's "When to run it" table says which changes need it.
+- **The pass limit** is the one the Repair brief names, as the Form Check says.
+- **The one change made outside Repair** is a change to the lists in the decision rights that records the owner's answer, as [How the lists change](project/decision-rights.md#how-the-lists-change) says. It goes through the same review, with the lower of the Form Check's two pass limits, the Repair Form Check Pass Limit in [Delivery's Tunable Values](../jz-software-factory/phases/delivery.md#tunable-values).
+- **Explanation pages.** When the change alters something a page in `docs/explain/` shows, update those pages as [Explanation pages](#explanation-pages) says.
+- **Drafts.** A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
+- **The skill's notice after round six** goes to the Manager.
+- **A finding the skill defers** is written into the evidence under what is still open, with where it goes.
+- **When the limit is reached without approval,** the open findings go to the Manager, as the Form Check says.

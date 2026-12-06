@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delivery Cycle Explainer HTML</title>
+<!--
+  Delivery Cycle Explainer HTML. One level deeper than the Delivery Cycle
+  Three-Minute Overview HTML (delivery-cycle-overview.html), and the two must
+  never disagree. It is never the source of a rule.
+  Out of date since 6 December 2026: the project now works by the JZ Software
+  Factory (jz-software-factory/README.md). The page still shows what it explained
+  then:
+    docs/drafts/machinery-design-2026-12-04.md (the design agreed on 4 December 2026)
+    the Company protocol's README (roles, task lifecycle, review loop, evidence,
+      reports), retired, in Git history; replaced by
+      jz-software-factory/phases/delivery.md and jz-software-factory/roles/
+    the Company protocol's decision rights (when a question reaches the owner),
+      retired, in Git history; replaced by docs/project/decision-rights.md
+-->
 <style>
   :root {
     --bg:#f4f5f7; --card:#ffffff; --card2:#f8f9fb; --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e4e8ee; --line2:#cdd5df;
@@ -795,7 +809,7 @@
 <section class="page" data-page="picture">
   <div class="panel hero">
     <div>
-      <div class="status"><span class="en">Agreed design · 4 Dec 2026 · not yet written into the protocol</span><span class="el">Agreed design · 4 Δεκ 2026 · δεν έχει γραφτεί ακόμα στο protocol</span></div>
+      <div class="status"><span class="en">Out of date since 6 Dec 2026 · the project now works by the JZ Software Factory (jz-software-factory/README.md) · shows the design agreed on 4 Dec 2026, with the Company protocol roles</span><span class="el">Μη ενημερωμένο από 6 Δεκ 2026 · το project δουλεύει πλέον με το JZ Software Factory (jz-software-factory/README.md) · δείχνει το design που συμφωνήθηκε στις 4 Δεκ 2026, με τους ρόλους του Company protocol</span></div>
       <h1><span class="en">The Delivery Cycle</span><span class="el">Το Delivery Cycle</span></h1>
       <p class="lead en">How your AI agents deliver one Milestone, stop for a short Pit Stop to fix their own machinery, and go round again. Where you are needed, and where you are free.</p>
       <p class="lead el">Πώς οι AI agents σου παραδίδουν ένα Milestone, κάνουν ένα σύντομο Pit Stop για να φτιάξουν τα δικά τους εργαλεία, και ξαναρχίζουν. Πού χρειάζεσαι εσύ, και πού είσαι ελεύθερος.</p>
@@ -1042,7 +1056,7 @@
         <div class="def"><div class="dt"><span class="rc lead"><i></i>Team lead</span></div>One AI agent for one Milestone, with two jobs.<div class="jobs"><div class="job"><b>Supervises the Milestone</b> owns it from plan to merged pull request: splits it into Tasks, briefs the Engineers, checks their work, runs the review loop, collects the evidence, opens the pull request, cleans up.</div><div class="job"><b>Context bank of the Milestone</b> researches once and gives each Engineer only the slice it needs. <span class="tag-ag">agreed design</span></div></div></div>
         <div class="def"><div class="dt"><span class="rc eng"><i></i>Engineers</span></div>One job each, one brief in, one report out.<ul><li><b>Implementer</b> builds test-first</li><li><b>Tester</b> checks edge cases, adds missing tests</li><li><b>Polisher</b> tidies, behaviour unchanged</li><li><b>Reviewer</b> fresh every Round, never edits</li><li><b>Scout</b> read-only researcher <span class="tag-ag">agreed design</span></li></ul></div>
       </div>
-      <div class="tip">Source: docs/company-protocol/README.md › Roles, › Who talks to whom</div>
+      <div class="tip">Source: the retired Company protocol › Roles, › Who talks to whom. Now: jz-software-factory/roles/</div>
       <div class="nextup"><span class="hint">Who is clear. Next: how big a piece each one holds.</span><button class="bigbtn primary" data-tabgo="2">📦 Units of work →</button></div>
     </div>
     <div class="sc el" style="--c:var(--manager)">
@@ -1055,7 +1069,7 @@
         <div class="def"><div class="dt"><span class="rc lead"><i></i>Team lead</span></div>Ένας AI agent για ένα Milestone, με δύο δουλειές.<div class="jobs"><div class="job"><b>Επιβλέπει το Milestone</b> το έχει από το plan μέχρι το merged pull request: το χωρίζει σε Tasks, δίνει briefs στους Engineers, ελέγχει τη δουλειά τους, τρέχει το review loop, μαζεύει το evidence, ανοίγει το pull request, καθαρίζει.</div><div class="job"><b>Context bank του Milestone</b> κάνει την έρευνα μία φορά και δίνει σε κάθε Engineer μόνο το κομμάτι που χρειάζεται. <span class="tag-ag">agreed design</span></div></div></div>
         <div class="def"><div class="dt"><span class="rc eng"><i></i>Engineers</span></div>Μία δουλειά ο καθένας, ένα brief μέσα, ένα report έξω.<ul><li><b>Implementer</b> χτίζει test-first</li><li><b>Tester</b> ελέγχει edge cases, προσθέτει tests που λείπουν</li><li><b>Polisher</b> τακτοποιεί, η συμπεριφορά μένει ίδια</li><li><b>Reviewer</b> καινούργιος σε κάθε Round, δεν αλλάζει κώδικα</li><li><b>Scout</b> ερευνητής, μόνο διαβάζει <span class="tag-ag">agreed design</span></li></ul></div>
       </div>
-      <div class="tip">Source: docs/company-protocol/README.md › Roles, › Who talks to whom</div>
+      <div class="tip">Source: the retired Company protocol › Roles, › Who talks to whom. Now: jz-software-factory/roles/</div>
       <div class="nextup"><span class="hint">Το ποιος είναι σαφές. Επόμενο: πόσο μεγάλο κομμάτι κρατά ο καθένας.</span><button class="bigbtn primary" data-tabgo="2">📦 Μονάδες δουλειάς →</button></div>
     </div>
   </div>
@@ -1213,8 +1227,8 @@ const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').m
 
 /* ======================= SHARED CONTENT ======================= */
 const AGREED = 'Agreed design, 4 Dec 2026 (not yet in the protocol)';
-const P = 'docs/company-protocol/README.md';
-const DR = 'docs/company-protocol/decision-rights.md';
+const P = 'the retired Company protocol (now jz-software-factory/phases/delivery.md)';
+const DR = 'the retired decision rights (now docs/project/decision-rights.md)';
 const TASKS = [
   { id: '6.1', name: 'Store the key' }, { id: '6.2', name: 'Update the key' },
   { id: '6.3', name: 'Clear the key' }, { id: '6.4', name: 'Refuse a generation when no key is set' }
