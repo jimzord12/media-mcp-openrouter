@@ -100,12 +100,9 @@ describe('fixture playback through the real services', () => {
   it("refuses a link signed for a user who has no such job, and keeps each user's link to their own job", async () => {
     const anas = await fixture(ana.client, { action: 'submit', request_id: 'play_shared', prompt: 'ana prompt' });
     // Correctly signed, but for Ben, who has no job under this request ID.
-    const forBen = (now: Date) => {
-      const { exp, sig } = testPlaybackSigner.issue({ requestId: 'play_shared', userId: ben.userId }, now);
-      signatures.push(sig);
-      return fixturePlaybackUrl({ publicOrigin: testOrigin, requestId: 'play_shared', exp, sig });
-    };
-    await expectRefused(forBen(clock));
+    const { exp, sig } = testPlaybackSigner.issue({ requestId: 'play_shared', userId: ben.userId }, clock);
+    signatures.push(sig);
+    await expectRefused(fixturePlaybackUrl({ publicOrigin: testOrigin, requestId: 'play_shared', exp, sig }));
 
     const bens = await fixture(ben.client, { action: 'submit', request_id: 'play_shared', prompt: 'ben prompt' });
     expect(bens.prompt).toBe('ben prompt');

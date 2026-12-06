@@ -37,7 +37,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 Keep the encryption secret with the database. Losing it makes every stored key unreadable, and each user must then enter their key again. Users manage their keys through private settings pages. [OpenRouter key settings](SETTINGS.md) describes them.
 
-Generate the playback signing secret separately too, with the `base64url` command shown for the admin token. The service refuses to start if it repeats the admin token or holds the encryption secret’s bytes. Changing it only invalidates playback links already issued.
+Generate the playback signing secret separately too, with the `base64url` command shown for the admin token. The service refuses to start if it holds the same bytes as the admin token or the encryption secret. Changing it only invalidates playback links already issued.
 
 ## Operations
 

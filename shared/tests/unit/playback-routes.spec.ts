@@ -42,13 +42,23 @@ function appWith(jobs: FixtureJob[], now = issuedAt) {
   });
 }
 
+/** An app whose job store rejects every read, as it would with the database gone. */
+function appWithFailingStore() {
+  return buildTestApp({
+    fixtureJobs: { ...stubFixtureJobs, findByRequestId: () => Promise.reject(new Error('connection terminated')) },
+    now: () => issuedAt,
+  });
+}
+
 /** A correctly signed link for the user's job. */
 function signed(userId: string, requestId: string) {
   return { requestId, ...testPlaybackSigner.issue({ requestId, userId }, issuedAt) };
 }
 
-const urlOf = (link: { requestId: string; exp: number | string; sig: string }) =>
-  `/playback/fixture/${link.requestId}?exp=${link.exp}&sig=${link.sig}`;
+/** The parts of a link's URL, with `exp` as a string where a test spells it oddly. */
+type LinkParts = { requestId: string; exp: number | string; sig: string };
+
+const urlOf = (link: LinkParts) => `/playback/fixture/${link.requestId}?exp=${link.exp}&sig=${link.sig}`;
 
 const bytesOf = async (response: Response) => new Uint8Array(await response.arrayBuffer());
 
@@ -128,8 +138,7 @@ describe('fixture playback links', () => {
   });
 
   it('refuse a malformed request ID without reading the job store', async () => {
-    // The default job store fails any read, which would surface as a 500.
-    const { app } = buildTestApp({ now: () => issuedAt });
+    const { app } = appWithFailingStore();
     await expectNotFound(app, await app.request(urlOf(signed(alice, 'bad.id'))));
   });
 
@@ -162,10 +171,7 @@ describe('fixture playback links', () => {
   });
 
   it('let a job store failure become the ordinary 500', async () => {
-    const { app } = buildTestApp({
-      fixtureJobs: { ...stubFixtureJobs, findByRequestId: () => Promise.reject(new Error('connection terminated')) },
-      now: () => issuedAt,
-    });
+    const { app } = appWithFailingStore();
     const response = await app.request(urlOf(signed(alice, 'req_1')));
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: { code: 'internal', message: 'Media service unavailable' } });
@@ -184,6 +190,28 @@ describe('fixture playback links', () => {
     expect(text).not.toContain('exp=');
     expect(text).not.toContain(String(link.exp));
   });
+
+  it('keep the signature out of the log and the reply when the job store fails', async () => {
+    const { app, log } = appWithFailingStore();
+    const link = signed(alice, 'req_1');
+    const response = await app.request(urlOf(link));
+    expect(response.status).toBe(500);
+    expect(await response.text()).not.toContain(link.sig);
+    expect(log.records()).toContainEqual(expect.objectContaining({ msg: 'request failed' }));
+    expect(log.text()).not.toContain(link.sig);
+    expect(log.text()).not.toContain('sig=');
+  });
+
+  it('keep the signature out of the log and the reply when a request is refused by an error', async () => {
+    const { app, log } = appWith([job(alice, 'req_1')]);
+    const link = signed(alice, 'req_1');
+    const response = await app.request(urlOf(link), { headers: { 'x-user-id': alice } });
+    expect(response.status).toBe(400);
+    expect(await response.text()).not.toContain(link.sig);
+    expect(log.records()).toContainEqual(expect.objectContaining({ msg: 'request refused' }));
+    expect(log.text()).not.toContain(link.sig);
+    expect(log.text()).not.toContain('sig=');
+  });
 });
 
 describe('fixture playback ranges', () => {
@@ -191,6 +219,7 @@ describe('fixture playback ranges', () => {
     const { app } = appWith([job(alice, 'req_1')]);
     return app.request(urlOf(signed(alice, 'req_1')), { headers: { range } });
   }
+  const huge = '9'.repeat(30);
 
   it.each([
     ['a closed range', 'bytes=10-19', 10, 19],
@@ -198,6 +227,10 @@ describe('fixture playback ranges', () => {
     ['a suffix range', 'bytes=-5', size - 5, size - 1],
     ['a last position past the end, clamped', `bytes=95-${size + 50}`, 95, size - 1],
     ['a suffix longer than the file', `bytes=-${size + 50}`, 0, size - 1],
+    ['a single byte', 'bytes=5-5', 5, 5],
+    ['a unit in another case', 'BYTES=0-1', 0, 1],
+    ['an enormous last position, clamped', `bytes=3-${huge}`, 3, size - 1],
+    ['an enormous suffix', `bytes=-${huge}`, 0, size - 1],
   ])('serve %s as 206 with exactly those bytes', async (_name, range, first, last) => {
     const response = await requestRange(range);
     expect(response.status).toBe(206);
@@ -221,6 +254,7 @@ describe('fixture playback ranges', () => {
     ['a first position at the end', `bytes=${size}-`],
     ['a first position past the end', `bytes=${size + 10}-${size + 20}`],
     ['an empty suffix', 'bytes=-0'],
+    ['an enormous first position', `bytes=${huge}-`],
   ])('answer %s with 416 and no video', async (_name, range) => {
     const response = await requestRange(range);
     expect(response.status).toBe(416);
@@ -242,51 +276,20 @@ describe('fixture playback ranges', () => {
   });
 });
 
-describe('fixture playback edge ranges', () => {
-  async function requestRange(range: string) {
-    const { app } = appWith([job(alice, 'req_1')]);
-    return app.request(urlOf(signed(alice, 'req_1')), { headers: { range } });
-  }
-  const huge = '9'.repeat(30);
-
-  it.each([
-    ['a single byte', 'bytes=5-5', 5, 5],
-    ['a unit in another case', 'BYTES=0-1', 0, 1],
-    ['an enormous last position, clamped', `bytes=3-${huge}`, 3, size - 1],
-    ['an enormous suffix', `bytes=-${huge}`, 0, size - 1],
-  ])('serve %s as 206 with exactly those bytes', async (_name, range, first, last) => {
-    const response = await requestRange(range);
-    expect(response.status).toBe(206);
-    expect(response.headers.get('content-range')).toBe(`bytes ${first}-${last}/${size}`);
-    expect(await bytesOf(response)).toEqual(testFixtureVideo.slice(first, last + 1));
-  });
-
-  it('answer an enormous first position with 416', async () => {
-    const response = await requestRange(`bytes=${huge}-`);
-    expect(response.status).toBe(416);
-    expect(response.headers.get('content-range')).toBe(`bytes */${size}`);
-  });
-});
-
-describe('fixture playback refusals of odd requests', () => {
+describe('fixture playback links on odd requests', () => {
   it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('refuse %s on a valid link with the ordinary 404', async (method) => {
     const { app } = appWith([job(alice, 'req_1')]);
     await expectNotFound(app, await app.request(urlOf(signed(alice, 'req_1')), { method }));
   });
 
   it.each([
-    [
-      'a trailing slash',
-      (link: { exp: number; sig: string }) => `/playback/fixture/req_1/?exp=${link.exp}&sig=${link.sig}`,
-    ],
-    ['no request ID', (link: { exp: number; sig: string }) => `/playback/fixture/?exp=${link.exp}&sig=${link.sig}`],
-    [
-      'an extra path segment',
-      (link: { exp: number; sig: string }) => `/playback/fixture/req_1/x?exp=${link.exp}&sig=${link.sig}`,
-    ],
-  ])('refuse a valid link with %s', async (_name, url) => {
+    ['a trailing slash', '/playback/fixture/req_1/'],
+    ['no request ID', '/playback/fixture/'],
+    ['an extra path segment', '/playback/fixture/req_1/x'],
+  ])('refuse a valid link with %s', async (_name, pathname) => {
     const { app } = appWith([job(alice, 'req_1')]);
-    await expectNotFound(app, await app.request(url(signed(alice, 'req_1'))));
+    const { exp, sig } = signed(alice, 'req_1');
+    await expectNotFound(app, await app.request(`${pathname}?exp=${exp}&sig=${sig}`));
   });
 
   it.each([
@@ -296,19 +299,18 @@ describe('fixture playback refusals of odd requests', () => {
     ['encoded dots', '%2E%2E'],
     ['81 characters', 'r'.repeat(81)],
   ])('refuse a request ID with %s without reading the job store', async (_name, requestId) => {
-    // The default job store fails any read, which would surface as a 500.
-    const { app } = buildTestApp({ now: () => issuedAt });
+    const { app } = appWithFailingStore();
     const link = signed(alice, 'req_1');
     await expectNotFound(app, await app.request(urlOf({ ...link, requestId })));
   });
 
-  it.each([
-    ['an enormous signature', (link: { exp: number; sig: string }) => ({ ...link, sig: 'A'.repeat(100_000) })],
-    ['an expiry past the safe integers', (link: { exp: number; sig: string }) => ({ ...link, exp: '9'.repeat(16) })],
-    ['an enormous expiry', (link: { exp: number; sig: string }) => ({ ...link, exp: '9'.repeat(400) })],
-  ])('refuse %s with the ordinary 404', async (_name, alter) => {
+  it.each<[string, Partial<LinkParts>]>([
+    ['an enormous signature', { sig: 'A'.repeat(100_000) }],
+    ['an expiry past the safe integers', { exp: '9'.repeat(16) }],
+    ['an enormous expiry', { exp: '9'.repeat(400) }],
+  ])('refuse %s with the ordinary 404', async (_name, override) => {
     const { app } = appWith([job(alice, 'req_1')]);
-    await expectNotFound(app, await app.request(urlOf({ requestId: 'req_1', ...alter(signed(alice, 'req_1')) })));
+    await expectNotFound(app, await app.request(urlOf({ ...signed(alice, 'req_1'), ...override })));
   });
 
   it('refuse an expired link however a later expiry is added beside it', async () => {
@@ -328,33 +330,6 @@ describe('fixture playback refusals of odd requests', () => {
     const response = await app.request(urlOf(signed(alice, 'req_1')), { headers: { [header]: alice } });
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ error: { code: 'identity_header_rejected' } });
-  });
-});
-
-describe('fixture playback logs and error replies', () => {
-  it('keep the signature out of the log and the reply when the job store fails', async () => {
-    const { app, log } = buildTestApp({
-      fixtureJobs: { ...stubFixtureJobs, findByRequestId: () => Promise.reject(new Error('connection terminated')) },
-      now: () => issuedAt,
-    });
-    const link = signed(alice, 'req_1');
-    const response = await app.request(urlOf(link));
-    expect(response.status).toBe(500);
-    expect(await response.text()).not.toContain(link.sig);
-    expect(log.records()).toContainEqual(expect.objectContaining({ msg: 'request failed' }));
-    expect(log.text()).not.toContain(link.sig);
-    expect(log.text()).not.toContain('sig=');
-  });
-
-  it('keep the signature out of the log and the reply when a request is refused by an error', async () => {
-    const { app, log } = appWith([job(alice, 'req_1')]);
-    const link = signed(alice, 'req_1');
-    const response = await app.request(urlOf(link), { headers: { 'x-user-id': alice } });
-    expect(response.status).toBe(400);
-    expect(await response.text()).not.toContain(link.sig);
-    expect(log.records()).toContainEqual(expect.objectContaining({ msg: 'request refused' }));
-    expect(log.text()).not.toContain(link.sig);
-    expect(log.text()).not.toContain('sig=');
   });
 });
 

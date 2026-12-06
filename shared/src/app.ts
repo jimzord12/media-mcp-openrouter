@@ -41,7 +41,6 @@ const requestIdPattern = /^[A-Za-z0-9._-]{1,64}$/;
 export function createApp(deps: AppDependencies) {
   const { config, logger, checkReadiness, users } = deps;
   const app = new Hono<AppEnv>();
-  // One clock for the tool that issues playback links and the route that checks them.
   const now = deps.now ?? (() => new Date());
   const mcp = createMcpEndpoint({
     config,

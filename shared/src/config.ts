@@ -179,9 +179,8 @@ const serviceSchema = z
         message: 'Must differ from ADMIN_BEARER_TOKEN',
       });
     }
-    const playback = value.PLAYBACK_SIGNING_SECRET;
-    const playbackBytes = Buffer.from(playback, 'base64url');
-    if (playback === value.ADMIN_BEARER_TOKEN || adminBytes.some((bytes) => bytes.equals(playbackBytes))) {
+    const playbackBytes = Buffer.from(value.PLAYBACK_SIGNING_SECRET, 'base64url');
+    if (adminBytes.some((bytes) => bytes.equals(playbackBytes))) {
       context.addIssue({
         code: 'custom',
         path: ['PLAYBACK_SIGNING_SECRET'],
