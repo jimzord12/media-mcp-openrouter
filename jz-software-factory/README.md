@@ -1,7 +1,5 @@
 # JZ Software Factory
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../docs/company-protocol/README.md). Until [the Switch](#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The JZ Software Factory is the framework in this directory: a fixed way to take software from a request to a live version and back to new requests, run by agents and one owner. "The factory" for short. It is opinionated: the roles, the Phases and the shape of every instruction are fixed. A project chooses only a few things for itself.
 
 The factory is instructions that agents read. It has no scripts and no configuration parser.
@@ -10,9 +8,7 @@ Every term of the factory is defined once, in [the glossary](GLOSSARY.md).
 
 ## The Switch
 
-The Switch is the one pull request that puts the factory in force in a project: the project's instruction files point at the factory's directory, and what the project worked by before is retired. Reverting that pull request restores it.
-
-Until the Switch, every file here carries, directly under its title, the status line shown in [the writing conventions](writing-conventions.md#status-line).
+The Switch is the one pull request that puts the factory in force in a project. In it, the project's instruction files point at the factory's directory, the project's Project Choices file is written from [the Project Choices Template](templates/project-choices-template.md), and what the project worked by before is retired. Reverting that pull request restores what the project worked by before.
 
 ## Factory Core and Project Choices
 
@@ -25,7 +21,7 @@ The factory has two parts, and every file belongs to exactly one.
 
 Two rules keep the parts apart:
 
-- **The Factory Core never names a project.** No file in this directory holds a project's name, its paths or its product. An example in the Factory Core is generic. This is what lets a second project use the same directory unchanged. The one exception is [the status line](writing-conventions.md#status-line), which the Switch removes.
+- **The Factory Core never names a project.** No file in this directory holds a project's name, its paths or its product. An example in the Factory Core is generic. This is what lets a second project use the same directory unchanged.
 - **A project changes its Project Choices, not the Factory Core.** When a project needs something the Factory Core does not allow, that is a change to the factory, made here for every project.
 
 The list of Project Choices is short on purpose. The factory grows from one working project, so a choice is added only when a real project needs it.
@@ -62,7 +58,7 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | You need | Read |
 |---|---|
 | What a term means | [GLOSSARY.md](GLOSSARY.md) |
-| How to write or change a factory file: the status line, Tunable Values, the Owner Needed Marker | [writing-conventions.md](writing-conventions.md) |
+| How to write or change a factory file: terms, Process Elements, Tunable Values, the Owner Needed Marker | [writing-conventions.md](writing-conventions.md) |
 | The fields every Phase, Stage and Step is described with | [templates/process-element-template.md](templates/process-element-template.md) |
 | The form for a Phase, a Stage or a Step | [templates/phase-template.md](templates/phase-template.md), [templates/stage-template.md](templates/stage-template.md), [templates/step-template.md](templates/step-template.md) |
 | The form for a project's own choices | [templates/project-choices-template.md](templates/project-choices-template.md) |
@@ -70,6 +66,7 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | How an Approved Spec becomes the Milestone Map, and who approves it | [phases/decomposition.md](phases/decomposition.md) |
 | How one Milestone is delivered: the Milestone Flow, what a Task is, the Task Ways, the Proof Walk | [phases/delivery.md](phases/delivery.md) |
 | How friction is written down: the Friction Report | [phases/delivery.md](phases/delivery.md#delivery) |
+| What is read before anything is pushed or attached to a pull request, binary files included | [phases/delivery.md](phases/delivery.md#delivery) |
 | What follows each Milestone: the Pit Stop, the Impact scale, the states of a Friction Report, the Triage Cards and the owner's four outcomes | [phases/delivery.md](phases/delivery.md#agent-quick-triage) |
 | How the Machinery is changed and proven: Repair, the Form Check and the Behaviour Check | [phases/delivery.md](phases/delivery.md#repair) |
 | How a Release Batch becomes a live version: the Release Candidate, the owner's Deploy Approval, the merge into the main branch, the rollback, and what every other open Release Batch does after a Release | [phases/release.md](phases/release.md) |
@@ -77,11 +74,11 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | How real work is kept to measure changes to the factory: what an Evaluation Case is and where it lives, the Evaluation Benchmark, and what is not decided yet | [factory-evaluation.md](factory-evaluation.md) |
 | The form for one Evaluation Case's file | [templates/evaluation-case-template.md](templates/evaluation-case-template.md) |
 | How a Step's skill is changed, and how an installed skill is adapted | [templates/step-template.md](templates/step-template.md#changing-or-adapting-a-skill) |
-| What the Manager does, decides and sends up | [roles/manager.md](roles/manager.md) |
+| What the Manager does, decides and sends up, and how it is succeeded | [roles/manager.md](roles/manager.md) |
 | What the Product Analyst does, decides and sends up | [roles/product-analyst.md](roles/product-analyst.md) |
 | What the Solutions Architect does, decides and sends up, and which technical choices are Stack Choices | [roles/solutions-architect.md](roles/solutions-architect.md) |
 | What the Release Engineer does, decides and sends up | [roles/release-engineer.md](roles/release-engineer.md) |
-| What a Team lead does, decides and sends up, and what its Milestone Notes hold | [roles/team-lead.md](roles/team-lead.md) |
+| What a Team lead does, decides and sends up, what its Milestone Notes hold, and how it is succeeded and what its Handoff Note holds | [roles/team-lead.md](roles/team-lead.md) |
 | What every Engineer does, and each Engineer's job | [roles/engineer.md](roles/engineer.md), then [roles/implementer.md](roles/implementer.md), [roles/tester.md](roles/tester.md), [roles/edge-case-tester.md](roles/edge-case-tester.md), [roles/polisher.md](roles/polisher.md) |
 | What the other agents a role starts do | [roles/referee.md](roles/referee.md), [roles/reviewer.md](roles/reviewer.md), [roles/scout.md](roles/scout.md) |
 

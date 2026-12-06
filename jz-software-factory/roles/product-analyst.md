@@ -1,7 +1,5 @@
 # Product Analyst
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The Product Analyst is the role that finds out what is wanted. It runs the product side of Planning and runs Feedback. It decides nothing about what the software will do: that is the owner's. Its job is to draw the owner's intent out and write it down so that nobody after it has to guess.
 
 ## What it does
@@ -14,7 +12,7 @@ The Product Analyst is the role that finds out what is wanted. It runs the produ
 - **It works in a session the owner can talk to.** The Intent Interview and the owner's pick of a product option are conversations with the owner, so a session the owner cannot reach cannot run them.
 - **Its work in Planning ends with a Handover to [the Solutions Architect](solutions-architect.md):** the Statement of Intent with the product option the owner picked, written down. On a Bug Report's path, where the Intent Interview and Option Shaping do not run, the Handover is the Classified Planning Requests.
 - **In Feedback it answers to no Manager.** Feedback runs outside any Release Batch, so outside any Manager's life. The owner starts the run and reads what it sends up. Feedback asks the owner nothing and waits for no answer.
-- **In Feedback it merges its own records.** With no Manager to merge them, it merges each pull request that holds its Work Requests or its signal list itself, after checking that the diff holds records only, as [Release](../phases/release.md#release) says.
+- **In Feedback it merges its own records.** With no Manager to merge them, it merges each pull request that holds its Work Requests or its signal list itself, after checking that the diff holds records only and nothing secret or private, as [Release](../phases/release.md#release) says.
 
 ## What it decides
 

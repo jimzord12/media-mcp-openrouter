@@ -1,7 +1,5 @@
 # Evaluation Case Template
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The form for one Evaluation Case's file. [Factory evaluation](../factory-evaluation.md) owns the rules: what a case is, what it holds, and where it lives. This file gives only the form.
 
 ## How it is used

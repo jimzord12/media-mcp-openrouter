@@ -1,6 +1,6 @@
 # Owner preferences
 
-How the owner wants to be spoken to. The manager follows this in every reply to the owner. Stated by the owner on 2 December 2026.
+How the owner wants to be spoken to. The Manager, and every role that talks to the owner, follows this in every reply to the owner. Stated by the owner on 2 December 2026.
 
 ## Replies
 
@@ -15,7 +15,7 @@ How the owner wants to be spoken to. The manager follows this in every reply to 
 Make them impossible to miss:
 
 - Start the line with an emoji and put the question in bold, for example `❓ **Decision needed:** …`.
-- One decision per reply, with the options and the manager's recommendation.
+- One decision per reply, with the options and the recommendation of the role that asks.
 - Say what is blocked until the owner answers, and what continues meanwhile.
 
 ## Hand-holding
@@ -25,7 +25,7 @@ The owner likes to be walked to the exact spot. Do the setup, then say what to d
 - **A credential or key:** never ask for it in the chat. Create the ignored file with the variable name already in it, open it in the owner's editor (VS Code) with the cursor where the value goes, and say "paste it exactly here, then save". Check afterwards that a value is there, without printing it.
 - **An image or a video to review:** open it in the default native app for that file type. Do not only give a path.
 - **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text.
-- **How this project's way of working works (the protocol, the machinery):** open its Three-Minute Overview HTML first for the gist; the Explainer HTML comes next if the gist raised a question, then asking an agent. The owner chose these three levels on 4 December 2026, because an Explainer HTML read first showed too much at once. The pages are kept in `docs/explain/` (see [the conventions](CONVENTIONS.md#explanation-pages)).
+- **How this project's way of working works (the factory, the Machinery):** open its Three-Minute Overview HTML first for the gist; the Explainer HTML comes next if the gist raised a question, then asking an agent. The owner chose these three levels on 4 December 2026, because an Explainer HTML read first showed too much at once. The pages are kept in `docs/explain/` (see [the conventions](CONVENTIONS.md#explanation-pages)).
 - The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
 
 ## Background work
@@ -49,20 +49,28 @@ Stated by the owner on 2 December 2026.
 Stated by the owner on 4 December 2026.
 
 - The owner is willing to pay for GitHub Pro (about $48 a year) when the free plan gets in the way: for example a short proof video over the free plan's 10 MB attachment limit (Pro raises video attachments to 100 MB; the image limit stays 10 MB on both), or a Pro feature that would clearly make the work easier.
-- This is not a standing permission to spend. When that point is reached, the manager says so with the reason, and the owner buys the plan.
+- This is not a standing permission to spend. When that point is reached, the Manager says so with the reason, and the owner buys the plan.
 
 ## Models and effort for agents
 
-Set by the owner on 2 December 2026. The agent profiles in `.claude/agents/` carry these values.
+Set by the owner on 2 December 2026 for the roles that existed then. Set by the owner on 6 December 2026, with the switch to the JZ Software Factory: those roles keep their models, and the roles new with the factory run Opus at medium. "Opus" in the table is the model the profiles' `opus` name resolves to, which was Opus 5.5 on that date. One change on the same day, when the owner read the Switch: "Just swap the efforts". The Tester, which was at high since 2 December 2026, runs at medium, and the Edge-case Tester, which does the work the Tester did before the Switch, runs at high. The agent profiles in `.claude/agents/` carry these values.
 
-| Agent | Model | Effort |
-|---|---|---|
-| Team lead | Fable, the same as the manager | medium |
-| Implementer | Opus | medium |
-| Tester, polisher, reviewer | Opus | high |
-| Research agents the manager spawns | Opus | medium |
+| Role | Model | Effort | Set on |
+|---|---|---|---|
+| Team lead | Fable, the same as the Manager | medium | 2 December 2026 |
+| Implementer | Opus | medium | 2 December 2026 |
+| Tester | Opus | medium | 6 December 2026 |
+| Polisher | Opus | high | 2 December 2026 |
+| Reviewer | Opus | high | 2 December 2026 |
+| Research agents the Manager spawns | Opus | medium | 2 December 2026 |
+| Product Analyst | Opus | medium | 6 December 2026 |
+| Solutions Architect | Opus | medium | 6 December 2026 |
+| Release Engineer | Opus | medium | 6 December 2026 |
+| Referee | Opus | medium | 6 December 2026 |
+| Scout | Opus | medium | 6 December 2026 |
+| Edge-case Tester | Opus | high | 6 December 2026 |
 
-The Codex copies of the profiles in `.codex/agents/` take their model from the table in `scripts/sync-agents.mjs`, which the owner set on 3 December 2026: Opus at medium runs as GPT-6.2-Sol at high, Opus at high as GPT-6.2-Sol at xhigh, Opus at xhigh as GPT-6.2-Astra at medium, and Fable as GPT-6.2-Astra at medium.
+The Codex copies of the profiles in `.codex/agents/` take their model from the table in `scripts/sync-agents.mjs`, which the owner set on 3 December 2026: Opus at medium runs as GPT-6.2-Sol at high, Opus at high as GPT-6.2-Sol at xhigh, Opus at xhigh as GPT-6.2-Astra at medium, and Fable as GPT-6.2-Astra at medium. The roles new with the factory run Opus at medium or at high, so they need no new pair.
 
 The owner calls this role "team lead". It was "tech lead" until 2 December 2026, and older records still use that name.
 

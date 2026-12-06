@@ -1,0 +1,26 @@
+# The mutation runner's header leaves two traps unnamed
+
+- **State:** Open
+- **Written by:** Team lead, TASK-7, 2026-12-03, from the reports of an Edge-case Tester (then named the tester), a Polisher and two Reviewers
+- **Seen again:** 2026-12-06, Team lead, TASK-2 (fixture playback). Two new gaps, each met by more than one agent. The Edge-case Tester and both Reviewers each lost a run to an entry refused as "find occurs 2 times", because two variables in `shared/src/config.ts` use the same regex text. And the runner copies only `shared/`, so a test that read a file at the repository root failed the baseline until it was skipped by hand.
+
+## What happened
+
+`shared/scripts/mutate.mjs` was used for about 240 mutations in TASK-7, and its users met the same few gaps: no way to skip a test that was left failing on purpose, a report that named the project and not the test that killed a mutation, no output until the end of a long run, a mutation list corrupted when it was written from a PowerShell double-quoted string, and a reviewer profile that still described its own copy recipe next to the runner. Separately, running `pnpm` inside the runner's scratch copy began reinstalling into the real `node_modules`; the script now runs Vitest through Node.
+
+Those first gaps were decided on 2026-12-03 and carried out: all four items of the proposal went into the first slice of TASK-8, which is done, and the owner had the reviewer and tester profiles point at the runner. `shared/scripts/mutate.mjs` now has `--skip-test` and the header sentence on writing the list, and the reviewer profile uses the runner.
+
+Still open are the two gaps seen again on 2026-12-06:
+
+- A `find` text that occurs twice in a file is refused, and the header does not say how to make it unique.
+- The runner copies only `shared/`, so a test that reads a file outside `shared/` fails the baseline, and the header does not say so.
+
+## What it cost
+
+In TASK-2, the Edge-case Tester and both Reviewers each lost a run to the repeated `find` text, and a test that read a file at the repository root had to be skipped by hand before the baseline passed.
+
+## What would have prevented it
+
+Two sentences in the header of `shared/scripts/mutate.mjs`: a multi-line `find` with surrounding context makes a repeated pattern unique; and tests must not read outside `shared/`, because the runner copies only `shared/`.
+
+Carried over from [`docs/improvements/2026-12-03-mutation-runner-follow-ups.md`](../improvements/2026-12-03-mutation-runner-follow-ups.md).

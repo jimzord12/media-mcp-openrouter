@@ -1,7 +1,5 @@
 # Decomposition
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 | Field | Value |
 |---|---|
 | Purpose | Cut the Approved Spec into Milestones, in an order that Delivery can take one at a time |
@@ -24,6 +22,7 @@
 
   Every other Milestone keeps its place and its entry.
 - **Every Stage and Step reads the Approved Spec.** It is a file in the repository, so each element reads it beside what it accepts. The Accepts fields name only what the element before hands on.
+- **What Decomposition pushes is read first,** by [Delivery's rule on publishing](delivery.md#delivery), which holds in every Phase.
 
 ```mermaid
 flowchart LR

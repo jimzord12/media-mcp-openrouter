@@ -1,7 +1,5 @@
 # Team lead
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The Team lead is the role that owns one Milestone from its plan to its merged pull request.
 
 ## What it does
@@ -11,13 +9,13 @@ The Team lead has two jobs.
 - **It supervises the Milestone.** It cuts the Milestone's Tasks, picks each Task's Task Way, starts the agents that do the work, checks what they return, gathers the evidence and opens the pull request.
 - **It is the Milestone's Context Bank.** It researches the Milestone first and hands each Engineer the context that Engineer needs. The reason: an Engineer sees only its brief, and research done once by the Team lead is not paid for again by every Engineer.
 
-The Team lead lives for the whole Milestone and keeps its context.
+The Team lead lives for the whole Milestone and keeps its context, unless it is succeeded, as [When its context runs low](#when-its-context-runs-low) says.
 
 ### Its part in Delivery
 
 | Stage of [Delivery](../phases/delivery.md) | The Team lead |
 |---|---|
-| [Research](../phases/delivery.md#research) | Studies the Milestone, cuts the Tasks by the Task Tests, and picks each Task's Task Way by the Way Signals |
+| [Research](../phases/delivery.md#research) | Studies the Milestone, cuts the Tasks by the Task Tests, and picks each Task's Task Way by the Way Signals. When its brief asks for a records map, writes it before the first Task is built, as [Milestone Briefing](../phases/delivery.md#milestone-briefing) says |
 | [Build](../phases/delivery.md#build) | Takes each Task through its Task Way: writes down the Task's start, briefs the Implementer and the Tester, starts the Referee, acts on the Referee Verdict, then checks and commits the Task |
 | [Harden](../phases/delivery.md#harden) | Sends the Edge-case Tester, has the gaps fixed, and sends the Polisher |
 | [Review](../phases/delivery.md#review) | Briefs a fresh Reviewer for each Round and has the findings fixed |
@@ -35,7 +33,7 @@ In [Repair](../phases/delivery.md#repair), the last Stage of a Pit Stop, one Tea
 
 - **It plans alone.** It groups the orders into Repair Milestones, and decides for each order how it will be proven: by a scenario it writes, or by observation.
 - **It runs the two checks.** It briefs a fresh Reviewer for each pass of the Form Check, and starts the runs and the judges of the Behaviour Check.
-- **It lives for the whole Repair,** not for one Repair Milestone.
+- **It lives for the whole Repair,** not for one Repair Milestone, unless it is succeeded, or let go at [a Manager's succession](manager.md#when-its-context-runs-low).
 
 ### The agents it starts
 
@@ -54,6 +52,17 @@ The Team lead keeps the Milestone Notes: one page about the Milestone, for whoev
 - **They never hold** how the work was done, or its status. The code and the commits say how. The Milestone's entry in the project's backlog says the status.
 - **They are brought up to date** each time a Task is committed.
 - **They are trimmed** before the pull request is opened, so that one page stays one page.
+
+### When its context runs low
+
+A Team lead that nears its context limit is succeeded by a fresh Team lead, which takes over the Milestone. The reason: judgment falls as context fills.
+
+- **When.** The Team lead checks this before it starts the next Task, not in the middle of one. Once every Task is committed, it checks before it starts the next Stage, and before each Round of Review. In Repair it also checks before it starts the next Repair Milestone, and then cuts that Milestone's branch first, so that there is a branch to hold what it hands over. It does not hand over while an agent it started is still running: it waits for that agent's report. The reason: a point between two pieces of work leaves the least in flight.
+- **The Manager approves.** The outgoing Team lead proposes its succession to the Manager, and stays the Team lead until the Manager approves. A Milestone has one Team lead at a time.
+- **The state goes into the files the factory already keeps.** Before it hands over, the outgoing Team lead brings them up to date, committed and pushed on the Milestone's branch, so that its successor continues from them: the Milestone Notes, the Milestone's entry and its Tasks' entries in the project's backlog, and the Friction Reports. It also writes the evidence so far into the Milestone's entry, because nothing else holds it before [Evidence Writing](../phases/delivery.md#evidence-writing): each Round of Review's brief word for word with its verdict and its count of findings, each Task's count of Referee Rounds, and the cost line of each agent it started.
+- **The Handoff Note.** The outgoing Team lead also commits a Handoff Note, a file named `HANDOFF-NOTE.md` at the root of the Milestone's branch. It holds only what the files above do not say: the exact next action, the open questions, and the work in flight, which is any work its agents returned that is not yet on the Milestone's branch, and where it is.
+- **The successor.** Once it approves, the Manager starts the successor with the Milestone's brief, or in Repair the Repair brief, and the Milestone's branch, in a worktree of its own, and removes the outgoing Team lead's worktree. The successor reads the Handoff Note, and deletes it in its first commit after taking over. The branch's history keeps it. The reason: a note left in place is read later as current.
+- **No Handoff Note reaches a merge of work.** [Pull Request Opening](../phases/delivery.md#pull-request-opening) checks that none is on the branch.
 
 ## What it decides
 
@@ -81,8 +90,10 @@ To the Manager:
 - A Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
 - The findings still open when [the Review Round Limit](../phases/delivery.md#tunable-values) is reached.
 - A fix that changes the Machinery, when only that unblocks its Milestone. It asks before the fix is made.
-- In Repair: the findings still open when a Form Check reaches [the Repair Form Check Pass Limit](../phases/delivery.md#tunable-values), and an order not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values).
+- In Repair: the findings still open when a Form Check reaches the pass limit the Repair brief names, as [the Form Check](../phases/delivery.md#form-check) says, and an order not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values).
 - Friction it meets after it has recorded the Milestone's result, for the Manager to write down.
 - A challenge to its brief.
+- The lines of a records map that the design record cannot fill, in one message, and a question on an item shared with a Milestone of another Release Batch, as [Milestone Briefing](../phases/delivery.md#milestone-briefing) says.
+- Its succession, when its context runs low, for the Manager to approve, as [When its context runs low](#when-its-context-runs-low) says.
 
-Each question states what is asked, what is ruled out, and the answer the Team lead recommends. One message holds one question. The Team lead keeps working on whatever the question does not block.
+Each question states what is asked, what is ruled out, and the answer the Team lead recommends. One message holds one question, except the lines of a records map, which go in one message together. The Team lead keeps working on whatever the question does not block.

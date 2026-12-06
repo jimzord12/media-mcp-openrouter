@@ -1,7 +1,5 @@
 # Release Engineer
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The Release Engineer is the role that runs the Release Phase. It takes over once every Milestone of a Release Batch is through Delivery, and it stops when the approved version is live and proven, or rolled back.
 
 ## What it does

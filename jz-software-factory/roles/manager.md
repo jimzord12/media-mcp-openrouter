@@ -1,7 +1,5 @@
 # Manager
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 The Manager is the overseer of one Release Batch, from the moment the owner picks it until its Release.
 
 ## What it does
@@ -12,15 +10,17 @@ The reason: a Manager that also does the work fills its context with the work, a
 
 Across the Release Batch the Manager keeps these, and nothing else:
 
-- Starting and briefing each role.
+- Starting and briefing each role. A brief that has a role read a design record says how to read it, by [the rule in Milestone Briefing](../phases/delivery.md#milestone-briefing), whichever role it briefs.
 - Examining what each Phase produces.
 - Deciding on the owner's behalf.
 - Bringing the owner what only the owner decides, and recording the answer: the Triage Cards of each Pit Stop, and the Release Candidate.
 - The Batch Branch: cutting it, marking the picked Work Requests, merging the main branch into it after another Release Batch's Release and telling its Team lead to take it in, and, after its own Release, telling the Manager of every other open Release Batch to do the same.
+- Settling, with the Manager of another Release Batch, what Milestones of the two batches share when they write one set of files, and telling that Manager when such a Milestone merges, as [Milestone Briefing](../phases/delivery.md#milestone-briefing) says.
 - Merging: each Milestone into the Batch Branch, the Batch Branch into the main branch, and the pull requests that hold only records.
 - Reporting to the owner: a milestone report for each Milestone, an escalation when something cannot wait, and the closing report when the Release Batch ends.
 - The Agent Quick Triage of each Pit Stop.
 - Writing down what only it holds: the count of Rounds of an approval Stage, the Pit Stop's records, and a Friction Report for friction it met or was told of.
+- Succession: its own, and a Team lead's, when context runs low, as [When its context runs low](#when-its-context-runs-low) says.
 
 The subsections below say what the Manager does in each Phase, and the file of each Phase says how.
 
@@ -79,9 +79,20 @@ The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md)
 
 ### How it works with a Team lead
 
-- **One Team lead for the whole Milestone.** The Manager starts a Team lead once and continues the same one until the Milestone is closed, so that the Team lead keeps what it knows.
+- **One Team lead for the whole Milestone.** The Manager starts a Team lead once and continues the same one until the Milestone is closed, so that the Team lead keeps what it knows, unless the Team lead is succeeded. The Manager approves a succession, starts the successor and removes the outgoing Team lead's worktree, as [the Team lead's file](team-lead.md#when-its-context-runs-low) says.
 - **It answers.** A Team lead may ask at any time. The Manager answers from the spec, the Milestone Map and its own judgment, and goes to the owner only for what is the owner's to answer.
 - **It examines, and never reviews.** Only the independent Reviewer reviews. The Manager reads as a skeptic who was not there, by the rule that [a report is a claim](../phases/delivery.md#delivery).
+
+### When its context runs low
+
+A Manager that nears its context limit is succeeded by a fresh Manager, as [a Team lead is](team-lead.md#when-its-context-runs-low), with these differences:
+
+- **When.** The Manager checks this before it starts the next Milestone, not in the middle of one. In a Pit Stop, it checks before each Stage. In Repair, it checks between Repair Milestones, after one is merged and before the Team lead cuts the next one's branch. In the other Phases, it checks before it starts the next Stage or the next Round on a draft.
+- **No Team lead is left running across it.** The successor is a new session, and cannot be relied on to reach a Team lead that the outgoing Manager started. So in Repair, where one Team lead stays for every Repair Milestone, the outgoing Manager, once the owner has approved its succession, has that Team lead report what a fresh Team lead needs to continue, writes it into its Handoff Note, and lets the Team lead go as [Cleanup Verification](../phases/delivery.md#cleanup-verification) says. This is the one case in which a Repair's Team lead is let go before the Repair's last Milestone. The successor starts a fresh Team lead for the rest of the Repair, by [Repair Briefing](../phases/delivery.md#repair-briefing), once it has deleted the note.
+- **The owner approves.** The outgoing Manager proposes its succession to the owner, and stays the Manager until the owner approves. A Release Batch has one Manager at a time.
+- **The state is already in files.** What the Manager keeps is written down as this file says: the count of Rounds on a draft, the Pit Stop's records, the Friction Reports and the Batch Branch itself. The outgoing Manager brings them up to date, committed and pushed, before it hands over.
+- **Its Handoff Note** holds, besides the exact next action and the open questions, the work in flight: the roles still running, the decisions it took on the owner's behalf that no milestone report has listed yet, and the questions waiting on the owner. The note is at the root of the Batch Branch, in a pull request that holds only the note, which the outgoing Manager merges itself. A Manager that has no Batch Branch yet puts it on the main branch in the same way, in a pull request that holds records only, and its note names the Release Batch it hands over: a note on the main branch hands over that batch and no other. The successor reads it, and deletes it in the same kind of pull request, as its first act after taking over: before it cuts any branch or starts any role. The reason: a branch cut while the note is in place carries the note with it.
+- **The successor** is started by the owner, or, once the owner has approved, by the outgoing Manager as a session the owner can talk to. It lists the decisions the note carried in its next milestone report.
 
 ## What it decides
 
@@ -95,13 +106,16 @@ In Delivery:
 - Each finding still open after the last Round of Review, unless it is the owner's.
 - Whether the evidence holds, and with that whether the pull request is merged.
 - Whether a Team lead may make a fix that changes the Machinery, when only that unblocks its Milestone.
-- Every question a Team lead sends up that is not the owner's.
+- Every question a Team lead sends up that is not the owner's, and the lines of a records map that the design record cannot fill.
+- An item shared with a Milestone of another Release Batch, settled with that batch's Manager, as [Milestone Briefing](../phases/delivery.md#milestone-briefing) says.
+- Whether a Team lead whose context runs low is succeeded.
 
 In the Pit Stop:
 
 - Each open Friction Report's ratings, which reports become Triage Cards, and the outcome it recommends on each.
 - Whether a Friction Report that is no Triage Card is declined or left to wait.
-- Each finding still open when a Form Check reaches [the Repair Form Check Pass Limit](../phases/delivery.md#tunable-values), unless it is the owner's, [as in Review](../phases/delivery.md#open-findings-decision).
+- What the Repair brief says, and with it the Form Check's pass limit, by the size of the change, as [the Form Check](../phases/delivery.md#form-check) says.
+- Each finding still open when a Form Check reaches the pass limit the Repair brief names, unless it is the owner's, [as in Review](../phases/delivery.md#open-findings-decision).
 - How an order goes on that is not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values), as [the Behaviour Check](../phases/delivery.md#behaviour-check) says.
 
 In Release:
@@ -124,6 +138,7 @@ To the owner:
 - The Triage Cards of each Pit Stop, for the owner's outcome on each.
 - The Release Candidate, for the deploy's yes.
 - An acceptance criterion that was merged without proof.
+- Its succession, when its context runs low, for the owner to approve, as [When its context runs low](#when-its-context-runs-low) says.
 
 Three of these reach the owner in a place of their own: the Triage Cards in Owner Decision, the Release Candidate in Deploy Approval, and the criterion merged without proof in the milestone report. Each of the others is an escalation.
 

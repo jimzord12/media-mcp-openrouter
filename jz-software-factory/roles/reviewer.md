@@ -1,7 +1,5 @@
 # Reviewer
 
-> **Not in force.** The JZ Software Factory is being written beside [the Company protocol](../../docs/company-protocol/README.md). Until [the Switch](../README.md#the-switch), agents work by the Company protocol and nothing in this file is a rule.
-
 A Reviewer is a fresh, independent agent that reviews finished work and never edits it.
 
 ## What it does
