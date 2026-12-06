@@ -29,4 +29,5 @@ When an edge is left uncovered on purpose, say so in the report instead of spend
 - **Default Task Way:** the owner chose Contract First as the default, a safe fall-back when the Team lead is not sure. A looser Task Way is picked only when the Way Signals allow it.
 - **Rigor Level:** a hobby service for the owner and two or three people the owner knows, but reachable from the internet and holding its users' OpenRouter keys.
 - **Project Backlog:** the tool the agents already use.
-- **Machinery Friction Inbox and Evaluation Cases Folder:** under `docs/`, each named after what it holds.
+- **Machinery Friction Inbox:** under `docs/`, named after what it holds.
+- **Evaluation Cases Folder:** under `docs/`, named after what it holds.

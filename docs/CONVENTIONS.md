@@ -31,6 +31,18 @@ A worktree holds committed work only and has no installed dependencies.
 - **Team leads that run at the same time** each need their own worktree and test database, and take turns with [the Compose smoke test](#commands-that-are-easy-to-get-wrong).
 - **An agent cannot remove the worktree it is standing in.**
 - **A test database for a brief.** A brief for a Reviewer, or for an agent that runs the integration tests, gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, never a production credential.
+- **Branch names.** A Milestone's branch is named after its backlog entry, `task-N-short-name`. A Batch Branch is `batch/<name>`, as [the factory's Planning](../jz-software-factory/phases/planning.md#planning) says.
+
+### Worktrees for the Implementer, the Tester and the Referee
+
+In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and the Tester each work in a worktree of their own, and the Referee joins their work in a third. The Team lead creates all three itself, from the Milestone's worktree. The reason: each worktree must start from the Task's starting commit, and the Team lead must be able to read it and remove it.
+
+- **Each with a branch.** `git worktree add -b <branch> <path> <the Task's starting commit>`, not `--detach`, because each agent commits on that branch.
+- **Names.** Each branch is named after the Task and the role, for example `<task id>-implementer`, `<task id>-tester` and `<task id>-referee`. Each path is outside the Milestone's worktree.
+- **Each is set up** as [A new worktree](#a-new-worktree) says. The Team lead gives each agent its path in the brief.
+- **The Referee merges the two branches** into its own and says in its report where the joined work is. The branches of one checkout are seen from all its worktrees, so nothing is pushed.
+- **Removed in Cleanup at the latest:** `git worktree remove <path>`, then `git worktree prune`, then `git branch -D <branch>`.
+- **From [Harden](../jz-software-factory/phases/delivery.md#harden) on,** agents work in the Team lead's worktree, one writer at a time.
 
 ## Commands that are easy to get wrong
 
@@ -89,11 +101,32 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 
 ### Agent profiles
 
-- Which profile each role of the factory runs with is in [the table of roles and profiles](project/claude-code.md#roles-and-profiles).
 - After changing a profile in `.claude/agents/`, run `node scripts/sync-agents.mjs` and commit the generated `.codex/agents/` files with it. CI fails while they are out of date.
 - The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
 - Codex loads the `.codex/` folder only when the project is trusted in Codex. Without it, spawn a general agent and pass the profile's body from `.claude/agents/<name>.md` as its brief.
 - A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `reviewer`, limits its writing in Codex by its instructions alone.
+
+#### Roles and profiles
+
+Each role an agent plays runs with the profile named below, whose source is `.claude/agents/<name>.md`. What starting an agent "with a profile" means in a tool is in that tool's mechanics file, [claude-code.md](project/claude-code.md#roles-and-profiles) or [codex.md](project/codex.md#roles-and-profiles).
+
+| Factory role | Profile |
+|---|---|
+| Team lead | `team-lead` |
+| Implementer | `implementer` |
+| Tester | `tester` |
+| Edge-case Tester | `edge-case-tester` |
+| Polisher | `polisher` |
+| Reviewer, in Review, and the Reviewers the Manager starts in Spec Approval and Milestone Map Approval | `reviewer` |
+| Reviewer of a Form Check | `agent-docs-reviewer` |
+| Referee | `referee` |
+| Scout | `scout` |
+| Product Analyst | `product-analyst` |
+| Solutions Architect | `solutions-architect` |
+| Release Engineer | `release-engineer` |
+
+- **The runs and the judges of a Behaviour Check have no profile.** Each is a general agent with only the brief [the Behaviour Check](../jz-software-factory/phases/delivery.md#behaviour-check) gives it.
+- **The Manager has no profile.** [AGENTS.md](../AGENTS.md) says which session is a Manager.
 
 ### Reviewing a change to agent docs
 
@@ -101,9 +134,9 @@ A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.m
 
 - **Where it is made.** In the factory's [Repair](../jz-software-factory/phases/delivery.md#repair). Its [Form Check](../jz-software-factory/phases/delivery.md#form-check) is the agent docs review: the skill in `.agents/skills/agent-docs-review/SKILL.md`, with a fresh `agent-docs-reviewer` each pass, until a pass approves. The skill's "When to run it" table says which changes need it.
 - **The pass limit** is the one the Repair brief names, as the Form Check says.
-- **The one change made outside Repair** is a change to the lists in the decision rights that records the owner's answer, as [How the lists change](project/decision-rights.md#how-the-lists-change) says. It goes through the same review, with the lower of the Form Check's two pass limits, the Repair Form Check Pass Limit in [Delivery's Tunable Values](../jz-software-factory/phases/delivery.md#tunable-values).
+- **The two changes made outside Repair** are named in [How the lists change](project/decision-rights.md#how-the-lists-change). A change to the lists that records the owner's answer goes through the same review, with the lower of the Form Check's two pass limits, the Repair Form Check Pass Limit in [Delivery's Tunable Values](../jz-software-factory/phases/delivery.md#tunable-values). The factory's unblocking fix gets no review when it is made: the next Pit Stop's Repair gives its lasting fix a Form Check.
 - **Explanation pages.** When the change alters something a page in `docs/explain/` shows, update those pages as [Explanation pages](#explanation-pages) says.
 - **Drafts.** A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 - **The skill's notice after round six** goes to the Manager.
-- **A finding the skill defers** is written into the evidence under what is still open, with where it goes.
+- **A finding the skill defers** is written into the evidence under what is still open, with where it goes, or, when the Manager is the author, into its next milestone report.
 - **When the limit is reached without approval,** the open findings go to the Manager, as the Form Check says.

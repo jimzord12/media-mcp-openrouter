@@ -21,4 +21,4 @@ Copy-Item .agents/skills/* .claude/skills -Recurse -Force
 
 - Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
 - After changing a linter, formatter, or compiler configuration, including through a tool's own `migrate` command, read the resulting file and confirm the check still fails on a known violation.
-- Commit on your branch as the work proceeds. Never commit or push to `main` or a Batch Branch directly: changes reach them through pull requests, as [the factory's Release](jz-software-factory/phases/release.md#release) says.
+- Commit on your branch as the work proceeds. Never commit or push to `main` directly: changes reach it through pull requests, as [the factory's Release](jz-software-factory/phases/release.md#release) says. Which role writes on a Batch Branch is in the factory's Phase files.

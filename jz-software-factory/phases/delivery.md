@@ -46,8 +46,10 @@ Five rules hold in every Stage:
   - **The one exception.** Friction that stops the Milestone's work gets the smallest fix that unblocks it, at once, and no more. The Team lead decides it. When that fix changes the Machinery, the Team lead asks the Manager first. The Friction Report is still written and says what was done, so that the Pit Stop decides the lasting fix.
   - **An idea is not friction.** An idea that nobody has met as a problem is a Machinery Idea Draft, kept in the project's backlog. It gets no Friction Report.
 - **Nothing secret or private is published.** This rule holds in every Phase, wherever a role pushes, opens a pull request or attaches a file to one. A pull request that holds records only is no exception.
-  - **All of it is read first.** Before anything is pushed, or attached to a pull request, whoever publishes it reads all of it for anything secret or private: the whole diff, and each file attached to the pull request, not only the committed ones.
-  - **A binary file is read for what it carries.** A binary file, such as an image, a video, an audio file, a PDF, an archive or an office document, shows nothing in a diff. For each one the diff adds or changes, and each one attached, whoever publishes it reads its readable strings, and for media also its container and stream metadata (`ffprobe -show_format -show_streams`).
+  - **All of it is read first.** Before anything is pushed, or attached to a pull request, whoever publishes it reads all of it for anything secret or private: each commit being pushed, and each file attached to the pull request, not only the committed ones.
+  - **Each commit is read, not only the final diff.** A commit is read for its own changes, not only for the difference between the first and the last. The reason: a Milestone is merged keeping its commits, so something added in one commit and removed in a later one is still published.
+  - **A binary file is read for what it carries.** A binary file, such as an image, a video, an audio file, a PDF, an archive or an office document, shows nothing in a diff. For each one a commit adds or changes, and each one attached, whoever publishes it reads its readable strings, and for media also its container and stream metadata (`ffprobe -show_format -show_streams`).
+  - **An archive or an office document is opened.** It is compressed, so its readable strings do not show what it holds. Each file in it is read as this rule says.
   - **A private identifier** includes a generation or account ID from a provider, a device name, a location and an author.
   - **Synthetic media made by a committed command is preferred** to media downloaded from a provider or taken on a device, because nothing outside the command goes into it. Its metadata is still read.
   - **What would publish any of these is not pushed or attached.** It is stopped and goes one level up: to the Team lead for the agents it started, to the Manager for a Team lead or another role it started, and to the owner for the Manager and for the Product Analyst in Feedback.
@@ -589,7 +591,7 @@ The evidence is the Team lead's report on the Milestone. It is never left out. W
 | Produces | The Milestone's pull request, with its milestone evidence |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The Team lead has read the whole diff and each file to be attached for anything secret or private, by [the rule on publishing](#delivery), and found none, no Handoff Note is on the branch, the pull request is open against the Batch Branch with the evidence as its description and the Proof Walk's pictures attached, and the Manager has been told |
+| Done when | The Team lead has read each commit being pushed, each for its own changes, and each file to be attached for anything secret or private, by [the rule on publishing](#delivery), and found none, no Handoff Note is on the branch, the pull request is open against the Batch Branch with the evidence as its description and the Proof Walk's pictures attached, and the Manager has been told |
 | Skills | none: the Step is a push and a pull request |
 
 ## Examine
