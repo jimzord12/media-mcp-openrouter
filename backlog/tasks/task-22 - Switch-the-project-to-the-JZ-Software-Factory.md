@@ -4,7 +4,7 @@ title: Switch the project to the JZ Software Factory
 status: In Progress
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-06T15:32:53Z'
+updated_date: '2026-12-06T15:55:14Z'
 labels: []
 dependencies:
   - TASK-19
@@ -81,4 +81,14 @@ Reviews so far. Task review: round 1 REQUEST CHANGES (2 Required, 2 Optional, 4 
 2026-12-06, manager's decision: the task review may run up to two more rounds (4 and 5), each with a fresh reviewer and a neutral brief; reason: the findings are shrinking and none is a real risk to the owner; if round 5 does not approve, the open findings go back to the manager. The Edge-case Tester's effort stays as briefed until the owner answers.
 Reviews: task review round 3 REQUEST CHANGES (1 Required: the backlog-label rule did not reach the Manager; 3 Optional, 3 Nit; all fixed). Agent docs review round 3 FINDINGS (2 Material, 4 Minor, 1 Note; Material fixed, R3-5 declined: the status words are plain and every older profile uses the same form); round 4 FINDINGS (1 Material: AGENTS.md let a second session take an open batch beside its Manager; 2 Minor; 3 Notes; Material and Minor fixed, Notes left).
 Team lead's decision: AGENTS.md's Manager line is split by case. With a Batch Branch, a session takes the batch over only on a Handoff Note or the owner's word, and otherwise asks the owner first, because a Release Batch has one Manager at a time. This narrows the manager's wording of decision 6 for the case of an open batch; reported to the manager with the pull request.
+
+Evidence, 2026-12-06, at commit 403251e (before the pull request):
+- Checks: node scripts/sync-agents.mjs --check: up to date. node --test tests/sync-agents.test.mjs: 5 pass, 0 fail. npm test at the root: 28 pass, 0 fail. Relative links and heading anchors, checked with a throwaway script: 123 Markdown and HTML files, 617 links, 0 broken. The diff against main touches only .md, .toml and .html files (26 added, 6 deleted, 52 changed), no binary file. Task reviewers also ran shared lint and typecheck (pass) and pnpm test (705 pass) in rounds 1 to 4. Integration tests not run: no database, and no code changed.
+- Status line: no factory file carries it (searched jz-software-factory/). docs/company-protocol/ is gone; the remaining mentions are in dated records (drafts, closed improvement files, backlog).
+- Task review: round 1 REQUEST CHANGES (2 Required, 2 Optional, 4 Nit); round 2 REQUEST CHANGES (1 Required, 1 Optional, 1 Nit, 2 FYI); round 3 REQUEST CHANGES (1 Required, 3 Optional, 3 Nit, 1 FYI); round 4 APPROVE at cc0bb29 (1 Nit, taken; 2 FYI). The commits after cc0bb29 are fixes from the agent docs review only.
+- Agent docs review (limit 10), Blocking+Material / Minor / Notes: round 1 6/5/3; round 2 4/3/1; round 3 2/4/1; round 4 1/2/3; round 5 1/4/1; round 6 2/1/1; round 7 1/1/1; round 8 1/3/1; round 9 APPROVED at ad2f055 (0/3/2); round 10, a short round on the fixes taken after the approval, 1 Material: DRAFT-6 was created with one label "machinery idea". Fixed and checked with the CLI (labels machinery and idea).
+- Not reviewed: after round 10, the last allowed, the label command in docs/CONVENTIONS.md and the inbox README was put in quotes, because PowerShell turns an unquoted machinery,idea into one label. Proven by creating a probe draft with the quoted form (two labels) and deleting it.
+- Declined in the agent docs review, with reasons: R3-5 (status words without meanings in three profiles: plain words, same form as older profiles); R9-2 and R9-3 (two long bullets: correct text, a restructuring after approval would need a full round); the Notes of rounds 1, 2, 4 and 9.
+- Decisions by the team lead in the review rounds: AGENTS.md splits the Manager line by whether a Batch Branch exists, and with one a session takes the batch over only on a Handoff Note or the owner's word (narrows the manager's answer 6; reason: one Manager for each batch). The Manager checks for succession before each Stage of a Pit Stop and before the next Stage or Round outside Delivery; no Team lead is left running across a Manager's succession, so in Repair the Team lead is let go and a fresh one started (reason: a successor session cannot be relied on to reach it). A Manager's note on main names its batch. Planning and Decomposition point at the rule on publishing. Decision rights name the V1 specification beside "an Approved Spec" (reason: how V1 enters the factory is open). No Tester or Polisher engineer was sent: no code; the link check and two review loops stood in.
+- Friction: two Friction Reports in docs/machinery-friction-inbox/ (no committed link check; nine review rounds for one large change) and Machinery Idea Draft DRAFT-6.
 <!-- SECTION:NOTES:END -->
