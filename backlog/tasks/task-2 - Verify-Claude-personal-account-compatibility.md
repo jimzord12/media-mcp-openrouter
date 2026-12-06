@@ -4,7 +4,7 @@ title: Verify Claude personal-account compatibility
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
-updated_date: '2026-12-06T12:42:34Z'
+updated_date: '2026-12-06T12:47:27Z'
 labels: []
 dependencies:
   - TASK-1
@@ -64,4 +64,11 @@ Fixture playback path (branch task-2-fixture-playback), so criterion 3 can be ru
 2026-12-06, team lead: on the manager's instruction, startup wiring moved from main.ts into createService (shared/src/service.ts), so an integration test pins that playback links are signed with PLAYBACK_SIGNING_SECRET and not with the admin token or the encryption secret.
 
 2026-12-06, team lead: two earlier lines in this task are replaced by the option C note above. Plan step 2 ("a copy of the sample MP4") and the assumption "The shared service reads its own copy, shared/fixtures/sample.mp4" no longer hold: the bundled file is shared/fixtures/fixture-rgb-3s.mp4 and is not a copy of fixtures/sample.mp4.
+
+2026-12-06, team lead: evidence for the fixture playback piece (branch task-2-fixture-playback). No acceptance criterion is checked by it; criterion 3 still needs the phone run.
+- Verification at the branch head, run by the team lead in shared/: lint pass (81 files), typecheck pass, unit 705 passed (17 files), integration 118 passed (11 files) on a disposable PostgreSQL 18, build pass. Root npm test (Sites Worker): 28 passed, run by both reviewers.
+- Compose smoke, two runs by the team lead (approved by the manager), both passed and torn down. Run 2, with the final clip: "playback link serves the fixture MP4 without a key (200, 8814 of 8814 bytes)", "serves a byte range (206, 100 bytes)", "serves the last 1,000 bytes by range (206, 1000 bytes)", "altered signature is refused (404)", "app logs hold no playback signature". This is the proof that the Docker image contains the clip.
+- Edge cases: the tester ran 50 mutations and added 30 tests; no bug found. The two reviewers ran 49 more; the only real survivor (the secret's alphabet) is now pinned. Left out on purpose: metering, egress caps, deletion and revocation (a revoked user's unexpired link plays for up to 10 minutes), multi-range responses, If-Range, load.
+- Review: round 1 APPROVE (0 Critical, 0 Required, 1 Optional, 3 Nit, 3 FYI); the Optional and two Nits were taken. Round 2 APPROVE (0 Critical, 0 Required, 0 Optional, 1 Nit, 1 FYI). Open Nit: the PLAYBACK_SIGNING_SECRET row in docs/HANDOFF.md sits in a table that mostly lists Sites Worker settings; the row says it belongs to the shared service.
+- For the phone run: the playback response carries Cross-Origin-Resource-Policy: same-origin and X-Frame-Options: SAMEORIGIN from the app-wide secure headers, so opening the link directly works but embedding it from another origin would be blocked.
 <!-- SECTION:NOTES:END -->
