@@ -1,10 +1,10 @@
 ---
 id: TASK-22
 title: Switch the project to the JZ Software Factory
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-05T22:08:37Z'
+updated_date: '2026-12-06T14:25:37Z'
 labels: []
 dependencies:
   - TASK-19
@@ -30,10 +30,48 @@ Batch 3, the Switch (decision S9): the one pull request that puts the factory in
 - [ ] #3 The agent docs review approves the change, and the owner approves the merge
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Team lead plan, 2026-12-06. Branch task-22-switch-to-the-factory, one pull request. Agent-facing files and docs only.
+
+Slices (one writer at a time):
+1. Finish the factory files: binary-metadata check where the factory pushes or attaches (Pull Request Opening, records-only pull requests, Release, Proof Walk "Where it is kept"); succession and HANDOFF-NOTE.md in roles/manager.md and roles/team-lead.md (glossary if a term is coined); three location rows in the Project Choices Template and the factory text that names them; the 2026-12-05 brief rules (design-record rule, records map, shared list) in Milestone Briefing with Repair Briefing pointing at them; the agent docs review round limit as two Tunable Values of the Form Check (5 and 10), named by the brief; any other Company protocol rule added since TASK-16 that the factory lacks; remove the status line from every factory file and reword README "The Switch" and writing-conventions "Status line".
+2. Media MCP's project files in docs/project/: project-choices.md, decision-rights.md (re-pointed at the factory, Stack Choices on the owner's list, every pre-approval kept), claude-code.md and codex.md (factory steps and roles mapped to each tool). Machinery Friction Inbox at docs/machinery-friction-inbox/ with the open proposals carried over as Friction Reports; Evaluation Cases at docs/evaluation-cases/; docs/improvements/ frozen with a pointer.
+3. Point everything at the factory: AGENTS.md, CLAUDE.md, docs/CONVENTIONS.md, docs/HANDOFF.md (pointer only), docs/OWNER-PREFERENCES.md (models table, dated), docs/NEXT-AGENT-PROMPT.md, docs/drafts/README.md; delete docs/company-protocol/; agent profiles updated and added (team-lead, implementer, tester (blind), edge-case-tester, polisher, reviewer, referee, scout, product-analyst, solutions-architect, release-engineer; agent-docs-reviewer kept), node scripts/sync-agents.mjs, .codex/agents/ committed; both pages in docs/explain/ marked out of date.
+4. Link and anchor check by script, polisher pass, task review loop and agent docs review (round limit 10) side by side, evidence, pull request.
+
+Records map (one line per record or file the new rules say someone writes, keeps or reads: where it lives; who writes; who merges; which later step reads it). "?" marks a line the design record cannot fill, sent to the manager before slice 1.
+- Project Choices: docs/project/project-choices.md, main; written by this task; merged by the manager with the owner's approval; read by every agent through AGENTS.md, by Task Way Choice (Default Task Way), every brief (Rigor Level), the friction rule, Evaluation Case Recording and every Step that names the project's backlog. A later change is a change to the Machinery (Repair).
+- Decision rights: docs/project/decision-rights.md, main; written by this task; later changed by the Manager under "How the lists change"; branch and merger of such a change: ?
+- Tool mechanics: docs/project/claude-code.md and codex.md, main; written by this task; changed as Machinery; read by every role that starts or messages an agent.
+- Machinery Friction Inbox: docs/machinery-friction-inbox/ (the Project Choice names it); Friction Reports written by the Team lead on the Milestone's branch, by the Manager on the Batch Branch or main in records-only pull requests, by the Product Analyst in Feedback, as the factory already says; read by Inbox Reading. Pit Stop log: pit-stop-log.md in that folder, first written by the first Pit Stop's Manager.
+- Evaluation Cases: docs/evaluation-cases/ (the Project Choice names it); written by the Team lead in Evaluation Case Recording on the Milestone's branch; merged with the Milestone; read by the Evaluation Benchmark pick.
+- Project's backlog: backlog/ (Backlog.md CLI); as the factory already says per Step.
+- HANDOFF-NOTE.md of a Team lead: root of the Milestone's branch; written and pushed by the outgoing Team lead; never merged, because the successor deletes it in its first commit; read by the successor; Pull Request Opening checks it is gone.
+- HANDOFF-NOTE.md of a Manager: branch and merger: ?
+- What an outgoing Team lead holds only in its context before Evidence Writing (each Review Round's brief word for word, Referee Round counts, cost lines): where it is written at succession: ?
+- What an outgoing Manager holds only in its context (decisions on the owner's behalf not yet in a milestone report, questions waiting on the owner): where it is written: ?
+- Shared list for Team leads working at the same time on one set of files: in each Team lead's brief; written by its Manager; inside one Release Batch Milestones run one at a time, so the case arises across batches with two Managers: who settles a shared item: ?
+- Records map of a Milestone that writes rules from a design record: in the Milestone's entry in the project's backlog, on the Milestone's branch; written by the Team lead in Research; read by each Engineer's brief and by the Manager in Task Examination.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-05, manager, owner's decisions to carry into the Switch: (1) Succession, replacing open PR #16 (closed): when a Manager or Team lead nears its context limit, checked before it starts the next Task or Milestone, it writes its state into the files the factory already keeps, and a fresh session of the same role continues from them; approval one level up (the owner for a Manager, the Manager for a Team lead). (2) Handoff note: the outgoing session also commits a short HANDOFF-NOTE.md on its branch with only what the files do not say (the exact next action, open questions, work in flight); the successor deletes it in its first commit after taking over; Git history keeps it. Write both into roles/manager.md and roles/team-lead.md. (3) Where the project's backlog, Machinery Friction Inbox and Evaluation Cases live become Project Choices. (4) The brief rules added to the Company protocol on 2026-12-05 (round limit 5 or 10, design-record rule, records map, shared list for parallel tasks) and the pre-approvals in decision rights must survive the Switch.
 
 2026-12-06, manager, owner's decision on PR #29: the explanation pages in docs/explain/ (the Delivery Cycle Three-Minute Overview HTML and the Delivery Cycle Explainer HTML) show today's protocol. At the Switch, update them to the factory or mark them out of date, as docs/CONVENTIONS.md's 'Explanation pages' says.
+
+2026-12-06, team lead, assumptions: (a) docs only, so the code checks (lint, typecheck, tests) are run once as a baseline and once at the end, and the checks that can fail on this change are node scripts/sync-agents.mjs --check, node --test tests/sync-agents.test.mjs and a link and anchor check over the changed Markdown; (b) pnpm runs as plain pnpm 12.25.1; (c) the design record and the machinery design draft stay in docs/drafts/, because they hold open items the factory has not written in; (d) Machinery Friction Inbox is docs/machinery-friction-inbox/ and Evaluation Cases is docs/evaluation-cases/ (team lead's pick, names that explain themselves).
+
+2026-12-06, manager's decisions on the records map (each agreed as the team lead recommended, reasons as given):
+1. A Manager's HANDOFF-NOTE.md lives at the root of the Batch Branch, in a pull request that holds only the note, which the outgoing Manager merges itself; the successor deletes it the same way. A Manager with no Batch Branch puts it on main in a records-only pull request it merges itself, and its successor deletes it the same way. Reason: a Manager has no branch of its own. A Team lead's note is at the root of the Milestone's branch.
+2. At succession a Team lead writes the evidence so far (each Review Round's brief word for word, Referee Round counts, cost lines) into the Milestone's entry in the project's backlog on the Milestone's branch. Reason: no file the factory keeps holds these before Evidence Writing, and the note stays short.
+3. What a Manager holds only in its context (decisions on the owner's behalf not yet reported, questions waiting on the owner, which roles are running) goes in its HANDOFF-NOTE.md; no new record. The successor carries unreported decisions into its next milestone report.
+4. The shared list for Team leads working at the same time on one set of files goes in Milestone Briefing; a shared item's question goes to the Team lead's own Manager, which settles it with the other batch's Manager (itself where it can reach it, through the owner where it cannot), and each Manager passes the answer to its own Team lead. Reason: inside one batch Milestones run one at a time, so the case arises only across batches.
+5. A change to the lists in the project's decision rights under "How the lists change" is an exception written in that file: a lists-only pull request, through the agent docs review, merged by the Manager itself into its Batch Branch when it has one, otherwise into main. Reason: the owner's answer is already the approval.
+6. AGENTS.md: a session the owner starts without a role brief is a Manager; with no Release Batch open it helps the owner pick one from the Work Request Pool and then is that batch's Manager; a session started with a role's brief or profile is that role.
+7. "How much process a piece of work gets" is not brought over. The need is recorded in the Machinery Idea Draft "Small Change Path" (pull request #49); until it lands, a change outside a batch is a records-only pull request or a Work Request. The manager lists this as a decision on the owner's behalf.
+The team lead's own decisions stand: docs/machinery-friction-inbox/ with pit-stop-log.md; docs/evaluation-cases/; two Form Check pass limits (5 and 10); the records map in the Milestone's backlog entry; docs/improvements/ frozen, three open proposals carried over, the handover proposal closed; the drafts kept; task-reviewer renamed reviewer (Opus high); agent-docs-reviewer is the Form Check's Reviewer.
 <!-- SECTION:NOTES:END -->
