@@ -49,6 +49,21 @@ In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and
 - **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
 - **The Compose smoke test.** `pnpm run smoke:compose` in `shared/` starts the Compose project `media-mcp-smoke`, restarts the database and app containers, takes the project fully down and up again, and ends with `docker compose -p media-mcp-smoke down --volumes --remove-orphans`, which removes only that project's containers, network and synthetic database volume. `--keep` skips the final teardown. The project name is fixed, so only one run per machine at a time: a second run's teardown would remove the first one's stack. Before a run, `docker compose ls --all` must show no `media-mcp-smoke`; if it does, wait or ask the Manager. The teardown removes only what the run created, so a smoke run is the Manager's to approve, not the owner's (see "Pre-approved" in [decision rights](project/decision-rights.md#pre-approved); in Codex, see [codex.md](project/codex.md#limits)).
 
+## Kinds of entry in the backlog
+
+The project's backlog holds several kinds of entry, and a draft list shows them together. A label tells them apart, so that no role offers the owner an idea as waiting work, and no two Managers mark a picked entry in different ways.
+
+| Entry | Kept as | Labels |
+|---|---|---|
+| Work Request | A draft | `work-request` |
+| Product Idea Draft | A draft | `product`, `idea` |
+| Machinery Idea Draft | A draft | `machinery`, `idea` |
+| Machinery Improvement Order | A task | `machinery-improvement-order` |
+| Milestone, and each Task under it | A task; a Task is a subtask of its Milestone | none |
+
+- **The Work Request Pool** is the drafts labelled `work-request` that carry no batch label.
+- **A Work Request taken by a Release Batch** also carries the label `batch:<name>`, with the batch's name as in its Batch Branch `batch/<name>`. The factory's [Release](../jz-software-factory/phases/release.md#release) says who adds and removes the mark, and when.
+
 ## Publishing in this repository
 
 The repository is public. The factory's rule "Nothing secret or private is published", in [Delivery](../jz-software-factory/phases/delivery.md#delivery), says what is read before anything is pushed or attached to a pull request, and where a find goes. This section says only what this project adds.
@@ -132,9 +147,9 @@ Each role an agent plays runs with the profile named below, whose source is `.cl
 
 A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the factory, the files in `project/`, skills, agent profiles) is a change to the Machinery.
 
-- **Where it is made.** In the factory's [Repair](../jz-software-factory/phases/delivery.md#repair). Its [Form Check](../jz-software-factory/phases/delivery.md#form-check) is the agent docs review: the skill in `.agents/skills/agent-docs-review/SKILL.md`, with a fresh `agent-docs-reviewer` each pass, until a pass approves. The skill's "When to run it" table says which changes need it.
+- **Where it is made.** In the factory's [Repair](../jz-software-factory/phases/delivery.md#repair). Its [Form Check](../jz-software-factory/phases/delivery.md#form-check) is the agent docs review: the skill in `.agents/skills/agent-docs-review/SKILL.md`, with a fresh `agent-docs-reviewer` each pass, until a pass approves. In Repair the Form Check always runs.
 - **The pass limit** is the one the Repair brief names, as the Form Check says.
-- **The two changes made outside Repair** are named in [How the lists change](project/decision-rights.md#how-the-lists-change). A change to the lists that records the owner's answer goes through the same review, with the lower of the Form Check's two pass limits, the Repair Form Check Pass Limit in [Delivery's Tunable Values](../jz-software-factory/phases/delivery.md#tunable-values). The factory's unblocking fix gets no review when it is made: the next Pit Stop's Repair gives its lasting fix a Form Check.
+- **The two changes made outside Repair** are named in [How the lists change](project/decision-rights.md#how-the-lists-change). A change to the lists that records the owner's answer goes through the same review when the skill's "When to run it" table says it needs one, with the lower of the Form Check's two pass limits, the Repair Form Check Pass Limit in [Delivery's Tunable Values](../jz-software-factory/phases/delivery.md#tunable-values). The factory's unblocking fix gets no review when it is made: the next Pit Stop's Repair gives its lasting fix a Form Check.
 - **Explanation pages.** When the change alters something a page in `docs/explain/` shows, update those pages as [Explanation pages](#explanation-pages) says.
 - **Drafts.** A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 - **The skill's notice after round six** goes to the Manager.

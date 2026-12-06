@@ -4,7 +4,7 @@ title: Switch the project to the JZ Software Factory
 status: In Progress
 assignee: []
 created_date: '2026-12-05T07:35:46Z'
-updated_date: '2026-12-06T14:25:37Z'
+updated_date: '2026-12-06T15:13:34Z'
 labels: []
 dependencies:
   - TASK-19
@@ -74,4 +74,8 @@ Records map (one line per record or file the new rules say someone writes, keeps
 6. AGENTS.md: a session the owner starts without a role brief is a Manager; with no Release Batch open it helps the owner pick one from the Work Request Pool and then is that batch's Manager; a session started with a role's brief or profile is that role.
 7. "How much process a piece of work gets" is not brought over. The need is recorded in the Machinery Idea Draft "Small Change Path" (pull request #49); until it lands, a change outside a batch is a records-only pull request or a Work Request. The manager lists this as a decision on the owner's behalf.
 The team lead's own decisions stand: docs/machinery-friction-inbox/ with pit-stop-log.md; docs/evaluation-cases/; two Form Check pass limits (5 and 10); the records map in the Milestone's backlog entry; docs/improvements/ frozen, three open proposals carried over, the handover proposal closed; the drafts kept; task-reviewer renamed reviewer (Opus high); agent-docs-reviewer is the Form Check's Reviewer.
+
+2026-12-06, team lead. The owner's decision on models, as the manager's brief gives it (2026-12-06): the roles that existed keep their models (Team lead Fable medium; Implementer Opus medium; Tester, Polisher, Reviewer Opus high); the roles new with the factory run Opus 5.5 at medium: Product Analyst, Solutions Architect, Release Engineer, Referee, Scout, Edge-case Tester. Task review round 2 pointed out that the old tester's job is now the Edge-case Tester's, so that job moves from high to medium; the manager's answer: keep the profiles as briefed, name the point in the pull request for the owner, who is being asked.
+Team lead's decisions in the review fixes: (a) no tester and no polisher engineer was sent, because the change holds no code and both profiles work on code and tests; a link and anchor check by script and the two review loops take their place; (b) the factory's unblocking fix is named beside the lists change as the second change made outside Repair, because the factory already allows it and the project files denied it; (c) a lists-only pull request counts as records-only for the main branch's rules; (d) backlog entries are told apart by labels (work-request, product/idea, machinery/idea, machinery-improvement-order, batch:<name>), written in docs/CONVENTIONS.md, because a draft list shows Work Requests and Idea Drafts together; (e) how the open V1 tasks enter the factory is recorded as open in docs/HANDOFF.md.
+Reviews so far. Task review: round 1 REQUEST CHANGES (2 Required, 2 Optional, 4 Nit), all fixed; round 2 REQUEST CHANGES (1 Required: the Edge-case Tester's effort, answered by the manager as above; 1 Optional and 1 Nit fixed; 2 FYI). Agent docs review (limit 10): round 1 FINDINGS (1 Blocking, 5 Material, 5 Minor, 3 Notes; Blocking, Material and Minor fixed, the Notes declined with reasons); round 2 FINDINGS (4 Material, 3 Minor, 1 Note; Material and Minor fixed, the Note left: the row is a dated record).
 <!-- SECTION:NOTES:END -->
