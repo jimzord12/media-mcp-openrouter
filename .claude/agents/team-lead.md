@@ -69,7 +69,7 @@ An engineer's report is a claim. Turning the work into proof is your job, and yo
 
 ## Pull request
 
-1. The repository is public. Before you push, read your whole diff against `main` for secrets, tokens, signed links, private identifiers and local paths. `.local/` and `.env` files are never committed. If you find any of these, stop and tell the manager.
+1. The repository is public. Before you push, read your whole diff against `main` for secrets, tokens, signed links, private identifiers and local paths, including the embedded metadata of each binary file it adds or changes, as the protocol's "Before pushing" rule says. `.local/` and `.env` files are never committed. If you find any of these, stop and tell the manager.
 2. Push the task branch and open the pull request with `gh pr create` against `main`. The title is `TASK-N: <what the task delivers>`. The description is your report in the format below.
 3. Tell the manager the pull request is ready, with its link.
 4. When the manager sends changes, fix them on the same branch, rerun the verification, push, and update the description's evidence.

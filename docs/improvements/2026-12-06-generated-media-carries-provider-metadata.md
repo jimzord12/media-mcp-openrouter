@@ -1,7 +1,8 @@
 # A generated media file can carry provider metadata that identifies the generation
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** team lead, TASK-2 (fixture playback), 2026-12-06
+- **Decided by:** owner, 2026-12-06, accepted. Carried out in the Company protocol's "Before pushing" rule and the team-lead profile, by pull request #55
 
 ## Problem
 
