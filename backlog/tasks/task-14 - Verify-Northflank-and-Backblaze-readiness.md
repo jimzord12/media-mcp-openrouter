@@ -4,7 +4,7 @@ title: Verify Northflank and Backblaze readiness
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:40Z'
-updated_date: '2026-12-06T07:43:11Z'
+updated_date: '2026-12-06T12:54:46Z'
 labels: []
 dependencies:
   - TASK-1
@@ -23,7 +23,7 @@ Use the existing project, PostgreSQL addon and B2 bucket from the local operator
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Read-only checks confirm service slots, deployment resources, private PostgreSQL TLS, spend and hard caps. Use no temporary production service slots for spikes.
-- [ ] #2 Verify private B2 bucket policy, lifecycle, scoped credentials, storage and egress using injected credentials. Prove versions can be deleted on disposable data.
+- [x] #2 Verify private B2 bucket policy, lifecycle, scoped credentials, storage and egress using injected credentials. Prove versions can be deleted on disposable data.
 - [ ] #3 Record verified settings and gaps without exposing secrets. Confirm cost headroom and the approved release path.
 - [ ] #4 Write what this spike learned about Northflank and Backblaze B2 (criteria 1 to 3 and the earlier notes) into docs/NORTHFLANK-AND-B2.md, so an agent reproducing the project on a fresh clone need not rerun the spike: plan and limits, the settings checked and where each lives in the dashboard or CLI, the version-deletion proof's steps and commands, key capabilities needed, cost caps, gaps and the owner's decisions on them. Date each finding. No keys, private identifiers or local paths; point to .local/DEPLOYMENT.md for those.
 <!-- AC:END -->
@@ -42,4 +42,7 @@ Health review 2026-12-02, deployment hardening to settle here or in TASK-15: (1)
 2026-12-03, owner's decision: keep the media-mcp-app key as it is for now. Narrow it before real users are let in.
 
 2026-12-06, owner's decision: lower Northflank's billing limit to the smallest value Northflank allows until TASK-15 shows the real monthly cost, then set it just above that. The owner makes the change in the dashboard; the manager shows where in the next session and records the new value.
+
+2026-12-06, manager: criterion 2 proven with the media-mcp-app key's values injected into the test process only (never printed). On a disposable prefix zz-task-14-version-proof-<UTC timestamp>/: PutObject probe.txt twice (200, two distinct version IDs); ListObjectVersions 2 versions, 0 delete markers; GetObject by each VersionId 200 with matching contents; DeleteObject with each VersionId 204; ListObjectVersions 0 versions, 0 delete markers; HeadObject 404. Read-only with the same key: versioning Enabled; no lifecycle rules (NoSuchLifecycleConfiguration; keep all versions); encryption AES256; ACL owner full control only; GetBucketPolicy and GetObjectLockConfiguration refused (403). b2 CLI: allPrivate, lifecycleRules [], file lock off. b2_authorize_account: the key also holds writeBuckets, writeBucketLifecycleRules and shareFiles (the known gap; owner keeps it until real users). It returns no allowed.buckets field and S3 ListBuckets is 403, though the dashboard shows the bucket restriction. No bucket setting was changed.
+2026-12-06, manager: criterion 3: settings, caps, gaps and cost headroom recorded in docs/NORTHFLANK-AND-B2.md, with the approved release path from the spec (gated workflow TASK-13, in-project migration job, one media-mcp service, fixture-mode deploy TASK-15). B2 cannot spend: storage, download and transaction caps are at the free tier. Northflank billing limit: 50 USD; no control found on Billing Overview, Usage or Alerts.
 <!-- SECTION:NOTES:END -->
