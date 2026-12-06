@@ -1,7 +1,8 @@
 # A generated media file can carry provider metadata that identifies the generation
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** team lead, TASK-2 (fixture playback), 2026-12-06
+- **Decided by:** owner, 2026-12-06, pull request "Read a binary file's metadata before pushing it"
 
 ## Problem
 
