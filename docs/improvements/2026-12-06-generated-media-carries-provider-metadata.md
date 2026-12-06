@@ -2,7 +2,7 @@
 
 - **Status:** done
 - **Raised by:** team lead, TASK-2 (fixture playback), 2026-12-06
-- **Decided by:** owner, 2026-12-06, pull request "Read a binary file's metadata before pushing it"
+- **Decided by:** owner, 2026-12-06, accepted. Carried out in the Company protocol's "Before pushing" rule and the team-lead profile, by pull request #55
 
 ## Problem
 
