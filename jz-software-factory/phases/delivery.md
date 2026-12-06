@@ -1078,6 +1078,6 @@ The differences:
 - **In Evidence Testing,** the Manager reads the rulings against the scenario, and may start a run again, in place of rerunning the Proof Walk.
 - **Evaluation Case Recording** writes one case for each order whose Behaviour Check ran, of its scenario, in place of one for each Task, as [Factory evaluation](../factory-evaluation.md#scenarios-of-a-behaviour-check) says. When no Behaviour Check ran it writes none. Pull Request Merge checks for those files in place of one for each Task.
 - **Result Recording** also marks done each order that this Repair Milestone finishes, and sets its Friction Report to Closed, as fixed, or to Watching. It marks done only the Tasks whose change is still on the branch: a Task whose change was taken off stays open with its order. For the Repair's last Milestone it also writes in the Pit Stop log that the Pit Stop has ended. Pull Request Merge allows those records in the commits made after the approval.
-- **Cleanup Verification** lets the Team lead go only after the last Milestone of the Repair, as [Repair](#repair) says.
+- **Cleanup Verification** lets the Team lead go only after the last Milestone of the Repair, with the one exception [Repair](#repair) names.
 - **A fix the Manager sends back** from Examine goes through the Form Check again, and through the Behaviour Check when a scenario reads the file it changes, in place of a new Round of Review. Those passes and runs count toward their limits. When none is left, the Manager checks the fix itself.
 - **The milestone report** shows no pictures.

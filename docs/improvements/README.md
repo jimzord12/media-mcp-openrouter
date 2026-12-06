@@ -13,4 +13,4 @@ The files here use the old form: a status, who raised the proposal, who decided 
 | `declined` | Decided against, with the reason |
 | `done` | Decided for and carried out |
 
-A proposal still open when the folder closed was carried over to the Machinery Friction Inbox. Its file here says so in a "Carried over" line, and its status stopped there: what happens to it since is on its Friction Report.
+A proposal still open when the folder closed was carried over to the Machinery Friction Inbox. Its file here says so in a "Carried over" line, and its status stopped there: what happened to it since then is on its Friction Report.
