@@ -2,6 +2,7 @@
 
 - **Status:** proposed
 - **Raised by:** manager (Claude Code, watching the Codex pilot), TASK-8, 2026-12-04
+- **Carried over:** to [the Machinery Friction Inbox](../machinery-friction-inbox/2026-12-04-codex-plus-allowance-runs-out-in-minutes.md) as a Friction Report.
 
 ## Problem
 
@@ -12,7 +13,7 @@ TASK-8 was built by a Codex manager with a team lead, engineers and reviewers, o
 - Each stop left work half done and uncommitted in the task worktree, and waited up to five hours for the reset. One task of this size took more than a day of elapsed time.
 - The last stop came after the merge and before the manager's closing report, so the pilot ended without one.
 
-Resuming worked every time: after the reset, one prompt to the manager and a follow-up to `/root/task_8_lead` woke the same team lead with its context, and it finished the interrupted work. [The Codex mechanics](../company-protocol/codex.md) still list that as not yet verified.
+Resuming worked every time: after the reset, one prompt to the manager and a follow-up to `/root/task_8_lead` woke the same team lead with its context, and it finished the interrupted work. [The Codex mechanics](../project/codex.md) still list that as not yet verified.
 
 ## Proposal
 

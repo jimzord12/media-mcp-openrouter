@@ -1,7 +1,8 @@
 # The handover can archive the incoming manager, and its reports are too long
 
-- **Status:** proposed
+- **Status:** done
 - **Raised by:** outgoing and incoming manager, first manager handover, 2026-12-02
+- **Decided by:** owner, 2026-12-05, replaced by a simpler succession rule: a fresh session of the same role continues from the files the factory keeps and a short Handoff Note, approved one level up. Carried out in the factory's Manager and Team lead role files ([the Manager's succession](../../jz-software-factory/roles/manager.md#when-its-context-runs-low))
 
 ## Problem
 

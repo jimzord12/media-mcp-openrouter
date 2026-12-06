@@ -1,0 +1,89 @@
+# Decision rights
+
+Which role decides what in this project, on top of [the JZ Software Factory](../../jz-software-factory/README.md). [The factory's role files](../../jz-software-factory/README.md#where-things-are) say what each role decides and what it sends up, in their sections "What it decides" and "What it sends up". This file says what this project keeps for the owner beyond them, what the owner has pre-approved, and how those two lists change. Two things are elsewhere:
+
+- How a decision is put to the owner: [the owner preferences](../OWNER-PREFERENCES.md#decisions-the-owner-must-take).
+- What a tool adds, such as its own approval prompt: the tool's mechanics file beside this one, [claude-code.md](claude-code.md) or [codex.md](codex.md).
+
+## What the owner wants protected
+
+Every rule in this file serves these four. Read each rule by them.
+
+- **Money.** Nothing is spent that the owner has not allowed.
+- **The users' data and trust.** No user's data, credentials or saved work is lost or shown to someone else.
+- **A clean public repository.** The repository is public. No secret or private identifier reaches it, and the history of `main` stays intact.
+- **The owner's attention.** A question the owner would answer "obviously yes" costs more than it protects. The role that can decide it, decides it.
+
+## The test
+
+For a decision that neither list below names, ask what happens if it proves wrong. It goes to the owner when the mistake would do any of these:
+
+- Spend money.
+- Lose or expose data that the piece of work did not create.
+- Be seen outside this checkout and the pull-request flow.
+- Touch a secret, an account, a sign-in or production.
+- Change an Approved Spec's scope or a decision recorded in it. [The V1 specification](../V1-SPEC.md) is this project's Approved Spec for V1.
+- Stay wrong after a follow-up change, because it is hard or impossible to undo.
+
+When none applies, the role the factory gives the decision to decides it, as its role file says, and carries on. When it is unclear whether one applies, ask one level up.
+
+## Who decides
+
+The factory's lists are not repeated here. This table says where each role's lists are, and what this project adds to them.
+
+| Role | What it decides and sends up | What this project adds |
+|---|---|---|
+| An agent a Team lead starts | [Engineer](../../jz-software-factory/roles/engineer.md), [Referee](../../jz-software-factory/roles/referee.md), [Reviewer](../../jz-software-factory/roles/reviewer.md), [Scout](../../jz-software-factory/roles/scout.md) | Nothing |
+| Team lead | [Team lead](../../jz-software-factory/roles/team-lead.md) | It asks the Manager for what "Pre-approved" says it asks for |
+| Product Analyst and Solutions Architect | [Product Analyst](../../jz-software-factory/roles/product-analyst.md), [Solutions Architect](../../jz-software-factory/roles/solutions-architect.md) | Nothing |
+| Release Engineer | [Release Engineer](../../jz-software-factory/roles/release-engineer.md) | Nothing |
+| Manager | [Manager](../../jz-software-factory/roles/manager.md) | It decides, on the owner's behalf, everything under "Pre-approved", and every technical choice that is not a Stack Choice and that no other role decides |
+| owner | [The glossary's roles](../../jz-software-factory/GLOSSARY.md#roles) | The owner's list below, and anything else the owner chooses to decide |
+
+The Manager records each decision it takes on the owner's behalf with its reason, and lists it in the next milestone report, as [its role file](../../jz-software-factory/roles/manager.md#what-it-decides) says. A routine go under "Pre-approved" needs no line in the report.
+
+## The owner's list
+
+These always go to the owner first:
+
+- A real OpenRouter generation outside the local test runs that [the owner preferences](../OWNER-PREFERENCES.md#testing-with-real-money) allow, or any other spending.
+- Any write outside this checkout that "Pre-approved" does not name: a direct or forced push to `main`, a release or a deployment (the factory's [Deploy Approval](../../jz-software-factory/phases/release.md#deploy-approval)), a change to repository settings, or a message to anyone, as [Feedback's rule on replies](../../jz-software-factory/phases/feedback.md#feedback) also says.
+- Secrets, accounts, sign-ins, and anything that needs the owner's device.
+- Destructive or irreversible actions that "Pre-approved" does not name, such as deleting data or rewriting published history.
+- What the factory gives the owner: picking each Release Batch, the yes of [Spec Approval](../../jz-software-factory/phases/planning.md#spec-approval) and [Milestone Map Approval](../../jz-software-factory/phases/decomposition.md#milestone-map-approval) where the owner is the approver, each Triage Card's outcome in [Owner Decision](../../jz-software-factory/phases/delivery.md#owner-decision), and each deploy in [Deploy Approval](../../jz-software-factory/phases/release.md#deploy-approval).
+- **Every Stack Choice:** a technical choice in one of the categories that [Stack Choices](../../jz-software-factory/roles/solutions-architect.md#stack-choices) lists, or one whose later replacement would touch a large part of the code. The Solutions Architect brings it to the owner with a short comparison, as that section says. Outside Planning, whichever role meets one sends it up, one level at a time, to the Manager, which takes it to the owner. Every other technical choice is a Library Choice. The reason: a choice that is costly to undo is the owner's to make.
+- A change to an Approved Spec's scope or to a decision recorded in it. For V1 that is [the V1 specification](../V1-SPEC.md).
+- A change to the Machinery: the factory's files, this file, the agent instruction files, the agent profiles and the skills. The owner decides it on a Triage Card in [Owner Decision](../../jz-software-factory/phases/delivery.md#owner-decision), except as "How the lists change" allows.
+
+## Pre-approved
+
+The owner has already said yes to these kinds of action, so none of them goes to the owner. The Manager decides each one. A Team lead asks the Manager first, unless the entry says it need not.
+
+- **The pull-request flow.** Pushing Milestone branches, Batch Branches and branches that hold records; opening pull requests; merging a Milestone's pull request into its Batch Branch with a merge commit, as [Pull Request Merge](../../jz-software-factory/phases/delivery.md#pull-request-merge) says; merging a pull request that holds records only, as [Release](../../jz-software-factory/phases/release.md#release) says; and deleting merged branches. The Manager, its Team leads and the Product Analyst in Feedback do their parts of it without asking. Merging a Batch Branch into `main` is part of a Release and follows the owner's Deploy Approval: it is not pre-approved on its own.
+- **Rebase.** Rebasing a branch nobody else commits to, and force-pushing it only with `git push --force-with-lease --force-if-includes origin <branch>`, never a plain `--force`. A Team lead asks the Manager first, with the exact commands and why, and runs them after one go. After a rebase, the full verification is run again and the evidence updated. The factory's stricter rule holds: no commit of a Milestone's branch is rewritten once a Task is committed on it, and a Batch Branch is never rewritten, as [Pull Request Merge](../../jz-software-factory/phases/delivery.md#pull-request-merge) says. So this entry covers a Milestone's branch before its first Task commit, and branches that hold records.
+- **Test artifacts.** Removing what agents created for testing in a piece of work, because nothing in them is anyone's work and a rerun recreates them:
+  - test reports;
+  - the mutation runner's scratch copies, removed in the two steps that "Mutation checks" in `.claude/agents/reviewer.md` gives, never in one;
+  - the Compose smoke test's stack;
+  - the containers, networks, volumes and scratch databases an agent started.
+
+  During the Milestone, a Team lead asks the Manager before removing one, because a copy or a stack may belong to a run still going.
+- **Smoke runs.** A run of [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong), whose teardown removes only what the run created. A Team lead asks the Manager before each run. The Manager may approve all of a Milestone's smoke runs at once, for example in the brief.
+- **Cloudflare tunnels for a test.** Opening a temporary Cloudflare quick tunnel, which needs no Cloudflare account, to a service running on this machine, so that a client outside it can reach the service during a test, and stopping the tunnel, and the service behind it, when the test ends or before the session ends. The reason: the address is temporary and ends with the test. The test's line on data still applies: the tunnel exposes only a service whose data and keys the test created, never one holding real provider keys or data the work did not create. A tunnel that needs a Cloudflare sign-in stays on the owner's list.
+- **A Milestone's cleanup.** The factory's [Cleanup](../../jz-software-factory/phases/delivery.md#cleanup) and [Cleanup Verification](../../jz-software-factory/phases/delivery.md#cleanup-verification): the worktrees, the local branches and the test artifacts. A Team lead runs its Cleanup without asking.
+- **The next part of an approved plan.** When the owner has approved a piece of work and how it is split into parts, and that approval is recorded in the work's spec or design record (the Manager writes it there, with its date, when the owner gives it), the Manager plans and starts each next part once the one before it is merged, without asking again. In the same way the Manager starts the next Milestone of an approved Milestone Map without asking, as [Delivery](../../jz-software-factory/phases/delivery.md#brief) says. The reason: the owner approved the split with the work, so asking again only spends the owner's attention. The work inside a part still follows the owner's list and the test: a part that changes the Machinery is merged only with the owner's approval, and a step the plan gives to the owner, such as a check the owner runs or the step that puts the new work in force, stays the owner's.
+
+## How the lists change
+
+The owner can widen or narrow either list at any time. The Manager keeps the lists in step with the owner's answers:
+
+- **Toward the Manager.** When the owner's answer shows that a question did not need to reach the owner, for example "obviously yes" or "that is yours to decide", the Manager adds that kind of decision to "Pre-approved". It adds the kind, not the single case, and words it as narrowly as the owner's answer.
+- **Toward the owner.** When the owner reverses a decision taken on the owner's behalf, or says it should have been asked first, the Manager adds that kind of decision to the owner's list.
+
+Where the other list, the "Who decides" table or another project document (the handoff, the conventions, a profile) still holds that kind of decision the other way, the Manager changes that line in the same pull request, so that one answer is given everywhere. Instructions from outside this repository and guards are never changed this way. When one of those still stops the action, the Manager tells the owner so.
+
+The factory changes the Machinery only in [Repair](../../jz-software-factory/phases/delivery.md#repair), after the owner's decision in a Pit Stop. A change to these two lists that only records the owner's answer is the one exception in this project, because the owner's answer is already the approval. The Manager makes it in a pull request that holds only the lists and the lines kept in step with them, takes it through [the agent docs review](../CONVENTIONS.md#reviewing-a-change-to-agent-docs), and merges it itself: into its Batch Branch when it has one, otherwise into `main`. It names the change in its next milestone report. Any other change to this file is a change to the Machinery.
+
+## Stricter rules still apply
+
+This file gives permission inside the project. It loosens no stricter rule an agent has from elsewhere: [the factory](../../jz-software-factory/README.md) itself, [AGENTS.md](../../AGENTS.md), the agent's profile, any other project document that keeps a decision for the owner (such as [the handoff](../HANDOFF.md) or [the conventions](../CONVENTIONS.md)), the owner's instructions from outside this repository, or a guard that stops an action. The stricter rule wins, and a guard's stop is final.
