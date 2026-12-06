@@ -17,6 +17,7 @@ Make them impossible to miss:
 - Start the line with an emoji and put the question in bold, for example `❓ **Decision needed:** …`.
 - One decision per reply, with the options and the recommendation of the role that asks.
 - Say what is blocked until the owner answers, and what continues meanwhile.
+- A plain "yes" from the owner accepts the recommendation of the role that asked. Stated by the owner on 6 December 2026.
 
 ## Hand-holding
 
@@ -28,8 +29,6 @@ The owner likes to be walked to the exact spot. Do the setup, then say what to d
 - **How this project's way of working works (the factory, the Machinery):** open its Three-Minute Overview HTML first for the gist; the Explainer HTML comes next if the gist raised a question, then asking an agent. The owner chose these three levels on 4 December 2026, because an Explainer HTML read first showed too much at once. The pages are kept in `docs/explain/` (see [the conventions](CONVENTIONS.md#explanation-pages)).
 - The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
 - **A message the owner passes to another agent:** put it in a code block, so the owner can copy it in one click. Stated by the owner on 6 December 2026.
-- **A plain "yes" from the owner** accepts the recommendation of the role that asked. Stated by the owner on 6 December 2026.
-
 ## Background work
 
 Accepted by the owner on 2 December 2026, from the first retrospective.
