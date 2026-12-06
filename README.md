@@ -28,13 +28,13 @@ pnpm run smoke:compose
 
 Run `pnpm run test:integration` with `TEST_DATABASE_URL` pointing at a disposable PostgreSQL 18 server, because the tests change data. For example, run `docker compose up -d postgres` in `shared/` and use `postgres://media:media-local-dev@127.0.0.1:54329/media`.
 
-From `shared/`, `docker compose up --build` starts the development stack on `http://127.0.0.1:8080`, with `/healthz`, `/readyz`, `/admin/*`, `/mcp`, and the private `/settings` pages. Set `ADMIN_BEARER_TOKEN` and `OPENROUTER_KEY_ENCRYPTION_SECRET` first, as [`shared/.env.example`](shared/.env.example) describes. The encryption secret is 32 random bytes in standard base64, generated separately from the admin token:
+From `shared/`, `docker compose up --build` starts the development stack on `http://127.0.0.1:8080`, with `/healthz`, `/readyz`, `/admin/*`, `/mcp`, and the private `/settings` pages. Set `ADMIN_BEARER_TOKEN`, `OPENROUTER_KEY_ENCRYPTION_SECRET` and `PLAYBACK_SIGNING_SECRET` first, as [`shared/.env.example`](shared/.env.example) describes. The encryption secret is 32 random bytes in standard base64, generated separately from the admin token:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Keep it with the database, because losing it makes every stored OpenRouter key unreadable. `PUBLIC_ORIGIN` is the HTTPS origin users reach the service on, and builds the settings and upload links. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`, and Compose defaults it to `http://localhost:8080`. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). Users enter their own OpenRouter keys on the [settings pages](docs/SETTINGS.md). The service runs the fake provider by default.
+Keep it with the database, because losing it makes every stored OpenRouter key unreadable. `PLAYBACK_SIGNING_SECRET` signs 10-minute playback links: 32 random bytes in base64url, generated separately from both. `PUBLIC_ORIGIN` is the HTTPS origin users reach the service on, and builds the settings and upload links. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`, and Compose defaults it to `http://localhost:8080`. `/mcp` needs a user token in `x-api-key`, which the owner issues through the [admin endpoints](docs/ADMIN.md). Users enter their own OpenRouter keys on the [settings pages](docs/SETTINGS.md). The service runs the fake provider by default.
 
 ### Upload an image from your phone
 

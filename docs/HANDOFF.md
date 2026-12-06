@@ -151,6 +151,7 @@ OpenRouter enforces spending. The Worker verifies the key is active and records 
 | `MEDIA_PROVIDER` | Set to `fake` for zero-cost operation, or `openrouter` for live generation. |
 | `OPENROUTER_KEY_ENCRYPTION_SECRET` | A server-only base64 value containing 32 random bytes. It wraps managed credentials with AES-GCM. Keep it associated with the encrypted key store. |
 | `MEDIA_LINK_SECRET` | Independent server-only secret for signing MP4 URLs. |
+| `PLAYBACK_SIGNING_SECRET` | The shared service's server-only base64url value containing 32 random bytes. It signs 10-minute playback links and must differ from the admin token and the encryption secret. |
 | `OPENROUTER_API_KEY` | Optional existing Sites secret used when no managed key has been set or explicitly cleared. |
 | `MEDIA_OWNER_ID` | Optional Site-scoped owner restriction in addition to the verified ingress identity. |
 | `MEDIA_R2_OTHER_BYTES`, `MEDIA_R2_OTHER_CLASS_A`, `MEDIA_R2_OTHER_CLASS_B` | Optional deductions for other usage sharing the same storage allowance. |

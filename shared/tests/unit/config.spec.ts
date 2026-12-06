@@ -6,11 +6,13 @@ import { AppError } from '../../src/errors.ts';
 const databaseUrl = 'postgres://media:placeholder@localhost:5432/media';
 const adminToken = 'a'.repeat(64);
 const encryptionSecret = randomBytes(32).toString('base64');
+const playbackSecret = randomBytes(32).toString('base64url');
 const publicOrigin = 'https://media.example.test';
 const required = {
   ADMIN_BEARER_TOKEN: adminToken,
   DATABASE_URL: databaseUrl,
   OPENROUTER_KEY_ENCRYPTION_SECRET: encryptionSecret,
+  PLAYBACK_SIGNING_SECRET: playbackSecret,
   PUBLIC_ORIGIN: publicOrigin,
 };
 
@@ -30,11 +32,13 @@ describe('loadConfig', () => {
     const {
       adminBearerToken,
       openrouterKeyEncryptionSecret,
+      playbackSigningSecret,
       databaseUrl: configuredDatabaseUrl,
       ...defaults
     } = loadConfig(required);
     expect(adminBearerToken === adminToken).toBe(true);
     expect(openrouterKeyEncryptionSecret === encryptionSecret).toBe(true);
+    expect(playbackSigningSecret === playbackSecret).toBe(true);
     expect(configuredDatabaseUrl === databaseUrl).toBe(true);
     expect(defaults).toEqual({
       publicOrigin,
@@ -195,6 +199,73 @@ describe('OPENROUTER_KEY_ENCRYPTION_SECRET', () => {
     );
     expect(message).toContain('OPENROUTER_KEY_ENCRYPTION_SECRET');
     expect(message).not.toContain(secret);
+  });
+});
+
+describe('PLAYBACK_SIGNING_SECRET', () => {
+  it('is required by the service and never reaches the migration job', () => {
+    expect(() => loadConfig({ ...required, PLAYBACK_SIGNING_SECRET: undefined })).toThrow(/PLAYBACK_SIGNING_SECRET/);
+    const migration = loadMigrationConfig({ ...required });
+    expect(migration).not.toHaveProperty('playbackSigningSecret');
+    expect(JSON.stringify(migration)).not.toContain(playbackSecret);
+  });
+
+  it('accepts 32 random bytes in base64url and a 128-character value', () => {
+    expect(loadConfig(required).playbackSigningSecret).toBe(playbackSecret);
+    const long = 'Z'.repeat(128);
+    expect(loadConfig({ ...required, PLAYBACK_SIGNING_SECRET: long }).playbackSigningSecret).toBe(long);
+  });
+
+  it.each([
+    ['too short', randomBytes(32).toString('base64url').slice(0, 42)],
+    ['too long', 'Z'.repeat(129)],
+    ['standard base64', `${'+/'.repeat(21)}A=`],
+    ['empty', ''],
+  ])('refuses a value that is %s without echoing it', (_name, value) => {
+    const message = failureOf(() => loadConfig({ ...required, PLAYBACK_SIGNING_SECRET: value }));
+    expect(message).toContain('PLAYBACK_SIGNING_SECRET');
+    if (value !== '') expect(message).not.toContain(value);
+  });
+
+  it.each([
+    ['base64url', (bytes: Buffer) => bytes.toString('base64url')],
+    ['hex', (bytes: Buffer) => bytes.toString('hex')],
+  ])('refuses the admin token, given as %s, without echoing it', (_name, encode) => {
+    const token = encode(randomBytes(32));
+    const message = failureOf(() =>
+      loadConfig({ ...required, ADMIN_BEARER_TOKEN: token, PLAYBACK_SIGNING_SECRET: token }),
+    );
+    expect(message).toContain('PLAYBACK_SIGNING_SECRET');
+    expect(message).not.toContain(token);
+  });
+
+  it('refuses the same 256 bits as a base64url admin token in a different spelling', () => {
+    // Base64url decoding ignores the unused low bits of the last character, so two spellings carry the same bytes.
+    const bytes = randomBytes(32);
+    const token = bytes.toString('base64url');
+    const last = token.at(-1) ?? '';
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const respelled = token.slice(0, -1) + alphabet.charAt(alphabet.indexOf(last) ^ 1);
+    expect(Buffer.from(respelled, 'base64url').equals(bytes)).toBe(true);
+    const message = failureOf(() =>
+      loadConfig({ ...required, ADMIN_BEARER_TOKEN: token, PLAYBACK_SIGNING_SECRET: respelled }),
+    );
+    expect(message).toContain('PLAYBACK_SIGNING_SECRET');
+  });
+
+  it('refuses the same 256 bits as the encryption secret without echoing either', () => {
+    const bytes = randomBytes(32);
+    const playback = bytes.toString('base64url');
+    const message = failureOf(() =>
+      loadConfig({
+        ...required,
+        OPENROUTER_KEY_ENCRYPTION_SECRET: bytes.toString('base64'),
+        PLAYBACK_SIGNING_SECRET: playback,
+      }),
+    );
+    expect(message).toContain('PLAYBACK_SIGNING_SECRET');
+    expect(message).not.toContain(playback);
+    expect(message).not.toContain(bytes.toString('base64'));
   });
 });
 

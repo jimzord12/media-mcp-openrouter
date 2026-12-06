@@ -45,6 +45,8 @@ services:
       # Wraps stored OpenRouter keys. Only the app receives it, never the migrate job. Generate one with:
       #   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
       OPENROUTER_KEY_ENCRYPTION_SECRET: ${OPENROUTER_KEY_ENCRYPTION_SECRET:?Set OPENROUTER_KEY_ENCRYPTION_SECRET to 32 random bytes in base64}
+      # Signs playback links. Only the app receives it. Generate one separately, like the admin token.
+      PLAYBACK_SIGNING_SECRET: ${PLAYBACK_SIGNING_SECRET:?Set PLAYBACK_SIGNING_SECRET to 32 random bytes in base64url}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${APP_PORT:-8080}}
     depends_on:
       postgres:
