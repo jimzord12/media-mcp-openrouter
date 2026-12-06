@@ -220,6 +220,7 @@ describe('PLAYBACK_SIGNING_SECRET', () => {
     ['too short', randomBytes(32).toString('base64url').slice(0, 42)],
     ['too long', 'Z'.repeat(129)],
     ['standard base64', `${'+/'.repeat(21)}A=`],
+    ['in the standard base64 alphabet, unpadded', `${'+/'.repeat(21)}A`],
     ['empty', ''],
   ])('refuses a value that is %s without echoing it', (_name, value) => {
     const message = failureOf(() => loadConfig({ ...required, PLAYBACK_SIGNING_SECRET: value }));

@@ -5,7 +5,7 @@
 The video every `mobile_fixture` playback link serves.
 
 - 8,814 bytes, SHA-256 `93bec4779fba6a3de87511980633d8bc5b7b1941ce08b5cf70de70471cd1c97e`.
-- H.264, 854x480, 30 fps, 3.000 s, no audio, no metadata.
+- H.264, 854x480, 30 fps, 3.000 s, no audio, no metadata tags beyond the encoder's own settings string.
 - Red from 0 to 1 s, lime green from 1 to 2 s, blue from 2 to 3 s, each with a white circle centred at (427,240), of radius 30, 60 and 100.
 
 The `moov` box comes after `mdat`, on purpose. A browser must then make a range request for the end of the file before it can play, so playing the clip exercises the route's 206 responses.

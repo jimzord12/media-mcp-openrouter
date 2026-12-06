@@ -4,7 +4,7 @@ title: Verify Claude personal-account compatibility
 status: In Progress
 assignee: []
 created_date: '2026-12-02T13:26:37Z'
-updated_date: '2026-12-06T12:35:40Z'
+updated_date: '2026-12-06T12:42:34Z'
 labels: []
 dependencies:
   - TASK-1
@@ -62,4 +62,6 @@ Fixture playback path (branch task-2-fixture-playback), so criterion 3 can be ru
 2026-12-06, manager: owner decision on the fixture clip (option C). The playback fixture is not a copy of fixtures/sample.mp4. The owner first generated a red, green, blue clip with a growing white circle on OpenRouter (the prompt worked: the frames matched), but the provider writes an AI-content label into the file that embeds a generation ID tied to the owner's account, so the owner chose a locally generated equivalent for the public repository. Bundled as shared/fixtures/fixture-rgb-3s.mp4: 8,814 bytes, SHA-256 93bec4779fba6a3de87511980633d8bc5b7b1941ce08b5cf70de70471cd1c97e, H.264 854x480, 30 fps, 3.000 s, no audio, no metadata label, moov after mdat on purpose so a player must use a range request. Made with ffmpeg 9.0.2; the command is in shared/fixtures/README.md, and the committed file with its pinned hash is the source of truth. Frame-check method: frames at 0.5, 1.5 and 2.5 s show red, green and blue, with a white circle of radius 30, 60 and 100 centred at (427,240). The team lead found the label by printing the provider file's readable strings before copying it; that file was never committed.
 
 2026-12-06, team lead: on the manager's instruction, startup wiring moved from main.ts into createService (shared/src/service.ts), so an integration test pins that playback links are signed with PLAYBACK_SIGNING_SECRET and not with the admin token or the encryption secret.
+
+2026-12-06, team lead: two earlier lines in this task are replaced by the option C note above. Plan step 2 ("a copy of the sample MP4") and the assumption "The shared service reads its own copy, shared/fixtures/sample.mp4" no longer hold: the bundled file is shared/fixtures/fixture-rgb-3s.mp4 and is not a copy of fixtures/sample.mp4.
 <!-- SECTION:NOTES:END -->
