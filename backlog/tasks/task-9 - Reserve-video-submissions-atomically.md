@@ -4,7 +4,7 @@ title: Reserve video submissions atomically
 status: To Do
 assignee: []
 created_date: '2026-12-02T13:26:38Z'
-updated_date: '2026-12-02T22:06:01Z'
+updated_date: '2026-12-06T07:53:14Z'
 labels: []
 dependencies:
   - TASK-2
@@ -40,4 +40,6 @@ From TASK-6 (2026-12-02): the OpenRouter key change runs an injected active-job 
 From TASK-7 (manager decision, 2 December 2026): the read-only MCP tool that lists video models and their options (list_video_models) is built here with the generate tool, after TASK-2 settles the tool contract. TASK-7 delivers the catalog, cache and validation modules it reads from; see docs/MODELS.md.
 
 From TASK-7 review (3 December 2026): resolveVideoRequest leaves duration, resolution and aspect ratio out when the user did not choose them and lists them in providerChooses. Duration and resolution drive the price, so the generate tool must require, or confirm with the user, every entry in providerChooses (duration at least) before it submits. An explicit generateAudio false is accepted on every model, but some models always include audio (probably google/gemini-omni-1.1-flash and 1.2-flash, see docs/MODELS.md): the tool should tell the user that a silent result is not guaranteed.
+
+2026-12-06, owner's decision: OpenRouter is called through the project's own fetch client, not @openrouter/sdk. Add the video calls (submit, poll, download) to shared/src/openrouter/client.ts with its protections (fixed base, no redirects, timeout, no provider body in errors), and take request shapes from OpenRouter's API documentation. The reasons, and notes on OpenRouter's multimedia-explorer example app (useful request fields; its README and code disagree on the endpoint paths), are in docs/decisions/0001-openrouter-http-client.md.
 <!-- SECTION:NOTES:END -->
