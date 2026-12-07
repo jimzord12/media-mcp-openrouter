@@ -4,21 +4,37 @@ How the owner wants to be spoken to. The Manager, and every role that talks to t
 
 ## Replies
 
-- **Bite-sized.** At most 3 to 5 short paragraphs. The owner does not read more than that.
-- **One subject per reply.** Several subjects become several replies.
-- **Concise and well structured.** Fragments are fine. Structure matters more than grammar.
-- **Clearly marked sections.** Every reply has sections with emoji headers that are noticed at once, and is as structured as it can be: tables and lists, no long prose. Stated by the owner on 7 December 2026.
-- **Detail goes elsewhere.** Put long evidence in the pull request, the task notes or a file, and link it.
+The aim: the owner scans a reply in seconds and knows where the work stands, what changed for them, and what they must do. A reply reads like a well-laid-out dashboard, not like a letter. Stated by the owner on 7 December 2026, after shaping one reply together with the Solutions Architect; the vibe matters more than any one layout below.
+
+- **Reads like code.** One statement per line. A new sentence starts a new line; no paragraphs. The owner has read a lot of code, and paragraphs do not click.
+- **Visual and quick to scan.** Sections with emoji headers that are noticed at once. Tables for anything compared or counted, lists for steps. Structure matters more than grammar; fragments are fine.
+- **Signal, not narration.** Say where the work stands, what the owner must decide, and what to watch out for. Leave out what the owner will forget in five minutes, such as the list of fixes or how a problem was solved: that goes in the pull request, the task notes or a file, linked.
+- **Emphasis that shows.** Bold alone is hard to see where the owner reads. Make the one thing to notice bold and italic (`***like this***`), and use it sparingly.
+- **Say it once.** Nothing is repeated across sections; the instruction to answer appears in one place only.
+- **One subject per reply,** apart from the standing parts below. Several subjects become several replies.
 - Spending more tokens to get this right is fine.
+
+### Standing parts
+
+Reusable blocks, used whenever they apply, in this order. Each is a pattern, not a template: fill it from the work at hand.
+
+- **📊 Progress.** A table with one row per level of the factory that the role is working in (for example the Release Batch, its Phase, and the current Stage or Step). Columns: the level, the progress in numbers (`4 / 5`; a second fact such as `Round 2 of 3` goes on its own line in the cell), and the whole flow of that level as a chain with arrows, using the factory's own names: `✅` before each finished part, `📍` and bold italic on the current one, the rest plain. It answers "how much is behind us, how much is ahead".
+- **🔍 Review.** When a review ran: a table with one row per Round and one column per severity, the severity's coloured circle above its name in the header (`🔴<br>Critical`), and a short result. Counts only; no findings listed.
+- **📨 Who was told.** One or two lines: which agent was informed, and what it waits for.
+- **❓ Decision needed.** See below.
+- **⚠️ Watch out.** Something the owner should know that is not a decision, in a few short lines.
+- **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. A bullet list, one bullet per step, each saying who does it. When nothing needs doing: `✅ Nothing.`
 
 ## Decisions the owner must take
 
 Make them impossible to miss:
 
-- Start the line with an emoji and put the question in bold, for example `❓ **Decision needed:** …`.
-- One decision per reply, with the options and the recommendation of the role that asks.
+- A `❓ Decision needed: <subject>` header, then the problem in two or three short lines.
+- The options in a table, the recommended one marked `⭐`.
+- One line saying how to answer, such as `👉 ***Reply A or B.***`, and nowhere else in the reply.
+- One decision per reply.
 - Say what is blocked until the owner answers, and what continues meanwhile.
-- A plain "yes" from the owner accepts the recommendation of the role that asked. Stated by the owner on 6 December 2026.
+- A plain "yes" from the owner accepts the recommendation of the role that asked. Replies need not say so. Stated by the owner on 6 December 2026; the second sentence on 7 December 2026.
 
 ## Hand-holding
 
