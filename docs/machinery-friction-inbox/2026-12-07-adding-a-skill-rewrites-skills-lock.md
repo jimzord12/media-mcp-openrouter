@@ -1,0 +1,16 @@
+# Adding a skill with skills@latest rewrites skills-lock.json
+
+- **State:** Open
+- **Written by:** Manager, from the Solutions Architect's message, side work during Planning of batch v1-shared-service, 2026-12-07
+
+## What happened
+
+On the owner's request, the Solutions Architect installed a skill with `npx skills@latest add`. The command rewrote `skills-lock.json` to its format v2, with an empty hash for every skill already in it, and said nothing. [The conventions](../CONVENTIONS.md#skills) pin `skills@1.5.0` for restoring the installed skills, and say nothing about adding one. The Solutions Architect kept the old file, added the one new entry by hand, and checked that `npx --yes skills@1.5.0 experimental_install` restores every skill from it.
+
+## What it cost
+
+Time to notice the rewrite, undo it and check the restore. Unnoticed, it would have left a lock file that the pinned version may not restore from.
+
+## What would have prevented it
+
+The conventions saying how a skill is added: with which version of the tool, and what to check in `skills-lock.json` afterwards.
