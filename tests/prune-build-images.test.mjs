@@ -531,6 +531,21 @@ test('P3: instants that differ below a millisecond are ordered by the instant, n
   );
 });
 
+test('Edge case (P3, P6): within one second the fraction decides before the id, so the newer build with the lower id is kept', async () => {
+  const { selectForDeletion } = await load();
+  const versions = [
+    buildVersion(51, '2026-11-01T08:00:00.900Z'),
+    buildVersion(52, '2026-11-01T08:00:00.100Z'),
+    buildVersion(53, '2026-11-02T08:00:00Z'),
+    buildVersion(54, '2026-11-03T08:00:00Z'),
+    buildVersion(55, '2026-11-04T08:00:00Z'),
+    buildVersion(56, '2026-11-05T08:00:00Z'),
+  ];
+  // 51 is 800 ms newer than 52 although its id is lower, so 52 is the one beyond the newest five.
+  assert.deepEqual(selectForDeletion(versions).map((v) => v.id), [52]);
+  assert.deepEqual(selectForDeletion([...versions].reverse()).map((v) => v.id), [52]);
+});
+
 // --- P4: the worked fixture ---------------------------------------------------------------------
 
 test('P4: the fixture picks 2001, 2002, 2004, oldest first, out of 8 build versions', async () => {

@@ -701,3 +701,41 @@ test('C9 and C10: no value from the environment is printed, on a pass or a refus
   assert.deepEqual(outside, { status: 1, stdout: '', stderr: 'release-validate: refused: on-main\n' });
   assertNoMarkers(outside, markers);
 });
+
+// ---------------------------------------------------------------- Edge cases (Harden, Edge-case Search)
+
+test('Edge case (C5, P1): an allow-list entry is split on commas only, so an entry with inner spaces lets neither of its words through', async () => {
+  const { validateRelease } = await load();
+  expectResult(validateRelease, { RELEASE_ACTORS: 'owner-user other' }, refused('actor'));
+  expectResult(validateRelease, { RELEASE_ACTORS: 'other\towner-user' }, refused('actor'));
+  expectResult(validateRelease, { RELEASE_ACTORS: 'owner-user\nother' }, refused('actor'));
+  expectResult(validateRelease, { RELEASE_ACTORS: 'other, owner-user second-user' }, refused('actor'));
+});
+
+test('Edge case (C7, P1): input-mode and input-checks refuse names an object lookup would find, and any word beside the lists', async () => {
+  const { validateRelease } = await load();
+  for (const value of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf', 'all', 'deploy\n', 'logs\u0000']) {
+    expectResult(validateRelease, { INPUT_MODE: value }, refused('input-mode'));
+    expectResult(validateRelease, { INPUT_CHECKS: value }, refused('input-checks'));
+  }
+});
+
+test('Edge case (C2, P10): a value of the wrong kind is never taken as empty, so an optional input that is not a string refuses', async () => {
+  const { validateRelease } = await load();
+  for (const value of [42, null, true, {}, ['v1.2.2']]) {
+    expectResult(validateRelease, { INPUT_PERSIST_FROM: value }, refused('input-persist-from'));
+    expectResult(validateRelease, { INPUT_ROLLED_BACK_FROM: value }, refused('input-rolled-back-from'));
+    expectResult(validateRelease, { INPUT_SINCE: value }, refused('input-since'));
+  }
+});
+
+test('Edge case (C2, P1): gitIsOnMain refuses an abbreviated or option-like name before git runs, without naming it', async () => {
+  const { gitIsOnMain } = await load();
+  for (const name of [scratch.A.slice(0, 7), scratch.A.slice(0, 39), `${scratch.A}0`, scratch.A.toUpperCase(), '--help', 'HEAD', 'main', '']) {
+    assert.throws(
+      () => gitIsOnMain(name, scratch.repo),
+      (error) => error instanceof Error && (name === '' || !error.message.includes(name)),
+      JSON.stringify(name),
+    );
+  }
+});

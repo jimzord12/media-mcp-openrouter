@@ -1,0 +1,241 @@
+Proof Walk, Milestone 1 (TASK-23, Release workflow). Synthetic data only; no GitHub, registry or OpenRouter call.
+
+== P1: only a valid version tag, on main, at expected_commit, by listed actors, with valid inputs gets past validate; a push only builds after the checks
+  did:  built a scratch git repository: commit A is origin/main, commit B is a child of A that is not on main
+  did:  ran the real scripts/release-validate.mjs as a command in that repository, once per case (environment variables only, as the workflow passes them)
+  saw:  a valid dispatch: tag v1.2.3 at commit A = expected_commit, owner-user listed, mode deploy -> exit 0, printed "release-validate: passed"
+  ok    exit 0 and "release-validate: passed"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a branch ref (named v1.2.3, like a version) -> exit 1, printed "release-validate: refused: ref-type"
+  ok    exit 1 and "release-validate: refused: ref-type"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a tag that is not a release version (v0.0.0-probe) -> exit 1, printed "release-validate: refused: ref-name"
+  ok    exit 1 and "release-validate: refused: ref-name"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a tag not on main (commit B, expected_commit B) -> exit 1, printed "release-validate: refused: on-main"
+  ok    exit 1 and "release-validate: refused: on-main"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a commit other than expected_commit (tag at A, expected B) -> exit 1, printed "release-validate: refused: commit"
+  ok    exit 1 and "release-validate: refused: commit"
+  ok    the line names no actor, ref, commit or input value
+  saw:  an actor not on RELEASE_ACTORS -> exit 1, printed "release-validate: refused: actor"
+  ok    exit 1 and "release-validate: refused: actor"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a triggering actor not on RELEASE_ACTORS (a re-run by someone else) -> exit 1, printed "release-validate: refused: triggering-actor"
+  ok    exit 1 and "release-validate: refused: triggering-actor"
+  ok    the line names no actor, ref, commit or input value
+  saw:  github-actions[bot] as the actor, even when listed -> exit 1, printed "release-validate: refused: actor"
+  ok    exit 1 and "release-validate: refused: actor"
+  ok    the line names no actor, ref, commit or input value
+  saw:  github-actions[bot] as the triggering actor, even when listed -> exit 1, printed "release-validate: refused: triggering-actor"
+  ok    exit 1 and "release-validate: refused: triggering-actor"
+  ok    the line names no actor, ref, commit or input value
+  saw:  an empty RELEASE_ACTORS -> exit 1, printed "release-validate: refused: actor"
+  ok    exit 1 and "release-validate: refused: actor"
+  ok    the line names no actor, ref, commit or input value
+  saw:  RELEASE_ACTORS holding only separators -> exit 1, printed "release-validate: refused: actor"
+  ok    exit 1 and "release-validate: refused: actor"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a bad input: mode zz-mode-marker -> exit 1, printed "release-validate: refused: input-mode"
+  ok    exit 1 and "release-validate: refused: input-mode"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a bad input: expected_commit in upper case -> exit 1, printed "release-validate: refused: input-expected-commit"
+  ok    exit 1 and "release-validate: refused: input-expected-commit"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a bad input: checks zz-checks-marker -> exit 1, printed "release-validate: refused: input-checks"
+  ok    exit 1 and "release-validate: refused: input-checks"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a bad input: persist_from zz-persist-marker -> exit 1, printed "release-validate: refused: input-persist-from"
+  ok    exit 1 and "release-validate: refused: input-persist-from"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a bad input: mode rollback with no rolled_back_from -> exit 1, printed "release-validate: refused: input-rolled-back-from"
+  ok    exit 1 and "release-validate: refused: input-rolled-back-from"
+  ok    the line names no actor, ref, commit or input value
+  saw:  a bad input: mode logs with since 2026-02-30T00:00:00Z -> exit 1, printed "release-validate: refused: input-since"
+  ok    exit 1 and "release-validate: refused: input-since"
+  ok    the line names no actor, ref, commit or input value
+  did:  read .github/workflows/release.yml: its triggers and the push chain
+  saw:  triggers: push, workflow_dispatch; push branches: ["batch/**"]
+  ok    no pull_request trigger: only a push to a branch and a dispatch start a run
+  ok    a push runs only on batch/** (no tags, no main)
+  saw:  push jobs: push-checks, push-build; push jobs declaring an Environment: none
+  ok    no push job declares an Environment, so no push reaches production
+  ok    every job names its trigger in its if (unconditioned: none)
+  saw:  push-checks uses ./.github/workflows/ci.yml; push-build needs "push-checks"
+  ok    push-checks calls ci.yml
+  ok    push-build needs push-checks: an image is built only after the checks pass
+  P1: GREEN
+
+== P2: the image is built only after every check passes on the commit, carries the commit in its revision label, and its attestation is verified before anything follows
+  did:  read .github/workflows/release.yml: the needs of the two build jobs, their build, attest and verify steps
+  saw:  build needs ["validate","checks"]; checks uses ./.github/workflows/ci.yml; deploy needs ["validate","build"]
+  ok    the dispatched build needs checks, which calls the whole of ci.yml on the tag's commit
+  ok    the push build needs push-checks, which calls ci.yml
+  ok    deploy needs build, so nothing follows before the build job (and its verification) succeeds
+  saw:  push-build steps: (checkout), login, build, attest, verify, summary, prune
+  saw:  push-build build line: docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+  ok    push-build: COMMIT is github.sha, the run's own commit
+  ok    push-build: one docker build, labelled org.opencontainers.image.revision=<the commit>
+  saw:  push-build: docker push at line 6, digest read from the pushed tag's RepoDigests at line 7
+  ok    push-build: the digest is read from this run's own push
+  ok    push-build: no pull, buildx, cache import or registry lookup
+  ok    push-build: the attestation's subject is the digest the build returned
+  saw:  push-build verify: gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+  ok    push-build: rollback's exact verification command
+  ok    push-build: verified against the build's digest, the run's ref and its commit
+  ok    push-build: a failed verification fails the job
+  ok    push-build: verify comes after attest, and only the summary (and the pruning) after it
+  saw:  build steps: (checkout), validate, login, build, attest, verify, summary
+  saw:  build build line: docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+  ok    build: COMMIT is github.sha, the run's own commit
+  ok    build: one docker build, labelled org.opencontainers.image.revision=<the commit>
+  saw:  build: docker push at line 6, digest read from the pushed tag's RepoDigests at line 7
+  ok    build: the digest is read from this run's own push
+  ok    build: no pull, buildx, cache import or registry lookup
+  ok    build: the attestation's subject is the digest the build returned
+  saw:  build verify: gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+  ok    build: rollback's exact verification command
+  ok    build: verified against the build's digest, the run's ref and its commit
+  ok    build: a failed verification fails the job
+  ok    build: verify comes after attest, and only the summary (and the pruning) after it
+  did:  ran push-build's own docker build line from the file, in the repository root, with COMMIT=0123456789abcdef0123456789abcdef01234567, a throwaway local tag, no push and no login
+  note: the local docker build is not shown here: HTTP 429 from the registry
+  P2: GREEN
+
+== P5: two production runs never run at once and none is cancelled; a push build never shares a group with a production run; called checks never share a group with a CI run
+  did:  read both workflows' concurrency and worked out each group with GitHub's expression rules
+  saw:  release.yml: group "${{ github.event_name == 'workflow_dispatch' && 'release' || format('build-{0}', github.ref) }}", cancel-in-progress false
+  saw:  ci.yml: group "ci-${{ github.workflow }}-${{ github.ref }}", cancel-in-progress "${{ github.event_name == 'pull_request' }}"
+  saw:  release.yml, a dispatched run on v1.2.3: group "release", cancel-in-progress false
+  saw:  release.yml, a dispatched run on v1.2.4: group "release", cancel-in-progress false
+  saw:  release.yml, a push run on batch/x: group "build-refs/heads/batch/x", cancel-in-progress false
+  saw:  ci.yml called by a dispatched run on v1.2.3: group "ci-Release-refs/tags/v1.2.3", cancel-in-progress false
+  saw:  ci.yml called by a push run on batch/x: group "ci-Release-refs/heads/batch/x", cancel-in-progress false
+  saw:  ci.yml, its own run on a pull request: group "ci-CI-refs/pull/7/merge", cancel-in-progress true
+  saw:  ci.yml, its own run on a push to main: group "ci-CI-refs/heads/main", cancel-in-progress false
+  ok    two dispatched runs share one group, so two production runs never run at once
+  ok    release.yml never cancels a run in progress (cancel-in-progress is the boolean false)
+  ok    a push build run does not share the production group
+  ok    a release's called checks never share a group with a CI run
+  ok    the called checks do not wait on their own caller's group
+  ok    only a pull request's CI run cancels the one before it
+  P5: GREEN
+
+== P6: least privilege, the production Environment only on dispatched jobs, no imported cache, and the pruning keeps every version-tagged image
+  did:  read the permissions and the Environment of every job of release.yml
+  saw:  default permissions: {"contents":"read"}
+  ok    contents: read by default
+  saw:  push-checks: permissions "(the default)", environment none
+  saw:  push-build: permissions {"contents":"read","packages":"write","id-token":"write","attestations":"write"}, environment none
+  saw:  validate: permissions "(the default)", environment production
+  saw:  checks: permissions "(the default)", environment none
+  saw:  build: permissions {"contents":"read","packages":"write","id-token":"write","attestations":"write"}, environment production
+  saw:  deploy: permissions "(the default)", environment production
+  saw:  rollback: permissions {"contents":"read","packages":"read","attestations":"read"}, environment production
+  saw:  operate: permissions "(the default)", environment production
+  ok    packages, id-token and attestations write in the two build jobs only (found: build.attestations, build.id-token, build.packages, push-build.attestations, push-build.id-token, push-build.packages)
+  ok    packages and attestations read in rollback only (found: rollback.attestations, rollback.packages)
+  ok    only dispatched jobs declare an Environment, and it is production
+  ok    the job that calls ci.yml holds no Environment, permission or secret
+  saw:  cache import in release.yml: none
+  ok    no build imports a cache another ref's run can write
+  did:  ran the real scripts/prune-build-images.mjs as a command against a local server on 127.0.0.1 serving a synthetic listing
+  saw:  listing: id 101, build, tags ["build-1..."], created 2026-11-01T08:00:00Z
+  saw:  listing: id 102, build, tags ["build-2..."], created 2026-11-02T08:00:00Z
+  saw:  listing: id 103, build, tags ["build-3..."], created 2026-11-03T08:00:00Z
+  saw:  listing: id 104, build, tags ["build-4..."], created 2026-11-04T08:00:00Z
+  saw:  listing: id 105, build, tags ["build-5..."], created 2026-11-05T08:00:00Z
+  saw:  listing: id 106, build, tags ["build-6..."], created 2026-11-06T08:00:00Z
+  saw:  listing: id 107, build, tags ["build-7..."], created 2026-11-07T08:00:00Z
+  saw:  listing: id 108, build, tags ["build-8..."], created 2026-11-08T08:00:00Z
+  saw:  listing: id 201, version tag beside a build tag, tags ["build-a...","v1.0.0"], created 2026-10-01T08:00:00Z
+  saw:  listing: id 202, version tag, tags ["v1.1.0"], created 2026-10-02T08:00:00Z
+  saw:  listing: id 203, untagged, tags [], created 2026-10-03T08:00:00Z
+  saw:  listing: id 204, other tag, tags ["latest"], created 2026-10-04T08:00:00Z
+  saw:  listing: id 205, version tag beside a build tag, tags ["build-b...","v0.9.0"], created 2026-09-01T08:00:00Z
+  saw:  requests the server received: GET /users/example-owner/packages/container/media-mcp/versions, DELETE /users/example-owner/packages/container/media-mcp/versions/101, DELETE /users/example-owner/packages/container/media-mcp/versions/102, DELETE /users/example-owner/packages/container/media-mcp/versions/103
+  saw:  the script exited 0 and printed "prune-build-images: build versions found 8, kept 5, deleted 3"
+  saw:  version ids it asked to delete: [101,102,103]
+  ok    the pruning succeeded
+  ok    it deleted exactly the three oldest build-only versions, oldest first, and kept the newest five
+  ok    no version-tagged, untagged or otherwise tagged version was deleted (protected: 201, 202, 203, 204, 205)
+  ok    its output names no token and no version id
+  P6: GREEN
+
+== P7: no step can make a paid OpenRouter call: no workflow holds an OpenRouter key
+  did:  parsed every workflow and read every key and value at every depth (comments are not read): agents.yml, ci.yml, release.yml
+  saw:  agents.yml: a key or value naming OpenRouter 0 times, a secret 0 times, an API key 0 times
+  ok    agents.yml names no OpenRouter key and no secret
+  saw:  ci.yml: a key or value naming OpenRouter 0 times, a secret 0 times, an API key 0 times
+  ok    ci.yml names no OpenRouter key and no secret
+  saw:  release.yml: a key or value naming OpenRouter 0 times, a secret 0 times, an API key 0 times
+  ok    release.yml names no OpenRouter key and no secret
+  P7: GREEN
+
+== P10: inputs reach steps only through env:, and every dispatched job needs validate and starts with the checkout and the whole validation, on every attempt
+  did:  read every job of release.yml whose if names workflow_dispatch
+  saw:  dispatched jobs: validate, checks, build, deploy, rollback, operate
+  ok    validate is a dispatched job
+  ok    validate needs nothing, so it is the first job of a dispatched run
+  saw:  validate: steps ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","node scripts/release-validate.mjs"]
+  saw:  validate: first step actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1; second step node scripts/release-validate.mjs
+  ok    validate first checks out the run's commit, with main's history and no kept credentials
+  ok    validate then runs node scripts/release-validate.mjs
+  ok    validate: neither first step can be skipped or ignored
+  ok    validate: no job-level continue-on-error and no job-level env
+  ok    validate: the validation's env holds RELEASE_ACTORS and the six inputs, each under its own name, and nothing that overrides a GitHub variable
+  saw:  checks: needs "validate"
+  ok    checks needs validate
+  saw:  checks: calls ./.github/workflows/ci.yml; secrets "none", environment none, permissions "the default"
+  ok    checks only calls ci.yml, with no secret, Environment or write permission
+  saw:  build: needs ["validate","checks"]
+  ok    build needs validate
+  saw:  build: first step actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1; second step node scripts/release-validate.mjs
+  ok    build first checks out the run's commit, with main's history and no kept credentials
+  ok    build then runs node scripts/release-validate.mjs
+  ok    build: neither first step can be skipped or ignored
+  ok    build: no job-level continue-on-error and no job-level env
+  ok    build: the validation's env holds RELEASE_ACTORS and the six inputs, each under its own name, and nothing that overrides a GitHub variable
+  saw:  deploy: needs ["validate","build"]
+  ok    deploy needs validate
+  saw:  deploy: first step actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1; second step node scripts/release-validate.mjs
+  ok    deploy first checks out the run's commit, with main's history and no kept credentials
+  ok    deploy then runs node scripts/release-validate.mjs
+  ok    deploy: neither first step can be skipped or ignored
+  ok    deploy: no job-level continue-on-error and no job-level env
+  ok    deploy: the validation's env holds RELEASE_ACTORS and the six inputs, each under its own name, and nothing that overrides a GitHub variable
+  saw:  rollback: needs "validate"
+  ok    rollback needs validate
+  saw:  rollback: first step actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1; second step node scripts/release-validate.mjs
+  ok    rollback first checks out the run's commit, with main's history and no kept credentials
+  ok    rollback then runs node scripts/release-validate.mjs
+  ok    rollback: neither first step can be skipped or ignored
+  ok    rollback: no job-level continue-on-error and no job-level env
+  ok    rollback: the validation's env holds RELEASE_ACTORS and the six inputs, each under its own name, and nothing that overrides a GitHub variable
+  saw:  operate: needs "validate"
+  ok    operate needs validate
+  saw:  operate: first step actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1; second step node scripts/release-validate.mjs
+  ok    operate first checks out the run's commit, with main's history and no kept credentials
+  ok    operate then runs node scripts/release-validate.mjs
+  ok    operate: neither first step can be skipped or ignored
+  ok    operate: no job-level continue-on-error and no job-level env
+  ok    operate: the validation's env holds RELEASE_ACTORS and the six inputs, each under its own name, and nothing that overrides a GitHub variable
+  did:  read every run: line of every job, and every place an input is read
+  saw:  run: values holding an expression: none
+  ok    no value reaches a run: line except through env:
+  saw:  inputs read outside a job's if and an INPUT_ env value: nowhere
+  ok    an input is read only in a job's if and in the validation's INPUT_ env
+  P10: GREEN
+
+== P14: the security bar holds against a workflow token, by experiment
+  note: not shown by this walk: it is shown by the experiment of TASK-23.7 and its record (live GitHub runs, not Delivery)
+
+== Summary
+  P1: GREEN
+  P2: GREEN
+  P5: GREEN
+  P6: GREEN
+  P7: GREEN
+  P10: GREEN
+  P14: shown by TASK-23.7, not by this walk
+  All proofs green.

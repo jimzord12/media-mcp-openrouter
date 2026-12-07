@@ -1,0 +1,16 @@
+# A cloud session cannot build the service's image: Docker Hub refuses the base image
+
+- **State:** Open
+- **Written by:** Team lead, Milestone 1 of batch v1-shared-service (TASK-23), 2026-12-07
+
+## What happened
+
+In the Claude Code cloud session, `docker build --file shared/Dockerfile … shared` stops when it pulls `node:26-bookworm-slim`: Docker Hub answers HTTP 429, Too Many Requests, to the session's anonymous pull. It happened to the Implementer of TASK-23.4, and again to the Team lead when it ran the Proof Walk of Milestone 1. The Docker daemon also has to be started by hand in each new container, and it was gone again after the session's worker restarted.
+
+## What it cost
+
+The build line of `release.yml` could be checked locally only as far as its flags. The Proof Walk's local build of the image prints "not shown here" in place of the revision label read from a built image. The first real build is the one on GitHub's runner. The Compose smoke test would meet the same refusal.
+
+## What would have prevented it
+
+A cloud environment whose setup pulls the base images once through a registry mirror or a signed-in pull, and starts the Docker daemon; or the mechanics file saying that image builds are not available in a cloud session, so that no brief asks for one.

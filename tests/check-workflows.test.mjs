@@ -570,3 +570,25 @@ test('C10: the repository workflows hold no offence', async () => {
   const result = await check(join(repoRoot, '.github', 'workflows'));
   assert.deepEqual(result, []);
 });
+
+// Edge cases (Harden, Edge-case Search)
+
+test('Edge case (C4, T15, T18): a key written as an alias of an anchored "environment" offends, also when the anchor is not a key', async () => {
+  const aliasKey = [
+    'name: x',
+    'x-word: &k environment',
+    'on: push',
+    'jobs:',
+    '  deploy:',
+    '    runs-on: ubuntu-latest',
+    '    *k : production',
+    '    steps:',
+    '      - run: echo hi',
+    '',
+  ].join('\n');
+  const flowAliasKey = "name: x\nx-word: &k 'environment'\non: push\njobs: { deploy: { runs-on: ubuntu-latest, *k : production } }\n";
+  for (const text of [aliasKey, flowAliasKey]) {
+    assertParses(text);
+    assertOnlyOffence(await checkFiles({ 'deploy.yml': text }), 'deploy.yml', 'environment-key');
+  }
+});
