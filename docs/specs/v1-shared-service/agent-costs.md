@@ -20,6 +20,7 @@ Started on 7 December 2026 at the owner's request, so that each Release Batch's 
 | 10 | 7 Dec 2026 | Reviewer | Spec Review Round 8 (the diff) | opus, high | 61,764 | 10 | 2 |
 | 11 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 1 | opus, high | 105,327 | 11 | 5 |
 | 12 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 2 | opus, high | 118,017 | 14 | 4 |
+| 13 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 3 | opus, high | reported after this row was written | – | – |
 
 **Sum so far:** 1,487,025 tokens over 11 reporting agents.
 
