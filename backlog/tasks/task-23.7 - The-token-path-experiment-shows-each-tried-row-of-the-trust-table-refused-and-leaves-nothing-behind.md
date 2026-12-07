@@ -3,9 +3,10 @@ id: TASK-23.7
 title: >-
   The token-path experiment shows each tried row of the trust table refused and
   leaves nothing behind
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:17Z'
+updated_date: '2026-12-07T22:47:13Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -31,4 +32,6 @@ Task 7 of Milestone 1 (TASK-23). Spec 6, P14, and the trust table of 4.1; the li
 
 <!-- SECTION:NOTES:BEGIN -->
 Way Signals: 1 no (it adds no interface; it leaves no code in the product). 2 no (it changes no permission: it tries the ones the earlier Tasks and the owner set, and records the refusals). 3 no. 4 no (each criterion is what GitHub answers, which no test can check before the attempt is made). 5 yes (an experiment whose scratch workflow is thrown away). Task Way: Build then Test, looser than the default: signals 1 to 3 are no and signal 5 is yes. The Team lead runs the experiment itself, as the spec says, with the writes the brief approves.
+
+Task start: commit e18b3d864e7ecbe1bb55deaa0c6d1b9405f72b3a of task-23-release-workflow, 2026-12-07T22:47Z. Before the owner's visit only this is done: finding out which of the experiment's writes this cloud session's GitHub access allows, with one throwaway branch and one throwaway tag, both of the kind P14 lists.
 <!-- SECTION:NOTES:END -->
