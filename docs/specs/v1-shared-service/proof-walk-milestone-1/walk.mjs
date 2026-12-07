@@ -240,6 +240,9 @@ function walkP1() {
 }
 
 // ------------------------------------------------------------------ P2
+// The registry's refusal of a pull by its rate limit: HTTP 429, Docker Hub's "toomanyrequests".
+const REGISTRY_REFUSED = /\b429\b|toomanyrequests|too many requests|rate[ -]limit/i;
+
 function walkP2() {
   section('P2', "the image is built only after every check passes on the commit, carries the commit in its revision label, and its attestation is verified before anything follows");
   did('read .github/workflows/release.yml: the needs of the two build jobs, their build, attest and verify steps');
@@ -291,9 +294,16 @@ function walkP2() {
       encoding: 'utf8',
       env: { ...process.env, COMMIT: commit, SOURCE_URL: 'https://example.invalid/proof-walk', tag },
     });
-    if (built.status !== 0) {
-      const status = /429|toomanyrequests/i.test(`${built.stderr}`) ? 'HTTP 429 from the registry' : `docker build exited ${built.status}`;
-      note(`the local docker build is not shown here: ${status}`);
+    // Only two failures are not the build's own: Docker not running (above), and the registry
+    // refusing the base image's pull by its rate limit. Any other failure fails P2.
+    const output = `${built.stderr ?? ''}\n${built.stdout ?? ''}`;
+    const lastError = (re) => output.split('\n').map((line) => line.trim()).filter((line) => re.test(line)).at(-1)?.replaceAll(ROOT, '<root>/') ?? '(no output)';
+    if (built.status !== 0 && REGISTRY_REFUSED.test(output)) {
+      saw(`docker build exited ${built.status}: ${lastError(REGISTRY_REFUSED)}`);
+      note('the local docker build is not shown here: the registry refused the pull of the base image (rate limit)');
+    } else if (built.status !== 0 || built.error) {
+      saw(`docker build exited ${built.status ?? built.error?.code}: ${lastError(/\S/)}`);
+      expect(false, `the local docker build failed (exit ${built.status ?? built.error?.code}), and not because Docker is not running or the registry refused the pull`);
     } else {
       const label = spawnSync('docker', ['image', 'inspect', '--format', '{{ index .Config.Labels "org.opencontainers.image.revision" }}', tag], { encoding: 'utf8' });
       saw(`the built image's org.opencontainers.image.revision label: ${label.stdout.trim()}`);

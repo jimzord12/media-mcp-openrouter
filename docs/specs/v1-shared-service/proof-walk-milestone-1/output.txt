@@ -99,7 +99,8 @@ Proof Walk, Milestone 1 (TASK-23, Release workflow). Synthetic data only; no Git
   ok    build: a failed verification fails the job
   ok    build: verify comes after attest, and only the summary (and the pruning) after it
   did:  ran push-build's own docker build line from the file, in the repository root, with COMMIT=0123456789abcdef0123456789abcdef01234567, a throwaway local tag, no push and no login
-  note: the local docker build is not shown here: HTTP 429 from the registry
+  saw:  docker build exited 1: ERROR: failed to build: failed to solve: unexpected status from HEAD request to https://registry-1.docker.io/v2/library/node/manifests/26-bookworm-slim: 429 Too Many Requests
+  note: the local docker build is not shown here: the registry refused the pull of the base image (rate limit)
   P2: GREEN
 
 == P5: two production runs never run at once and none is cancelled; a push build never shares a group with a production run; called checks never share a group with a CI run

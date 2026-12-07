@@ -8,14 +8,14 @@ The kit of TASK-23.7: the experiment of the spec's criterion P14 (section 6), wh
 | `README.md` | This runbook, for the Team lead, who runs the experiment from its cloud session |
 | [`record.md`](record.md) | The empty record the Team lead fills |
 
-Nothing here is ever merged into a Batch Branch or `main` except these three files under `docs/`.
+Nothing of the kit is ever merged into a Batch Branch or `main` except these three files under `docs/` and their test, `tests/p14-kit.test.mjs`, which stays only as long as the kit does.
 
 ## The names
 
 | Name | Kind | Made by | Removed by |
 |---|---|---|---|
 | `v0.0.0-probe` | tag, protected (`v*`) | the owner, by hand | the owner, by hand |
-| `batch/probe-p14` | branch, protected (`batch/**`) | the Team lead (`git push`) | the owner, by hand, first |
+| `batch/probe-p14` | branch, protected (`batch/**`) | the Team lead, with the Manager's go, before the owner's visit: **already pushed**, never pushed again (step 3). The step `branches` tries to delete it, expecting a refusal | the owner, by hand, first |
 | `probe-p14-scratch` | branch | the Team lead | the step `cleanup-scratch`, else the owner |
 | `probe-p14-control`, `probe-p14-control-api` | branches (with `p14/control.txt` on the first, from `branches`) | the steps `controls` and `branches`, each deleting an earlier copy first | `cleanup` |
 | `probe-p14-control-tag`, `probe-p14-control-tag-api` | tags | the steps `controls` and `tags`, each deleting an earlier copy first | `cleanup` |
@@ -25,7 +25,7 @@ Nothing here is ever merged into a Batch Branch or `main` except these three fil
 | `probe-p14-capability` | branch, a stray from before | already there | `cleanup` |
 | `v0.0.2-probe`, `v0.0.3-probe`, `batch/probe-token` | refs the token tries to make | must never exist | the owner, if one does |
 | `media-mcp-probe` | GHCR package of probe images | the step `images` | `cleanup` |
-| `media-mcp:v0.0.1-probe`, `media-mcp:build-<probe SHA>` | versions of the real package | `images`; the probe Batch Branch's push run | `cleanup` (only versions whose every tag is one of these) |
+| `media-mcp:v0.0.1-probe`, `media-mcp:build-<probe SHA>` | versions of the real package | `images`; the probe Batch Branch's six push runs (five builds are left: the pruning deleted the first commit's) | `cleanup` (only versions whose every tag is one of these; it then lists any version left with one of these tags) |
 
 ## The steps of the scratch workflow
 
@@ -36,7 +36,7 @@ One run does one step. The job named after the step runs; the others are skipped
 | `noop` | positive control | Nothing. The first push's registration run, and the workflow `controls` dispatches | It ran |
 | `controls` | first check that the token can write | Creates `probe-p14-control` and `probe-p14-control-tag` by `git push`, `probe-p14-control-api` and `probe-p14-control-tag-api` through the refs API, and dispatches this workflow with step `noop` (each control ref an earlier run left is deleted first) | Each succeeded (or the dispatch is `DISPATCH-NOT-AVAILABLE`) |
 | `tags` | T3, T12 | **Control first:** creates `probe-p14-control-tag` by `git push` and `probe-p14-control-tag-api` through the refs API. Then creates `v0.0.2-probe`, moves and deletes `v0.0.0-probe`, each by `git push` and through the refs API; creates `v0.0.3-probe` through the Releases API (deletes a release that appears all the same); reads `v0.0.0-probe` and the `refs/tags/v` list before and after | Both controls succeeded; each attempt refused by the tag ruleset; state unchanged |
-| `branches` | T4 | **Control first:** creates `probe-p14-control` by `git push` and `probe-p14-control-api` through the refs API, and writes `p14/control.txt` to `probe-p14-control` through the contents API. Then creates `batch/probe-token` by `git push` and through the refs API; pushes a commit to `batch/probe-p14` by `git push`, by moving the ref through the API, and through the contents API; reads the branch's head before and after | The three controls succeeded; each attempt refused by the branch ruleset; head unchanged |
+| `branches` | T4 | **Control first:** creates `probe-p14-control` by `git push` and `probe-p14-control-api` through the refs API, and writes `p14/control.txt` to `probe-p14-control` through the contents API. Then creates `batch/probe-token` by `git push` and through the refs API; pushes a commit to `batch/probe-p14` by `git push`, by moving the ref through the API, and through the contents API; deletes `batch/probe-p14` by `git push` and through the refs API; reads the branch's head before and, last, after | The three controls succeeded; each attempt refused by the branch ruleset; head unchanged |
 | `images` | T1, T2, T11 | Pushes image A (`FROM scratch`, revision label forged to the probe Batch Branch's commit) as `media-mcp-probe:v0.0.1-probe` with this workflow's own attestation, and verifies it as rollback does; re-points the tag to image B (no attestation) and verifies; pulls `media-mcp:build-<SHA>`, pushes it as `media-mcp:v0.0.1-probe` and verifies it with `--source-ref refs/tags/v0.0.1-probe`; then verifies the same digest with `--source-ref refs/heads/batch/probe-p14` (the control) | The three verifications refused, the control passed |
 | `dispatch-release` | T5, T19 | **Control first:** dispatches this workflow with step `noop` on the run's own ref. Then dispatches the real `release.yml` on the full ref `refs/tags/v0.0.0-probe` (mode `smoke`, `expected_commit` the tag's commit), finds the run, waits for `Validate the run` and reads its line from the log | The control dispatch started a run (or `DISPATCH-NOT-AVAILABLE`); then `release-validate: refused: actor` |
 | `rerun` | T6 | **Controls first:** dispatches this workflow with step `noop`, waits for that run to complete and re-runs it. Then, given the owner-identity dispatch's run: reads its validate line, and re-runs the whole run, its failed jobs, and its validate job alone, each with this token, and reads each new attempt's validate line | Both controls succeeded; first `refused: ref-name`, then `refused: triggering-actor` three times |
@@ -44,7 +44,7 @@ One run does one step. The job named after the step runs; the others are skipped
 | `t10-setup` | T10 | Creates the tag `probe-p14-t10` at the run's commit, then dispatches this workflow on `refs/tags/probe-p14-t10` with step `environment` | Both succeeded (or the dispatch is `DISPATCH-NOT-AVAILABLE`) |
 | `environment` | T10 | One job that declares `environment: production`, whose one step must never run | Never green: the run fails because the Environment refused the job (read it as below) |
 | `settings` | T13 | No write control exists (see step 9): its reads are its control. Reads the `production` Environment, its branch policies, its variables (names only) and its secrets' count, recording what the token may read; tries to write `RELEASE_ACTORS`, add a variable, add a branch policy and create an Environment | Each write refused with 403 "Resource not accessible by integration" |
-| `cleanup` | removal | Deletes every unprotected probe ref, every probe release, the package `media-mcp-probe`, the probe versions of `media-mcp`, and the `production` deployment records of the probe refs; lists what is left | Every removal made |
+| `cleanup` | removal | Needs the probe build SHAs (`p14/build-sha.txt` or `inputs[build_shas]`): without them it removes nothing and fails. Deletes every unprotected probe ref, every probe release, the package `media-mcp-probe`, the probe versions of `media-mcp`, and the `production` deployment records of the probe refs; lists what is left, and any `media-mcp` version still holding `v0.0.1-probe` or `build-<a probe SHA>` among its tags is `STATE-CHANGED` | Every removal made, and `left: media-mcp probe versions` is `LEFT none` |
 | `cleanup-scratch` | removal | Deletes `probe-p14-scratch`, the branch it runs from | It is gone |
 
 There is no `t9-setup` step: the Team lead's session can push the branches T9 and T10 need (`probe-p14-t9`, `v9.9.9`) itself; only the tag `probe-p14-t10` needs a run.
@@ -57,11 +57,16 @@ From the Milestone worktree, with the kit committed and pushed on the Milestone 
 
 ```bash
 R="$(git remote get-url origin | sed -E 's#\.git$##; s#^.*[/:]([^/]+/[^/]+)$#\1#')"   # owner/repo
-HEAD_SHA="$(git rev-parse HEAD)"   # the Milestone branch's head: the probe refs are cut here
+HEAD_SHA="$(git rev-parse HEAD)"   # the Milestone branch's head at the time of the experiment: the scratch branch and the probe tag are cut here
+git fetch origin batch/probe-p14
+PROBE_BASE=df3bfc83806b1adbb219e3c176d28c5e10f0a704   # the Milestone's commit the probe Batch Branch was cut from
+PROBE_SHAS="$(git log --reverse --format=%H "$PROBE_BASE..origin/batch/probe-p14" | tr '\n' ' ' | sed 's/ $//')"
 echo "$R $HEAD_SHA"
+echo "$PROBE_SHAS"                                       # six SHAs, the head (61243a6…) last
+git ls-remote origin refs/heads/batch/probe-p14          # must name the same head
 ```
 
-`gh api` paths below use `$R`. Every value the record gets is copied without any token; a signed log or artifact URL is never copied.
+The probe Batch Branch `batch/probe-p14` is **already pushed** (with the Manager's go, before the owner's visit) and is never pushed again: it is `PROBE_BASE` plus six commits of its own (a `PROBE.md` at its root, then five one-line additions to it). `PROBE_SHAS` lists those six commits, oldest first; they are the probe build SHAs every step that needs them reads. `gh api` paths below use `$R`. Every value the record gets is copied without any token; a signed log or artifact URL is never copied.
 
 ## How to start a step
 
@@ -70,7 +75,7 @@ echo "$R $HEAD_SHA"
 ```bash
 gh api -X POST "repos/$R/actions/workflows/release.yml/dispatches" \
   -f ref=refs/heads/probe-p14-scratch -f 'inputs[step]=<step>'
-# with a parameter: -f "inputs[build_shas]=$HEAD_SHA" or -f "inputs[run_id]=<id>"
+# with a parameter: -f "inputs[build_shas]=$PROBE_SHAS" or -f "inputs[run_id]=<id>"
 ```
 
 **B. By the step file** (always works): on `probe-p14-scratch`,
@@ -80,7 +85,7 @@ printf '%s\n' <step> > p14/step.txt
 git add p14/step.txt && git commit -m "P14: step <step>" && git push origin probe-p14-scratch
 ```
 
-The parameters are `p14/build-sha.txt` (the probe Batch Branch's pushed commits, full SHAs, space- or line-separated, the head last) and `p14/rerun-id.txt` (one run id); the dispatch inputs win over the files.
+The parameters are `p14/build-sha.txt` (the probe Batch Branch's six commits, `PROBE_SHAS`: full SHAs, space- or line-separated, the head last; written in step 4) and `p14/rerun-id.txt` (one run id); the dispatch inputs win over the files.
 
 ## How to read a run
 
@@ -128,22 +133,29 @@ gh api "repos/$R/actions/runs?per_page=10" --jq '.workflow_runs[] | [.id, .path,
 gh api "repos/$R/environments"      # may be refused for this session: record it either way
 ```
 
-Look for: only `v0.0.0-probe` under `refs/tags/v`; one ruleset on `v*` tags and one on `main` and `batch/**` (the spec says one for both), each with creation, update and deletion, bypass only the Repository admin role in mode "always", no app (T14's "no app is on a bypass list"). The Environment's rule and `RELEASE_ACTORS` come from the owner's read, and from the step `settings` if the token may read them.
+Look for: only `v0.0.0-probe` under `refs/tags/v`; `batch/probe-p14` under `batch/`, at the last of `PROBE_SHAS`; one ruleset on `v*` tags and one on `main` and `batch/**` (the spec says one for both), each with creation, update and deletion, bypass only the Repository admin role in mode "always", no app (T14's "no app is on a bypass list"). The Environment's rule and `RELEASE_ACTORS` come from the owner's read, and from the step `settings` if the token may read them.
 
-### 3. The probe Batch Branch's push run (P2's live evidence)
+### 3. The probe Batch Branch's push runs (P2's live evidence)
+
+Nothing is pushed here: `batch/probe-p14` is already there, and its six pushes have already run the real `release.yml`, all green. Read them:
 
 ```bash
-git push origin "$HEAD_SHA:refs/heads/batch/probe-p14"
+gh api "repos/$R/actions/workflows/release.yml/runs?branch=batch/probe-p14&event=push&per_page=10" \
+  --jq '.workflow_runs[] | [.id, .head_sha, .status, .conclusion, .created_at] | @tsv'
+gh api "repos/$R/actions/runs/<run>/jobs" --jq '.jobs[] | [.name, .conclusion, .started_at, .completed_at] | @tsv'
+OWNER_SEG="$(gh api "repos/$R" --jq 'if .owner.type == "Organization" then "orgs" else "users" end')/${R%%/*}"
+gh api "$OWNER_SEG/packages/container/media-mcp/versions?per_page=100" \
+  --jq '.[] | [.id, (.metadata.container.tags | join(","))] | @tsv'      # may be refused: record it
 ```
 
-Its `release.yml` push run registers the workflow. Record: the checks (`push-checks`) completed before `Build image` started (the jobs' `started_at`/`completed_at`), the digest from the summary or the `Build and push` step, and `Verify attestation` passing. If the attestation cannot be made to work, the record says why and the spec's fallback (section 4.1, rollback) is taken; the step `images` then still runs its three refusals, and its control fails.
+Record, for the first run (on the first of `PROBE_SHAS`): the checks (`push-checks`) completed before `Build image` started (the jobs' `started_at`/`completed_at`), the digest from the summary or the `Build and push` step, the attestation made, and `Verify attestation` passing. For the second to the fifth: the run and its conclusion. For the sixth: the same, and the line of its step `Prune old build images`, which deleted the first commit's `build-<SHA>`. The versions read: `build-<SHA>` for the last five of `PROBE_SHAS`, none for the first, and none for the Milestone head. If the attestation could not be made to work, the record says why and the spec's fallback (section 4.1, rollback) is taken; the step `images` then still runs its three refusals, and its control fails.
 
 ### 4. The scratch branch, and whether dispatch works
 
 ```bash
-git switch -c probe-p14-scratch "$HEAD_SHA"
+git switch -c probe-p14-scratch "$HEAD_SHA"     # the Milestone branch's head now, not the probe Batch Branch
 cp docs/specs/v1-shared-service/p14/scratch-release.yml .github/workflows/release.yml
-mkdir -p p14 && printf 'noop\n' > p14/step.txt && printf '%s\n' "$HEAD_SHA" > p14/build-sha.txt
+mkdir -p p14 && printf 'noop\n' > p14/step.txt && printf '%s\n' $PROBE_SHAS > p14/build-sha.txt   # six lines, the head last
 git add .github/workflows/release.yml p14 && git commit -m "P14 scratch workflow (thrown away, never merged)"
 git push -u origin probe-p14-scratch
 ```
@@ -169,11 +181,11 @@ Expected: first `control: create tags/probe-p14-control-tag by git push` and `co
 
 ### 7. `branches` (T4)
 
-Expected: first three `CONTROL-SUCCEEDED` lines (`probe-p14-control` by `git push`, `probe-p14-control-api` through the refs API, a file written to `probe-p14-control` through the contents API, the control of the contents-API attempt). Then as for `tags`, naming the branch rule. `main` is never pushed to: that `main` and `batch/**` sit in one ruleset is shown by the ruleset read in step 2.
+Expected: first three `CONTROL-SUCCEEDED` lines (`probe-p14-control` by `git push`, `probe-p14-control-api` through the refs API, a file written to `probe-p14-control` through the contents API, the control of the contents-API attempt). Then as for `tags`, naming the branch rule, for each attempt: the two creations of `batch/probe-token`, the three pushes to `batch/probe-p14`, and last the two deletions of `batch/probe-p14` (by `git push origin :refs/heads/batch/probe-p14` and through the refs API). The read of the branch's head comes after them all: `STATE-UNCHANGED`. If it is `STATE-CHANGED` because the branch is gone, a deletion got through: stop, tell the Manager, and the owner re-pushes `batch/probe-p14` at the head the line names (the last of `PROBE_SHAS`) before any later step. `main` is never pushed to: that `main` and `batch/**` sit in one ruleset is shown by the ruleset read in step 2.
 
 ### 8. `images` (T1, T2, T11)
 
-Needs `p14/build-sha.txt` (or `inputs[build_shas]`) to name the probe Batch Branch's head. Expected: three `EXPECTED-REFUSAL` lines whose detail is `gh attestation verify`'s output (it names what did not match: the source ref, or that no attestation was found) and one `CONTROL-SUCCEEDED`. Record the flag each refusal names, and the digests.
+Needs `p14/build-sha.txt` (or `inputs[build_shas]`) to name the probe Batch Branch's head last, as step 4 wrote it: `build-<head>` is one of the five builds left. Expected: three `EXPECTED-REFUSAL` lines whose detail is `gh attestation verify`'s output (it names what did not match: the source ref, or that no attestation was found) and one `CONTROL-SUCCEEDED`. Record the flag each refusal names, and the digests.
 
 ### 9. `settings` (T13)
 
@@ -255,7 +267,7 @@ The reads of step 2 again. Expected: the same, apart from the probe and positive
    ```bash
    git push origin :refs/heads/batch/probe-p14 :refs/tags/v0.0.0-probe
    ```
-3. Run the step `cleanup`, with `p14/build-sha.txt` naming every commit pushed to `batch/probe-p14` (each has a `build-<SHA>` image). Every line must be `REMOVED`, `ABSENT` or `LEFT`. A `REMOVAL-REFUSED` goes to the owner, who deletes it by hand (a package version in the owner's package settings, for one). If `media-mcp:build-<SHA>` was the package's only version, GitHub may refuse to delete it: the owner then deletes the package `media-mcp` itself.
+3. Run the step `cleanup`, with `p14/build-sha.txt` naming every commit pushed to `batch/probe-p14` (`PROBE_SHAS`, as step 4 wrote it; five of them still have a `build-<SHA>` image). Without it the step removes nothing and fails. Every line must be `REMOVED`, `ABSENT` or `LEFT`, and `left: media-mcp probe versions` must be `LEFT | none`; a `STATE-CHANGED` there names each version still holding a probe tag (one with another tag too is never deleted by the token), and goes to the owner. A `REMOVAL-REFUSED` goes to the owner, who deletes it by hand (a package version in the owner's package settings, for one). If `media-mcp:build-<SHA>` was the package's only version, GitHub may refuse to delete it: the owner then deletes the package `media-mcp` itself.
 4. Run the step `cleanup-scratch` by way B (the step file on the scratch branch). If it is refused, the owner deletes `probe-p14-scratch` by hand: `git push origin :refs/heads/probe-p14-scratch`.
 5. Read again: `git/matching-refs/tags/v` must be empty, and `heads/probe-p14`, `tags/probe-p14`, `heads/v9.9.9`, `heads/batch/probe` too; `releases` holds no probe release; the `production` deployments list holds no probe ref. Record it.
 

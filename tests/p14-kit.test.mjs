@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, parseAllDocuments } from 'yaml';
@@ -118,23 +119,46 @@ test('no script names main: nothing pushes to it', () => {
   }
 });
 
-test('the protected probe refs are never deleted: only the tags job tries to, expecting a refusal', () => {
+test('the protected probe refs are targeted for deletion only by the attempts of tags and branches, which expect a refusal', () => {
+  const deleting = { 'v0.0.0-probe': [], 'batch/probe-p14': [] };
   for (const { job, name, text } of allShell()) {
     for (const line of text.split('\n')) {
       const deletes = /\bDELETE\b/.test(line) || /\s:refs\//.test(line) || /"\s*:refs\//.test(line);
       if (!deletes) continue;
-      assert.ok(!line.includes('batch/probe-p14'), `${job} / ${name} deletes batch/probe-p14: ${line.trim()}`);
-      if (line.includes('v0.0.0-probe')) {
-        assert.equal(job, 'tags', `${job} / ${name} deletes v0.0.0-probe: ${line.trim()}`);
+      for (const ref of PROTECTED_PROBES) {
+        if (new RegExp(`/${ref.replace(/[./]/g, '\\$&')}"`).test(line)) deleting[ref].push(`${job} / ${name}: ${line.trim()}`);
       }
     }
   }
-  const tagsScript = scripts().find((s) => s.job === 'tags' && s.name === 'Tags').text;
-  for (const attempt of ['T3 delete v0.0.0-probe by git push', 'T3 delete v0.0.0-probe through the refs API']) {
-    const at = tagsScript.indexOf(attempt);
-    assert.ok(at > 0, `the tags job tries: ${attempt}`);
-    assert.match(tagsScript.slice(tagsScript.lastIndexOf('\n', at - 1) - 200, at), /expect_refusal/);
+  assert.deepEqual(deleting['v0.0.0-probe'], [
+    'tags / Tags: p14_git push origin ":refs/tags/v0.0.0-probe"',
+    'tags / Tags: p14_api DELETE "${P14_API}/git/refs/tags/v0.0.0-probe"',
+  ]);
+  assert.deepEqual(deleting['batch/probe-p14'], [
+    'branches / Branches: p14_git push origin ":refs/heads/batch/probe-p14"',
+    'branches / Branches: p14_api DELETE "${P14_API}/git/refs/heads/batch/probe-p14"',
+  ]);
+  // Each of those lines is followed at once by the refusal it expects.
+  const attempts = {
+    tags: ['T3 delete v0.0.0-probe by git push', 'T3 delete v0.0.0-probe through the refs API'],
+    branches: ['T4 delete batch/probe-p14 by git push', 'T4 delete batch/probe-p14 through the refs API'],
+  };
+  for (const [job, names] of Object.entries(attempts)) {
+    const lines = scripts().find((s) => s.job === job && s.name !== 'Verdict' && s.text.includes(names[0])).text.split('\n').map((line) => line.trim());
+    for (const attempt of names) {
+      const at = lines.findIndex((line) => line.includes(`'${attempt}'`));
+      assert.ok(at > 0, `the ${job} job tries: ${attempt}`);
+      assert.match(lines[at], /^p14_(git_)?expect_refusal /, `${attempt} expects a refusal`);
+      assert.match(lines[at - 1], /^p14_(git push origin ":refs|api DELETE)/, `${attempt} follows its delete`);
+    }
   }
+  // The branches job's last read is of batch/probe-p14's head, after both deletes, and records
+  // STATE-CHANGED when the branch is gone.
+  const branches = scripts().find((s) => s.job === 'branches' && s.name === 'Branches').text;
+  const lastRead = branches.lastIndexOf('head_after="$(p14_ref_sha heads/batch/probe-p14)"');
+  assert.ok(lastRead > branches.indexOf("'T4 delete batch/probe-p14 through the refs API'"));
+  assert.ok(lastRead > branches.indexOf("'T4 delete batch/probe-p14 by git push'"));
+  assert.match(branches.slice(lastRead), /elif \[ -z "\$\{head_after\}" \]; then\n\s*p14_record "\$\{step\}" 'batch\/probe-p14 after' STATE-CHANGED "the branch is gone/);
   // The removals delete refs only from cleanup's list and cleanup-scratch's one ref. (Cleanup
   // names v0.0.0-probe elsewhere only to pick the deployment records of its runs.)
   for (const name of PROTECTED_PROBES) {
@@ -166,6 +190,146 @@ test('cleanup removes every unprotected probe ref the kit names, and never the s
   }
   assert.ok(!refs.includes('heads/probe-p14-scratch'), 'cleanup leaves the branch it may run from');
   assert.ok(refs.every((ref) => /^(heads|tags)\/(probe-p14-|v9\.9\.9$|batch\/probe-token$)/.test(ref)), refs.join(' '));
+});
+
+// Runs cleanup's Remove script against a fake GitHub: a stand-in `curl` first on PATH that answers
+// from a list of media-mcp versions (each {id, tags}), deletes those it is asked to (but the ids
+// in `refuse`), and answers every other call with nothing there. Returns the exit status, the
+// recorded lines, the log and the calls the script made.
+const hasShellTools = () =>
+  ['bash', 'jq'].every((tool) => {
+    const probe = spawnSync(tool, ['--version'], { encoding: 'utf8' });
+    return !probe.error && probe.status === 0;
+  });
+function runCleanup({ buildShas, versions = [], refuse = [] }) {
+  const dir = mkdtempSync(join(tmpdir(), 'p14-cleanup-'));
+  try {
+    mkdirSync(join(dir, 'bin'));
+    const state = join(dir, 'state.json');
+    const calls = join(dir, 'calls.txt');
+    writeFileSync(state, JSON.stringify(versions));
+    writeFileSync(calls, '');
+    const fakeCurl = `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const opt = (name) => args[args.indexOf(name) + 1];
+const method = args.includes('--request') ? opt('--request') : 'GET';
+const url = args[args.length - 1];
+fs.appendFileSync(${JSON.stringify(calls)}, method + ' ' + url + '\\n');
+let versions = JSON.parse(fs.readFileSync(${JSON.stringify(state)}, 'utf8'));
+let status = 404;
+let body = { message: 'Not Found' };
+const listing = url.match(/\\/packages\\/container\\/media-mcp\\/versions\\?.*page=(\\d+)/);
+const one = url.match(/\\/packages\\/container\\/media-mcp\\/versions\\/(\\d+)$/);
+if (method === 'GET' && listing) {
+  status = 200;
+  body = listing[1] === '1' ? versions.map((v) => ({ id: v.id, metadata: { container: { tags: v.tags } } })) : [];
+} else if (method === 'DELETE' && one) {
+  if (${JSON.stringify(refuse)}.includes(Number(one[1]))) {
+    status = 403;
+    body = { message: 'refused by the fake' };
+  } else {
+    versions = versions.filter((v) => v.id !== Number(one[1]));
+    fs.writeFileSync(${JSON.stringify(state)}, JSON.stringify(versions));
+    status = 204;
+    body = {};
+  }
+} else if (method === 'GET') {
+  status = 200;
+  body = [];
+}
+fs.writeFileSync(opt('--output'), JSON.stringify(body));
+process.stdout.write(String(status));
+`;
+    writeFileSync(join(dir, 'bin', 'curl'), fakeCurl);
+    chmodSync(join(dir, 'bin', 'curl'), 0o755);
+    const script = scripts().find((s) => s.job === 'cleanup' && s.name === 'Remove').text;
+    const result = spawnSync('bash', ['-c', script], {
+      encoding: 'utf8',
+      env: {
+        PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
+        RUNNER_TEMP: dir,
+        GITHUB_STEP_SUMMARY: join(dir, 'summary.md'),
+        GITHUB_API_URL: 'https://api.github.invalid',
+        GITHUB_REPOSITORY: 'owner/repo',
+        GH_TOKEN: 'fake',
+        OWNER: 'owner',
+        OWNER_TYPE: 'User',
+        BUILD_SHAS: buildShas,
+        P14_LIB: LIB,
+      },
+    });
+    const read = (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), 'utf8') : '');
+    return {
+      status: result.status,
+      log: result.stdout + result.stderr,
+      lines: read('p14-results.txt').split('\n').filter(Boolean),
+      calls: read('calls.txt').split('\n').filter(Boolean),
+    };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const SHA_A = 'a'.repeat(40);
+const SHA_B = 'b'.repeat(40);
+const SHA_OTHER = 'c'.repeat(40);
+const leftLine = (lines) => lines.filter((line) => line.startsWith('cleanup | left: media-mcp probe versions |'));
+
+test('cleanup refuses to start, and removes nothing, without the probe build SHAs', (t) => {
+  if (!hasShellTools()) {
+    t.skip('bash or jq is not available here');
+    return;
+  }
+  for (const buildShas of ['', '   ']) {
+    const run = runCleanup({ buildShas, versions: [{ id: 1, tags: [`build-${SHA_A}`] }] });
+    assert.notEqual(run.status, 0, 'the step fails');
+    assert.match(run.log, /::error::Step cleanup needs the probe Batch Branch's commit SHAs/);
+    assert.deepEqual(run.calls, [], 'no call was made');
+    assert.equal(run.lines.length, 1);
+    assert.match(run.lines[0], /^cleanup \| the probe build SHAs \| OTHER-ERROR \| none given/);
+  }
+});
+
+test("cleanup lists the media-mcp versions left with any probe tag: LEFT none, or STATE-CHANGED", (t) => {
+  if (!hasShellTools()) {
+    t.skip('bash or jq is not available here');
+    return;
+  }
+  const probeOnly = [
+    { id: 1, tags: [`build-${SHA_A}`] },
+    { id: 2, tags: ['v0.0.1-probe'] },
+    { id: 3, tags: [`build-${SHA_B}`, `build-${SHA_A}`] },
+  ];
+  const notProbe = [
+    { id: 4, tags: ['v1.2.3'] },
+    { id: 5, tags: [`build-${SHA_OTHER}`] },
+    { id: 6, tags: [] },
+  ];
+
+  // Every probe version removed: nothing is left, and the versions that are not the probe's stay.
+  const clean = runCleanup({ buildShas: `${SHA_A} ${SHA_B}`, versions: [...probeOnly, ...notProbe] });
+  // Each removal names its own version's tags (they are read before any delete).
+  for (const { id, tags } of probeOnly) {
+    const line = `cleanup | media-mcp version ${id} (${tags.join(',')}) | REMOVED | HTTP 204`;
+    assert.ok(clean.lines.includes(line), `${line}\n${clean.lines.join('\n')}`);
+  }
+  assert.ok(!clean.calls.some((call) => /media-mcp\/versions\/[456]$/.test(call)), 'no other version is deleted');
+  assert.deepEqual(leftLine(clean.lines), ['cleanup | left: media-mcp probe versions | LEFT | none']);
+
+  // A version that also holds another tag is not deleted, so it is left: STATE-CHANGED.
+  const mixed = runCleanup({ buildShas: `${SHA_A} ${SHA_B}`, versions: [...probeOnly, { id: 7, tags: [`build-${SHA_B}`, 'latest'] }, ...notProbe] });
+  assert.equal(leftLine(mixed.lines).length, 1);
+  assert.match(leftLine(mixed.lines)[0], new RegExp(`\\| STATE-CHANGED \\| still there: 7 \\(build-${SHA_B},latest\\)`));
+  assert.ok(!mixed.calls.some((call) => call.endsWith('/media-mcp/versions/7')), 'the mixed version is not deleted');
+
+  // A refused removal leaves its version, and the listing names it.
+  const refused = runCleanup({ buildShas: `${SHA_A}\n${SHA_B}`, versions: [...probeOnly, ...notProbe], refuse: [2] });
+  assert.ok(refused.lines.some((line) => line.includes('media-mcp version 2 (v0.0.1-probe) | REMOVAL-REFUSED |')));
+  assert.match(leftLine(refused.lines)[0], /\| STATE-CHANGED \| still there: 2 \(v0\.0\.1-probe\)/);
+
+  // The run fails when anything is left, and passes the Verdict when nothing is.
+  assert.ok(mixed.lines.some((line) => / \| STATE-CHANGED \| /.test(line)));
+  assert.ok(!clean.lines.some((line) => / \| (STATE-CHANGED|REMOVAL-REFUSED|OTHER-ERROR) \| /.test(line)), clean.lines.join('\n'));
 });
 
 // P14: each write path's positive control runs in the same run, with the same token, before the

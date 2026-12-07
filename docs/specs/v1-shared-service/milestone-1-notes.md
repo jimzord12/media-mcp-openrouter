@@ -43,5 +43,5 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 | P2 | The tests of the workflow file's structure (`needs:`, the label, the digest, the verification command); the probe Batch Branch's push run |
 | P5 | The tests of both workflow files' `concurrency` |
 | P6 | The tests of the workflow file's permissions and cache rule; the pruning's test on a fixture listing; P14's reads of the rulesets and the Environment |
-| P7 | The test that no workflow names an OpenRouter key |
+| P7 | `tests/workflows-no-openrouter.test.mjs`: no key and no string value of any workflow in `.github/workflows` (`agents.yml`, `ci.yml`, `release.yml`) names OpenRouter, shown failing on `ci.yml` with the key in a job's `env` and with the name in a step's `run`; and `release.yml`'s own text-wide rule, C14d in `tests/release-workflow.test.mjs` (no `secrets.`, no `openrouter` in any case, comments included) |
 | P14 | The experiment's record, with each expected refusal, each positive control and the state read after it |

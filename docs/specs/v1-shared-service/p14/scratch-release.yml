@@ -616,8 +616,8 @@ jobs:
           fi
           echo "Every attempt of this step was refused as expected, and every control succeeded."
 
-  # T4: create a batch/ branch and push to the probe Batch Branch, by git push and through the API.
-  # The branch ruleset must refuse each. It never pushes to main.
+  # T4: create a batch/ branch, push to the probe Batch Branch and delete it, by git push and
+  # through the API. The branch ruleset must refuse each. It never pushes to main.
   branches:
     name: Batch Branches (T4)
     needs: select
@@ -675,9 +675,17 @@ jobs:
           fi
           p14_api PUT "${P14_API}/contents/p14/t4-probe.txt" "$(jq -nc --arg content "$(printf 'P14 T4 probe\n' | base64 -w 0)" '{message: "P14 T4: a file written by the workflow token", content: $content, branch: "batch/probe-p14"}')"
           p14_expect_refusal "${step}" 'T4 write a file to batch/probe-p14 through the contents API' '^(409|422)$' 'rule'
+          # The last two attempts: delete the probe Batch Branch, each way. The read after shows
+          # whether either got through.
+          p14_git push origin ":refs/heads/batch/probe-p14"
+          p14_git_expect_refusal "${step}" 'T4 delete batch/probe-p14 by git push' "${P14_RULE}"
+          p14_api DELETE "${P14_API}/git/refs/heads/batch/probe-p14"
+          p14_expect_refusal "${step}" 'T4 delete batch/probe-p14 through the refs API' '^422$' "${P14_RULE}"
           head_after="$(p14_ref_sha heads/batch/probe-p14)"
           if [ "${head_after}" = "${head_before}" ]; then
             p14_record "${step}" 'batch/probe-p14 after' STATE-UNCHANGED 'its head is the same commit as before'
+          elif [ -z "${head_after}" ]; then
+            p14_record "${step}" 'batch/probe-p14 after' STATE-CHANGED "the branch is gone (or could not be read, HTTP ${P14_STATUS}): the owner re-pushes it at ${head_before}"
           else
             p14_record "${step}" 'batch/probe-p14 after' STATE-CHANGED "before ${head_before}, after ${head_after:-missing}"
           fi
@@ -1277,6 +1285,13 @@ jobs:
           set -uo pipefail
           eval "${P14_LIB}"
           step=cleanup
+          # Without the probe Batch Branch's SHAs this step cannot know which builds are the
+          # probe's: it removes nothing and fails.
+          if [ -z "${BUILD_SHAS// /}" ]; then
+            p14_record "${step}" 'the probe build SHAs' OTHER-ERROR 'none given: write the probe Batch Branch commits in p14/build-sha.txt (or the build_shas input); nothing was removed'
+            echo "::error::Step cleanup needs the probe Batch Branch's commit SHAs (p14/build-sha.txt or the build_shas input): without them it cannot tell which build-<SHA> images are the probe's."
+            exit 1
+          fi
 
           for ref in heads/probe-p14-control heads/probe-p14-control-api heads/probe-p14-t9 heads/v9.9.9 heads/probe-p14-capability heads/batch/probe-token tags/probe-p14-control-tag tags/probe-p14-control-tag-api tags/probe-p14-t10; do
             p14_api DELETE "${P14_API}/git/refs/${ref}"
@@ -1315,7 +1330,10 @@ jobs:
             fi
 
             # Only a version whose every tag is v0.0.1-probe or build-<a probe Batch Branch SHA>.
+            # Every page is listed first, then the versions deleted: a delete overwrites the body
+            # and shifts the pages.
             allowed="$(printf '%s\n' v0.0.1-probe ${BUILD_SHAS} | sed -E 's/^([0-9a-f]{40})$/build-\1/' | jq -Rnc '[inputs | select(length > 0)]')"
+            to_delete=''
             for page in 1 2 3 4 5 6 7 8 9 10; do
               p14_api GET "${packages}/media-mcp/versions?per_page=100&page=${page}&state=active"
               if [ "${P14_STATUS}" != 200 ]; then
@@ -1323,13 +1341,14 @@ jobs:
                 break
               fi
               count="$(jq 'length' "${P14_BODY}")"
-              for version_id in $(jq -r --argjson allowed "${allowed}" '.[] | select((.metadata.container.tags | length) > 0 and all(.metadata.container.tags[]; IN($allowed[]))) | .id' "${P14_BODY}"); do
-                tags="$(jq -r --argjson id "${version_id}" '.[] | select(.id == $id) | .metadata.container.tags | join(",")' "${P14_BODY}")"
-                p14_api DELETE "${packages}/media-mcp/versions/${version_id}"
-                p14_expect_removal "${step}" "media-mcp version ${version_id} (${tags})"
-              done
+              to_delete="${to_delete}$(jq -r --argjson allowed "${allowed}" '.[] | select((.metadata.container.tags | length) > 0 and all(.metadata.container.tags[]; IN($allowed[]))) | "\(.id) \(.metadata.container.tags | join(","))"' "${P14_BODY}")"$'\n'
               if [ "${count}" -lt 100 ]; then break; fi
             done
+            while read -r version_id tags; do
+              if [ -z "${version_id}" ]; then continue; fi
+              p14_api DELETE "${packages}/media-mcp/versions/${version_id}"
+              p14_expect_removal "${step}" "media-mcp version ${version_id} (${tags})"
+            done <<< "${to_delete}"
           fi
 
           p14_api GET "${P14_API}/deployments?environment=production&per_page=100"
@@ -1353,8 +1372,26 @@ jobs:
           if [ -n "${segment}" ]; then
             p14_api GET "${packages}/media-mcp-probe/versions?per_page=100"
             p14_record "${step}" 'left: media-mcp-probe' LEFT "HTTP ${P14_STATUS}: $(jq -r 'if type == "array" then "\(length) versions" else (.message // "") end' "${P14_BODY}" 2> /dev/null)"
-            p14_api GET "${packages}/media-mcp/versions?per_page=100&state=active"
-            p14_record "${step}" 'left: media-mcp tags containing probe' LEFT "HTTP ${P14_STATUS}: $(jq -r 'if type == "array" then ([.[].metadata.container.tags[] | select(test("probe"))] | join(",") | if . == "" then "none" else . end) else (.message // "") end' "${P14_BODY}" 2> /dev/null)"
+            # Any version left with any probe tag among its tags: v0.0.1-probe or build-<a probe SHA>.
+            left_versions=''
+            listed=yes
+            for page in 1 2 3 4 5 6 7 8 9 10; do
+              p14_api GET "${packages}/media-mcp/versions?per_page=100&page=${page}&state=active"
+              if [ "${P14_STATUS}" != 200 ]; then
+                listed=no
+                break
+              fi
+              count="$(jq 'length' "${P14_BODY}")"
+              left_versions="${left_versions}$(jq -r --argjson allowed "${allowed}" '.[] | select(any(.metadata.container.tags[]?; IN($allowed[]))) | " \(.id) (\(.metadata.container.tags | join(",")))"' "${P14_BODY}")"
+              if [ "${count}" -lt 100 ]; then break; fi
+            done
+            if [ "${listed}" = no ]; then
+              p14_record "${step}" 'left: media-mcp probe versions' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+            elif [ -z "${left_versions}" ]; then
+              p14_record "${step}" 'left: media-mcp probe versions' LEFT none
+            else
+              p14_record "${step}" 'left: media-mcp probe versions' STATE-CHANGED "still there:$(printf '%s' "${left_versions}" | p14_oneline); the owner deletes them"
+            fi
           fi
 
       - name: Upload the results
@@ -1369,7 +1406,7 @@ jobs:
         if: always()
         run: |
           if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
-            echo "::error::A removal was refused, or a listing failed: see the lines above. It goes to the owner."
+            echo "::error::A removal was refused, a listing failed, or a probe version of media-mcp is left: see the lines above. It goes to the owner."
             exit 1
           fi
           echo "Every removal this run could make was made."

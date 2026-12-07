@@ -64,8 +64,9 @@ permissions:
   contents: read
 
 # A dispatched run waits in the one group release, so two production runs never run at once; a
-# push run waits for the run before it on the same branch. No run is ever cancelled, so no
-# production run stops half-way and no commit loses its image half-way.
+# push run waits for the run before it on the same branch. No run in progress is ever cancelled;
+# a newer run replaces a pending one. So no production run stops half-way and no commit loses its
+# image half-way.
 concurrency:
   group: "${{ github.event_name == 'workflow_dispatch' && 'release' || format('build-{0}', github.ref) }}"
   cancel-in-progress: false

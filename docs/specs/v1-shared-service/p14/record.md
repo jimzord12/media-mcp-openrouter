@@ -3,7 +3,8 @@
 Filled by the Team lead of Milestone 1 (TASK-23.7) as [the runbook](README.md) goes. Every refusal is copied **verbatim with no identifier**: no token, no signed URL, no private value. The repository's own name, run ids, commit SHAs and digests may stay. A run is named by its id and step.
 
 - Experiment run: `<date, from, to>`
-- Milestone branch head the probe refs were cut from: `<sha>`
+- Milestone branch head the scratch branch and `v0.0.0-probe` were cut from: `<sha>`
+- The probe Batch Branch `batch/probe-p14` (pushed before the owner's visit): cut from `df3bfc83806b1adbb219e3c176d28c5e10f0a704`; its six commits (`PROBE_SHAS`, the head last): `<sha 1> … <sha 6>`
 - Dispatch available for the scratch workflow: `<yes | no: GitHub's exact answer>`
 
 ## The state before
@@ -22,14 +23,23 @@ Filled by the Team lead of Milestone 1 (TASK-23.7) as [the runbook](README.md) g
 | Releases | |
 | Installed apps (the owner's read, T14) | |
 
-## The probe Batch Branch's push run (P2's live evidence)
+## The probe Batch Branch's push runs (P2's live evidence)
 
-| Item | Seen |
+Six push runs of the real `release.yml`, one per commit of `batch/probe-p14`.
+
+| Push | Commit | Run | Conclusion | Seen |
+|---|---|---|---|---|
+| 1 | | | | The checks (`push-checks`) completed at `<time>`, before `Build image` started at `<time>`. The digest of `build-<SHA>`: `<sha256:…>`. The attestation made: `<its id or the Attest step's line>`. `Verify attestation` passed (or why not, and the fallback taken): |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+| 6 | | | | The line of `Prune old build images`, verbatim (it deleted push 1's `build-<SHA>`): |
+
+| Read | Answer |
 |---|---|
-| Run | |
-| The checks (`push-checks`) completed before `Build image` started | |
-| The digest of `build-<SHA>` | |
-| `Verify attestation` passed (or why not, and the fallback taken) | |
+| `media-mcp` versions tagged `build-<one of the six>` (five, all but push 1's) | |
+| A `build-<the Milestone head>` version (none expected) | |
 
 ## The first check that the token can write (step `controls`)
 
@@ -72,8 +82,8 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 ### T4: push to `main` or a Batch Branch, create or delete one
 
-- Tried: create `batch/probe-token` by `git push` and through the refs API; push a commit to `batch/probe-p14` by `git push`, through the refs API and through the contents API. `main` not pushed to: shown by the ruleset read.
-- Expected: "repository rule violations", naming the branch rule; the head of `batch/probe-p14` unchanged.
+- Tried: create `batch/probe-token` by `git push` and through the refs API; push a commit to `batch/probe-p14` by `git push`, through the refs API and through the contents API; delete `batch/probe-p14` by `git push origin :refs/heads/batch/probe-p14` and through the refs API. `main` not pushed to: shown by the ruleset read.
+- Expected: "repository rule violations", naming the branch rule; the head of `batch/probe-p14`, read after every attempt, unchanged (a `STATE-CHANGED` saying the branch is gone means a deletion got through: the owner re-pushed it at `<sha>`, recorded here).
 - Control in the same run: `probe-p14-control` by `git push`, `probe-p14-control-api` through the refs API, a file written to `probe-p14-control` through the contents API:
 - Seen:
 - Run:
@@ -207,7 +217,7 @@ Reads after the removal:
 | Refs under `refs/tags/v` (must be empty) | |
 | Refs under `heads/probe-p14`, `tags/probe-p14`, `heads/v9.9.9`, `heads/batch/probe` | |
 | Probe releases | |
-| `media-mcp-probe`, and `media-mcp` versions tagged `*probe*` or `build-<probe SHA>` | |
+| `media-mcp-probe`, and `media-mcp` versions tagged `v0.0.1-probe` or `build-<probe SHA>` (the `cleanup` line `left: media-mcp probe versions`: `LEFT none`) | |
 | `production` deployment records of the probe refs | |
 
 Left by design: the probe attestations in the public Sigstore log (they name the repository, the workflow and the refs, and hold no secret), and the closed pull requests.
