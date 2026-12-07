@@ -23,7 +23,7 @@ Reusable blocks, used whenever they apply, in this order. Each is a pattern, not
 - **📨 Who was told.** One or two lines: which agent was informed, and what it waits for.
 - **❓ Decision needed.** See below.
 - **⚠️ Watch out.** Something the owner should know that is not a decision, in a few short lines.
-- **➡️ Next.** A bullet list: one bullet per step, each saying who does it.
+- **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. A bullet list, one bullet per step, each saying who does it. When nothing needs doing: `✅ Nothing.`
 
 ## Decisions the owner must take
 
