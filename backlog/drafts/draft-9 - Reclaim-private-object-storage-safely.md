@@ -4,9 +4,9 @@ title: Reclaim private object storage safely
 status: Draft
 assignee: []
 created_date: '2026-12-06T17:59:06Z'
+updated_date: '2026-12-06T18:26:23Z'
 labels:
   - work-request
-  - batch:v1-shared-service
 dependencies: []
 ---
 
