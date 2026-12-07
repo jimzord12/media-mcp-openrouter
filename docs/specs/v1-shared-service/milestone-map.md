@@ -4,7 +4,7 @@
 
 **Approval:** pending. The approver is the owner (the batch holds Feature Requests).
 
-**Milestone Map Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer. Round 1 ended on findings: [milestone-map-review-round-1.md](milestone-map-review-round-1.md). Round 2 started on 7 December 2026 and ended on findings: [milestone-map-review-round-2.md](milestone-map-review-round-2.md).
+**Milestone Map Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer. Round 1 ended on findings: [milestone-map-review-round-1.md](milestone-map-review-round-1.md). Round 2 started on 7 December 2026 and ended on findings: [milestone-map-review-round-2.md](milestone-map-review-round-2.md). Round 3 started on 7 December 2026, on the diff since Round 2 and the two core checks.
 
 ## 1. Dependency Map
 
