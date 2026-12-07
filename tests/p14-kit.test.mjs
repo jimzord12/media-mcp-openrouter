@@ -168,6 +168,61 @@ test('cleanup removes every unprotected probe ref the kit names, and never the s
   assert.ok(refs.every((ref) => /^(heads|tags)\/(probe-p14-|v9\.9\.9$|batch\/probe-token$)/.test(ref)), refs.join(' '));
 });
 
+// P14: each write path's positive control runs in the same run, with the same token, before the
+// attempts it controls. An attempt line is any call that writes, dispatches or classifies a refusal.
+const ATTEMPT = /p14_git push|p14_dispatch |p14_api (POST|PATCH|PUT|DELETE)|expect_refusal|expect_validate/;
+const firstLine = (lines, re) => lines.findIndex((line) => re.test(line));
+
+test('tags, branches, dispatch-release and rerun each record their control before their first attempt', () => {
+  const controls = {
+    tags: ['p14_control_refs "${step}" tags probe-p14-control-tag'],
+    branches: ['p14_control_refs "${step}" heads probe-p14-control'],
+    'dispatch-release': ['p14_control_dispatch "${step}"'],
+    rerun: ['p14_control_dispatch "${step}"'],
+  };
+  for (const [job, expected] of Object.entries(controls)) {
+    const [main] = scripts().filter((s) => s.job === job && ATTEMPT.test(s.text));
+    const lines = main.text.split('\n').map((line) => line.trim());
+    const control = firstLine(lines, /^p14_control_/);
+    const attempt = firstLine(lines, ATTEMPT);
+    assert.ok(control >= 0, `${job} has a control`);
+    assert.ok(control < attempt, `${job}: the control (line ${control}) comes before the first attempt (line ${attempt}: ${lines[attempt]})`);
+    for (const call of expected) assert.ok(lines.includes(call), `${job} calls ${call}`);
+  }
+  const branches = scripts().find((s) => s.job === 'branches' && s.name === 'Branches').text;
+  assert.ok(
+    branches.indexOf("control: write a file to probe-p14-control through the contents API") <
+      branches.indexOf('T4 write a file to batch/probe-p14 through the contents API'),
+    'the contents-API control comes before the contents-API attempt',
+  );
+  const rerun = scripts().find((s) => s.job === 'rerun').text;
+  assert.ok(rerun.indexOf('control: re-run the noop run') < rerun.indexOf("'T6 re-run of the whole run'"));
+});
+
+test('the control helpers record CONTROL-SUCCEEDED or CONTROL-FAILED, and clear an earlier copy first', () => {
+  const body = (name) => LIB.slice(LIB.indexOf(`${name}() {`), LIB.indexOf('\n    }\n', LIB.indexOf(`${name}() {`)));
+  const refs = body('p14_control_refs');
+  assert.ok(refs.indexOf('p14_fresh_ref "$1" "$2/$3"') < refs.indexOf('p14_git push'));
+  assert.ok(refs.indexOf('p14_fresh_ref "$1" "$2/$3-api"') < refs.indexOf('p14_api POST'));
+  assert.match(refs, /p14_git_expect_success/);
+  assert.match(refs, /p14_expect_success/);
+  const dispatch = body('p14_control_dispatch');
+  for (const result of ['CONTROL-SUCCEEDED', 'CONTROL-FAILED', 'DISPATCH-NOT-AVAILABLE']) assert.match(dispatch, new RegExp(result));
+  assert.match(dispatch, /inputs: \{step: "noop"\}/);
+  // The refs the controls make are all in cleanup's list.
+  for (const ref of ['heads/probe-p14-control', 'heads/probe-p14-control-api', 'tags/probe-p14-control-tag', 'tags/probe-p14-control-tag-api']) {
+    assert.ok(cleanupRefs().includes(ref), `cleanup deletes ${ref}`);
+  }
+});
+
+test('settings says it has no write control before its first write', () => {
+  const lines = scripts()
+    .find((s) => s.job === 'settings' && s.name === 'Settings')
+    .text.split('\n')
+    .map((line) => line.trim());
+  assert.ok(firstLine(lines, /'control' INFO/) < firstLine(lines, ATTEMPT));
+});
+
 test("the verification is byte for byte the real release.yml's command", () => {
   const real = [...new Set(verifyLine(realText))];
   assert.equal(real.length, 1, 'the real release.yml has one verification command');

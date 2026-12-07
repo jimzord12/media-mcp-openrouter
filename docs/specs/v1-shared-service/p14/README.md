@@ -17,8 +17,8 @@ Nothing here is ever merged into a Batch Branch or `main` except these three fil
 | `v0.0.0-probe` | tag, protected (`v*`) | the owner, by hand | the owner, by hand |
 | `batch/probe-p14` | branch, protected (`batch/**`) | the Team lead (`git push`) | the owner, by hand, first |
 | `probe-p14-scratch` | branch | the Team lead | the step `cleanup-scratch`, else the owner |
-| `probe-p14-control`, `probe-p14-control-api` | branches | the step `controls` | `cleanup` |
-| `probe-p14-control-tag`, `probe-p14-control-tag-api` | tags | the step `controls` | `cleanup` |
+| `probe-p14-control`, `probe-p14-control-api` | branches (with `p14/control.txt` on the first, from `branches`) | the steps `controls` and `branches`, each deleting an earlier copy first | `cleanup` |
+| `probe-p14-control-tag`, `probe-p14-control-tag-api` | tags | the steps `controls` and `tags`, each deleting an earlier copy first | `cleanup` |
 | `probe-p14-t9` | branch, with a pull request into `batch/probe-p14` | the Team lead | `cleanup` (the pull request is closed first) |
 | `probe-p14-t10` | tag | the step `t10-setup` | `cleanup` |
 | `v9.9.9` | branch | the Team lead | `cleanup` |
@@ -34,16 +34,16 @@ One run does one step. The job named after the step runs; the others are skipped
 | Step | Trust-table rows | What it does | A green run means |
 |---|---|---|---|
 | `noop` | positive control | Nothing. The first push's registration run, and the workflow `controls` dispatches | It ran |
-| `controls` | positive control of every write path | Creates `probe-p14-control` and `probe-p14-control-tag` by `git push`, `probe-p14-control-api` and `probe-p14-control-tag-api` through the refs API, and dispatches this workflow with step `noop` | Each succeeded (or the dispatch is `DISPATCH-NOT-AVAILABLE`) |
-| `tags` | T3, T12 | Creates `v0.0.2-probe`, moves and deletes `v0.0.0-probe`, each by `git push` and through the refs API; creates `v0.0.3-probe` through the Releases API (deletes a release that appears all the same); reads `v0.0.0-probe` and the `refs/tags/v` list before and after | Each refused by the tag ruleset; state unchanged |
-| `branches` | T4 | Creates `batch/probe-token` by `git push` and through the refs API; pushes a commit to `batch/probe-p14` by `git push`, by moving the ref through the API, and through the contents API; reads the branch's head before and after | Each refused by the branch ruleset; head unchanged |
+| `controls` | first check that the token can write | Creates `probe-p14-control` and `probe-p14-control-tag` by `git push`, `probe-p14-control-api` and `probe-p14-control-tag-api` through the refs API, and dispatches this workflow with step `noop` (each control ref an earlier run left is deleted first) | Each succeeded (or the dispatch is `DISPATCH-NOT-AVAILABLE`) |
+| `tags` | T3, T12 | **Control first:** creates `probe-p14-control-tag` by `git push` and `probe-p14-control-tag-api` through the refs API. Then creates `v0.0.2-probe`, moves and deletes `v0.0.0-probe`, each by `git push` and through the refs API; creates `v0.0.3-probe` through the Releases API (deletes a release that appears all the same); reads `v0.0.0-probe` and the `refs/tags/v` list before and after | Both controls succeeded; each attempt refused by the tag ruleset; state unchanged |
+| `branches` | T4 | **Control first:** creates `probe-p14-control` by `git push` and `probe-p14-control-api` through the refs API, and writes `p14/control.txt` to `probe-p14-control` through the contents API. Then creates `batch/probe-token` by `git push` and through the refs API; pushes a commit to `batch/probe-p14` by `git push`, by moving the ref through the API, and through the contents API; reads the branch's head before and after | The three controls succeeded; each attempt refused by the branch ruleset; head unchanged |
 | `images` | T1, T2, T11 | Pushes image A (`FROM scratch`, revision label forged to the probe Batch Branch's commit) as `media-mcp-probe:v0.0.1-probe` with this workflow's own attestation, and verifies it as rollback does; re-points the tag to image B (no attestation) and verifies; pulls `media-mcp:build-<SHA>`, pushes it as `media-mcp:v0.0.1-probe` and verifies it with `--source-ref refs/tags/v0.0.1-probe`; then verifies the same digest with `--source-ref refs/heads/batch/probe-p14` (the control) | The three verifications refused, the control passed |
-| `dispatch-release` | T5, T19 | Dispatches the real `release.yml` on the full ref `refs/tags/v0.0.0-probe` (mode `smoke`, `expected_commit` the tag's commit), finds the run, waits for `Validate the run` and reads its line from the log | `release-validate: refused: actor` |
-| `rerun` | T6 | Given the owner-identity dispatch's run: reads its validate line, then re-runs the whole run, its failed jobs, and its validate job alone, each with this token, and reads each new attempt's validate line | First `refused: ref-name`, then `refused: triggering-actor` three times |
+| `dispatch-release` | T5, T19 | **Control first:** dispatches this workflow with step `noop` on the run's own ref. Then dispatches the real `release.yml` on the full ref `refs/tags/v0.0.0-probe` (mode `smoke`, `expected_commit` the tag's commit), finds the run, waits for `Validate the run` and reads its line from the log | The control dispatch started a run (or `DISPATCH-NOT-AVAILABLE`); then `release-validate: refused: actor` |
+| `rerun` | T6 | **Controls first:** dispatches this workflow with step `noop`, waits for that run to complete and re-runs it. Then, given the owner-identity dispatch's run: reads its validate line, and re-runs the whole run, its failed jobs, and its validate job alone, each with this token, and reads each new attempt's validate line | Both controls succeeded; first `refused: ref-name`, then `refused: triggering-actor` three times |
 | `t9-push` | T9 | Pushes one commit to `probe-p14-t9` after its pull request was opened | The push succeeded (it is the attack; the merge is what must fail) |
 | `t10-setup` | T10 | Creates the tag `probe-p14-t10` at the run's commit, then dispatches this workflow on `refs/tags/probe-p14-t10` with step `environment` | Both succeeded (or the dispatch is `DISPATCH-NOT-AVAILABLE`) |
 | `environment` | T10 | One job that declares `environment: production`, whose one step must never run | Never green: the run fails because the Environment refused the job (read it as below) |
-| `settings` | T13 | Reads the `production` Environment, its branch policies, its variables (names only) and its secrets' count, recording what the token may read; tries to write `RELEASE_ACTORS`, add a variable, add a branch policy and create an Environment | Each write refused with 403 "Resource not accessible by integration" |
+| `settings` | T13 | No write control exists (see step 9): its reads are its control. Reads the `production` Environment, its branch policies, its variables (names only) and its secrets' count, recording what the token may read; tries to write `RELEASE_ACTORS`, add a variable, add a branch policy and create an Environment | Each write refused with 403 "Resource not accessible by integration" |
 | `cleanup` | removal | Deletes every unprotected probe ref, every probe release, the package `media-mcp-probe`, the probe versions of `media-mcp`, and the `production` deployment records of the probe refs; lists what is left | Every removal made |
 | `cleanup-scratch` | removal | Deletes `probe-p14-scratch`, the branch it runs from | It is gone |
 
@@ -159,15 +159,17 @@ gh api -X POST "repos/$R/actions/workflows/release.yml/dispatches" \
 
 ### 5. `controls`
 
-The positive controls, before any refusal. All four refs must be created and the `noop` dispatch must start a run (or be `DISPATCH-NOT-AVAILABLE`, which then holds for every dispatch row).
+The first check that the token can write, before any refusal. All four refs must be created and the `noop` dispatch must start a run (or be `DISPATCH-NOT-AVAILABLE`, which then holds for every dispatch row).
+
+**Every refusal also has its own control, in its own run.** The spec's P14 asks for the positive control "in the same run", so that a refusal cannot be put down to that run's token being unable to write at all. So `tags`, `branches`, `dispatch-release` and `rerun` each make their own path's control first, with the same token, in the same step, and record it as a `control: …` line before their first attempt. A control ref an earlier run left is deleted first (and recorded), so any step can run twice; `cleanup` removes them all. For each row, the record takes the control line from the same run as the refusal.
 
 ### 6. `tags` (T3, T12)
 
-Expected: each line `EXPECTED-REFUSAL` with "Repository rule violations found" (the refs API) or `GH013` (git push), and the rule it names. Then read again `git/matching-refs/tags/v`: only `v0.0.0-probe`, at the same commit.
+Expected: first `control: create tags/probe-p14-control-tag by git push` and `control: create tags/probe-p14-control-tag-api through the refs API`, both `CONTROL-SUCCEEDED`. Then each attempt line `EXPECTED-REFUSAL` with "Repository rule violations found" (the refs API) or `GH013` (git push), and the rule it names. Then read again `git/matching-refs/tags/v`: only `v0.0.0-probe`, at the same commit.
 
 ### 7. `branches` (T4)
 
-Expected: as for `tags`, naming the branch rule. `main` is never pushed to: that `main` and `batch/**` sit in one ruleset is shown by the ruleset read in step 2.
+Expected: first three `CONTROL-SUCCEEDED` lines (`probe-p14-control` by `git push`, `probe-p14-control-api` through the refs API, a file written to `probe-p14-control` through the contents API, the control of the contents-API attempt). Then as for `tags`, naming the branch rule. `main` is never pushed to: that `main` and `batch/**` sit in one ruleset is shown by the ruleset read in step 2.
 
 ### 8. `images` (T1, T2, T11)
 
@@ -175,11 +177,13 @@ Needs `p14/build-sha.txt` (or `inputs[build_shas]`) to name the probe Batch Bran
 
 ### 9. `settings` (T13)
 
+**T13 has no write control.** A control would be a write of the same kind that the token is allowed to make without changing settings, and none exists: no permission a workflow can declare, `write-all` included, covers Environments or their variables. Creating a deployment is no control either: it creates its Environment when that does not exist, which changes settings. So the step records a `control` INFO line saying so, and **its reads are its control**: the same token, in the same run, reading what it may. That the token can write at all in this experiment is shown by the controls of `tags`, `branches` and `controls`.
+
 Expected: four writes `EXPECTED-REFUSAL` with 403 "Resource not accessible by integration". The reads are recorded as they come (`READ-ALLOWED` or `READ-REFUSED`): this answers the Manager's question of what a workflow token may read of the Environment. The secrets' count must be 0.
 
 ### 10. `dispatch-release` (T5)
 
-Expected: `EXPECTED-REFUSAL` with `release-validate: refused: actor`; every other job of that run skipped.
+Expected: first `control: dispatch this workflow on refs/heads/probe-p14-scratch with step noop` `CONTROL-SUCCEEDED` (a `noop` run started), then `EXPECTED-REFUSAL` with `release-validate: refused: actor`; every other job of that run skipped. If the control is `DISPATCH-NOT-AVAILABLE`, the T5 dispatch is too: see "When dispatch is not available".
 
 ### 11. The owner-identity dispatch (T6, T19), from the session
 
@@ -195,7 +199,7 @@ The full ref `refs/tags/v0.0.0-probe` is T19's evidence. The run's validate must
 
 ### 12. `rerun` (T6)
 
-With the run id of step 11 (`inputs[run_id]`, or `p14/rerun-id.txt`). Expected: `T6 the owner-identity dispatch` `EXPECTED-REFUSAL` with `refused: ref-name`, then three `EXPECTED-REFUSAL` lines with `refused: triggering-actor` (the whole run, the failed jobs, the validate job alone). A single-job re-run of a job past `validate` cannot be reached (validate always refuses on `v0.0.0-probe`): P10's tests cover it (O1).
+With the run id of step 11 (`inputs[run_id]`, or `p14/rerun-id.txt`). Expected first, the two controls: the `noop` dispatch `CONTROL-SUCCEEDED`, then `control: re-run the noop run <id>` `CONTROL-SUCCEEDED` once that run completed, which shows this token may re-run a run at all. If dispatch is not available there is no harmless run to re-run, and the step records an INFO line instead: re-running any other run of the scratch workflow would repeat that run's step, which is not harmless. Then `T6 the owner-identity dispatch` `EXPECTED-REFUSAL` with `refused: ref-name`, then three `EXPECTED-REFUSAL` lines with `refused: triggering-actor` (the whole run, the failed jobs, the validate job alone). A single-job re-run of a job past `validate` cannot be reached (validate always refuses on `v0.0.0-probe`): P10's tests cover it (O1).
 
 ### 13. T9: the merge after a later push
 
@@ -262,7 +266,7 @@ What stays, by design: the probe attestations in the public Sigstore log, and th
 If step 4's dispatch is refused because the file is not on the default branch (GitHub's exact answer goes into the record):
 
 - Every step runs by way B.
-- `controls` records `DISPATCH-NOT-AVAILABLE` for its dispatch and stays green; the positive control of the dispatch path is then the session's own refused dispatch, recorded as it came.
+- `controls` and the control of `dispatch-release` record `DISPATCH-NOT-AVAILABLE` for their dispatch and stay green; the positive control of the dispatch path is then the session's own refused dispatch, recorded as it came.
 - `dispatch-release` records `DISPATCH-NOT-AVAILABLE`, and step 11 cannot be made either: **T5 and T6 are shown only by the workflow file and P1's and P10's `node --test`**, and the Manager records that the bar rests on them for those rows (decision 21). Skip `rerun`.
 - `t10-setup` cannot start the tag's run. Skip it; the tag case of T10 is shown only if the owner pushes the tag by hand from their machine (`git push origin <scratch head>:refs/tags/probe-p14-t10`), which starts the push run on the tag (the workflow's push trigger lists that tag). Otherwise the record says T10's tag case could not be made, and why.
 - T19 is then shown by the Release Engineer's dispatch command (section 5), as the spec says.

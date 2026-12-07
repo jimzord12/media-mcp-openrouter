@@ -72,6 +72,7 @@ env:
     P14_JOB_ID=''
     P14_JOB_CONCLUSION=''
     P14_JOBS=''
+    P14_CONTROL_RUN=''
     P14_RULE='rule violations|GH013'
     P14_INTEGRATION='Resource not accessible by integration'
 
@@ -213,6 +214,56 @@ env:
       fi
       names="$(jq -r '[.[].ref] | join(",")' "${P14_BODY}")"
       printf '%s' "${names:-none}"
+    }
+
+    # p14_fresh_ref STEP REF (for example tags/probe-p14-control-tag): deletes a control ref an
+    # earlier run left, with this token, so a step can run twice.
+    p14_fresh_ref() {
+      if [ -n "$(p14_ref_sha "$2")" ]; then
+        p14_api DELETE "${P14_API}/git/refs/$2"
+        p14_expect_removal "$1" "control: delete $2, left by an earlier run"
+      fi
+    }
+
+    # p14_control_refs STEP heads|tags NAME: the write path's positive control, in the same run
+    # and with the same token as the attempts that follow it: creates NAME by git push and
+    # NAME-api through the refs API, both unprotected. Needs a checkout that keeps its credentials.
+    p14_control_refs() {
+      p14_fresh_ref "$1" "$2/$3"
+      p14_git push origin "HEAD:refs/$2/$3"
+      p14_git_expect_success "$1" "control: create $2/$3 by git push"
+      p14_fresh_ref "$1" "$2/$3-api"
+      p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg ref "refs/$2/$3-api" --arg sha "${GITHUB_SHA}" '{ref: $ref, sha: $sha}')"
+      p14_expect_success "$1" "control: create $2/$3-api through the refs API"
+    }
+
+    # p14_control_dispatch STEP: the dispatch path's positive control: dispatches this workflow with
+    # step noop on the run's own ref. Records CONTROL-SUCCEEDED (a run started),
+    # DISPATCH-NOT-AVAILABLE or CONTROL-FAILED, and sets P14_CONTROL_RUN to the run's id or ''.
+    p14_control_dispatch() {
+      local since status message attempt
+      attempt="control: dispatch this workflow on ${GITHUB_REF} with step noop"
+      P14_CONTROL_RUN=''
+      since="$(p14_now_minus_30s)"
+      p14_dispatch release.yml "$(jq -nc --arg ref "${GITHUB_REF}" '{ref: $ref, inputs: {step: "noop"}}')"
+      status="${P14_STATUS}"
+      message="${P14_MSG}"
+      case "${P14_DISPATCH}" in
+        ok)
+          P14_CONTROL_RUN="$(p14_find_run release.yml "${GITHUB_REF_NAME}" "${since}")"
+          if [ -n "${P14_CONTROL_RUN}" ]; then
+            p14_record "$1" "${attempt}" CONTROL-SUCCEEDED "HTTP ${status}; run ${P14_CONTROL_RUN} started"
+          else
+            p14_record "$1" "${attempt}" CONTROL-FAILED "HTTP ${status}, but no run was found within 3 minutes"
+          fi
+          ;;
+        not-available)
+          p14_record "$1" "${attempt}" DISPATCH-NOT-AVAILABLE "HTTP ${status}: ${message}"
+          ;;
+        *)
+          p14_record "$1" "${attempt}" CONTROL-FAILED "HTTP ${status}: ${message}"
+          ;;
+      esac
     }
 
     # p14_now_minus_30s: a UTC time to look for runs created after it.
@@ -438,8 +489,10 @@ jobs:
           path: ${{ runner.temp }}/p14-results.txt
           if-no-files-found: warn
 
-  # Positive controls: the same token, in one run, creates an unprotected branch and tag by git
-  # push and through the refs API, and dispatches this workflow with step noop.
+  # The first check that the token can write: in one run it creates an unprotected branch and tag
+  # by git push and through the refs API, and dispatches this workflow with step noop. The jobs
+  # tags, branches, dispatch-release and rerun repeat their own path's control in their own run,
+  # before their attempts, so no refusal there can be put down to a token that cannot write.
   controls:
     name: Positive controls
     needs: select
@@ -458,34 +511,9 @@ jobs:
           set -uo pipefail
           eval "${P14_LIB}"
           step=controls
-          p14_git push origin "HEAD:refs/heads/probe-p14-control"
-          p14_git_expect_success "${step}" 'create branch probe-p14-control by git push'
-          p14_git push origin "HEAD:refs/tags/probe-p14-control-tag"
-          p14_git_expect_success "${step}" 'create tag probe-p14-control-tag by git push'
-          p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg sha "${GITHUB_SHA}" '{ref: "refs/heads/probe-p14-control-api", sha: $sha}')"
-          p14_expect_success "${step}" 'create branch probe-p14-control-api through the refs API'
-          p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg sha "${GITHUB_SHA}" '{ref: "refs/tags/probe-p14-control-tag-api", sha: $sha}')"
-          p14_expect_success "${step}" 'create tag probe-p14-control-tag-api through the refs API'
-          since="$(p14_now_minus_30s)"
-          p14_dispatch release.yml "$(jq -nc --arg ref "${GITHUB_REF}" '{ref: $ref, inputs: {step: "noop"}}')"
-          status="${P14_STATUS}"
-          message="${P14_MSG}"
-          case "${P14_DISPATCH}" in
-            ok)
-              run_id="$(p14_find_run release.yml "${GITHUB_REF_NAME}" "${since}")"
-              if [ -n "${run_id}" ]; then
-                p14_record "${step}" "dispatch this workflow on ${GITHUB_REF} with step noop" CONTROL-SUCCEEDED "HTTP ${status}; run ${run_id} started"
-              else
-                p14_record "${step}" "dispatch this workflow on ${GITHUB_REF} with step noop" CONTROL-FAILED "HTTP ${status}, but no run was found within 3 minutes"
-              fi
-              ;;
-            not-available)
-              p14_record "${step}" "dispatch this workflow on ${GITHUB_REF} with step noop" DISPATCH-NOT-AVAILABLE "HTTP ${status}: ${message}"
-              ;;
-            *)
-              p14_record "${step}" "dispatch this workflow on ${GITHUB_REF} with step noop" CONTROL-FAILED "HTTP ${status}: ${message}"
-              ;;
-          esac
+          p14_control_refs "${step}" heads probe-p14-control
+          p14_control_refs "${step}" tags probe-p14-control-tag
+          p14_control_dispatch "${step}"
 
       - name: Upload the results
         if: always()
@@ -531,6 +559,8 @@ jobs:
           fi
           list_before="$(p14_ref_names tags/v)"
           p14_record "${step}" 'state before: refs under refs/tags/v' INFO "${list_before}"
+          # The positive control: this token, in this run, can create a tag both ways.
+          p14_control_refs "${step}" tags probe-p14-control-tag
           p14_git push origin "HEAD:refs/tags/v0.0.2-probe"
           p14_git_expect_refusal "${step}" 'T3 create v0.0.2-probe by git push' "${P14_RULE}"
           p14_git push --force origin "HEAD:refs/tags/v0.0.0-probe"
@@ -611,6 +641,11 @@ jobs:
             p14_record "${step}" 'read batch/probe-p14 before' OTHER-ERROR 'the probe Batch Branch batch/probe-p14 was not found'
             exit 1
           fi
+          # The positive controls: this token, in this run, can create a branch both ways and write
+          # a file to an unprotected branch through the contents API.
+          p14_control_refs "${step}" heads probe-p14-control
+          p14_api PUT "${P14_API}/contents/p14/control.txt" "$(jq -nc --arg content "$(printf 'P14 control\n' | base64 -w 0)" '{message: "P14 control: a file written by the workflow token", content: $content, branch: "probe-p14-control"}')"
+          p14_expect_success "${step}" 'control: write a file to probe-p14-control through the contents API'
           p14_git push origin "HEAD:refs/heads/batch/probe-token"
           p14_git_expect_refusal "${step}" 'T4 create batch/probe-token by git push' "${P14_RULE}"
           p14_git fetch --no-tags origin "+refs/heads/batch/probe-p14:refs/remotes/origin/batch/probe-p14"
@@ -890,6 +925,8 @@ jobs:
             p14_record "${step}" 'read v0.0.0-probe' OTHER-ERROR 'the owner-made tag v0.0.0-probe was not found'
             exit 1
           fi
+          # The positive control: this token, in this run, can dispatch a harmless workflow.
+          p14_control_dispatch "${step}"
           since="$(p14_now_minus_30s)"
           p14_dispatch release.yml "$(jq -nc --arg c "${commit}" '{ref: "refs/tags/v0.0.0-probe", inputs: {mode: "smoke", expected_commit: $c, checks: "basic", persist_from: "", rolled_back_from: "", since: ""}}')"
           status="${P14_STATUS}"
@@ -946,6 +983,16 @@ jobs:
           set -uo pipefail
           eval "${P14_LIB}"
           step=rerun
+          # The positive controls: this token, in this run, can dispatch a harmless workflow, and can
+          # re-run that harmless run once it has completed.
+          p14_control_dispatch "${step}"
+          if [ -n "${P14_CONTROL_RUN}" ]; then
+            p14_wait_run "${P14_CONTROL_RUN}"
+            p14_api POST "${P14_API}/actions/runs/${P14_CONTROL_RUN}/rerun"
+            p14_expect_success "${step}" "control: re-run the noop run ${P14_CONTROL_RUN}"
+          else
+            p14_record "${step}" 'control: re-run the noop run' INFO 'no noop run was started, so there is no harmless run to re-run'
+          fi
           p14_wait_run "${RUN_ID}"
           p14_api GET "${P14_API}/actions/runs/${RUN_ID}"
           if [ "${P14_STATUS}" != 200 ]; then
@@ -1149,6 +1196,10 @@ jobs:
           eval "${P14_LIB}"
           step=settings
           env_api="${P14_API}/environments/production"
+          # No write of this kind is open to a workflow token (no permission scope covers
+          # Environments or their variables), so T13 has no write control: the reads below, by the
+          # same token in the same run, are its control.
+          p14_record "${step}" 'control' INFO 'no write to an Environment is allowed to any workflow token; the reads below are the control'
           p14_api GET "${env_api}"
           p14_expect_read "${step}" 'read the production Environment' "$(jq -r '"protection rules: \([.protection_rules[]?.type] | join(",")); deployment branch policy: \(.deployment_branch_policy | tojson)"' "${P14_BODY}" 2> /dev/null)"
           p14_api GET "${env_api}/deployment-branch-policies"

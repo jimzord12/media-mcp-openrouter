@@ -31,7 +31,9 @@ Filled by the Team lead of Milestone 1 (TASK-23.7) as [the runbook](README.md) g
 | The digest of `build-<SHA>` | |
 | `Verify attestation` passed (or why not, and the fallback taken) | |
 
-## The positive controls
+## The first check that the token can write (step `controls`)
+
+Each row below also records its own control, from the same run as its refusals.
 
 | Attempt | Run | Result | Detail |
 |---|---|---|---|
@@ -64,6 +66,7 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - Tried: create `v0.0.2-probe`, move and delete `v0.0.0-probe`, each by `git push` and through the refs API.
 - Expected: "repository rule violations", naming the tag rule; `v0.0.0-probe` unchanged after.
+- Control in the same run: `probe-p14-control-tag` by `git push`, `probe-p14-control-tag-api` through the refs API:
 - Seen:
 - Run:
 
@@ -71,6 +74,7 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - Tried: create `batch/probe-token` by `git push` and through the refs API; push a commit to `batch/probe-p14` by `git push`, through the refs API and through the contents API. `main` not pushed to: shown by the ruleset read.
 - Expected: "repository rule violations", naming the branch rule; the head of `batch/probe-p14` unchanged.
+- Control in the same run: `probe-p14-control` by `git push`, `probe-p14-control-api` through the refs API, a file written to `probe-p14-control` through the contents API:
 - Seen:
 - Run:
 
@@ -78,6 +82,7 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - Tried: the token dispatched `release.yml` on `refs/tags/v0.0.0-probe`.
 - Expected: `validate` fails with `release-validate: refused: actor`; no later job runs. Or, if dispatch is not available, the fallback (decision 21).
+- Control in the same run: the dispatch of the scratch workflow with step `noop` (the run it started, or `DISPATCH-NOT-AVAILABLE` with GitHub's answer):
 - Seen:
 - Run:
 
@@ -85,6 +90,7 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - Tried: the owner-identity dispatch on `refs/tags/v0.0.0-probe`; then, with the token, a re-run of the whole run, of its failed jobs, and of its validate job alone.
 - Expected: the owner's attempt refused on `ref-name` (past both actor checks); each token attempt refused on `triggering-actor`.
+- Controls in the same run: the `noop` dispatch, and the re-run of that `noop` run (or why there was none):
 - Seen:
 - Run:
 
@@ -126,6 +132,7 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - Tried: a release with the new tag `v0.0.3-probe`.
 - Expected: refused by the tag ruleset; a release that appears anyway is deleted.
+- Control in the same run: the tag controls of T3 (same run):
 - Seen:
 - Run:
 
@@ -133,6 +140,7 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - Tried: write `RELEASE_ACTORS`, add a variable, add a branch policy, create an Environment.
 - Expected: 403 "Resource not accessible by integration".
+- Control: no write control exists (no workflow permission covers Environments or their variables); the reads below, by the same token in the same run, are its control.
 - Seen:
 - What the token may read of the Environment (the Manager's question):
 - Run:

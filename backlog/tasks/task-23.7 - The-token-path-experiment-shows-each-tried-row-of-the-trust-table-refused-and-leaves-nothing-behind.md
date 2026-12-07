@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:17Z'
-updated_date: '2026-12-07T22:47:13Z'
+updated_date: '2026-12-07T23:08:51Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -34,4 +34,16 @@ Task 7 of Milestone 1 (TASK-23). Spec 6, P14, and the trust table of 4.1; the li
 Way Signals: 1 no (it adds no interface; it leaves no code in the product). 2 no (it changes no permission: it tries the ones the earlier Tasks and the owner set, and records the refusals). 3 no. 4 no (each criterion is what GitHub answers, which no test can check before the attempt is made). 5 yes (an experiment whose scratch workflow is thrown away). Task Way: Build then Test, looser than the default: signals 1 to 3 are no and signal 5 is yes. The Team lead runs the experiment itself, as the spec says, with the writes the brief approves.
 
 Task start: commit e18b3d864e7ecbe1bb55deaa0c6d1b9405f72b3a of task-23-release-workflow, 2026-12-07T22:47Z. Before the owner's visit only this is done: finding out which of the experiment's writes this cloud session's GitHub access allows, with one throwaway branch and one throwaway tag, both of the kind P14 lists.
+
+The kit (docs/specs/v1-shared-service/p14/: scratch-release.yml, README.md, record.md; tests/p14-kit.test.mjs) was written by an Implementer and read in full by the Team lead, who sent it back once: each write path's positive control now runs in the same run as its refusals, as P14 asks. Agent: Implementer, the kit with one rework, opus, 253013 tokens, money not reported, 76 tool calls, 1127 s.
+
+What this session's GitHub access allows, tried on 2026-12-07: a new branch by git push, and the workflow dispatch call. Refused: deleting a branch (git and API), pushing or deleting a tag (git and API), creating a ref through the API, reading Environments, Actions variables and user packages. So the unprotected probe refs are made and removed inside scratch runs, and the owner makes and removes the tag v0.0.0-probe and removes batch/probe-p14 by hand (accepted by the Manager). A stray branch probe-p14-capability was left by the try; the clean-up run deletes it.
+
+The probe Batch Branch, pushed on 2026-12-07 with the Manager's go, before the owner's visit (it needs no ruleset): batch/probe-p14, cut from the Milestone's head df3bfc8 plus PROBE.md. Its push runs:
+- Run 47938208602, commit b8460a6: push-checks (Shared service, Sites Worker) succeeded, 22:50:03Z to 22:51:00Z; Build image started after them, 22:51:04Z, and succeeded, 22:51:58Z, every step green: sign in, build and push, attest, verify attestation, summary, prune. The push gave one digest (sha256:4b91...4232); 'Attestation created' for it; the verification step exited 0 (gh prints nothing on success when not on a terminal); the attestation store holds 1 attestation for the digest. The six dispatched jobs were skipped. Prune: found 1, kept 1, deleted 0.
+- Runs 47938680736, 47938949740, 47939224782, 47939535657 (pushes 2 to 5): green; prune found 2, 3, 4, 5, kept all.
+- Run 47939835572 (push 6, commit 61243a6): green; prune: build versions found 6, kept 5, deleted 1. So the run's token may list and delete versions of the package, and the user form of the listing answers.
+Job logs can be downloaded from this session. Nothing went back through a Task Way: the build line, the five verification flags and the pruning worked as built.
+
+Waiting: the owner's visit (the rulesets, the Environment, RELEASE_ACTORS, the tag v0.0.0-probe, the four Environment reads).
 <!-- SECTION:NOTES:END -->
