@@ -15,7 +15,7 @@ Written by the Solutions Architect on 7 December 2026, before Spec Writing, for 
 
 5. After each deploy, from GitHub Actions against the public HTTPS address: health and readiness; MCP handshake and the tool list (with `generate_video` and `list_video_models`); a missing or wrong `x-api-key` refused; `get_account`; the OpenRouter key page link; an image upload of a synthetic PNG through the upload page (proves private B2 write and read through the service); the fixture video link plays (byte range answered); `generate_video` with missing duration returns the options and submits nothing; the fixed-ID retry returns the same job.
 6. **TLS to PostgreSQL** is proven by the service refusing a production `DATABASE_URL` without TLS (see 11) and by readiness passing.
-7. **Restart check:** the deploy itself restarts the service; the smoke test then finds the smoke user's earlier job and upload still there, and a fake job accepted before the restart is completed after it.
+7. **Restart check:** the deploy itself restarts the service; the smoke test then finds the smoke user's earlier job and upload still there, and a fake job accepted before the restart is completed after it. **Narrowed by the owner on 7 December 2026 (option A), after Spec Review Round 1 (R14):** the live check proves that an earlier job is still there and completed; completion across a restart is proven by the integration tests (spec A9, A13).
 8. **Not checked live:** real job completion, real playback, storage reclamation, B2 version deletion by the service (TASK-14 proved it by hand), cost of real generation.
 
 ## The pipeline
