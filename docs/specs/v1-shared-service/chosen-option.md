@@ -26,7 +26,7 @@ Both options need one Northflank API token, stored as a GitHub Environment secre
 
 ### What Northflank's API offers for A
 
-Read from Northflank's documentation on 7 December 2026. The first Milestone checks each call against the live API before relying on it.
+Read from Northflank's documentation on 7 December 2026. Each deploy run makes its read calls first and stops before any change if one answers unexpectedly (the spec's P4 and P9, changed after Spec Review Round 2, F1: no separate preflight). Pause, resume, restart, logs and metrics calls were read from the same docs on 7 December 2026 and are in the spec's section 4.1.
 
 - **Base and auth:** `https://api.northflank.com/v1/`, `Authorization: Bearer <token>`.
 - **Point the service at an image:** `PATCH /v1/projects/{projectId}/services/deployment/{serviceId}` with `deployment.external.imagePath` set to `ghcr.io/<owner>/<repo>@sha256:<digest>`. A private image would need saved registry credentials; a public one is expected to need none (inferred from the docs, not stated).

@@ -1,6 +1,6 @@
 # Spec: Release Batch v1-shared-service
 
-**Status:** Draft Spec, written by the Solutions Architect on 7 December 2026, corrected after Round 1 on 7 December 2026. Not approved.
+**Status:** Draft Spec, written by the Solutions Architect on 7 December 2026, corrected after Round 1 and again after Round 2 on 7 December 2026. Not approved.
 
 **Approval:** pending. The approver is the owner (Feature Request path).
 
@@ -10,377 +10,296 @@
 
 | Source | What it gives | File |
 |---|---|---|
-| Statement of Intent | The outcome, user, success, constraints and scope, with the owner's yes; product option A (`generate_video` and `list_video_models` both live) | [statement-of-intent.md](statement-of-intent.md) |
+| Statement of Intent | The outcome, user, success, constraints and scope, with the owner's yes, and the change of 7 December 2026: DRAFT-7 left the batch | [statement-of-intent.md](statement-of-intent.md) |
 | Chosen Option | Stack Choice A (Actions builds the image, Northflank runs that exact image), the Library Choices, the Northflank API calls | [chosen-option.md](chosen-option.md) |
 | Assumptions Check | 17 assumptions, with the owner's answers of 7 December 2026 | [assumptions.md](assumptions.md) |
-| V1 specification | The accepted decisions, cited below by number ("D6" is Decision 6) | [V1-SPEC.md](../../V1-SPEC.md) |
-| Work Requests | DRAFT-7 (TASK-9), DRAFT-11 (TASK-13), DRAFT-12 (TASK-15) | `backlog/` |
+| V1 specification | The accepted decisions, cited below by number ("D13" is Decision 13) | [V1-SPEC.md](../../V1-SPEC.md) |
+| Work Requests | DRAFT-11 (TASK-13), DRAFT-12 (TASK-15) | `backlog/` |
+| The Manager's decisions | Decisions the Manager took on the owner's behalf | [manager-decisions.md](manager-decisions.md) |
 
 **What changes against the Statement of Intent and the confirmed assumptions:**
 
 | Was | This spec says | Why |
 |---|---|---|
-| Statement of Intent: "The job does not finish yet." | A **fake** job finishes 5 seconds after it is accepted. Real completion stays in DRAFT-8. | Assumption 2, option D: otherwise each user's one slot stays taken for good |
-| Statement of Intent: "The deploy ran only after the owner's yes." | The owner decided that the Manager gives the deploy's yes, and asks the owner only for a deploy it judges dangerous (assumption 9). **This takes effect only when the Machinery change in [the Friction Report](../../machinery-friction-inbox/2026-12-07-factory-release-keeps-every-deploy-for-the-owner.md) lands**: the factory's Release says "No role deploys on an earlier yes". Until then the owner's Deploy Approval holds for every deploy | Assumption 9, and the Manager's note to Round 1 |
-| Assumption 7: the live smoke test finds "a fake job accepted before the restart is completed after it" | **Narrowed, owner's answer of 7 December 2026 (option A).** The live check (smoke check 13) proves that a job from before the restart is still there and completed. Completion across a restart, and no second submission, are proven by integration tests A9 and A13, which stop and restart the service while a job is pending. Rejected, option B: keep the live check as written, which would pass or fail by chance, since no live restart can be made to fall inside a job's 5-second window | Round 1, R14 |
+| Statement of Intent: the batch holds DRAFT-7, "accepts generate-video jobs safely", product option A | **DRAFT-7 left the batch** (owner's choice, 7 December 2026). The live service has the tools that exist today: `get_service_info`, `get_account`, the OpenRouter key tools, `create_upload_link`, `inspect_upload`, `mobile_fixture`. No video job is accepted. Option A stands for the batch that takes DRAFT-7 | Spec Review Round 2, F14: the batch was at 10 against the Batch Size Cap of 8 |
+| Assumption 2 (option D, the fixture completer) and assumption 3 (smoke tests of retry and capacity) | **Leave with DRAFT-7**, not asked again | They describe job admission |
+| Assumption 5: the smoke tests check `generate_video` and the tool list "with `generate_video` and `list_video_models`" | The smoke checks cover today's tools (section 4.3), and add the admin boundary (V1 section 5) | DRAFT-7 left; Round 2, O5 |
+| Assumption 7: the deploy's restart; a fake job from before it is completed after it (narrowed on 7 December 2026, option A) | The job half leaves with DRAFT-7. What stays: **a `mobile_fixture` job saved before a restart or a deploy is found after it** (smoke check 10) | DRAFT-7 left; the Manager asked to keep a live persistence proof that can fail |
+| Assumption 9: the deploy starts on a push to `main`; the `production` Environment lets only `main` deploy; a manual run from `main` is allowed | **Only `workflow_dispatch` on a version tag deploys.** The Environment admits only version tags. No push deploys | Round 1, R3: `main` also receives records, Machinery changes and reverts, which must never deploy; the factory deploys the tagged commit the owner approved |
+| Assumption 9: the Manager gives the deploy's yes | **Takes effect only when the Machinery change in [the Friction Report](../../machinery-friction-inbox/2026-12-07-factory-release-keeps-every-deploy-for-the-owner.md) lands**: the factory's Release says "No role deploys on an earlier yes". Until then the owner's Deploy Approval holds for every deploy | The Manager's note to Round 1 |
+| Assumption 13: `OPENROUTER_KEY_ENCRYPTION_KEY`; the `production` Environment limited to `main` | `OPENROUTER_KEY_ENCRYPTION_SECRET`, the name `shared/src/config.ts` reads; the Environment limited to version tags | Round 1, R2 and R3 |
+| Assumption 13: the owner creates the service and the job before the first deploy | Kept, and placed in the Pre-launch Checklist: the service is created **paused** (section 4.3) | Round 2, F1 |
+
+**Where this spec departs from [the factory's Release](../../../jz-software-factory/phases/release.md)**, because this batch creates its own deploy target (the open Friction Report [2026-12-06-release-assumes-a-deploy-target-exists](../../machinery-friction-inbox/2026-12-06-release-assumes-a-deploy-target-exists.md)). The Manager records them there. Each holds for this batch's Release only:
+
+| # | Departure | Step |
+|---|---|---|
+| D-1 | The owner is part of the smoke Proof Walk: the owner creates the users (only the owner holds the admin token), enters the smoke user's token, runs the phone check (L7) and reads the spend. Release needs the owner in Deploy and Verify only when a rollback fails | Smoke Proof Walk Run |
+| D-2 | The smoke Proof Walk is four runs of the release workflow, not one script run: the deploy run's basic checks, then a full smoke run, a restart, and a full smoke run after it | Smoke Proof Walk Run |
+| D-3 | The rollback has no last live version to go back to: it pauses the service | Rollback |
+
+Every later Release of this project follows Release as written: the deploy run's smoke script is the whole smoke Proof Walk, and the owner takes no part in it.
 
 ## 2. Objective
 
-The shared service runs on Northflank in fixture mode. It is deployed through a gated pipeline, and it accepts generate-video jobs safely.
+The shared service runs on Northflank in fixture mode, deployed through a gated pipeline. It does not yet accept generate-video jobs.
 
 - **User:** the owner alone, through one test user, on Claude Android and Claude web.
 - **Why now:** every later batch needs a live service and a working pipeline, and deploy problems should show up early.
 
 ## 3. Capability Map
 
-The batch holds three capabilities. Each can be built and tested without the others; the arrows show what each needs at run time.
-
 | Module id | Responsibility | Work Request | Depends on |
 |---|---|---|---|
-| `job-admission` | The video job table, atomic admission, idempotency, the key-revision lock, OpenRouter video submission, the fixture completer, and the `generate_video` and `list_video_models` tools | DRAFT-7 | What exists today: users, keys (TASK-6), catalog (TASK-7), uploads (TASK-8) |
-| `release-pipeline` | The release workflow: checks, the image build, the migration job run, the deploy, the rollback, and the read-only check of the Northflank API | DRAFT-11 | The existing CI checks |
-| `live-service` | Deployment hardening, B2 storage in fixture mode, the live smoke script, and the setup runbook | DRAFT-12 | `release-pipeline` runs its smoke script; the script covers `job-admission` |
+| `release-pipeline` | The release workflow and the deploy script: the checks, the image build, the migration job run, the deploy, the rollback, the pause, the restart, the smoke-only run and the log watch | DRAFT-11 | The existing CI checks |
+| `live-service` | Deployment hardening, B2 storage in fixture mode, the live smoke script, and the setup runbook | DRAFT-12 | `release-pipeline` runs its smoke script |
 
-Build order: `job-admission` and `release-pipeline` in either order; `live-service` last. The first deploy is not a Milestone's work: it is this batch's Release (section 5).
+Build order: either order; each is built and tested without the other. The first deploy is not a Milestone's work: it is this batch's Release (section 5).
 
 ## 4. Behaviour
 
-### 4.1 `job-admission` (DRAFT-7)
+### 4.1 `release-pipeline` (DRAFT-11)
 
-#### Video jobs
+#### What starts a run (R3, F2, F3)
 
-- A new table holds one row per accepted video job. Its columns include: the user, the client's request ID, the request fingerprint, **the provider that holds the job (`fake` or `openrouter`)**, the resolved model and settings, the claimed upload references, the key revision the job was submitted with, the provider job ID, the state, the reason of a failure, and timestamps (accepted, state changed).
-- A unique constraint on (user, request ID). A request ID is scoped to its user: one user's request ID is invisible to another, as for the fixture jobs.
-- **States**, stored as text with a CHECK constraint:
+`.github/workflows/release.yml` has two triggers.
 
-| State | Meaning | Holds a slot | Its uploads |
-|---|---|---|---|
-| `reserved` | Admitted; not yet sent to the provider | Yes | Claimed |
-| `submitted` | The provider accepted it and returned a job ID | Yes | Claimed |
-| `submission_unknown` | It may have reached the provider: the call timed out, its answer was lost, or the process stopped while the job was `reserved` | Yes, until reconciled (DRAFT-8); in fixture mode, until the completer completes it | Claimed, kept for DRAFT-8's reconciliation |
-| `failed` | Known not to have reached the provider, or refused by it before acceptance | No | Released in the same transaction that sets the state |
-| `completed` | Finished. In this batch only the fixture completer sets it | No | Released in the same transaction that sets the state |
+| Trigger | What it does | Environment, secrets |
+|---|---|---|
+| `push` to a Batch Branch (`batch/**`), when `shared/` or the workflow changes | **Build only:** builds the image and pushes it to GHCR tagged `build-<commit SHA>`. Never pushes a version tag, never calls Northflank. It is how the image of the Release Candidate exists before Release (section 4.2, runbook) | None |
+| `workflow_dispatch` **on a version tag** (the run's ref is the tag), with the inputs below | Every Northflank action | `production` |
 
-"Released" means `UploadService.releaseConsumed`: the upload leaves the byte reservation, and the existing cleanup deletes its stored versions on its next pass (V1 D5).
-
-#### The fingerprint
-
-- SHA-256 over a canonical JSON of the **request as the user sent it**, not the resolved request, so that a change of the default model does not turn an identical retry into a conflict.
-- Canonical form: keys sorted; `prompt` exactly as sent; `model` as sent, or absent; `duration` as a number; `resolution` and `aspect_ratio` trimmed and lower-cased; `generate_audio` absent counts as `false`; `first_frame` and `last_frame` as sent, or absent; `references` in the order sent (the order reaches the provider).
-
-#### Admission (D6)
-
-The order of the checks:
-
-1. **Input shape** (the MCP tool's schema): types, lengths, the upload reference pattern. A malformed request is refused; nothing is recorded.
-2. **Request ID lookup.** If this user already has a job under the request ID: the same fingerprint returns that job as it is now, marked `replayed: true`, with no catalog check and no submission; a different fingerprint is refused as a conflict. This comes before every later check, so a stored job can always be read back.
-3. **Upload roles** (V1 D9): each reference must belong to the user and be unclaimed, and its role chosen on the upload page must match its slot (`first_frame`, `last_frame`, or a `references` entry with role `reference`). A reference used twice, in two slots or twice in `references`, is refused. Each refusal says which reference and why; nothing is recorded.
-4. **Catalog validation** (`resolveVideoRequest`, D9 and D10) and **price-setting options** (`needs_choice`, below).
-5. **A stored OpenRouter key.** None: refused, with the settings link, as the key tools do.
-
-Then one PostgreSQL transaction:
-
-6. Lock the user's row (`SELECT ... FOR UPDATE`), the row the key change locks (TASK-6).
-7. Repeat the request ID lookup; the unique constraint settles a race between two identical first calls, which then converge on one job.
-8. Count the slot-holding jobs of this user and of all users. At `MAX_CONCURRENT_PER_USER` (default 1) or `MAX_CONCURRENT_GLOBAL` (default 5): refused with a clear "at capacity" answer naming the limit; nothing recorded. The global count is serialized with a transaction-level advisory lock, so two users cannot both take the last slot.
-9. Insert the job as `reserved`, with the provider and the current key revision, and claim its uploads (`UploadService.claim`, inside the transaction).
-
-After the commit, outside the transaction:
-
-10. Read the key and the claimed images (`readClaimed`). A failure here is known to happen before any provider request: the job becomes `failed` with its reason and its uploads are released.
-11. Submit. Accepted: `submitted`, with the provider job ID. A definite refusal before acceptance: `failed`, with the refusal explained and the uploads released. A timeout or lost answer: `submission_unknown`.
-12. **Never resubmit automatically** a job that may have reached the provider (D6). A retry with the same request ID returns the stored job.
-
-**After a restart:** at startup the service marks every `reserved` job `submission_unknown`, because the process may have sent it before stopping. A late answer from an instance still shutting down may still move such a job to `submitted` or `failed`.
-
-There is no queue, no daily quota and no app spending cap (D6, TASK-9 criterion 3).
-
-#### The key-revision lock (TASK-6 hand-off)
-
-- The production `HasActiveJobs` check (now `noActiveJobs`, which always says none) becomes a query over this user's slot-holding jobs.
-- So a key change or removal is refused while the user has a `reserved`, `submitted` or `submission_unknown` job, and goes through once none is left.
-
-#### OpenRouter video submission (decision record 0001)
-
-- `shared/src/openrouter/client.ts` gains the submit call, with the client's existing protections: one fixed HTTPS base, no redirects, a timeout, no provider body in errors.
-- Request fields come from OpenRouter's API documentation: model, prompt, duration, resolution, aspect ratio, `generate_audio`, `frame_images` for first and last frames, `input_references` for reference images (D9).
-- The poll and download calls are DRAFT-8's.
-- The fake client gains the same submit call. It returns a fake job ID, never calls `fetch`, and receives the same image bytes the real one would.
-
-#### The fixture completer (assumption 2, option D)
-
-- Started only when `MEDIA_PROVIDER=fake`; never otherwise. It stops at shutdown, before the database pool closes.
-- Every 2 seconds it completes jobs whose provider is `fake`, whose state is `submitted` or `submission_unknown`, and which were accepted at least `FIXTURE_COMPLETE_AFTER_SECONDS` (default 5) ago. Completing a job and releasing its uploads is one transaction.
-- It works from the database, so a completion due while no instance ran happens after the next start.
-- It selects on the provider column, so if `MEDIA_PROVIDER` later becomes `openrouter`, no real job is ever completed by it. It lives outside the admission code, which is the same in both modes.
-- DRAFT-8's poller replaces it.
-
-#### `generate_video` tool
-
-| Input | Notes |
-|---|---|
-| `request_id` | Required. The client's ID for this request, private to the user |
-| `prompt` | Required |
-| `model` | Optional. Absent: the default for the input mode (D10) |
-| `duration`, `resolution`, `aspect_ratio`, `generate_audio` | Optional |
-| `first_frame`, `last_frame` | Optional upload references (`mmup_...`) |
-| `references` | Optional list of upload references |
-
-| Outcome | Reply |
-|---|---|
-| Malformed input, wrong upload role, a reference used twice, or a model or setting the catalog does not confirm | A refusal saying what is wrong; for catalog refusals, the compatible models (D9, D10). Nothing recorded or submitted |
-| **Duration or resolution missing** | `needs_choice`: the model's allowed durations and resolutions, an instruction to ask the user, and to send the confirmed request under a **new** request ID. Nothing recorded or submitted. The provider never chooses a price-setting option |
-| Aspect ratio missing | Accepted; the reply says the provider chose it |
-| `generate_audio: false` on a model that always includes audio | Accepted; the reply says a silent result is not guaranteed (TASK-7 review note) |
-| Same request ID, same inputs | The stored job, its current state, `replayed: true` |
-| Same request ID, different inputs | A conflict refusal |
-| At capacity | A clear refusal naming the limit; nothing recorded |
-| No stored key | A refusal with the settings link |
-| Accepted | The request ID, state, model and settings, `replayed: false`, and that a retry with the same request ID shows the job's current state. A full status and history tool comes with DRAFT-8 |
-
-The tool's description tells Claude to ask the user for duration and resolution rather than guess.
-
-#### `list_video_models` tool
-
-- Read-only; needs no OpenRouter key (the catalog is public).
-- Lists each model in the catalog with its input modes, durations, resolutions, aspect ratios and audio support, and marks the default model of each input mode.
-- Optional filter by input mode.
-- In fixture mode it lists the fake catalog and its fixture defaults.
-
-#### TASK-9's deferred health-review items
-
-| Item | In this batch |
-|---|---|
-| 1. `db/errors.ts` with one `pgErrorCode` helper that walks `DrizzleQueryError.cause`, replacing the hand casts in `users/service.ts` and `logger.ts` | Yes: admission reads the unique-constraint violation of step 7 through it |
-| 2. Services accept a transaction executor | Yes: the job service and `UploadService.claim` take the admission transaction |
-| 3. Status enums stored as text with a CHECK | Yes: the job states above |
-| 4. Refusals thrown as exposed `AppError` | Yes: every refusal above |
-
-### 4.2 `release-pipeline` (DRAFT-11)
-
-#### What starts a deploy (R3)
-
-A deploy runs only from **`workflow_dispatch`** of `.github/workflows/release.yml`, started by the Release Engineer in Release's Deploy Step (or Rollback Step), with two inputs:
-
-| Input | Rule |
-|---|---|
-| `version` | A version tag. Must match `^v[0-9]+\.[0-9]+\.[0-9]+$`, must exist, and its commit must be on `main` (`git merge-base --is-ancestor`). Otherwise the run stops before any job needs a secret |
-| `mode` | `deploy` or `rollback` |
-
-- No `push` trigger deploys. A records-only, Machinery, settings or revert push to `main` never builds or deploys; neither does a pull request.
+- The run's ref is the version. There is no `version` input. Before any job that uses a secret, a first job checks that `github.ref_type` is `tag`, that `github.ref_name` matches `^v[0-9]+\.[0-9]+\.[0-9]+$`, and that the tag's commit is on `main` (`git merge-base --is-ancestor`). Otherwise the run stops.
+- A run on a tag uses **that tag's** `release.yml` and scripts. A rollback is dispatched on the tag of the version it goes back to, and so runs that version's own workflow.
+- The `production` Environment admits only refs matching `v*.*.*` tags, and has no required reviewer.
 - Inputs reach steps only through `env:`, never interpolated into a `run:` line.
-- A third mode, `build`, may run from any branch: it runs the checks and the build only, uses no Environment and no secret, and never calls Northflank. It exists so that the GHCR package can be made public before the first deploy (see the runbook).
+- No push or pull request ever reaches the `production` Environment.
+
+| Input | Values | Used by |
+|---|---|---|
+| `mode` | `deploy`, `rollback`, `pause`, `restart`, `smoke`, `logs` | All |
+| `checks` | `basic` or `full` (default `full`) | `deploy`, `rollback`, `smoke` |
+| `persist_from` | Empty, or a version tag: the version whose persistence job smoke check 10 must find | `deploy`, `rollback`, `smoke` |
+
+`checks: full` with no smoke token in the Environment fails at once; it never falls back to `basic`.
 
 #### `mode: deploy`
 
 ```mermaid
 flowchart LR
-    Tag["Version tag on main"] --> Checks["CI checks on the tag"]
-    Checks --> Build["Build, push to GHCR, take the digest"]
-    Build --> Read["Read and print the current digest"]
+    Tag["Dispatch on the version tag"] --> Checks["CI checks on the tag's commit"]
+    Checks --> Build["Build, push, take the digest"]
+    Build --> Read["Read calls: service, job, runs"]
     Read --> Migrate["Migration job on the new digest"]
-    Migrate -->|SUCCESS| Patch["Point media-mcp at the new digest"]
-    Patch -->|COMPLETED| Smoke["Live smoke script"]
-    Migrate -->|other| Stop["Stop: service untouched"]
+    Migrate -->|SUCCESS| Patch["Point media-mcp at the digest; resume"]
+    Patch -->|COMPLETED| Smoke["Smoke script"]
+    Read -->|unexpected answer| Stop["Stop: nothing changed"]
+    Migrate -->|other| Stop
     Patch -->|FAILED or timeout| Fail["Fail the run"]
     Smoke -->|fail| Fail
 ```
 
-1. **Checks** on the tagged commit: the CI jobs, reused through `workflow_call` (see "CI coexistence").
-2. **Build** one image from `shared/Dockerfile`; push it to GHCR tagged with the version and the commit SHA; take its digest. Only this job has `packages: write`.
-3. **Deploy job**, in the `production` GitHub Environment (only version tags on `main` may deploy; no required reviewer). Permissions: `contents: read`. The Northflank secrets are given to the deploy-script steps only.
-4. The script `scripts/northflank-deploy.mjs` (Node's `fetch`):
-   1. Refuses to start while a migration job run is still active.
-   2. Reads and prints the digest the service runs now: the rollback target.
-   3. Runs the migration job on the new digest with the command `node dist/db/migrate.js`; polls until `SUCCESS` or `FAILED`, for at most 10 minutes. Anything but `SUCCESS` stops the run; the service is not touched.
-   4. Points the `media-mcp` service at the new digest; polls until the deployment is `COMPLETED`, for at most 10 minutes. `FAILED` or a timeout fails the run.
-5. **Smoke**: `shared/scripts/smoke-live.mjs` with the smoke secrets only (section 4.3).
-6. The run's summary lists: the version, the new and the previous digest, the migration job's applied-migration count (the schema state), and each smoke check's pass or fail.
+1. **Checks** on the tag's commit (`github.sha`): the CI jobs, reused through `workflow_call`.
+2. **Build** one image from `shared/Dockerfile`, with the label `org.opencontainers.image.revision` set to the commit SHA; push it to GHCR tagged with the version; take the digest from the build's own output. Only this job has `packages: write`.
+3. **Deploy job**, in the `production` Environment, `contents: read`. The Northflank secrets reach the deploy-script steps only. The script `scripts/northflank-deploy.mjs` (Node's `fetch`):
+   1. **Read calls first** (R5, F1): get the service and its current image, get the job, list the job's runs. A missing field or an unexpected status stops the run before anything changes. These are the calls a separate preflight would have made.
+   2. Refuses to go on while a migration job run is still active.
+   3. Prints the digest the service runs now: the rollback target.
+   4. Runs the migration job on the new digest with the command `node dist/db/migrate.js`; polls until `SUCCESS` or `FAILED`, for at most 10 minutes. Anything but `SUCCESS` stops the run; the service is not touched.
+   5. Points `media-mcp` at the new digest (`PATCH .../services/deployment/{s}`), then resumes it (`POST .../services/{s}/resume`); a 409 "not paused" answer is success. Polls until the deployment is `COMPLETED`, for at most 10 minutes. `FAILED` or a timeout fails the run.
+4. **Smoke**: `shared/scripts/smoke-live.mjs` with the `checks` and `persist_from` inputs and the smoke secrets only (section 4.2).
+5. **Summary**: the version, the new and the previous digest, the schema state, and each smoke check's pass or fail. **The schema state** is the tag of the last entry in `shared/migrations/meta/_journal.json` at the deployed commit, read from the checkout (F8). Nothing is read from the job's logs.
 
-#### `mode: rollback`
+#### `mode: rollback` (F3)
 
-- The `version` is the version to go back to (the last live one).
+- Dispatched on the tag of the last live version.
 - No checks, no build and **no migration**: the schema stays where the later migrations left it, and the older image must accept it (D13: migrations keep compatibility with the preceding version; no automatic database rollback).
-- Resolves the GHCR image of that version tag to its digest, then steps 4.2 and 4.4 and the smoke script, as in `deploy`.
-- Who runs it and when is Release's [Rollback](../../../jz-software-factory/phases/release.md#rollback) Step, by the rollback plan: on a failed deploy, a failing smoke check or an error in the log watch. The Bug Report and telling the owner follow that Step. The run's summary gives the schema state for the report.
+- Resolves the GHCR image tagged with that version to its digest, reads its `org.opencontainers.image.revision` label, and **refuses unless it equals the tag's commit**. A moved GHCR tag cannot deploy code that was not the tagged, checked commit.
+- Then the read calls, steps 3.3 and 3.5 of `deploy`, and the smoke script.
 
-#### CI coexistence (R4)
+#### `mode: pause` (F4)
+
+- The rollback of a first Release, when no live version exists to go back to. Dispatched on the failed version's tag.
+- Pauses `media-mcp` (`POST .../services/{s}/pause`). The schema stays.
+- Done when the public `/healthz` stops answering 200 within 2 minutes; otherwise the run fails, and the rollback has failed.
+
+#### `mode: restart`, `mode: smoke`, `mode: logs` (F5)
+
+| Mode | What it does |
+|---|---|
+| `restart` | Restarts `media-mcp` (`POST .../services/{s}/restart`), then polls until the deployment is `COMPLETED` and the public `/readyz` answers ready, for at most 5 minutes; otherwise the run fails |
+| `smoke` | Runs only the smoke script, with `checks` and `persist_from` |
+| `logs` | **The log watch.** Waits the Release Log Watch Window (15 minutes) from the run's start, then reads the service's runtime logs for that window (`GET .../services/{s}/logs`) and its memory (`GET .../services/{s}/metrics`). It prints only: the number of log lines at level `error` or above, the time of each, and the peak memory use in percent. Never a log line's text. More than zero errors fails the run |
+
+#### What the deploy script prints (O4)
+
+Only its own messages, HTTP status codes, digests, statuses and counts. **Never** a Northflank response body or error body, a token, or a project, service or job ID.
+
+#### CI coexistence (R4, O1)
 
 - `ci.yml` keeps its pull-request and push triggers and gains `workflow_call`.
-- Its concurrency group becomes `ci-${{ github.workflow }}-${{ github.ref }}`, so a call from `release.yml` (whose workflow name differs) never shares a group with a CI run; and `cancel-in-progress` is true only for pull requests, so a run on `main` or a called run is never cancelled.
-- `release.yml` has its own group `release` with `cancel-in-progress: false`: releases queue, never overlap, never cancel each other.
+- Its concurrency group becomes `ci-${{ github.workflow }}-${{ github.ref }}`, so a run called from `release.yml` never shares a group with a CI run; `cancel-in-progress` is true only for pull requests.
+- `release.yml` has its own group `release` with `cancel-in-progress: false`: two releases never run at once. GitHub keeps one pending run per group, so a third dispatch replaces the pending one; the Release Engineer dispatches one run at a time and waits for it.
 
-#### Northflank API check (R5)
+#### The Northflank token
 
-- Before the deploy script relies on them, the `release-pipeline` Milestone checks the calls it uses against the live API, read-only: get the service (and its current image), get the job, list the job's runs.
-- The script's `preflight` command makes those calls. The owner's Northflank token is loaded from an ignored file into that one process, never printed; the Manager runs it with the owner's go, as the B2 proof of TASK-14 was run.
-- What is recorded: the response fields the script reads, with no identifier, in the Milestone's evidence; the script's mocked API in its tests follows them.
-- The calls that change things (run the job, change the image) are first used in Release; they are tested against the mocked API built from the docs and the preflight.
+- Entered by the owner as a `production` Environment secret. It takes a team role (Northflank has no per-project token) limited to: view and update the service, pause, resume and restart it, view its logs and metrics, view and run the job.
+- Only the `production` Environment's runs use it. No role holds it outside GitHub.
 
 #### Rules
 
 - **Never** a paid OpenRouter call (D13): the live service runs with `MEDIA_PROVIDER=fake`, and the workflow holds no OpenRouter key.
-- **Secrets** of the `production` Environment, entered by the owner: the Northflank API token, the project, service and job IDs, the service's public origin, the smoke user's MCP token. None is printed.
+- **Secrets** of the `production` Environment, entered by the owner: the Northflank token, the project, service and job IDs, the service's public origin, the smoke user's MCP token. None is printed.
 
-### 4.3 `live-service` (DRAFT-12)
+### 4.2 `live-service` (DRAFT-12)
 
 #### B2 storage in fixture mode (R1)
 
 - `loadConfig` builds the upload storage settings whenever the S3 variables are present, in either provider mode (today only with `MEDIA_PROVIDER=openrouter`).
 - `createUploadObjectStore` uses the S3 store whenever storage settings exist, and the in-memory store only in fixture mode **without** them (local development and CI).
-- So the live service, in fixture mode with the storage secret group attached, writes, reads and deletes uploads in private B2, as assumption 5, TASK-15's criterion 1 and V1 section 5 ask.
+- So the live service, in fixture mode with the storage secret group attached, writes and reads uploads in private B2 (assumption 5, TASK-15's criterion 1, V1 section 5).
 
 #### Deployment hardening
 
 | Change | Detail |
 |---|---|
-| TLS-only database in production | In the shared base config, so both `loadConfig` and `loadMigrationConfig` (the service and the migration job) apply it. With `NODE_ENV=production`, startup refuses a `DATABASE_URL` whose `sslmode` is not `verify-full`. The local Compose stack opts out with `DATABASE_ALLOW_PLAINTEXT=true`, set only in `compose.yaml`; the runbook forbids it on Northflank |
-| The addon's certificate | If the addon's certificate does not verify against the system's certificate authorities, an optional runtime secret `DATABASE_CA_CERT` (PEM) is passed to the database driver as its trusted authority. Which case holds is found at the first connection in Release; either way the connection is verified, never trusted blindly |
+| TLS-only database in production (F10) | In the shared base config, so the service's `loadConfig` and the migration entry point's `loadMigrationConfig` both apply it. With `NODE_ENV=production`, startup refuses a `DATABASE_URL` whose `sslmode` is not `verify-full`, unless `DATABASE_ALLOW_PLAINTEXT=true`, which is set only in `compose.yaml` and which the runbook forbids on Northflank. **The TLS options are built explicitly:** the `ssl*` parameters are removed from the URL given to `pg.Pool`, and the pool gets `ssl: { rejectUnauthorized: true }`, plus `ca` when the optional secret `DATABASE_CA_CERT` (PEM) is set. So a parsed URL can never drop the CA. Whether the addon's certificate needs that CA is found at the first connection in Release; either way the connection is verified |
 | Pinned base images | Every `FROM` in `shared/Dockerfile` names its image by digest |
 | `/readyz` | Answers ready or not ready, with no reason in the public body; the reason goes to the log |
 
 Not in scope: an app rate limiter (assumption 12).
 
-#### The setup runbook, `docs/DEPLOY.md`
-
-What the owner sets up once, and where. No identifier, address or secret goes into the repository; they live in `.local/DEPLOYMENT.md`.
-
-| When | Step |
-|---|---|
-| Delivery, after `release-pipeline` merges | Create the Northflank API token on a team role limited to what the deploy needs (Northflank has no per-project token), for the preflight |
-| Release, Pre-launch Checklist | Run `release.yml` with `mode: build` once; make the GHCR package public (GitHub makes a new package private) |
-| Release, Pre-launch Checklist | Create the `media-mcp` service from the public image, with its port, health check (`/healthz`), readiness check (`/readyz`) and plan; and the migration job `media-mcp-migrate` on the same image |
-| Release, Pre-launch Checklist | Link the PostgreSQL addon's `DATABASE_URL` (with `sslmode=verify-full`) to both; attach the storage secret group to the service only |
-| Release, Pre-launch Checklist | Enter the runtime secrets through a private flow: `ADMIN_BEARER_TOKEN`; `OPENROUTER_KEY_ENCRYPTION_SECRET` (32 bytes, standard base64); `PLAYBACK_SIGNING_SECRET`. Set `MEDIA_PROVIDER=fake`, `PUBLIC_ORIGIN` (the service's HTTPS address). Never set `DATABASE_ALLOW_PLAINTEXT` |
-| Release, Pre-launch Checklist | Create the GitHub `production` Environment (version tags only) and its secrets |
-| Release, after the first deploy | Create the smoke user with the admin endpoints; store a dummy key for it through the settings page; enter its MCP token as an Environment secret. The first deploy's smoke run therefore runs checks 1 to 3 only, and the rest are run again once the user exists |
-
-The smoke user's dummy key: in fixture mode the fake accepts any key of the form `sk-or-v1-` followed by 16 or more letters and digits. It is not a real key.
-
 #### The live smoke script, `shared/scripts/smoke-live.mjs`
 
-Run by the deploy job against the public HTTPS address, as the smoke user. It **prints only each check's name and pass or fail**: never a reply body, a URL or an assertion diff; every link it receives is masked (`::add-mask::`) before anything else happens (R15).
+Run by `release.yml` against the public HTTPS address, as the smoke user. It **prints only each check's name and pass or fail**: never a reply body, a URL or an assertion diff, and every link it receives is masked (`::add-mask::`) before anything else happens (R15). It uses only Node's built-ins.
 
-| # | Check |
-|---|---|
-| 1 | `/healthz` and `/readyz` answer OK over HTTPS |
-| 2 | MCP handshake; the tool list includes `generate_video` and `list_video_models` |
-| 3 | A missing or wrong `x-api-key` is refused |
-| 4 | `get_account` returns the smoke user |
-| 5 | The OpenRouter key status answers, and the settings link is returned |
-| 6 | `create_upload_link`, then an upload of a synthetic PNG as first frame through the upload page; `inspect_upload` sees it (B2 write) |
-| 7 | `mobile_fixture`'s playback link answers a byte-range request with 206 |
-| 8 | `list_video_models` lists the fake catalog (proves fixture mode) |
-| 9 | `generate_video` without duration returns `needs_choice`; the same incomplete request sent again returns `needs_choice` again, not a stored job (nothing was recorded) |
-| 10 | `generate_video` with the upload as first frame, under a fresh request ID, is accepted (B2 read) |
-| 11 | Right after check 10, a request under another fresh ID is refused as at capacity. If more than 4 seconds passed since check 10's acceptance, the check is inconclusive and runs again after the next completion, at most twice |
-| 12 | A retry of check 10's request returns the same job with `replayed: true`; within 10 seconds it is `completed`; then a new request is accepted |
-| 13 | **Persistence.** Each run ends by submitting a text-only job under the request ID `smoke-persist-<version>`, with fixed inputs. When the workflow names a previous version (the last version tag before this one on `main`), the run first retries `smoke-persist-<previous version>` with the same fixed inputs: it passes only with `replayed: true` and state `completed`. A missing job fails, because the retry would come back `replayed: false`. On the first Release no previous version exists, which the workflow knows from the tags, not from the database |
+| # | Check | `basic` | `full` |
+|---|---|---|---|
+| 1 | `/healthz` and `/readyz` answer OK over HTTPS; the `/readyz` body has no reason | Yes | Yes |
+| 2 | A missing or wrong `x-api-key` on `/mcp` is refused | Yes | Yes |
+| 3 | `/admin/users` refuses a request with no token | Yes | Yes |
+| 4 | `/admin/users` refuses the smoke user's MCP token (O5) | | Yes |
+| 5 | MCP handshake; the tool list is exactly today's tools (section 1) | | Yes |
+| 6 | `get_service_info` reports `provider_mode: fake` | | Yes |
+| 7 | `get_account` answers for the smoke user | | Yes |
+| 8 | The OpenRouter key status answers, with the settings link | | Yes |
+| 9 | `create_upload_link`, then an upload of a synthetic PNG through the upload page; `inspect_upload` sees it with its size and type (B2 write) | | Yes |
+| 10 | **Persistence.** When `persist_from` is set, `mobile_fixture` `lookup` of `smoke-persist-<persist_from>` must return the job with the fixed smoke prompt; an unknown request ID fails the check. Then `submit` of `smoke-persist-<this version>` with the fixed prompt (a rerun of the same version gets the same job back) | | Yes |
+| 11 | `mobile_fixture` `submit` under `smoke-run-<run ID>`; its playback link answers a byte-range request with 206 | | Yes |
+
+- A request ID holds no dots (`^[A-Za-z0-9_-]{1,80}$`), so a version is written with underscores: `smoke-persist-v1_0_0`.
+- `persist_from` is the last live version, which passed its own full smoke run, so its job exists. A wiped or wrong database fails check 10.
 
 Not checked live: real job completion, real playback, the storage deletion done by the cleanup pass (the integration tests prove it), B2 version deletion (proved by hand in TASK-14), real-generation cost.
 
-## 5. Where each criterion is proven (R5)
+#### The setup runbook, `docs/DEPLOY.md`
 
-| Where | Who | What |
+What the owner sets up, and in which Step. No identifier, address or secret goes into the repository; they live in `.local/DEPLOYMENT.md`. The Manager takes each owner step to the owner; the Release Engineer records each Pre-launch item as passed when the owner says it is done, and checks what it can see itself (the Environment's rule and secret names through the GitHub API, never values).
+
+| Step of Release | Who | What |
 |---|---|---|
-| Delivery: a Milestone's tests and review | The Milestone's Team lead and Engineers | Every criterion marked **D** below |
-| Delivery: the preflight | The Manager, with the owner's go and token | P9 |
-| Release: the smoke Proof Walk | The Release Engineer, by the deploy run and the owner's phone check | Every criterion marked **R** |
-| Release Reporting | The Manager | The record of resources and cost (L8), written in a pull request that holds records only, after the Release |
+| Pre-launch Checklist (item 3) | The owner | Make the GHCR package public. It exists once `release.yml` is on the Batch Branch: the Batch Branch's build run pushed `build-<SHA>` (GitHub makes a new package private) |
+| Pre-launch Checklist (item 3) | The owner | In Northflank: create the team role and the API token (section 4.1); create the job `media-mcp-migrate` (manual runs only) from the Release Candidate's `build-<SHA>` image; create the service `media-mcp` from the same image, with its port, health check (`/healthz`) and readiness check (`/readyz`), and **pause it at once**, before anything is linked to it. Nothing is served before the deploy |
+| Pre-launch Checklist (item 3) | The owner | Link the PostgreSQL addon's `DATABASE_URL` (with `sslmode=verify-full`) to the service and the job; attach the storage secret group to the service only; enter the runtime secrets through a private flow: `ADMIN_BEARER_TOKEN`, `OPENROUTER_KEY_ENCRYPTION_SECRET` (32 bytes, standard base64), `PLAYBACK_SIGNING_SECRET`; set `MEDIA_PROVIDER=fake` and `PUBLIC_ORIGIN`. Never `DATABASE_ALLOW_PLAINTEXT` |
+| Pre-launch Checklist (item 3) | The owner | Create the GitHub `production` Environment (version tags only, no reviewer) with the Northflank token, the project, service and job IDs, and the public origin |
+| Smoke Proof Walk Run, first Release only (D-1) | The owner | Create the owner's own user and the smoke user with `POST /admin/users`, from the owner's machine; enter the smoke user's MCP token as an Environment secret; then the phone check (L7) and the spend reading (L8) |
 
-The smoke Proof Walk of this batch's Release is: the deploy run's smoke script (checks 1 to 3 at once, all 13 after the smoke user exists), then a restart of the service through Northflank and a second smoke run (check 13 against this version's persistence job), then the owner's phone check.
+The smoke user needs no OpenRouter key: no check stores or uses one.
+
+## 5. The Release of this batch, Step by Step (F1, F5, F6)
+
+Every action has a role that may do it, the credential it uses, and the Step it sits in. "Dispatch" means the Release Engineer starts `release.yml` on the version tag with the given inputs, through the GitHub API; it holds no Northflank or admin credential.
+
+| Step | Who | Action | Credential |
+|---|---|---|---|
+| Delivery, `release-pipeline` Milestone merged | (automatic) | The Batch Branch's push runs the build-only trigger | `GITHUB_TOKEN`, `packages: write` |
+| Release Candidate Cut | Release Engineer | The checks are green on the last commit; its build run pushed `build-<SHA>` | none |
+| Pre-launch Checklist | The owner, through the Manager | The runbook's Pre-launch rows | The owner's accounts |
+| Pre-launch Checklist | Release Engineer | Items 1 to 5. Item 2: the six existing migrations and nothing else run on an empty database; the rollback plan says the schema stays. Item 4: the smoke script, whose proofs L5 showed able to fail. Item 5: no version tag exists yet, so no live version | none |
+| Release Notes, Rollback Plan Writing | Release Engineer | The release notes list every run the yes covers: the deploy, the smoke, restart and logs runs of section 5, and the rollback plan's `pause`. The rollback plan: trigger, `pause`, "done when `/healthz` stops answering", the schema stays, Bug Report | none |
+| Release Candidate Examination | Manager | As Release says | none |
+| Deploy Decision | The owner (until the Machinery change; section 1) | The yes, covering the runs the release notes list | none |
+| Version Tagging | Release Engineer | Tags the Release Candidate's last commit `v1.0.0` (the version the owner approved) | Push rights |
+| Batch Branch Merge | Manager | As Release says | Pre-approved merge after the yes |
+| Deploy | Release Engineer | Dispatch `mode: deploy, checks: basic` (no smoke user exists yet) | `production` Environment |
+| Smoke Proof Walk Run (D-1, D-2) | The owner, through the Manager | Creates the users, enters the smoke token, runs the phone check (L7), reads the spend (L8) | The owner's admin token and accounts |
+| Smoke Proof Walk Run | Release Engineer | Dispatch `mode: smoke, checks: full`; then `mode: restart`; then `mode: smoke, checks: full, persist_from: v1.0.0`. A failing run, or a failing phone check, is a failing proof | `production` Environment |
+| Log Watch | Release Engineer | Dispatch `mode: logs`; the run's result is the watch | `production` Environment |
+| Rollback (D-3), only on a listed failure | Release Engineer | Dispatch `mode: pause` on `v1.0.0`; the run passes once `/healthz` stops answering. The Bug Report as Release says. A failing `pause` goes to the Manager, which takes it to the owner | `production` Environment |
+| Release Reporting | Manager | The closing report, with L8's numbers: the peak memory from the logs run and the spend the owner read | none |
+
+**Every later Release** (not this batch's): the deploy run is `mode: deploy, checks: full, persist_from: <last live version>`, which is the whole smoke Proof Walk; the rollback is `mode: rollback` dispatched on the last live version's tag.
 
 ## 6. Success criteria
 
-"Integration" means Vitest against a real PostgreSQL 18; "unit" means Vitest without a database; `node --test` is the repository root's test runner.
-
-### `job-admission`
-
-| ID | Criterion | How it is tested | Where |
-|---|---|---|---|
-| A1 | The per-user and global limits hold under concurrency: parallel admissions over the limit admit exactly the limit | Integration: parallel calls on separate connections, per user and across users | D |
-| A2 | Concurrent identical first calls converge on one job; a different input under one ID is refused; the fingerprint follows its canonical form (an omitted and an explicit `generate_audio: false` match; a changed default model does not turn a retry into a conflict) | Integration: parallel identical calls; changed prompt; the canonical-form cases | D |
-| A3 | A timeout or lost answer leaves `submission_unknown` holding its slot; no retry or restart submits it again | Integration with a fake that times out, then drops its answer; a retry and a restart; the fake's submit count stays 1 | D |
-| A4 | A definite refusal, or a failure before any provider request (key read, image read), sets `failed` with its reason and releases the uploads in the same transaction | Integration with a refusing fake, and with a failing image read | D |
-| A5 | A key change is refused while the user has a slot-holding job, and a concurrent admission and key change serialize | Integration | D |
-| A6 | The real client's submit sends the documented fields, refuses redirects, times out, and keeps the provider body out of its errors | Unit with a mocked `fetch` | D |
-| A7 | Text, first and last frame, and reference requests reach the provider with the right fields and bytes; a role mismatch and a reference used twice are refused with nothing recorded | Integration with the fake recording what it received | D |
-| A8 | Missing duration or resolution returns `needs_choice` with the model's options and records nothing; the provider never chooses either | Integration through the MCP tool | D |
-| A9 | The fixture completer completes fake jobs after the delay, frees the slot and releases the uploads in one transaction, completes a job that came due while the service was stopped, never touches a job whose provider is `openrouter`, and never starts with `MEDIA_PROVIDER=openrouter` | Integration with a shortened delay and a stop and restart; a unit test of the startup wiring | D |
-| A10 | `list_video_models` lists the catalog's models, options and defaults, and filters by input mode | Integration through the MCP tool, on the test catalog fixture | D |
-| A11 | No app spending cap, daily quota or queue exists | Review of the admission code; no such setting in `config.ts` | D |
-| A12 | One user cannot see, retry or conflict with another user's request ID | Integration: two users with the same request ID | D |
-| A13 | A `reserved` job found at startup becomes `submission_unknown`; in fixture mode the completer then completes it | Integration: a job left `reserved` by stopping the service between commit and submit; restart | D |
-| A14 | A stored job is returned on retry even after its model leaves the catalog | Integration: retry after the test catalog drops the model | D |
+"Integration" means Vitest against a real PostgreSQL 18 (CI's "Shared service" job); "unit" means Vitest without a database (the same job); `node --test` is the repository root's test runner, which CI's "Sites Worker" job runs through the root's `npm test`. **D**: proven in Delivery, in a Milestone's tests and review. **R**: proven in Release, by the run or step named.
 
 ### `release-pipeline`
 
 | ID | Criterion | How it is tested | Where |
 |---|---|---|---|
-| P1 | No push or pull request deploys: only `workflow_dispatch` with a valid version tag on `main` reaches the deploy job | The workflow's triggers; `node --test` of the input validation (bad pattern, unknown tag, tag not on `main`); the first pull request's run shows no build or deploy | D |
-| P2 | The image is built only after every check passes on the tagged commit, and deployed by its digest | The workflow's `needs:`; the deploy run's log | D, R |
-| P3 | A migration run that does not end in `SUCCESS` stops the release before the service changes; a run still active blocks a new release | `node --test` with a mocked API returning `FAILED`, a timeout, and an active run: no service update call is made | D |
-| P4 | A rollout that ends `FAILED` or times out fails the run; the previous digest is read and printed before the service changes | `node --test` with a mocked API; the call order is asserted | D |
-| P5 | Releases never overlap or cancel each other, and a release's called checks never share a concurrency group with a CI run | The workflow files' `concurrency` settings | D |
-| P6 | Least privilege: `contents: read`; `packages: write` in the build job only; the Northflank token only in the deploy-script steps; only version tags may use the `production` Environment | The workflow file; the Environment's rule | D |
-| P7 | No step can make a paid OpenRouter call | The workflow holds no OpenRouter key; smoke check 8 shows fixture mode live | D, R |
-| P8 | `mode: rollback` deploys the earlier version's image by digest, without checks, build or migration, then runs the smoke script | `node --test` of the rollback path with a mocked API | D |
-| P9 | The read-only Northflank calls the script uses answer as the script expects | The preflight against the live API; the fields recorded in the Milestone's evidence | D |
-| P10 | Inputs reach steps only through `env:`; an invalid `version` stops the run before any secret is used | The workflow file; `node --test` of the validation | D |
+| P1 | No push or pull request reaches the `production` Environment; a Batch Branch push only builds and pushes `build-<SHA>`; only a dispatch on a valid version tag whose commit is on `main` runs a Northflank action | The workflow's triggers and job conditions; `node --test` of the ref validation (a branch ref, a bad pattern, a tag not on `main`) | D |
+| P2 | The image is built only after every check passes on the tag's commit, carries that commit in its revision label, and is deployed by the digest the build returned | The workflow's `needs:` and `workflow_call` inputs; the deploy run's summary | D, R |
+| P3 | A migration run that does not end in `SUCCESS` stops the run before the service changes; a run still active blocks a new one | `node --test` with a mocked API returning `FAILED`, a timeout, and an active run: no service update call is made | D |
+| P4 | The read calls come first, and an unexpected answer stops the run before any change; the previous digest is printed before the service changes; a rollout that ends `FAILED` or times out fails the run; a paused service is resumed after the image change, and a 409 "not paused" counts as success | `node --test` with a mocked API; the call order is asserted | D |
+| P5 | Two releases never run at once, a running release is never cancelled, and a release's called checks never share a concurrency group with a CI run | The workflow files' `concurrency` settings | D |
+| P6 | Least privilege: `contents: read`; `packages: write` in the build jobs only; the Northflank token only in the deploy-script steps; only version tags may use the `production` Environment | The workflow file; the Environment's rule, read through the GitHub API in the Pre-launch Checklist | D, R |
+| P7 | No step can make a paid OpenRouter call | The workflow holds no OpenRouter key; smoke check 6 shows fixture mode live | D, R |
+| P8 | `mode: rollback` deploys the earlier version's image by digest, without checks, build or migration, and refuses an image whose revision label is not the tag's commit | `node --test` of the rollback path with a mocked API and registry, including a mismatched label | D |
+| P9 | The calls the script uses answer as it expects on the live API | The deploy run's read calls, which stop the run before any change otherwise | R |
+| P10 | Inputs reach steps only through `env:`; an invalid ref stops the run before any secret is used | The workflow file; `node --test` of the validation | D |
+| P11 | `pause` passes only once `/healthz` stops answering; `restart` waits for readiness; `logs` prints only counts, times and memory percent, and fails on any error line | `node --test` with a mocked API and a mocked origin, including a log line holding a fake token that must not appear in the output | D |
+| P12 | The script never prints a response or error body, a token or an ID | `node --test`: mocked error bodies and IDs carry a marker string; the captured output never contains it | D |
+| P13 | The summary's schema state is the last migration tag of the deployed commit's journal | `node --test` of the summary with a fixture journal | D |
 
 ### `live-service`
 
 | ID | Criterion | How it is tested | Where |
 |---|---|---|---|
-| L1 | Production startup, of the service and of the migration entry point, refuses a `DATABASE_URL` without `sslmode=verify-full`, unless `DATABASE_ALLOW_PLAINTEXT=true`; `DATABASE_CA_CERT` reaches the driver when set | Unit tests of both config loaders; the Compose smoke test (`pnpm run smoke:compose`) still starts | D |
-| L2 | Every `FROM` in the Dockerfile is pinned by digest | A check in CI that fails on an unpinned `FROM` | D |
+| L1 | Production startup, of the service and of the migration entry point, refuses a `DATABASE_URL` without `sslmode=verify-full`, unless `DATABASE_ALLOW_PLAINTEXT=true`. For a verify-full URL, the options given to `pg.Pool` hold a URL with no `ssl*` parameter and `ssl: { rejectUnauthorized: true }`, plus `ca` when `DATABASE_CA_CERT` is set | Unit tests of both config loaders and of the pool options builder; the Compose smoke test (`pnpm run smoke:compose`) still starts | D |
+| L2 | Every `FROM` in the Dockerfile is pinned by digest | A check in `pnpm run lint` (CI's "Shared service" job) that fails on an unpinned `FROM`, shown failing on a fixture | D |
 | L3 | Public `/readyz` gives no reason | Integration test of the route | D |
 | L4 | In fixture mode with storage settings, uploads go to the S3 store; without them, to the in-memory store | Unit tests of the config and the store selection | D |
-| L5 | The smoke script prints no reply body, URL or diff, and masks every link | `node --test` of the script against a local service: its output holds only check names and results | D |
-| L6 | The smoke script, all 13 checks, passes against the live service, and again after a restart | The deploy run's logs in Release | R |
-| L7 | The owner's phone check passes, with Claude connected straight to the Northflank address: the account, the key page, an image upload, the fixture video link, a generate request with the duration question, and a retry | The owner, recorded in Release's smoke Proof Walk result | R |
-| L8 | Resource use (memory especially), free-plan fit and the observed spend are recorded, dated, with no identifier | A records-only pull request after the Release, updating `docs/NORTHFLANK-AND-B2.md` | R |
+| L5 | The smoke script prints only check names and results, masks every link, and each check can fail | Integration spec `shared/tests/integration/smoke-live.spec.ts`: it starts the app in the test process on a free port, in fixture mode with the in-memory store and the test database, creates a smoke user through the admin route, and runs the script as a child process. Asserts the output holds only check names and results. Then runs it against broken cases: a wrong token, an admin route that answers the user token, a missing persistence job, a playback link that ignores ranges, a tool list with an extra tool; each must fail its check | D |
+| L6 | The smoke Proof Walk passes on the live service: `checks: full`, then after a restart with `persist_from` set to this version | The runs' logs in Release | R |
+| L7 | The owner's phone check passes, with Claude connected straight to the Northflank address: the account, the key page, an image upload, the fixture video link | The owner, recorded in the Smoke Proof Walk Run's result (D-1) | R |
+| L8 | Peak memory, free-plan fit and the observed spend are recorded, dated, with no identifier | In the closing report, from the logs run and the owner's reading | R |
 
 ## 7. Commands
 
-| What | Command (in `shared/` unless stated) |
+| What | Command |
 |---|---|
-| Lint | `pnpm run lint` |
-| Types | `pnpm run typecheck` |
-| Unit tests | `pnpm test` |
-| Integration tests | `pnpm run test:integration` (needs `TEST_DATABASE_URL`) |
-| Build | `pnpm run build` |
-| Compose smoke | `pnpm run smoke:compose` |
-| Deploy script tests | `node --test tests/northflank-deploy.test.mjs` (repository root) |
-| Smoke script tests | `node --test tests/smoke-live.test.mjs` |
-| Preflight | `node --env-file=<ignored file> scripts/northflank-deploy.mjs preflight` (repository root; the owner's token) |
+| Lint, types, unit, integration, build | In `shared/`: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, `pnpm run test:integration` (needs `TEST_DATABASE_URL`), `pnpm run build` |
+| Compose smoke | In `shared/`: `pnpm run smoke:compose` |
+| Deploy script tests | At the root: `npm test` (collects `tests/northflank-deploy.test.mjs`) |
+| Smoke script tests | In `shared/`: `pnpm run test:integration` (holds `tests/integration/smoke-live.spec.ts`) |
 
 ## 8. Where things go
 
 | Path | Holds |
 |---|---|
-| `shared/src/videos/` | The job service, admission, the fixture completer, the two tools |
-| `shared/src/openrouter/client.ts`, `fake.ts` | The submit call, real and fake |
-| `shared/src/db/schema.ts`, `shared/migrations/`, `shared/src/db/errors.ts` | The job table and its migration; the error helper |
-| `shared/src/config.ts`, `shared/src/uploads/objects.ts` | TLS rule, storage in fixture mode |
 | `.github/workflows/release.yml`, `.github/workflows/ci.yml` | The release workflow; CI gains `workflow_call` and its new concurrency |
-| `scripts/northflank-deploy.mjs`, `tests/northflank-deploy.test.mjs` | The deploy script and its tests |
-| `shared/scripts/smoke-live.mjs`, `shared/tests/smoke-live.test.mjs` | The smoke script and its tests |
+| `scripts/northflank-deploy.mjs`, `tests/northflank-deploy.test.mjs` | The deploy script and its tests (root, Node built-ins only) |
+| `shared/src/config.ts`, `shared/src/db/client.ts`, `shared/src/uploads/objects.ts` | TLS rule and pool options; storage in fixture mode |
+| `shared/src/app.ts` | `/readyz` without a reason |
+| `shared/Dockerfile`, `shared/scripts/lint.mjs` | Pinned images and their check |
+| `shared/scripts/smoke-live.mjs`, `shared/tests/integration/smoke-live.spec.ts` | The smoke script and its test |
 | `docs/DEPLOY.md` | The setup runbook |
 
 ## 9. Boundaries
 
 | Always | Ask first (the Manager, which asks the owner where the decision rights say) | Never |
 |---|---|---|
-| Fake provider in CI and on the live service | A schema change beyond the job table | A paid OpenRouter call outside the owner's local test runs |
-| Lock the user's row in admission and in key changes | A new runtime dependency | A secret, token, identifier, address or signed link in the repository, a log or CI output |
-| Reference images by digest | A change to the auth model (D2) | Resubmit a job that may have reached the provider |
-| Keep the Sites Worker and its boundary unchanged | Any use of the owner's Northflank token | Automatic database rollback |
+| Fake provider in CI and on the live service | A schema change | A paid OpenRouter call outside the owner's local test runs |
+| Reference images by digest | A new runtime dependency | A secret, token, identifier, address or signed link in the repository, a log or CI output |
+| Keep the Sites Worker and its boundary unchanged | A change to the auth model (D2) | Automatic database rollback |
+| | | A Northflank action outside a `production` Environment run |
 
 ## 10. Out of scope
 
 | What | Why |
 |---|---|
+| Job admission, `generate_video`, `list_video_models` (DRAFT-7) | Left the batch on 7 December 2026 |
 | Real job completion, status and history (DRAFT-8), storage reclamation (DRAFT-9), real playback (DRAFT-10) | Back in the Work Request Pool |
 | Access for anyone but the owner | Statement of Intent |
 | Production default models | D10: the owner chooses them; fixture defaults for now |
@@ -389,19 +308,21 @@ The smoke Proof Walk of this batch's Release is: the deploy run's smoke script (
 | An app rate limiter | Assumption 12 |
 | TASK-13's and TASK-15's dependencies on TASK-10, 11, 12 | Removed: the pipeline and the deploy run on what exists |
 
-## 11. Spec Size Re-check
+## 11. Spec Size Re-check (F14)
 
-| Work Request | At Intake | From this spec | Why |
+By the Task Tests: one outcome per Task, inside one area of the code.
+
+| Work Request | At Intake | From this spec | The Tasks |
 |---|---|---|---|
-| DRAFT-7 | 4 | 4 | Two Milestones: the job table, admission, idempotency, the key lock, the submit call, restart handling and the fixture completer; then the two tools |
-| DRAFT-11 | 2 | 2 | Three Tasks: the release workflow with the CI changes; the deploy script with its tests and rollback; the preflight |
-| DRAFT-12 | 2 | 2 | Three Tasks: the hardening (TLS, pinned images, `/readyz`); B2 storage in fixture mode; the smoke script with its tests and the runbook. The first deploy is Release's work, not a Task |
-| **Sum** | 8 | **8** | At the Batch Size Cap of 8. No Work Request has the Split Size Score |
+| DRAFT-11 | 2 | **3** | 1. CI's `workflow_call` and concurrency. 2. `release.yml`: triggers, ref validation, modes, jobs, permissions, Environment. 3. The deploy script's `deploy` path (read calls, migration run, image change, resume, rollout, summary). 4. Its `rollback` path with the revision check. 5. Its `pause`, `restart` and `logs` modes |
+| DRAFT-12 | 2 | **3** | 1. B2 storage in fixture mode. 2. The TLS rule and pool options. 3. Pinned base images and their lint check. 4. `/readyz` without a reason. 5. The smoke script and its integration spec. 6. The runbook |
+| **Sum** | | **6** | Under the Batch Size Cap of 8. No Work Request has the Split Size Score. One Milestone each |
 
 ## 12. Risks
 
 | Risk | What the spec does |
 |---|---|
-| The free service has 256 MB of memory; `sharp` and Node may not fit | Release records memory use (L8); a plan change costs money, so it is the owner's call |
-| The calls that change things on Northflank are first used in Release | The preflight checks the read-only ones in Delivery; the rollback plan covers a failed first deploy |
-| The addon's certificate may need its own authority | `DATABASE_CA_CERT`; the connection is verified either way |
+| The free service has 256 MB of memory; `sharp` and Node may not fit | The logs run records peak memory (L8); a plan change costs money, so it is the owner's call |
+| The Northflank calls are first made live in Release | The read calls run first and stop the run before any change (P4, P9); the service stays paused until a migration has succeeded |
+| The addon's certificate may need its own authority | `DATABASE_CA_CERT`, built into the pool options explicitly; the connection is verified either way |
+| Northflank's API reports no "paused" field | The script resumes after every image change and treats 409 as already running; `pause` is checked from outside, by `/healthz` |
