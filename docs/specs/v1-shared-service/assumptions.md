@@ -2,7 +2,7 @@
 
 Written by the Solutions Architect on 7 December 2026, before Spec Writing, for the owner to correct or confirm. Each line is what the spec will assume unless the owner says otherwise.
 
-**Owner's answer:** pending.
+**Owner's answer, 7 December 2026:** #2 decided as option D; #9 corrected as written there; every other line confirmed.
 
 ## The live service
 
@@ -20,7 +20,7 @@ Written by the Solutions Architect on 7 December 2026, before Spec Writing, for 
 
 ## The pipeline
 
-9. **The deploy starts on a push to `main`** (the Batch Branch's merge, which itself follows the factory's Deploy Approval) and then waits in the `production` GitHub Environment for the owner's click. The click is the owner's yes; nothing deploys without it. A manual run (`workflow_dispatch`) of the same workflow is allowed for a redeploy, behind the same gate.
+9. **The Manager approves the deploy, not the owner (owner's correction, 7 December 2026).** The owner: "the Manager is authorized to deploy without my permission. Only if it judges that something is dangerous should it bother me." The deploy starts on a push to `main`, which is the Manager's merge of the Batch Branch. The `production` GitHub Environment only lets `main` deploy, and has no required reviewer. A manual run (`workflow_dispatch`) of the same workflow, from `main` only, is allowed for a redeploy. The Manager brings a deploy to the owner first when it judges it dangerous. This changes one success line of the Statement of Intent: "The deploy ran only after the owner's yes" becomes "after the Manager's yes".
 10. **The populated-migration check already exists** (`shared/tests/integration/database.spec.ts`, run by CI). TASK-13 adds the image build, the gate, the migration job run and the deploy; it does not rewrite the checks.
 
 ## Deployment hardening (the TASK-14 notes left these to TASK-15)
@@ -30,7 +30,7 @@ Written by the Solutions Architect on 7 December 2026, before Spec Writing, for 
 
 ## Owner actions the spec will name
 
-13. Before the first deploy, the owner, in Northflank: creates the `media-mcp` service and the migration job (or lets the first Milestone's runbook walk them through it), links the PostgreSQL addon's `DATABASE_URL` to both, attaches the storage secret group to the service only, and enters `ADMIN_BEARER_TOKEN`, `OPENROUTER_KEY_ENCRYPTION_KEY` and `PLAYBACK_SIGNING_SECRET` through a private flow. In GitHub: creates the `production` Environment with the owner as required reviewer, and enters the Northflank API token and the smoke user's token there.
+13. Before the first deploy, the owner, in Northflank: creates the `media-mcp` service and the migration job (or lets the first Milestone's runbook walk them through it), links the PostgreSQL addon's `DATABASE_URL` to both, attaches the storage secret group to the service only, and enters `ADMIN_BEARER_TOKEN`, `OPENROUTER_KEY_ENCRYPTION_KEY` and `PLAYBACK_SIGNING_SECRET` through a private flow. In GitHub: creates the `production` Environment limited to `main`, and enters the Northflank API token and the smoke user's token there.
 14. **The Northflank API token** has a team role limited to what the deploy needs (Northflank has no per-project token scope). The owner creates the role and the token.
 15. After the first deploy, the owner records the real monthly cost, as TASK-14's billing decision says.
 
