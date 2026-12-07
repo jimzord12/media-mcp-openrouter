@@ -42,8 +42,8 @@ Decided by the Solutions Architect, each with its reason.
 
 | Choice | Decision | Reason |
 |---|---|---|
-| How the workflow calls Northflank | A small script in the repository that calls the REST API with `curl` (or Node's `fetch`), not the `deploy-to-northflank` action or `@northflank/cli` | The deploy needs three calls the action does not cover (run a job, poll it, wait for rollout). The token then passes through no third-party code, and the calls are few and documented |
-| Deploy gate | A GitHub Environment (`production`) with the owner as required reviewer; the deploy job uses it | The owner's yes is a click on the waiting job, recorded by GitHub. Required reviewers are available on public repositories |
+| How the workflow calls Northflank | A small Node script in the repository (`scripts/northflank-deploy.mjs`) that calls the REST API with Node's own `fetch`, tested with `node --test` against a mocked API; not the `deploy-to-northflank` action or `@northflank/cli` | The deploy needs three calls the action does not cover (run a job, poll it, wait for rollout). The token then passes through no third-party code, the calls are few and documented, and a Node script can be tested where a `curl` script cannot |
+| Deploy gate | A GitHub Environment (`production`) that only `main` may deploy to, with no required reviewer. The Manager's merge into `main` is the yes | The owner's answer to the Assumptions Check (#9): the Manager deploys, and asks the owner only when it judges a deploy dangerous |
 | No overlapping releases | A workflow `concurrency` group for the deploy, not cancelled in progress | A second release waits instead of interleaving migrations |
 | Image registry | GHCR, a public package of this public repository, pushed with the workflow's own `GITHUB_TOKEN` (`packages: write` in the build job only) | No extra account or secret; the image holds no secret; Northflank pulls it without credentials |
 | Image identity | Referenced by digest, never by a moving tag; also tagged with the commit SHA for people | The digest pins the exact tested bytes |
