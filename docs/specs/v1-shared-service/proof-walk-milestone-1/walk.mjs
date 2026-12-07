@@ -35,7 +35,7 @@ const sections = [];
 let current = null;
 
 function section(id, title) {
-  current = { id, title, failures: [], notes: 0 };
+  current = { id, title, failures: [] };
   sections.push(current);
   console.log(`\n== ${id}: ${title}`);
 }
@@ -163,7 +163,7 @@ function runValidate(vars) {
   const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'release-validate.mjs')], {
     cwd: SCRATCH,
     encoding: 'utf8',
-    env: { PATH: process.env.PATH ?? '', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: devNull, ...vars },
+    env: { ...GIT_ENV, ...vars },
   });
   return { status: result.status, out: `${result.stdout}${result.stderr}`.trim() };
 }

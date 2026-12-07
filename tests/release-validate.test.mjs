@@ -209,7 +209,7 @@ test('C2: validateRelease returns { ok: true } or { ok: false, check } with no o
   assert.deepEqual(ok, PASS);
   assert.deepEqual(Object.keys(ok), ['ok']);
   for (const check of CHECK_NAMES) {
-    const { result } = run(validateRelease, BREAKERS[check], check === 'on-main' ? false : true);
+    const { result } = run(validateRelease, BREAKERS[check], check !== 'on-main');
     assert.deepEqual(result, refused(check));
     assert.deepEqual(Object.keys(result).sort(), ['check', 'ok']);
     assert.ok(CHECKS.includes(result.check));
@@ -361,7 +361,7 @@ test('C3: when two checks fail, the earlier one in CHECKS is reported', async ()
   for (let i = 0; i < CHECK_NAMES.length; i += 1) {
     for (let j = i + 1; j < CHECK_NAMES.length; j += 1) {
       const [first, second] = [CHECK_NAMES[i], CHECK_NAMES[j]];
-      const onMain = first === 'on-main' || second === 'on-main' ? false : true;
+      const onMain = first !== 'on-main' && second !== 'on-main';
       const { result } = run(validateRelease, { ...BREAKERS[first], ...BREAKERS[second] }, onMain);
       assert.deepEqual(result, refused(first), `${first} with ${second}`);
     }
@@ -476,7 +476,7 @@ test('C6: ref-name refuses anything but vMAJOR.MINOR.PATCH', async () => {
   for (const name of ['v0.0.0-probe', '1.0.0', 'v1.0', 'v1.0.0.1', 'V1.0.0', 'v1.0.0\n', '', 'v1.0.0 ', 'va.b.c', 'v1..0', 'refs/tags/v1.0.0']) {
     expectResult(validateRelease, { GITHUB_REF_NAME: name }, refused('ref-name'));
   }
-  assert.deepEqual(run(validateRelease, { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.0.0-probe' }).result, { ok: false, check: 'ref-name' });
+  assert.deepEqual(run(validateRelease, { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.0.0-probe' }).result, refused('ref-name'));
   for (const name of ['v0.0.0', 'v10.20.30', 'v1.2.3']) expectResult(validateRelease, { GITHUB_REF_NAME: name }, PASS);
 });
 

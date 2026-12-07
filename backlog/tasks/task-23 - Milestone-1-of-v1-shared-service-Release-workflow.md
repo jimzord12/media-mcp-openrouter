@@ -4,7 +4,7 @@ title: 'Milestone 1 of v1-shared-service: Release workflow'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:05Z'
-updated_date: '2026-12-07T21:04:17Z'
+updated_date: '2026-12-07T22:46:49Z'
 labels: []
 dependencies: []
 documentation:
@@ -36,3 +36,19 @@ Milestone 1 of 3 of Release Batch v1-shared-service (DRAFT-11, TASK-13), from th
 <!-- SECTION:PLAN:BEGIN -->
 Tasks, in the order they are built: 1 ci.yml callable (TASK-23.1); 2 release-validate.mjs (TASK-23.2); 3 the environment-key check (TASK-23.3); 4 the push build (TASK-23.4); 5 the pruning (TASK-23.5); 6 the dispatched jobs (TASK-23.6); 7 the token-path experiment, P14 (TASK-23.7). Milestone Notes: docs/specs/v1-shared-service/milestone-1-notes.md.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidence so far (the Team lead keeps this current, so that it survives the session).
+
+Build: TASK-23.1 to TASK-23.6 committed, each Contract First, each one Referee Round, green. Each Task's entry holds its start, its approved Task Contract, its Referee Rounds and its agents' cost lines.
+
+Harden, for Tasks 1 to 6: Edge-case Search ran 74 mutations in a scratch copy; 6 stayed green and each got a test; no test fails on the real code. Left out on purpose: a FIFO or socket named .yml in the workflows folder (git cannot store one); what only GitHub can show (tried in TASK-23.7); load and timing races. The Proof Walk is docs/specs/v1-shared-service/proof-walk-milestone-1/ (walk.mjs, output.txt): P1, P2, P5, P6, P7, P10 green, each shown able to fail by one break in a scratch copy (P1: the [bot] check removed; P2: the revision label removed; P5: the group release for every run; P6: every changed to some over the tags; P7: an OpenRouter key added to ci.yml; P10: needs validate removed from rollback, and an input put in a run line). Its local docker build is not shown: Docker Hub answered HTTP 429 for the base image. Harden Fixes did not run: no failing case. Milestone Tidying changed five files (test helpers deduplicated, one comment corrected, two small tidyings in the walk); the count of tests stayed 322 and no assertion was removed. Checks by the Team lead after each: npm test at the root 322 of 322; the walk exits 0 with the same output.
+
+Cost lines of the agents that worked on the whole Milestone (role, work, model, tokens, money, tool calls, duration): Edge-case Tester, Edge-case Search and Proof Walk Run, opus, 221074, not reported, 41, 612 s (stopped once by a usage limit and resumed). Polisher, Milestone Tidying, opus, 215224, not reported, 62, 208 s.
+
+Decisions of the Team lead so far, with reasons, are in docs/specs/v1-shared-service/milestone-1-notes.md (the options rejected) and in the Tasks' entries (the contract corrections).
+
+Open: TASK-23.7 (P14 and the live push run) waits for the owner's visit. Review has not started.
+<!-- SECTION:NOTES:END -->

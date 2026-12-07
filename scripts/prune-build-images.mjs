@@ -118,8 +118,8 @@ function isConfigValid({ token, owner, ownerType, apiUrl }) {
   );
 }
 
-// One request, awaited. Returns { status } with an integer status 100-599, or null when fetch
-// threw, rejected or answered without one.
+// One request, awaited. Returns { status, response } with an integer status 100-599, or null
+// when fetch threw, rejected or answered without one.
 async function request(fetchFn, url, method, token) {
   let response;
   try {

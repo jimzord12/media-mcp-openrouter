@@ -28,6 +28,14 @@ const CHECKOUT = {
 const CI_CALL = './.github/workflows/ci.yml';
 const ATTEST_USES = 'actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8';
 const PUSH_IF = "github.event_name == 'push'";
+const BUILD_PERMISSIONS = {
+  contents: 'read',
+  packages: 'write',
+  'id-token': 'write',
+  attestations: 'write',
+};
+// Words a build step's run must not hold: no retagging, buildx or cache, pull, or registry lookup (T1).
+const BUILD_BANNED = ['docker tag', 'buildx', '--cache', 'docker pull', 'crane', 'skopeo', 'manifest inspect'];
 const VERIFY_LINE =
   'gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"';
 
@@ -42,8 +50,8 @@ const DISPATCHED = ['validate', 'checks', 'build', 'deploy', 'rollback', 'operat
 const STEPPED = DISPATCHED.filter((job) => job !== 'checks');
 const VALIDATE_PATH = 'scripts/release-validate.mjs';
 const D_CHECKOUT = {
-  uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-  with: { 'persist-credentials': false, 'fetch-depth': 0 },
+  uses: CHECKOUT.uses,
+  with: { ...CHECKOUT.with, 'fetch-depth': 0 },
 };
 const VALIDATE_STEP = {
   id: 'validate',
@@ -74,12 +82,21 @@ const load = () => {
   return cached;
 };
 
-const buildJob = () => load().W.jobs['push-build'];
-const stepById = (id) => {
-  const step = buildJob().steps.find((s) => s.id === id);
-  assert.ok(step, `no step with id ${id}`);
+const job = (name) => {
+  const found = load().W.jobs?.[name];
+  assert.ok(found, `no job ${name}`);
+  return found;
+};
+const stepOf = (jobName, id) => {
+  const step = (job(jobName).steps ?? []).find((s) => s.id === id);
+  assert.ok(step, `no step with id ${id} in ${jobName}`);
   return step;
 };
+const needsOf = (mapping) => (mapping.needs === undefined ? [] : [].concat(mapping.needs));
+
+// The push build job, the subject of clauses C6 to C13 and W1.
+const buildJob = () => job('push-build');
+const stepById = (id) => stepOf('push-build', id);
 
 // "Run lines" of a step, as the contract defines them.
 const runLines = (step) => {
@@ -101,6 +118,16 @@ const assertLinesInOrder = (lines, expected) => {
   return found;
 };
 
+// Asserts that, of the build lines `expected` found in order in `lines`, exactly one line between
+// the digest guard's then and its exit 1 starts with echo "::error::.
+const assertOneErrorLineInGuard = (lines, expected) => {
+  const found = assertLinesInOrder(lines, expected);
+  const thenIndex = found[expected.indexOf('if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then')];
+  const exitIndex = found[expected.indexOf('exit 1')];
+  const between = lines.slice(thenIndex + 1, exitIndex);
+  assert.equal(between.filter((line) => line.startsWith('echo "::error::')).length, 1, between.join('\n'));
+};
+
 // The keys of a mapping, without an optional `name` (which must be a string), sorted.
 const keysWithoutName = (mapping) => {
   if (Object.hasOwn(mapping, 'name')) assert.equal(typeof mapping.name, 'string', 'name is not a string');
@@ -115,30 +142,9 @@ const withoutName = (mapping) => {
   return rest;
 };
 
-// Calls visit(key, value, mapping) for every key of every mapping at every depth.
-const walkMappings = (node, visit) => {
-  if (Array.isArray(node)) {
-    for (const item of node) walkMappings(item, visit);
-  } else if (node !== null && typeof node === 'object') {
-    for (const [key, value] of Object.entries(node)) {
-      visit(key, value, node);
-      walkMappings(value, visit);
-    }
-  }
-};
-
-const valuesOfKey = (root, wanted) => {
-  const values = [];
-  walkMappings(root, (key, value) => {
-    if (key === wanted) values.push(value);
-  });
-  return values;
-};
-
-const countOf = (haystack, needle) => haystack.split(needle).length - 1;
-
-// Calls visit(path, value) for every value below the root at every depth, `path` being the
-// keys and sequence indexes that lead to it, joined with dots (e.g. jobs.build.steps.1.env.X).
+// Calls visit(path, value, key) for every value below the root at every depth, `key` being the
+// mapping key (a string) or sequence index (a number) that holds it, and `path` the keys and
+// indexes that lead to it, joined with dots (e.g. jobs.build.steps.1.env.X).
 const walkPaths = (node, visit, path = []) => {
   const entries = Array.isArray(node)
     ? node.map((item, index) => [index, item])
@@ -147,31 +153,30 @@ const walkPaths = (node, visit, path = []) => {
       : [];
   for (const [key, value] of entries) {
     const here = [...path, key];
-    visit(here.join('.'), value);
+    visit(here.join('.'), value, key);
     walkPaths(value, visit, here);
   }
+};
+
+// The values of every mapping key named `wanted`, at every depth.
+const valuesOfKey = (root, wanted) => {
+  const values = [];
+  walkPaths(root, (path, value, key) => {
+    if (key === wanted) values.push(value);
+  });
+  return values;
 };
 
 // The dotted paths of every mapping key named `wanted`, at every depth.
 const pathsOfKey = (root, wanted) => {
   const paths = [];
-  walkPaths(root, (path) => {
-    if (path.split('.').at(-1) === wanted) paths.push(path);
+  walkPaths(root, (path, value, key) => {
+    if (key === wanted) paths.push(path);
   });
   return paths;
 };
 
-const job = (name) => {
-  const found = load().W.jobs?.[name];
-  assert.ok(found, `no job ${name}`);
-  return found;
-};
-const stepOf = (jobName, id) => {
-  const step = (job(jobName).steps ?? []).find((s) => s.id === id);
-  assert.ok(step, `no step with id ${id} in ${jobName}`);
-  return step;
-};
-const needsOf = (mapping) => (mapping.needs === undefined ? [] : [].concat(mapping.needs));
+const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
 // C1
 test('C1: the file is one YAML document without errors, and a mapping', () => {
@@ -286,12 +291,7 @@ test('C6: push-build runs on push, after push-checks, on ubuntu-latest, for at m
 });
 
 test('C6: push-build permissions are exactly contents read, packages, id-token and attestations write', () => {
-  assert.deepEqual(buildJob().permissions, {
-    contents: 'read',
-    packages: 'write',
-    'id-token': 'write',
-    attestations: 'write',
-  });
+  assert.deepEqual(buildJob().permissions, BUILD_PERMISSIONS);
 });
 
 // C7, as TASK-23.5's W2 amends it
@@ -372,12 +372,7 @@ test('C10: build tags build-<SHA>, labels, pushes, reads the digest, guards it a
 });
 
 test('C10: between the guard\'s then and its exit 1, one line starts with echo "::error::', () => {
-  const lines = runLines(stepById('build'));
-  const found = assertLinesInOrder(lines, BUILD_LINES);
-  const thenIndex = found[BUILD_LINES.indexOf('if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then')];
-  const exitIndex = found[BUILD_LINES.indexOf('exit 1')];
-  const between = lines.slice(thenIndex + 1, exitIndex);
-  assert.equal(between.filter((line) => line.startsWith('echo "::error::')).length, 1, between.join('\n'));
+  assertOneErrorLineInGuard(runLines(stepById('build')), BUILD_LINES);
 });
 
 test('C10: build has exactly one docker build and one docker push line', () => {
@@ -388,7 +383,7 @@ test('C10: build has exactly one docker build and one docker push line', () => {
 
 test('C10: build does not tag, use buildx or caches, pull, or look the tag up (T1)', () => {
   const run = stepById('build').run;
-  for (const banned of ['docker tag', 'buildx', '--cache', 'docker pull', 'crane', 'skopeo', 'manifest inspect']) {
+  for (const banned of BUILD_BANNED) {
     assert.ok(!run.includes(banned), `build run contains ${banned}`);
   }
 });
@@ -539,8 +534,8 @@ test('C14e: no other token is used (no GITHUB_TOKEN, github-token input or runti
   const { text, W } = load();
   assert.doesNotMatch(text, /GITHUB_TOKEN|github-token|ACTIONS_RUNTIME_TOKEN|ACTIONS_ID_TOKEN_REQUEST_TOKEN/);
   const tokenKeys = [];
-  walkMappings(W, (key) => {
-    if (/token/i.test(key) && key !== 'GH_TOKEN' && key !== 'id-token') tokenKeys.push(key);
+  walkPaths(W, (path, value, key) => {
+    if (typeof key === 'string' && /token/i.test(key) && key !== 'GH_TOKEN' && key !== 'id-token') tokenKeys.push(key);
   });
   assert.deepEqual(tokenKeys, []);
 });
@@ -683,12 +678,7 @@ test('D3: checks only calls ci.yml after validate on deploy, with no name, with,
 });
 
 test("D3: build's permissions are push-build's: contents read, packages, id-token and attestations write", () => {
-  assert.deepEqual(job('build').permissions, {
-    contents: 'read',
-    packages: 'write',
-    'id-token': 'write',
-    attestations: 'write',
-  });
+  assert.deepEqual(job('build').permissions, BUILD_PERMISSIONS);
   assert.deepEqual(job('build').permissions, job('push-build').permissions);
 });
 
@@ -822,12 +812,7 @@ test("D7: build's build step tags the version, labels, pushes, reads the digest,
 });
 
 test('D7: between the guard\'s then and its exit 1 in build\'s build step, one line starts with echo "::error::', () => {
-  const lines = runLines(stepOf('build', 'build'));
-  const found = assertLinesInOrder(lines, VERSION_BUILD_LINES);
-  const thenIndex = found[VERSION_BUILD_LINES.indexOf('if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then')];
-  const exitIndex = found[VERSION_BUILD_LINES.indexOf('exit 1')];
-  const between = lines.slice(thenIndex + 1, exitIndex);
-  assert.equal(between.filter((line) => line.startsWith('echo "::error::')).length, 1, between.join('\n'));
+  assertOneErrorLineInGuard(runLines(stepOf('build', 'build')), VERSION_BUILD_LINES);
 });
 
 test("D7: build's build step has one docker build and one docker push, no banned words, and no build- tag", () => {
@@ -835,7 +820,7 @@ test("D7: build's build step has one docker build and one docker push, no banned
   const lines = runLines(step);
   assert.equal(lines.filter((line) => line.startsWith('docker build ')).length, 1);
   assert.equal(lines.filter((line) => line.startsWith('docker push ')).length, 1);
-  for (const banned of ['docker tag', 'buildx', '--cache', 'docker pull', 'crane', 'skopeo', 'manifest inspect']) {
+  for (const banned of BUILD_BANNED) {
     assert.ok(!step.run.includes(banned), `build run contains ${banned}`);
   }
   assert.deepEqual(

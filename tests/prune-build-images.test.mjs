@@ -42,7 +42,7 @@ const ROWS = [
   [3010, [b('c'), 42], '2026-10-10T08:00:00Z', false],
   [2007, [b('7')], '2026-11-07T08:00:00Z', true],
 ];
-const FIXTURE_IDS = ROWS.map(([id]) => id);
+const ID_STRINGS = ROWS.map(([id]) => String(id));
 const PICKED_IDS = [2001, 2002, 2004];
 
 // A 64-hex digest unique to the row.
@@ -54,6 +54,17 @@ const fixture = () =>
     if (tags !== NO_METADATA) version.metadata = { package_type: 'container', container: { tags } };
     return version;
   });
+
+// The fixture with the version `id` changed by `change`, on a copy.
+const fixtureChanging = (id, change) =>
+  fixture().map((v) => {
+    if (v.id !== id) return v;
+    const copy = structuredClone(v);
+    change(copy);
+    return copy;
+  });
+// The fixture with build version 2005 given the id 2001, so two build versions share an id.
+const duplicateIdFixture = () => fixtureChanging(2005, (v) => (v.id = 2001));
 
 const buildVersion = (id, created_at, tags = ['build-' + id.toString(16).padStart(40, '0')]) => ({
   id,
@@ -140,6 +151,7 @@ const assertCalls = (calls, expected, token = CONFIG.token) => {
 
 const RESULT_KEYS = ['deleted', 'detail', 'failed', 'found', 'kept', 'ok', 'picked'];
 const zeroFailure = (failed, detail) => ({ ok: false, failed, detail, found: 0, kept: 0, picked: 0, deleted: 0 });
+const NOTHING_TO_DO = Object.freeze({ ok: true, failed: null, detail: null, found: 0, kept: 0, picked: 0, deleted: 0 });
 
 const run = async (respondOrState, config = CONFIG) => {
   const { pruneBuildImages } = await load();
@@ -188,7 +200,7 @@ test('P1: it exports exactly PACKAGE, KEEP, PER_PAGE, MAX_PAGES, BUILD_TAG, isBu
   assert.equal(typeof mod.pruneBuildImages, 'function');
 });
 
-// Runs a module script in a child process from a temporary directory, with a controlled env.
+// Calls fn with a new temporary directory, removed afterwards.
 const withTempDir = async (fn) => {
   const dir = mkdtempSync(join(tmpdir(), 'prune-test-'));
   try {
@@ -206,6 +218,7 @@ const baseEnv = () => {
   return env;
 };
 
+// Runs node with `args` in a child process, with only the base env and `env`.
 const runNode = (args, env = {}) =>
   new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, { env: { ...baseEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -325,17 +338,6 @@ test('P3: selectForDeletion is synchronous, returns the same objects oldest firs
   }
 });
 
-const ID_STRINGS = FIXTURE_IDS.map(String);
-
-// The fixture with the build version 2005 changed by `change`.
-const fixtureWith2005 = (change) =>
-  fixture().map((v) => {
-    if (v.id !== 2005) return v;
-    const copy = structuredClone(v);
-    change(copy);
-    return copy;
-  });
-
 const assertThrowsNamingNone = (selectForDeletion, versions, label) => {
   let caught;
   try {
@@ -358,11 +360,11 @@ test('P3: a build version with an unreadable created_at throws, and the message 
     '2026-11-01 08:00:00Z',
     null,
   ];
-  assertThrowsNamingNone(selectForDeletion, fixtureWith2005((v) => delete v.created_at), 'created_at missing');
+  assertThrowsNamingNone(selectForDeletion, fixtureChanging(2005, (v) => delete v.created_at), 'created_at missing');
   for (const value of bad) {
     assertThrowsNamingNone(
       selectForDeletion,
-      fixtureWith2005((v) => (v.created_at = value)),
+      fixtureChanging(2005, (v) => (v.created_at = value)),
       `created_at ${JSON.stringify(value)}`,
     );
   }
@@ -392,7 +394,7 @@ test('P3: created_at must be a real date and time in the contract\'s format', as
     '+002026-11-01T08:00:00Z',
   ];
   for (const value of bad) {
-    assertThrowsNamingNone(selectForDeletion, fixtureWith2005((v) => (v.created_at = value)), `created_at ${value}`);
+    assertThrowsNamingNone(selectForDeletion, fixtureChanging(2005, (v) => (v.created_at = value)), `created_at ${value}`);
   }
   const good = [
     '2024-02-29T00:00:00Z',
@@ -403,21 +405,21 @@ test('P3: created_at must be a real date and time in the contract\'s format', as
     '2026-12-31T23:59:59Z',
   ];
   for (const value of good) {
-    assert.doesNotThrow(() => selectForDeletion(fixtureWith2005((v) => (v.created_at = value))), `created_at ${value}`);
+    assert.doesNotThrow(() => selectForDeletion(fixtureChanging(2005, (v) => (v.created_at = value))), `created_at ${value}`);
   }
 });
 
 test('P3: a build version whose id is not a positive safe integer throws, and the message names no version', async () => {
   const { selectForDeletion } = await load();
   for (const value of [0, -1, 1.5, '2001', null, Number.MAX_SAFE_INTEGER + 1, Number.NaN, Infinity]) {
-    assertThrowsNamingNone(selectForDeletion, fixtureWith2005((v) => (v.id = value)), `id ${String(value)}`);
+    assertThrowsNamingNone(selectForDeletion, fixtureChanging(2005, (v) => (v.id = value)), `id ${String(value)}`);
   }
-  assertThrowsNamingNone(selectForDeletion, fixtureWith2005((v) => delete v.id), 'id missing');
+  assertThrowsNamingNone(selectForDeletion, fixtureChanging(2005, (v) => delete v.id), 'id missing');
 });
 
 test('P3: two build versions with the id 2001 throw, and the message names no version', async () => {
   const { selectForDeletion } = await load();
-  assertThrowsNamingNone(selectForDeletion, fixtureWith2005((v) => (v.id = 2001)), 'duplicate id 2001');
+  assertThrowsNamingNone(selectForDeletion, duplicateIdFixture(), 'duplicate id 2001');
 });
 
 test('P3: the same defects on a version that is not a build version do not throw, and it is never returned', async () => {
@@ -439,12 +441,7 @@ test('P3: the same defects on a version that is not a build version do not throw
   ];
   for (const nonBuildId of [3001, 3002, 3005, 3006]) {
     defects.forEach((defect, index) => {
-      const versions = fixture().map((v) => {
-        if (v.id !== nonBuildId) return v;
-        const copy = structuredClone(v);
-        defect(copy);
-        return copy;
-      });
+      const versions = fixtureChanging(nonBuildId, defect);
       const buildOnes = versions.filter((v) => isBuildOnly(v));
       assert.equal(buildOnes.length, 8);
       let result;
@@ -721,7 +718,7 @@ test('P6: Organization uses the orgs segment, the owner is used as given, and ap
   for (const config of configs) {
     const state = fakeFetch(api({ pages: [[]] }));
     const { result } = await run(state, config);
-    assert.deepEqual(result, { ok: true, failed: null, detail: null, found: 0, kept: 0, picked: 0, deleted: 0 }, JSON.stringify(config));
+    assert.deepEqual(result, NOTHING_TO_DO, JSON.stringify(config));
     assertCalls(state.calls, [['GET', listUrl(1, config)]], config.token);
   }
   assert.equal(
@@ -806,7 +803,7 @@ test('P7: a page of 99 entries ends the listing', async () => {
   const pages = [Array.from({ length: 99 }, (_, i) => otherVersion(i + 1))];
   const { result, state } = await run(api({ pages }));
   assertCalls(state.calls, [['GET', listUrl(1)]]);
-  assert.deepEqual(result, { ok: true, failed: null, detail: null, found: 0, kept: 0, picked: 0, deleted: 0 });
+  assert.deepEqual(result, NOTHING_TO_DO);
 });
 
 test('P8a: a listing answering other than 200 fails with list and HTTP <status>, and nothing is deleted', async () => {
@@ -896,18 +893,17 @@ test('P8d: page 50 holding 99 entries ends the listing normally', async () => {
   const page = (n) => Array.from({ length: n === 50 ? 99 : 100 }, (_, i) => otherVersion(n * 1000 + i));
   const state = fakeFetch(api({ listBody: (n) => JSON.stringify(page(n)) }));
   const { result } = await run(state);
-  assert.deepEqual(result, { ok: true, failed: null, detail: null, found: 0, kept: 0, picked: 0, deleted: 0 });
+  assert.deepEqual(result, NOTHING_TO_DO);
   assert.equal(state.calls.length, 50);
 });
 
 test('P8e: selectForDeletion throwing fails with select, found = build versions, kept = found, and nothing is deleted', async () => {
-  const duplicate = fixture().map((v) => (v.id === 2005 ? { ...v, id: 2001 } : v));
-  const state = fakeFetch(api({ pages: [duplicate] }));
+  const state = fakeFetch(api({ pages: [duplicateIdFixture()] }));
   const { result } = await run(state);
   assert.deepEqual(result, { ok: false, failed: 'select', detail: null, found: 8, kept: 8, picked: 0, deleted: 0 });
   assertCalls(state.calls, [['GET', listUrl(1)]]);
 
-  const badDate = fixture().map((v) => (v.id === 2009 ? { ...v, created_at: 'yesterday' } : v));
+  const badDate = fixtureChanging(2009, (v) => (v.created_at = 'yesterday'));
   const other = fakeFetch(api({ pages: [badDate] }));
   const { result: otherResult } = await run(other);
   assert.deepEqual(otherResult, { ok: false, failed: 'select', detail: null, found: 8, kept: 8, picked: 0, deleted: 0 });
@@ -969,7 +965,7 @@ test('P8f: a deletion whose fetch throws, rejects, or answers a status that is n
 test('P9: a first page [] is nothing to do', async () => {
   const state = fakeFetch(api({ pages: [[]] }));
   const { result } = await run(state);
-  assert.deepEqual(result, { ok: true, failed: null, detail: null, found: 0, kept: 0, picked: 0, deleted: 0 });
+  assert.deepEqual(result, NOTHING_TO_DO);
   assertCalls(state.calls, [['GET', listUrl(1)]]);
 });
 
@@ -982,7 +978,7 @@ test('P9: 5 or fewer build versions, or only 3xxx rows, are nothing to do', asyn
   }
   const state = fakeFetch(api({ pages: [fixture().filter((v) => v.id > 3000)] }));
   const { result } = await run(state);
-  assert.deepEqual(result, { ok: true, failed: null, detail: null, found: 0, kept: 0, picked: 0, deleted: 0 });
+  assert.deepEqual(result, NOTHING_TO_DO);
   assertCalls(state.calls, [['GET', listUrl(1)]]);
 });
 
@@ -1115,8 +1111,7 @@ test('P10: the 2nd deletion answering 403 writes the contract\'s example line an
 });
 
 test('P10: a selection failure writes the failure line without a parenthesis and exits 1', async () => {
-  const duplicate = fixture().map((v) => (v.id === 2005 ? { ...v, id: 2001 } : v));
-  await withServer(serverApi({ pages: [duplicate] }), async (apiUrl, requests) => {
+  await withServer(serverApi({ pages: [duplicateIdFixture()] }), async (apiUrl, requests) => {
     assertFailed(await runCli(cliEnv(apiUrl)), 'prune-build-images: failed: select; build versions found 8, kept 8, deleted 0 of 0');
     assert.deepEqual(
       requests.map((r) => r.method),
