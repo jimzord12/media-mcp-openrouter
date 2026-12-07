@@ -1,9 +1,10 @@
 ---
 id: TASK-23.3
 title: CI fails when a workflow other than release.yml holds an environment key
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
+updated_date: '2026-12-07T21:19:50Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -28,4 +29,6 @@ Task 3 of Milestone 1 (TASK-23). Spec 4.1 (Only release.yml may hold an environm
 
 <!-- SECTION:NOTES:BEGIN -->
 Way Signals: 1 no. 2 yes (it guards which workflow may reach the production Environment; an unsure answer is a yes). 3 no. 4 yes. 5 no. Task Way: Contract First (signal 2).
+
+Task start: commit 68e7ddfc26f65fe8882898a20d5b521d7d5bf91e of task-23-release-workflow, 2026-12-07T21:19Z (the first Assignment, Task Contract Writing).
 <!-- SECTION:NOTES:END -->
