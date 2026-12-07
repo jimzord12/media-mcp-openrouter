@@ -21,9 +21,11 @@ Started on 7 December 2026 at the owner's request, so that each Release Batch's 
 | 11 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 1 | opus, high | 105,327 | 11 | 5 |
 | 12 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 2 | opus, high | 118,017 | 14 | 4 |
 | 13 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 3 | opus, high | 82,885 | 9 | 2 |
-| 14 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 4 (the diff) | opus, high | not yet reported when this row was written | – | – |
+| 14 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 4 (the diff) | opus, high | 49,417 | 7 | 1 |
+| 15 | 7 Dec 2026 | Implementer | A probe: has the profile a shell in a cloud session? (no) | opus, medium | 10,010 | 0 | under 1 |
+| 16 | 7 Dec 2026 | Team lead | A probe: can a sub-agent Team lead start agents in a cloud session? (no) | fable, medium | 77,154 | 2 | under 1 |
 
-**Sum so far:** 1,569,910 tokens over 12 reporting agents.
+**Sum so far:** 1,706,491 tokens over 15 reporting agents.
 
 ## The owner's readings
 
