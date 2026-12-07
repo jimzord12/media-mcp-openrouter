@@ -4,6 +4,8 @@
 
 **Approval:** pending. The approver is the owner (the batch holds Feature Requests).
 
+**Milestone Map Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer.
+
 ## 1. Dependency Map
 
 From the Spec and Code Survey: for each section of [the spec](spec.md), what it touches in the code, what it needs first, and what is risky.
