@@ -3,9 +3,10 @@ id: TASK-23.2
 title: >-
   release-validate.mjs refuses a run whose ref, commit, actor or inputs are not
   valid
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:15Z'
+updated_date: '2026-12-07T21:10:05Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -31,4 +32,6 @@ Task 2 of Milestone 1 (TASK-23). Spec 4.1, validate; P1 and P10 (their node --te
 
 <!-- SECTION:NOTES:BEGIN -->
 Way Signals: 1 yes (release.yml runs the script in every dispatched job; its check names are read in P14). 2 yes (it is the authorization of a production run). 3 yes (what a refused run prints). 4 yes. 5 no. Task Way: Contract First (signals 1, 2, 3).
+
+Task start: commit 83e8d84cfd4e5eb87375d56f67aa67d0655e271e of task-23-release-workflow, 2026-12-07T21:10Z (the first Assignment, Task Contract Writing).
 <!-- SECTION:NOTES:END -->
