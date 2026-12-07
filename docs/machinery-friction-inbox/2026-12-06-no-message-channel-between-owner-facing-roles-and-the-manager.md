@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Manager, from the Product Analyst's report, Planning of batch v1-shared-service, 2026-12-06
+- **Seen again:** 2026-12-07, Manager, Planning of batch v1-shared-service. Not as friction: the Manager and the Solutions Architect exchanged messages in both directions with the `send_message` tool of the Claude Code Remote MCP server, addressed by session ID. The channel works between cloud sessions; [claude-code.md](../project/claude-code.md) still lists it as not verified.
 
 ## What happened
 
