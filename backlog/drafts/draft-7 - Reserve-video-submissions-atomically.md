@@ -4,10 +4,9 @@ title: Reserve video submissions atomically
 status: Draft
 assignee: []
 created_date: '2026-12-06T17:59:05Z'
-updated_date: '2026-12-06T18:12:35Z'
+updated_date: '2026-12-07T18:51:01Z'
 labels:
   - work-request
-  - batch:v1-shared-service
 dependencies: []
 ---
 
