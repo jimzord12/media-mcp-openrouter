@@ -22,6 +22,8 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **A workflow can be dispatched through the API only once GitHub has registered it.** The probe Batch Branch's push run registers `release.yml` before it is on `main`.
 - **A GHCR image name is lower case.** The owner's name is lowered in the shell, not assumed.
 - **`gh attestation verify oci://…` signs in to the registry** while the package is private, so the job signs in to GHCR before it verifies.
+- **A plain YAML value cannot hold `: `.** `run: echo "environment: production"` does not parse; a workflow line with a colon and a space in its value is quoted as a whole or written as a block scalar. An example in a Task Contract is run through the parser before the contract is approved.
+- **The check for the `environment:` key reads every key at every depth,** so a step's `with: { environment: … }` in a workflow other than `release.yml` fails CI too. That is on purpose: it fails closed.
 - **The pinned skills restore changes one line of `skills-lock.json`.** Revert it: `git checkout skills-lock.json`.
 
 ## Left out on purpose

@@ -4,7 +4,7 @@ title: CI fails when a workflow other than release.yml holds an environment key
 status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
-updated_date: '2026-12-07T21:21:44Z'
+updated_date: '2026-12-07T21:26:28Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -60,8 +60,8 @@ C4. Offence rule. A scanned file offends with reason `environment-key` when, in 
 
 C5. Not an offence. A file whose only appearances of the word are these does not offend:
   a. A comment: `# environment: production`.
-  b. A string value: `run: echo "environment: production"`, `name: environment`, or the word inside a block scalar (`run: |` with a line `environment: production`).
-  c. The key `env:` (with any content).
+  b. A string value: `run: 'echo "environment: production"'` (quoted as a whole: written unquoted, that line is not valid YAML and the file offends under C7), `name: environment`, or the word inside a block scalar (`run: |` with a line `environment: production`).
+  c. The key `env:` itself. C4 still holds inside it: `env: { environment: x }` offends, `env: { ENVIRONMENT: x }` does not.
   d. The key `environments:` or `environment_name:` or `my-environment:`.
   e. The key `Environment:` or `ENVIRONMENT:` (case differs).
 
@@ -104,4 +104,6 @@ Way Signals: 1 no. 2 yes (it guards which workflow may reach the production Envi
 Task start: commit 68e7ddfc26f65fe8882898a20d5b521d7d5bf91e of task-23-release-workflow, 2026-12-07T21:19Z (the first Assignment, Task Contract Writing).
 
 Files changed from the cut: the checker is tests/support/check-workflows.mjs, not scripts/check-workflows.mjs, because it parses YAML with the yaml package, which the Manager allowed under tests/ only.
+
+The contract's examples C5b and C5c were corrected by the Team lead before Refereeing: both Engineers reported that C5b's unquoted run: line is not valid YAML (it offends under C7) and the Tester that C5c's 'any content' contradicted C4. Both had already built and tested to the corrected reading, so no rework was needed. Referee Rounds: 1 (green). Checks by the Team lead: the checker read in full; npm test at the root, 144 tests, 144 pass. Agents (role, Assignment, model, tokens, money, tool calls, duration): Implementer, Task Contract Writing, opus, 86572, not reported, 7, 66 s. Tester, Blind Test Writing, opus, 103882, not reported, 16, 201 s. Implementer, Code Writing, opus, 89358, not reported, 9, 86 s. Referee, Round 1, opus, 78952, not reported, 4, 20 s.
 <!-- SECTION:NOTES:END -->
