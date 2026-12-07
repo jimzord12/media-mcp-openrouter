@@ -1,0 +1,36 @@
+---
+id: TASK-25
+title: 'Milestone 3 of v1-shared-service: Live service'
+status: To Do
+assignee: []
+created_date: '2026-12-07T20:56:26Z'
+labels: []
+dependencies:
+  - TASK-23
+  - TASK-24
+documentation:
+  - docs/specs/v1-shared-service/spec.md
+  - docs/specs/v1-shared-service/milestone-map.md
+type: feature
+ordinal: 25000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Milestone 3 of 3 of Release Batch v1-shared-service (DRAFT-12, TASK-15), from the approved Milestone Map. Spec section delivered: 4.2. Proof idea: the smoke script, run against the app started locally, passes all eleven checks, and each broken case fails exactly its check; smoke-live.spec.ts invokes the script with exactly the variables and arguments release.yml's smoke step passes, and asserts the exit status and the output lines the smoke step and the deploy summary read; this Milestone's Review compares them with release.yml and the deploy script; the Compose stack still starts; production config refuses plaintext and missing storage; --check reports 0 on an empty database and changes nothing. docs/DEPLOY.md uses verbatim the names Milestones 1 and 2 own in release.yml (secret names, RELEASE_ACTORS, dispatch inputs, rollback's verification command), compared in this Review. Risks: node-postgres lets a parsed URL override explicit ssl (the spec strips the parameters); NODE_ENV defaults to production, so existing config tests meet the new rules; Dockerfile stage-name FROMs must not fail the pin check; the runbook must hold no identifier. Depends on: Milestones 1 and 2. Expected Tasks: 8, at the limit. Over 8 it is delivered as the named split, 3a (storage, TLS, the connection check, the images, /readyz: L1, L2, L3, L4, L9; depends on Milestones 1 and 2) and 3b (the smoke script and the runbook: L5, L6, L7, L8, L10; depends on 3a), as the Milestone Map says. Merged by the Manager passing the head SHA it last read.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 L1 (spec §6): in production the service and the migration entry point always connect with full verification; pg.Pool gets a URL with no ssl* parameter and ssl rejectUnauthorized true, plus ca when DATABASE_CA_CERT is set; only DATABASE_ALLOW_PLAINTEXT=true turns it off
+- [ ] #2 L2 (spec §6): every FROM that names an image is pinned by digest and no syntax line pulls a frontend by tag, enforced by the lint check
+- [ ] #3 L3 (spec §6): public /readyz gives no reason
+- [ ] #4 L4 (spec §6): fixture mode with storage settings uses S3; production without them fails to start unless UPLOAD_STORAGE_ALLOW_MEMORY=true; get_service_info reports the store in use
+- [ ] #5 L5 (spec §6): the smoke script prints only check names and results, masks every link, refuses a non-HTTPS origin outside its loopback allowance, and each of its eleven checks can fail
+- [ ] #6 L6 (spec §6, R): the smoke Proof Walk passes on the live service. Delivery: L5, and Milestone 2's smoke and restart modes; listed as not proven in Delivery. Release (open): the four runs of the smoke Proof Walk
+- [ ] #7 L7 (spec §6, R): the owner's phone check passes. Delivery: the runbook's Smoke Proof Walk row; listed as not proven in Delivery. Release (open): the owner's phone check
+- [ ] #8 L8 (spec §6, R): peak memory, free-plan fit and observed spend recorded. Delivery: none in this Milestone (the memory reading is P11's); listed as not proven in Delivery. Release (open): the closing report and its docs/RELEASES.md row
+- [ ] #9 L9 (spec §6): migrate.js --check connects with the production TLS options, reports the applied count (0 on an empty database), changes nothing, and prints no URL or server message on failure
+- [ ] #10 L10 (spec §6, R): the live connection is verified before the yes. Delivery: L9 and the runbook's connection-check row; listed as not proven in Delivery. Release (open): Pre-launch item 3
+<!-- AC:END -->
