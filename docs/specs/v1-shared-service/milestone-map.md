@@ -1,6 +1,6 @@
 # Milestone Map: Release Batch v1-shared-service
 
-**Status:** Draft Milestone Map, prepared by the Solutions Architect on 7 December 2026 against the Draft Spec at commit 1d98dee, while Spec Approval Round 4 runs. Decomposition starts only once the spec is approved: this draft is then checked against the Approved Spec and corrected where it changed. Not approved.
+**Status:** Draft Milestone Map, prepared by the Solutions Architect on 7 December 2026 against the Draft Spec as corrected after Round 4, while Spec Approval runs. Decomposition starts only once the spec is approved: this draft is then checked against the Approved Spec and corrected where it changed. Not approved.
 
 **Approval:** pending. The approver is the owner (the batch holds Feature Requests).
 
@@ -10,7 +10,7 @@ From the Spec and Code Survey: for each section of [the spec](spec.md), what it 
 
 | Spec section | Code it touches | Needs first | Risk |
 |---|---|---|---|
-| 4.1 What starts a run; `validate`; tag ruleset | New `.github/workflows/release.yml` | `ci.yml` gains `workflow_call` | GitHub's tag-ref Environments, `triggering_actor` and dispatch rules are proven only by documentation until a real run; the ruleset is the owner's, in Release |
+| 4.1 What starts a run; `validate`; each job's first-step check; `expected_commit`; rulesets | New `.github/workflows/release.yml`, `scripts/release-validate.mjs`, `tests/release-validate.test.mjs` | `ci.yml` gains `workflow_call` | GitHub's tag-ref Environments, `triggering_actor`, single-job re-runs and ruleset bypass are proven only by documentation until a real run; the rulesets are the owner's, in Release |
 | 4.1 Checked build on `batch/**` | `release.yml`, `ci.yml` | `workflow_call` | `ci.yml` today triggers on pull requests and pushes to `main` only, with a workflow-level concurrency group; both change |
 | 4.1 `mode: deploy`, read calls, summary | New `scripts/northflank-deploy.mjs`, `tests/northflank-deploy.test.mjs` (root; the root `npm test` runs `node --test` after `scripts/build.mjs`) | Nothing in the code | The Northflank API shapes come from the docs; first live use is in Release |
 | 4.1 `mode: rollback`, attestation | The deploy script; `release.yml`'s build job (`actions/attest-build-provenance`) | `mode: deploy` (shares the read calls and image change) | `gh attestation verify` flags (`--signer-workflow`, `--source-ref`, `--source-digest`) as documented; the fallback (rebuild from the tag) is in the spec |
@@ -28,13 +28,14 @@ From the Spec and Code Survey: for each section of [the spec](spec.md), what it 
 
 ## 2. Milestones
 
-Two Milestones, one per Work Request. Each fits the Milestone Task Limit of 8 (7 Tasks estimated each in the spec's section 11).
+Three Milestones: DRAFT-11 is two (score 4, ten Tasks), DRAFT-12 one (score 3, eight Tasks). Each fits the Milestone Task Limit of 8.
 
 | # | Milestone | Work Request | Spec sections | Criteria | Proof idea | Depends on |
 |---|---|---|---|---|---|---|
-| 1 | **Release pipeline** | DRAFT-11 (TASK-13) | 4.1 | P1–P13 | A push to the Batch Branch shows the checks running before the build of `build-<SHA>`; `node --test` shows each deploy-script path against the mocked API: the deploy's call order, a failed migration stopping before the service changes, a forged label without attestation refused, the log watch's three endings, and no marker string in any output | none |
-| 2 | **Live service** | DRAFT-12 (TASK-15) | 4.2; release.yml's smoke step | L1–L10 | The smoke script, run against the app started locally, passes all eleven checks, and each broken case fails exactly its check; the Compose stack still starts; production config refuses plaintext and in-memory uploads; `--check` reports 0 on an empty database and changes nothing | Milestone 1 (release.yml exists for its smoke step to be wired in) |
+| 1 | **Release workflow** | DRAFT-11 (TASK-13) | 4.1: triggers, `validate`, the security bar, attestation, CI coexistence, permissions | P1, P2, P5, P6, P7, P10 | A push to the Batch Branch shows the checks running before the build of `build-<SHA>`, and the attestation verified by the rollback's own command; `node --test` of `release-validate.mjs` refuses a branch ref, a moved tag (`expected_commit`), `github-actions[bot]` as actor or triggering actor, and each bad input; the workflow file shows every dispatched job checking on its own first step | none |
+| 2 | **Deploy script** | DRAFT-11 (TASK-13) | 4.1: `mode: deploy`, `rollback`, `pause`, `restart`, `smoke`, `logs`, what the script prints | P3, P4, P8, P9, P11, P12, P13 | `node --test` against the mocked API: the deploy's call order, a failed migration stopping before the service changes, a forged label without attestation refused, `pause` accepting "already paused", the log watch's three endings, and no marker string in any output | Milestone 1 (the workflow calls the script's modes) |
+| 3 | **Live service** | DRAFT-12 (TASK-15) | 4.2; the workflow's smoke step | L1–L10 | The smoke script, run against the app started locally, passes all eleven checks, and each broken case fails exactly its check; the Compose stack still starts; production config refuses plaintext and missing storage; `--check` reports 0 on an empty database and changes nothing | Milestone 1 (the workflow exists for its smoke step to be wired in) |
 
-**Order.** The pipeline comes first. It holds the batch's least-known parts (GitHub's tag and attestation rules, the deploy script against Northflank's documented API), so a risk that proves real is met before the live-service work. And its push trigger must be on the Batch Branch before Release, because the Pre-launch Checklist needs the Batch Branch's checked `build-<SHA>` image. The live service comes second and wires its smoke script into `release.yml`'s smoke step.
+**Order.** The workflow first: it holds the batch's least-known parts (GitHub's tag, re-run, ruleset and attestation behaviour) and the security bar, and its push trigger must be on the Batch Branch before Release, because the Pre-launch Checklist needs the Batch Branch's checked `build-<SHA>` image. The deploy script second, against Northflank's documented API. The live service last; Milestones 2 and 3 do not depend on each other and could swap.
 
-**Every criterion in exactly one Milestone:** P1 to P13 in Milestone 1; L1 to L10 in Milestone 2. The spec's section 5 is this batch's Release, not a Milestone.
+**Every criterion in exactly one Milestone:** P1, P2, P5, P6, P7, P10 in Milestone 1; P3, P4, P8, P9, P11, P12, P13 in Milestone 2; L1 to L10 in Milestone 3. The spec's section 5 is this batch's Release, not a Milestone.
