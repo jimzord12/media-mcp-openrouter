@@ -4,7 +4,7 @@ title: 'Milestone 1 of v1-shared-service: Release workflow'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:05Z'
-updated_date: '2026-12-07T22:46:49Z'
+updated_date: '2026-12-07T23:24:35Z'
 labels: []
 dependencies: []
 documentation:
@@ -51,4 +51,41 @@ Cost lines of the agents that worked on the whole Milestone (role, work, model, 
 Decisions of the Team lead so far, with reasons, are in docs/specs/v1-shared-service/milestone-1-notes.md (the options rejected) and in the Tasks' entries (the contract corrections).
 
 Open: TASK-23.7 (P14 and the live push run) waits for the owner's visit. Review has not started.
+
+Review, Round 1 (2026-12-07, at commit 796e27c; started before TASK-23.7's experiment with the Manager's yes, on the condition that a fresh Reviewer runs a further Round over the experiment's record and anything changed since). Verdict: CHANGES NEEDED. Findings: 1 that must be fixed (P14 is not proven: the experiment has not run, the known state), 4 optional, 1 nit, 3 for information. No defect was found in the workflow files or the scripts. The Reviewer ran: root npm test 339 of 339; the Proof Walk, exit 0, output identical; shared lint and typecheck clean, shared unit tests 705 of 705, integration tests 118 of 118; 70 mutations of its own in a scratch copy, of which the only survivors that are not equivalent were an OpenRouter secret added to ci.yml (its optional finding) and one left out on purpose. The Team lead takes all four optional findings and the nit: the runbook's steps 3 and 4 and the clean-up's read of what is left; T4 also tried as a deletion; a test that no workflow names an OpenRouter key; the walk's local docker build failing on anything but a refused pull; the comment on cancelled runs.
+
+The brief of Round 1, word for word, with local paths replaced by placeholders:
+
+You are a Reviewer of the JZ Software Factory in this repository, started by the Team lead of Milestone 1. Your profile is `.claude/agents/reviewer.md`; your role file is `jz-software-factory/roles/reviewer.md`. Your shell here is Bash on Linux (no PowerShell, no fnm): run `source /opt/nvm/nvm.sh && nvm use 26` before any command that needs Node.
+
+## What is reviewed
+
+Milestone 1 of the Release Batch `v1-shared-service`: "Release workflow", backlog entry TASK-23, with its Tasks TASK-23.1 to TASK-23.7. Step: "Milestone Review" in `jz-software-factory/phases/delivery.md`. This is Round 1. There are no earlier findings.
+
+- Where: the worktree `<worktree path>`, branch `task-23-release-workflow`, at commit 796e27c. The change is `git diff origin/batch/v1-shared-service..HEAD` (30 files).
+- Files of the change: `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `scripts/release-validate.mjs`, `scripts/prune-build-images.mjs`, `tests/support/check-workflows.mjs`, `tests/ci-workflow.test.mjs`, `tests/release-validate.test.mjs`, `tests/check-workflows.test.mjs`, `tests/release-workflow.test.mjs`, `tests/prune-build-images.test.mjs`, `tests/p14-kit.test.mjs`, `package.json` and `package-lock.json` (the devDependency `yaml`), `docs/specs/v1-shared-service/proof-walk-milestone-1/` (the Proof Walk and its output), `docs/specs/v1-shared-service/p14/` (the kit of TASK-23.7), `docs/specs/v1-shared-service/milestone-1-notes.md`, three files under `docs/machinery-friction-inbox/` dated 2026-12-07 and written by the Team lead, and the backlog entries of TASK-23 and its Tasks.
+
+## Against what
+
+- The Approved Spec, `docs/specs/v1-shared-service/spec.md`: section 4.1 (what starts a run, `validate`, the security bar and the trust table, attestation, CI coexistence, permissions) and, in section 6, the criteria P1, P2, P5, P6, P7, P10 and P14. For a criterion the spec marks "D, R", this Milestone delivers its Delivery part; the Milestone Map, `docs/specs/v1-shared-service/milestone-map.md`, section 2, says which part that is.
+- The acceptance criteria of TASK-23 and of each Task (`backlog task view <ID> --plain`; run `npm i -g backlog.md` first if the command is missing). Each Task's entry holds its approved Task Contract under its plan.
+- The Manager's decisions in `docs/specs/v1-shared-service/manager-decisions.md` bind the spec; decisions 9, 14, 17, 20, 21 concern this Milestone.
+
+## Facts about the state of the work
+
+- TASK-23.1 to TASK-23.6 are built, hardened and tidied. TASK-23.7 (criterion P14, the token-path experiment) is not finished: its kit is written (`docs/specs/v1-shared-service/p14/`), the experiment has not been run, and its record (`docs/specs/v1-shared-service/p14/record.md`) is empty. It waits for the owner to create the rulesets and the `production` Environment. A later Round reviews the record. In this Round P14 can be reviewed only as far as the kit and the Task's entry go.
+- One part of TASK-23.7 has run: the probe Batch Branch `batch/probe-p14` was pushed, and the release workflow's push runs on it are recorded in TASK-23.7's notes. They are on GitHub: `gh api repos/jimzord12/media-mcp-openrouter/actions/runs?branch=batch/probe-p14` reads them, and `gh api repos/jimzord12/media-mcp-openrouter/actions/jobs/<job id>/logs` a job's log. Read only: make no call that writes anything to GitHub, start no workflow, push nothing.
+- The steps of the modes `deploy`, `rollback`, `pause`, `restart`, `smoke` and `logs` belong to Milestone 2 (the Milestone Map, section 2). The criteria P3, P4, P8, P9, P11, P12, P13 are Milestone 2's.
+- Nothing under `shared/` is changed by this Milestone.
+
+## Checks
+
+- Root: `npm test` (it runs `node scripts/build.mjs`, then `node --test`).
+- The Proof Walk: `node docs/specs/v1-shared-service/proof-walk-milestone-1/walk.mjs` from the repository root; its committed output is `output.txt` beside it. One line of that output depends on the machine: the local `docker build` (Docker is running here; Docker Hub may answer 429 for the base image).
+- `shared/`: `npx --yes pnpm@12.25.1 run lint`, `... run typecheck`, `... test`, and `... run test:integration` with `TEST_DATABASE_URL=postgres://media:media-review-only@127.0.0.1:55432/media`, a disposable PostgreSQL 18 that is running for you. Use `npx --yes pnpm@12.25.1` for every pnpm command. Dependencies are installed at the root and in `shared/`. Do not run `pnpm run smoke:compose`.
+- Mutation checks: `shared/scripts/mutate.mjs` works on `shared/` only. For the root files, make a scratch copy of your own outside the repository (a folder you create under `<scratch folder>/`, with `node_modules` linked), mutate there and never in the project's files, and remove it when you end (the link first, then the folder). Read no scratch file you did not create.
+
+## Report
+
+In the format of your profile: your verdict, and each finding marked as one that must be fixed or as optional, with where it is and why it matters. Name any friction you met.
 <!-- SECTION:NOTES:END -->
