@@ -1,0 +1,20 @@
+# A cloud session's auto mode refuses ordinary commands
+
+- **State:** Open
+- **Written by:** Manager, from its own session and the Solutions Architect's report, Planning of batch v1-shared-service, 2026-12-07
+
+## What happened
+
+Besides the merges in [the report of 6 December](2026-12-06-session-safety-check-refuses-pre-approved-records-merge.md), which the permission rule of PR #61 solved, the auto mode safety check of a Claude Code cloud session refused:
+
+- a `curl` to Northflank's documentation from Bash, in the Solutions Architect's session. It read the docs through a web-fetch agent instead.
+- `git push --force-with-lease` of the Manager's own working branch after its pull request was squash-merged, twice. The Manager merged the remote branch in and pushed without force.
+- deleting a merged branch: `git push --delete` failed, and the GitHub API path for it is not open to the session. Merged records branches stay on the remote.
+
+## What it cost
+
+A detour each time, and leftover branches on the remote.
+
+## What would have prevented it
+
+Permission rules in `.claude/settings.json` for the commands the decision rights pre-approve, and the repository setting that deletes a head branch when its pull request merges.
