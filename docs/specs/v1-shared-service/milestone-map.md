@@ -1,6 +1,6 @@
 # Milestone Map: Release Batch v1-shared-service
 
-**Status:** Draft Milestone Map, prepared by the Solutions Architect on 7 December 2026 against the Draft Spec at commit e9d7731 (Round 8 approved it; the owner's yes is pending). Decomposition starts only once the spec is approved: this draft is then checked against the Approved Spec and corrected where it changed. Not approved.
+**Status:** Draft Milestone Map, written by the Solutions Architect on 7 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the owner on 7 December 2026, for the spec at commit e9d7731; recorded at d345dca). Not approved.
 
 **Approval:** pending. The approver is the owner (the batch holds Feature Requests).
 
@@ -37,6 +37,14 @@ Three Milestones: DRAFT-11 is two (score 4, twelve Tasks: six and six), DRAFT-12
 | 3 | **Live service** | DRAFT-12 (TASK-15) | 4.2 | L1–L10 | The smoke script, run against the app started locally, passes all eleven checks, and each broken case fails exactly its check; the Compose stack still starts; production config refuses plaintext and missing storage; `--check` reports 0 on an empty database and changes nothing | none (the smoke step that calls its script is Milestone 2's) |
 
 **Order.** The workflow first: it holds the batch's least-known parts (GitHub's tag, re-run, ruleset and attestation behaviour) and the security bar, and its push trigger must be on the Batch Branch before Release, because the Pre-launch Checklist needs the Batch Branch's checked `build-<SHA>` image. The deploy script second, against Northflank's documented API. The live service last; Milestones 2 and 3 do not depend on each other and could swap. If GitHub refuses Milestone 1's probe dispatch because `release.yml` is not on `main`, P14's rows T5 and T6 are shown by the workflow file and `node --test` only, and the Manager records that the bar rests on them for those rows (decision 21).
+
+**The expected Tasks.** Decomposition cuts no Tasks: each Milestone's Team lead cuts them in Research. These are the spec's own estimates (section 11), given so that each Milestone's size can be checked against the Milestone Task Limit of 8:
+
+| Milestone | Expected Tasks |
+|---|---|
+| 1 Release workflow (6) | CI's `workflow_call`; CI's concurrency and the `environment:` key check; `release-validate.mjs` and its tests; the push trigger (checked build, attestation, self-verification, pruning); the dispatched jobs (`validate`, each job's first-step checks, permissions, Environment, concurrency); the token-path experiment (P14) |
+| 2 Deploy script (6) | Read calls and migration run; image change, resume, rollout and summary; `rollback` with the attestation check; `pause` and `restart`; `logs`; the smoke step |
+| 3 Live service (8) | Storage in fixture mode with the production refusal; the store selection reported by `get_service_info`; the TLS rule and pool options; the connection check; pinned base images and their lint check; `/readyz` without a reason; the smoke script with its integration spec; the runbook |
 
 **Every criterion in exactly one Milestone:** P1, P2, P5, P6, P7, P10, P14 in Milestone 1; P3, P4, P8, P9, P11, P12, P13 in Milestone 2; L1 to L10 in Milestone 3. The spec's section 5 is this batch's Release, not a Milestone.
 
