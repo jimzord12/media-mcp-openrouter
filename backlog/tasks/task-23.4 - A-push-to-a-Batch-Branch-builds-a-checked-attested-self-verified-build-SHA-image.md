@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
-updated_date: '2026-12-07T21:30:50Z'
+updated_date: '2026-12-07T21:33:55Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -126,4 +126,6 @@ Only the live run shows (a push to the probe Batch Branch, later): the ci.yml ca
 Way Signals: 1 yes (it fixes the attestation verification command that Milestone 2 uses verbatim, and the image name and tag the runbook reads). 2 yes (job permissions, package writes). 3 no. 4 yes, for the structure of the file; the live run is shown in Task 7. 5 no. Task Way: Contract First (signals 1, 2).
 
 Task start: commit dd2b29487a44733c32b8d391168da1204bf60ed9 of task-23-release-workflow, 2026-12-07T21:26Z (the first Assignment, Task Contract Writing).
+
+Referee Rounds: 1 (green). Checks by the Team lead: release.yml read in full; npm test at the root, 179 tests, 179 pass. Not shown until the live run of Task 7: the push, the digest, the attestation and its verification. A local docker build by the Implementer got past flag parsing and then stopped on Docker Hub's pull limit (HTTP 429) for the base image. Agents (role, Assignment, model, tokens, money, tool calls, duration): Implementer, Task Contract Writing, opus, 117603, not reported, 13, 164 s. Tester, Blind Test Writing, opus, 95009, not reported, 11, 122 s. Implementer, Code Writing, opus, 90709, not reported, 10, 94 s. Referee, Round 1, opus, 80942, not reported, 5, 16 s.
 <!-- SECTION:NOTES:END -->

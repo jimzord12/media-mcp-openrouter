@@ -1,0 +1,117 @@
+# Builds the shared service's image for every push to a Batch Branch. The push first runs the
+# whole of ci.yml; only when it passes is the image built from shared/, pushed to GHCR as
+# build-<commit SHA>, attested, and its attestation verified. It deploys nothing, holds no
+# secret, declares no Environment, and calls no model provider. The token is the run's own.
+name: Release
+
+# No path filter: a push that changes only documents builds an image too, so the last commit of
+# a Batch Branch always has its build-<SHA> image.
+on:
+  push:
+    branches: ['batch/**']
+
+permissions:
+  contents: read
+
+# A push run waits for the run before it on the same branch and is never cancelled, so no
+# commit loses its image half-way.
+concurrency:
+  group: "${{ github.event_name == 'workflow_dispatch' && 'release' || format('build-{0}', github.ref) }}"
+  cancel-in-progress: false
+
+jobs:
+  push-checks:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  push-build:
+    name: Build image
+    if: github.event_name == 'push'
+    needs: push-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Also lets the verify step read the attestation of a private package.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # Plain docker build gives one manifest and one digest, with nothing imported from a
+      # registry. The digest is read from this run's own push, never looked up by tag. A GHCR
+      # image name is lower case, so the owner's name is lowered here.
+      - name: Build and push
+        id: build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          COMMIT: ${{ github.sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp"
+          tag="${image}:build-${COMMIT}"
+          docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+
+      # The attestation stays in GitHub's attestation store; nothing more is pushed to GHCR.
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.build.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: false
+
+      # The same verification a rollback runs. A new attestation can take a moment to be
+      # readable, so the command is tried up to three times, 10 s apart; the third failure
+      # fails the job.
+      - name: Verify attestation
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_DIGEST: ${{ github.sha }}
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+            status=$?
+            if [ "${status}" -eq 0 ]; then exit 0; fi
+            if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+
+      # Runs only after the verification passed, so the summary shows only a verified digest.
+      - name: Summary
+        id: summary
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Tag: build-${COMMIT}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
