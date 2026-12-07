@@ -7,16 +7,16 @@ Written by the Solutions Architect on 7 December 2026, before Spec Writing, for 
 ## The live service
 
 1. **Fixture mode only.** The live service runs with `MEDIA_PROVIDER=fake`. `generate_video` submits to the fake provider; `list_video_models` lists the fake catalog and its fixture defaults. No live call reaches OpenRouter's video API.
-2. **An accepted job holds its user's slot until DRAFT-8.** Nothing in this batch finishes a job, so each accepted job keeps its user's one slot (and one of the five global slots) for good. The owner's test user can have one accepted live job; a second request with a new request ID gets the clear "at capacity" answer. A retry with the same request ID still returns the same job. **Needs the owner's decision**; options in the reply.
-3. **The smoke tests use a dedicated smoke user** with a fixed request ID. The first deploy creates its one job; every later deploy's retry returns that same job, so smoke runs never use more slots. Live slots in use: at most 2 of 5.
+2. **A fixture completer frees the slot (owner's decision, 7 December 2026: option D).** In fixture mode only (`MEDIA_PROVIDER=fake`), a fixture completer marks each fake job completed 5 seconds after it was accepted, which frees its user's slot. It works from the job's timestamp in the database, so a restart does not lose it. The admission code is the same in both modes and only sees the job finish. DRAFT-8's poller replaces the completer later. This changes one line of the Statement of Intent: "The job does not finish yet" becomes "a fake job finishes after 5 seconds; real completion stays in DRAFT-8". Rejected: A, accept slots held for good (one live try per user, the limit never tested live); B, an admin call that frees a slot (more scope, and it bends the no-resubmission rule for real jobs); C, fake jobs take no slot (the limit never tested live, and fake mode behaves differently from real mode).
+3. **The smoke tests use a dedicated smoke user.** They check that a retry with the same request ID returns the same job, that a second request within 5 seconds gets the clear "at capacity" answer, and that a request after the job completed is accepted.
 4. **The smoke user's MCP token** is a secret of the `production` GitHub Environment, entered by the owner. The admin token never goes to GitHub.
 
 ## Smoke tests (what "covers only what exists" means)
 
 5. After each deploy, from GitHub Actions against the public HTTPS address: health and readiness; MCP handshake and the tool list (with `generate_video` and `list_video_models`); a missing or wrong `x-api-key` refused; `get_account`; the OpenRouter key page link; an image upload of a synthetic PNG through the upload page (proves private B2 write and read through the service); the fixture video link plays (byte range answered); `generate_video` with missing duration returns the options and submits nothing; the fixed-ID retry returns the same job.
 6. **TLS to PostgreSQL** is proven by the service refusing a production `DATABASE_URL` without TLS (see 11) and by readiness passing.
-7. **Restart check:** the deploy itself restarts the service; the smoke test then finds the smoke user's earlier job and upload still there. No background progress is checked: there is none until DRAFT-8.
-8. **Not checked live:** job completion, real playback, storage reclamation, B2 version deletion by the service (TASK-14 proved it by hand), cost of real generation.
+7. **Restart check:** the deploy itself restarts the service; the smoke test then finds the smoke user's earlier job and upload still there, and a fake job accepted before the restart is completed after it.
+8. **Not checked live:** real job completion, real playback, storage reclamation, B2 version deletion by the service (TASK-14 proved it by hand), cost of real generation.
 
 ## The pipeline
 
