@@ -24,6 +24,8 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`gh attestation verify oci://…` signs in to the registry** while the package is private, so the job signs in to GHCR before it verifies.
 - **A plain YAML value cannot hold `: `.** `run: echo "environment: production"` does not parse; a workflow line with a colon and a space in its value is quoted as a whole or written as a block scalar. An example in a Task Contract is run through the parser before the contract is approved.
 - **The check for the `environment:` key reads every key at every depth,** so a step's `with: { environment: … }` in a workflow other than `release.yml` fails CI too. That is on purpose: it fails closed.
+- **A list of words an output must not hold is checked against the output's own fixed words.** `prune-build-images:` holds `build-`.
+- **GitHub documents paging for an organization's package versions, not for a user's.** The pruning sends the paging parameters on both and ends on a short page; a listing cut short can only make it delete less, never one of the newest five.
 - **The pinned skills restore changes one line of `skills-lock.json`.** Revert it: `git checkout skills-lock.json`.
 
 ## Left out on purpose

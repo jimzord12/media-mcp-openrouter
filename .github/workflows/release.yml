@@ -1,6 +1,7 @@
 # Builds the shared service's image for every push to a Batch Branch. The push first runs the
 # whole of ci.yml; only when it passes is the image built from shared/, pushed to GHCR as
-# build-<commit SHA>, attested, and its attestation verified. It deploys nothing, holds no
+# build-<commit SHA>, attested, and its attestation verified; then the build-<SHA> versions
+# beyond the newest five are deleted, never a version-tagged one. It deploys nothing, holds no
 # secret, declares no Environment, and calls no model provider. The token is the run's own.
 name: Release
 
@@ -115,3 +116,14 @@ jobs:
           echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"
           echo "Tag: build-${COMMIT}" >> "${GITHUB_STEP_SUMMARY}"
           echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
+
+      # Keeps the private package small: deletes the build-<SHA> versions beyond the newest
+      # five, never a version-tagged one, and stops before any deletion if the listing is in
+      # doubt. The runner's own Node runs it, and a failure fails the job.
+      - name: Prune old build images
+        id: prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
+        run: node scripts/prune-build-images.mjs

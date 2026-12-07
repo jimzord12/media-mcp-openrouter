@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse, parseAllDocuments } from 'yaml';
+import { parse, parseAllDocuments, parseDocument } from 'yaml';
 
 // Tests for TASK-23.4's Task Contract: .github/workflows/release.yml, a push to a
 // Batch Branch builds a checked, attested, self-verified build-SHA image.
 // One test (or more) per clause C1 to C14, so that a later Task that changes a
 // clause changes only that clause's tests and the constants just below.
+// TASK-23.5's Task Contract amends C7 and C14e (its clause W2) and adds clause W1:
+// the push build's last step, prune, runs scripts/prune-build-images.mjs.
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const workflowPath = join(repoRoot, '.github', 'workflows', 'release.yml');
@@ -171,20 +173,21 @@ test('C6: push-build permissions are exactly contents read, packages, id-token a
   });
 });
 
-// C7
-test('C7: the steps are checkout (no id), login, build, attest, verify, summary, in order', () => {
+// C7, as TASK-23.5's W2 amends it
+test('C7 (W2): the steps are checkout (no id), login, build, attest, verify, summary, prune, in order', () => {
   assert.deepEqual(
     buildJob().steps.map((s) => s.id),
-    [undefined, 'login', 'build', 'attest', 'verify', 'summary'],
+    [undefined, 'login', 'build', 'attest', 'verify', 'summary', 'prune'],
   );
 });
 
-test('C7: each step has only its allowed keys (no if, continue-on-error, shell or working-directory)', () => {
+test('C7 (W2): each step has only its allowed keys (no if, continue-on-error, shell or working-directory)', () => {
   const expected = [
     ['uses', 'with'],
     ['env', 'id', 'run'],
     ['env', 'id', 'run'],
     ['id', 'uses', 'with'],
+    ['env', 'id', 'run'],
     ['env', 'id', 'run'],
     ['env', 'id', 'run'],
   ];
@@ -371,11 +374,18 @@ test('C14d: no secrets, no OpenRouter and no imported caches anywhere in the tex
   assert.doesNotMatch(text, /cache-(from|to)|actions\/cache|type=(gha|registry)/);
 });
 
-test('C14e: github.token appears exactly twice, in the GH_TOKEN of login and of verify', () => {
+test('C14c (W2): the prune step exists and its run holds no expression', () => {
+  const run = stepById('prune').run;
+  assert.equal(typeof run, 'string');
+  assert.ok(!run.includes('${{'), `prune run holds \${{: ${run}`);
+});
+
+test('C14e (W2): github.token appears exactly three times, in the GH_TOKEN of login, verify and prune', () => {
   const { text } = load();
-  assert.equal(countOf(text, 'github.token'), 2);
+  assert.equal(countOf(text, 'github.token'), 3);
   assert.equal(stepById('login').env.GH_TOKEN, E('github.token'));
   assert.equal(stepById('verify').env.GH_TOKEN, E('github.token'));
+  assert.equal(stepById('prune').env.GH_TOKEN, E('github.token'));
 });
 
 test('C14e: no other token is used (no GITHUB_TOKEN, github-token input or runtime token)', () => {
@@ -386,4 +396,67 @@ test('C14e: no other token is used (no GITHUB_TOKEN, github-token input or runti
     if (/token/i.test(key) && key !== 'GH_TOKEN' && key !== 'id-token') tokenKeys.push(key);
   });
   assert.deepEqual(tokenKeys, []);
+});
+
+// W1 (TASK-23.5): push-build gains one last step, prune, after summary.
+const PRUNE_PATH = 'scripts/prune-build-images.mjs';
+const PRUNE_STEP = {
+  id: 'prune',
+  env: {
+    GH_TOKEN: E('github.token'),
+    OWNER: E('github.repository_owner'),
+    OWNER_TYPE: E('github.event.repository.owner.type'),
+  },
+  run: `node ${PRUNE_PATH}`,
+};
+
+test('W1: the last step of push-build, without its optional name, is exactly the prune step', () => {
+  const steps = buildJob().steps;
+  assert.deepEqual(withoutName(steps.at(-1)), PRUNE_STEP);
+  assert.equal(steps.at(-2).id, 'summary');
+});
+
+test('W1: the prune run is a single-line plain scalar (no trailing newline)', () => {
+  const { text } = load();
+  const doc = parseDocument(text);
+  const steps = doc.getIn(['jobs', 'push-build', 'steps']);
+  const node = steps.items.at(-1).get('run', true);
+  assert.ok(node, 'the last step has no run');
+  assert.equal(node.type, 'PLAIN');
+  assert.equal(node.value, `node ${PRUNE_PATH}`);
+});
+
+test('W1: the prune step has no if, continue-on-error, shell, working-directory or uses', () => {
+  const step = stepById('prune');
+  for (const key of ['if', 'continue-on-error', 'shell', 'working-directory', 'uses', 'with']) {
+    assert.ok(!Object.hasOwn(step, key), `prune step has ${key}`);
+  }
+});
+
+test('W1: no setup-node step anywhere: the runner\'s Node runs the prune', () => {
+  const { text, W } = load();
+  stepById('prune');
+  for (const value of valuesOfKey(W, 'uses')) assert.doesNotMatch(String(value), /setup-node/);
+  assert.doesNotMatch(text, /setup-node/);
+});
+
+test('W1: the text names scripts/prune-build-images.mjs exactly once', () => {
+  assert.equal(countOf(load().text, PRUNE_PATH), 1);
+});
+
+test('W1: only push-build runs the prune, and push-build runs on push only', () => {
+  const { W } = load();
+  assert.deepEqual(Object.keys(W.jobs), ['push-checks', 'push-build']);
+  assert.equal(W.jobs['push-build'].if, PUSH_IF);
+  const runs = valuesOfKey(W, 'run').filter((run) => String(run).includes(PRUNE_PATH));
+  assert.deepEqual(runs, [`node ${PRUNE_PATH}`]);
+  assert.equal(buildJob().steps.filter((s) => s.id === 'prune').length, 1);
+});
+
+test('W1: with the prune step, the file still parses through yaml as one document without errors', () => {
+  const { text } = load();
+  const docs = parseAllDocuments(text);
+  assert.equal(docs.length, 1);
+  assert.deepEqual(docs[0].errors, []);
+  assert.ok(buildJob().steps.some((s) => s.id === 'prune'), 'no prune step');
 });

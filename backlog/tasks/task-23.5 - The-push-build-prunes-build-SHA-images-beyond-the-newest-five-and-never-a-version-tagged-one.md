@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
-updated_date: '2026-12-07T21:38:11Z'
+updated_date: '2026-12-07T21:48:25Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -99,7 +99,7 @@ P10. `node S` (no arguments; any argument gives `failed: config` without a reque
   - anything unexpected, to stderr, exit 1: `prune-build-images: failed: error`
   Each line ends with `\n`; the other stream is empty. Test: a child process (`process.execPath`, `S`) with a controlled env (no inherited `GH_TOKEN`, `OWNER*`, `GITHUB_API_URL`); for request cases a `node:http` server on 127.0.0.1 and `GITHUB_API_URL=http://127.0.0.1:<port>`; spawn it **asynchronously** (`spawnSync` would block the server). Config cases need no server.
 
-P11. Output holds counts and fixed words only. Test: run P4's fixture (ids, digests and tags as given), owner `Marker-Owner-7`, token `markertoken-5c1e9`, a 403 body `MARKERBODY-77`, through success, `list (HTTP 403)` and `delete (HTTP 403)`; stdout + stderr contain none of the owner, the token, `MARKERBODY`, `sha256:`, `build-`, `v1.2.3`, `latest`, or any id (`2001`... `3010`, and in the server's case the version ids it served).
+P11. Output holds counts and fixed words only. Test: run P4's fixture (ids, digests and tags as given), owner `Marker-Owner-7`, token `markertoken-5c1e9`, a 403 body `MARKERBODY-77`, through success, `list (HTTP 403)` and `delete (HTTP 403)`; stdout + stderr contain none of the owner, the token, `MARKERBODY`, `sha256:`, any build tag (the pattern `/build-[0-9a-f]{8}/`; the fixed prefix `prune-build-images:` itself holds `build-` and is allowed), `v1.2.3`, `latest`, or any id (`2001`... `3010`, and in the server's case the version ids it served).
 
 ## The workflow
 
@@ -136,4 +136,6 @@ Only the live run (the probe Batch Branch) shows: that the run's `GITHUB_TOKEN` 
 Way Signals: 1 no. 2 yes (it deletes package versions). 3 no. 4 yes. 5 no. Task Way: Contract First (signal 2).
 
 Task start: commit fff3b4f3171ee55801022e64bb403fb38db1abc2 of task-23-release-workflow, 2026-12-07T21:33Z (the first Assignment, Task Contract Writing).
+
+Two changes to the contract by the Team lead: at the examination, the API version header became 2022-11-28 (the drafted 2026-03-10 could not be confirmed); before Refereeing, P11 was corrected to ban a build tag in the output and not the bare substring build-, which P10's fixed prefix itself holds (both Engineers reported it and had built and tested to that reading, so no rework). Referee Rounds: 1 (green). Checks by the Team lead: the script and the workflow change read in full; npm test at the root, 247 tests, 247 pass. Not shown until the live run of Task 7: that the run's token may list and delete versions of the package, that the user form of the listing pages, and github.event.repository.owner.type on a push. Agents (role, Assignment, model, tokens, money, tool calls, duration): Implementer, Task Contract Writing, opus, 118546, not reported, 10, 192 s. Tester, Blind Test Writing, opus, 150048, not reported, 33, 496 s. Implementer, Code Writing, opus, 111440, not reported, 20, 187 s. Referee, Round 1, opus, 82976, not reported, 5, 19 s.
 <!-- SECTION:NOTES:END -->
