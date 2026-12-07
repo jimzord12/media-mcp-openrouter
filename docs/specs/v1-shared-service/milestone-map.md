@@ -1,8 +1,8 @@
 # Milestone Map: Release Batch v1-shared-service
 
-**Status:** Draft Milestone Map, written by the Solutions Architect on 7 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the owner on 7 December 2026, for the spec at commit e9d7731; recorded at d345dca). Not approved.
+**Status:** Milestone Map, approved. It was the Draft Milestone Map, written by the Solutions Architect on 7 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the owner on 7 December 2026, for the spec at commit e9d7731; recorded at d345dca).
 
-**Approval:** pending. The approver is the owner (the batch holds Feature Requests).
+**Approval:** approved by the owner on 7 December 2026, with an explicit "yes". The Manager asked the owner in its session: "do you approve the Milestone plan? Reply 'yes', or say what to change", with the map as it stood at commit 35e2879, and the owner answered "yes". Recorded by the Manager, to which the answer was given. The approver is the owner (the batch holds Feature Requests).
 
 **Milestone Map Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer. Round 1 ended on findings: [milestone-map-review-round-1.md](milestone-map-review-round-1.md). Round 2 started on 7 December 2026 and ended on findings: [milestone-map-review-round-2.md](milestone-map-review-round-2.md). Round 3 started on 7 December 2026, on the diff since Round 2 and the two core checks. Round 3 ended on one finding: [milestone-map-review-round-3.md](milestone-map-review-round-3.md). Round 4 started on 7 December 2026, on the diff since Round 3. Round 4's verdict is APPROVE, and the Manager's Milestone Map Examination found nothing to send back: [milestone-map-review-round-4.md](milestone-map-review-round-4.md).
 
