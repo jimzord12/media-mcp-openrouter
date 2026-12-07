@@ -4,7 +4,7 @@
 
 **Approval:** pending. The approver is the owner (Feature Request path).
 
-**Spec Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer. Round 1 ended on findings: [spec-review-round-1.md](spec-review-round-1.md). Round 2 started on 7 December 2026, on the corrected Draft Spec. Round 2 ended on findings: [spec-review-round-2.md](spec-review-round-2.md). Round 3 started on 7 December 2026, on the Draft Spec corrected for the batch without DRAFT-7. The Approval Round Limit is 3.
+**Spec Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer. Round 1 ended on findings: [spec-review-round-1.md](spec-review-round-1.md). Round 2 started on 7 December 2026, on the corrected Draft Spec. Round 2 ended on findings: [spec-review-round-2.md](spec-review-round-2.md). Round 3 started on 7 December 2026, on the Draft Spec corrected for the batch without DRAFT-7. Round 3 ended on findings: [spec-review-round-3.md](spec-review-round-3.md). The Manager gave the Stage a fourth Round ([decision 8](manager-decisions.md)). The Approval Round Limit is 3.
 
 ## 1. Where this comes from
 
