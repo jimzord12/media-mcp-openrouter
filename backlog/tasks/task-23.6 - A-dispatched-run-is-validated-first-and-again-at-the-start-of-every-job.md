@@ -1,9 +1,10 @@
 ---
 id: TASK-23.6
 title: A dispatched run is validated first and again at the start of every job
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:17Z'
+updated_date: '2026-12-07T21:48:25Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -29,4 +30,6 @@ Task 6 of Milestone 1 (TASK-23). Spec 4.1: the dispatch row, the inputs table, v
 
 <!-- SECTION:NOTES:BEGIN -->
 Way Signals: 1 yes (the dispatch inputs and job names are used by Milestone 2, the runbook and the Release Engineer). 2 yes (who may run in production; job permissions). 3 yes (a refused run stops before any image or secret). 4 yes. 5 no. Task Way: Contract First (signals 1, 2, 3).
+
+Task start: commit b5ae6fa57817d4e7cd5a1eb70abfbb733dcfee26 of task-23-release-workflow, 2026-12-07T21:48Z (the first Assignment, Task Contract Writing).
 <!-- SECTION:NOTES:END -->
