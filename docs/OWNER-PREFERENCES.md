@@ -7,6 +7,7 @@ How the owner wants to be spoken to. The Manager, and every role that talks to t
 - **Bite-sized.** At most 3 to 5 short paragraphs. The owner does not read more than that.
 - **One subject per reply.** Several subjects become several replies.
 - **Concise and well structured.** Fragments are fine. Structure matters more than grammar.
+- **Clearly marked sections.** Every reply has sections with emoji headers that are noticed at once, and is as structured as it can be: tables and lists, no long prose. Stated by the owner on 7 December 2026.
 - **Detail goes elsewhere.** Put long evidence in the pull request, the task notes or a file, and link it.
 - Spending more tokens to get this right is fine.
 
@@ -28,7 +29,7 @@ The owner likes to be walked to the exact spot. Do the setup, then say what to d
 - **Something complicated to explain:** build a small interactive HTML example and open it in the browser, instead of a long text.
 - **How this project's way of working works (the factory, the Machinery):** open its Three-Minute Overview HTML first for the gist; the Explainer HTML comes next if the gist raised a question, then asking an agent. The owner chose these three levels on 4 December 2026, because an Explainer HTML read first showed too much at once. The pages are kept in `docs/explain/` (see [the conventions](CONVENTIONS.md#explanation-pages)).
 - The same idea applies elsewhere: open the page, the file or the setting for the owner, and point at the one thing to do.
-- **A message the owner passes to another agent:** put it in a code block, so the owner can copy it in one click. Stated by the owner on 6 December 2026.
+- **A message for another agent:** the agent sends it itself wherever it can reach that agent, and tells the owner what it sent. Stated by the owner on 7 December 2026. Only when it cannot does it ask the owner to pass the message on, in a code block, so the owner can copy it in one click. Stated by the owner on 6 December 2026.
 
 ## Background work
 
