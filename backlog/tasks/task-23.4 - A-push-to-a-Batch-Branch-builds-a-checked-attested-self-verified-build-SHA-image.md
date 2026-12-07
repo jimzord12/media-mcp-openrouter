@@ -3,9 +3,10 @@ id: TASK-23.4
 title: >-
   A push to a Batch Branch builds a checked, attested, self-verified build-SHA
   image
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
+updated_date: '2026-12-07T21:26:28Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -31,4 +32,6 @@ Task 4 of Milestone 1 (TASK-23). Spec 4.1, What starts a run (the push row), the
 
 <!-- SECTION:NOTES:BEGIN -->
 Way Signals: 1 yes (it fixes the attestation verification command that Milestone 2 uses verbatim, and the image name and tag the runbook reads). 2 yes (job permissions, package writes). 3 no. 4 yes, for the structure of the file; the live run is shown in Task 7. 5 no. Task Way: Contract First (signals 1, 2).
+
+Task start: commit dd2b29487a44733c32b8d391168da1204bf60ed9 of task-23-release-workflow, 2026-12-07T21:26Z (the first Assignment, Task Contract Writing).
 <!-- SECTION:NOTES:END -->
