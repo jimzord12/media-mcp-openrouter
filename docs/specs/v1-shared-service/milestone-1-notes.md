@@ -1,0 +1,43 @@
+# Milestone Notes: Milestone 1, Release workflow (TASK-23)
+
+Kept by the Team lead. They hold only the options that were rejected and why, the traps, what was left out on purpose, and how to prove the work. The status is in TASK-23 and its Tasks in the project's backlog.
+
+## Options rejected
+
+| Option | Why it was rejected |
+|---|---|
+| One chain of jobs for both triggers, with `if: always() && …` on the jobs that follow `validate` | A job that `needs:` a skipped job is skipped, so one chain needs status functions in every `if:`. A mistake in one of them lets a job run without `validate`. Two chains (one for a push, one for a dispatch) need only `github.event_name` in each `if:` |
+| Docker's build actions (`docker/build-push-action`, `setup-buildx-action`, `login-action`) | Three more third-party actions to pin and trust, and buildx attaches its own provenance, which turns the image into an index with a second untagged version. The plain `docker` commands of the runner give one manifest, one digest and no imported cache (T7) |
+| `actions/delete-package-versions` for the pruning | It filters by version name, which for a container is the digest. It cannot keep "every version that carries a tag other than `build-<SHA>`". A small script on the packages API can, and is tested on a fixture listing |
+| Pushing the attestation to the registry (`push-to-registry: true`) | It adds one more package version per build, which the pruning would have to understand. The attestation is read from GitHub's attestation store by `gh attestation verify --repo` |
+| A different, smaller check in the jobs after `validate` (actor and commit only) | One script with one behaviour is easier to prove than two. Every job runs the whole validation |
+
+## Traps
+
+- **`github.workflow` in a called workflow is the caller's name.** That is what keeps `ci-${{ github.workflow }}-${{ github.ref }}` apart for a run called from `release.yml`. `github.event_name` is the caller's too, so `cancel-in-progress` is false for a called run.
+- **A job called with `uses:` cannot have `steps:`.** The job that calls `ci.yml` cannot run `release-validate.mjs`. It holds no secret, no Environment and no write permission.
+- **An Environment's variable is visible only to a job that declares the Environment.** `RELEASE_ACTORS` is read in `validate` and in every job that repeats the checks, so each of them declares `production`. No push job may declare it.
+- **The check "the commit is on `main`" needs `main`'s history.** The checkout does not keep credentials, so the history comes with the checkout step itself (`fetch-depth: 0`), not from a later fetch.
+- **An event made with `GITHUB_TOKEN` starts no workflow run, except `workflow_dispatch` and `repository_dispatch`.** P14's positive control uses a dispatch for that reason.
+- **A workflow can be dispatched through the API only once GitHub has registered it.** The probe Batch Branch's push run registers `release.yml` before it is on `main`.
+- **A GHCR image name is lower case.** The owner's name is lowered in the shell, not assumed.
+- **`gh attestation verify oci://…` signs in to the registry** while the package is private, so the job signs in to GHCR before it verifies.
+- **The pinned skills restore changes one line of `skills-lock.json`.** Revert it: `git checkout skills-lock.json`.
+
+## Left out on purpose
+
+- **The steps of `deploy`, `rollback`, `pause`, `restart`, `smoke` and `logs`.** Milestone 2 writes them. In this Milestone those jobs hold their first steps and then fail, saying the mode is not built yet.
+- **No secret is referenced in `release.yml` yet.** The Northflank secrets arrive with the deploy-script steps of Milestone 2.
+- **No path filter on the push trigger.** A push that changes only documents builds an image too, so the last commit of a Batch Branch always has its `build-<SHA>`.
+- **T8, T16 and T17 of the trust table are not tried** (spec, P14).
+
+## How to prove the work
+
+| Criterion | Proof |
+|---|---|
+| P1, P10 | `node --test tests/release-validate.test.mjs`; the tests of the workflow file's structure; P14's rows T3, T4, T5, T6, T10, T12 |
+| P2 | The tests of the workflow file's structure (`needs:`, the label, the digest, the verification command); the probe Batch Branch's push run |
+| P5 | The tests of both workflow files' `concurrency` |
+| P6 | The tests of the workflow file's permissions and cache rule; the pruning's test on a fixture listing; P14's reads of the rulesets and the Environment |
+| P7 | The test that no workflow names an OpenRouter key |
+| P14 | The experiment's record, with each expected refusal, each positive control and the state read after it |

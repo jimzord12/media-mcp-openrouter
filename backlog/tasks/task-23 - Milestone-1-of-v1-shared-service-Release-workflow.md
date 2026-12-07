@@ -1,9 +1,10 @@
 ---
 id: TASK-23
 title: 'Milestone 1 of v1-shared-service: Release workflow'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:05Z'
+updated_date: '2026-12-07T21:04:17Z'
 labels: []
 dependencies: []
 documentation:
@@ -29,3 +30,9 @@ Milestone 1 of 3 of Release Batch v1-shared-service (DRAFT-11, TASK-13), from th
 - [ ] #6 P10 (spec §6): inputs only through env:; an invalid ref, commit, input or actor stops the run before any image is pushed or secret used, on every attempt including a single-job re-run
 - [ ] #7 P14 (spec §6): the security bar holds against a workflow token, by experiment, before production holds any secret; every probe is removed in the same Task
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Tasks, in the order they are built: 1 ci.yml callable (TASK-23.1); 2 release-validate.mjs (TASK-23.2); 3 the environment-key check (TASK-23.3); 4 the push build (TASK-23.4); 5 the pruning (TASK-23.5); 6 the dispatched jobs (TASK-23.6); 7 the token-path experiment, P14 (TASK-23.7). Milestone Notes: docs/specs/v1-shared-service/milestone-1-notes.md.
+<!-- SECTION:PLAN:END -->
