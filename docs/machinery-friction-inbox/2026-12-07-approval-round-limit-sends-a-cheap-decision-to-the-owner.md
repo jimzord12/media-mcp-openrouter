@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Manager, Spec Approval of batch v1-shared-service, 2026-12-07
+- **Seen again:** 2026-12-07, Manager, after Round 4. The owner told the Solutions Architect to raise the limit to 10 and to work unattended. The Approval Round Limit is a Tunable Value of the Factory Core, not a row of the Project Choices, so the Manager applied it under the working rule (decisions 13 and 16 of the batch's decision log) and changed no file. Round 4 also showed why the Rounds did not end: with no stated line for how far a pipeline must defend against its own repository, each fresh Reviewer found a deeper path. The Manager stated the line (decision 14).
 
 ## What happened
 
