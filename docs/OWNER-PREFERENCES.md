@@ -25,6 +25,15 @@ Reusable blocks, used whenever they apply, in this order. Each is a pattern, not
 - **⚠️ Watch out.** Something the owner should know that is not a decision, in a few short lines.
 - **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. A bullet list, one bullet per step, each saying who does it. When nothing needs doing: `✅ Nothing.`
 
+## What reaches the owner
+
+Stated by the owner on 7 December 2026, as a working rule to try from then on. The aim: the owner reaches the goal with the least of the owner's own time. Work produced without the owner present is worth far more to the owner than the small gain of the owner taking each decision, and the most optimal or token-efficient path is not the aim.
+
+- **The Manager decides.** It takes every decision up to major ones without consulting the owner or asking the owner's opinion. Where every option would work, it picks one and moves on.
+- **The owner is asked only** about what is out of the Manager's control (an account, a payment, a secret, the owner's device), or what has a very big impact on the project and is very hard or expensive to reverse. "Hard or expensive to reverse" means roughly 5 or more hours of work by a frontier agent.
+- **A decision log.** The Manager writes down each decision it takes this way: what had to be decided, at which Phase, Stage or Step, what the options were, what it chose, and why. A Release Batch's log is `docs/specs/<batch>/manager-decisions.md` on its Batch Branch.
+- **Where the factory still names the owner** (for example the yes of Spec Approval, a Stack Choice, a Triage Card), [the decision rights](project/decision-rights.md#stricter-rules-still-apply) do not let this rule replace the factory's. Until the factory changes, the role asks in one line with its recommendation, and never asks what this rule gives the Manager.
+
 ## Decisions the owner must take
 
 Make them impossible to miss:
