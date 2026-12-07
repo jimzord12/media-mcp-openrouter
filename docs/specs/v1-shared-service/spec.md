@@ -4,6 +4,8 @@
 
 **Approval:** pending. The approver is the owner (Feature Request path).
 
+**Spec Approval Rounds:** Round 1 started on 7 December 2026, written by the Manager when it started the Round's Reviewer. The Approval Round Limit is 3.
+
 ## 1. Where this comes from
 
 | Source | What it gives | File |
