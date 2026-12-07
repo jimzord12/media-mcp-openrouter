@@ -4,6 +4,16 @@ Written by the Product Analyst from the Intent Interview with the owner, 6 Decem
 
 **Owner's yes:** given on 6 December 2026, to this text.
 
+## Changed on 7 December 2026: DRAFT-7 left the batch
+
+Recorded by the Manager. The Spec Size Re-check put the batch at 10 against a Batch Size Cap of 8 ([Spec Review, Round 2](spec-review-round-2.md), finding F14), and **the owner chose that DRAFT-7 goes back to the Work Request Pool.** The batch holds DRAFT-11 (TASK-13) and DRAFT-12 (TASK-15), sum 6. The text below stays as the owner confirmed it on 6 December 2026; these lines no longer hold for this batch, and [the spec](spec.md) says what replaces them:
+
+- **Outcome:** the shared service runs on Northflank in fixture mode, deployed through a gated pipeline. It does not yet accept generate-video jobs.
+- **Success:** the lines about a fake generate-video request and about a missing length or resolution leave with DRAFT-7. The live service has the tools that exist today.
+- **Product Option Choice:** option A (`generate_video` and `list_video_models` both live) leaves with DRAFT-7 and stands for the batch that takes it.
+- **Out of scope, added:** job admission, DRAFT-7.
+- The owner's answers that belong to DRAFT-7 leave with it and are not asked again: the fixture completer (assumption 2, option D) and the narrowed restart check (assumption 7, option A).
+
 ## Statement of Intent
 
 - **Outcome:** the shared service runs on Northflank in fixture mode, deployed through a gated pipeline, and accepts generate-video jobs safely.
