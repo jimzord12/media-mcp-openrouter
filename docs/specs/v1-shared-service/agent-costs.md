@@ -1,0 +1,30 @@
+# Agent costs: Release Batch v1-shared-service
+
+Started on 7 December 2026 at the owner's request, so that each Release Batch's cost can be recorded. One row per agent the Manager started, from what the Agent tool reported when the agent finished. The model and effort are the profile's.
+
+**What this does not hold:** money, the owner's plan usage, and the tokens of the sessions that are not sub-agents: the Manager's own, the Solutions Architect's and the Product Analyst's. Only the owner can read those, in the account's usage pages; a reading at the start and at the end of a batch can be added below.
+
+## Planning and Decomposition
+
+| # | Date | Agent | For | Model, effort | Tokens | Tool calls | Minutes |
+|---|---|---|---|---|---|---|---|
+| 1 | 7 Dec 2026 | Reviewer | Spec Review Round 1, first start | opus, high | not reported (stopped) | – | – |
+| 2 | 7 Dec 2026 | Agent docs reviewer | The decision-rights change on deploys, pass 1 | opus, high | 72,667 | 24 | 2 |
+| 3 | 7 Dec 2026 | Reviewer | Spec Review Round 1 | opus, high | 152,064 | 35 | 7 |
+| 4 | 7 Dec 2026 | Reviewer | Spec Review Round 2 | opus, high | 157,401 | 26 | 10 |
+| 5 | 7 Dec 2026 | Reviewer | Spec Review Round 3 | opus, high | 153,533 | 28 | 10 |
+| 6 | 7 Dec 2026 | Reviewer | Spec Review Round 4 | opus, high | 180,393 | 33 | 12 |
+| 7 | 7 Dec 2026 | Reviewer | Spec Review Round 5 | opus, high | 155,786 | 24 | 9 |
+| 8 | 7 Dec 2026 | Reviewer | Spec Review Round 6 | opus, high | 204,496 | 29 | 14 |
+| 9 | 7 Dec 2026 | Reviewer | Spec Review Round 7 (verification) | opus, high | 125,577 | 9 | 8 |
+| 10 | 7 Dec 2026 | Reviewer | Spec Review Round 8 (the diff) | opus, high | 61,764 | 10 | 2 |
+| 11 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 1 | opus, high | 105,327 | 11 | 5 |
+| 12 | 7 Dec 2026 | Reviewer | Milestone Map Review Round 2 | opus, high | 118,017 | 14 | 4 |
+
+**Sum so far:** 1,487,025 tokens over 11 reporting agents.
+
+## The owner's readings
+
+| When | Plan usage | API cost | Note |
+|---|---|---|---|
+| | | | |
