@@ -4,7 +4,6 @@ title: Deploy the shared service in fixture mode
 status: Draft
 assignee: []
 created_date: '2026-12-06T17:59:07Z'
-updated_date: '2026-12-06T18:12:39Z'
 labels:
   - work-request
   - batch:v1-shared-service
@@ -16,9 +15,3 @@ dependencies: []
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Remaining V1 work, already planned as TASK-15 in the backlog, against the approved V1 specification (docs/V1-SPEC.md). Source: the owner. Read TASK-15 for its description, acceptance criteria and notes; the task stays as the record of earlier planning until Decomposition maps the batch's Milestones.
 <!-- SECTION:DESCRIPTION:END -->
-
-## Implementation Notes
-
-<!-- SECTION:NOTES:BEGIN -->
-Planning Intake, 2026-12-06, Product Analyst. Planning Input Kind: Feature Request (the shared service has never been deployed). Request Source: the owner. Duplicates: none in the batch or the Work Request Pool. Size Score: 2 (two or three Tasks: the in-project migration job and service setup, the live smoke checks, and the recorded resource use and cost). Planning Path of batch v1-shared-service: Feature Request (Intent Interview in full, Option Shaping, a new spec or a new section of one, the owner approves). Every Work Request of the batch is a Feature Request.
-<!-- SECTION:NOTES:END -->
