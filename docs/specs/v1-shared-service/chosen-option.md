@@ -1,0 +1,49 @@
+# Chosen Option: Release Batch v1-shared-service
+
+Written by the Solutions Architect on 7 December 2026, from Technical Options. It holds the [Statement of Intent](statement-of-intent.md) by reference: that file, with the owner's yes, the product option the owner picked (A, Generate and browse: `generate_video` and `list_video_models` both live) and the rejected options with their reasons, is part of this Chosen Option and is not repeated here. The Draft Spec carries all of it forward.
+
+## Decided before this batch
+
+The [V1 specification](../../V1-SPEC.md) already settles every Stack Choice category this batch meets. None is reopened.
+
+| Category | Decision | Where |
+|---|---|---|
+| Language, runtime, schema, storage, testing | Node 26, TypeScript strict, Zod 4, PostgreSQL 18 with Drizzle, Vitest | V1 spec, Decision 7 |
+| Communication style | MCP over HTTPS, the `x-api-key` header | V1 spec, Decisions 2 and 7 |
+| Hosting and deployment target | One `media-mcp` service on Northflank; migrations in a private in-project job; GitHub Actions | V1 spec, Decision 13 and section 5 |
+| OpenRouter HTTP access | The project's own fetch client, not `@openrouter/sdk` | [Decision record 0001](../../decisions/0001-openrouter-http-client.md) |
+
+## Stack Choice: how a tested commit reaches Northflank
+
+**Decided by the owner on 7 December 2026: A.** The owner said "I choose A" in the Manager's session, and the Manager relayed it to the Solutions Architect.
+
+| Option | What it is | Why |
+|---|---|---|
+| **A. Actions builds, Northflank runs it (chosen)** | After the checks pass, GitHub Actions builds the image once and pushes it to GitHub's container registry (GHCR) as a public image. The deploy job then runs the migration job on that exact image (by digest), waits for it to succeed, points the `media-mcp` service at the same digest, waits for the rollout, and runs the smoke tests | The image that runs is the one CI tested, as the V1 spec's "release image tied to the tested commit" asks. The build uses the public repository's free Actions minutes |
+| B. Northflank builds the commit (not taken) | Actions asks Northflank to build the tested commit through its GitHub link, then runs the job and deploys | A second build of the same source, not the tested artifact, and it spends Northflank build resources the free plan may not cover |
+
+Both options need one Northflank API token, stored as a GitHub Environment secret and entered by the owner.
+
+### What Northflank's API offers for A
+
+Read from Northflank's documentation on 7 December 2026. The first Milestone checks each call against the live API before relying on it.
+
+- **Base and auth:** `https://api.northflank.com/v1/`, `Authorization: Bearer <token>`.
+- **Point the service at an image:** `PATCH /v1/projects/{projectId}/services/deployment/{serviceId}` with `deployment.external.imagePath` set to `ghcr.io/<owner>/<repo>@sha256:<digest>`. A private image would need saved registry credentials; a public one is expected to need none (inferred from the docs, not stated).
+- **Run the migration job on the same image:** `POST /v1/projects/{projectId}/jobs/{jobId}/runs`, with a per-run `deployment.external.imagePath` and a `docker` override (`configType: customCommand`) for `node dist/db/migrate.js`. Poll `GET .../jobs/{jobId}/runs/{runId}` until `status` is `SUCCESS` or `FAILED`.
+- **Rollout:** `GET /v1/projects/{projectId}/services/{serviceId}`: `data.status.deployment.status` reaches `COMPLETED` or `FAILED`.
+- **Tokens** take a team role, not a per-project scope: the narrowest token is one with a role limited to what the deploy needs. Creating that role and token is the owner's.
+- **Free plan (Developer Sandbox):** 2 services, 2 jobs, 1 addon; a free job allows one active run at a time.
+- **Official action:** `northflank/deploy-to-northflank@v1` updates a service or job's image, but does not run a job or wait for it.
+
+## Library Choices
+
+Decided by the Solutions Architect, each with its reason.
+
+| Choice | Decision | Reason |
+|---|---|---|
+| How the workflow calls Northflank | A small script in the repository that calls the REST API with `curl` (or Node's `fetch`), not the `deploy-to-northflank` action or `@northflank/cli` | The deploy needs three calls the action does not cover (run a job, poll it, wait for rollout). The token then passes through no third-party code, and the calls are few and documented |
+| Deploy gate | A GitHub Environment (`production`) with the owner as required reviewer; the deploy job uses it | The owner's yes is a click on the waiting job, recorded by GitHub. Required reviewers are available on public repositories |
+| No overlapping releases | A workflow `concurrency` group for the deploy, not cancelled in progress | A second release waits instead of interleaving migrations |
+| Image registry | GHCR, a public package of this public repository, pushed with the workflow's own `GITHUB_TOKEN` (`packages: write` in the build job only) | No extra account or secret; the image holds no secret; Northflank pulls it without credentials |
+| Image identity | Referenced by digest, never by a moving tag; also tagged with the commit SHA for people | The digest pins the exact tested bytes |
