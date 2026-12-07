@@ -3,9 +3,10 @@ id: TASK-23.5
 title: >-
   The push build prunes build-SHA images beyond the newest five and never a
   version-tagged one
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
+updated_date: '2026-12-07T21:33:55Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -31,4 +32,6 @@ Task 5 of Milestone 1 (TASK-23). Spec 4.1, the push row (O7); part of P6. Files:
 
 <!-- SECTION:NOTES:BEGIN -->
 Way Signals: 1 no. 2 yes (it deletes package versions). 3 no. 4 yes. 5 no. Task Way: Contract First (signal 2).
+
+Task start: commit fff3b4f3171ee55801022e64bb403fb38db1abc2 of task-23-release-workflow, 2026-12-07T21:33Z (the first Assignment, Task Contract Writing).
 <!-- SECTION:NOTES:END -->
