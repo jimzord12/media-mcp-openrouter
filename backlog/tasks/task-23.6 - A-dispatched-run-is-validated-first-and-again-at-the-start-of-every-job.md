@@ -4,7 +4,7 @@ title: A dispatched run is validated first and again at the start of every job
 status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:17Z'
-updated_date: '2026-12-07T21:52:20Z'
+updated_date: '2026-12-07T21:57:35Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -125,4 +125,6 @@ Only a live run shows: that `vars.RELEASE_ACTORS` resolves in a job declaring `p
 Way Signals: 1 yes (the dispatch inputs and job names are used by Milestone 2, the runbook and the Release Engineer). 2 yes (who may run in production; job permissions). 3 yes (a refused run stops before any image or secret). 4 yes. 5 no. Task Way: Contract First (signals 1, 2, 3).
 
 Task start: commit b5ae6fa57817d4e7cd5a1eb70abfbb733dcfee26 of task-23-release-workflow, 2026-12-07T21:48Z (the first Assignment, Task Contract Writing).
+
+Referee Rounds: 1 (green). Checks by the Team lead: release.yml read in full; npm test at the root, 316 tests, 316 pass. Not shown until a live run (Task 7, and Release): that vars.RELEASE_ACTORS resolves in a job that declares production, that the checkout with fetch-depth 0 on a tag gives refs/remotes/origin/main, the runner's GITHUB_* values as the script reads them, a re-run's triggering actor, the Environment's refusal of another ref. Agents (role, Assignment, model, tokens, money, tool calls, duration): Implementer, Task Contract Writing, opus, 144745, not reported, 15, 200 s. Tester, Blind Test Writing, opus, 137758, not reported, 32, 251 s. Implementer, Code Writing, opus, 127384, not reported, 19, 173 s. Referee, Round 1, opus, 95073, not reported, 7, 20 s.
 <!-- SECTION:NOTES:END -->

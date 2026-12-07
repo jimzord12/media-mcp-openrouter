@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, parseAllDocuments, parseDocument } from 'yaml';
+import { checkWorkflows } from './support/check-workflows.mjs';
 
 // Tests for TASK-23.4's Task Contract: .github/workflows/release.yml, a push to a
 // Batch Branch builds a checked, attested, self-verified build-SHA image.
@@ -11,6 +12,8 @@ import { parse, parseAllDocuments, parseDocument } from 'yaml';
 // clause changes only that clause's tests and the constants just below.
 // TASK-23.5's Task Contract amends C7 and C14e (its clause W2) and adds clause W1:
 // the push build's last step, prune, runs scripts/prune-build-images.mjs.
+// TASK-23.6's Task Contract amends C2, C5, C12, C14a, C14b, C14e and W1's jobs check, and adds
+// clauses D1 to D13: a dispatched run is validated first and again at the start of every job.
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const workflowPath = join(repoRoot, '.github', 'workflows', 'release.yml');
@@ -27,6 +30,35 @@ const ATTEST_USES = 'actions/attest-build-provenance@4d101475d8b20a2381f78447822
 const PUSH_IF = "github.event_name == 'push'";
 const VERIFY_LINE =
   'gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"';
+
+// TASK-23.6: the dispatched jobs and their shared first steps.
+const DI = "github.event_name == 'workflow_dispatch'";
+const DEPLOY_IF = `${DI} && inputs.mode == 'deploy'`;
+const ROLLBACK_IF = `${DI} && inputs.mode == 'rollback'`;
+const OPERATE_IF = `${DI} && (inputs.mode == 'pause' || inputs.mode == 'restart' || inputs.mode == 'smoke' || inputs.mode == 'logs')`;
+const JOBS = ['push-checks', 'push-build', 'validate', 'checks', 'build', 'deploy', 'rollback', 'operate'];
+const PUSH_JOBS = ['push-checks', 'push-build'];
+const DISPATCHED = ['validate', 'checks', 'build', 'deploy', 'rollback', 'operate'];
+const STEPPED = DISPATCHED.filter((job) => job !== 'checks');
+const VALIDATE_PATH = 'scripts/release-validate.mjs';
+const D_CHECKOUT = {
+  uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+  with: { 'persist-credentials': false, 'fetch-depth': 0 },
+};
+const VALIDATE_STEP = {
+  id: 'validate',
+  env: {
+    RELEASE_ACTORS: E('vars.RELEASE_ACTORS'),
+    INPUT_MODE: E('inputs.mode'),
+    INPUT_EXPECTED_COMMIT: E('inputs.expected_commit'),
+    INPUT_CHECKS: E('inputs.checks'),
+    INPUT_PERSIST_FROM: E('inputs.persist_from'),
+    INPUT_ROLLED_BACK_FROM: E('inputs.rolled_back_from'),
+    INPUT_SINCE: E('inputs.since'),
+  },
+  run: `node ${VALIDATE_PATH}`,
+};
+const NOT_BUILT = { id: 'not-built', run: 'echo "::error::The steps of this mode are not built yet."\nexit 1\n' };
 
 // Reads the file inside each test, so a missing file fails every test on its own.
 let cached;
@@ -105,6 +137,42 @@ const valuesOfKey = (root, wanted) => {
 
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
+// Calls visit(path, value) for every value below the root at every depth, `path` being the
+// keys and sequence indexes that lead to it, joined with dots (e.g. jobs.build.steps.1.env.X).
+const walkPaths = (node, visit, path = []) => {
+  const entries = Array.isArray(node)
+    ? node.map((item, index) => [index, item])
+    : node !== null && typeof node === 'object'
+      ? Object.entries(node)
+      : [];
+  for (const [key, value] of entries) {
+    const here = [...path, key];
+    visit(here.join('.'), value);
+    walkPaths(value, visit, here);
+  }
+};
+
+// The dotted paths of every mapping key named `wanted`, at every depth.
+const pathsOfKey = (root, wanted) => {
+  const paths = [];
+  walkPaths(root, (path) => {
+    if (path.split('.').at(-1) === wanted) paths.push(path);
+  });
+  return paths;
+};
+
+const job = (name) => {
+  const found = load().W.jobs?.[name];
+  assert.ok(found, `no job ${name}`);
+  return found;
+};
+const stepOf = (jobName, id) => {
+  const step = (job(jobName).steps ?? []).find((s) => s.id === id);
+  assert.ok(step, `no step with id ${id} in ${jobName}`);
+  return step;
+};
+const needsOf = (mapping) => (mapping.needs === undefined ? [] : [].concat(mapping.needs));
+
 // C1
 test('C1: the file is one YAML document without errors, and a mapping', () => {
   const { text, W } = load();
@@ -122,9 +190,46 @@ test('C1: the top-level keys are name, on, permissions, concurrency, jobs, in or
   assert.equal(W.name, 'Release');
 });
 
-// C2
-test('C2: the only trigger is push to batch/** with no path filter', () => {
-  assert.deepEqual(load().W.on, { push: { branches: ['batch/**'] } });
+// C2, as TASK-23.6 amends it
+const INPUTS = {
+  mode: { type: 'choice', required: true, options: ['deploy', 'rollback', 'pause', 'restart', 'smoke', 'logs'] },
+  expected_commit: { type: 'string', required: true },
+  checks: { type: 'choice', required: false, default: 'full', options: ['basic', 'full'] },
+  persist_from: { type: 'string', required: false, default: '' },
+  rolled_back_from: { type: 'string', required: false, default: '' },
+  since: { type: 'string', required: false, default: '' },
+};
+
+test('C2: the triggers are push to batch/** with no path filter, and workflow_dispatch with inputs only', () => {
+  const { W } = load();
+  assert.deepEqual(Object.keys(W.on), ['push', 'workflow_dispatch']);
+  assert.deepEqual(W.on.push, { branches: ['batch/**'] });
+  assert.deepEqual(Object.keys(W.on.workflow_dispatch), ['inputs']);
+});
+
+test('C2: the dispatch inputs are mode, expected_commit, checks, persist_from, rolled_back_from, since, in order (no version)', () => {
+  assert.deepEqual(Object.keys(load().W.on.workflow_dispatch?.inputs ?? {}), Object.keys(INPUTS));
+});
+
+for (const [input, expected] of Object.entries(INPUTS)) {
+  test(`C2: the ${input} input, without its description, is exactly as the contract states`, () => {
+    const actual = load().W.on.workflow_dispatch?.inputs?.[input];
+    assert.ok(actual, `no input ${input}`);
+    const { description, ...rest } = actual;
+    assert.deepEqual(rest, expected);
+    if (Object.hasOwn(expected, 'default')) assert.equal(typeof rest.default, typeof expected.default);
+  });
+}
+
+test('C2: each input has a description: a non-empty string with no newline and no expression', () => {
+  const inputs = load().W.on.workflow_dispatch?.inputs;
+  assert.ok(inputs, 'no workflow_dispatch inputs');
+  for (const [input, value] of Object.entries(inputs)) {
+    assert.equal(typeof value.description, 'string', `${input} description is not a string`);
+    assert.notEqual(value.description, '', `${input} description is empty`);
+    assert.ok(!value.description.includes('\n'), `${input} description holds a newline`);
+    assert.ok(!value.description.includes('${{'), `${input} description holds an expression`);
+  }
 });
 
 // C3
@@ -142,9 +247,25 @@ test('C4: concurrency groups pushes by build-<ref> and never cancels in progress
   assert.equal(typeof W.concurrency['cancel-in-progress'], 'boolean');
 });
 
-// C5
-test('C5: the jobs are exactly push-checks then push-build', () => {
-  assert.deepEqual(Object.keys(load().W.jobs), ['push-checks', 'push-build']);
+// C5, as TASK-23.6 amends it
+test('C5: the jobs are exactly push-checks, push-build, validate, checks, build, deploy, rollback, operate, in order', () => {
+  assert.deepEqual(Object.keys(load().W.jobs), JOBS);
+});
+
+test('C5: push-build still runs on push after push-checks', () => {
+  assert.equal(job('push-build').if, PUSH_IF);
+  assert.equal(job('push-build').needs, 'push-checks');
+});
+
+test('C5: no push job needs a dispatched job, and no dispatched job needs a push job', () => {
+  for (const name of DISPATCHED) job(name);
+  const { W } = load();
+  for (const name of PUSH_JOBS) {
+    for (const needed of needsOf(W.jobs[name])) assert.ok(!DISPATCHED.includes(needed), `${name} needs ${needed}`);
+  }
+  for (const name of DISPATCHED) {
+    for (const needed of needsOf(W.jobs[name])) assert.ok(!PUSH_JOBS.includes(needed), `${name} needs ${needed}`);
+  }
 });
 
 test('C5: push-checks only calls ci.yml on push, with no with, secrets, permissions or environment', () => {
@@ -312,11 +433,14 @@ test('C12: verify tries gh attestation verify up to 3 times, 10 s apart, then ex
   assert.equal(nonEmpty.at(-1), 'exit 1');
 });
 
-test('C12: the gh attestation verify line appears exactly once in the file', () => {
+test("C12 (23.6): the gh attestation verify line appears exactly twice in the file, once in each build job's verify", () => {
   const matches = load()
     .text.split('\n')
     .filter((line) => line.trim() === VERIFY_LINE);
-  assert.equal(matches.length, 1);
+  assert.equal(matches.length, 2);
+  for (const name of ['push-build', 'build']) {
+    assert.equal(runLines(stepOf(name, 'verify')).filter((line) => line === VERIFY_LINE).length, 1, name);
+  }
 });
 
 // C13
@@ -343,15 +467,32 @@ test('C13: summary comes after verify and has no if, so it shows only a verified
 });
 
 // C14
-test('C14a: no environment key at any depth, and no always()', () => {
+test('C14a (23.6): the environment values are five times production, on validate, build, deploy, rollback, operate only', () => {
   const { text, W } = load();
-  assert.deepEqual(valuesOfKey(W, 'environment'), []);
+  assert.deepEqual(valuesOfKey(W, 'environment'), Array(5).fill('production'));
+  assert.deepEqual(
+    Object.keys(W.jobs).filter((name) => Object.hasOwn(W.jobs[name], 'environment')),
+    ['validate', 'build', 'deploy', 'rollback', 'operate'],
+  );
+  assert.deepEqual(pathsOfKey(W, 'environment'), [
+    'jobs.validate.environment',
+    'jobs.build.environment',
+    'jobs.deploy.environment',
+    'jobs.rollback.environment',
+    'jobs.operate.environment',
+  ]);
   assert.ok(!text.includes('always()'));
 });
 
 test('C14b: the uses values are exactly ci.yml, the checkout and the attest action', () => {
   const uses = new Set(valuesOfKey(load().W, 'uses'));
   assert.deepEqual(uses, new Set([CI_CALL, CHECKOUT.uses, ATTEST_USES]));
+});
+
+test('C14b (23.6): ci.yml is called twice, the checkout used 6 times and the attest action twice', () => {
+  const counts = {};
+  for (const value of valuesOfKey(load().W, 'uses')) counts[value] = (counts[value] ?? 0) + 1;
+  assert.deepEqual(counts, { [CI_CALL]: 2, [CHECKOUT.uses]: 6, [ATTEST_USES]: 2 });
 });
 
 test('C14b: every non-local uses is pinned to a 40-hex commit', () => {
@@ -380,12 +521,18 @@ test('C14c (W2): the prune step exists and its run holds no expression', () => {
   assert.ok(!run.includes('${{'), `prune run holds \${{: ${run}`);
 });
 
-test('C14e (W2): github.token appears exactly three times, in the GH_TOKEN of login, verify and prune', () => {
+test("C14e (23.6): github.token appears exactly five times, in the GH_TOKEN of both build jobs' login and verify, and of prune", () => {
   const { text } = load();
-  assert.equal(countOf(text, 'github.token'), 3);
-  assert.equal(stepById('login').env.GH_TOKEN, E('github.token'));
-  assert.equal(stepById('verify').env.GH_TOKEN, E('github.token'));
-  assert.equal(stepById('prune').env.GH_TOKEN, E('github.token'));
+  assert.equal(countOf(text, 'github.token'), 5);
+  for (const [name, id] of [
+    ['push-build', 'login'],
+    ['push-build', 'verify'],
+    ['push-build', 'prune'],
+    ['build', 'login'],
+    ['build', 'verify'],
+  ]) {
+    assert.equal(stepOf(name, id).env?.GH_TOKEN, E('github.token'), `${name} ${id}`);
+  }
 });
 
 test('C14e: no other token is used (no GITHUB_TOKEN, github-token input or runtime token)', () => {
@@ -444,13 +591,19 @@ test('W1: the text names scripts/prune-build-images.mjs exactly once', () => {
   assert.equal(countOf(load().text, PRUNE_PATH), 1);
 });
 
-test('W1: only push-build runs the prune, and push-build runs on push only', () => {
+test('W1 (23.6): only push-build runs the prune, push-build runs on push only, and no dispatched job prunes', () => {
   const { W } = load();
-  assert.deepEqual(Object.keys(W.jobs), ['push-checks', 'push-build']);
+  assert.deepEqual(Object.keys(W.jobs), JOBS);
   assert.equal(W.jobs['push-build'].if, PUSH_IF);
   const runs = valuesOfKey(W, 'run').filter((run) => String(run).includes(PRUNE_PATH));
   assert.deepEqual(runs, [`node ${PRUNE_PATH}`]);
   assert.equal(buildJob().steps.filter((s) => s.id === 'prune').length, 1);
+  for (const name of DISPATCHED) {
+    for (const step of W.jobs[name].steps ?? []) {
+      assert.ok(!JSON.stringify(step).includes(PRUNE_PATH), `a step of ${name} names ${PRUNE_PATH}`);
+      assert.notEqual(step.id, 'prune', `${name} has a prune step`);
+    }
+  }
 });
 
 test('W1: with the prune step, the file still parses through yaml as one document without errors', () => {
@@ -459,4 +612,332 @@ test('W1: with the prune step, the file still parses through yaml as one documen
   assert.equal(docs.length, 1);
   assert.deepEqual(docs[0].errors, []);
   assert.ok(buildJob().steps.some((s) => s.id === 'prune'), 'no prune step');
+});
+
+// D1
+const IFS = {
+  'push-checks': PUSH_IF,
+  'push-build': PUSH_IF,
+  validate: DI,
+  checks: DEPLOY_IF,
+  build: DEPLOY_IF,
+  deploy: DEPLOY_IF,
+  rollback: ROLLBACK_IF,
+  operate: OPERATE_IF,
+};
+
+for (const [name, expected] of Object.entries(IFS)) {
+  test(`D1: ${name} runs only if ${expected}`, () => {
+    const actual = job(name).if;
+    assert.equal(actual, expected);
+    if (DISPATCHED.includes(name)) assert.ok(actual.startsWith(DI));
+  });
+}
+
+// D2
+const NEEDS = {
+  checks: 'validate',
+  build: ['validate', 'checks'],
+  deploy: ['validate', 'build'],
+  rollback: 'validate',
+  operate: 'validate',
+};
+
+test('D2: validate needs nothing', () => {
+  assert.ok(!Object.hasOwn(job('validate'), 'needs'), 'validate has needs');
+});
+
+for (const [name, expected] of Object.entries(NEEDS)) {
+  test(`D2: ${name} needs exactly ${JSON.stringify(expected)}, and so validate`, () => {
+    const actual = job(name).needs;
+    assert.deepEqual(actual, expected);
+    assert.ok(needsOf(job(name)).includes('validate'));
+  });
+}
+
+// D3
+const SHAPES = {
+  validate: { keys: ['environment', 'if', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
+  build: {
+    keys: ['environment', 'if', 'needs', 'outputs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'],
+    timeout: 30,
+  },
+  deploy: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
+  rollback: { keys: ['environment', 'if', 'needs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
+  operate: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
+};
+
+for (const [name, { keys, timeout }] of Object.entries(SHAPES)) {
+  test(`D3: ${name} has only its keys, runs on ubuntu-latest in production, for at most ${timeout} minutes (a number)`, () => {
+    const J = job(name);
+    assert.deepEqual(keysWithoutName(J), keys);
+    assert.equal(J['runs-on'], 'ubuntu-latest');
+    assert.equal(J.environment, 'production');
+    assert.equal(typeof J['timeout-minutes'], 'number');
+    assert.equal(J['timeout-minutes'], timeout);
+  });
+}
+
+test('D3: checks only calls ci.yml after validate on deploy, with no name, with, secrets, permissions or environment', () => {
+  assert.deepEqual(job('checks'), { needs: 'validate', if: DEPLOY_IF, uses: CI_CALL });
+});
+
+test("D3: build's permissions are push-build's: contents read, packages, id-token and attestations write", () => {
+  assert.deepEqual(job('build').permissions, {
+    contents: 'read',
+    packages: 'write',
+    'id-token': 'write',
+    attestations: 'write',
+  });
+  assert.deepEqual(job('build').permissions, job('push-build').permissions);
+});
+
+test("D3: build's outputs are its build step's image and digest", () => {
+  assert.deepEqual(job('build').outputs, {
+    image: E('steps.build.outputs.image'),
+    digest: E('steps.build.outputs.digest'),
+  });
+});
+
+test("D3: rollback's permissions are exactly contents, packages and attestations read", () => {
+  assert.deepEqual(job('rollback').permissions, { contents: 'read', packages: 'read', attestations: 'read' });
+});
+
+// D4
+test('D4: permissions are set at the root, on push-build, build and rollback, and nowhere else', () => {
+  const { W } = load();
+  assert.deepEqual(pathsOfKey(W, 'permissions').sort(), [
+    'jobs.build.permissions',
+    'jobs.push-build.permissions',
+    'jobs.rollback.permissions',
+    'permissions',
+  ]);
+});
+
+test('D4: write scopes are on the two build jobs only, and packages and attestations read on rollback only', () => {
+  const { W } = load();
+  const where = {};
+  for (const path of pathsOfKey(W, 'permissions')) {
+    const mapping = path.split('.').reduce((node, key) => node[key], W);
+    for (const [scope, level] of Object.entries(mapping)) (where[`${scope}: ${level}`] ??= []).push(path);
+  }
+  const builds = ['jobs.build.permissions', 'jobs.push-build.permissions'];
+  for (const grant of ['packages: write', 'id-token: write', 'attestations: write']) {
+    assert.deepEqual((where[grant] ?? []).sort(), builds, grant);
+  }
+  for (const grant of ['packages: read', 'attestations: read']) {
+    assert.deepEqual(where[grant] ?? [], ['jobs.rollback.permissions'], grant);
+  }
+});
+
+// D5
+const FORBIDDEN_STEP_KEYS = ['if', 'continue-on-error', 'shell', 'working-directory'];
+
+for (const name of STEPPED) {
+  test(`D5: ${name} first checks out with full history, then runs the validation, both unconditionally`, () => {
+    const steps = job(name).steps;
+    assert.ok(Array.isArray(steps) && steps.length >= 2, `${name} has fewer than two steps`);
+    assert.deepEqual(withoutName(steps[0]), D_CHECKOUT);
+    assert.deepEqual(withoutName(steps[1]), VALIDATE_STEP);
+    for (const step of steps.slice(0, 2)) {
+      for (const key of FORBIDDEN_STEP_KEYS) assert.ok(!Object.hasOwn(step, key), `${name} step has ${key}`);
+    }
+  });
+
+  test(`D5: ${name}'s validation run is a single-line plain scalar`, () => {
+    const { text } = load();
+    const steps = parseDocument(text).getIn(['jobs', name, 'steps']);
+    assert.ok(steps, `${name} has no steps`);
+    const node = steps.items[1]?.get('run', true);
+    assert.ok(node, `${name}'s second step has no run`);
+    assert.equal(node.type, 'PLAIN');
+    assert.equal(node.value, `node ${VALIDATE_PATH}`);
+  });
+}
+
+test('D5: scripts/release-validate.mjs is named exactly 5 times, all as the validation runs', () => {
+  const { text, W } = load();
+  assert.equal(countOf(text, VALIDATE_PATH), 5);
+  const runs = valuesOfKey(W, 'run').filter((run) => String(run).includes(VALIDATE_PATH));
+  assert.deepEqual(runs, Array(5).fill(`node ${VALIDATE_PATH}`));
+});
+
+test('D5: no step of a dispatched job but the second has the id validate', () => {
+  for (const name of STEPPED) {
+    const ids = job(name).steps.map((s) => s.id);
+    assert.equal(ids[1], 'validate', name);
+    assert.equal(ids.filter((id) => id === 'validate').length, 1, name);
+  }
+});
+
+// D6
+test("D6: validate's steps are the checkout and the validation, nothing else", () => {
+  assert.deepEqual(job('validate').steps.map(withoutName), [D_CHECKOUT, VALIDATE_STEP]);
+});
+
+// D7
+const VERSION_BUILD_LINES = BUILD_LINES.map((line) =>
+  line === 'tag="${image}:build-${COMMIT}"' ? 'tag="${image}:${VERSION}"' : line,
+);
+
+test("D7: build's steps are checkout, validate, login, build, attest, verify, summary, in order (no prune)", () => {
+  assert.deepEqual(
+    job('build').steps.map((s) => s.id),
+    [undefined, 'validate', 'login', 'build', 'attest', 'verify', 'summary'],
+  );
+});
+
+test("D7: each of build's steps has only its allowed keys", () => {
+  const expected = [
+    ['uses', 'with'],
+    ['env', 'id', 'run'],
+    ['env', 'id', 'run'],
+    ['env', 'id', 'run'],
+    ['id', 'uses', 'with'],
+    ['env', 'id', 'run'],
+    ['env', 'id', 'run'],
+  ];
+  const steps = job('build').steps;
+  assert.equal(steps.length, expected.length);
+  steps.forEach((step, index) => assert.deepEqual(keysWithoutName(step), expected[index], `keys of step ${index}`));
+});
+
+for (const id of ['login', 'attest', 'verify']) {
+  test(`D7: build's ${id} step is push-build's ${id} step`, () => {
+    assert.deepEqual(withoutName(stepOf('build', id)), withoutName(stepOf('push-build', id)));
+  });
+}
+
+test("D7: build's build step's env is the owner, the commit, the version and the source URL", () => {
+  assert.deepEqual(stepOf('build', 'build').env, {
+    OWNER: E('github.repository_owner'),
+    COMMIT: E('github.sha'),
+    VERSION: E('github.ref_name'),
+    SOURCE_URL: '${{ github.server_url }}/${{ github.repository }}',
+  });
+});
+
+test("D7: build's build step tags the version, labels, pushes, reads the digest, guards it and outputs, in order", () => {
+  assertLinesInOrder(runLines(stepOf('build', 'build')), VERSION_BUILD_LINES);
+});
+
+test('D7: between the guard\'s then and its exit 1 in build\'s build step, one line starts with echo "::error::', () => {
+  const lines = runLines(stepOf('build', 'build'));
+  const found = assertLinesInOrder(lines, VERSION_BUILD_LINES);
+  const thenIndex = found[VERSION_BUILD_LINES.indexOf('if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then')];
+  const exitIndex = found[VERSION_BUILD_LINES.indexOf('exit 1')];
+  const between = lines.slice(thenIndex + 1, exitIndex);
+  assert.equal(between.filter((line) => line.startsWith('echo "::error::')).length, 1, between.join('\n'));
+});
+
+test("D7: build's build step has one docker build and one docker push, no banned words, and no build- tag", () => {
+  const step = stepOf('build', 'build');
+  const lines = runLines(step);
+  assert.equal(lines.filter((line) => line.startsWith('docker build ')).length, 1);
+  assert.equal(lines.filter((line) => line.startsWith('docker push ')).length, 1);
+  for (const banned of ['docker tag', 'buildx', '--cache', 'docker pull', 'crane', 'skopeo', 'manifest inspect']) {
+    assert.ok(!step.run.includes(banned), `build run contains ${banned}`);
+  }
+  assert.deepEqual(
+    lines.filter((line) => line.includes('build-')),
+    [],
+  );
+});
+
+test("D7: build's summary writes the image, the version tag and the digest", () => {
+  assert.deepEqual(withoutName(stepOf('build', 'summary')), {
+    id: 'summary',
+    env: {
+      IMAGE: E('steps.build.outputs.image'),
+      DIGEST: E('steps.build.outputs.digest'),
+      VERSION: E('github.ref_name'),
+    },
+    run: 'echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"\necho "Tag: ${VERSION}" >> "${GITHUB_STEP_SUMMARY}"\necho "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"\n',
+  });
+});
+
+// D8
+for (const name of ['deploy', 'rollback', 'operate']) {
+  test(`D8: ${name}'s steps are the checkout, the validation and the not-built placeholder, nothing else`, () => {
+    assert.deepEqual(job(name).steps.map(withoutName), [D_CHECKOUT, VALIDATE_STEP, NOT_BUILT]);
+  });
+}
+
+test('D8: the placeholder has no env, uses, if or continue-on-error, and its run is an error line and exit 1', () => {
+  for (const name of ['deploy', 'rollback', 'operate']) {
+    const step = stepOf(name, 'not-built');
+    for (const key of ['env', 'uses', 'if', 'continue-on-error']) assert.ok(!Object.hasOwn(step, key), `${name}: ${key}`);
+    assert.deepEqual(runLines(step), ['echo "::error::The steps of this mode are not built yet."', 'exit 1', '']);
+  }
+});
+
+// D9
+const EXPRESSION_AT = /^(concurrency\.group|jobs\.[^.]+\.outputs\.[^.]+|jobs\.[^.]+\.steps\.\d+\.(env|with)\.[^.]+)$/;
+const INPUTS_AT = new RegExp(`^jobs\\.([^.]+\\.if|(${STEPPED.join('|')})\\.steps\\.1\\.env\\.INPUT_[^.]+)$`);
+
+test('D9: every expression sits in concurrency.group, a job output, or a step env or with value', () => {
+  const holding = [];
+  walkPaths(load().W, (path, value) => {
+    if (typeof value === 'string' && value.includes('${{')) holding.push(path);
+  });
+  assert.deepEqual(
+    holding.filter((path) => !EXPRESSION_AT.test(path)),
+    [],
+  );
+  // Not vacuous: the validation steps' expressions are among those found.
+  for (const name of STEPPED) {
+    for (const key of Object.keys(VALIDATE_STEP.env)) {
+      assert.ok(holding.includes(`jobs.${name}.steps.1.env.${key}`), `no expression at jobs.${name}.steps.1.env.${key}`);
+    }
+  }
+});
+
+test("D9: inputs. is read only in a job's if and in the INPUT_ env of each validation step", () => {
+  const holding = [];
+  walkPaths(load().W, (path, value) => {
+    if (typeof value === 'string' && value.includes('inputs.')) holding.push(path);
+  });
+  assert.deepEqual(
+    holding.filter((path) => !INPUTS_AT.test(path)),
+    [],
+  );
+  for (const name of STEPPED) {
+    for (const key of Object.keys(VALIDATE_STEP.env).filter((k) => k.startsWith('INPUT_'))) {
+      assert.ok(holding.includes(`jobs.${name}.steps.1.env.${key}`), `jobs.${name}.steps.1.env.${key} does not read inputs.`);
+    }
+  }
+});
+
+// D10
+test('D10: vars. appears exactly 5 times, always as vars.RELEASE_ACTORS', () => {
+  const { text } = load();
+  assert.equal((text.match(/vars\./g) ?? []).length, 5);
+  assert.deepEqual(text.match(/vars\.[A-Za-z0-9_]*/g), Array(5).fill('vars.RELEASE_ACTORS'));
+  for (const name of STEPPED) assert.equal(stepOf(name, 'validate').env.RELEASE_ACTORS, E('vars.RELEASE_ACTORS'));
+});
+
+// D11
+test('D11: no secrets. in the text and no secrets key at any depth, not even on the checks call', () => {
+  const { text, W } = load();
+  job('checks');
+  assert.doesNotMatch(text, /secrets\./);
+  assert.deepEqual(pathsOfKey(W, 'secrets'), []);
+});
+
+// D12
+test('D12: no status function in the text and no continue-on-error at any depth', () => {
+  const { text, W } = load();
+  for (const name of DISPATCHED) job(name);
+  assert.doesNotMatch(text, /\b(always|failure|cancelled|success)\s*\(/);
+  assert.deepEqual(pathsOfKey(W, 'continue-on-error'), []);
+});
+
+// D13
+test('D13: the file is one document without errors, and the workflows check passes with release.yml holding environments', async () => {
+  const { text, W } = load();
+  const docs = parseAllDocuments(text);
+  assert.equal(docs.length, 1);
+  assert.deepEqual(docs[0].errors, []);
+  assert.ok(valuesOfKey(W, 'environment').length > 0, 'release.yml holds no environment key');
+  assert.deepEqual(await checkWorkflows(join(repoRoot, '.github', 'workflows')), []);
 });
