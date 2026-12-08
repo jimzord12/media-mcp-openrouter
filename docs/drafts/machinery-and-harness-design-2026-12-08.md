@@ -59,7 +59,7 @@ Thread 2, the Harness:
 | D11 | How a local app reaches the user's own AI subscription | App on host + own CLI; all in Docker; API keys only | A, by consequence of D12 | 8 Dec |
 | D12 | The small app, replacing D9 | Finish Line; Decision Journal; Subscriptions Watch; Learn Cards | Finish Line, with read-only GitHub API | 8 Dec |
 | D13 | Backend shape and framework | Next.js whole; Next.js BFF + Fastify, Hono or Elysia | Next.js BFF + Hono service | 8 Dec |
-| D14 | Finish Line hosted, and the local target | Hosted, local target to Later; keep local | Open | |
+| D14 | Finish Line hosted, and the local target | Hosted, local target to Later; keep local | A: hosted; local to Later | 8 Dec |
 
 ## The owner's reset, 8 December 2026
 
@@ -174,3 +174,7 @@ From the sixth round on, the agreed design is kept as a mini book in [jz-factory
 ### Sixth round, 8 December 2026
 
 The owner asked the co-founder to be strict about version 1: they tend to leave projects half finished and to put too much into version 1. Rule agreed: an idea not needed for version 1 waits until version 1 has been built and tested on at least 2 apps. The owner also: added web research to the interview; proposed a Reflect Phase before Release (for version 1.1); accepted the walking skeleton; proposed supported providers by default with recorded quirks, and a standard way to record them (self-improvement, after version 1); proposed three modes for Product Questions (defaults; notify by Pushover and wait about 20 minutes; strict); chose D6 = B; asked that the user be told to expect a second sitting during the walking skeleton, predicted from the agents' notes on each provider. All of it is in the book, chapters 8 and 9.
+
+### Seventh round, 8 December 2026
+
+D14 = A. The owner's target: real projects that can earn income; 10 to 20 times faster than working alone, 3 to 5 (ideally 5) times faster than with Claude Code and skills at the monitor; the owner's role is product owner, not developer. The owner then withdrew a set of ideas about the interview (its length, manner and an owner profile), because they would make the system more rigid: the factory's Phases, states, roles, skills and the interview are discussed later, when the time is right. Not recorded in the book.

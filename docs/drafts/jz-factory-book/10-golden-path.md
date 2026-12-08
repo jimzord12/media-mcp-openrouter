@@ -16,14 +16,7 @@ updated: 2026-12-08
 
 **The apps come first (D8).** Version 1's two apps are chosen, then the golden path supports exactly the slots they need. A slot neither app needs waits until after version 1.
 
-**Two Release targets.** Version 1 supports exactly two, each proven by one app (owner, 8 December 2026: not every project is an online service; someone may want a personal local app):
-
-| Target | Means | Runs where | Proven by |
-|---|---|---|---|
-| Hosted | Deployed for anyone to use | Netlify + Neon | CVgen Studio |
-| Local | A personal app: clone the repo, have Docker, run it | The user's own machine: the app runs on the host, Docker runs services such as Postgres (D11) | Finish Line |
-
-A local app is single-user, so it needs no sign-in and no hosting account, and can use the user's own AI subscription for the user's own use.
+**One Release target: hosted (D14).** Both apps deploy to Netlify with Neon. A local, personal target (clone, Docker, run) was in for a few hours on 8 December 2026 and moved to Later: two harder hosted apps prove more of what the factory is for, which is real projects that can earn income; a local app can be a third app whenever wanted.
 
 **The shape of every app (D13).** The owner prefers that Next.js is only the backend for the frontend (BFF) and the real logic lives in a separate service:
 
