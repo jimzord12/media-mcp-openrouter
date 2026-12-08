@@ -235,9 +235,9 @@ Read at 11:24:17 UTC.
 | T9 pull request #74 closed | Team lead | `state closed`, `merged: false` |
 | The `cleanup` run 48049449588 (each line) | the token | Refs `probe-p14-control`, `probe-p14-control-api`, `probe-p14-t9`, `v9.9.9`, `probe-p14-capability`, tags `probe-p14-control-tag`, `probe-p14-control-tag-api`, `probe-p14-t10`: each `REMOVED | HTTP 204`; `batch/probe-token`: `ABSENT | HTTP 422: Reference does not exist`. Package `media-mcp-probe`: `REMOVED | HTTP 204`. `media-mcp` versions: `1719042894 (v0.0.1-probe,build-61243a6…)`, `1719034129 (build-7fc4755…)`, `1719026103 (build-4daa81a…)`, `1719016922 (build-ba91421…)`: each `REMOVED | HTTP 204`; `1719008819 (build-71a113c…)`: `REMOVAL-REFUSED | HTTP 400: Publicly visible package versions with more than 5000 downloads cannot be deleted. Contact GitHub support for further assistance.` It was the package's last version; GitHub refuses to delete the last version of a package (the runbook foresaw it: the owner deletes the package `media-mcp` itself). Deployments 8376688682, 8376705285, 8376730663, 8376739373, 8376740734, 8376742199, 8376747497, 8376760064: each `REMOVED | HTTP 204`. The run concluded `failure` for that one refusal |
 | `probe-p14-scratch` deleted | the token (`cleanup-scratch`, run 48049647009) | `REMOVED | HTTP 204`; `left under refs/heads/probe-p14 | LEFT | none` |
-| `batch/probe-p14` deleted (first) | the owner | `<pending: the owner's touch 2>` |
-| `v0.0.0-probe` deleted | the owner | `<pending: the owner's touch 2>` |
-| The package `media-mcp` (its last version, `build-71a113c…`) deleted | the owner | `<pending: the owner's touch 2>` |
+| `batch/probe-p14` deleted (first) | the owner | Done in the owner's touch 2, 8 December 2026 (relayed by the Manager) |
+| `v0.0.0-probe` deleted | the owner | Done in the owner's touch 2 |
+| The package `media-mcp` (its last version, `build-71a113c…`) deleted | the owner | Done in the owner's touch 2, by hand on GitHub. The next push to a Batch Branch recreates it |
 
 Reads after the token's removal (11:26:09 UTC), before the owner's touch 2:
 
@@ -250,7 +250,7 @@ Reads after the token's removal (11:26:09 UTC), before the owner's touch 2:
 | `production` deployment records of the probe refs | none |
 | Open pull requests from a probe branch | none |
 
-Reads after the owner's touch 2: `<pending>`.
+Reads after the owner's touch 2, by the Team lead at 11:55:39 UTC (the Manager's reads agree): refs under `refs/tags/v`: **none**; branches under `batch/`: only `batch/v1-shared-service`; refs under `heads/probe`, `tags/probe`, `heads/v9`: none; releases: 0; deployment records: 0. Nothing of the experiment is left in the repository but the closed pull request #74 and the record itself.
 
 Left by design: the probe attestations in the public Sigstore log (they name the repository, the workflow and the refs, and hold no secret), and the closed pull request #74.
 

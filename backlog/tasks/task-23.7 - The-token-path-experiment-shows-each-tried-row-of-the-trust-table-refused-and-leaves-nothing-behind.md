@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-07T21:04:17Z'
-updated_date: '2026-12-08T11:28:15Z'
+updated_date: '2026-12-08T11:55:53Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -48,4 +48,6 @@ Job logs can be downloaded from this session. Nothing went back through a Task W
 Waiting: the owner's visit (the rulesets, the Environment, RELEASE_ACTORS, the tag v0.0.0-probe, the four Environment reads).
 
 The experiment ran on 2026-12-08, 11:14 to 11:26 UTC, after the owner's visit, by the runbook; its record is docs/specs/v1-shared-service/p14/record.md. Every tried row refused as expected, each with its positive control in the same run: T1, T2, T11 (the attestation check refused the forged image on SourceRepositoryDigest, the re-pointed tag with no attestation, and the re-tagged build on SourceRepositoryRef; the control passed), T3 and T12 (tag ruleset), T4 (branch ruleset, also deletion), T5 (validate refused: actor), T6 (owner's dispatch refused on ref-name; three token re-runs refused on triggering-actor), T9 (409 Head branch was modified), T10 (the Environment refused the job on a branch, on v9.9.9 and on a non-version tag), T13 (403 on four writes). The state after matched the state before apart from the probe refs. Two refs-API creations answered a generic 422 'Reference update failed'; the kit filed them OTHER-ERROR, and GitHub's rule insights show both were the rulesets' creation rules. Dispatch of release.yml on a tag works before release.yml is on main, so decision 21's fallback is not needed. The token removed every unprotected probe ref, the package media-mcp-probe, four of the five probe versions of media-mcp and the probe deployment records; GitHub refused to delete the package's last version. Left for the owner's touch 2: batch/probe-p14, v0.0.0-probe, the package media-mcp (its last version is a probe build).
+
+Removal finished on 2026-12-08: the owner's touch 2 deleted batch/probe-p14, v0.0.0-probe and the package media-mcp. The Team lead's reads at 11:55:39 UTC: no ref under refs/tags/v, only batch/v1-shared-service under batch/, no probe ref, no release, no deployment record.
 <!-- SECTION:NOTES:END -->
