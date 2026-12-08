@@ -41,6 +41,8 @@ When the Manager runs in a Claude Code cloud session, these steps run differentl
 
 The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through a web-fetch agent instead.
 
+A cloud session cannot build the service image or run [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong): Docker Hub refuses its anonymous pull of the base image, the build container does not trust the session's TLS-intercepting proxy, and the Docker daemon is not running and does not survive a restart of the session's machine. So the Docker check of [the local setup checks](../CONVENTIONS.md#local-setup-checks) does not apply there, and no brief written for a cloud session asks for either, not even on condition that Docker answers: the image is checked by the `Build image` job of the Release workflow, which runs on GitHub's runner on each push to a Batch Branch, and the Compose smoke test runs in a session on the owner's machine, through the Manager.
+
 ### On GitHub
 
 A cloud session reaches GitHub through a proxy that allows only part of what the factory's steps need.
