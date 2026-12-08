@@ -53,7 +53,7 @@ Thread 2, the Harness:
 | D5 | Is `jzf step finish` the only way to commit on a factory branch | Yes, Git hooks refuse other commits; no, a check reports a commit without an event | A | 8 Dec |
 | D6 | What the user approves before leaving the first sitting | Nothing; a one-page Product Brief; the full spec | B, the one-page Product Brief | 8 Dec |
 | D7 | Where version 1's line is | See the book, chapter 9 | A: two greenfield apps, small and medium | 8 Dec |
-| D8 | Which two apps version 1 builds | The owner's two ideas; the co-founder's two | Open | |
+| D8 | Which two apps version 1 builds | The owner's two ideas; the co-founder's two | A: two of the owner's unfinished repos, idea only, rebuilt from scratch (which two: open) | 8 Dec |
 
 ## The owner's reset, 8 December 2026
 
