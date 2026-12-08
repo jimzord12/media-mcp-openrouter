@@ -4,7 +4,7 @@ title: 'Milestone 1 of v1-shared-service: Release workflow'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:05Z'
-updated_date: '2026-12-08T12:06:02Z'
+updated_date: '2026-12-08T12:26:44Z'
 labels: []
 dependencies: []
 documentation:
@@ -143,4 +143,56 @@ Verdict: CHANGES NEEDED.
 In the format of your profile: your verdict, and each finding marked as one that must be fixed or as optional, with where it is and why it matters. Name any friction you met.
 
 Review Fixes, Round 2: the three release.yml comments now say the job signs in to push and the pruning keeps the package small (no behaviour changed); root npm test 344 of 344. Cost: Implementer, Review Fixes Round 2, opus, effort medium, 70914 tokens, money not reported, 6 tool calls, 18 s. Waiting on the Manager: T14's answer from the owner, acceptance of the removal order, the Spec Correction on the package's visibility.
+
+Review, Round 3 (2026-12-08, at commit 62c477d), the last Round allowed. Verdict: APPROVE. Findings: none that must be fixed; 1 optional (the P14 record should state the Round's answer on the other apps), 1 nit (the runbook's T14 row inexact), 4 for information (the spec's T14 wording against decision 39; TASK-23.7 AC #5 to cite decision 36 when ticked; the on-main check has not yet run on a real runner and fails closed). The Reviewer's checks: root 344 of 344; shared lint, typecheck, 705 and 118 tests clean; 47 mutations, 46 caught, the other one and a further survivor equivalent; live reads of the rule suites, rulesets and refs matching the record. The Proof Walk exited 1 with P2 red on this machine: the base image pulled, but npm inside the build failed on the session proxy's self-signed certificate (a machine fault). Answer to the Manager's question: none of the other installed apps' official Actions exchanges an Actions OIDC token for its app's installation token (sources in the P14 record, T14). Taken after the approval: the record and the runbook's T14 row corrected; the walk treats a proxy-certificate failure inside the build as a machine fault (being fixed; the Manager checks it in Examine). Cost: Reviewer, Review Round 3, opus (reviewer profile, effort high), 154445 tokens, money not reported, 57 tool calls, 679 s.
+
+The brief of Round 3, word for word, with local paths and the owner's name replaced by placeholders:
+
+You are a Reviewer of the JZ Software Factory in this repository, started by the Team lead of Milestone 1. Your profile is `.claude/agents/reviewer.md`; your role file is `jz-software-factory/roles/reviewer.md`. Your shell here is Bash on Linux (no PowerShell, no fnm): run `source /opt/nvm/nvm.sh && nvm use 26` before any command that needs Node.
+
+## What is reviewed
+
+Milestone 1 of the Release Batch `v1-shared-service`: "Release workflow", backlog entry TASK-23, with its Tasks TASK-23.1 to TASK-23.7. Step: "Milestone Review" in `jz-software-factory/phases/delivery.md`. This is Round 3, the last Round allowed. The earlier Rounds' findings are listed below, under "Findings of Rounds 1 and 2".
+
+- Where: the worktree `<worktree path>`, branch `task-23-release-workflow`, at commit 62c477d. The change is `git diff origin/batch/v1-shared-service..HEAD`. Round 2 read the branch at a666ee1; `git diff a666ee1..HEAD` is what changed since (it includes two merges of the Batch Branch, which bring the Manager's decisions and a Spec Correction).
+- Files of the change: `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `scripts/release-validate.mjs`, `scripts/prune-build-images.mjs`, `tests/support/check-workflows.mjs`, `tests/ci-workflow.test.mjs`, `tests/release-validate.test.mjs`, `tests/check-workflows.test.mjs`, `tests/release-workflow.test.mjs`, `tests/prune-build-images.test.mjs`, `tests/p14-kit.test.mjs`, `tests/workflows-no-openrouter.test.mjs`, `package.json` and `package-lock.json` (the devDependency `yaml`), `docs/specs/v1-shared-service/proof-walk-milestone-1/` (the Proof Walk and its output), `docs/specs/v1-shared-service/p14/` (the kit of TASK-23.7), `docs/specs/v1-shared-service/milestone-1-notes.md`, the files under `docs/machinery-friction-inbox/` dated 2026-12-07 and written by the Team lead, and the backlog entries of TASK-23 and its Tasks.
+
+## Against what
+
+- The Approved Spec, `docs/specs/v1-shared-service/spec.md`: section 4.1 (what starts a run, `validate`, the security bar and the trust table, attestation, CI coexistence, permissions) and, in section 6, the criteria P1, P2, P5, P6, P7, P10 and P14. For a criterion the spec marks "D, R", this Milestone delivers its Delivery part; the Milestone Map, `docs/specs/v1-shared-service/milestone-map.md`, section 2, says which part that is.
+- The acceptance criteria of TASK-23 and of each Task (`backlog task view <ID> --plain`; run `npm i -g backlog.md` first if the command is missing). Each Task's entry holds its approved Task Contract under its plan.
+- The Manager's decisions in `docs/specs/v1-shared-service/manager-decisions.md` bind the spec; decisions 9, 14, 17, 20, 21 concern this Milestone.
+
+## Facts about the state of the work
+
+- TASK-23.1 to TASK-23.7 are all built. TASK-23.7 (criterion P14, the token-path experiment) was run on 8 December 2026, after the owner created the rulesets and the `production` Environment; its record is `docs/specs/v1-shared-service/p14/record.md`, and its Task's entry holds the account of the probe Batch Branch's push runs and of the run itself. Everything the experiment made on GitHub was removed on 8 December: the probe Batch Branch `batch/probe-p14`, the probe tag `v0.0.0-probe` and the GHCR package `media-mcp` by the owner, the rest by the experiment's own runs.
+- The experiment's runs and the rule insights are on GitHub and can be read: `gh api repos/<owner>/media-mcp-openrouter/actions/runs/<run id>` and `.../jobs`, a job's log with `gh api repos/<owner>/media-mcp-openrouter/actions/jobs/<job id>/logs`, a job's annotations with `gh api repos/<owner>/media-mcp-openrouter/check-runs/<job id>/annotations`, the rule insights with `gh api repos/<owner>/media-mcp-openrouter/rulesets/rule-suites?time_period=day` and `.../rule-suites/<id>`, the rulesets with `gh api repos/<owner>/media-mcp-openrouter/rulesets` and `.../rulesets/<id>`. This session may not read Environments or user packages through the API. Read only: make no call that writes anything to GitHub, start no workflow, push nothing.
+- The steps of the modes `deploy`, `rollback`, `pause`, `restart`, `smoke` and `logs` belong to Milestone 2 (the Milestone Map, section 2). The criteria P3, P4, P8, P9, P11, P12, P13 are Milestone 2's.
+- Nothing under `shared/` is changed by this Milestone.
+- The Approved Spec was corrected by the Manager on 8 December 2026 (decision 37): the GHCR package is public from its first push, and the Pre-launch row now confirms it is public. The Manager's decisions 36 (the removal order as it happened is accepted), 37 and 38, 39 (T14) are in `docs/specs/v1-shared-service/manager-decisions.md`.
+- T14: the owner read the Claude app's repository permissions; they are recorded in `docs/specs/v1-shared-service/p14/record.md`, section T14, with the Manager's ruling.
+- One question for this Round, from the Manager: check from public documentation whether the GitHub Action of any of the other installed apps (ChatGPT Codex Connector, Linear, Neon Postgres, Netlify, Northflank Cloud - Build & Run, Render, Vercel) exchanges a workflow's Actions OIDC token for that app's installation token. Report any that does as a finding, with the source.
+
+## Findings of Rounds 1 and 2
+
+Round 1 (at 796e27c), verdict CHANGES NEEDED: [Required] P14 not proven, the experiment had not run; [Optional] the P14 runbook did not match the probe Batch Branch, and the removal check would not see leftover probe images; [Optional] T4 not tried as a deletion; [Optional] no test stopped `ci.yml` or `agents.yml` from naming an OpenRouter key; [Optional] the Proof Walk's local docker build could not fail; [Nit] a comment on cancelled runs in `release.yml`; [FYI] three notes.
+
+Round 2 (at a666ee1), verdict CHANGES NEEDED:
+1. [Required] `p14/record.md` and `p14/README.md`: T14 recorded without the owner's confirmation the spec asks for; the Claude app's action exchanges OIDC tokens and its permissions had not been read.
+2. [Required] `p14/record.md`: the record said `batch/probe-p14` was deleted first; it was deleted last (11:48:19, after the token's clean-up at 11:24 to 11:26).
+3. [Optional] `release.yml` (three comments), the Milestone Notes, and the spec's push row and Pre-launch row assumed the GHCR package is private; it is public from its first push.
+4. [Nit] a stale line in TASK-23's notes.
+5. [FYI] the refusal of the last `media-mcp` version named public packages with many downloads, not a last version.
+6. [FYI] the refs-API creations in T3 and T4 answered a generic 422; the rule insights name the rule.
+
+## Checks
+
+- Root: `npm test` (it runs `node scripts/build.mjs`, then `node --test`).
+- The Proof Walk: `node docs/specs/v1-shared-service/proof-walk-milestone-1/walk.mjs` from the repository root; its committed output is `output.txt` beside it. One line of that output depends on the machine: the local `docker build` (Docker is running here; Docker Hub may answer 429 for the base image).
+- `shared/`: `npx --yes pnpm@12.25.1 run lint`, `... run typecheck`, `... test`, and `... run test:integration` with `TEST_DATABASE_URL=postgres://media:media-review-only@127.0.0.1:55432/media`, a disposable PostgreSQL 18 that is running for you. Use `npx --yes pnpm@12.25.1` for every pnpm command. Dependencies are installed at the root and in `shared/`. Do not run `pnpm run smoke:compose`.
+- Mutation checks: `shared/scripts/mutate.mjs` works on `shared/` only. For the root files, make a scratch copy of your own outside the repository (a folder you create under `<scratch folder>/`, with `node_modules` linked), mutate there and never in the project's files, and remove it when you end (the link first, then the folder). Read no scratch file you did not create.
+
+## Report
+
+In the format of your profile: your verdict, and each finding marked as one that must be fixed or as optional, with where it is and why it matters. Name any friction you met.
 <!-- SECTION:NOTES:END -->

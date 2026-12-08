@@ -189,7 +189,16 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
   - No access to Environments, Secrets or Variables.
   - A permission update is pending and not accepted; the owner accepts it only if it adds no write to Administration, Environments, Secrets or Variables.
 - The Manager's ruling (decision 39): **T14 holds for the Claude app.** Its token cannot change a ruleset (Administration is read-only), cannot change the `production` Environment, its variables or its secrets (no access), and can push only to refs the rulesets leave open (no app on a bypass list; T3 and T4 show what a non-bypass actor meets). It can dispatch and re-run through Actions write, but `validate` and every job's first steps refuse an actor or triggering actor that is a `[bot]` or is not on `RELEASE_ACTORS` (T5, T6). Its write to hooks and checks reaches no secret and no deploy: the release gates on `needs:` inside the run, not on outside checks.
-- The other installed apps (ChatGPT Codex Connector, Linear, Neon Postgres, Netlify, Northflank Cloud - Build & Run, Render, Vercel): whether any of their GitHub Actions makes the same exchange is checked from public documentation in Review Round 3. If one does, the owner reads that app's permissions.
+- The other installed apps, checked in Review Round 3 (8 December 2026) from their official Actions' public sources: **none exchanges a workflow's Actions OIDC token for its app's GitHub installation token**, so the owner was not asked about them.
+  - ChatGPT Codex Connector: `openai/codex-action` can use the job's OIDC token, but sends it to OpenAI's workload identity federation (default audience `https://api.openai.com`) for an OpenAI credential; for GitHub it uses `github.token` (its `action.yml`, inputs `github-oidc` and `oidc-audience`, and its README, "GitHub Actions OIDC").
+  - Linear: `linear/linear-release-action` takes an `access_key`; for GitHub, `github_token`, default `github.token`.
+  - Neon Postgres: `neondatabase/create-branch-action`, `delete-branch-action`, `reset-branch-action`, `schema-diff-action` take an `api_key`; their bundles include `getIDToken` but never call it.
+  - Northflank Cloud - Build & Run: `northflank/deploy-to-northflank` takes `northflank-api-key`; the same.
+  - Netlify: `netlify/actions` runs the Netlify CLI with Netlify's own token.
+  - Vercel: `vercel/repository-dispatch` only types the events the Vercel app sends; no official deploy Action found.
+  - Render: no official GitHub Action found.
+  - For comparison, `anthropics/claude-code-action` calls `core.getIDToken("claude-code-github-action")` and exchanges it for the Claude app's token.
+  - Limit: only the official Actions found by name were read.
 
 ### T15: dispatch another workflow at an approved tag
 
