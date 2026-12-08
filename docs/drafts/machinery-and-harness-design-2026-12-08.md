@@ -48,7 +48,7 @@ Thread 2, the Harness:
 |---|---|---|---|---|
 | D1 | How the Harness relates to "instructions, not a harness and config files" | A Observer; B Conductor; C Observer first | Replaced by the reset: no Factory Harness; Herdr + engines are the harness | 8 Dec |
 | D2 | Who drives the flow | A an agent; B HQ | A now, B later | 8 Dec |
-| D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git | Open | |
+| D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | Open | |
 
 ## The owner's reset, 8 December 2026
 
@@ -108,3 +108,15 @@ Links: agents call HQ through the `jzf` CLI; HQ subscribes to Herdr's socket eve
 
 - A. SQLite on the Pi is the truth, with a periodic backup.
 - B. An append-only event log in Git is the truth, committed with each Step; HQ's SQLite is a cache rebuilt from Git.
+
+### Owner's answers, 8 December 2026 (third round)
+
+- The Manager is spawned with a **Release Batch**, as today (not a Milestone). Team leads own Milestones.
+- The Manager and the Team leads are Herdr agent sessions. Engineers may stay sub-agents (co-founder view below).
+- The owner asked about Turso (SQLite with cloud sync), or another provider with a generous free tier.
+
+### Co-founder notes, third round
+
+- **Step-level engine config: not recommended.** A Step is done by one role, so a role override inside a Stage already covers it. Dozens of Step entries would sprawl, and mixing engines inside a Stage makes Factory Evaluation's comparisons noisy.
+- **Engineers as sub-agents: agreed for now, with two consequences.** A sub-agent runs on its Team lead's harness, so a role override can change the model and effort but not the harness. Herdr cannot see sub-agents, so the Web App sees them only through hooks that call `jzf` (Claude Code has sub-agent hooks; Codex is to be checked). An Engineer moves to a Herdr pane when a cross-harness override is wanted.
+- **Turso:** libSQL works as a local SQLite file with no account, and syncs to Turso Cloud when switched on (embedded replicas; Turso now points new projects to Turso Sync). It moves the data off the Pi and lets a hosted Web App read it while the Pi is off. It does not make a Step's Git commit and its state write one atomic act: two systems can disagree after a crash. Free-plan limits were not confirmed from an official page.
