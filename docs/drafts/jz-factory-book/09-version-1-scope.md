@@ -45,6 +45,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Several providers per slot, more kinds of product (games, APIs) | Each one multiplies testing | Start from Provider Notes |
 | Self-improvement: recording provider quirks and friction automatically | Needs runs to learn from | A standard record format for provider and friction notes; version 1 keeps them by hand |
 | HQ drives the flow (D2, option B) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
+| Lighter mode for small projects; a modular factory the init agent configures | The owner's long-term picture (chapter 1); needs the rigid version working and measured first | |
 | A hosted Finish Line, through a GitHub App | One app on two targets is out of version 1 | Register a GitHub App with read-only Metadata, Contents and Issues; users install it on chosen repositories; the server keeps the App's private key as a secret and exchanges it for one-hour installation tokens (Octokit's App helpers); handle uninstalls. About 1 to 2 days of agent work. It loses unpushed local work. A useful golden-path slot later for developer-tool apps |
 | Cloud sync of the cache (Turso or another) | Nothing needs it yet | libSQL keeps the door open |
 | Public product repositories | Private is simpler for the event log | |

@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D8, D10, D11, D12]
+decisions: [D8, D10, D11, D12, D13, D14]
 updated: 2026-12-08
 ---
 
@@ -25,17 +25,34 @@ updated: 2026-12-08
 
 A local app is single-user, so it needs no sign-in and no hosting account, and can use the user's own AI subscription for the user's own use.
 
+**The shape of every app (D13).** The owner prefers that Next.js is only the backend for the frontend (BFF) and the real logic lives in a separate service:
+
+```mermaid
+flowchart LR
+    Browser --> Web["Next.js: pages + BFF"]
+    Web -->|"typed client (hono/client)"| API["Hono service: logic, auth, data"]
+    API --> DB[("Postgres")]
+    API --> Ext["External APIs (GitHub, LLM)"]
+    Shared["packages/shared: Zod schemas, types"] -.-> Web
+    Shared -.-> API
+```
+
+- One repository, pnpm workspaces: `apps/web` (Next.js), `apps/api` (Hono), `packages/shared` (Zod schemas and types), `packages/db` (Drizzle schema, used by the service only).
+- The boundary: only the service touches the database and external APIs, and only the service holds business rules.
+- Hosted: both deploy to one Netlify site, the service mounted under `/api` as a Netlify Function, so sign-in cookies need no cross-domain setup. To prove in the walking skeleton.
+
 **The locked stack.** Version 1's golden path is exactly what the two apps need. A slot neither app needs waits until after version 1.
 
 | Slot | Choice | Why | Used by | Needs an account |
 |---|---|---|---|---|
 | Language, runtime, packages | TypeScript (strict), Node LTS, pnpm | The JS/TS constraint; pnpm is fast and strict about dependencies | Both | No |
-| Framework | Next.js (App Router) | The framework agents know best; UI and API in one deploy | Both | No |
+| Frontend and BFF | Next.js (App Router), as the backend for the frontend only (D13) | The framework agents know best. It renders pages and calls the service; it holds no business logic and never touches the database | Both | No |
+| Backend service | Hono, on Node (D13) | Runs on Netlify Functions, Node, Bun and Docker unchanged; Web-standard requests; a typed client (`hono/client`) gives the BFF end-to-end types; Zod validation and OpenAPI built in | Both | No |
 | UI | Tailwind CSS + shadcn/ui | Copy-in components agents use fluently | Both | No |
 | Validation | Zod | One schema for forms, API and environment | Both | No |
 | Database | PostgreSQL: on Neon when hosted, in Docker when local | The same database and the same Drizzle code on both targets. To check: Netlify DB (Neon behind Netlify) would remove one account | Both | Hosted: yes (unless Netlify DB). Local: no |
 | ORM | Drizzle | Typed SQL, plain migrations | Both | No |
-| Auth | Better Auth with Google sign-in only, hosted target only (D10) | Lives in the app's own database, no extra vendor; Google sign-in needs no email slot, no domain and no passwords | CVgen Studio | A Google OAuth client |
+| Auth | Better Auth, social sign-in only, inside the service (D10) | Lives in the app's own database, no extra vendor; no email slot, no domain, no passwords. The provider is a setting: Google for CVgen Studio, GitHub for Finish Line | Both | An OAuth client per provider |
 | Hosting | Netlify (hosted target); Docker Compose (local target) | Netlify's free plan allows commercial use; Compose is the standard way to run local services | One each | Netlify: yes |
 | LLM | The Vercel AI SDK as the one interface; the provider is a setting | Swapping the provider changes no app code. Providers: Anthropic API (Haiku for tests), OpenRouter (paid or free models), and on the local target the user's own Claude Code or Codex (D11) | Finish Line (one optional button) | API providers: yes. Own subscription: no |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
@@ -79,7 +96,7 @@ Read on 8 December 2026 from the owner's repositories, for the idea only. Each i
 
 ## Why this and not something else
 
-Settled so far: the small app is local and runs on the host, with Docker for services only, so it can use the user's own CLI login as-is and the same Postgres and Drizzle code as the hosted app (D11; running everything in Docker would put the user's login token inside a container); Netlify over Vercel, because Vercel's free plan is for non-commercial use only and Netlify's is not; oxlint and Prettier over Biome, the owner's preference. Still on the table: React Router or TanStack Start instead of Next.js; Supabase instead of Neon plus Better Auth; Prisma instead of Drizzle.
+Settled so far: Hono over Fastify and Elysia for the service (D13). Fastify is mature and the fastest on Node, but expects a long-running server, which Netlify Functions are not, so it would need a second hosting provider. Elysia has excellent ergonomics but is Bun-first, which would add a second runtime beside Node. Hono runs on Netlify Functions as they are and on every other target unchanged. Next.js as the whole backend was simpler, but the owner prefers the BFF split for the complex platforms the factory targets; the small app is local and runs on the host, with Docker for services only, so it can use the user's own CLI login as-is and the same Postgres and Drizzle code as the hosted app (D11; running everything in Docker would put the user's login token inside a container); Netlify over Vercel, because Vercel's free plan is for non-commercial use only and Netlify's is not; oxlint and Prettier over Biome, the owner's preference. Still on the table: React Router or TanStack Start instead of Next.js; Supabase instead of Neon plus Better Auth; Prisma instead of Drizzle.
 
 ## Example
 

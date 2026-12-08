@@ -57,6 +57,17 @@ The goal: one-shot an app that would take a senior developer 2 to 4 weeks.
 
 Self-improvement, monitoring, metrics and analytics start simple and grow later.
 
+## Where it goes
+
+The owner's picture of how the factory evolves (8 December 2026):
+
+- It **starts coupled and a little rigid**: one golden path, one flow, full ceremony.
+- As it is used and measured, it **breaks apart**: its modules become isolated and less coupled, so a project can take only what it needs.
+- A **lighter mode** for small projects, with less ceremony, fewer roles and less reviewing. A factory that works on complex projects will work on small ones; the real test is making it light without losing quality.
+- In the end, **the initialization agent configures the factory** for each project.
+
+None of this is in version 1 (chapter 9).
+
 ## For visuals
 
 - A balance scale: tokens on one side, the user's attention on the other.

@@ -58,6 +58,8 @@ Thread 2, the Harness:
 | D10 | How users of a hosted app sign in | Google only; email and password; magic link | A: Google only | 8 Dec |
 | D11 | How a local app reaches the user's own AI subscription | App on host + own CLI; all in Docker; API keys only | A, by consequence of D12 | 8 Dec |
 | D12 | The small app, replacing D9 | Finish Line; Decision Journal; Subscriptions Watch; Learn Cards | Finish Line, with read-only GitHub API | 8 Dec |
+| D13 | Backend shape and framework | Next.js whole; Next.js BFF + Fastify, Hono or Elysia | Next.js BFF + Hono service | 8 Dec |
+| D14 | Finish Line hosted, and the local target | Hosted, local target to Later; keep local | Open | |
 
 ## The owner's reset, 8 December 2026
 
