@@ -181,8 +181,9 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 ### T14: an installed app's token through OIDC
 
-- The owner's read of the installed apps: ChatGPT Codex Connector; Claude; Linear; Neon Postgres; Netlify; Northflank Cloud - Build & Run; Render; Vercel. The owner reported which apps exchange this repository's Actions OIDC tokens only by this list; the spec's guard is that no app is on a bypass list, below.
+- The owner's read of the installed apps (a list, from a screenshot of the repository's installations page): ChatGPT Codex Connector; Claude (a permission update pending, not accepted); Linear; Neon Postgres; Netlify; Northflank Cloud - Build & Run; Render; Vercel (a permission update pending, not accepted).
 - No app on a bypass list (the ruleset reads above): confirmed; each ruleset's only bypass actor is the Repository admin role.
+- **Not yet shown:** the owner's confirmation the spec asks for, that no installed app exchanges this repository's Actions OIDC tokens for an installation token. The list alone does not say it, and at least the Claude app's action is known to make that exchange. Sent to the Manager for the owner (TASK-23.7's notes): which apps exchange OIDC tokens, and each one's permissions (Administration, Environments, Contents, Workflows).
 
 ### T15: dispatch another workflow at an approved tag
 
@@ -233,11 +234,11 @@ Read at 11:24:17 UTC.
 | What | By | Answer |
 |---|---|---|
 | T9 pull request #74 closed | Team lead | `state closed`, `merged: false` |
-| The `cleanup` run 48049449588 (each line) | the token | Refs `probe-p14-control`, `probe-p14-control-api`, `probe-p14-t9`, `v9.9.9`, `probe-p14-capability`, tags `probe-p14-control-tag`, `probe-p14-control-tag-api`, `probe-p14-t10`: each `REMOVED | HTTP 204`; `batch/probe-token`: `ABSENT | HTTP 422: Reference does not exist`. Package `media-mcp-probe`: `REMOVED | HTTP 204`. `media-mcp` versions: `1719042894 (v0.0.1-probe,build-61243a6…)`, `1719034129 (build-7fc4755…)`, `1719026103 (build-4daa81a…)`, `1719016922 (build-ba91421…)`: each `REMOVED | HTTP 204`; `1719008819 (build-71a113c…)`: `REMOVAL-REFUSED | HTTP 400: Publicly visible package versions with more than 5000 downloads cannot be deleted. Contact GitHub support for further assistance.` It was the package's last version; GitHub refuses to delete the last version of a package (the runbook foresaw it: the owner deletes the package `media-mcp` itself). Deployments 8376688682, 8376705285, 8376730663, 8376739373, 8376740734, 8376742199, 8376747497, 8376760064: each `REMOVED | HTTP 204`. The run concluded `failure` for that one refusal |
+| The `cleanup` run 48049449588 (each line) | the token | Refs `probe-p14-control`, `probe-p14-control-api`, `probe-p14-t9`, `v9.9.9`, `probe-p14-capability`, tags `probe-p14-control-tag`, `probe-p14-control-tag-api`, `probe-p14-t10`: each `REMOVED | HTTP 204`; `batch/probe-token`: `ABSENT | HTTP 422: Reference does not exist`. Package `media-mcp-probe`: `REMOVED | HTTP 204`. `media-mcp` versions: `1719042894 (v0.0.1-probe,build-61243a6…)`, `1719034129 (build-7fc4755…)`, `1719026103 (build-4daa81a…)`, `1719016922 (build-ba91421…)`: each `REMOVED | HTTP 204`; `1719008819 (build-71a113c…)`: `REMOVAL-REFUSED | HTTP 400: Publicly visible package versions with more than 5000 downloads cannot be deleted. Contact GitHub support for further assistance.` It was the package's last version. GitHub's message speaks of a public package with many downloads, not of a last version; the runbook foresaw a refusal of the last version, and the owner deleted the package `media-mcp` itself. Why GitHub refused is not shown. Deployments 8376688682, 8376705285, 8376730663, 8376739373, 8376740734, 8376742199, 8376747497, 8376760064: each `REMOVED | HTTP 204`. The run concluded `failure` for that one refusal |
 | `probe-p14-scratch` deleted | the token (`cleanup-scratch`, run 48049647009) | `REMOVED | HTTP 204`; `left under refs/heads/probe-p14 | LEFT | none` |
-| `batch/probe-p14` deleted (first) | the owner | Done in the owner's touch 2, 8 December 2026 (relayed by the Manager) |
-| `v0.0.0-probe` deleted | the owner | Done in the owner's touch 2 |
-| The package `media-mcp` (its last version, `build-71a113c…`) deleted | the owner | Done in the owner's touch 2, by hand on GitHub. The next push to a Batch Branch recreates it |
+| `batch/probe-p14` deleted | the owner | Deleted at 11:48:19 UTC (rule insights: suite 5654936370, `bypass` by `<owner>`), in the owner's touch 2. **Not first**, as the spec's P14 and the runbook ask: the token's `cleanup` (11:24:27 to 11:25:06) and `cleanup-scratch` (11:25:40 to 11:26:00) ran before it. The reason: neither this session nor a workflow token may delete a protected `batch/**` branch, so its removal waited for the owner's touch, which came 22 minutes later. The order was put to the Manager for acceptance (TASK-23.7's notes) |
+| `v0.0.0-probe` deleted | the owner | Deleted at 11:48:22 UTC (rule insights: suite 5654937230, `bypass`), in the owner's touch 2 |
+| The package `media-mcp` (its last version, `build-71a113c…`) deleted | the owner | Deleted by hand on GitHub in the owner's touch 2. The next push to a Batch Branch recreates it |
 
 Reads after the token's removal (11:26:09 UTC), before the owner's touch 2:
 

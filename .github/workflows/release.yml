@@ -92,7 +92,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Also lets the verify step read the attestation of a private package.
+      # Signs in so the job can push the image.
       - name: Sign in to GHCR
         id: login
         env:
@@ -168,7 +168,7 @@ jobs:
           echo "Tag: build-${COMMIT}" >> "${GITHUB_STEP_SUMMARY}"
           echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
 
-      # Keeps the private package small: deletes the build-<SHA> versions beyond the newest
+      # Keeps the package small: deletes the build-<SHA> versions beyond the newest
       # five, never a version-tagged one, and stops before any deletion if the listing is in
       # doubt. The runner's own Node runs it, and a failure fails the job.
       - name: Prune old build images
@@ -253,7 +253,7 @@ jobs:
           INPUT_SINCE: ${{ inputs.since }}
         run: node scripts/release-validate.mjs
 
-      # Also lets the verify step read the attestation of a private package.
+      # Signs in so the job can push the image.
       - name: Sign in to GHCR
         id: login
         env:

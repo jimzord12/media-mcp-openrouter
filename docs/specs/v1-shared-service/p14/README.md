@@ -289,7 +289,7 @@ If step 4's dispatch is refused because the file is not on the default branch (G
 |---|---|
 | T7 | `release.yml` imports no cache (the plain `docker build`, no `--cache-from`): its structure tests in `tests/release-workflow.test.mjs` |
 | T8, T16 | Not tried: availability and audit only, accepted (spec, P14) |
-| T14 | The owner's read of the installed GitHub Apps (none exchanges this repository's Actions OIDC tokens), and the ruleset read of step 2 (no app on a bypass list) |
+| T14 | The owner's read of the installed GitHub Apps, with the owner's answer on which of them exchange this repository's Actions OIDC tokens and with which permissions, and the ruleset read of step 2 (no app on a bypass list) |
 | T15, T18 | The CI check that only `release.yml` may hold an `environment:` key (`tests/check-workflows.test.mjs`), shown failing on its fixtures |
 | T17 | The runbook's verification of the Release Candidate's digest, in Release |
 | T19 | The full ref in step 11 and in the Release Engineer's dispatch command |

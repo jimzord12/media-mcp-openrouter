@@ -21,7 +21,7 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **An event made with `GITHUB_TOKEN` starts no workflow run, except `workflow_dispatch` and `repository_dispatch`.** P14's positive control uses a dispatch for that reason.
 - **A workflow can be dispatched through the API only once GitHub has registered it.** The probe Batch Branch's push run registers `release.yml` before it is on `main`.
 - **A GHCR image name is lower case.** The owner's name is lowered in the shell, not assumed.
-- **`gh attestation verify oci://…` signs in to the registry** while the package is private, so the job signs in to GHCR before it verifies.
+- **The GHCR package is public from its first push.** A package a workflow creates with `GITHUB_TOKEN` takes the repository's visibility, and this repository is public. The job signs in to GHCR to push; privacy plays no part.
 - **A plain YAML value cannot hold `: `.** `run: echo "environment: production"` does not parse; a workflow line with a colon and a space in its value is quoted as a whole or written as a block scalar. An example in a Task Contract is run through the parser before the contract is approved.
 - **The check for the `environment:` key reads every key at every depth,** so a step's `with: { environment: … }` in a workflow other than `release.yml` fails CI too. That is on purpose: it fails closed.
 - **A list of words an output must not hold is checked against the output's own fixed words.** `prune-build-images:` holds `build-`.
