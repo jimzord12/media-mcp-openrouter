@@ -126,4 +126,6 @@ Rules (`max` = the highest percent among `session` and `weekly_all`; `model` = t
 | Fable row ≥ 95 or Fable `rejected` (cloud `rateLimitType` = `seven_day_overage_included` while on Fable) | Switch to Opus for new work (`/model opus`, or `model: opus` when spawning), tell the owner. Then apply the rows above to the remaining windows. |
 | No reading, or a window missing | Treat as unknown: work sequentially, and say the reading is unavailable. Never assume 0%. |
 
-What still needs the owner: the one-time Windows check above, and a decision whether a cloud `allowed_warning` should mean "85%" (as above) or "95%".
+Decided by the owner (2026-12-08): a cloud `allowed_warning` means the 85% step (slow down, keep working); only `rejected` means wrap up.
+
+What still needs the owner: the one-time Windows check above.
