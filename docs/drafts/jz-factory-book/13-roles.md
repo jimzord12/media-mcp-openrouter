@@ -1,7 +1,7 @@
 ---
 chapter: 13
 title: Roles
-status: proposed
+status: agreed
 decisions: [D18]
 updated: 2026-12-08
 ---

@@ -36,3 +36,5 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Friction Triage | The Manager's pass over the friction inbox at the end of each Release: forward to the factory's repository as GitHub issues, or drop with a reason |
 | Interviewer | The role that runs Discovery with the user (was the Product Analyst) |
 | Architect | The role that writes the spec on the golden path and the Milestone Map (was the Solutions Architect) |
+| Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs |
+| Project template | The golden path's starting repository, created by `jzf init` |

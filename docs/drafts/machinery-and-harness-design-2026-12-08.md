@@ -190,3 +190,5 @@ D15 = A. The owner redesigned the Pit Stop: every agent writes findings to the f
 D16 = A. States: chapter 12, D17 open (may HQ wake agents after a usage window or reboot).
 
 D17 = A. Roles: chapter 13, D18 open (ten roles: Product Analyst becomes Interviewer, Solutions Architect becomes Architect, Release Engineer and Polisher removed).
+
+D18 = A. Know-how: chapter 14, D19 open (a context pack per Step, assembled by HQ, or engine discovery).
