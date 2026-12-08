@@ -50,7 +50,7 @@ Thread 2, the Harness:
 | D2 | Who drives the flow | A an agent; B HQ | A now, B later | 8 Dec |
 | D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | D, with private GitHub repositories | 8 Dec |
 | D4 | How factory units map to Herdr | Workspace per Release Batch, Tab per Milestone, Pane per agent; or other | A | 8 Dec |
-| D5 | Is `jzf step finish` the only way to commit on a factory branch | Yes, Git hooks refuse other commits; no, a check reports a commit without an event | Open | |
+| D5 | Is `jzf step finish` the only way to commit on a factory branch | Yes, Git hooks refuse other commits; no, a check reports a commit without an event | A | 8 Dec |
 
 ## The owner's reset, 8 December 2026
 
@@ -156,4 +156,8 @@ Proposed: one Workspace per Release Batch (its directory is the repo), one Tab f
 
 Limit: an agent with a shell can still fake a claimed event; observed signals (Herdr state, hooks, Git) are the cross-check.
 
-### Decision D5 (open): is `jzf step finish` the only way to commit on a factory branch?
+### Decision D5: `jzf step finish` is the only way to commit on a factory branch (A, 8 Dec)
+
+### The book
+
+From the sixth round on, the agreed design is kept as a mini book in [jz-factory-book/](jz-factory-book/README.md): one Markdown chapter per subject, a decisions table and a glossary, written so an agent can turn it into videos, HTML pages or slides. This record keeps the conversation; the book keeps the current state.

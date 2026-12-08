@@ -1,0 +1,40 @@
+# The JZ Factory Book
+
+A short book that explains the next JZ Software Factory: what it is, how it is built, and why each choice was made. It exists so that the owner, or anyone, can return after weeks away and get up to speed fast, and so that an agent can turn it into videos, HTML pages or slides.
+
+Started on 8 December 2026 in the Machinery design session. Not a rule: nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
+
+## How to read it
+
+| Chapter | Answers | Status |
+|---|---|---|
+| [1. Vision](01-vision.md) | What are we building, for whom, and what is the trade? | Agreed |
+| [2. Constraints](02-constraints.md) | What is fixed from day one? | Agreed |
+| [3. Components](03-components.md) | What are the parts, where do they live, how do they talk? | Agreed in outline |
+| [4. Running agents](04-running-agents.md) | Who starts agents, where do they run, which engine runs what? | Agreed |
+| [5. State and durability](05-state-and-durability.md) | Where does the truth live, and what survives a crash? | Agreed |
+| [6. Reporting and enforcement](06-reporting-and-enforcement.md) | How do we know what agents are doing, without trusting them? | Agreed |
+| [7. Open questions](07-open-questions.md) | What is not decided yet? | Open |
+| [Decisions](decisions.md) | Every decision, in one table | Living |
+| [Glossary](glossary.md) | Every term, defined once | Living |
+
+Read chapters 1 to 3 for the gist (about five minutes). The rest when needed.
+
+## The shape of every chapter
+
+Each chapter starts with a front-matter block (status, the decisions it holds, last update), then:
+
+1. **The problem**: what goes wrong without this.
+2. **How it works**: the design, with a diagram where it helps.
+3. **Why this and not something else**: the options we weighed and the tradeoff.
+4. **Example**: one concrete, realistic case.
+5. **For visuals**: hints for an agent that turns the chapter into a slide, an animation or a diagram.
+
+## Rules for keeping it
+
+- The book says what is **true now**. When a decision changes, the chapter is rewritten, and the old choice moves to "Why this and not something else" with the date it changed.
+- Every decision gets a row in [decisions.md](decisions.md) with its number (D1, D2, ...). Chapters cite decisions by number.
+- Every new term goes into [glossary.md](glossary.md) once, and is used the same way everywhere.
+- The history of the conversation stays in the dated design record, [machinery-and-harness-design-2026-12-08.md](../machinery-and-harness-design-2026-12-08.md). The book is the clean version.
+- Plain language. One idea per sentence. A diagram before a paragraph.
+- When the factory moves to its own repository, this folder moves with it.

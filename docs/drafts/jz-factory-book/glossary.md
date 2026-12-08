@@ -1,0 +1,23 @@
+# Glossary
+
+Each term once. Terms from the first factory that keep their meaning are marked (kept).
+
+| Term | Meaning |
+|---|---|
+| Agent Harness | The program that runs a model as an agent: Claude Code or Codex. Also called an engine |
+| Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` |
+| Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
+| Workspace, Tab, Pane | Herdr's three levels. Here: Workspace = Release Batch, Tab = Milestone (or the Manager), Pane = one agent |
+| Factory HQ | The process beside Herdr that holds the factory's state, transitions and data, and serves the Web App |
+| Web App | The visual, live view of the factory, served by Factory HQ |
+| `jzf` | The factory's command-line tool, used by people and agents |
+| Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |
+| Event log | `.factory/events/*.jsonl` in the product repo: the durable truth of what happened |
+| Release Batch (kept) | The set of work requests taken to a live version together. A Manager is started with one |
+| Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
+| Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |
+| Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push |
+| Manager, Team lead, Engineer (kept) | The three levels of agents. Engineers are the Implementer, Tester, Referee and the others |
+| Owner Setup List | Everything only the user can do (accounts, CLIs, logins, payment), gathered up front |
+| Blocker Decision | A decision only the user can take and without which the work cannot go on |
+| Golden path | The one predefined, proven set of technical options the factory uses for a kind of product |
