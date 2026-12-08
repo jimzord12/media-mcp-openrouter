@@ -4,7 +4,7 @@ title: 'Milestone 1 of v1-shared-service: Release workflow'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:05Z'
-updated_date: '2026-12-07T23:33:04Z'
+updated_date: '2026-12-08T11:28:51Z'
 labels: []
 dependencies: []
 documentation:
@@ -90,4 +90,6 @@ Milestone 1 of the Release Batch `v1-shared-service`: "Release workflow", backlo
 In the format of your profile: your verdict, and each finding marked as one that must be fixed or as optional, with where it is and why it matters. Name any friction you met.
 
 Review Fixes, Round 1 (2026-12-07): all four optional findings and the nit fixed by one Implementer, each with a test where a test can show it: the runbook and record describe the probe Batch Branch as it is (already pushed, six commits); the clean-up refuses to start without the probe SHAs, lists every page before deleting, and fails when a probe version of media-mcp is left (its new test, which runs the real clean-up script against a fake curl, also found that the old loop mislabelled every removal after the first); T4 is also tried as a deletion of batch/probe-p14, by git push and through the refs API; tests/workflows-no-openrouter.test.mjs fails when any workflow names OpenRouter in a key or value; the Proof Walk's local docker build now fails P2 on anything but Docker not running or a refused pull (shown red with a wrong --file path in a scratch copy); the comment on cancelled runs in release.yml reworded. Checks by the Team lead: the diff read; npm test at the root 344 of 344; the walk exits 0 with the committed output. Cost lines: Reviewer, Review Round 1, opus, 252471 tokens, money not reported, 56 tool calls, 808 s. Implementer, Review Fixes Round 1, opus, 170745, not reported, 77, 478 s.
+
+Effort of the agents (the Manager's correction of 2026-12-08: an Engineer started as a general-purpose agent gets the Agent tool's effort equal to its profile's effort line). Every agent started so far as a general-purpose agent ran at the tool's default effort, not its profile's: the Implementers, Testers and Referees of TASK-23.1 to TASK-23.6 (profiles: medium), the Edge-case Tester and the Polisher (profiles: high), the Implementers of the P14 kit and of Review Fixes Round 1 (medium). The Reviewer of Round 1 ran under its own profile (reviewer: high), so at its profile's effort. From now on each general-purpose start passes its profile's effort. Review Round 2's brief will also ask the Reviewer to check the GHCR package media-mcp's visibility once a push recreates it, against the spec's assumption that it is private until the owner makes it public, and whether the build job must set it (the Manager's item, from GitHub's refusal message calling the package 'publicly visible').
 <!-- SECTION:NOTES:END -->
