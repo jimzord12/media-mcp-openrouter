@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: draft
-decisions: [D8]
+decisions: [D8, D9]
 updated: 2026-12-08
 ---
 
@@ -37,6 +37,27 @@ updated: 2026-12-08
 Each chosen provider gets a **Provider Notes** file in the package: setup, settings, limits, quirks, and what the walking skeleton must check.
 
 To check before it is agreed: current versions and free-plan limits. Netlify's free plan has a monthly credit allowance; over it, the site is suspended until the next month. Netlify runs Next.js through an adapter, so the newest Next.js features can arrive later than on Vercel: the Provider Notes must list what the walking skeleton checks.
+
+## The two apps (D8)
+
+Read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
+
+### Medium: CVgen Studio (from `cvgen`)
+
+- **Today:** a Typst library of premium, domain-themed CVs (merchant marine first), with a local PDF workflow and a pending web application. "Design is the product": the templates are the hand-crafted part.
+- **Version 1 app:** a web app where a person signs in, fills in their career facts through guided forms (marine domain), picks a template, theme and layout, previews, and downloads the PDF; several CVs per account.
+- **Cut:** new template or artwork design (the existing library is used as a dependency, so the factory is judged on the app, not on design taste), other domains, payments.
+- **New slot it brings:** PDF rendering with Typst on the server (a walking-skeleton risk on Netlify Functions).
+- **Size:** fits 2 to 4 weeks.
+
+### Small: Video Brief Planner (from `ai-video-maker`), proposed cut
+
+- **Today:** a local agent workflow: discovery with the creator, a script, a treatment, a scene plan with a spending cap, then generation, editing and rendering with ffmpeg and Remotion.
+- **As it stands it is not small:** long rendering jobs, a worker and a queue, large media storage, paid generation providers. None fits a weekend or Netlify Functions.
+- **Proposed version 1 app:** the pre-production part only. A creator signs in, describes the video and uploads nothing; an AI interview shapes the brief; the app produces the script, treatment, scene plan and a cost estimate; the creator approves a version and exports it.
+- **Cut:** media upload, generation, rendering, editing.
+- **New slot it brings:** an LLM provider (OpenRouter through the Vercel AI SDK).
+- **Size:** fits a weekend.
 
 ## Why this and not something else
 
