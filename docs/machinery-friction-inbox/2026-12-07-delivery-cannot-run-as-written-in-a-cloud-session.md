@@ -1,7 +1,10 @@
 # Delivery cannot run as the mechanics file says in a Claude Code cloud session
 
-- **State:** Open
+- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 1); Machinery Improvement Order TASK-34
 - **Written by:** Manager, Brief of Milestone 1 of batch v1-shared-service, 2026-12-07
+- **Seen again:** 2026-12-08, Manager, Inbox Reading of the Pit Stop after Milestone 1. The report on the message channel between sessions (2026-12-06) is closed as a duplicate of this one: the channel works by `send_message`, used in both directions all through Milestone 1, and claude-code.md still lists it as not verified.
+- **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk High. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 10 of 18; the Manager recommends Fix Now
 
 ## What happened
 

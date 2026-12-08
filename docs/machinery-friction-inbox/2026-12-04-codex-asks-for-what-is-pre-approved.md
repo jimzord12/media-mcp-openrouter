@@ -1,7 +1,8 @@
 # The Codex pilot asked the Manager for actions that are already pre-approved
 
-- **State:** Open
+- **State:** Closed, declined by the Manager (Pit Stop after Milestone 1): no Codex work is planned in this batch; it opens again when the friction is seen again
 - **Written by:** Manager (Claude Code, watching the Codex pilot), TASK-8, 2026-12-04
+- **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

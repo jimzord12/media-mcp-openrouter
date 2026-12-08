@@ -1,7 +1,9 @@
 # CLAUDE.md says to use PowerShell, but a cloud session has only Bash
 
-- **State:** Open
+- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 1); Machinery Improvement Order TASK-40
 - **Written by:** Manager, from the Product Analyst's report, Planning of batch v1-shared-service, 2026-12-06
+- **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 17 of 18; the Manager recommends Fix Now
 
 ## What happened
 

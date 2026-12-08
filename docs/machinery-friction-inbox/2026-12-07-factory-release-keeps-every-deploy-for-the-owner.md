@@ -1,7 +1,9 @@
 # The factory's Release cannot hold the owner's standing yes for deploys
 
-- **State:** Open
+- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-35
 - **Written by:** Manager, Planning of batch v1-shared-service, 2026-12-07
+- **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk High. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 11 of 18; the Manager recommends Schedule
 
 ## What happened
 

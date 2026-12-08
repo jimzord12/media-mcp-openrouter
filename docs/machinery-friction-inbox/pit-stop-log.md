@@ -1,0 +1,7 @@
+# Pit Stop log
+
+One line for each Pit Stop, as [Agent Quick Triage](../../jz-software-factory/phases/delivery.md#agent-quick-triage) says.
+
+| # | Followed | Catch-up | Ended |
+|---|---|---|---|
+| 1 | Milestone 1 of batch v1-shared-service (TASK-23) | Yes: 20 open Friction Reports after Inbox Reading, more than the Pit Stop Catch-up Inbox Limit of 15 | No |

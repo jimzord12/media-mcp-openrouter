@@ -1,6 +1,6 @@
 # The session's safety check refuses a pre-approved records merge
 
-- **State:** Open
+- **State:** Closed, solved (Pit Stop after Milestone 1): the permission rule of PR #61 in `.claude/settings.json` allows the merges; the Manager merged records pull requests with it on 7 and 8 December
 - **Written by:** Manager, Planning of batch v1-shared-service, 2026-12-06
 
 ## What happened

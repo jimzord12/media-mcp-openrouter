@@ -1,7 +1,9 @@
 # A Batch Branch was merged into main while Planning ran
 
-- **State:** Open
+- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-27
 - **Written by:** Manager, Planning of batch v1-shared-service, 2026-12-07
+- **Ratings (Pit Stop after Milestone 1):** Impact Critical, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 2 of 18; the Manager recommends Schedule
 
 ## What happened
 
