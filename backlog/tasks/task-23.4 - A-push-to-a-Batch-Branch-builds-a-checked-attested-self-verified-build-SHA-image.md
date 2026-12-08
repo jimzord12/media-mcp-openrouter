@@ -3,10 +3,10 @@ id: TASK-23.4
 title: >-
   A push to a Batch Branch builds a checked, attested, self-verified build-SHA
   image
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-07T21:04:16Z'
-updated_date: '2026-12-07T21:33:55Z'
+updated_date: '2026-12-08T12:33:38Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -21,11 +21,11 @@ Task 4 of Milestone 1 (TASK-23). Spec 4.1, What starts a run (the push row), the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 release.yml runs on a push to batch/** only: a job calls ci.yml through workflow_call, and the build job needs it. Proof: node --test tests/release-workflow.test.mjs
-- [ ] #2 The build pushes one image tagged build-<commit SHA> with the label org.opencontainers.image.revision set to that commit, takes the digest from its own push, and imports no cache another ref's run can write. Proof: the same test
-- [ ] #3 It attests the digest, then verifies it with gh attestation verify oci://<image>@<digest> --repo <repository> --signer-workflow <repository>/.github/workflows/release.yml --source-ref <the pushed ref> --source-digest <the commit>; a failed verification fails the job; the digest is printed in the run's summary. Proof: the same test; the probe Batch Branch's push run (Task 7)
-- [ ] #4 Permissions: contents: read by default; packages: write, id-token: write and attestations: write in the build job only; no Environment, no secret but the run's own token; every action pinned by a 40-character commit SHA. Proof: the same test
-- [ ] #5 A push run's concurrency group is build-<ref>, with cancel-in-progress false. Proof: the same test
+- [x] #1 release.yml runs on a push to batch/** only: a job calls ci.yml through workflow_call, and the build job needs it. Proof: node --test tests/release-workflow.test.mjs
+- [x] #2 The build pushes one image tagged build-<commit SHA> with the label org.opencontainers.image.revision set to that commit, takes the digest from its own push, and imports no cache another ref's run can write. Proof: the same test
+- [x] #3 It attests the digest, then verifies it with gh attestation verify oci://<image>@<digest> --repo <repository> --signer-workflow <repository>/.github/workflows/release.yml --source-ref <the pushed ref> --source-digest <the commit>; a failed verification fails the job; the digest is printed in the run's summary. Proof: the same test; the probe Batch Branch's push run (Task 7)
+- [x] #4 Permissions: contents: read by default; packages: write, id-token: write and attestations: write in the build job only; no Environment, no secret but the run's own token; every action pinned by a 40-character commit SHA. Proof: the same test
+- [x] #5 A push run's concurrency group is build-<ref>, with cancel-in-progress false. Proof: the same test
 <!-- AC:END -->
 
 ## Implementation Plan

@@ -1,10 +1,10 @@
 ---
 id: TASK-23
 title: 'Milestone 1 of v1-shared-service: Release workflow'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-07T20:56:05Z'
-updated_date: '2026-12-08T12:26:44Z'
+updated_date: '2026-12-08T12:33:39Z'
 labels: []
 dependencies: []
 documentation:
@@ -22,13 +22,13 @@ Milestone 1 of 3 of Release Batch v1-shared-service (DRAFT-11, TASK-13), from th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 P1 (spec §6): no push or pull request reaches production; only a validated dispatch on a version tag runs past validate; workflow tokens cannot create, move or delete version tags or push to main or a Batch Branch. Delivery: the workflow file, node --test and P14. Release (open): the API reads in Pre-launch and the Release Candidate Cut activity read
-- [ ] #2 P2 (spec §6): the image is built only after the checks pass on the tag's commit, carries its revision label and a provenance attestation verified before any Northflank call, and is deployed by digest. Delivery: the workflow file and the probe Batch Branch's push run. Release (open): the deploy run's verification
-- [ ] #3 P5 (spec §6): two production runs never run at once, a running one is never cancelled, and build runs and called checks never share a group with production or CI runs
-- [ ] #4 P6 (spec §6): least privilege, the build cache rule, pruning keeps version-tagged images, the two rulesets and RELEASE_ACTORS as specified. Delivery: the workflow file and P14. Release (open): the API reads in Pre-launch
-- [ ] #5 P7 (spec §6): no step can make a paid OpenRouter call. Delivery: the workflow holds no OpenRouter key. Release (open): smoke check 6 live
-- [ ] #6 P10 (spec §6): inputs only through env:; an invalid ref, commit, input or actor stops the run before any image is pushed or secret used, on every attempt including a single-job re-run
-- [ ] #7 P14 (spec §6): the security bar holds against a workflow token, by experiment, before production holds any secret; every probe is removed in the same Task
+- [x] #1 P1 (spec §6): no push or pull request reaches production; only a validated dispatch on a version tag runs past validate; workflow tokens cannot create, move or delete version tags or push to main or a Batch Branch. Delivery: the workflow file, node --test and P14. Release (open): the API reads in Pre-launch and the Release Candidate Cut activity read
+- [x] #2 P2 (spec §6): the image is built only after the checks pass on the tag's commit, carries its revision label and a provenance attestation verified before any Northflank call, and is deployed by digest. Delivery: the workflow file and the probe Batch Branch's push run. Release (open): the deploy run's verification
+- [x] #3 P5 (spec §6): two production runs never run at once, a running one is never cancelled, and build runs and called checks never share a group with production or CI runs
+- [x] #4 P6 (spec §6): least privilege, the build cache rule, pruning keeps version-tagged images, the two rulesets and RELEASE_ACTORS as specified. Delivery: the workflow file and P14. Release (open): the API reads in Pre-launch
+- [x] #5 P7 (spec §6): no step can make a paid OpenRouter call. Delivery: the workflow holds no OpenRouter key. Release (open): smoke check 6 live
+- [x] #6 P10 (spec §6): inputs only through env:; an invalid ref, commit, input or actor stops the run before any image is pushed or secret used, on every attempt including a single-job re-run
+- [x] #7 P14 (spec §6): the security bar holds against a workflow token, by experiment, before production holds any secret; every probe is removed in the same Task
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -195,4 +195,6 @@ Round 2 (at a666ee1), verdict CHANGES NEEDED:
 ## Report
 
 In the format of your profile: your verdict, and each finding marked as one that must be fixed or as optional, with where it is and why it matters. Name any friction you met.
+
+Result Recording, 2026-12-08. The Manager examined pull request #75 and merged it into batch/v1-shared-service (f47603d, head c68b944 as read); decision 40 accepts the change taken after Review Round 3's approval, decision 41 is the T14 Spec Correction. Every criterion's Delivery part is ticked (decision 28). Still open, to be ticked at Release Reporting from the closing report: the Release parts of #1 P1 (the Pre-launch API reads and the Release Candidate Cut activity read), #2 P2 (the deploy run's verification), #4 P6 (the Pre-launch reads) and #5 P7 (smoke check 6 live). The Evaluation Cases are docs/evaluation-cases/TASK-23.1.md to TASK-23.7.md. Note for the record: the merge was a squash; the factory's Pull Request Merge asks for a merge commit so that each case's starting commit stays reachable. The starting commits are on task-23-release-workflow, which stays until the owner deletes it.
 <!-- SECTION:NOTES:END -->
