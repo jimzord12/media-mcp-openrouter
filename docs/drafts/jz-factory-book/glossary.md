@@ -21,3 +21,8 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Owner Setup List | Everything only the user can do (accounts, CLIs, logins, payment), gathered up front |
 | Blocker Decision | A decision only the user can take and without which the work cannot go on |
 | Golden path | The one predefined, proven set of technical options the factory uses for a kind of product |
+| Spec Readiness checklist | The items the Discovery Interview must fill before work starts; replaces an agent's "I'm confident" |
+| Completeness loop | The part of the interview where the agent proposes what else the chosen features need to work reliably |
+| Product Brief | One page the user approves at the end of the first sitting: who it is for, the features, what is out, the first release |
+| Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the user answers later |
+| Walking skeleton | The first Release Batch: the thinnest version that deploys end to end |

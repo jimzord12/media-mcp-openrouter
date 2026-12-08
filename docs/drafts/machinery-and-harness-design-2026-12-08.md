@@ -51,6 +51,7 @@ Thread 2, the Harness:
 | D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | D, with private GitHub repositories | 8 Dec |
 | D4 | How factory units map to Herdr | Workspace per Release Batch, Tab per Milestone, Pane per agent; or other | A | 8 Dec |
 | D5 | Is `jzf step finish` the only way to commit on a factory branch | Yes, Git hooks refuse other commits; no, a check reports a commit without an event | A | 8 Dec |
+| D6 | What the user approves before leaving the first sitting | Nothing; a one-page Product Brief; the full spec | Open | |
 
 ## The owner's reset, 8 December 2026
 
