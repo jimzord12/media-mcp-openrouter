@@ -6,6 +6,8 @@ How the steps of [the JZ Software Factory](../../jz-software-factory/README.md) 
 
 Which profile each role runs with is in [the table of roles and profiles](../CONVENTIONS.md#roles-and-profiles). In Claude Code, starting an agent "with a profile" means it runs with the instructions, tools, model and effort of that profile in `.claude/agents/`.
 
+A session loads the profiles of its checkout once, when it starts. A profile changed later, on any branch, applies from the next session started on a checkout that has the change.
+
 ## Steps
 
 | Factory step | In Claude Code |
@@ -18,10 +20,23 @@ Which profile each role runs with is in [the table of roles and profiles](../CON
 | A Team lead sends a question up to the Manager | `SendMessage` with `to: "main"`. If the tool is listed as deferred, load it first with `ToolSearch`, `select:SendMessage`. The Team lead keeps working on what the question does not block. When everything is blocked, it ends its turn with the question. |
 | The Manager answers a Team lead, or tells it something | `SendMessage` with `to:` the Team lead's agent ID. The same Team lead continues, with its context. |
 | Start a role the owner talks to: the Product Analyst and the Solutions Architect in Planning and Decomposition, the Product Analyst in Feedback, which the owner starts, and a successor Manager | Each is started as a session of its own that the owner can open and talk to, not as a sub-agent, with a brief that names the role, its profile if it has one, and its role file. In the Claude desktop app: the app's tool that starts a new session. In the Claude Code command line: through Herdr, the owner's tool for running several sessions. The Release Engineer need not be such a session: it is a sub-agent with the `release-engineer` profile. |
-| A role the owner talks to and the Manager reach each other | Everything they hand each other, such as the Handover, a Draft Spec for examination or a Reviewer's findings, is a file on the Batch Branch, as [Planning](../../jz-software-factory/phases/planning.md#planning) says every Handover inside it is written down. The session that writes it pushes it and says so. Until messages between two sessions are verified in Claude Code, the owner carries the word between them, such as "the draft is ready" or "the findings are on the branch", and each reads the files. |
+| A role the owner talks to and the Manager reach each other | Everything they hand each other, such as the Handover, a Draft Spec for examination or a Reviewer's findings, is a file on the Batch Branch, as [Planning](../../jz-software-factory/phases/planning.md#planning) says every Handover inside it is written down. The session that writes it pushes it and says so. Between two cloud sessions the word goes by `send_message`, as [In a cloud session](#in-a-cloud-session) says. Otherwise the owner carries the word between them, such as "the draft is ready" or "the findings are on the branch", and each reads the files. |
 | [Evidence Writing](../../jz-software-factory/phases/delivery.md#evidence-writing): the cost line of each agent | The Agent tool's result reports each agent's tokens, tool calls and duration. The model is the profile's. Money is not reported, so the line says "not reported" for it. |
 | A Team lead's succession, [when its context runs low](../../jz-software-factory/roles/team-lead.md#when-its-context-runs-low) | Once the outgoing Team lead has pushed, the Manager removes its worktree first, because Git refuses to check out one branch in two worktrees. It then starts the successor as in Milestone Briefing above. |
 | [Cleanup Verification](../../jz-software-factory/phases/delivery.md#cleanup-verification): let the Team lead go | The Manager lists the worktrees and branches with `git worktree list` and `git branch --all`, removes the worktree the harness created for the Team lead, and stops continuing the Team lead. |
+
+## In a cloud session
+
+When the Manager runs in a Claude Code cloud session, these steps run differently from the table above. Every other step runs as the table says.
+
+| Factory step | In a cloud session |
+|---|---|
+| Milestone Briefing and Repair Briefing: the Manager starts a Team lead in a worktree of its own | The Claude Code Remote tool `create_session`, with the repository as `source_url`, the Batch Branch as `source_revision` and the brief as `prompt`. Not the Agent tool: an agent started with the Agent tool has no Agent tool of its own, so it could start no agent. The new session's checkout stands for the Team lead's worktree. There it cuts the Milestone's branch, or a successor checks it out, and sets the checkout up, as the Milestone Briefing row above says. `create_session` returns the Team lead's session ID. |
+| A Team lead sends a question up to the Manager | The Claude Code Remote tool `send_message` with `session_id: "@parent"`, which reaches the session that created it. It then goes on as the row above says. |
+| The Manager answers a Team lead, or tells it something | `send_message` with `session_id:` the Team lead's session ID. |
+| Receive a message from the other session | A message arrives as a notification, which the receiver reads with `ReadNotifications`. |
+| A Team lead's succession | Once the outgoing Team lead has pushed, the Manager archives its session with the Claude Code Remote tool `archive_session`. The successor is a new session, started as in Milestone Briefing above. No worktree is shared, so none is removed. |
+| Cleanup Verification: let the Team lead go | The Team lead's session has a machine of its own, so the Manager lists the branches with `git fetch --prune origin` and `git branch --all`. In place of removing a worktree the harness created, it archives the Team lead's session with `archive_session`, which releases that machine and every worktree on it. |
 
 ## Limits
 
@@ -36,7 +51,6 @@ Which profile each role runs with is in [the table of roles and profiles](../CON
 None of these has run on a real Release Batch in Claude Code. A normal Release Batch confirms or corrects them.
 
 - The roles the owner talks to, started by the Manager. Opening and talking to a session that another session started works in the Claude desktop app and through Herdr, but it has not run on a real Release Batch.
-- Messages between the Manager and a role in a session of its own.
 - A Team lead creating the worktrees for the Implementer, the Tester and the Referee.
 - A Team lead's succession.
 - A Milestone merged into a Batch Branch, end to end.
