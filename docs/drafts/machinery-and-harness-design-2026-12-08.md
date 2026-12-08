@@ -54,7 +54,8 @@ Thread 2, the Harness:
 | D6 | What the user approves before leaving the first sitting | Nothing; a one-page Product Brief; the full spec | B, the one-page Product Brief | 8 Dec |
 | D7 | Where version 1's line is | See the book, chapter 9 | A: two greenfield apps, small and medium | 8 Dec |
 | D8 | Which two apps version 1 builds | The owner's two ideas; the co-founder's two | A: two of the owner's unfinished repos, idea only, rebuilt from scratch: cvgen (medium); ai-video-maker proposed as the small one | 8 Dec |
-| D9 | What the small app is | ai-video-maker cut to pre-production; ai-video-maker whole; another repo | Open | |
+| D9 | What the small app is | ai-video-maker cut to pre-production; ai-video-maker whole; another repo | A: Video Brief Planner | 8 Dec |
+| D10 | How users sign in | Google only; email and password; magic link | Open | |
 
 ## The owner's reset, 8 December 2026
 

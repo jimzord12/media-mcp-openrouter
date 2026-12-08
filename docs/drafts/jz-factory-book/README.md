@@ -17,7 +17,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [7. Open questions](07-open-questions.md) | What is not decided yet? | Open |
 | [8. Lifecycle](08-lifecycle.md) | What happens from `jzf init` to a deployed app, and when is the user needed? | Agreed |
 | [9. Version 1 scope](09-version-1-scope.md) | What is in version 1, what waits, and when version 1 is done? | Agreed |
-| [10. Golden path](10-golden-path.md) | Which stack and which single provider per slot version 1 ships with? | Draft |
+| [10. Golden path](10-golden-path.md) | Which stack and which single provider per slot version 1 ships with? | Agreed except D10 |
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 
