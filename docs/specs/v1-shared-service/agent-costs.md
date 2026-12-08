@@ -33,8 +33,9 @@ Cost as the session's own record reports it (`cost_usd`), read by the Manager.
 
 | # | Agent | For | Model, effort | Cost so far | Read on |
 |---|---|---|---|---|---|
-| S1 | Team lead | Milestone 1 (TASK-23) | Fable 5.2, then Opus 5.5 (switched by the owner); effort not set | $88.78 | 8 Dec 2026, after Review Round 2 |
+| S1 | Team lead | Milestone 1 (TASK-23), finished; its Engineers', Referees' and Reviewers' rows are in #75's description | Fable 5.2, then Opus 5.5 (switched by the owner); effort not set | $97.89, final | 8 Dec 2026, archived |
 | S2 | Research session | Plan-usage tooling, dropped by the owner | Opus 5.5, medium | about $3.00 | 8 Dec 2026, archived |
+| S3 | Machinery design session | Machinery improvements and the Harness, with the owner; outside this batch's work | Opus 5.5 | not read yet | started 8 Dec 2026 |
 
 ## The owner's readings
 
