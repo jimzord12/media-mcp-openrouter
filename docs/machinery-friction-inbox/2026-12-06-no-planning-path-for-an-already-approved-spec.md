@@ -1,6 +1,6 @@
 # No Planning Path for work whose spec the owner already approved
 
-- **State:** Open
+- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-33
 - **Written by:** Manager, from the Product Analyst's report, Planning of batch v1-shared-service, 2026-12-06
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 8 of 18; the Manager recommends Schedule

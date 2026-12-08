@@ -1,6 +1,6 @@
 # A cloud session cannot build the service's image: Docker Hub refuses the base image
 
-- **State:** Open
+- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 1); Machinery Improvement Order TASK-29
 - **Written by:** Team lead, Milestone 1 of batch v1-shared-service (TASK-23), 2026-12-07
 - **Seen again:** 2026-12-08, Reviewer, Review Round 3 of Milestone 1. The base image pulled this time, but `npm install --global pnpm@12.25.1` inside the build failed with `SELF_SIGNED_CERT_IN_CHAIN`: the session's TLS-intercepting proxy is not trusted inside the build container. The Proof Walk then turned P2 red on a fault of the machine.
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Small, Risk Low. Skips: 0
