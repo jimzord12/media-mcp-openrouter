@@ -1,0 +1,65 @@
+---
+chapter: 9
+title: Version 1 scope
+status: proposed
+decisions: [D7]
+updated: 2026-12-08
+---
+
+# 9. Version 1 scope
+
+## The problem
+
+The owner's own words, 8 December 2026: a habit of leaving projects half finished, and of putting too much into version 1. Each extra feature delays the first working run, and a project that never runs end to end never teaches us anything. The co-founder's job here is to say no, kindly and firmly.
+
+## How it works
+
+**The rule.** A feature is in version 1 only if the factory cannot take an app from init to deployed without it. Everything else waits until version 1 has been **built and tested on at least 2 apps**. Good ideas are not lost: they go to the Later list below, with what we already know about them.
+
+**The finish line (D7, proposed).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to deployed**, unattended after the sittings: one small (weekend size) and one medium (2 to 4 weeks of a senior developer).
+
+### In version 1
+
+| Area | In |
+|---|---|
+| Init and the first sitting | Stages 0, 2, 3, 4 of chapter 8, with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List |
+| Product | Greenfield only, one kind: a web SaaS on one golden path |
+| Providers | One provider per slot (host, database, and the like), with a hand-kept Provider Notes file each |
+| Flow | Planning, Decomposition, Delivery, Release; walking skeleton first; the Manager drives (D2) |
+| Agents | Every agent a Herdr pane (D4); Claude Code as the only engine, behind an engine interface and the engines file |
+| State | Git event log as the truth, a local libSQL cache (D3) |
+| Reporting | The four layers of chapter 6 (Codex's layer 3 is not needed while Claude Code is the only engine) |
+| Questions | Product Questions and Blocker Decisions; two modes: **Autopilot** (defaults, never ask) and **Strict** (wait); a Pushover notification for each Blocker Decision; a later answer becomes new work |
+| Web App | One live board: batches, Milestones, Steps, agents and their state, the inbox. No 3D |
+| Measuring | The two apps are the benchmark: tokens, cost, the user's minutes, and the user's comments after the demo |
+
+### Later: after 2 apps
+
+| Idea | Why it waits | What we know already |
+|---|---|---|
+| **Reflect** Phase before Release | The owner placed it in 1.1. It needs a working loop to reflect on, and is the biggest token cost | Fresh-context agents compare the user's wish, the plan and what was built; open the app and judge it like a user with an empty head; findings may send work back to Delivery, Planning or Decomposition. Inspired by the owner's habit: "open the front end and show me", with comments 90% of the time |
+| Third question mode: **Notify and wait** | Two modes are enough to learn from | Pushover notification, wait N minutes (for example 20), then take the default |
+| Reverting a default when a later answer differs | A later answer can be new work in version 1 | Automatic revert of the changes tied to the default |
+| Codex as an engine | One engine halves what can go wrong; the engine interface is there | Codex hooks still to be checked |
+| Brownfield (Survey, Stage 1) | Mapping foreign code is a project of its own | Chapter 8 keeps the Stage |
+| Several providers per slot, more kinds of product (games, APIs) | Each one multiplies testing | Start from Provider Notes |
+| Self-improvement: recording provider quirks and friction automatically | Needs runs to learn from | A standard record format for provider and friction notes; version 1 keeps them by hand |
+| HQ drives the flow (D2, option B) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
+| Cloud sync of the cache (Turso or another) | Nothing needs it yet | libSQL keeps the door open |
+| Public product repositories | Private is simpler for the event log | |
+| A richer Web App: animations, diagrams, 3D | One clear board first | The book's "For visuals" hints |
+| Metrics, analytics, monitoring beyond the two apps' numbers | Start simple | |
+
+## Why this and not something else
+
+- **A finish line of two apps**, not a feature list: features can grow forever; two deployed apps is a fact.
+- **Claude Code only**: the owner wants swappable engines, and the engine file and interface keep that promise. Shipping a second engine before the first works doubles the unknowns.
+- **Greenfield only**: brownfield needs a survey of code the factory did not write, which is a hard problem on its own.
+
+## Example
+
+Mid-build, the idea comes up: "the Web App should show each agent as a 3D character walking between Stages." Answer: great idea, Later list, after 2 apps. Version 1 shows a pane turning green.
+
+## For visuals
+
+- Two columns, In and Later, with a gate between them labelled "after 2 apps".

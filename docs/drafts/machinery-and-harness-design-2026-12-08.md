@@ -51,7 +51,8 @@ Thread 2, the Harness:
 | D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | D, with private GitHub repositories | 8 Dec |
 | D4 | How factory units map to Herdr | Workspace per Release Batch, Tab per Milestone, Pane per agent; or other | A | 8 Dec |
 | D5 | Is `jzf step finish` the only way to commit on a factory branch | Yes, Git hooks refuse other commits; no, a check reports a commit without an event | A | 8 Dec |
-| D6 | What the user approves before leaving the first sitting | Nothing; a one-page Product Brief; the full spec | Open | |
+| D6 | What the user approves before leaving the first sitting | Nothing; a one-page Product Brief; the full spec | B, the one-page Product Brief | 8 Dec |
+| D7 | Where version 1's line is | See the book, chapter 9 | Open | |
 
 ## The owner's reset, 8 December 2026
 
@@ -162,3 +163,7 @@ Limit: an agent with a shell can still fake a claimed event; observed signals (H
 ### The book
 
 From the sixth round on, the agreed design is kept as a mini book in [jz-factory-book/](jz-factory-book/README.md): one Markdown chapter per subject, a decisions table and a glossary, written so an agent can turn it into videos, HTML pages or slides. This record keeps the conversation; the book keeps the current state.
+
+### Sixth round, 8 December 2026
+
+The owner asked the co-founder to be strict about version 1: they tend to leave projects half finished and to put too much into version 1. Rule agreed: an idea not needed for version 1 waits until version 1 has been built and tested on at least 2 apps. The owner also: added web research to the interview; proposed a Reflect Phase before Release (for version 1.1); accepted the walking skeleton; proposed supported providers by default with recorded quirks, and a standard way to record them (self-improvement, after version 1); proposed three modes for Product Questions (defaults; notify by Pushover and wait about 20 minutes; strict); chose D6 = B; asked that the user be told to expect a second sitting during the walking skeleton, predicted from the agents' notes on each provider. All of it is in the book, chapters 8 and 9.

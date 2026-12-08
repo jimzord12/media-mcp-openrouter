@@ -26,3 +26,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Product Brief | One page the user approves at the end of the first sitting: who it is for, the features, what is out, the first release |
 | Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the user answers later |
 | Walking skeleton | The first Release Batch: the thinnest version that deploys end to end |
+| Provider Notes | A file per supported provider (host, database, and so on): how it works, its settings, its quirks, kept so the next project meets no surprise |
+| Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces |
+| Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes |
+| Autopilot, Strict | Version 1's two modes for Product Questions: take the default and never ask; or wait for the user |
