@@ -47,3 +47,43 @@ Thread 2, the Harness:
 | # | Subject | Options | Chosen | Date |
 |---|---|---|---|---|
 | D1 | How the Harness relates to "instructions, not a harness and config files" | A Observer; B Conductor; C Observer first, graduating by rule | Open | |
+
+## The owner's reset, 8 December 2026
+
+The owner set the product vision and the constraints. The current factory is treated as a spike and may change completely. The session works as the owner's co-founder.
+
+### Vision
+
+- A product that builds complex JS/TS applications and platforms from predefined options that follow well-known best practices.
+- The user makes product decisions only, unless configured otherwise.
+- Core tradeoff: more tokens and money, much less attention. Positioning: "If you prefer to spend 5-10x more tokens to get the same (or very close) result as an average senior dev using AI with medium-high attention, this is for you."
+- Usage: install the package (globally or in the repo); `init` checks for Claude Code or Codex, asks typical questions (greenfield or brownfield, rigor, technical level), then starts an agent interview (about 15 questions, more for larger or stricter projects) until it is confident; it lists up front what only the user can do (accounts, CLIs, logins); then it works through to the end unless a Blocker Decision surfaces. Goal: one-shot an app that takes a senior dev 2-4 weeks.
+- Self-improvement, monitoring and metrics start simple and grow later.
+
+### Constraints
+
+- No Factory Harness of our own. The harness is Herdr plus Claude Code or Codex.
+- Runs locally or remotely through Herdr. No desktop apps.
+- Easy to set up on a Raspberry Pi 5.
+- Factory HQ (working name; the owner offered Factory OS or Factory HQ) holds the factory's state, transitions and data, and serves the Web App.
+
+### Herdr, as checked on 8 December 2026
+
+Version 0.9.5, Apache 2.0, a Linux aarch64 binary is published. A server owns the terminals and agents, and clients attach locally, over SSH or from the mobile app. It has a CLI and a newline-delimited JSON socket API: `agent.start`, `agent.prompt` (with wait), `agent.wait`, `pane.read`, `events.subscribe` (for example `pane.agent_status_changed`). Agent states: idle, working, blocked, done, unknown. Limits: agents stop if the server reboots (supported agents can resume); state detection can say `unknown`.
+
+### First component map (proposal)
+
+| Component | Lives | Responsibility |
+|---|---|---|
+| Software Product | Its own Git repo (on the Pi or any machine), GitHub remote | The code, plus a small `.factory/` folder with the project's choices |
+| Factory package (npm) | Installed globally or in the repo | The Playbook (roles, flow, golden-path options, prompts), the `jzf` CLI, Factory HQ, the Web App bundle |
+| Factory HQ | One local process next to Herdr | State machine, SQLite store, event log, transition guards, Herdr adapter, HTTP + WebSocket API, serves the Web App |
+| Harness | Herdr server + Claude Code / Codex CLIs | Runs and persists agent sessions; reports agent state |
+| Owner | Browser or phone (Web App), Herdr client (interviews) | Product decisions and the Owner Setup List |
+
+Links: agents call HQ through the `jzf` CLI; HQ subscribes to Herdr's socket events; HQ streams to the Web App by WebSocket; HQ reads Git for evidence.
+
+### Decision D2 (open): who drives the flow
+
+- A. An agent drives: a Manager agent in a Herdr pane reads HQ's state and starts the other agents with the Herdr CLI. HQ stores, guards and records.
+- B. HQ drives: HQ's state machine starts each Step's agent through Herdr's socket, waits for it, and moves on; agents do all judgement work and report through `jzf`. Herdr stays the only harness.
