@@ -6,15 +6,25 @@ The rules above apply to every agent. The rest of this file is how Claude Code w
 
 ## Shell
 
-The fnm prefix for `node` is in `AGENTS.md`. Use the PowerShell tool for commands. The Bash tool fails on this machine's fnm profile hook.
+- On the owner's Windows machine, use the PowerShell tool for commands: the Bash tool fails there on the fnm profile hook. The fnm prefix for `node` is in `AGENTS.md`.
+- On Linux, such as a Claude Code cloud session, use the Bash tool. What a cloud session has is in [In a cloud session](docs/project/claude-code.md#in-a-cloud-session).
 
 ## Skills
 
 Claude Code reads skills from `.claude/skills/`, a copy of `.agents/skills/` (see [the conventions](docs/CONVENTIONS.md#agent-docs-skills-and-profiles)). If the installed skills are missing (for example `.agents/skills/using-agent-skills/`), restore them as [the conventions](docs/CONVENTIONS.md#skills) say. Then, in a session started in this checkout (not a worktree made for a Milestone or for an agent, which needs only the restore), when `.claude/skills/` is missing or `.agents/skills/` was restored or changed, refresh the copy:
 
+On Windows, in PowerShell:
+
 ```powershell
 New-Item -ItemType Directory -Force .claude/skills | Out-Null
 Copy-Item .agents/skills/* .claude/skills -Recurse -Force
+```
+
+On Linux, in Bash:
+
+```bash
+mkdir -p .claude/skills
+cp -r .agents/skills/. .claude/skills/
 ```
 
 ## Editing
