@@ -16,14 +16,14 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 **The rule.** A feature is in version 1 only if the factory cannot take an app from init to deployed without it. Everything else waits until version 1 has been **built and tested on at least 2 apps**. Good ideas are not lost: they go to the Later list below, with what we already know about them.
 
-**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to deployed**, unattended after the sittings: one small (weekend size) and one medium (2 to 4 weeks of a senior developer). The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more.
+**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to running**, unattended after the sittings: one small (weekend size) and one medium (about a month of a senior developer). "Running" means deployed for the hosted target, and started from a fresh clone with one command, smoke checks green, for the local target. The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more.
 
 ### In version 1
 
 | Area | In |
 |---|---|
 | Init and the first sitting | Stages 0, 2, 3, 4 of chapter 8, with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List |
-| Product | Greenfield only, one kind: a web SaaS on one golden path |
+| Product | Greenfield only, web apps on one golden path, with two Release targets: hosted and local (chapter 10) |
 | Providers | One provider per slot (host, database, and the like), with a hand-kept Provider Notes file each |
 | Flow | Planning, Decomposition, Delivery, Release; walking skeleton first; the Manager drives (D2) |
 | Agents | Every agent a Herdr pane (D4); Claude Code as the only engine, behind an engine interface and the engines file |

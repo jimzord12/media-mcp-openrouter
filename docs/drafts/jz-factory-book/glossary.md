@@ -30,3 +30,4 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces |
 | Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes |
 | Autopilot, Strict | Version 1's two modes for Product Questions: take the default and never ask; or wait for the user |
+| Release target | Where an app runs once released. Version 1 has two: hosted (Netlify + Neon) and local (the user's machine, Docker for services) |
