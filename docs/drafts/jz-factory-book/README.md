@@ -19,7 +19,8 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [9. Version 1 scope](09-version-1-scope.md) | What is in version 1, what waits, and when version 1 is done? | Agreed |
 | [10. Golden path](10-golden-path.md) | Which stack and which single provider per slot version 1 ships with? | Agreed |
 | [11. Phases](11-phases.md) | What are the Phases, and where is the user needed? | Agreed |
-| [12. States](12-states.md) | What state can a Step be in, and what happens after a crash or a usage limit? | Proposed |
+| [12. States](12-states.md) | What state can a Step be in, and what happens after a crash or a usage limit? | Agreed |
+| [13. Roles](13-roles.md) | Who does what, and who talks to the user? | Proposed |
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 

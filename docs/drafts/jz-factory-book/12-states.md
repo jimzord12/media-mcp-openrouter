@@ -1,7 +1,7 @@
 ---
 chapter: 12
 title: States
-status: proposed
+status: agreed
 decisions: [D17]
 updated: 2026-12-08
 ---
@@ -52,7 +52,7 @@ stateDiagram-v2
 
 **After a crash or reboot.** HQ rebuilds from Git; any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
 
-**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17).
+**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (D2, option B).
 
 ## Why this and not something else
 

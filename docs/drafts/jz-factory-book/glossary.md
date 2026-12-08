@@ -34,3 +34,5 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | BFF | Backend for the frontend: Next.js renders pages and calls the service, with no business logic of its own |
 | Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends |
 | Friction Triage | The Manager's pass over the friction inbox at the end of each Release: forward to the factory's repository as GitHub issues, or drop with a reason |
+| Interviewer | The role that runs Discovery with the user (was the Product Analyst) |
+| Architect | The role that writes the spec on the golden path and the Milestone Map (was the Solutions Architect) |

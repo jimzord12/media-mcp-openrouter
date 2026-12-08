@@ -188,3 +188,5 @@ The owner asked what the session's objective was. The two threads were recalled 
 D15 = A. The owner redesigned the Pit Stop: every agent writes findings to the friction inbox when its job ends; the Manager triages the inbox at a Release boundary and forwards findings as GitHub issues to the factory's repository, or drops them; the factory's repository is built the traditional way (an agent, context files, skills), not with the factory. D16 open: whether the Manager files the issues itself.
 
 D16 = A. States: chapter 12, D17 open (may HQ wake agents after a usage window or reboot).
+
+D17 = A. Roles: chapter 13, D18 open (ten roles: Product Analyst becomes Interviewer, Solutions Architect becomes Architect, Release Engineer and Polisher removed).
