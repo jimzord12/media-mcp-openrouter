@@ -46,7 +46,9 @@ Thread 2, the Harness:
 
 | # | Subject | Options | Chosen | Date |
 |---|---|---|---|---|
-| D1 | How the Harness relates to "instructions, not a harness and config files" | A Observer; B Conductor; C Observer first, graduating by rule | Open | |
+| D1 | How the Harness relates to "instructions, not a harness and config files" | A Observer; B Conductor; C Observer first | Replaced by the reset: no Factory Harness; Herdr + engines are the harness | 8 Dec |
+| D2 | Who drives the flow | A an agent; B HQ | A now, B later | 8 Dec |
+| D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git | Open | |
 
 ## The owner's reset, 8 December 2026
 
@@ -87,3 +89,22 @@ Links: agents call HQ through the `jzf` CLI; HQ subscribes to Herdr's socket eve
 
 - A. An agent drives: a Manager agent in a Herdr pane reads HQ's state and starts the other agents with the Herdr CLI. HQ stores, guards and records.
 - B. HQ drives: HQ's state machine starts each Step's agent through Herdr's socket, waits for it, and moves on; agents do all judgement work and report through `jzf`. Herdr stays the only harness.
+
+### Owner's answers, 8 December 2026 (second round)
+
+- **D2: A now, B later.** An agent drives the flow first; HQ-driven dispatch comes later. A Manager is spawned (by code, by the user, or another way) with a Milestone and starts working.
+- **The tick is a Step.** When a Step completes, its work is committed and pushed. A Pi reboot reloads the sessions, so only a Pi that dies completely loses work, and then at most one Step.
+- **Engines are swappable.** Claude Code and Codex are engines, not assigned to kinds of work. A config file sets the Agent Harness, model and effort per Phase or Stage, never per task. This supersedes the 4 December preference for "instructions, not config files" for this one subject.
+
+### Co-founder notes on those answers
+
+- Term: in the current factory the Manager owns a Release Batch and a Team lead owns a Milestone. A Manager scoped to one Milestone keeps its context small; what picks the next Milestone is a small loop (`jzf next`), which is also the first piece of option B.
+- Herdr on reboot: the agent processes stop, the layout returns, and supported agents resume their session. The turn in flight is lost, so each Step must be safe to run again from its last commit.
+- A Step that produces no file (a verdict, a decision) still commits a record, or a lost Pi loses it.
+- Engine-agnostic means every role runs as its own Herdr agent, not as a sub-agent inside Claude Code or Codex: sub-agents are invisible to Herdr and differ between the two engines.
+- Engine config: model names and effort scales differ per harness, so each entry names all three; `jzf doctor` checks them. Proposed resolution: default, then Phase, then Stage, with an optional role override inside a Stage (for example a different engine for the blind Tester than for the Implementer).
+
+### Decision D3 (open): where the durable state lives
+
+- A. SQLite on the Pi is the truth, with a periodic backup.
+- B. An append-only event log in Git is the truth, committed with each Step; HQ's SQLite is a cache rebuilt from Git.
