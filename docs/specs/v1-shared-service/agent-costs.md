@@ -27,6 +27,15 @@ Started on 7 December 2026 at the owner's request, so that each Release Batch's 
 
 **Sum so far:** 1,706,491 tokens over 15 reporting agents.
 
+## Sessions the Manager started
+
+Cost as the session's own record reports it (`cost_usd`), read by the Manager.
+
+| # | Agent | For | Model, effort | Cost so far | Read on |
+|---|---|---|---|---|---|
+| S1 | Team lead | Milestone 1 (TASK-23) | Fable 5.2, then Opus 5.5 (switched by the owner); effort not set | $88.78 | 8 Dec 2026, after Review Round 2 |
+| S2 | Research session | Plan-usage tooling, dropped by the owner | Opus 5.5, medium | about $3.00 | 8 Dec 2026, archived |
+
 ## The owner's readings
 
 | When | Plan usage | API cost | Note |
