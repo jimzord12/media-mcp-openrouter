@@ -183,7 +183,13 @@ Each row: what was tried, the expected refusal, what was seen (verbatim, no iden
 
 - The owner's read of the installed apps (a list, from a screenshot of the repository's installations page): ChatGPT Codex Connector; Claude (a permission update pending, not accepted); Linear; Neon Postgres; Netlify; Northflank Cloud - Build & Run; Render; Vercel (a permission update pending, not accepted).
 - No app on a bypass list (the ruleset reads above): confirmed; each ruleset's only bypass actor is the Repository admin role.
-- **Not yet shown:** the owner's confirmation the spec asks for, that no installed app exchanges this repository's Actions OIDC tokens for an installation token. The list alone does not say it, and at least the Claude app's action is known to make that exchange. Sent to the Manager for the owner (TASK-23.7's notes): which apps exchange OIDC tokens, and each one's permissions (Administration, Environments, Contents, Workflows).
+- The Claude app's action (`anthropics/claude-code-action`) is known to exchange a workflow's Actions OIDC token for the Claude app's installation token. The owner read that app's repository permissions on 8 December 2026 (screenshot, relayed by the Manager; the app is installed on all the owner's repositories):
+  - Read: Administration, commit statuses, merge queues, metadata.
+  - Read and write: Actions, checks, code (contents), discussions, issues, pull requests, repository hooks, workflows.
+  - No access to Environments, Secrets or Variables.
+  - A permission update is pending and not accepted; the owner accepts it only if it adds no write to Administration, Environments, Secrets or Variables.
+- The Manager's ruling (decision 39): **T14 holds for the Claude app.** Its token cannot change a ruleset (Administration is read-only), cannot change the `production` Environment, its variables or its secrets (no access), and can push only to refs the rulesets leave open (no app on a bypass list; T3 and T4 show what a non-bypass actor meets). It can dispatch and re-run through Actions write, but `validate` and every job's first steps refuse an actor or triggering actor that is a `[bot]` or is not on `RELEASE_ACTORS` (T5, T6). Its write to hooks and checks reaches no secret and no deploy: the release gates on `needs:` inside the run, not on outside checks.
+- The other installed apps (ChatGPT Codex Connector, Linear, Neon Postgres, Netlify, Northflank Cloud - Build & Run, Render, Vercel): whether any of their GitHub Actions makes the same exchange is checked from public documentation in Review Round 3. If one does, the owner reads that app's permissions.
 
 ### T15: dispatch another workflow at an approved tag
 
