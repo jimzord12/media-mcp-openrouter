@@ -38,3 +38,4 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Architect | The role that writes the spec on the golden path and the Milestone Map (was the Solutions Architect) |
 | Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs |
 | Project template | The golden path's starting repository, created by `jzf init` |
+| Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` does deterministically (checks, merge, cleanup, records) |

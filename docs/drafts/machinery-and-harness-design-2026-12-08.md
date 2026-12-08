@@ -192,3 +192,5 @@ D16 = A. States: chapter 12, D17 open (may HQ wake agents after a usage window o
 D17 = A. Roles: chapter 13, D18 open (ten roles: Product Analyst becomes Interviewer, Solutions Architect becomes Architect, Release Engineer and Polisher removed).
 
 D18 = A. Know-how: chapter 14, D19 open (a context pack per Step, assembled by HQ, or engine discovery).
+
+D19 = A. Delivery flow: chapter 15, D20 open (five Stages, machine Steps).
