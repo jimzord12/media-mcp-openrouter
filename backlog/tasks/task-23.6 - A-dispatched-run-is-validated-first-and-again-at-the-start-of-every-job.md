@@ -1,10 +1,10 @@
 ---
 id: TASK-23.6
 title: A dispatched run is validated first and again at the start of every job
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-07T21:04:17Z'
-updated_date: '2026-12-07T21:57:35Z'
+updated_date: '2026-12-08T12:33:39Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23
@@ -19,11 +19,11 @@ Task 6 of Milestone 1 (TASK-23). Spec 4.1: the dispatch row, the inputs table, v
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 workflow_dispatch has the six inputs of the spec; an input or a github value reaches a step only through env:, never inside a run: line; a dispatched run's concurrency group is release, with cancel-in-progress false. Proof: node --test tests/release-workflow.test.mjs
-- [ ] #2 validate is the first job of a dispatched run and every other dispatched job needs it; each of them but the job that calls ci.yml starts with a checkout of the run's commit and then release-validate.mjs; the job that calls ci.yml holds no secret, no Environment and no write permission. Proof: the same test
-- [ ] #3 The dispatched build needs the called checks, pushes the image tagged with the version and labelled with the commit, takes the digest from its own push, imports no cache another ref's run can write, attests the digest and verifies it with Task 4's command, with --source-ref refs/tags/<version>, before any job that follows it. Proof: the same test
-- [ ] #4 Permissions and Environment: contents: read by default; packages: write, id-token: write and attestations: write in the build jobs only; packages: read and attestations: read in the rollback job only; only dispatched jobs declare the production Environment; no secret and no OpenRouter key is named in the file. Proof: the same test
-- [ ] #5 A run that reaches deploy, rollback or another mode's job fails after that job's first steps, saying the mode is not built yet, and calls nothing outside GitHub. Proof: the same test
+- [x] #1 workflow_dispatch has the six inputs of the spec; an input or a github value reaches a step only through env:, never inside a run: line; a dispatched run's concurrency group is release, with cancel-in-progress false. Proof: node --test tests/release-workflow.test.mjs
+- [x] #2 validate is the first job of a dispatched run and every other dispatched job needs it; each of them but the job that calls ci.yml starts with a checkout of the run's commit and then release-validate.mjs; the job that calls ci.yml holds no secret, no Environment and no write permission. Proof: the same test
+- [x] #3 The dispatched build needs the called checks, pushes the image tagged with the version and labelled with the commit, takes the digest from its own push, imports no cache another ref's run can write, attests the digest and verifies it with Task 4's command, with --source-ref refs/tags/<version>, before any job that follows it. Proof: the same test
+- [x] #4 Permissions and Environment: contents: read by default; packages: write, id-token: write and attestations: write in the build jobs only; packages: read and attestations: read in the rollback job only; only dispatched jobs declare the production Environment; no secret and no OpenRouter key is named in the file. Proof: the same test
+- [x] #5 A run that reaches deploy, rollback or another mode's job fails after that job's first steps, saying the mode is not built yet, and calls nothing outside GitHub. Proof: the same test
 <!-- AC:END -->
 
 ## Implementation Plan
