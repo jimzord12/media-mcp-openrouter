@@ -48,7 +48,8 @@ Thread 2, the Harness:
 |---|---|---|---|---|
 | D1 | How the Harness relates to "instructions, not a harness and config files" | A Observer; B Conductor; C Observer first | Replaced by the reset: no Factory Harness; Herdr + engines are the harness | 8 Dec |
 | D2 | Who drives the flow | A an agent; B HQ | A now, B later | 8 Dec |
-| D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | Open | |
+| D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | D, with private GitHub repositories | 8 Dec |
+| D4 | How factory units map to Herdr | Workspace per Release Batch, Tab per Milestone, Pane per agent; or other | Open | |
 
 ## The owner's reset, 8 December 2026
 
@@ -120,3 +121,21 @@ Links: agents call HQ through the `jzf` CLI; HQ subscribes to Herdr's socket eve
 - **Step-level engine config: not recommended.** A Step is done by one role, so a role override inside a Stage already covers it. Dozens of Step entries would sprawl, and mixing engines inside a Stage makes Factory Evaluation's comparisons noisy.
 - **Engineers as sub-agents: agreed for now, with two consequences.** A sub-agent runs on its Team lead's harness, so a role override can change the model and effort but not the harness. Herdr cannot see sub-agents, so the Web App sees them only through hooks that call `jzf` (Claude Code has sub-agent hooks; Codex is to be checked). An Engineer moves to a Herdr pane when a cross-harness override is wanted.
 - **Turso:** libSQL works as a local SQLite file with no account, and syncs to Turso Cloud when switched on (embedded replicas; Turso now points new projects to Turso Sync). It moves the data off the Pi and lets a hosted Web App read it while the Pi is off. It does not make a Step's Git commit and its state write one atomic act: two systems can disagree after a crash. Free-plan limits were not confirmed from an official page.
+
+### Owner's answers, 8 December 2026 (fourth round)
+
+- **Engineers run as Herdr panes**, like the Manager and the Team leads. Reliable, near-real-time visibility of the factory is very important.
+- **D3: option D, with private GitHub repositories.** Git holds the event log, written with each Step's commit; HQ's libSQL file is a projection rebuilt from Git; Turso (or another provider) sync is an optional switch. Private repositories remove the concern about events in a public repo.
+
+### Consequences
+
+- Herdr's hierarchy is Workspace, then Tab, then Pane (Herdr's word is pane).
+- Every agent is visible to Herdr, so HQ gets observed agent states (`pane.agent_status_changed`) for all of them; cross-harness role overrides now work for Engineers too.
+- A Team lead starts an Engineer with `herdr agent start`, waits with `herdr agent wait`, and reads the Engineer's report from a file the Engineer writes, not from the pane's text.
+- Three event sources feed HQ: Herdr socket events (observed agent state), `jzf` calls (claimed factory events: Step started or finished, verdicts, decisions), and engine hooks (observed tool calls, optional).
+- Private repositories on a free GitHub plan have a monthly Actions minutes allowance; CI-heavy batches may reach it.
+- A Pi 5 runs several agent CLIs at once; builds and test runs are the heavier load. Memory size matters (8 GB or more).
+
+### Decision D4 (open): how factory units map to Herdr
+
+Proposed: one Workspace per Release Batch (its directory is the repo), one Tab for the Manager, one Tab per running Milestone (its Team lead and Engineers), one Pane per agent, each Engineer's Pane in its Task's worktree.
