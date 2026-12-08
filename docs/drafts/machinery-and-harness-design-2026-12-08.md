@@ -56,7 +56,8 @@ Thread 2, the Harness:
 | D8 | Which two apps version 1 builds | The owner's two ideas; the co-founder's two | A: two of the owner's unfinished repos, idea only, rebuilt from scratch: cvgen (medium); ai-video-maker proposed as the small one | 8 Dec |
 | D9 | What the small app is | ai-video-maker cut to pre-production; ai-video-maker whole; another repo | A: Video Brief Planner, as a personal local app | 8 Dec |
 | D10 | How users of a hosted app sign in | Google only; email and password; magic link | Open | |
-| D11 | How a local app reaches the user's own AI subscription | App on host + own CLI; all in Docker; API keys only | Open | |
+| D11 | How a local app reaches the user's own AI subscription | App on host + own CLI; all in Docker; API keys only | A, by consequence of D12 | 8 Dec |
+| D12 | The small app, replacing D9 | Finish Line; Decision Journal; Subscriptions Watch; Learn Cards | Finish Line, with read-only GitHub API | 8 Dec |
 
 ## The owner's reset, 8 December 2026
 

@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed except D10
-decisions: [D8, D9, D10, D11]
+decisions: [D8, D10, D11, D12]
 updated: 2026-12-08
 ---
 
@@ -21,7 +21,7 @@ updated: 2026-12-08
 | Target | Means | Runs where | Proven by |
 |---|---|---|---|
 | Hosted | Deployed for anyone to use | Netlify + Neon | CVgen Studio |
-| Local | A personal app: clone the repo, have Docker, run it | The user's own machine; Docker for services such as Postgres | Video Brief Planner |
+| Local | A personal app: clone the repo, have Docker, run it | The user's own machine: the app runs on the host, Docker runs services such as Postgres (D11) | Finish Line |
 
 A local app is single-user, so it needs no sign-in and no hosting account, and can use the user's own AI subscription for the user's own use.
 
@@ -37,8 +37,9 @@ A local app is single-user, so it needs no sign-in and no hosting account, and c
 | ORM | Drizzle | Typed SQL, plain migrations | Both | No |
 | Auth | Better Auth, hosted target only | Lives in the app's own database, no extra vendor. Method: D10 | CVgen Studio | Depends on D10 |
 | Hosting | Netlify (hosted target); Docker Compose (local target) | Netlify's free plan allows commercial use; Compose is the standard way to run local services | One each | Netlify: yes |
-| LLM | The Vercel AI SDK as the one interface; the provider is a setting | Swapping the provider changes no app code. Providers: Anthropic API (Haiku for tests), OpenRouter (paid or free models), and on the local target the user's own Claude Code or Codex (D11) | Video Brief Planner | API providers: yes. Own subscription: no |
+| LLM | The Vercel AI SDK as the one interface; the provider is a setting | Swapping the provider changes no app code. Providers: Anthropic API (Haiku for tests), OpenRouter (paid or free models), and on the local target the user's own Claude Code or Codex (D11) | Finish Line (one optional button) | API providers: yes. Own subscription: no |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
+| GitHub data | Octokit, read-only, with the token of the user's existing `gh` login | Agents know it well; no OAuth app, no webhooks; the GitHub CLI login is already on every Owner Setup List | Finish Line | No (GitHub) |
 | Tests | Vitest + Playwright | Unit and end-to-end | Both | No |
 | Lint and format | oxlint + Prettier | Owner's choice: fast linting, the formatter agents know best | Both | No |
 | CI | GitHub Actions | Already on GitHub | Both | No (GitHub) |
@@ -66,18 +67,19 @@ Read on 8 December 2026 from the owner's repositories, for the idea only. Each i
 - **New slot it brings:** PDF rendering with Typst on the server (a walking-skeleton risk on Netlify Functions).
 - **Size:** the serious prototype: about a month of a senior engineer's work.
 
-### Small: Video Brief Planner (from `ai-video-maker`) (D9), local
+### Small: Finish Line, local (D12)
 
-- **Today:** a local agent workflow: discovery with the creator, a script, a treatment, a scene plan with a spending cap, then generation, editing and rendering with ffmpeg and Remotion.
-- **As it stands it is not small:** long rendering jobs, a worker and a queue, large media storage, paid generation providers. None fits a weekend or Netlify Functions.
-- **Version 1 app:** the pre-production part only, as a personal local app. The creator clones the repo, starts it with Docker, describes the video and uploads nothing; an AI interview shapes the brief; the app produces the script, treatment, scene plan and a cost estimate; the creator approves a version and exports it.
-- **Cut:** media upload, generation, rendering, editing.
-- **New slots it brings:** an LLM through the AI SDK, and the local target.
-- **Size:** fits a weekend.
+- **The idea:** a side-project tracker built to get projects finished, for people (like the owner) who leave projects half done.
+- **Version 1 app:** point it at a projects folder; it reads each repository's last local commit and, through the GitHub API, its last push and open issues. Each project gets a **finish-line checklist**. **Only one project can be active at a time**; the others are Parked or in the Graveyard, each with a reason. One optional button asks the user's own Claude Code or Codex to suggest a smaller finish line.
+- **Cut:** time tracking, a stats dashboard, writing to GitHub, webhooks, several active projects.
+- **Slots it brings:** the local target, read-only GitHub data, an LLM through the user's own CLI (optional; the app ships without it).
+- **Size:** a weekend.
+- **Why it was chosen:** it is naturally local (it reads the user's disk and Git), useful to the owner every week, and its story sells the factory: "the factory built the app that makes me finish projects".
+- **Replaced:** the Video Brief Planner (D9, 8 December 2026). The AI Video Maker turned out to be a playbook for agents, not an app with AI inside: a good idea, but not a test app.
 
 ## Why this and not something else
 
-Settled so far: Netlify over Vercel, because Vercel's free plan is for non-commercial use only and Netlify's is not; oxlint and Prettier over Biome, the owner's preference. Still on the table: React Router or TanStack Start instead of Next.js; Supabase instead of Neon plus Better Auth; Prisma instead of Drizzle.
+Settled so far: the small app is local and runs on the host, with Docker for services only, so it can use the user's own CLI login as-is and the same Postgres and Drizzle code as the hosted app (D11; running everything in Docker would put the user's login token inside a container); Netlify over Vercel, because Vercel's free plan is for non-commercial use only and Netlify's is not; oxlint and Prettier over Biome, the owner's preference. Still on the table: React Router or TanStack Start instead of Next.js; Supabase instead of Neon plus Better Auth; Prisma instead of Drizzle.
 
 ## Example
 
