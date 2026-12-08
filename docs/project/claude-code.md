@@ -36,7 +36,27 @@ When the Manager runs in a Claude Code cloud session, these steps run differentl
 | The Manager answers a Team lead, or tells it something | `send_message` with `session_id:` the Team lead's session ID. |
 | Receive a message from the other session | A message arrives as a notification, which the receiver reads with `ReadNotifications`. |
 | A Team lead's succession | Once the outgoing Team lead has pushed, the Manager archives its session with the Claude Code Remote tool `archive_session`. The successor is a new session, started as in Milestone Briefing above. No worktree is shared, so none is removed. |
-| Cleanup Verification: let the Team lead go | The Team lead's session has a machine of its own, so the Manager lists the branches with `git fetch --prune origin` and `git branch --all`. In place of removing a worktree the harness created, it archives the Team lead's session with `archive_session`, which releases that machine and every worktree on it. |
+| Cleanup: the Milestone's merged remote branch | The Team lead does not delete it, because a cloud session cannot delete a remote branch (see [On GitHub](#on-github)). It lists the branch for the Manager in its cleanup report. Where the repository deletes head branches on merge, there is nothing to list. |
+| Cleanup Verification: let the Team lead go | The Team lead's session has a machine of its own, so the Manager lists the branches with `git fetch --prune origin` and `git branch --all`. In place of removing a worktree the harness created, it archives the Team lead's session with `archive_session`, which releases that machine and every worktree on it. A remote branch left to delete goes with the other refused steps, as [On GitHub](#on-github) says. |
+
+The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through a web-fetch agent instead.
+
+### On GitHub
+
+A cloud session reaches GitHub through a proxy that allows only part of what the factory's steps need.
+
+- **Works:**
+  - `gh api` (REST) only: reading pull requests, their checks, workflow runs and job logs; opening a pull request and merging one.
+  - Pushing branches with `git push`.
+  - Re-running a run's failed jobs: `gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/rerun-failed-jobs`.
+- **Refused:**
+  - `gh pr`, `gh issue` and the other porcelain commands, and GraphQL.
+  - Deleting a remote branch, by `git push --delete` or by the API.
+  - Writes under `check-runs` and `check-suites`.
+  - The secrets path under `actions/`.
+- **Not yet tried from a cloud session:** pushing a tag, starting a workflow by `workflow_dispatch`, and reading rulesets and Environments. A brief that needs one of these says it goes to a session on the owner's machine, through the Manager, unless the Manager has had it tried.
+
+A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. The Release Engineer's tag push in [Deploy Approval](../../jz-software-factory/phases/release.md#deploy-approval), and any workflow it starts, are such steps.
 
 ## Limits
 
