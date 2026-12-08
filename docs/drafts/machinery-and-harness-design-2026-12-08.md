@@ -49,7 +49,8 @@ Thread 2, the Harness:
 | D1 | How the Harness relates to "instructions, not a harness and config files" | A Observer; B Conductor; C Observer first | Replaced by the reset: no Factory Harness; Herdr + engines are the harness | 8 Dec |
 | D2 | Who drives the flow | A an agent; B HQ | A now, B later | 8 Dec |
 | D3 | Where the durable state lives | A SQLite on the Pi; B event log in Git; C Turso is the truth; D Git log is the truth, libSQL projection with optional cloud sync | D, with private GitHub repositories | 8 Dec |
-| D4 | How factory units map to Herdr | Workspace per Release Batch, Tab per Milestone, Pane per agent; or other | Open | |
+| D4 | How factory units map to Herdr | Workspace per Release Batch, Tab per Milestone, Pane per agent; or other | A | 8 Dec |
+| D5 | Is `jzf step finish` the only way to commit on a factory branch | Yes, Git hooks refuse other commits; no, a check reports a commit without an event | Open | |
 
 ## The owner's reset, 8 December 2026
 
@@ -139,3 +140,20 @@ Links: agents call HQ through the `jzf` CLI; HQ subscribes to Herdr's socket eve
 ### Decision D4 (open): how factory units map to Herdr
 
 Proposed: one Workspace per Release Batch (its directory is the repo), one Tab for the Manager, one Tab per running Milestone (its Team lead and Engineers), one Pane per agent, each Engineer's Pane in its Task's worktree.
+
+### Owner's answers, 8 December 2026 (fifth round)
+
+- **Product repositories: both public and private are to be supported; the first version supports private only.** (Corrects the fourth round.)
+- **D4: A.** One Workspace per Release Batch, a Manager Tab, one Tab per running Milestone, one Pane per agent.
+- Question: can agents be made to report to Factory HQ, instead of trusting them to remember?
+
+### Making agents report: four layers (proposal)
+
+1. **Need.** The `jzf` CLI is how an agent gets its work: `jzf step start` returns the Step's brief, `jzf step finish` returns what comes next. An agent that skips it has nothing to do.
+2. **One commit path.** `jzf step finish` writes the event, commits and pushes in one act; a Git hook refuses a plain commit or push on a factory branch. The durable record cannot exist without the event.
+3. **Engine gate.** A Claude Code Stop hook refuses to let the agent end its turn while its Step is started and not finished, and tells it the command to run (with a retry cap). Codex: to be checked.
+4. **Watchdog.** HQ sees, through Herdr, a pane go idle or done with no `jzf step finish`. It prompts that agent once through Herdr, then marks it red in the Web App. Works for any engine.
+
+Limit: an agent with a shell can still fake a claimed event; observed signals (Herdr state, hooks, Git) are the cross-check.
+
+### Decision D5 (open): is `jzf step finish` the only way to commit on a factory branch?
