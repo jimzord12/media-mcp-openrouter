@@ -8,7 +8,8 @@
 // node_modules. Its data is synthetic: a scratch git repository in the system's temporary
 // directory, a local HTTP server on 127.0.0.1 standing in for the packages API, and a made-up
 // token that is never printed. It prints no local path. It never calls GitHub, a registry or
-// OpenRouter; the one optional network use is Docker pulling the Dockerfile's base image.
+// OpenRouter; the one optional network use is Docker's build: the pull of the Dockerfile's base
+// image and the downloads of the Dockerfile's own steps.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -242,6 +243,9 @@ function walkP1() {
 // ------------------------------------------------------------------ P2
 // The registry's refusal of a pull by its rate limit: HTTP 429, Docker Hub's "toomanyrequests".
 const REGISTRY_REFUSED = /\b429\b|toomanyrequests|too many requests|rate[ -]limit/i;
+// A download inside the build refused for TLS trust: a proxy that re-signs HTTPS with a certificate
+// authority the build container does not trust (Node's and OpenSSL's wordings of that one fault).
+const CERT_UNTRUSTED = /SELF_SIGNED_CERT_IN_CHAIN|self[- ]signed certificate in (the )?certificate chain|UNABLE_TO_GET_ISSUER_CERT_LOCALLY|unable to get local issuer certificate|certificate verify failed/i;
 
 function walkP2() {
   section('P2', "the image is built only after every check passes on the commit, carries the commit in its revision label, and its attestation is verified before anything follows");
@@ -294,16 +298,20 @@ function walkP2() {
       encoding: 'utf8',
       env: { ...process.env, COMMIT: commit, SOURCE_URL: 'https://example.invalid/proof-walk', tag },
     });
-    // Only two failures are not the build's own: Docker not running (above), and the registry
-    // refusing the base image's pull by its rate limit. Any other failure fails P2.
+    // Only three failures are not the build's own: Docker not running (above), the registry
+    // refusing the base image's pull by its rate limit, and a download inside the build refused
+    // because the machine's proxy certificate is not trusted there. Any other failure fails P2.
     const output = `${built.stderr ?? ''}\n${built.stdout ?? ''}`;
     const lastError = (re) => output.split('\n').map((line) => line.trim()).filter((line) => re.test(line)).at(-1)?.replaceAll(ROOT, '<root>/') ?? '(no output)';
     if (built.status !== 0 && REGISTRY_REFUSED.test(output)) {
       saw(`docker build exited ${built.status}: ${lastError(REGISTRY_REFUSED)}`);
       note('the local docker build is not shown here: the registry refused the pull of the base image (rate limit)');
+    } else if (built.status !== 0 && CERT_UNTRUSTED.test(output)) {
+      saw(`docker build exited ${built.status}: ${lastError(CERT_UNTRUSTED)}`);
+      note("the local docker build is not shown here: the machine's proxy certificate is not trusted inside the build");
     } else if (built.status !== 0 || built.error) {
       saw(`docker build exited ${built.status ?? built.error?.code}: ${lastError(/\S/)}`);
-      expect(false, `the local docker build failed (exit ${built.status ?? built.error?.code}), and not because Docker is not running or the registry refused the pull`);
+      expect(false, `the local docker build failed (exit ${built.status ?? built.error?.code}), and not because Docker is not running, the registry refused the pull or the machine's proxy certificate is not trusted inside the build`);
     } else {
       const label = spawnSync('docker', ['image', 'inspect', '--format', '{{ index .Config.Labels "org.opencontainers.image.revision" }}', tag], { encoding: 'utf8' });
       saw(`the built image's org.opencontainers.image.revision label: ${label.stdout.trim()}`);
