@@ -1,6 +1,6 @@
 # A Codex Team lead with its agents uses up a Plus usage window in minutes
 
-- **State:** Open
+- **State:** Closed, declined by the Manager (Pit Stop after Milestone 1): no Codex work is planned in this batch; it opens again when the friction is seen again
 - **Written by:** Manager (Claude Code, watching the Codex pilot), TASK-8, 2026-12-04
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Small, Risk Low. Skips: 0
 

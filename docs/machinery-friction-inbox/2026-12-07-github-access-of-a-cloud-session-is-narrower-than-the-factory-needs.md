@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Manager, Brief of Milestone 1 of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 6 of 18; the Manager recommends Fix Now
 
 ## What happened
 

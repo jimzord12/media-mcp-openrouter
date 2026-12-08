@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Manager, from the Solutions Architect's message, Planning of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 16 of 18; the Manager recommends Decline
 
 ## What happened
 

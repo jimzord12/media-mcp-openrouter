@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Team lead, TASK-22 (the switch to the JZ Software Factory), 2026-12-06
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 7 of 18; the Manager recommends Schedule
 
 ## What happened
 

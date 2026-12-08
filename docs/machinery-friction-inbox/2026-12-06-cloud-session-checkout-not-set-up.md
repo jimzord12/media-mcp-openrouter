@@ -4,6 +4,7 @@
 - **Written by:** Manager, from the Product Analyst's report and its own session, Planning of batch v1-shared-service, 2026-12-06
 - **Seen again:** 2026-12-07, Manager, Brief of Milestone 1. For Delivery the cloud machine also lacks Node 26 (it has 22 and 24; `nvm install 26` works), a running Docker daemon (`dockerd` starts by hand), and the project's pnpm version (run as `npx --yes pnpm@12.25.1`). The Team lead's brief carries the commands (decision 30 of the batch's decision log).
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Small, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1):** card 3 of 18; the Manager recommends Fix Now
 
 ## What happened
 
