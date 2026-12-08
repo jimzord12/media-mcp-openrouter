@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Manager, from the Product Analyst's report, Planning of batch v1-shared-service, 2026-12-06
 - **Seen again:** 2026-12-07, Manager, Spec Approval of batch v1-shared-service. The Draft Spec had to record three departures from Release for this batch's first Release (spec section 1, D-1 to D-3): the owner is part of the smoke Proof Walk (creates the users, enters the smoke user's token, runs the phone check, reads the spend); the smoke Proof Walk is four runs of the release workflow, not one script run; and the rollback has no last live version to go back to, so it pauses the service. A fourth, D-4, was added after Round 4: in the Pre-launch Checklist the owner does more than set a value (creates the Northflank service and job, the GitHub Environment, the rulesets and the package's visibility, and runs the connection check). Two Spec Review Rounds went mostly to making a first Release fit Steps written for a later one.
+- **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk Medium. Skips: 0
 
 ## What happened
 

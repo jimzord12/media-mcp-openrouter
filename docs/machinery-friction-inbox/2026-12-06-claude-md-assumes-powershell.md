@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Manager, from the Product Analyst's report, Planning of batch v1-shared-service, 2026-12-06
+- **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
 
 ## What happened
 

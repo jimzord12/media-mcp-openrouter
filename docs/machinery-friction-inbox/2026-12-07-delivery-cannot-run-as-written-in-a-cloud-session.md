@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Manager, Brief of Milestone 1 of batch v1-shared-service, 2026-12-07
+- **Seen again:** 2026-12-08, Manager, Inbox Reading of the Pit Stop after Milestone 1. The report on the message channel between sessions (2026-12-06) is closed as a duplicate of this one: the channel works by `send_message`, used in both directions all through Milestone 1, and claude-code.md still lists it as not verified.
+- **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk High. Skips: 0
 
 ## What happened
 

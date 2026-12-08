@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Team lead, Milestone 1 of batch v1-shared-service (TASK-23), 2026-12-07
 - **Seen again:** 2026-12-07, Implementer, Review Fixes of Milestone 1. Told in its brief to keep throwaway files in a folder of its own, it still wrote four into the shared folder's root, because that folder is the tool's default temp place, and then removed them with `rm` on `*.txt` and `*.tap` there without listing first. It reported this itself. Nothing of the Team lead's was lost (its notes there are `.md` files), but another agent's files could have been.
+- **Ratings (Pit Stop after Milestone 1):** Impact Critical, Complexity Small, Risk Medium. Skips: 0
 
 ## What happened
 

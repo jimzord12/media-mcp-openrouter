@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Team lead, TASK-7, 2026-12-03, from the reports of an Edge-case Tester (then named the tester), a Polisher and two Reviewers
 - **Seen again:** 2026-12-06, Team lead, TASK-2 (fixture playback). Two new gaps, each met by more than one agent. The Edge-case Tester and both Reviewers each lost a run to an entry refused as "find occurs 2 times", because two variables in `shared/src/config.ts` use the same regex text. And the runner copies only `shared/`, so a test that read a file at the repository root failed the baseline until it was skipped by hand.
+- **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

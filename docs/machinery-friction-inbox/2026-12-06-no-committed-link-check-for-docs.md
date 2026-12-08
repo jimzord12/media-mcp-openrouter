@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, TASK-22 (the switch to the JZ Software Factory), 2026-12-06
+- **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

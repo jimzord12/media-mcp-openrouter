@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Manager (Claude Code, watching the Codex pilot), TASK-8, 2026-12-04
+- **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

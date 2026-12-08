@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Manager, Planning of batch v1-shared-service, 2026-12-07
+- **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk High. Skips: 0
 
 ## What happened
 
