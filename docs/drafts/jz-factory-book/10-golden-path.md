@@ -1,7 +1,7 @@
 ---
 chapter: 10
 title: Golden path
-status: agreed except D10
+status: agreed
 decisions: [D8, D10, D11, D12]
 updated: 2026-12-08
 ---
@@ -35,7 +35,7 @@ A local app is single-user, so it needs no sign-in and no hosting account, and c
 | Validation | Zod | One schema for forms, API and environment | Both | No |
 | Database | PostgreSQL: on Neon when hosted, in Docker when local | The same database and the same Drizzle code on both targets. To check: Netlify DB (Neon behind Netlify) would remove one account | Both | Hosted: yes (unless Netlify DB). Local: no |
 | ORM | Drizzle | Typed SQL, plain migrations | Both | No |
-| Auth | Better Auth, hosted target only | Lives in the app's own database, no extra vendor. Method: D10 | CVgen Studio | Depends on D10 |
+| Auth | Better Auth with Google sign-in only, hosted target only (D10) | Lives in the app's own database, no extra vendor; Google sign-in needs no email slot, no domain and no passwords | CVgen Studio | A Google OAuth client |
 | Hosting | Netlify (hosted target); Docker Compose (local target) | Netlify's free plan allows commercial use; Compose is the standard way to run local services | One each | Netlify: yes |
 | LLM | The Vercel AI SDK as the one interface; the provider is a setting | Swapping the provider changes no app code. Providers: Anthropic API (Haiku for tests), OpenRouter (paid or free models), and on the local target the user's own Claude Code or Codex (D11) | Finish Line (one optional button) | API providers: yes. Own subscription: no |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
