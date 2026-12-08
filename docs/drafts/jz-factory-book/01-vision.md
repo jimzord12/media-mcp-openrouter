@@ -49,6 +49,19 @@ flowchart LR
 
 A founder says: "I want a booking platform for small yoga studios." The interview finds the users, the core flows, payments and the scale. The Owner Setup List asks for a Stripe account, a hosting account and a domain. Then the factory builds, tests and deploys it. The founder is asked one more question in the whole run: whether a cancelled class refunds automatically.
 
+## Who it is for, and the target
+
+The user is a **product owner or stakeholder, not a developer**. They communicate the idea and what they want built; the factory does the developer's work, including finding problems and taking the technical decisions.
+
+The aim is **real projects that can earn income**, not toy projects. The owner's targets (8 December 2026):
+
+| Compared with | Target |
+|---|---|
+| The owner working alone | 10 to 20 times faster |
+| The owner with Claude Code and skills, at the monitor | 3 to 5 times faster, ideally close to 5 |
+
+The gain comes from attention: with Claude Code alone the owner sits at the monitor, waits, finds problems, surfaces them and decides. In the factory the owner does none of that.
+
 ## The pitch
 
 > If you prefer to spend 5-10x more tokens to get the same (or very close) result as an average senior dev using AI with medium-high attention, this is for you.

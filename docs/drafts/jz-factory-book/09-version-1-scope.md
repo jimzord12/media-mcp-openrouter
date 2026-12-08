@@ -16,14 +16,14 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 **The rule.** A feature is in version 1 only if the factory cannot take an app from init to deployed without it. Everything else waits until version 1 has been **built and tested on at least 2 apps**. Good ideas are not lost: they go to the Later list below, with what we already know about them.
 
-**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to running**, unattended after the sittings: one small (weekend size) and one medium (about a month of a senior developer). "Running" means deployed for the hosted target, and started from a fresh clone with one command, smoke checks green, for the local target. The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more.
+**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to running**, unattended after the sittings: one small (about a week of a senior developer) and one medium (about a month). Both are hosted (D14): "running" means deployed, with the smoke checks green. The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more.
 
 ### In version 1
 
 | Area | In |
 |---|---|
 | Init and the first sitting | Stages 0, 2, 3, 4 of chapter 8, with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List |
-| Product | Greenfield only, web apps on one golden path, with two Release targets: hosted and local (chapter 10) |
+| Product | Greenfield only, hosted web apps on one golden path (chapter 10) |
 | Providers | One provider per slot (host, database, and the like), with a hand-kept Provider Notes file each |
 | Flow | Planning, Decomposition, Delivery, Release; walking skeleton first; the Manager drives (D2) |
 | Agents | Every agent a Herdr pane (D4); Claude Code as the only engine, behind an engine interface and the engines file |
@@ -31,7 +31,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Reporting | The four layers of chapter 6 (Codex's layer 3 is not needed while Claude Code is the only engine) |
 | Questions | Product Questions and Blocker Decisions; two modes: **Autopilot** (defaults, never ask) and **Strict** (wait); a Pushover notification for each Blocker Decision; a later answer becomes new work |
 | Web App | One live board: batches, Milestones, Steps, agents and their state, the inbox. No 3D |
-| Measuring | The two apps are the benchmark: tokens, cost, the user's minutes, and the user's comments after the demo |
+| Measuring | The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo |
 
 ### Later: after 2 apps
 
@@ -46,7 +46,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Self-improvement: recording provider quirks and friction automatically | Needs runs to learn from | A standard record format for provider and friction notes; version 1 keeps them by hand |
 | HQ drives the flow (D2, option B) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
 | Lighter mode for small projects; a modular factory the init agent configures | The owner's long-term picture (chapter 1); needs the rigid version working and measured first | |
-| A hosted Finish Line, through a GitHub App | One app on two targets is out of version 1 | Register a GitHub App with read-only Metadata, Contents and Issues; users install it on chosen repositories; the server keeps the App's private key as a secret and exchanges it for one-hour installation tokens (Octokit's App helpers); handle uninstalls. About 1 to 2 days of agent work. It loses unpushed local work. A useful golden-path slot later for developer-tool apps |
+| The local target: personal apps run from a clone with Docker, using the user's own AI subscription | Two hosted apps prove more of what the factory is for (D14); it can come as a third app at any time | The app runs on the host and Docker runs services, so the user's own `claude` or `codex` login is used as-is (D11) |
 | Cloud sync of the cache (Turso or another) | Nothing needs it yet | libSQL keeps the door open |
 | Public product repositories | Private is simpler for the event log | |
 | A richer Web App: animations, diagrams, 3D | One clear board first | The book's "For visuals" hints |
