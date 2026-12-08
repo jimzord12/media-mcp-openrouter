@@ -11,6 +11,7 @@
     "test": "node scripts/build.mjs && node --test"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "yaml": "2.9.1"
   }
 }

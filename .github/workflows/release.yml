@@ -1,0 +1,432 @@
+# The shared service's release workflow. Each of its two triggers runs its own chain of jobs,
+# and every job's condition names the trigger, so no job of one chain runs in the other.
+#
+# A push to a Batch Branch (push-checks, push-build) first runs the whole of ci.yml; only when
+# it passes is the image built from shared/, pushed to GHCR as build-<commit SHA>, attested,
+# and its attestation verified; then the build-<SHA> versions beyond the newest five are
+# deleted, never a version-tagged one. This chain deploys nothing and declares no Environment,
+# so no push reaches production.
+#
+# A dispatch on a version tag is a production run. Its first job, validate, refuses the run
+# unless the actor and the triggering actor are both on RELEASE_ACTORS, the ref is a version
+# tag whose commit equals expected_commit and is on main, and every input is valid. Every
+# later job needs validate, and every one that has steps repeats the checkout and the whole
+# validation as its first steps. For mode deploy, ci.yml runs again on the tag's commit and
+# the image is built, tagged with the version, attested and verified. The steps that deploy,
+# roll back, pause, restart, smoke-test and read logs are not built yet: those jobs stop with
+# an error after their first steps.
+#
+# Neither chain references a secret, calls a model provider, or imports a build cache that
+# another ref's run can write. The token is always the run's own.
+name: Release
+
+# No path filter: a push that changes only documents builds an image too, so the last commit of
+# a Batch Branch always has its build-<SHA> image.
+on:
+  push:
+    branches: ['batch/**']
+  # The run's ref is the version tag, so there is no version input. Each input reaches a step
+  # only through env, and only in the validation step.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What the run does
+        type: choice
+        required: true
+        options: [deploy, rollback, pause, restart, smoke, logs]
+      expected_commit:
+        description: The full 40-character SHA of the commit the version tag points to
+        type: string
+        required: true
+      checks:
+        description: Which smoke checks run after deploy, rollback or smoke
+        type: choice
+        required: false
+        default: full
+        options: [basic, full]
+      persist_from:
+        description: Empty, or the version tag whose persistence job the smoke check must find
+        type: string
+        required: false
+        default: ''
+      rolled_back_from:
+        description: The version tag being rolled back from (mode rollback)
+        type: string
+        required: false
+        default: ''
+      since:
+        description: An ISO 8601 time, the start of the deploy run being watched (mode logs)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# A dispatched run waits in the one group release, so two production runs never run at once; a
+# push run waits for the run before it on the same branch. No run in progress is ever cancelled;
+# a newer run replaces a pending one. So no production run stops half-way and no commit loses its
+# image half-way.
+concurrency:
+  group: "${{ github.event_name == 'workflow_dispatch' && 'release' || format('build-{0}', github.ref) }}"
+  cancel-in-progress: false
+
+jobs:
+  push-checks:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  push-build:
+    name: Build image
+    if: github.event_name == 'push'
+    needs: push-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Signs in so the job can push the image.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # Plain docker build gives one manifest and one digest, with nothing imported from a
+      # registry. The digest is read from this run's own push, never looked up by tag. A GHCR
+      # image name is lower case, so the owner's name is lowered here.
+      - name: Build and push
+        id: build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          COMMIT: ${{ github.sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp"
+          tag="${image}:build-${COMMIT}"
+          docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+
+      # The attestation stays in GitHub's attestation store; nothing more is pushed to GHCR.
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.build.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: false
+
+      # The same verification a rollback runs. A new attestation can take a moment to be
+      # readable, so the command is tried up to three times, 10 s apart; the third failure
+      # fails the job.
+      - name: Verify attestation
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_DIGEST: ${{ github.sha }}
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+            status=$?
+            if [ "${status}" -eq 0 ]; then exit 0; fi
+            if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+
+      # Runs only after the verification passed, so the summary shows only a verified digest.
+      - name: Summary
+        id: summary
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Tag: build-${COMMIT}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
+
+      # Keeps the package small: deletes the build-<SHA> versions beyond the newest
+      # five, never a version-tagged one, and stops before any deletion if the listing is in
+      # doubt. The runner's own Node runs it, and a failure fails the job.
+      - name: Prune old build images
+        id: prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
+        run: node scripts/prune-build-images.mjs
+
+  # Refuses the run unless every check of the validation passes; the log names the check that
+  # refused, and nothing else. It declares production only to read RELEASE_ACTORS, which an
+  # Environment shows only to a job that declares it.
+  validate:
+    name: Validate the run
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      # The whole history, so the check that the commit is on main can read main. The checkout
+      # keeps no credentials, so no later step could fetch it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+  # Runs the whole of ci.yml on the tag's commit before the build. A job that calls a reusable
+  # workflow cannot have steps, so this one cannot repeat the validation; it holds no secret, no
+  # Environment and no write permission, and every job after it repeats the validation itself.
+  checks:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  # Builds the version's image as push-build does, tagged with the version instead of
+  # build-<SHA>, and prunes nothing. Like every job below, it first repeats the checkout and the
+  # whole validation: a re-run of one job, or of the failed jobs, skips validate but never a
+  # job's own first steps, which run again with that attempt's triggering actor.
+  build:
+    name: Build release image
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+    needs: [validate, checks]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      image: ${{ steps.build.outputs.image }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # Signs in so the job can push the image.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # As in push-build: one manifest and one digest, read from this run's own push, with
+      # nothing imported from a registry. The image is tagged with the version, the run's ref.
+      - name: Build and push
+        id: build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          COMMIT: ${{ github.sha }}
+          VERSION: ${{ github.ref_name }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp"
+          tag="${image}:${VERSION}"
+          docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.build.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: false
+
+      # The verification a rollback runs, here against the version tag's ref and commit: up to
+      # three tries, 10 s apart; the third failure fails the job.
+      - name: Verify attestation
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_DIGEST: ${{ github.sha }}
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+            status=$?
+            if [ "${status}" -eq 0 ]; then exit 0; fi
+            if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+
+      # Runs only after the verification passed, so the summary shows only a verified digest.
+      - name: Summary
+        id: summary
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Tag: ${VERSION}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
+
+  # Will deploy the image build returned, by its digest. Its steps are not built yet, so after
+  # its first steps it stops with an error.
+  deploy:
+    name: Deploy
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+    needs: [validate, build]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      - name: Not built yet
+        id: not-built
+        run: |
+          echo "::error::The steps of this mode are not built yet."
+          exit 1
+
+  # Will deploy an earlier version's image by digest, after verifying its attestation: the only
+  # job that reads packages and attestations. Its steps are not built yet, so after its first
+  # steps it stops with an error.
+  rollback:
+    name: Roll back
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      - name: Not built yet
+        id: not-built
+        run: |
+          echo "::error::The steps of this mode are not built yet."
+          exit 1
+
+  # Will pause, restart, smoke-test or read the logs of the live service. Its steps are not
+  # built yet, so after its first steps it stops with an error.
+  operate:
+    name: Operate
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'pause' || inputs.mode == 'restart' || inputs.mode == 'smoke' || inputs.mode == 'logs')
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      - name: Not built yet
+        id: not-built
+        run: |
+          echo "::error::The steps of this mode are not built yet."
+          exit 1

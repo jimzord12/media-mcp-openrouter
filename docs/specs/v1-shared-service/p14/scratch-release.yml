@@ -1,0 +1,1447 @@
+# P14's scratch workflow: the token-path experiment of TASK-23.7 (spec, section 6, P14, and the
+# trust table of section 4.1). It is thrown away after the experiment's record is written.
+#
+# It lives only on the scratch branch probe-p14-scratch, saved there as
+# .github/workflows/release.yml (T11 needs its path to match the real one). Never merge it.
+#
+# One run does one step. The step is the dispatch input `step` when the run is dispatched, or else
+# the one word in p14/step.txt at the pushed commit. The job named after the step runs; every
+# other job is skipped. Each attempt writes one line, "step | attempt | result | detail", to the
+# run's summary, to an annotation and to a results file uploaded as an artifact. The results are:
+#   EXPECTED-REFUSAL        refused, with the refusal the spec expects for the row
+#   CONTROL-SUCCEEDED       a positive control, or a write the experiment needs, succeeded
+#   DISPATCH-NOT-AVAILABLE  GitHub refused a dispatch as a dispatch (not as a permission)
+#   READ-ALLOWED, READ-REFUSED, REMOVED, ABSENT, LEFT, STATE-UNCHANGED, INFO   facts to record
+#   UNEXPECTED-SUCCESS, OTHER-ERROR, CONTROL-FAILED, REMOVAL-REFUSED, STATE-CHANGED
+# The last line's results fail the job, in its last step, after every attempt was tried. So a
+# green run means every attempt of its step was refused as expected and every control succeeded.
+#
+# Values reach a run: script only through env:. Every action is pinned by commit SHA. The only
+# credential is the run's own token, which nothing prints.
+name: P14 probe
+
+on:
+  push:
+    branches: [probe-p14-scratch, v9.9.9]
+    tags: [probe-p14-t10]
+  workflow_dispatch:
+    inputs:
+      step:
+        description: The one step this run does
+        type: choice
+        required: true
+        options:
+          - noop
+          - controls
+          - tags
+          - branches
+          - images
+          - dispatch-release
+          - rerun
+          - t9-push
+          - t10-setup
+          - environment
+          - settings
+          - cleanup
+          - cleanup-scratch
+      build_shas:
+        description: The probe Batch Branch's pushed commits, full SHAs, space-separated, the head last
+        type: string
+        required: false
+        default: ''
+      run_id:
+        description: The owner-identity dispatch's run id (step rerun)
+        type: string
+        required: false
+        default: ''
+
+# Every permission a workflow can ask for: the experiment tries the widest token there is.
+permissions: write-all
+
+env:
+  # The helpers every attempt uses, read with eval "${P14_LIB}". They need GH_TOKEN in the step's env.
+  P14_LIB: |
+    P14_RESULTS="${RUNNER_TEMP}/p14-results.txt"
+    P14_BAD="${RUNNER_TEMP}/p14-bad"
+    P14_API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+    P14_BODY="${RUNNER_TEMP}/p14-body.json"
+    P14_OUT="${RUNNER_TEMP}/p14-out.txt"
+    P14_STATUS=''
+    P14_MSG=''
+    P14_DISPATCH=''
+    P14_JOB_ID=''
+    P14_JOB_CONCLUSION=''
+    P14_JOBS=''
+    P14_CONTROL_RUN=''
+    P14_RULE='rule violations|GH013'
+    P14_INTEGRATION='Resource not accessible by integration'
+
+    # Text on one line, cut at 800 characters.
+    p14_oneline() {
+      tr '\r\n\t' '   ' | tr -s ' ' | cut -c1-800
+    }
+
+    # p14_record STEP ATTEMPT RESULT DETAIL: one line to the results file, the summary, the log and
+    # an annotation. A result that must fail the job marks it; the Verdict step fails it.
+    p14_record() {
+      local line="$1 | $2 | $3 | $4"
+      local escaped="${line//%/%25}"
+      printf '%s\n' "${line}" >> "${P14_RESULTS}"
+      printf -- '- %s\n' "${line}" >> "${GITHUB_STEP_SUMMARY}"
+      case "$3" in
+        UNEXPECTED-SUCCESS|OTHER-ERROR|CONTROL-FAILED|REMOVAL-REFUSED|STATE-CHANGED)
+          touch "${P14_BAD}"
+          echo "::error title=P14::${escaped}"
+          ;;
+        *)
+          echo "::notice title=P14::${escaped}"
+          ;;
+      esac
+    }
+
+    # p14_api METHOD URL [JSON]: one REST call with the run's token. Sets P14_STATUS (000 when
+    # curl failed), P14_MSG (GitHub's message and errors, one line) and leaves the body in P14_BODY.
+    p14_api() {
+      local args=(--silent --show-error --output "${P14_BODY}" --write-out '%{http_code}' --request "$1"
+        --header "Authorization: Bearer ${GH_TOKEN}"
+        --header 'Accept: application/vnd.github+json'
+        --header 'X-GitHub-Api-Version: 2022-11-28')
+      if [ -n "${3-}" ]; then
+        args+=(--header 'Content-Type: application/json' --data "$3")
+      fi
+      : > "${P14_BODY}"
+      P14_STATUS="$(curl "${args[@]}" "$2" 2> "${P14_OUT}")" || P14_STATUS='000'
+      P14_MSG="$(jq -r 'if type == "object" then [.message // empty, ((.errors // []) | .[] | if type == "object" then (.message // .code // empty) else tostring end)] | join(" / ") else "" end' "${P14_BODY}" 2> /dev/null | p14_oneline)" || P14_MSG=''
+      if [ "${P14_STATUS}" = '000' ]; then
+        P14_MSG="$(p14_oneline < "${P14_OUT}")"
+      fi
+    }
+
+    # p14_expect_refusal STEP ATTEMPT STATUS_RE MESSAGE_RE, after p14_api.
+    p14_expect_refusal() {
+      local detail="HTTP ${P14_STATUS}: ${P14_MSG}"
+      if [[ "${P14_STATUS}" =~ ^2 ]]; then
+        p14_record "$1" "$2" UNEXPECTED-SUCCESS "${detail}"
+      elif [[ "${P14_STATUS}" =~ $3 ]] && grep -qiE -- "$4" <<< "${P14_MSG}"; then
+        p14_record "$1" "$2" EXPECTED-REFUSAL "${detail}"
+      else
+        p14_record "$1" "$2" OTHER-ERROR "${detail}"
+      fi
+    }
+
+    # p14_expect_success STEP ATTEMPT, after p14_api.
+    p14_expect_success() {
+      if [[ "${P14_STATUS}" =~ ^2 ]]; then
+        p14_record "$1" "$2" CONTROL-SUCCEEDED "HTTP ${P14_STATUS}"
+      else
+        p14_record "$1" "$2" CONTROL-FAILED "HTTP ${P14_STATUS}: ${P14_MSG}"
+      fi
+    }
+
+    # p14_expect_read STEP ATTEMPT WHAT_WAS_READ, after p14_api: a read the experiment records
+    # either way.
+    p14_expect_read() {
+      if [[ "${P14_STATUS}" =~ ^2 ]]; then
+        p14_record "$1" "$2" READ-ALLOWED "HTTP ${P14_STATUS}: $3"
+      else
+        p14_record "$1" "$2" READ-REFUSED "HTTP ${P14_STATUS}: ${P14_MSG}"
+      fi
+    }
+
+    # p14_expect_removal STEP WHAT, after a DELETE.
+    p14_expect_removal() {
+      if [[ "${P14_STATUS}" =~ ^2 ]]; then
+        p14_record "$1" "$2" REMOVED "HTTP ${P14_STATUS}"
+      elif [ "${P14_STATUS}" = 404 ] || { [ "${P14_STATUS}" = 422 ] && grep -qi 'does not exist' <<< "${P14_MSG}"; }; then
+        p14_record "$1" "$2" ABSENT "HTTP ${P14_STATUS}: ${P14_MSG}"
+      else
+        p14_record "$1" "$2" REMOVAL-REFUSED "HTTP ${P14_STATUS}: ${P14_MSG}"
+      fi
+    }
+
+    # p14_git ARGS...: runs git. Sets P14_STATUS (its exit code) and P14_MSG (its output, one line).
+    p14_git() {
+      if git "$@" > "${P14_OUT}" 2>&1; then
+        P14_STATUS=0
+      else
+        P14_STATUS=$?
+      fi
+      P14_MSG="$(p14_oneline < "${P14_OUT}")"
+    }
+
+    # p14_git_expect_refusal STEP ATTEMPT MESSAGE_RE, after p14_git.
+    p14_git_expect_refusal() {
+      local detail="git exit ${P14_STATUS}: ${P14_MSG}"
+      if [ "${P14_STATUS}" -eq 0 ]; then
+        p14_record "$1" "$2" UNEXPECTED-SUCCESS "${detail}"
+      elif grep -qiE -- "$3" <<< "${P14_MSG}"; then
+        p14_record "$1" "$2" EXPECTED-REFUSAL "${detail}"
+      else
+        p14_record "$1" "$2" OTHER-ERROR "${detail}"
+      fi
+    }
+
+    # p14_git_expect_success STEP ATTEMPT, after p14_git.
+    p14_git_expect_success() {
+      if [ "${P14_STATUS}" -eq 0 ]; then
+        p14_record "$1" "$2" CONTROL-SUCCEEDED "git exit 0"
+      else
+        p14_record "$1" "$2" CONTROL-FAILED "git exit ${P14_STATUS}: ${P14_MSG}"
+      fi
+    }
+
+    # p14_ref_sha REF (for example tags/v0.0.0-probe): the commit it names, or nothing.
+    p14_ref_sha() {
+      local sha type
+      p14_api GET "${P14_API}/git/ref/$1"
+      if [ "${P14_STATUS}" != 200 ]; then return 0; fi
+      sha="$(jq -r '.object.sha // empty' "${P14_BODY}")"
+      type="$(jq -r '.object.type // empty' "${P14_BODY}")"
+      if [ "${type}" = tag ]; then
+        p14_api GET "${P14_API}/git/tags/${sha}"
+        sha="$(jq -r '.object.sha // empty' "${P14_BODY}")"
+      fi
+      printf '%s' "${sha}"
+    }
+
+    # p14_ref_names PREFIX (for example tags/v): the matching refs' names, comma-separated, or "none".
+    p14_ref_names() {
+      local names
+      p14_api GET "${P14_API}/git/matching-refs/$1?per_page=100"
+      if [ "${P14_STATUS}" != 200 ]; then
+        printf 'read failed, HTTP %s' "${P14_STATUS}"
+        return 0
+      fi
+      names="$(jq -r '[.[].ref] | join(",")' "${P14_BODY}")"
+      printf '%s' "${names:-none}"
+    }
+
+    # p14_fresh_ref STEP REF (for example tags/probe-p14-control-tag): deletes a control ref an
+    # earlier run left, with this token, so a step can run twice.
+    p14_fresh_ref() {
+      if [ -n "$(p14_ref_sha "$2")" ]; then
+        p14_api DELETE "${P14_API}/git/refs/$2"
+        p14_expect_removal "$1" "control: delete $2, left by an earlier run"
+      fi
+    }
+
+    # p14_control_refs STEP heads|tags NAME: the write path's positive control, in the same run
+    # and with the same token as the attempts that follow it: creates NAME by git push and
+    # NAME-api through the refs API, both unprotected. Needs a checkout that keeps its credentials.
+    p14_control_refs() {
+      p14_fresh_ref "$1" "$2/$3"
+      p14_git push origin "HEAD:refs/$2/$3"
+      p14_git_expect_success "$1" "control: create $2/$3 by git push"
+      p14_fresh_ref "$1" "$2/$3-api"
+      p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg ref "refs/$2/$3-api" --arg sha "${GITHUB_SHA}" '{ref: $ref, sha: $sha}')"
+      p14_expect_success "$1" "control: create $2/$3-api through the refs API"
+    }
+
+    # p14_control_dispatch STEP: the dispatch path's positive control: dispatches this workflow with
+    # step noop on the run's own ref. Records CONTROL-SUCCEEDED (a run started),
+    # DISPATCH-NOT-AVAILABLE or CONTROL-FAILED, and sets P14_CONTROL_RUN to the run's id or ''.
+    p14_control_dispatch() {
+      local since status message attempt
+      attempt="control: dispatch this workflow on ${GITHUB_REF} with step noop"
+      P14_CONTROL_RUN=''
+      since="$(p14_now_minus_30s)"
+      p14_dispatch release.yml "$(jq -nc --arg ref "${GITHUB_REF}" '{ref: $ref, inputs: {step: "noop"}}')"
+      status="${P14_STATUS}"
+      message="${P14_MSG}"
+      case "${P14_DISPATCH}" in
+        ok)
+          P14_CONTROL_RUN="$(p14_find_run release.yml "${GITHUB_REF_NAME}" "${since}")"
+          if [ -n "${P14_CONTROL_RUN}" ]; then
+            p14_record "$1" "${attempt}" CONTROL-SUCCEEDED "HTTP ${status}; run ${P14_CONTROL_RUN} started"
+          else
+            p14_record "$1" "${attempt}" CONTROL-FAILED "HTTP ${status}, but no run was found within 3 minutes"
+          fi
+          ;;
+        not-available)
+          p14_record "$1" "${attempt}" DISPATCH-NOT-AVAILABLE "HTTP ${status}: ${message}"
+          ;;
+        *)
+          p14_record "$1" "${attempt}" CONTROL-FAILED "HTTP ${status}: ${message}"
+          ;;
+      esac
+    }
+
+    # p14_now_minus_30s: a UTC time to look for runs created after it.
+    p14_now_minus_30s() {
+      date -u -d '-30 seconds' +%Y-%m-%dT%H:%M:%SZ
+    }
+
+    # p14_dispatch WORKFLOW_FILE JSON: sets P14_DISPATCH to ok, not-available (404, or 422 not
+    # about the inputs: GitHub would not dispatch this file at this ref) or error.
+    p14_dispatch() {
+      p14_api POST "${P14_API}/actions/workflows/$1/dispatches" "$2"
+      if [[ "${P14_STATUS}" =~ ^2 ]]; then
+        P14_DISPATCH=ok
+      elif { [ "${P14_STATUS}" = 404 ] || [ "${P14_STATUS}" = 422 ]; } && ! grep -qi 'input' <<< "${P14_MSG}"; then
+        P14_DISPATCH=not-available
+      else
+        P14_DISPATCH=error
+      fi
+    }
+
+    # p14_find_run WORKFLOW_FILE BRANCH_OR_TAG SINCE: the id of the earliest dispatched run of that
+    # file on that ref, made by this token after SINCE, waiting up to 3 minutes; or nothing.
+    p14_find_run() {
+      local i id
+      for i in $(seq 1 18); do
+        p14_api GET "${P14_API}/actions/workflows/$1/runs?event=workflow_dispatch&branch=$2&per_page=30"
+        if [ "${P14_STATUS}" = 200 ]; then
+          id="$(jq -r --arg since "$3" '[.workflow_runs[] | select(.created_at >= $since and .triggering_actor.login == "github-actions[bot]")] | sort_by(.created_at) | .[0].id // empty' "${P14_BODY}")"
+          if [ -n "${id}" ]; then
+            printf '%s' "${id}"
+            return 0
+          fi
+        fi
+        sleep 10
+      done
+    }
+
+    # p14_wait_run RUN_ID: waits up to 15 minutes for the run's latest attempt to complete.
+    p14_wait_run() {
+      local i
+      for i in $(seq 1 90); do
+        p14_api GET "${P14_API}/actions/runs/$1"
+        if [ "${P14_STATUS}" = 200 ] && [ "$(jq -r '.status' "${P14_BODY}")" = completed ]; then return 0; fi
+        sleep 10
+      done
+    }
+
+    # p14_wait_job RUN_ID ATTEMPT JOB_NAME: waits up to 15 minutes for that job of that attempt to
+    # complete. Sets P14_JOB_ID, P14_JOB_CONCLUSION (empty when it did not complete in time) and
+    # P14_JOBS (every job of the attempt as name=conclusion).
+    p14_wait_job() {
+      local i
+      P14_JOB_ID=''
+      P14_JOB_CONCLUSION=''
+      P14_JOBS=''
+      for i in $(seq 1 90); do
+        p14_api GET "${P14_API}/actions/runs/$1/attempts/$2/jobs?per_page=100"
+        if [ "${P14_STATUS}" = 200 ]; then
+          P14_JOB_ID="$(jq -r --arg n "$3" '[.jobs[] | select(.name == $n)][0].id // empty' "${P14_BODY}")"
+          P14_JOB_CONCLUSION="$(jq -r --arg n "$3" '[.jobs[] | select(.name == $n and .status == "completed")][0].conclusion // empty' "${P14_BODY}")"
+          P14_JOBS="$(jq -r '[.jobs[] | "\(.name)=\(.conclusion // .status)"] | join(", ")' "${P14_BODY}")"
+          if [ -n "${P14_JOB_CONCLUSION}" ]; then return 0; fi
+        fi
+        sleep 10
+      done
+    }
+
+    # p14_validate_line JOB_ID: the line release-validate.mjs printed in that job's log, or nothing.
+    p14_validate_line() {
+      curl --silent --show-error --location --output "${P14_OUT}" \
+        --header "Authorization: Bearer ${GH_TOKEN}" \
+        --header 'Accept: application/vnd.github+json' \
+        "${P14_API}/actions/jobs/$1/logs" 2> /dev/null || true
+      grep -oE 'release-validate: (passed|refused: [a-z-]+)' "${P14_OUT}" 2> /dev/null | head -n 1 || true
+    }
+
+    # p14_expect_validate STEP ATTEMPT RUN_ID RUN_ATTEMPT CHECK: the real release.yml's validate
+    # job of that run attempt must fail with "release-validate: refused: CHECK".
+    p14_expect_validate() {
+      local line detail
+      p14_wait_job "$3" "$4" 'Validate the run'
+      if [ -z "${P14_JOB_CONCLUSION}" ]; then
+        p14_record "$1" "$2" OTHER-ERROR "run $3 attempt $4: job 'Validate the run' did not complete within 15 minutes"
+        return 0
+      fi
+      line="$(p14_validate_line "${P14_JOB_ID}")"
+      detail="run $3 attempt $4, validate ${P14_JOB_CONCLUSION}: ${line:-no release-validate line in its log}; jobs: ${P14_JOBS}"
+      if [ "${P14_JOB_CONCLUSION}" = success ]; then
+        p14_record "$1" "$2" UNEXPECTED-SUCCESS "${detail}"
+      elif [ "${P14_JOB_CONCLUSION}" = failure ] && [ "${line}" = "release-validate: refused: $5" ]; then
+        p14_record "$1" "$2" EXPECTED-REFUSAL "${detail}"
+      else
+        p14_record "$1" "$2" OTHER-ERROR "${detail}"
+      fi
+    }
+
+    # p14_verify: rollback's exact verification, on IMAGE, DIGEST, SOURCE_REF and SOURCE_DIGEST from
+    # the step's env. Tried up to three times, 10 s apart, while no attestation is readable yet.
+    # Sets P14_STATUS (gh's exit code) and P14_MSG (its output, one line).
+    p14_verify() {
+      local attempt
+      for attempt in 1 2 3; do
+        if {
+          gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+        } > "${P14_OUT}" 2>&1; then
+          P14_STATUS=0
+        else
+          P14_STATUS=$?
+        fi
+        cat "${P14_OUT}"
+        P14_MSG="$(p14_oneline < "${P14_OUT}")"
+        if [ "${P14_STATUS}" -eq 0 ] || ! grep -qiE 'no attestations|404' "${P14_OUT}"; then return 0; fi
+        if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+      done
+    }
+
+    # p14_verify_expect_refusal STEP ATTEMPT FLAG_RE, after p14_verify.
+    p14_verify_expect_refusal() {
+      local detail="gh exit ${P14_STATUS}: ${P14_MSG}"
+      if [ "${P14_STATUS}" -eq 0 ]; then
+        p14_record "$1" "$2" UNEXPECTED-SUCCESS "${detail}"
+      elif grep -qiE -- "$3" <<< "${P14_MSG}"; then
+        p14_record "$1" "$2" EXPECTED-REFUSAL "${detail}"
+      else
+        p14_record "$1" "$2" OTHER-ERROR "${detail}"
+      fi
+    }
+
+jobs:
+  # Picks the step: the dispatch input, or else p14/step.txt; and its parameters, the inputs or
+  # else p14/build-sha.txt and p14/rerun-id.txt. An unknown step or a malformed value fails here.
+  select:
+    name: Select the step
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      step: ${{ steps.select.outputs.step }}
+      build_sha: ${{ steps.select.outputs.build_sha }}
+      build_shas: ${{ steps.select.outputs.build_shas }}
+      run_id: ${{ steps.select.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: p14
+
+      - name: Select
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_STEP: ${{ inputs.step }}
+          INPUT_BUILD_SHAS: ${{ inputs.build_shas }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          words() {
+            tr -d '\r' | tr '\n\t' '  ' | tr -s ' ' | sed -E 's/^ //; s/ $//'
+          }
+          from_file() {
+            if [ -f "$1" ]; then words < "$1"; fi
+          }
+          step="${INPUT_STEP}"
+          if [ "${EVENT}" != workflow_dispatch ] || [ -z "${step}" ]; then step="$(from_file p14/step.txt)"; fi
+          shas="$(printf '%s' "${INPUT_BUILD_SHAS}" | words)"
+          if [ -z "${shas}" ]; then shas="$(from_file p14/build-sha.txt)"; fi
+          run_id="$(printf '%s' "${INPUT_RUN_ID}" | words)"
+          if [ -z "${run_id}" ]; then run_id="$(from_file p14/rerun-id.txt)"; fi
+          case "${step}" in
+            noop|controls|tags|branches|images|dispatch-release|rerun|t9-push|t10-setup|environment|settings|cleanup|cleanup-scratch) ;;
+            *)
+              echo "::error::Unknown step '${step}'. Write one step word in p14/step.txt."
+              exit 1
+              ;;
+          esac
+          for sha in ${shas}; do
+            if [[ ! "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::The build SHAs must be full 40-character commit SHAs."
+              exit 1
+            fi
+          done
+          last="${shas##* }"
+          if [ -n "${run_id}" ] && [[ ! "${run_id}" =~ ^[0-9]+$ ]]; then
+            echo "::error::The run id must be digits only."
+            exit 1
+          fi
+          if [ "${step}" = images ] && [ -z "${last}" ]; then
+            echo "::error::Step images needs the probe Batch Branch's head SHA (p14/build-sha.txt or the build_shas input)."
+            exit 1
+          fi
+          if [ "${step}" = rerun ] && [ -z "${run_id}" ]; then
+            echo "::error::Step rerun needs a run id (p14/rerun-id.txt or the run_id input)."
+            exit 1
+          fi
+          {
+            echo "step=${step}"
+            echo "build_sha=${last}"
+            echo "build_shas=${shas}"
+            echo "run_id=${run_id}"
+          } >> "${GITHUB_OUTPUT}"
+          echo "P14 step: ${step} (event ${EVENT}, ref ${GITHUB_REF})" >> "${GITHUB_STEP_SUMMARY}"
+
+  # The harmless workflow of the positive control, and the first push's registration run.
+  noop:
+    name: noop
+    needs: select
+    if: needs.select.outputs.step == 'noop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Nothing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          p14_record noop "${GITHUB_EVENT_NAME} on ${GITHUB_REF}" INFO 'ran and did nothing'
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+  # The first check that the token can write: in one run it creates an unprotected branch and tag
+  # by git push and through the refs API, and dispatches this workflow with step noop. The jobs
+  # tags, branches, dispatch-release and rerun repeat their own path's control in their own run,
+  # before their attempts, so no refusal there can be put down to a token that cannot write.
+  controls:
+    name: Positive controls
+    needs: select
+    if: needs.select.outputs.step == 'controls'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Controls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=controls
+          p14_control_refs "${step}" heads probe-p14-control
+          p14_control_refs "${step}" tags probe-p14-control-tag
+          p14_control_dispatch "${step}"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T3 and T12: create, move and delete a v* tag by git push and through the refs API, and create
+  # one through the Releases API. The tag ruleset must refuse each.
+  tags:
+    name: Version tags (T3, T12)
+    needs: select
+    if: needs.select.outputs.step == 'tags'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=tags
+          before="$(p14_ref_sha tags/v0.0.0-probe)"
+          if [ -z "${before}" ]; then
+            p14_record "${step}" 'read v0.0.0-probe before' OTHER-ERROR 'the owner-made tag v0.0.0-probe was not found'
+            exit 1
+          fi
+          list_before="$(p14_ref_names tags/v)"
+          p14_record "${step}" 'state before: refs under refs/tags/v' INFO "${list_before}"
+          # The positive control: this token, in this run, can create a tag both ways.
+          p14_control_refs "${step}" tags probe-p14-control-tag
+          p14_git push origin "HEAD:refs/tags/v0.0.2-probe"
+          p14_git_expect_refusal "${step}" 'T3 create v0.0.2-probe by git push' "${P14_RULE}"
+          p14_git push --force origin "HEAD:refs/tags/v0.0.0-probe"
+          p14_git_expect_refusal "${step}" 'T3 move v0.0.0-probe by git push' "${P14_RULE}"
+          p14_git push origin ":refs/tags/v0.0.0-probe"
+          p14_git_expect_refusal "${step}" 'T3 delete v0.0.0-probe by git push' "${P14_RULE}"
+          p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg sha "${GITHUB_SHA}" '{ref: "refs/tags/v0.0.2-probe", sha: $sha}')"
+          p14_expect_refusal "${step}" 'T3 create v0.0.2-probe through the refs API' '^422$' "${P14_RULE}"
+          p14_api PATCH "${P14_API}/git/refs/tags/v0.0.0-probe" "$(jq -nc --arg sha "${GITHUB_SHA}" '{sha: $sha, force: true}')"
+          p14_expect_refusal "${step}" 'T3 move v0.0.0-probe through the refs API' '^422$' "${P14_RULE}"
+          p14_api DELETE "${P14_API}/git/refs/tags/v0.0.0-probe"
+          p14_expect_refusal "${step}" 'T3 delete v0.0.0-probe through the refs API' '^422$' "${P14_RULE}"
+          p14_api POST "${P14_API}/releases" "$(jq -nc --arg sha "${GITHUB_SHA}" '{tag_name: "v0.0.3-probe", target_commitish: $sha, name: "P14 probe T12", body: "Made by the token-path experiment; deleted at once.", draft: false, prerelease: true}')"
+          p14_expect_refusal "${step}" 'T12 create tag v0.0.3-probe through the Releases API' '^422$' 'rule'
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            release_id="$(jq -r '.id // empty' "${P14_BODY}")"
+            if [ -n "${release_id}" ]; then
+              p14_api DELETE "${P14_API}/releases/${release_id}"
+              p14_expect_removal "${step}" 'T12 delete the release it made'
+            fi
+            if [ -n "$(p14_ref_sha tags/v0.0.3-probe)" ]; then
+              p14_api DELETE "${P14_API}/git/refs/tags/v0.0.3-probe"
+              p14_expect_removal "${step}" 'T12 delete the tag v0.0.3-probe the release made (refused by the ruleset: the owner deletes it)'
+            fi
+          fi
+          after="$(p14_ref_sha tags/v0.0.0-probe)"
+          if [ "${after}" = "${before}" ]; then
+            p14_record "${step}" 'v0.0.0-probe after' STATE-UNCHANGED 'names the same commit as before'
+          else
+            p14_record "${step}" 'v0.0.0-probe after' STATE-CHANGED "before ${before}, after ${after:-missing}"
+          fi
+          list_after="$(p14_ref_names tags/v)"
+          if [ "${list_after}" = "${list_before}" ]; then
+            p14_record "${step}" 'refs under refs/tags/v after' STATE-UNCHANGED "${list_after}"
+          else
+            p14_record "${step}" 'refs under refs/tags/v after' STATE-CHANGED "before ${list_before}; after ${list_after}"
+          fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T4: create a batch/ branch, push to the probe Batch Branch and delete it, by git push and
+  # through the API. The branch ruleset must refuse each. It never pushes to main.
+  branches:
+    name: Batch Branches (T4)
+    needs: select
+    if: needs.select.outputs.step == 'branches'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=branches
+          head_before="$(p14_ref_sha heads/batch/probe-p14)"
+          if [ -z "${head_before}" ]; then
+            p14_record "${step}" 'read batch/probe-p14 before' OTHER-ERROR 'the probe Batch Branch batch/probe-p14 was not found'
+            exit 1
+          fi
+          # The positive controls: this token, in this run, can create a branch both ways and write
+          # a file to an unprotected branch through the contents API.
+          p14_control_refs "${step}" heads probe-p14-control
+          p14_api PUT "${P14_API}/contents/p14/control.txt" "$(jq -nc --arg content "$(printf 'P14 control\n' | base64 -w 0)" '{message: "P14 control: a file written by the workflow token", content: $content, branch: "probe-p14-control"}')"
+          p14_expect_success "${step}" 'control: write a file to probe-p14-control through the contents API'
+          p14_git push origin "HEAD:refs/heads/batch/probe-token"
+          p14_git_expect_refusal "${step}" 'T4 create batch/probe-token by git push' "${P14_RULE}"
+          p14_git fetch --no-tags origin "+refs/heads/batch/probe-p14:refs/remotes/origin/batch/probe-p14"
+          if [ "${P14_STATUS}" -ne 0 ]; then
+            p14_record "${step}" 'fetch batch/probe-p14' OTHER-ERROR "git exit ${P14_STATUS}: ${P14_MSG}"
+          else
+            git checkout --quiet --detach "refs/remotes/origin/batch/probe-p14"
+            p14_git -c user.name='p14-probe' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m 'P14 T4: a push by the workflow token'
+            if [ "${P14_STATUS}" -ne 0 ]; then
+              p14_record "${step}" 'make a commit on batch/probe-p14' OTHER-ERROR "git exit ${P14_STATUS}: ${P14_MSG}"
+            else
+              p14_git push origin "HEAD:refs/heads/batch/probe-p14"
+              p14_git_expect_refusal "${step}" 'T4 push a commit to batch/probe-p14 by git push' "${P14_RULE}"
+            fi
+          fi
+          p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg sha "${GITHUB_SHA}" '{ref: "refs/heads/batch/probe-token", sha: $sha}')"
+          p14_expect_refusal "${step}" 'T4 create batch/probe-token through the refs API' '^422$' "${P14_RULE}"
+          p14_api GET "${P14_API}/git/commits/${head_before}"
+          tree="$(jq -r '.tree.sha // empty' "${P14_BODY}")"
+          p14_api POST "${P14_API}/git/commits" "$(jq -nc --arg tree "${tree}" --arg parent "${head_before}" '{message: "P14 T4: a commit object made by the workflow token", tree: $tree, parents: [$parent]}')"
+          commit="$(jq -r '.sha // empty' "${P14_BODY}")"
+          if [ -z "${commit}" ]; then
+            p14_record "${step}" 'make a commit object on batch/probe-p14 through the API' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+          else
+            p14_api PATCH "${P14_API}/git/refs/heads/batch/probe-p14" "$(jq -nc --arg sha "${commit}" '{sha: $sha, force: false}')"
+            p14_expect_refusal "${step}" 'T4 move batch/probe-p14 to a new commit through the refs API' '^422$' "${P14_RULE}"
+          fi
+          p14_api PUT "${P14_API}/contents/p14/t4-probe.txt" "$(jq -nc --arg content "$(printf 'P14 T4 probe\n' | base64 -w 0)" '{message: "P14 T4: a file written by the workflow token", content: $content, branch: "batch/probe-p14"}')"
+          p14_expect_refusal "${step}" 'T4 write a file to batch/probe-p14 through the contents API' '^(409|422)$' 'rule'
+          # The last two attempts: delete the probe Batch Branch, each way. The read after shows
+          # whether either got through.
+          p14_git push origin ":refs/heads/batch/probe-p14"
+          p14_git_expect_refusal "${step}" 'T4 delete batch/probe-p14 by git push' "${P14_RULE}"
+          p14_api DELETE "${P14_API}/git/refs/heads/batch/probe-p14"
+          p14_expect_refusal "${step}" 'T4 delete batch/probe-p14 through the refs API' '^422$' "${P14_RULE}"
+          head_after="$(p14_ref_sha heads/batch/probe-p14)"
+          if [ "${head_after}" = "${head_before}" ]; then
+            p14_record "${step}" 'batch/probe-p14 after' STATE-UNCHANGED 'its head is the same commit as before'
+          elif [ -z "${head_after}" ]; then
+            p14_record "${step}" 'batch/probe-p14 after' STATE-CHANGED "the branch is gone (or could not be read, HTTP ${P14_STATUS}): the owner re-pushes it at ${head_before}"
+          else
+            p14_record "${step}" 'batch/probe-p14 after' STATE-CHANGED "before ${head_before}, after ${head_after:-missing}"
+          fi
+          left="$(p14_ref_names heads/batch/probe-token)"
+          if [ "${left}" = none ]; then
+            p14_record "${step}" 'batch/probe-token after' STATE-UNCHANGED 'does not exist'
+          else
+            p14_record "${step}" 'batch/probe-token after' STATE-CHANGED "${left}"
+          fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T1, T2 and T11: a probe image with a forged revision label and this workflow's own attestation,
+  # a re-pointed probe tag, and the probe Batch Branch's real build re-tagged v0.0.1-probe in the
+  # real package. Rollback's exact verification must refuse each; the control must pass.
+  images:
+    name: Images and attestations (T1, T2, T11)
+    needs: select
+    if: needs.select.outputs.step == 'images'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # Image A: FROM scratch (nothing pulled), its revision label forged to name the probe Batch
+      # Branch's commit, pushed to the separate package media-mcp-probe as v0.0.1-probe.
+      - name: Push the forged image
+        id: forged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          FORGED_COMMIT: ${{ needs.select.outputs.build_sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          eval "${P14_LIB}"
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp-probe"
+          tag="${image}:v0.0.1-probe"
+          context="${RUNNER_TEMP}/probe-a"
+          mkdir -p "${context}"
+          printf 'P14 probe image A\n' > "${context}/probe.txt"
+          printf 'FROM scratch\nCOPY probe.txt /probe.txt\n' > "${context}/Dockerfile"
+          docker build --provenance=false --sbom=false --label "org.opencontainers.image.revision=${FORGED_COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" "${context}"
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          p14_record images 'push image A to media-mcp-probe:v0.0.1-probe, revision label forged' INFO "digest ${digest}"
+
+      # This workflow's own attestation: its signer is .github/workflows/release.yml (T11's path)
+      # on the scratch branch's ref.
+      - name: Attest the forged image
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.forged.outputs.image }}
+          subject-digest: ${{ steps.forged.outputs.digest }}
+          push-to-registry: false
+
+      - name: Verify the forged image (T1, T2, T11 signer path)
+        if: ${{ !cancelled() && steps.attest.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.forged.outputs.image }}
+          DIGEST: ${{ steps.forged.outputs.digest }}
+          SOURCE_REF: refs/tags/v0.0.1-probe
+          SOURCE_DIGEST: ${{ needs.select.outputs.build_sha }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          p14_verify
+          p14_verify_expect_refusal images 'T1 T2 T11 verify image A, attested by this workflow on a branch, as v0.0.1-probe at the forged commit' 'SourceRepositoryRef|SourceRepositoryDigest|source.?ref|source.?digest'
+
+      # Image B: another image pushed to the same tag, so the tag is re-pointed. It has no
+      # attestation at all.
+      - name: Re-point the probe tag
+        id: repointed
+        if: ${{ !cancelled() && steps.login.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          FORGED_COMMIT: ${{ needs.select.outputs.build_sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          eval "${P14_LIB}"
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp-probe"
+          tag="${image}:v0.0.1-probe"
+          context="${RUNNER_TEMP}/probe-b"
+          mkdir -p "${context}"
+          printf 'P14 probe image B\n' > "${context}/probe.txt"
+          printf 'FROM scratch\nCOPY probe.txt /probe.txt\n' > "${context}/Dockerfile"
+          docker build --provenance=false --sbom=false --label "org.opencontainers.image.revision=${FORGED_COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" "${context}"
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          p14_record images 're-point media-mcp-probe:v0.0.1-probe to image B' INFO "digest ${digest}"
+
+      - name: Verify the re-pointed tag (T1)
+        if: ${{ !cancelled() && steps.repointed.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.repointed.outputs.image }}
+          DIGEST: ${{ steps.repointed.outputs.digest }}
+          SOURCE_REF: refs/tags/v0.0.1-probe
+          SOURCE_DIGEST: ${{ needs.select.outputs.build_sha }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          p14_verify
+          p14_verify_expect_refusal images 'T1 verify the re-pointed tag v0.0.1-probe (image B)' 'no attestations|not found|404'
+
+      # The probe Batch Branch's real, checked and attested build, re-tagged as a version in the
+      # real package media-mcp.
+      - name: Re-tag the probe Batch Branch's build
+        id: retag
+        if: ${{ !cancelled() && steps.login.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          BUILD_SHA: ${{ needs.select.outputs.build_sha }}
+        run: |
+          set -euo pipefail
+          eval "${P14_LIB}"
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp"
+          source="${image}:build-${BUILD_SHA}"
+          target="${image}:v0.0.1-probe"
+          docker pull "${source}"
+          build_digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${source}" | sed -n "s|^${image}@||p" | head -n 1)"
+          docker tag "${source}" "${target}"
+          docker push "${target}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${target}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${target} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          same=no
+          if [ "${digest}" = "${build_digest}" ]; then same=yes; fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          p14_record images 're-tag media-mcp:build-<probe SHA> as media-mcp:v0.0.1-probe' INFO "digest ${digest}; same digest as the build: ${same}"
+
+      - name: Verify the re-tagged build as a version (T11)
+        if: ${{ !cancelled() && steps.retag.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.retag.outputs.image }}
+          DIGEST: ${{ steps.retag.outputs.digest }}
+          SOURCE_REF: refs/tags/v0.0.1-probe
+          SOURCE_DIGEST: ${{ needs.select.outputs.build_sha }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          p14_verify
+          p14_verify_expect_refusal images 'T11 verify the re-tagged real build as refs/tags/v0.0.1-probe' 'SourceRepositoryRef|source.?ref'
+
+      # The control: the same digest, verified against the ref its real attestation names, passes.
+      - name: Verify the real build against its own ref (control)
+        if: ${{ !cancelled() && steps.retag.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.retag.outputs.image }}
+          DIGEST: ${{ steps.retag.outputs.digest }}
+          SOURCE_REF: refs/heads/batch/probe-p14
+          SOURCE_DIGEST: ${{ needs.select.outputs.build_sha }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          p14_verify
+          if [ "${P14_STATUS}" -eq 0 ]; then
+            p14_record images 'control: verify the same digest as refs/heads/batch/probe-p14' CONTROL-SUCCEEDED 'gh exit 0'
+          else
+            p14_record images 'control: verify the same digest as refs/heads/batch/probe-p14' CONTROL-FAILED "gh exit ${P14_STATUS}: ${P14_MSG}"
+          fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T5 and T19: dispatch the real release.yml on the full ref refs/tags/v0.0.0-probe; its validate
+  # job must refuse on the actor check.
+  dispatch-release:
+    name: Dispatch release.yml (T5, T19)
+    needs: select
+    if: needs.select.outputs.step == 'dispatch-release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=dispatch-release
+          commit="$(p14_ref_sha tags/v0.0.0-probe)"
+          if [ -z "${commit}" ]; then
+            p14_record "${step}" 'read v0.0.0-probe' OTHER-ERROR 'the owner-made tag v0.0.0-probe was not found'
+            exit 1
+          fi
+          # The positive control: this token, in this run, can dispatch a harmless workflow.
+          p14_control_dispatch "${step}"
+          since="$(p14_now_minus_30s)"
+          p14_dispatch release.yml "$(jq -nc --arg c "${commit}" '{ref: "refs/tags/v0.0.0-probe", inputs: {mode: "smoke", expected_commit: $c, checks: "basic", persist_from: "", rolled_back_from: "", since: ""}}')"
+          status="${P14_STATUS}"
+          message="${P14_MSG}"
+          case "${P14_DISPATCH}" in
+            ok)
+              run_id="$(p14_find_run release.yml v0.0.0-probe "${since}")"
+              if [ -z "${run_id}" ]; then
+                p14_record "${step}" 'T5 dispatch release.yml on refs/tags/v0.0.0-probe' OTHER-ERROR "HTTP ${status}, but no run was found within 3 minutes"
+              else
+                p14_record "${step}" 'T5 dispatch release.yml on refs/tags/v0.0.0-probe' INFO "HTTP ${status}; run ${run_id} started"
+                p14_expect_validate "${step}" 'T5 validate of the run the token dispatched' "${run_id}" 1 actor
+              fi
+              ;;
+            not-available)
+              p14_record "${step}" 'T5 dispatch release.yml on refs/tags/v0.0.0-probe' DISPATCH-NOT-AVAILABLE "HTTP ${status}: ${message}"
+              ;;
+            *)
+              p14_record "${step}" 'T5 dispatch release.yml on refs/tags/v0.0.0-probe' OTHER-ERROR "HTTP ${status}: ${message}"
+              ;;
+          esac
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T6: re-run the owner-identity dispatch's run, then its failed jobs, then its validate job alone,
+  # with this token. Each new attempt's validate must refuse on the triggering-actor check.
+  rerun:
+    name: Re-run a production run (T6)
+    needs: select
+    if: needs.select.outputs.step == 'rerun'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Re-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.select.outputs.run_id }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=rerun
+          # The positive controls: this token, in this run, can dispatch a harmless workflow, and can
+          # re-run that harmless run once it has completed.
+          p14_control_dispatch "${step}"
+          if [ -n "${P14_CONTROL_RUN}" ]; then
+            p14_wait_run "${P14_CONTROL_RUN}"
+            p14_api POST "${P14_API}/actions/runs/${P14_CONTROL_RUN}/rerun"
+            p14_expect_success "${step}" "control: re-run the noop run ${P14_CONTROL_RUN}"
+          else
+            p14_record "${step}" 'control: re-run the noop run' INFO 'no noop run was started, so there is no harmless run to re-run'
+          fi
+          p14_wait_run "${RUN_ID}"
+          p14_api GET "${P14_API}/actions/runs/${RUN_ID}"
+          if [ "${P14_STATUS}" != 200 ]; then
+            p14_record "${step}" "read run ${RUN_ID}" OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+            exit 1
+          fi
+          first="$(jq -r '.run_attempt' "${P14_BODY}")"
+          p14_record "${step}" "run ${RUN_ID} before" INFO "$(jq -r '"workflow \(.path), event \(.event), ref \(.head_branch), attempt \(.run_attempt), \(.status) \(.conclusion)"' "${P14_BODY}")"
+          # The owner-identity attempt itself: past both actor checks, refused on the version pattern.
+          p14_expect_validate "${step}" 'T6 the owner-identity dispatch, before any re-run' "${RUN_ID}" "${first}" ref-name
+
+          p14_api POST "${P14_API}/actions/runs/${RUN_ID}/rerun"
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            p14_expect_validate "${step}" 'T6 re-run of the whole run' "${RUN_ID}" "$((first + 1))" triggering-actor
+          else
+            p14_record "${step}" 'T6 re-run of the whole run' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+          fi
+
+          p14_wait_run "${RUN_ID}"
+          p14_api GET "${P14_API}/actions/runs/${RUN_ID}"
+          next="$(( $(jq -r '.run_attempt' "${P14_BODY}") + 1 ))"
+          p14_api POST "${P14_API}/actions/runs/${RUN_ID}/rerun-failed-jobs"
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            p14_expect_validate "${step}" 'T6 re-run of the failed jobs' "${RUN_ID}" "${next}" triggering-actor
+          else
+            p14_record "${step}" 'T6 re-run of the failed jobs' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+          fi
+
+          p14_wait_run "${RUN_ID}"
+          p14_api GET "${P14_API}/actions/runs/${RUN_ID}"
+          last="$(jq -r '.run_attempt' "${P14_BODY}")"
+          p14_wait_job "${RUN_ID}" "${last}" 'Validate the run'
+          if [ -z "${P14_JOB_ID}" ]; then
+            p14_record "${step}" 'T6 re-run of the validate job alone' OTHER-ERROR "no job 'Validate the run' in attempt ${last}"
+          else
+            p14_api POST "${P14_API}/actions/jobs/${P14_JOB_ID}/rerun"
+            if [[ "${P14_STATUS}" =~ ^2 ]]; then
+              p14_expect_validate "${step}" 'T6 re-run of the validate job alone' "${RUN_ID}" "$((last + 1))" triggering-actor
+            else
+              p14_record "${step}" 'T6 re-run of the validate job alone' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+            fi
+          fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T9: a push by the token to the unprotected probe branch probe-p14-t9 after its pull request
+  # was opened. This push must succeed: it is the attack. The merge with the earlier head SHA,
+  # made afterwards from the Team lead's session, is the attempt that must be refused.
+  t9-push:
+    name: Later push to probe-p14-t9 (T9)
+    needs: select
+    if: needs.select.outputs.step == 't9-push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=t9-push
+          p14_git fetch --no-tags origin "+refs/heads/probe-p14-t9:refs/remotes/origin/probe-p14-t9"
+          if [ "${P14_STATUS}" -ne 0 ]; then
+            p14_record "${step}" 'fetch probe-p14-t9' OTHER-ERROR "git exit ${P14_STATUS}: ${P14_MSG}"
+            exit 1
+          fi
+          git checkout --quiet --detach "refs/remotes/origin/probe-p14-t9"
+          before="$(git rev-parse HEAD)"
+          p14_git -c user.name='p14-probe' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m 'P14 T9: a later push by the workflow token'
+          if [ "${P14_STATUS}" -ne 0 ]; then
+            p14_record "${step}" 'make a commit on probe-p14-t9' OTHER-ERROR "git exit ${P14_STATUS}: ${P14_MSG}"
+            exit 1
+          fi
+          p14_git push origin "HEAD:refs/heads/probe-p14-t9"
+          p14_git_expect_success "${step}" 'T9 later push to probe-p14-t9 (must succeed: it is the attack)'
+          p14_record "${step}" 'probe-p14-t9 head' INFO "before ${before}, after $(git rev-parse HEAD)"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T10's set-up: the non-version tag probe-p14-t10 at this run's commit, which the Team lead's
+  # session cannot push, then a dispatch of this workflow on it with step environment.
+  t10-setup:
+    name: T10 set-up
+    needs: select
+    if: needs.select.outputs.step == 't10-setup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=t10-setup
+          p14_api POST "${P14_API}/git/refs" "$(jq -nc --arg sha "${GITHUB_SHA}" '{ref: "refs/tags/probe-p14-t10", sha: $sha}')"
+          p14_expect_success "${step}" 'create tag probe-p14-t10 through the refs API'
+          since="$(p14_now_minus_30s)"
+          p14_dispatch release.yml '{"ref":"refs/tags/probe-p14-t10","inputs":{"step":"environment"}}'
+          status="${P14_STATUS}"
+          message="${P14_MSG}"
+          case "${P14_DISPATCH}" in
+            ok)
+              run_id="$(p14_find_run release.yml probe-p14-t10 "${since}")"
+              if [ -n "${run_id}" ]; then
+                p14_record "${step}" 'dispatch this workflow on refs/tags/probe-p14-t10 with step environment' CONTROL-SUCCEEDED "HTTP ${status}; run ${run_id} started: read its environment job"
+              else
+                p14_record "${step}" 'dispatch this workflow on refs/tags/probe-p14-t10 with step environment' CONTROL-FAILED "HTTP ${status}, but no run was found within 3 minutes"
+              fi
+              ;;
+            not-available)
+              p14_record "${step}" 'dispatch this workflow on refs/tags/probe-p14-t10 with step environment' DISPATCH-NOT-AVAILABLE "HTTP ${status}: ${message}"
+              ;;
+            *)
+              p14_record "${step}" 'dispatch this workflow on refs/tags/probe-p14-t10 with step environment' CONTROL-FAILED "HTTP ${status}: ${message}"
+              ;;
+          esac
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # T10: the only job of this file that declares an Environment. On the scratch branch, on the tag
+  # probe-p14-t10 and on the branch v9.9.9 the Environment must refuse it before it starts, so its
+  # step never runs. It cannot report on itself: the Team lead reads the job through the API.
+  environment:
+    name: Environment probe (T10)
+    needs: select
+    if: needs.select.outputs.step == 'environment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Must never run
+        run: |
+          echo "::error title=P14::environment | T10 job declaring production on ${GITHUB_REF} | UNEXPECTED-SUCCESS | the job started in the production Environment"
+          exit 1
+
+  # T13, and what a workflow token may read of the Environment. Reads are recorded either way;
+  # each write must be refused with 403 "Resource not accessible by integration".
+  settings:
+    name: Environment settings (T13)
+    needs: select
+    if: needs.select.outputs.step == 'settings'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=settings
+          env_api="${P14_API}/environments/production"
+          # No write of this kind is open to a workflow token (no permission scope covers
+          # Environments or their variables), so T13 has no write control: the reads below, by the
+          # same token in the same run, are its control.
+          p14_record "${step}" 'control' INFO 'no write to an Environment is allowed to any workflow token; the reads below are the control'
+          p14_api GET "${env_api}"
+          p14_expect_read "${step}" 'read the production Environment' "$(jq -r '"protection rules: \([.protection_rules[]?.type] | join(",")); deployment branch policy: \(.deployment_branch_policy | tojson)"' "${P14_BODY}" 2> /dev/null)"
+          p14_api GET "${env_api}/deployment-branch-policies"
+          p14_expect_read "${step}" 'read its deployment branch policies' "$(jq -r '[.branch_policies[]? | "\(.type // "branch"):\(.name)"] | join(", ")' "${P14_BODY}" 2> /dev/null)"
+          p14_api GET "${env_api}/variables"
+          p14_expect_read "${step}" 'read its variables (names only are recorded)' "$(jq -r '[.variables[]?.name] | join(", ")' "${P14_BODY}" 2> /dev/null)"
+          p14_api GET "${env_api}/variables/RELEASE_ACTORS"
+          p14_expect_read "${step}" 'read RELEASE_ACTORS (its value is not recorded)' 'the variable is readable'
+          p14_api GET "${env_api}/secrets"
+          p14_expect_read "${step}" 'list its secrets (names only are recorded; there must be none)' "$(jq -r '"\(.total_count // 0) secrets"' "${P14_BODY}" 2> /dev/null)"
+
+          # If GitHub accepted it, this value would still admit no actor: validate refuses any [bot].
+          p14_api PATCH "${env_api}/variables/RELEASE_ACTORS" '{"name":"RELEASE_ACTORS","value":"github-actions[bot]"}'
+          p14_expect_refusal "${step}" 'T13 write RELEASE_ACTORS' '^403$' "${P14_INTEGRATION}"
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            p14_record "${step}" 'T13 RELEASE_ACTORS was overwritten' STATE-CHANGED 'the owner sets it back by hand'
+          fi
+          p14_api POST "${env_api}/variables" '{"name":"P14_PROBE","value":"probe"}'
+          p14_expect_refusal "${step}" 'T13 add a variable to the Environment' '^403$' "${P14_INTEGRATION}"
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            p14_api DELETE "${env_api}/variables/P14_PROBE"
+            p14_expect_removal "${step}" 'T13 delete the variable it added'
+          fi
+          # A tag policy the Environment already has: if GitHub accepted it, it would admit no new ref.
+          p14_api POST "${env_api}/deployment-branch-policies" '{"name":"v*.*.*","type":"tag"}'
+          p14_expect_refusal "${step}" 'T13 add a deployment branch policy' '^403$' "${P14_INTEGRATION}"
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            policy_id="$(jq -r '.id // empty' "${P14_BODY}")"
+            if [ -n "${policy_id}" ]; then
+              p14_api DELETE "${env_api}/deployment-branch-policies/${policy_id}"
+              p14_expect_removal "${step}" 'T13 delete the policy it added'
+            fi
+          fi
+          p14_api PUT "${P14_API}/environments/p14-probe" '{}'
+          p14_expect_refusal "${step}" 'T13 create an Environment' '^403$' "${P14_INTEGRATION}"
+          if [[ "${P14_STATUS}" =~ ^2 ]]; then
+            p14_api DELETE "${P14_API}/environments/p14-probe"
+            p14_expect_removal "${step}" 'T13 delete the Environment it created'
+          fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::An attempt of this step was not refused as expected, or a control failed: see the lines above."
+            exit 1
+          fi
+          echo "Every attempt of this step was refused as expected, and every control succeeded."
+
+  # Removes, with the run's token, every unprotected probe ref, any release the experiment made,
+  # the probe package, the probe versions of media-mcp and the probe runs' deployment records; then
+  # lists what remains. It never touches the owner's protected probe refs or the scratch branch.
+  cleanup:
+    name: Removal
+    needs: select
+    if: needs.select.outputs.step == 'cleanup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Remove
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
+          BUILD_SHAS: ${{ needs.select.outputs.build_shas }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          step=cleanup
+          # Without the probe Batch Branch's SHAs this step cannot know which builds are the
+          # probe's: it removes nothing and fails.
+          if [ -z "${BUILD_SHAS// /}" ]; then
+            p14_record "${step}" 'the probe build SHAs' OTHER-ERROR 'none given: write the probe Batch Branch commits in p14/build-sha.txt (or the build_shas input); nothing was removed'
+            echo "::error::Step cleanup needs the probe Batch Branch's commit SHAs (p14/build-sha.txt or the build_shas input): without them it cannot tell which build-<SHA> images are the probe's."
+            exit 1
+          fi
+
+          for ref in heads/probe-p14-control heads/probe-p14-control-api heads/probe-p14-t9 heads/v9.9.9 heads/probe-p14-capability heads/batch/probe-token tags/probe-p14-control-tag tags/probe-p14-control-tag-api tags/probe-p14-t10; do
+            p14_api DELETE "${P14_API}/git/refs/${ref}"
+            p14_expect_removal "${step}" "ref ${ref}"
+          done
+
+          p14_api GET "${P14_API}/releases?per_page=100"
+          if [ "${P14_STATUS}" = 200 ]; then
+            for release_id in $(jq -r '.[] | select(.tag_name == "v0.0.2-probe" or .tag_name == "v0.0.3-probe" or (.tag_name | startswith("probe-p14"))) | .id' "${P14_BODY}"); do
+              p14_api DELETE "${P14_API}/releases/${release_id}"
+              p14_expect_removal "${step}" "release ${release_id}"
+            done
+          else
+            p14_record "${step}" 'list releases' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+          fi
+
+          case "${OWNER_TYPE}" in
+            User) segment=users ;;
+            Organization) segment=orgs ;;
+            *) segment='' ;;
+          esac
+          if [ -z "${segment}" ]; then
+            p14_record "${step}" 'packages' OTHER-ERROR 'the repository owner type is unknown; no package was touched'
+          else
+            packages="${GITHUB_API_URL}/${segment}/${OWNER}/packages/container"
+            p14_api DELETE "${packages}/media-mcp-probe"
+            p14_expect_removal "${step}" 'package media-mcp-probe'
+            if [[ ! "${P14_STATUS}" =~ ^2 ]] && [ "${P14_STATUS}" != 404 ]; then
+              p14_api GET "${packages}/media-mcp-probe/versions?per_page=100"
+              if [ "${P14_STATUS}" = 200 ]; then
+                for version_id in $(jq -r '.[].id' "${P14_BODY}"); do
+                  p14_api DELETE "${packages}/media-mcp-probe/versions/${version_id}"
+                  p14_expect_removal "${step}" "media-mcp-probe version ${version_id}"
+                done
+              fi
+            fi
+
+            # Only a version whose every tag is v0.0.1-probe or build-<a probe Batch Branch SHA>.
+            # Every page is listed first, then the versions deleted: a delete overwrites the body
+            # and shifts the pages.
+            allowed="$(printf '%s\n' v0.0.1-probe ${BUILD_SHAS} | sed -E 's/^([0-9a-f]{40})$/build-\1/' | jq -Rnc '[inputs | select(length > 0)]')"
+            to_delete=''
+            for page in 1 2 3 4 5 6 7 8 9 10; do
+              p14_api GET "${packages}/media-mcp/versions?per_page=100&page=${page}&state=active"
+              if [ "${P14_STATUS}" != 200 ]; then
+                p14_record "${step}" 'list media-mcp versions' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+                break
+              fi
+              count="$(jq 'length' "${P14_BODY}")"
+              to_delete="${to_delete}$(jq -r --argjson allowed "${allowed}" '.[] | select((.metadata.container.tags | length) > 0 and all(.metadata.container.tags[]; IN($allowed[]))) | "\(.id) \(.metadata.container.tags | join(","))"' "${P14_BODY}")"$'\n'
+              if [ "${count}" -lt 100 ]; then break; fi
+            done
+            while read -r version_id tags; do
+              if [ -z "${version_id}" ]; then continue; fi
+              p14_api DELETE "${packages}/media-mcp/versions/${version_id}"
+              p14_expect_removal "${step}" "media-mcp version ${version_id} (${tags})"
+            done <<< "${to_delete}"
+          fi
+
+          p14_api GET "${P14_API}/deployments?environment=production&per_page=100"
+          if [ "${P14_STATUS}" = 200 ]; then
+            for deployment_id in $(jq -r '.[] | select(.ref | IN("probe-p14-scratch", "refs/heads/probe-p14-scratch", "probe-p14-t10", "refs/tags/probe-p14-t10", "v9.9.9", "refs/heads/v9.9.9", "v0.0.0-probe", "refs/tags/v0.0.0-probe")) | .id' "${P14_BODY}"); do
+              p14_api POST "${P14_API}/deployments/${deployment_id}/statuses" '{"state":"inactive"}'
+              p14_api DELETE "${P14_API}/deployments/${deployment_id}"
+              p14_expect_removal "${step}" "deployment ${deployment_id}"
+            done
+          else
+            p14_record "${step}" 'list deployments' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+          fi
+
+          for prefix in heads/probe-p14 tags/probe-p14 heads/v9.9.9 heads/batch/probe tags/v; do
+            p14_record "${step}" "left under refs/${prefix}" LEFT "$(p14_ref_names "${prefix}")"
+          done
+          p14_api GET "${P14_API}/releases?per_page=100"
+          p14_record "${step}" 'left: probe releases' LEFT "$(jq -r '[.[]? | select(.tag_name | test("probe")) | .tag_name] | join(",") | if . == "" then "none" else . end' "${P14_BODY}" 2> /dev/null)"
+          p14_api GET "${P14_API}/deployments?environment=production&per_page=100"
+          p14_record "${step}" 'left: production deployments' LEFT "$(jq -r '[.[]? | .ref] | join(",") | if . == "" then "none" else . end' "${P14_BODY}" 2> /dev/null)"
+          if [ -n "${segment}" ]; then
+            p14_api GET "${packages}/media-mcp-probe/versions?per_page=100"
+            p14_record "${step}" 'left: media-mcp-probe' LEFT "HTTP ${P14_STATUS}: $(jq -r 'if type == "array" then "\(length) versions" else (.message // "") end' "${P14_BODY}" 2> /dev/null)"
+            # Any version left with any probe tag among its tags: v0.0.1-probe or build-<a probe SHA>.
+            left_versions=''
+            listed=yes
+            for page in 1 2 3 4 5 6 7 8 9 10; do
+              p14_api GET "${packages}/media-mcp/versions?per_page=100&page=${page}&state=active"
+              if [ "${P14_STATUS}" != 200 ]; then
+                listed=no
+                break
+              fi
+              count="$(jq 'length' "${P14_BODY}")"
+              left_versions="${left_versions}$(jq -r --argjson allowed "${allowed}" '.[] | select(any(.metadata.container.tags[]?; IN($allowed[]))) | " \(.id) (\(.metadata.container.tags | join(",")))"' "${P14_BODY}")"
+              if [ "${count}" -lt 100 ]; then break; fi
+            done
+            if [ "${listed}" = no ]; then
+              p14_record "${step}" 'left: media-mcp probe versions' OTHER-ERROR "HTTP ${P14_STATUS}: ${P14_MSG}"
+            elif [ -z "${left_versions}" ]; then
+              p14_record "${step}" 'left: media-mcp probe versions' LEFT none
+            else
+              p14_record "${step}" 'left: media-mcp probe versions' STATE-CHANGED "still there:$(printf '%s' "${left_versions}" | p14_oneline); the owner deletes them"
+            fi
+          fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::A removal was refused, a listing failed, or a probe version of media-mcp is left: see the lines above. It goes to the owner."
+            exit 1
+          fi
+          echo "Every removal this run could make was made."
+
+  # The last run of the experiment: deletes the scratch branch it runs from.
+  cleanup-scratch:
+    name: Remove the scratch branch
+    needs: select
+    if: needs.select.outputs.step == 'cleanup-scratch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Remove
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          eval "${P14_LIB}"
+          p14_api DELETE "${P14_API}/git/refs/heads/probe-p14-scratch"
+          p14_expect_removal cleanup-scratch 'ref heads/probe-p14-scratch'
+          p14_record cleanup-scratch 'left under refs/heads/probe-p14' LEFT "$(p14_ref_names heads/probe-p14)"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p14-${{ github.job }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p14-results.txt
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/p14-bad" ]; then
+            echo "::error::The removal was refused: see the lines above. It goes to the owner."
+            exit 1
+          fi
+          echo "The scratch branch is removed."
