@@ -184,3 +184,5 @@ D14 = A. The owner's target: real projects that can earn income; 10 to 20 times 
 The owner asked what the session's objective was. The two threads were recalled (Machinery; Harness and Web App); the golden path and test apps were a detour needed for version 1's finish line; the Web App was untouched. The owner brought the factory's own design (Phases, states, roles, skills) back into scope, and chose to design it before the Web App (the Web App shows what it designs). Phases: chapter 11 of the book, D15 open.
 
 | D15 | The Phases | New map (Discovery, Planning with Decomposition inside, Delivery, Release, Feedback; Repair outside product runs); old five without owner gates | Open | |
+
+D15 = A. The owner redesigned the Pit Stop: every agent writes findings to the friction inbox when its job ends; the Manager triages the inbox at a Release boundary and forwards findings as GitHub issues to the factory's repository, or drops them; the factory's repository is built the traditional way (an agent, context files, skills), not with the factory. D16 open: whether the Manager files the issues itself.

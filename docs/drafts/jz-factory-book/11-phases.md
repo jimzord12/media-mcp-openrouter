@@ -1,8 +1,8 @@
 ---
 chapter: 11
 title: Phases
-status: proposed
-decisions: [D15]
+status: agreed
+decisions: [D15, D16]
 updated: 2026-12-08
 ---
 
@@ -44,13 +44,32 @@ flowchart LR
 | Spec Sign-off and Milestone Map Sign-off by the owner | Approved by the Manager after an agent review | The user approved the Product Brief; the rest is technical |
 | Decomposition, a Phase of its own | A Stage at the end of Planning | Without an owner gate, it is one more Stage, not a hand-over |
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Kept in spirit, to be slimmed in the Stages pass | The Stages that catch defects stay; the ones that only coordinate shrink |
-| A Pit Stop and Repair after every Milestone, inside the product's run | **Not inside a product's run.** Friction is recorded to HQ; repairs happen in the factory's own repository, between runs | A product run never pauses to repair the factory; the factory is a shared package |
+| A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
 | Deploy Approval by the owner | The Manager deploys, by the user's autonomy setting | The user set it at init |
 | Feedback from signal lists | Version 1: the user's comments after the demo. Monitoring comes later | Start simple |
+
+### Friction: from a run to the factory's repository
+
+```mermaid
+flowchart LR
+    A["Every agent, when its job ends"] -->|"a Friction Report"| I["Friction inbox (in the run's records)"]
+    I -->|"end of each Release"| T["Manager: Friction Triage"]
+    T -->|"forward"| G["GitHub issue in the factory's repository"]
+    T -->|"drop, with a reason"| L["Logged in the run's records"]
+    G --> F["The factory's maintainers fix it there"]
+```
+
+- **Who writes:** every agent (Manager, Team leads, Engineers) writes its findings to the friction inbox when its job ends, as today.
+- **When it is triaged:** once, at the end of each Release, when every Milestone's friction is in. Never mid-run.
+- **Triage:** the Manager reads each report, checks it, merges duplicates, and searches the factory's open issues first (a match gets a comment, not a new issue).
+- **Forward or drop (D16):** open.
+- **Nothing private leaves the product:** an issue describes the factory's problem in general terms, with no product code, names, data or secrets. The product repository is private; the factory's may not be.
+- **How the factory itself is built:** not with the factory. Its repository is worked on the traditional way, with an agent, context files and skills. That avoids the factory repairing itself with itself.
 
 ## Why this and not something else
 
 - **Keep the old five Phases and only remove the owner gates**: less change, but Decomposition stays a separate hand-over with nothing to hand over to, and Planning would keep Stages (Option Shaping, Stack Choice) whose only job was to ask the owner.
+- **Friction Triage at the start of a Release** instead: the Release's own friction would then wait a whole batch.
 - **Repair inside the run** made sense when one project and its factory lived in the same repository. With the factory as a package, fixing it mid-run would change the tool for every project.
 
 ## Example
