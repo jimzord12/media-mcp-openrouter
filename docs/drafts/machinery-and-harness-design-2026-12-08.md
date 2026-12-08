@@ -178,3 +178,9 @@ The owner asked the co-founder to be strict about version 1: they tend to leave 
 ### Seventh round, 8 December 2026
 
 D14 = A. The owner's target: real projects that can earn income; 10 to 20 times faster than working alone, 3 to 5 (ideally 5) times faster than with Claude Code and skills at the monitor; the owner's role is product owner, not developer. The owner then withdrew a set of ideas about the interview (its length, manner and an owner profile), because they would make the system more rigid: the factory's Phases, states, roles, skills and the interview are discussed later, when the time is right. Not recorded in the book.
+
+### Eighth round, 8 December 2026: realignment
+
+The owner asked what the session's objective was. The two threads were recalled (Machinery; Harness and Web App); the golden path and test apps were a detour needed for version 1's finish line; the Web App was untouched. The owner brought the factory's own design (Phases, states, roles, skills) back into scope, and chose to design it before the Web App (the Web App shows what it designs). Phases: chapter 11 of the book, D15 open.
+
+| D15 | The Phases | New map (Discovery, Planning with Decomposition inside, Delivery, Release, Feedback; Repair outside product runs); old five without owner gates | Open | |

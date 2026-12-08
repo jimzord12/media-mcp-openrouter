@@ -20,5 +20,5 @@ Each moves into a chapter once decided.
 | Codex hooks | After version 1 (chapter 9) |
 | Moving to option B | After version 1 (chapter 9) |
 | Public product repositories | After version 1 (chapter 9) |
-| The factory's own design: Phases, states, roles, skills, the interview | Deferred by the owner on 8 December 2026, to keep the factory from growing rigid |
+| The factory's own design: Phases, states, roles, skills, the interview | Back in scope (8 December 2026): Phases first (chapter 11), then states, roles, skills; the Web App after them |
 | What stays of the first factory | It was a spike; its roles, Phases and Stages may change completely |
