@@ -1,8 +1,8 @@
 ---
 chapter: 9
 title: Version 1 scope
-status: proposed
-decisions: [D7]
+status: agreed
+decisions: [D7, D8]
 updated: 2026-12-08
 ---
 
@@ -16,7 +16,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 **The rule.** A feature is in version 1 only if the factory cannot take an app from init to deployed without it. Everything else waits until version 1 has been **built and tested on at least 2 apps**. Good ideas are not lost: they go to the Later list below, with what we already know about them.
 
-**The finish line (D7, proposed).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to deployed**, unattended after the sittings: one small (weekend size) and one medium (2 to 4 weeks of a senior developer).
+**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to deployed**, unattended after the sittings: one small (weekend size) and one medium (2 to 4 weeks of a senior developer). The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more.
 
 ### In version 1
 

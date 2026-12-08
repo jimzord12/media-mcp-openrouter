@@ -10,6 +10,7 @@ One row per decision. Chapters cite these numbers. The conversation behind each 
 | D4 | 8 Dec 2026 | How do factory units map to Herdr? | Workspace per Release Batch, Tab per Milestone; Workspace per product, Tab per Release Batch | Workspace per Release Batch, Tab per Milestone, Pane per agent (Engineers too) | [4](04-running-agents.md) |
 | D5 | 8 Dec 2026 | Is `jzf step finish` the only way to commit on a factory branch? | Yes, Git hooks refuse others; no, a check reports drift | Yes | [6](06-reporting-and-enforcement.md) |
 | D6 | 8 Dec 2026 | What does the user approve before leaving the first sitting? | Nothing; a one-page Product Brief; the full spec | The one-page Product Brief | [8](08-lifecycle.md) |
-| D7 | 8 Dec 2026 | Where is version 1's line? | See chapter 9 | Open | [9](09-version-1-scope.md) |
+| D7 | 8 Dec 2026 | Where is version 1's line? | Two greenfield apps with the cuts of chapter 9; the same with items moved back; one app | Two greenfield web apps, one small and one medium, from init to deployed, with the cuts of chapter 9 | [9](09-version-1-scope.md) |
+| D8 | 8 Dec 2026 | Which two apps does version 1 build? | The owner's own two ideas; the co-founder's two suggestions | Open | [10](10-golden-path.md) |
 
 Also settled, without a numbered decision: the tick is a Step (one commit and push each); engines are set per Phase and Stage with an optional role override, not per Step; the Manager is started with a Release Batch; the walking skeleton comes first; the interview researches on the web; the user is told to expect a second sitting during the walking skeleton; ideas that are not needed for version 1 wait until version 1 has been built and tested on at least 2 apps.
