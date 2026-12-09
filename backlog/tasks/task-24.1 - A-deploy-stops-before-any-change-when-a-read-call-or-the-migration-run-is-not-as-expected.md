@@ -3,9 +3,10 @@ id: TASK-24.1
 title: >-
   A deploy stops before any change when a read call or the migration run is not
   as expected
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
+updated_date: '2026-12-09T13:02:24Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -28,3 +29,9 @@ Way: Contract First. Way Signals: 1 yes (the script's CLI, env names and output 
 - [ ] #4 The migration run starts on the new digest with node dist/db/migrate.js and is polled for at most 10 minutes; FAILED, any other status, or the timeout stops the run with no service update call made. Proof: the same test with an injected clock
 - [ ] #5 The output never holds a response or error body, a token, an ID or the origin. Proof: the same test, marker strings in every mocked body and ID
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 280af93895965cdf4793a5e923f52388099c6e73, 2026-12-09T13:02:24Z.
+<!-- SECTION:NOTES:END -->
