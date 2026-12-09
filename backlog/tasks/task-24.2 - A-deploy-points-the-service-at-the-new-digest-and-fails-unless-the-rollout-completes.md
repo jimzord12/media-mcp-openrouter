@@ -3,9 +3,10 @@ id: TASK-24.2
 title: >-
   A deploy points the service at the new digest and fails unless the rollout
   completes
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
+updated_date: '2026-12-09T13:21:31Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -27,3 +28,9 @@ Way: Contract First. Way Signals: 1 yes (extends 24.1's script interface); 2 yes
 - [ ] #3 The rollout is polled for at most 10 minutes: COMPLETED passes, FAILED or the timeout fails the run. Proof: the same test with an injected clock
 - [ ] #4 No body, token or ID is printed on any of these paths. Proof: the same test, marker strings
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 8cfc0c5333fd229fb1300632e2596bb65bda6eb3, 2026-12-09T13:21:31Z.
+<!-- SECTION:NOTES:END -->
