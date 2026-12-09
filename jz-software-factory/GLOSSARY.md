@@ -111,7 +111,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Draft Spec | What Spec Writing produces: a spec in which every success criterion can be tested, not yet approved. |
 | Spec Approval | The Stage of Planning in which a fresh Reviewer looks for gaps and criteria that cannot be tested, and then the approver says yes. |
 | Approval Round Limit | How many Rounds Spec Approval or Milestone Map Approval runs before the Manager decides whether more run. |
-| Approval Round Ceiling | The most Rounds Spec Approval or Milestone Map Approval runs in all. |
+| Approval Round Ceiling | The most Rounds Spec Approval or Milestone Map Approval runs without the owner. |
 | Approved Spec | What Planning produces: one spec file in the repository, with the approver's explicit yes. |
 
 ## Decomposition
