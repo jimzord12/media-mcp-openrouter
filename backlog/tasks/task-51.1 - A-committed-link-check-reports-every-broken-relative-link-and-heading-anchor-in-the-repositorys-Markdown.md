@@ -3,9 +3,10 @@ id: TASK-51.1
 title: >-
   A committed link check reports every broken relative link and heading anchor
   in the repository's Markdown
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T21:37:06Z'
+updated_date: '2026-12-09T21:38:16Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -26,3 +27,9 @@ Order TASK-37. Files: scripts/check-links.mjs, tests/check-links.test.mjs (and f
 - [ ] #4 It checks the Markdown files Git tracks in the repository, by default from the repository root. Proof: tests/check-links.test.mjs on a temporary Git repository
 - [ ] #5 Run on this repository at the Milestone's last commit it exits 0. Proof: node scripts/check-links.mjs at the root
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 21f9f75, 2026-12-09T21:38Z.
+<!-- SECTION:NOTES:END -->
