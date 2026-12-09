@@ -3,9 +3,10 @@ id: TASK-40
 title: >-
   Machinery Improvement Order: Scope CLAUDE.md's PowerShell rule to the owner's
   Windows machine
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:47Z'
+updated_date: '2026-12-09T11:53:01Z'
 labels:
   - machinery-improvement-order
 dependencies: []

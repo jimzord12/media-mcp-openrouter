@@ -3,9 +3,10 @@ id: TASK-29
 title: >-
   Machinery Improvement Order: Say that a cloud session cannot build the service
   image
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:44Z'
+updated_date: '2026-12-09T11:53:01Z'
 labels:
   - machinery-improvement-order
 dependencies: []

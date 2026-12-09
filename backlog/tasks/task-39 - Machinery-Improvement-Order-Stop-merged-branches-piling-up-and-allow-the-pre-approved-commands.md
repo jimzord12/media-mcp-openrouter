@@ -3,9 +3,10 @@ id: TASK-39
 title: >-
   Machinery Improvement Order: Stop merged branches piling up and allow the
   pre-approved commands
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:46Z'
+updated_date: '2026-12-09T11:53:02Z'
 labels:
   - machinery-improvement-order
 dependencies: []
