@@ -3,10 +3,10 @@ id: TASK-50
 title: >-
   Repair Milestone 1 of the second Pit Stop: tools run as the project installs
   them
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T20:59:51Z'
-updated_date: '2026-12-09T21:34:08Z'
+updated_date: '2026-12-09T21:35:48Z'
 labels: []
 dependencies: []
 ordinal: 75000

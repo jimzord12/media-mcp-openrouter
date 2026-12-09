@@ -1,9 +1,10 @@
 ---
 id: TASK-50.3
 title: Every shell of a cloud session finds Node 26 (TASK-46)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09T21:02:03Z'
+updated_date: '2026-12-09T21:35:48Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-50

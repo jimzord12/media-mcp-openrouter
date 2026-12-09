@@ -1,9 +1,10 @@
 ---
 id: TASK-50.2
 title: The conventions say how a skill is added (TASK-38)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09T21:02:02Z'
+updated_date: '2026-12-09T21:35:47Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-50

@@ -1,6 +1,6 @@
 # Adding a skill with skills@latest rewrites skills-lock.json
 
-- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-38
+- **State:** Closed, fixed by Repair Milestone 1 of the second Pit Stop (TASK-50, PR #84): its Behaviour Check proved the change
 - **Written by:** Manager, from the Solutions Architect's message, side work during Planning of batch v1-shared-service, 2026-12-07
 - **Seen again:** 2026-12-07, Solutions Architect, Spec Writing of batch v1-shared-service. The pinned restore, `npx --yes skills@1.5.0 experimental_install`, also changed one line of `skills-lock.json`, which the Solutions Architect reverted.
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0

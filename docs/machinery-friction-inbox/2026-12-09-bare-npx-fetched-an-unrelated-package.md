@@ -1,6 +1,6 @@
 # A bare `npx biome` fetched and ran an unrelated npm package
 
-- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 2); Machinery Improvement Order TASK-45
+- **State:** Watching: Repair Milestone 1 of the second Pit Stop (TASK-50, PR #84) changed the conventions; Proven by Observation (Manager decision 62), so the next Milestones' Engineer and Reviewer transcripts settle it at the next Pit Stop
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-43), 2026-12-09, from a Behaviour Check run's report
 - **Ratings (Pit Stop after Milestone 2):** Impact Critical, Complexity Small, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 2):** card 1 of 5; the Manager recommends Fix Now

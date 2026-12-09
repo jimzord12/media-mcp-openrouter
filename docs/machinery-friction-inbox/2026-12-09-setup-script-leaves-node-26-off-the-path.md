@@ -1,6 +1,6 @@
 # The environment's setup script leaves Node 26 off the PATH of the Bash tool
 
-- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 2); Machinery Improvement Order TASK-46
+- **State:** Watching: Repair Milestone 1 of the second Pit Stop (TASK-50, PR #84) replaced the setup script, on the owner's approval, and the mechanics say how to check it; Proven by Observation, so `node --version` in a plain Bash call of the next new session settles it at the next Pit Stop
 - **Written by:** Manager, Inbox Reading of the Pit Stop after Milestone 2 of batch v1-shared-service, 2026-12-09, from the "Seen again" line of [the report on an unprepared cloud checkout](2026-12-06-cloud-session-checkout-not-set-up.md)
 - **Ratings (Pit Stop after Milestone 2):** Impact Major, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 2):** card 2 of 5; the Manager recommends Fix Now
