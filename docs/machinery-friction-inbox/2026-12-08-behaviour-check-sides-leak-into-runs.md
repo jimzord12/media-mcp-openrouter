@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-42), 2026-12-08
+- **Ratings (Pit Stop after Milestone 2):** Impact Major, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 2):** card 3 of 5; the Manager recommends Fix Now
 
 ## What happened
 

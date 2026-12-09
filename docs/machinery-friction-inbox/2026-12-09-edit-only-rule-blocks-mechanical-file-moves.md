@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Team lead, Milestone 2 of batch v1-shared-service (TASK-24), 2026-12-09, in Harden, from the Polisher's report
+- **Ratings (Pit Stop after Milestone 2):** Impact Major, Complexity Small, Risk High. Skips: 0
+- **Triage Card (Pit Stop after Milestone 2):** card 5 of 5; the Manager recommends Schedule
 
 ## What happened
 
