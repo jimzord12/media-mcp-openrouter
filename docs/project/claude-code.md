@@ -27,22 +27,26 @@ A session loads the profiles of its checkout once, when it starts. A profile cha
 
 ## In a cloud session
 
-When the Manager runs in a Claude Code cloud session, these steps run differently from the table above. Every other step runs as the table says.
+When a session runs in a Claude Code cloud session, these steps run differently from the table above. Every other step runs as the table says.
 
 | Factory step | In a cloud session |
 |---|---|
-| Milestone Briefing and Repair Briefing: the Manager starts a Team lead in a worktree of its own | The Claude Code Remote tool `create_session`, with the repository as `source_url`, the Batch Branch as `source_revision`, the project's environment as `environment_id` (see [The cloud environment](#the-cloud-environment)), the brief as `prompt`, and the `team-lead` profile's `model` and `effort`, read from the front matter of `.claude/agents/team-lead.md`. A session started this way gets no profile, so the prompt names the role and has the session read and follow `.claude/agents/team-lead.md` and its role file, `jz-software-factory/roles/team-lead.md`. Not the Agent tool: an agent started with the Agent tool has no Agent tool of its own, so it could start no agent. The new session's checkout stands for the Team lead's worktree. There it cuts the Milestone's branch, or a successor checks it out, and sets the checkout up, as the Milestone Briefing row above says, except for what the environment has already done. `create_session` returns the Team lead's session ID. |
+| Milestone Briefing and Repair Briefing: the Manager starts a Team lead in a worktree of its own | The Claude Code Remote tool `create_session`, with the repository as `source_url`, the Batch Branch as `source_revision`, the project's environment as `environment_id` (see [The cloud environment](#the-cloud-environment)), the brief as `prompt`, and the `model` and `effort` from the front matter of `.claude/agents/team-lead.md`. Not the Agent tool, whose agents can start no agent. A session started this way gets no profile, so the prompt names the role and has the session read and follow that profile and its role file, `jz-software-factory/roles/team-lead.md`. The new session's checkout stands for the Team lead's worktree: there it cuts the Milestone's branch, or a successor checks it out, and sets the checkout up as the Milestone Briefing row above says, except for what the environment has already done. `create_session` returns the Team lead's session ID. |
 | A Team lead sends a question up to the Manager | The Claude Code Remote tool `send_message` with `session_id: "@parent"`, which reaches the session that created it. It then goes on as the row above says. |
 | The Manager answers a Team lead, or tells it something | `send_message` with `session_id:` the Team lead's session ID. |
 | Receive an agent's report, from the Team lead | No call returns the Team lead's report between sessions. The Team lead sends each report, READY, CLEANED UP and its others, with `send_message` and `session_id: "@parent"`. |
 | Receive a message from the other session | A message arrives as a notification, which the receiver reads with `ReadNotifications`. |
 | A Team lead's succession | Once the outgoing Team lead has pushed, the Manager archives its session with the Claude Code Remote tool `archive_session`. The successor is a new session, started as in Milestone Briefing above. No worktree is shared, so none is removed. |
-| [Pull Request Merge](../../jz-software-factory/phases/delivery.md#pull-request-merge): delete the Milestone's remote branch, and [Batch Branch Merge](../../jz-software-factory/phases/release.md#batch-branch-merge): delete the Batch Branch | A cloud session cannot delete a remote branch (see [On GitHub](#on-github)), so the Manager puts the branch with the other refused steps, for the owner. Where the repository deletes head branches on merge, there is nothing to put. |
+| [Pull Request Merge](../../jz-software-factory/phases/delivery.md#pull-request-merge): delete the Milestone's remote branch, and [Batch Branch Merge](../../jz-software-factory/phases/release.md#batch-branch-merge): delete the Batch Branch | A cloud session cannot delete a remote branch, so the Manager takes its deletion to the owner, as [On GitHub](#on-github) says; Cleanup Verification does not count it as left. Where the repository deletes head branches on merge, there is nothing to take. |
 | Cleanup Verification: let the Team lead go | The Team lead's session has a machine of its own, so the Manager lists the branches with `git fetch --prune origin` and `git branch --all`. In place of removing a worktree the harness created, it archives the Team lead's session with `archive_session`, which releases that machine and every worktree on it. |
 
-The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through a web-fetch agent instead. It has also refused `git push --force-with-lease` of a branch whose pull request was squash-merged: merge the remote branch in and push without force instead.
+No brief written for a cloud session asks for the service image to be built or for [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong) to run, not even on condition that Docker answers. A cloud session cannot do either: Docker Hub refuses its anonymous pull of the base image, and the build container does not trust the session's TLS-intercepting proxy. The image is checked by the `Build image` job of the Release workflow, which runs on GitHub's runner on each push to a Batch Branch. So a Dockerfile change gets its image check only once it is merged into the Batch Branch; `ci.yml` builds no image. The Compose smoke test runs in a session on the owner's machine, through the Manager.
 
-A cloud session cannot build the service image or run [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong): Docker Hub refuses its anonymous pull of the base image, the build container does not trust the session's TLS-intercepting proxy, and the Docker daemon is not running and does not survive a restart of the session's machine. So the Docker check of [the local setup checks](../CONVENTIONS.md#local-setup-checks) does not apply there, and no brief written for a cloud session asks for either, not even on condition that Docker answers: the image is checked by the `Build image` job of the Release workflow, which runs on GitHub's runner on each push to a Batch Branch, so a Dockerfile change gets its image check only once it is merged into the Batch Branch (`ci.yml` builds no image). The Compose smoke test runs in a session on the owner's machine, through the Manager.
+The Docker check of [the local setup checks](../CONVENTIONS.md#local-setup-checks) does not apply in a cloud session either: the Docker daemon is not running when the session starts. The daemon is started by hand only for the integration tests' disposable PostgreSQL 18 (`TEST_DATABASE_URL`): `nohup dockerd > <a log file of the session's own> 2>&1 &`. Then `docker info` must answer. Then the database is started as [the README](../../README.md#run-the-shared-service) says, with the `postgres:18` image. If Docker Hub refuses that pull, the integration tests go to the Manager. The daemon does not survive a restart of the session's machine, so after one it is started again.
+
+### What auto mode refuses
+
+The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It has also refused `git push --force-with-lease` of a branch whose pull request was squash-merged: merge the remote branch in and push without force instead.
 
 ### The cloud environment
 
@@ -64,24 +68,26 @@ Still done by hand:
 
 The setup script is a setting of the environment, not a file in the repository. It is changed in the Claude app, under Settings, Environments, or proposed from a session with the Claude Code Remote tool `update_environment`, which the owner approves.
 
-The environment's network is limited to the package registries, the MCP servers and a list of named hosts. A page on a host not listed is read through a web-fetch agent, as [the `curl` line above](#in-a-cloud-session) says.
+The environment's network is limited to the package registries, the MCP servers and a list of named hosts. A page on a host not listed is read through a `web-fetch` agent, as [What auto mode refuses](#what-auto-mode-refuses) says.
 
 ### On GitHub
 
 A cloud session reaches GitHub through a proxy that allows only part of what the factory's steps need.
 
 - **Works:**
-  - `gh api` (REST) only: reading pull requests, their checks, workflow runs and job logs; opening a pull request and merging one. A pull request is opened with `gh api repos/<owner>/<repo>/pulls -f title=<title> -f head=<branch> -f base=<Batch Branch> -F body=@<file>`, in place of `gh pr create`.
+  - `gh api` (REST) only: reading pull requests, their checks, workflow runs and job logs; reading rulesets and their rule suites (`rulesets/rule-suites`); opening a pull request and merging one. A pull request is opened with `gh api repos/<owner>/<repo>/pulls -f title=<title> -f head=<branch> -f base=<Batch Branch> -F body=@<file>`, in place of `gh pr create`.
   - Pushing branches with `git push`.
-  - Re-running a run's failed jobs: `gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/rerun-failed-jobs`.
+  - Starting a workflow by `workflow_dispatch`: `gh api -X POST repos/<owner>/<repo>/actions/workflows/<file>/dispatches -f ref=<branch or tag>`, which answers HTTP 204.
 - **Refused:**
   - `gh pr`, `gh issue` and the other porcelain commands, and GraphQL.
   - Deleting a remote branch, by `git push --delete` or by the API.
+  - Pushing or deleting a tag, by `git push` or by the API.
+  - Creating a ref through the API.
   - Writes under `check-runs` and `check-suites`.
-  - The secrets path under `actions/`.
-- **Not yet tried from a cloud session:** pushing a tag, starting a workflow by `workflow_dispatch`, and reading rulesets and Environments.
+  - Reading Environments, Actions variables and user packages, and the secrets path under `actions/`.
+- **Not yet tried from a cloud session:** re-running a run's failed jobs, `gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/rerun-failed-jobs`.
 
-A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. The Release Engineer's tag push in [Deploy Approval](../../jz-software-factory/phases/release.md#deploy-approval), and any workflow it starts, are such steps.
+A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. In [Deploy Approval](../../jz-software-factory/phases/release.md#deploy-approval), the Release Engineer's tag push is refused, so it is done on the owner's machine; a workflow it starts by `workflow_dispatch` works from the cloud session.
 
 ## Limits
 

@@ -122,7 +122,7 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 - The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
 - Codex loads the `.codex/` folder only when the project is trusted in Codex. Without it, spawn a general agent and pass the profile's body from `.claude/agents/<name>.md` as its brief.
 - A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `reviewer`, limits its writing in Codex by its instructions alone.
-- A profile that runs commands lists both `PowerShell` and `Bash` in its tools, because the owner's machine is Windows and a Claude Code cloud session is Linux.
+- A profile whose `tools:` line names a shell names both `PowerShell` and `Bash`, because the owner's machine is Windows and a Claude Code cloud session is Linux. A profile with no `tools:` line gets every tool.
 
 #### Roles and profiles
 
