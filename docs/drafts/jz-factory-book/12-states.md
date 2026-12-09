@@ -3,7 +3,7 @@ chapter: 12
 title: States
 status: agreed
 decisions: [D17]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 12. States

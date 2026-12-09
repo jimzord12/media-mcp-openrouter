@@ -3,7 +3,7 @@ chapter: 6
 title: Reporting and enforcement
 status: agreed
 decisions: [D5]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 6. Reporting and enforcement
@@ -23,7 +23,7 @@ Four layers, from soft to hard:
 | 3 | **Engine gate** | A Claude Code Stop hook will not let the agent end its turn while its Step is open, and names the command to run, with a retry cap | Claude Code; Codex to be checked |
 | 4 | **Watchdog** | HQ sees in Herdr that a pane went idle with no `finish`, prompts that agent once, then marks it red in the Web App | Any engine |
 
-Three sources feed HQ, near real time:
+Four sources feed HQ, near real time:
 
 | Source | Tells HQ | Kind |
 |---|---|---|

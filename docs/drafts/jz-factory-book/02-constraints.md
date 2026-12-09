@@ -3,7 +3,7 @@ chapter: 2
 title: Constraints
 status: agreed
 decisions: [D1]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 2. Constraints

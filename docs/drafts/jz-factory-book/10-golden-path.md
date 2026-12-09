@@ -31,6 +31,7 @@ flowchart LR
 ```
 
 - One repository, pnpm workspaces: `apps/web` (Next.js), `apps/api` (Hono), `packages/shared` (Zod schemas and types), `packages/db` (Drizzle schema, used by the service only).
+- Migrations: Drizzle Kit's migrations run in the Vercel build command, against the deploy's Neon database (a Neon branch for a preview), so every deploy, slice 1's included, has its tables. Forward-only (chapter 16).
 - The boundary: only the service touches the database and external APIs, and only the service holds business rules.
 - Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `app/api/[[...route]]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service stays a separate workspace package, so it can move to its own host later without a rewrite. To prove in the walking skeleton.
 

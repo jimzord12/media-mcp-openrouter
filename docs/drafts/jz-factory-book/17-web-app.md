@@ -25,7 +25,7 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | View | Answers | Shows | Writes |
 |---|---|---|---|
 | **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today | |
-| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; a box for demo comments | Answers, comments |
+| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; the Brief Approval (when Discovery ran from the phone) and, in Strict mode, Deploy Approvals; a box for demo comments and a "Start next batch" button | Answers, comments |
 | **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, engine, time, tokens, commit and findings | |
 | **Agents** | Who is working now? | Each live agent: role, engine and model, state from Herdr, its Step, how long, tokens; **Peek**: the last lines of its pane | |
 | **Decisions** | What was decided without me? | The Manager's decision log: what, where, options, choice, why | |

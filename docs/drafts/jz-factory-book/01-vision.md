@@ -3,7 +3,7 @@ chapter: 1
 title: Vision
 status: agreed
 decisions: []
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 1. Vision

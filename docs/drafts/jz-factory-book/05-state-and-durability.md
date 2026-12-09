@@ -3,7 +3,7 @@ chapter: 5
 title: State and durability
 status: agreed
 decisions: [D3]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 5. State and durability

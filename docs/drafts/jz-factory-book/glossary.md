@@ -54,6 +54,8 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Pushover | The notification service that tells the user when they are needed, or a release is live |
 | Tailscale | The private network through which the user's phone reaches the Web App |
 | Cut Check | The machine check of a Milestone's Task cut against the Task rules |
+| Map Check | The machine check of a Milestone Map: every spec section belongs to a Milestone, and each Milestone is within the size limits |
+| `jzf resume` | Continues a Discovery begun in a cloud session on the factory's machine |
 | Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion |
 | Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) |
 | Ambition | An Init answer (hobby, side project, business) that sets the interview's depth |
