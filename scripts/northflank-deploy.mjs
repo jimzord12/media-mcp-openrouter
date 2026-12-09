@@ -1,0 +1,353 @@
+// Deploys a release to Northflank: the deploy job of release.yml runs it. In mode deploy it reads
+// the service, the job and every page of the job's runs; refuses while a migration run is still
+// active; prints the digest the service runs now and the new one; then runs the migration job on
+// the new digest and polls it for at most 10 minutes. Any unexpected answer stops it before the
+// service changes. It prints fixed words, env names, HTTP codes, the two digests, enum statuses
+// and counts, never another value it read.
+//   node scripts/northflank-deploy.mjs deploy   exits 0 when the mode passed, 1 on any failure
+// Reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, NORTHFLANK_JOB_ID,
+// DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
+import { fileURLToPath } from 'node:url';
+
+export const DEFAULT_API_URL = 'https://api.northflank.com/v1';
+export const MIGRATION_COMMAND = 'node dist/db/migrate.js';
+export const POLL_INTERVAL_MS = 10000;
+export const MIGRATION_LIMIT_MS = 600000;
+export const MAX_MIGRATION_POLLS = 60;
+export const RUNS_PER_PAGE = 100;
+export const MAX_RUN_PAGES = 50;
+export const REQUEST_TIMEOUT_MS = 30000;
+export const RUN_STATUSES = Object.freeze(['SUCCESS', 'RUNNING', 'FAILED']);
+export const DEPLOYMENT_STATUSES = Object.freeze(['PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED']);
+export const STEPS = Object.freeze([
+  'usage',
+  'config',
+  'read-service',
+  'read-job',
+  'read-job-runs',
+  'migration-active',
+  'migration-start',
+  'migration-poll',
+  'migration',
+  'error',
+]);
+
+const PREFIX = 'northflank-deploy: ';
+const MODES = Object.freeze(['deploy']);
+const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
+const TOKEN = /^[\x21-\x7e]{1,4096}$/;
+const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
+const IMAGE = /^ghcr\.io\/[a-z0-9][a-z0-9-]{0,38}\/media-mcp$/;
+const DIGEST = /^sha256:[0-9a-f]{64}$/;
+const API_URL = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[A-Za-z0-9._~-]+)*$|^http:\/\/127\.0\.0\.1:[0-9]+$/;
+const CURSOR = /^[\x21-\x7e]{1,512}$/;
+const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+
+// A non-null object that is not an array.
+function isObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function fail(step, detail = null) {
+  return { ok: false, step, detail };
+}
+
+// The env names of a mode, in the order they are checked, each with its rule.
+const DEPLOY_ENV = [
+  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
+  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
+  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
+  ['jobId', 'NORTHFLANK_JOB_ID', (v) => ID.test(v)],
+  ['image', 'DEPLOY_IMAGE', (v) => IMAGE.test(v)],
+  ['digest', 'DEPLOY_DIGEST', (v) => DIGEST.test(v)],
+  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+];
+
+// The config of a mode from env, or the first env name that fails its rule. Values are used as
+// given, with no trimming. Every mode of this Task reads the deploy names.
+export function readConfig(env, mode) {
+  const config = {};
+  let name = DEPLOY_ENV[0][1];
+  try {
+    for (const [key, envName, isValid] of DEPLOY_ENV) {
+      name = envName;
+      const raw = isObject(env) ? env[envName] : undefined;
+      const value = raw === undefined ? '' : raw;
+      if (typeof value !== 'string' || !isValid(value)) return { ok: false, name };
+      config[key] = value;
+    }
+    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
+    const { token, projectId, serviceId, jobId, apiUrl, image, digest } = config;
+    return { ok: true, config: { token, projectId, serviceId, jobId, apiUrl, image, digest } };
+  } catch {
+    return { ok: false, name };
+  }
+}
+
+// One request, awaited. Returns { ok: true, status, parsed, data } when the status is accepted and
+// the body is a JSON object with an object data, else { ok: false, detail }. The body of an
+// answer whose status is not accepted is never read.
+async function request(deps, config, method, url, accepted, body) {
+  const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
+  const init = { method, headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  init.redirect = 'error';
+  init.signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  let response;
+  let status;
+  try {
+    const fetchFn = deps.fetch;
+    response = await fetchFn(url, init);
+    status = response.status;
+  } catch {
+    return { ok: false, detail: 'network' };
+  }
+  if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
+  if (!accepted.includes(status)) return { ok: false, detail: `HTTP ${status}` };
+  let parsed;
+  try {
+    const text = await response.text();
+    if (typeof text !== 'string') return { ok: false, detail: 'body' };
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, detail: 'body' };
+  }
+  if (!isObject(parsed) || !isObject(parsed.data)) return { ok: false, detail: 'body' };
+  return { ok: true, status, parsed, data: parsed.data };
+}
+
+function out(deps, text) {
+  const write = deps.out;
+  write(PREFIX + text);
+}
+
+// The service's current digest and deployment status, or the detail that refuses the answer.
+function readService(data, image) {
+  const imagePath = isObject(data.deployment) && isObject(data.deployment.external)
+    ? data.deployment.external.imagePath
+    : undefined;
+  if (typeof imagePath !== 'string') return { detail: 'body' };
+  const status = isObject(data.status) && isObject(data.status.deployment)
+    ? data.status.deployment.status
+    : undefined;
+  if (!DEPLOYMENT_STATUSES.includes(status)) return { detail: 'body' };
+  const prefix = `${image}@`;
+  const digest = imagePath.slice(prefix.length);
+  if (!imagePath.startsWith(prefix) || !DIGEST.test(digest)) return { detail: 'image' };
+  return { digest, status };
+}
+
+function isValidRun(run) {
+  if (!isObject(run) || typeof run.status !== 'string' || typeof run.concluded !== 'boolean') return false;
+  return !Object.hasOwn(run, 'active') || [0, 1, true, false].includes(run.active);
+}
+
+function isActiveRun(run) {
+  return (
+    run.concluded !== true ||
+    (run.status !== 'SUCCESS' && run.status !== 'FAILED') ||
+    run.active === 1 ||
+    run.active === true
+  );
+}
+
+// Makes the read calls in order (service, job, every page of the job's runs) and prints their
+// lines. Does not refuse on active runs: deploy does.
+export async function readState(config, deps) {
+  try {
+    const { apiUrl, projectId, serviceId, jobId } = config;
+    const project = `${apiUrl}/projects/${projectId}`;
+
+    const service = await request(deps, config, 'GET', `${project}/services/${serviceId}`, [200]);
+    if (!service.ok) return fail('read-service', service.detail);
+    const current = readService(service.data, config.image);
+    if (current.detail) return fail('read-service', current.detail);
+    out(deps, `read service: HTTP ${service.status}, deployment ${current.status}`);
+
+    const job = await request(deps, config, 'GET', `${project}/jobs/${jobId}`, [200]);
+    if (!job.ok) return fail('read-job', job.detail);
+    if (job.data.id !== jobId) return fail('read-job', 'body');
+    out(deps, `read job: HTTP ${job.status}`);
+
+    const runsUrl = `${project}/jobs/${jobId}/runs?per_page=${RUNS_PER_PAGE}`;
+    const usedCursors = new Set();
+    let url = runsUrl;
+    let pages = 0;
+    let runs = 0;
+    let active = 0;
+    let status;
+    for (;;) {
+      const page = await request(deps, config, 'GET', url, [200]);
+      if (!page.ok) return fail('read-job-runs', page.detail);
+      pages += 1;
+      status = page.status;
+      const list = page.data.runs;
+      const pagination = page.parsed.pagination;
+      if (!Array.isArray(list) || !list.every(isValidRun)) return fail('read-job-runs', 'body');
+      if (!isObject(pagination) || typeof pagination.hasNextPage !== 'boolean') {
+        return fail('read-job-runs', 'body');
+      }
+      runs += list.length;
+      active += list.filter(isActiveRun).length;
+      if (!pagination.hasNextPage) break;
+      const cursor = pagination.cursor;
+      if (typeof cursor !== 'string' || !CURSOR.test(cursor)) return fail('read-job-runs', 'body');
+      // A cursor seen before would loop for ever; more pages than the cap is not a listing to trust.
+      if (usedCursors.has(cursor) || pages >= MAX_RUN_PAGES) return fail('read-job-runs', 'pages');
+      usedCursors.add(cursor);
+      url = `${runsUrl}&cursor=${encodeURIComponent(cursor)}`;
+    }
+    out(deps, `read job runs: HTTP ${status}, pages ${pages}, runs ${runs}, active ${active}`);
+
+    return { ok: true, previousDigest: current.digest, deploymentStatus: current.status, pages, runs, active };
+  } catch {
+    return fail('error');
+  }
+}
+
+// deps.now(), refused when it is not a finite number, so the limit is never measured with NaN.
+function readNow(deps) {
+  const now = deps.now;
+  const value = now();
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('now');
+  return value;
+}
+
+// Starts the migration run on the new digest and polls it until SUCCESS, a failure or the limit.
+// It never retries a call.
+export async function runMigration(config, deps) {
+  try {
+    const { apiUrl, projectId, jobId, image, digest } = config;
+    const runsUrl = `${apiUrl}/projects/${projectId}/jobs/${jobId}/runs`;
+    const body = {
+      deployment: {
+        external: { imagePath: `${image}@${digest}` },
+        docker: { configType: 'customCommand', customCommand: MIGRATION_COMMAND },
+      },
+    };
+
+    const start = await request(deps, config, 'POST', runsUrl, [200, 201], body);
+    if (!start.ok) return fail('migration-start', start.detail);
+    const runId = start.data.id;
+    if (typeof runId !== 'string' || !RUN_ID.test(runId)) return fail('migration-start', 'body');
+    out(deps, `migration run started: HTTP ${start.status}`);
+    const t0 = readNow(deps);
+
+    const sleep = deps.sleep;
+    for (let polls = 1; polls <= MAX_MIGRATION_POLLS; polls += 1) {
+      await sleep(POLL_INTERVAL_MS);
+      const poll = await request(deps, config, 'GET', `${runsUrl}/${encodeURIComponent(runId)}`, [200]);
+      if (!poll.ok) return fail('migration-poll', poll.detail);
+      const { status, concluded } = poll.data;
+      if (typeof status !== 'string' || typeof concluded !== 'boolean') return fail('migration-poll', 'body');
+      const elapsed = readNow(deps) - t0;
+      // An unexpected status string is never printed.
+      if (RUN_STATUSES.includes(status)) out(deps, `migration run: ${status}, ${Math.floor(elapsed / 1000)} s`);
+      if (status === 'SUCCESS' && concluded === true) {
+        out(deps, 'migration passed');
+        return { ok: true, polls };
+      }
+      if (status === 'FAILED') return fail('migration', 'FAILED');
+      if (status !== 'RUNNING' || concluded !== false) return fail('migration', 'status');
+      if (elapsed >= MIGRATION_LIMIT_MS || polls === MAX_MIGRATION_POLLS) return fail('migration', 'timeout');
+    }
+    return fail('migration', 'timeout');
+  } catch {
+    return fail('error');
+  }
+}
+
+function failureLine(step, detail) {
+  if (step === 'error') return `${PREFIX}failed: error`;
+  const suffix = detail === null ? '' : ` (${detail})`;
+  return `${PREFIX}failed: ${step}${suffix}; service not changed`;
+}
+
+// Prints the final failure line once, and returns the failure. A throw while printing it becomes
+// the error failure, whose line is tried once.
+function report(deps, outcome) {
+  try {
+    const err = deps.err;
+    err(failureLine(outcome.step, outcome.detail));
+    return outcome;
+  } catch {
+    if (outcome.step !== 'error') {
+      try {
+        const err = deps.err;
+        err(failureLine('error', null));
+      } catch {
+        // Nothing more can be printed.
+      }
+    }
+    return fail('error');
+  }
+}
+
+// Mode deploy: config (C4), the read calls, the active-run refusal, the digest lines and the
+// migration run, in that order. Never rejects.
+export async function deploy(env, deps) {
+  try {
+    if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
+      return report(isObject(deps) ? deps : {}, fail('error'));
+    }
+
+    const read = readConfig(env, 'deploy');
+    if (!read.ok) return report(deps, fail('config', read.name));
+    const config = read.config;
+
+    const state = await readState(config, deps);
+    if (!state.ok) return report(deps, fail(state.step, state.detail));
+    if (state.active > 0) return report(deps, fail('migration-active', String(state.active)));
+
+    // The rollback target, printed before any write call.
+    out(deps, `previous digest: ${state.previousDigest}`);
+    out(deps, `new digest: ${config.digest}`);
+
+    const migration = await runMigration(config, deps);
+    if (!migration.ok) return report(deps, fail(migration.step, migration.detail));
+
+    return { ok: true, step: null, detail: null };
+  } catch {
+    return report(isObject(deps) ? deps : {}, fail('error'));
+  }
+}
+
+// Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
+export async function main(argv, env, deps) {
+  try {
+    if (!Array.isArray(argv) || argv.length !== 1 || !MODES.includes(argv[0])) {
+      report(isObject(deps) ? deps : {}, fail('usage'));
+      return 1;
+    }
+    const outcome = await deploy(env, deps);
+    return outcome.ok === true ? 0 : 1;
+  } catch {
+    return 1;
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const errorLine = `${PREFIX}failed: error\n`;
+  const realDeps = {
+    fetch: globalThis.fetch,
+    now: () => Date.now(),
+    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    out: (line) => process.stdout.write(line + '\n'),
+    err: (line) => process.stderr.write(line + '\n'),
+  };
+  main(process.argv.slice(2), process.env, realDeps)
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch(() => {
+      process.exitCode = 1;
+      try {
+        process.stderr.write(errorLine);
+      } catch {
+        // Nothing more can be printed.
+      }
+    });
+}

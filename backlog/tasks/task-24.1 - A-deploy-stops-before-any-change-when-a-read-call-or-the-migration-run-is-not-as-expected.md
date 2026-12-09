@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:17:51Z'
+updated_date: '2026-12-09T13:21:19Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -127,4 +127,6 @@ Team lead's notes on approval: the mode is the command's argument (C2); a job th
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 280af93895965cdf4793a5e923f52388099c6e73, 2026-12-09T13:02:24Z.
+
+Task Way: Contract First. Referee Rounds: 1 (green, 466/466; root npm test 810/810). Joined work: TASK-24.1-referee a93d39a (tests 0ef73ea, code 5aba446), brought onto the Milestone's branch as this commit.
 <!-- SECTION:NOTES:END -->
