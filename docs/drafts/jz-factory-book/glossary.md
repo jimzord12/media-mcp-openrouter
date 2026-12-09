@@ -37,7 +37,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Interviewer | The role that runs Discovery with the user (was the Product Analyst) |
 | Architect | The role that writes the spec on the golden path and the Milestone Map (was the Solutions Architect) |
 | Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs |
-| Project template | The golden path's starting repository, created by `jzf init` |
+| Project template | The golden path's starting repository, shipped in the package; `jzf init` creates each product's repository from it |
 | Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` does deterministically (checks, merge, cleanup, records) |
 | Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included |
 | Interview Round | One topic of the Discovery interview, committed when it ends, so a long interview can stop and resume |
@@ -66,7 +66,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
 | Deploy Approval | In Strict mode, the user's yes before a production deploy |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
-| `jzf next` | Starts the next Release Batch: the Interviewer and the Architect first when Work Requests wait, then the batch's Manager. Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
+| `jzf next` | Starts the next Release Batch: the next planned batch's Manager if one exists; otherwise the Interviewer for waiting Work Requests, then the Architect, then the new batch's Manager. Refuses while a batch runs. Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
 | Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything |
 | Evaluation Case (kept) | A record of a finding that a check missed and a later one caught, kept to improve the checks |

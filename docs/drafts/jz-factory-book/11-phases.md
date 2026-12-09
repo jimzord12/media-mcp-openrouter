@@ -31,7 +31,7 @@ flowchart LR
 | Phase | Accepts | Produces | The user |
 |---|---|---|---|
 | 1 Discovery | An idea, or new Work Requests | A Product Brief with the user's yes; a verified Owner Setup List | The first sitting |
-| 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the first Release Batch (chapter 4) |
+| 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the batch it starts (the first one at Brief approval; chapter 4) |
 | 3 Delivery | One Milestone | That Milestone merged, with its evidence | Only for a Blocker Decision |
 | 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker; and a Deploy Approval in Strict mode |
 | 5 Feedback | The live version, the user's comments after the demo | Work Requests | Gives comments when they like |
