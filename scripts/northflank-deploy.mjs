@@ -56,6 +56,14 @@
 // SERVICE_PUBLIC_ORIGIN, NORTHFLANK_API_URL (optional) and, test-only,
 // SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP: only its value 1 admits an http origin on 127.0.0.1.
 // Mode restart reads the same names as mode pause, the test-only allowance included.
+// In mode logs, the Log Watch, it waits 15 minutes from its own start, then reads the service's
+// runtime logs page by page, and its memory, from LOGS_SINCE to the end of the wait. Lines outside
+// that window are skipped and counted apart. It prints, and appends to the step summary, only
+// counts, the time of each error line, the peak memory in percent and its ending, never a line's
+// text. It reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, LOGS_SINCE,
+// NORTHFLANK_API_URL (optional) and GITHUB_STEP_SUMMARY.
+//   node scripts/northflank-deploy.mjs logs            exits 0 when passed, 2 when errors were
+//                                                      found, 1 when the watch could not run
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
@@ -103,6 +111,10 @@ export const STEPS = Object.freeze([
   'service-restart',
   'restart-poll',
   'restart',
+  'logs-config',
+  'read-logs',
+  'read-metrics',
+  'logs',
 ]);
 export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
 export const MAX_INPUT_CHARS = 1048576;
@@ -139,9 +151,17 @@ export const LOOPBACK_ALLOWANCE = 'SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP';
 export const RESTART_LIMIT_MS = 300000;
 export const MAX_RESTART_POLLS = 30;
 export const READYZ_PATH = '/readyz';
+// The Release Log Watch Window.
+export const LOG_WATCH_MS = 900000;
+// Northflank's documented maximum lineLimit.
+export const LOG_LINE_LIMIT = 1000;
+export const MAX_LOG_PAGES = 20;
+export const MAX_WAIT_SLEEPS = 10;
+export const ERROR_LEVEL = 50;
+export const MAX_MEMORY_PERCENT = 1000;
 
 const PREFIX = 'northflank-deploy: ';
-const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback', 'pause', 'restart']);
+const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback', 'pause', 'restart', 'logs']);
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -193,9 +213,9 @@ export function readConfig(env, mode) {
 }
 
 // One request, awaited. Returns { ok: true, status, parsed, data } when the status is accepted and
-// the body is a JSON object with an object data, else { ok: false, detail }. The body of an
-// answer whose status is not accepted is never read.
-async function request(deps, config, method, url, accepted, body) {
+// the body is a JSON object with an object data (an array data when dataIsArray), else
+// { ok: false, detail }. The body of an answer whose status is not accepted is never read.
+async function request(deps, config, method, url, accepted, body, dataIsArray = false) {
   const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
   const init = { method, headers };
   if (body !== undefined) {
@@ -223,7 +243,9 @@ async function request(deps, config, method, url, accepted, body) {
   } catch {
     return { ok: false, detail: 'body' };
   }
-  if (!isObject(parsed) || !isObject(parsed.data)) return { ok: false, detail: 'body' };
+  if (!isObject(parsed)) return { ok: false, detail: 'body' };
+  const dataValid = dataIsArray ? Array.isArray(parsed.data) : isObject(parsed.data);
+  if (!dataValid) return { ok: false, detail: 'body' };
   return { ok: true, status, parsed, data: parsed.data };
 }
 
@@ -450,15 +472,21 @@ const SUFFIXES = Object.freeze({
   'service-restart': '; service may have changed',
   'restart-poll': '; service changed',
   restart: '; service changed',
+  // The log watch changes no service: its suffix names its ending instead.
+  'logs-config': '; watch could not run',
+  'read-logs': '; watch could not run',
+  'read-metrics': '; watch could not run',
 });
 
-// The summary and precheck steps change no service, so their failure lines have no suffix.
+// The summary and precheck steps change no service, so their failure lines have no suffix; nor
+// has the log watch's errors found, whose line names its ending itself.
 const SUMMARY_STEPS = Object.freeze([
   'summary-config',
   'summary',
   'summary-write',
   'smoke-precheck-config',
   'smoke-precheck',
+  'logs',
 ]);
 
 function failureLine(step, detail) {
@@ -1446,10 +1474,289 @@ export async function restart(env, deps) {
   }
 }
 
-// The function of each mode.
-const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback, pause, restart });
+// --- Mode logs ------------------------------------------------------------------------------------
 
-// Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
+const LOGS_DEPS = Object.freeze(['fetch', 'now', 'sleep', 'appendFile', 'out', 'err']);
+// The container runtime's prefix: an optional time, the stream, and the full or partial tag.
+const RUNTIME_PREFIX = /^(?:\d{4}-\d{2}-\d{2}T\S+ )?(?:stdout|stderr) [FP] /;
+const QUIET_LEVELS = Object.freeze(['trace', 'debug', 'info', 'warn']);
+const ERROR_LEVELS = Object.freeze(['error', 'fatal']);
+
+// The instant of a value that passed isValidTime, in milliseconds, from the rule's groups and
+// never Date.parse: the fraction is truncated to milliseconds, and the offset is taken off.
+function isoMs(value) {
+  const match = ISO_TIME.exec(value);
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number);
+  let ms = Date.UTC(year, month - 1, day, hour, minute, second);
+  // Date.UTC reads a year below 100 as 19xx.
+  if (year < 100) ms = new Date(ms).setUTCFullYear(year, month - 1, day);
+  if (match[7] !== undefined) ms += Number(match[7].slice(1, 4).padEnd(3, '0'));
+  if (match[8] !== 'Z') {
+    const offset = (Number(match[9]) * 60 + Number(match[10])) * 60000;
+    ms += match[8].startsWith('+') ? -offset : offset;
+  }
+  return ms;
+}
+
+// The env names of mode logs, in the order they are checked, each with its rule. now is the run's
+// start: since may not be after it.
+const LOGS_ENV = [
+  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
+  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
+  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
+  ['since', 'LOGS_SINCE', (v, now) => isValidTime(v) && isoMs(v) <= now],
+  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+];
+
+// The config of mode logs from env, or the first env name that fails its rule. Values are used as
+// given, with no trimming; since is kept only as its instant.
+export function readLogsConfig(env, now) {
+  const config = {};
+  let name = LOGS_ENV[0][1];
+  try {
+    for (const [key, envName, isValid] of LOGS_ENV) {
+      name = envName;
+      const raw = isObject(env) ? env[envName] : undefined;
+      const value = raw === undefined ? '' : raw;
+      if (typeof value !== 'string' || !isValid(value, now)) return { ok: false, name };
+      config[key] = value;
+    }
+    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
+    const { token, projectId, serviceId, apiUrl } = config;
+    return { ok: true, config: { token, projectId, serviceId, apiUrl, sinceMs: isoMs(config.since) } };
+  } catch {
+    return { ok: false, name };
+  }
+}
+
+// The step summary's path (C22's rule), or null. It never fails the run.
+export function readSummaryPath(env) {
+  try {
+    const value = isObject(env) ? env.GITHUB_STEP_SUMMARY : undefined;
+    return typeof value === 'string' && PATH.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+// Whether a log line counts as an error line: pino's error and fatal, and any line whose level
+// cannot be read. Never throws.
+export function isErrorLine(log) {
+  try {
+    if (typeof log !== 'string') return true;
+    const parsed = JSON.parse(log.replace(RUNTIME_PREFIX, ''));
+    if (!isObject(parsed)) return true;
+    const level = parsed.level;
+    if (typeof level === 'number') return Number.isFinite(level) && level >= ERROR_LEVEL;
+    if (typeof level === 'string') return ERROR_LEVELS.includes(level) || !QUIET_LEVELS.includes(level);
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+// One log entry as the walk needs it: log, containerId and ts strings, ts a valid time.
+function isLogEntry(entry) {
+  return (
+    isObject(entry) &&
+    typeof entry.log === 'string' &&
+    typeof entry.containerId === 'string' &&
+    typeof entry.ts === 'string' &&
+    isValidTime(entry.ts)
+  );
+}
+
+// The log walk (C71): runtime log pages forward from since to end, each line counted once by its
+// key, lines outside the window skipped and counted apart. Returns the counts and the times of the
+// error lines, or the failure. No request is retried.
+async function readLogs(config, end, deps) {
+  const { apiUrl, projectId, serviceId, sinceMs } = config;
+  const logsUrl = `${apiUrl}/projects/${projectId}/services/${serviceId}/logs`;
+  const endTime = encodeURIComponent(new Date(end).toISOString());
+  const seen = new Set();
+  const errors = [];
+  let pageStart = sinceMs;
+  let pages = 0;
+  let lines = 0;
+  let outside = 0;
+  for (;;) {
+    pages += 1;
+    const startTime = encodeURIComponent(new Date(pageStart).toISOString());
+    const url =
+      `${logsUrl}?type=runtime&startTime=${startTime}&endTime=${endTime}` +
+      `&lineLimit=${LOG_LINE_LIMIT}&direction=forward`;
+    const page = await request(deps, config, 'GET', url, [200], undefined, true);
+    if (!page.ok) return fail('read-logs', page.detail);
+    const data = page.data;
+    // The whole page is checked, its time order included, before any line is counted.
+    if (data.length > LOG_LINE_LIMIT || !data.every(isLogEntry)) return fail('read-logs', 'body');
+    const instants = data.map((entry) => isoMs(entry.ts));
+    if (instants.some((ms, i) => i > 0 && ms < instants[i - 1])) return fail('read-logs', 'body');
+
+    data.forEach((entry, i) => {
+      const key = JSON.stringify([entry.ts, entry.containerId, entry.log]);
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (instants[i] < sinceMs || instants[i] > end) {
+        outside += 1;
+        return;
+      }
+      lines += 1;
+      if (isErrorLine(entry.log)) errors.push(entry.ts);
+    });
+
+    if (data.length < LOG_LINE_LIMIT) break;
+    const next = instants[instants.length - 1];
+    // Every later line is after the window.
+    if (next > end) break;
+    // A page that cannot move forward, or more pages than the cap, is not a walk to trust.
+    if (next <= pageStart || pages === MAX_LOG_PAGES) return fail('read-logs', 'pages');
+    pageStart = next;
+  }
+  out(deps, `read logs: HTTP 200, pages ${pages}, lines ${lines}`);
+  out(deps, `lines outside window: ${outside}`);
+  return { ok: true, pages, lines, outside, errors };
+}
+
+// The memory read (C72): one GET of the memory metric over the window, in percent. Returns the
+// number of points and the peak, or the failure. A point's ts is never read.
+async function readMemory(config, end, deps) {
+  const { apiUrl, projectId, serviceId, sinceMs } = config;
+  const startTime = encodeURIComponent(new Date(sinceMs).toISOString());
+  const endTime = encodeURIComponent(new Date(end).toISOString());
+  const url =
+    `${apiUrl}/projects/${projectId}/services/${serviceId}/metrics` +
+    `?queryType=range&metricTypes=memory&startTime=${startTime}&endTime=${endTime}`;
+  const answer = await request(deps, config, 'GET', url, [200]);
+  if (!answer.ok) return fail('read-metrics', answer.detail);
+  const memory = answer.data.memory;
+  if (!isObject(memory)) return fail('read-metrics', 'body');
+  const info = memory.metricInfo;
+  if (!isObject(info) || typeof info.metricUnit !== 'string') return fail('read-metrics', 'body');
+  if (info.metricUnit !== 'pct') return fail('read-metrics', 'unit');
+  const values = memory.values;
+  if (!Array.isArray(values)) return fail('read-metrics', 'body');
+  let points = 0;
+  let peak = 0;
+  for (const series of values) {
+    if (!isObject(series) || !Array.isArray(series.data)) return fail('read-metrics', 'body');
+    for (const point of series.data) {
+      const value = isObject(point) ? point.value : undefined;
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > MAX_MEMORY_PERCENT) {
+        return fail('read-metrics', 'body');
+      }
+      points += 1;
+      peak = points === 1 ? value : Math.max(peak, value);
+    }
+  }
+  if (points === 0) return fail('read-metrics', 'empty');
+  out(deps, `read memory: HTTP 200, points ${points}`);
+  return { ok: true, points, peak };
+}
+
+// Mode logs (C70): config, the 15-minute wait from its own start, the log walk and the memory read
+// over [since, end], the result lines, one append to the step summary, then the ending: passed,
+// errors found or watch could not run. Prints counts, times and the peak only, never a line's
+// text. Never rejects.
+export async function logs(env, deps) {
+  let summaryWritten = false;
+  // The result of an outcome: errors found is the logs step's; every other failure could not run.
+  const result = (outcome) => {
+    if (outcome.ok === true) return { ok: true, step: null, detail: null, ending: 'passed', summaryWritten };
+    const ending = outcome.step === 'logs' ? 'errors found' : 'watch could not run';
+    return { ok: false, step: outcome.step, detail: outcome.detail, ending, summaryWritten };
+  };
+  try {
+    if (!isObject(deps) || !LOGS_DEPS.every((name) => typeof deps[name] === 'function')) {
+      return result(report(isObject(deps) ? deps : {}, fail('error')));
+    }
+
+    const summaryPath = readSummaryPath(env);
+    const t0 = readNow(deps);
+    // The step summary's lines, each mirroring the out line printed with it.
+    const markdown = [];
+
+    // Once the ending is known: one append of the step summary, a notice when it was not written,
+    // then the final line. The summary never changes the ending.
+    const finish = async (outcome) => {
+      let ending = 'passed';
+      if (outcome.ok !== true) {
+        ending = outcome.step === 'logs' ? 'errors found' : `watch could not run (${outcome.step}: ${outcome.detail})`;
+      }
+      const text = `${['## Log watch', '', ...markdown, `- Ending: ${ending}`].join('\n')}\n`;
+      let notice = 'GITHUB_STEP_SUMMARY';
+      if (summaryPath !== null) {
+        notice = 'append';
+        try {
+          const appendFile = deps.appendFile;
+          await appendFile(summaryPath, text);
+          summaryWritten = true;
+          notice = null;
+        } catch {
+          summaryWritten = false;
+        }
+      }
+      if (notice !== null) {
+        const err = deps.err;
+        err(`${PREFIX}step summary not written: ${notice}`);
+      }
+      if (outcome.ok !== true) return result(report(deps, outcome));
+      out(deps, 'logs passed');
+      return result(outcome);
+    };
+
+    const read = readLogsConfig(env, t0);
+    if (!read.ok) return await finish(fail('logs-config', read.name));
+    const config = read.config;
+
+    const end = t0 + LOG_WATCH_MS;
+    const since = new Date(config.sinceMs).toISOString();
+    const until = new Date(end).toISOString();
+    out(deps, `watch window: ${since} to ${until}`);
+    markdown.push(`- Window: \`${since}\` to \`${until}\``);
+
+    // The wait: a sleep that wakes early is followed by a sleep of the rest.
+    const sleep = deps.sleep;
+    for (let n = 0; ; n += 1) {
+      const remaining = end - readNow(deps);
+      if (remaining <= 0) break;
+      if (n === MAX_WAIT_SLEEPS) return result(report(deps, fail('error')));
+      await sleep(remaining);
+    }
+
+    const walk = await readLogs(config, end, deps);
+    if (!walk.ok) return await finish(walk);
+    markdown.push(`- Log pages read: ${walk.pages}, lines: ${walk.lines}`);
+    markdown.push(`- Lines outside window: ${walk.outside}`);
+
+    const memory = await readMemory(config, end, deps);
+    if (!memory.ok) return await finish(memory);
+    markdown.push(`- Memory points read: ${memory.points}`);
+
+    // Only once both reads succeeded: a run that could not finish never shows a count.
+    const peak = memory.peak.toFixed(1);
+    out(deps, `error lines: ${walk.errors.length}`);
+    markdown.push(`- Error lines: ${walk.errors.length}`);
+    for (const ts of walk.errors) {
+      out(deps, `error line at ${ts}`);
+      markdown.push(`- Error line at: \`${ts}\``);
+    }
+    out(deps, `peak memory: ${peak} %`);
+    markdown.push(`- Peak memory: ${peak} %`);
+
+    if (walk.errors.length > 0) return await finish(fail('logs', 'errors found'));
+    return await finish({ ok: true });
+  } catch {
+    // A throw means the run's own state cannot be trusted to describe: no append.
+    return result(report(isObject(deps) ? deps : {}, fail('error')));
+  }
+}
+
+// The function of each mode.
+const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback, pause, restart, logs });
+
+// Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code: for
+// logs, 2 is errors found and 1 a watch that could not run.
 export async function main(argv, env, deps) {
   try {
     if (!Array.isArray(argv) || argv.length !== 1 || !MODES.includes(argv[0])) {
@@ -1457,7 +1764,8 @@ export async function main(argv, env, deps) {
       return 1;
     }
     const outcome = await RUNS[argv[0]](env, deps);
-    return outcome.ok === true ? 0 : 1;
+    if (outcome.ok === true) return 0;
+    return argv[0] === 'logs' && outcome.ending === 'errors found' ? 2 : 1;
   } catch {
     return 1;
   }

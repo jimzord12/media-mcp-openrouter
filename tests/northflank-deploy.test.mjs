@@ -431,6 +431,7 @@ test('C1: it uses no API added after Node 20.0', async () => {
 // Amended by TASK-24.5 (C36's change to C12): STEPS then ends with the three registry steps and attestation.
 // Amended by TASK-24.6 (C47's change to C12): STEPS then ends with service-pause and pause.
 // Amended by TASK-24.7 (C57's change to C12, C66): STEPS then ends with the four restart steps.
+// Amended by TASK-24.8 (C67's change to C12, C78): STEPS then ends with the four logs steps.
 test('C3/C12/C19/C31/C36/C47: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
@@ -475,6 +476,11 @@ test('C3/C12/C19/C31/C36/C47: the constants, frozen where the contract says', as
     'service-restart',
     'restart-poll',
     'restart',
+    // TASK-24.8 (C67's change to C12): the log watch's config, its two reads and its ending.
+    'logs-config',
+    'read-logs',
+    'read-metrics',
+    'logs',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
   for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'smokePrecheck', 'main']) assert.equal(typeof m[name], 'function', name);
@@ -865,6 +871,8 @@ test('C2/C3: main resolves to 0 for the reference run', async () => {
 // the later words are restart and logs.
 // Amended by TASK-24.7 (C57's change to C2, C66): restart is now accepted, and its tests are in
 // tests/northflank-deploy-restart.test.mjs; the one later word is logs.
+// Amended by TASK-24.8 (C67's change to C2, C78): logs is now accepted, and its tests are in
+// tests/northflank-deploy-logs.test.mjs; no later word remains, and operate (never a mode) takes logs's place.
 for (const argv of [
   [],
   ['deploy', 'deploy'],
@@ -881,7 +889,7 @@ for (const argv of [
   ['Pause'],
   ['pause '],
   ['PAUSE'],
-  ['logs'],
+  ['operate'],
   ['smoke'],
   ['smoke-precheck', 'x'],
   ['smoke-precheck', 'smoke-precheck'],
@@ -6339,7 +6347,7 @@ test('C55: main([pause]) resolves to 0 on the reference and 1 on a failure', asy
 });
 
 // main(['pause', 'x']) and main(['logs']) failing usage are in C2's list above (TASK-24.7, C66: restart is
-// accepted now).
+// accepted now). TASK-24.8 (C78): logs is accepted now, so the list holds operate in its place.
 
 // --- C47 / C1. pause reaches the outside only through deps ----------------------------------------------
 

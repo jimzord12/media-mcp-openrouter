@@ -789,10 +789,10 @@ for (const member of ['fetch', 'now', 'sleep', 'out', 'err']) {
 
 // --- C57 / C65. main --------------------------------------------------------------------------------
 
-test("C57/C65 main: main(['restart', 'x']) and main(['logs']) fail usage; main(['restart']) resolves to 0 on the reference", async () => {
+test("C57/C65 main: main(['restart', 'x']) and main(['operate']) fail usage; main(['restart']) resolves to 0 on the reference", async () => {
   const m = await load();
   assert.equal(await m.main(['restart'], { ...ENV }, makeDeps().deps), 0);
-  for (const argv of [['restart', 'x'], ['logs']]) {
+  for (const argv of [['restart', 'x'], ['operate']]) {
     const e = recordingEnv(ENV);
     const h = makeDeps();
     assert.equal(await m.main(argv, e.env, h.deps), 1);

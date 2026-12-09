@@ -19,8 +19,9 @@
 # version's image and deploys it by its digest, then runs the smoke checks and writes the run's
 # summary. A pause, on the failed version's tag, pauses the service and passes only once its
 # public health check stops answering. A restart restarts the service and passes only once its
-# rollout is complete and its public readiness check answers ready. The steps that read logs are
-# not built yet: that job stops with an error after its first steps.
+# rollout is complete and its public readiness check answers ready. A log watch waits 15
+# minutes, then reads the service's logs and memory from the start of the deploy run it watches,
+# and ends passed, errors found or watch could not run.
 #
 # The push chain references no secret. In a dispatched run, the Environment's secrets reach
 # only the steps that need them, through env. Neither chain calls a model provider or imports
@@ -694,15 +695,22 @@ jobs:
           SERVICE_PUBLIC_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
         run: node scripts/northflank-deploy.mjs restart
 
-  # Will read the logs of the live service. Its steps are not built yet, so after its first steps
-  # it stops with an error.
-  operate:
-    name: Operate
+  # The Log Watch: waits 15 minutes from its own start, then reads the live service's runtime logs
+  # and its memory from since, the start of the deploy run it watches, to the end of the wait. It
+  # prints only the number of error lines, the time of each and the peak memory in percent, never
+  # a line's text. It ends passed (exit 0), errors found (exit 2) or watch could not run (exit 1);
+  # a job that ends any other way, cancelled at its limit included, is a watch that could not run.
+  # No smoke checks and no summary step: the logs step writes its own lines and ending to the
+  # step summary. The Northflank token and the project and service IDs reach only the logs step,
+  # and since reaches it only through env. 30 minutes: about 2 for the first steps, 15 for the
+  # wait, at most about 11 for the reads (at most 21 requests of at most 30 s each), 2 to spare.
+  logs:
+    name: Log watch
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'logs'
     needs: validate
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -721,8 +729,13 @@ jobs:
           INPUT_SINCE: ${{ inputs.since }}
         run: node scripts/release-validate.mjs
 
-      - name: Not built yet
-        id: not-built
-        run: |
-          echo "::error::The steps of this mode are not built yet."
-          exit 1
+      # The script's exit status is the step's, so the job fails on errors found and on a watch
+      # that could not run, and the exit code tells the two apart.
+      - name: Watch the logs on Northflank
+        id: logs
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          LOGS_SINCE: ${{ inputs.since }}
+        run: node scripts/northflank-deploy.mjs logs

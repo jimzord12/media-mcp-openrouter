@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:17Z'
-updated_date: '2026-12-09T18:56:50Z'
+updated_date: '2026-12-09T19:02:36Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -458,4 +458,6 @@ Criterion 4 reworded from 'The operate job' to 'Its own job in release.yml' (the
 The proofs name tests/northflank-deploy-logs.test.mjs, the Task's own test file (the Manager's decision 56).
 
 Task start: commit 6f4a7cdc973b2dcde558b6b2bd616042bff09aa4, 2026-12-09T15:42:25Z. The Engineers' worktrees start here too.
+
+Task Way: Contract First. Referee Rounds: 1 (green: logs 94/94, restart 98/98, northflank-deploy 1382/1382, release-workflow 208/208, root npm test 2014/2014). Joined work: TASK-24.8-referee 86d23da (tests f87ff26, code 9d5a84b). Open for Harden: an infinite numeric level is not counted as an error line.
 <!-- SECTION:NOTES:END -->
