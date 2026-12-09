@@ -15,8 +15,10 @@
 # the image is built, tagged with the version, attested and verified; then the deploy job
 # records the run's start, refuses checks full without a smoke token, deploys the image by its
 # digest, runs the smoke checks and writes the run's summary. Mode smoke runs only the smoke
-# checks and the summary. The steps that roll back, pause, restart and read logs are not built
-# yet: those jobs stop with an error after their first steps.
+# checks and the summary. A rollback, on the tag of the version it goes back to, verifies that
+# version's image and deploys it by its digest, then runs the smoke checks and writes the run's
+# summary. The steps that pause, restart and read logs are not built yet: that job stops with an
+# error after its first steps.
 #
 # The push chain references no secret. In a dispatched run, the Environment's secrets reach
 # only the steps that need them, through env. Neither chain calls a model provider or imports
@@ -492,21 +494,30 @@ jobs:
           SUMMARY_SMOKE_OUTPUT: ${{ runner.temp }}/smoke-output.txt
         run: node scripts/northflank-deploy.mjs summary
 
-  # Will deploy an earlier version's image by digest, after verifying its attestation: the only
-  # job that reads packages and attestations. Its steps are not built yet, so after its first
-  # steps it stops with an error.
+  # Deploys an earlier version's image by its digest: the run is on that version's tag. Before any
+  # Northflank call the script resolves the version's GHCR tag to one digest, checks the image's
+  # revision label against the tag's commit and verifies that digest's attestation. No checks, no
+  # build and no migration. Then the smoke checks, always full and finding the persistence job of
+  # the version rolled back to, and the summary, whose schema state is the version rolled back
+  # from. The GitHub token reaches only the GHCR sign-in, which the attestation check's registry
+  # read uses, and the rollback step, for the attestation. 35 minutes: about 2 for the first
+  # steps, at most about 6 for the registry and the verification, about 2 for the reads, at most
+  # about 11 for the image change and rollout, 10 for the smoke checks, 1 for the summary, 3 to
+  # spare.
   rollback:
     name: Roll back
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback'
     needs: validate
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 10
+    timeout-minutes: 35
     permissions:
       contents: read
       packages: read
       attestations: read
     steps:
+      # The whole history with every tag, so the summary can read the journal at the tag of the
+      # version rolled back from.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -524,11 +535,78 @@ jobs:
           INPUT_SINCE: ${{ inputs.since }}
         run: node scripts/release-validate.mjs
 
-      - name: Not built yet
-        id: not-built
+      - name: Record the start time
+        id: started
         run: |
-          echo "::error::The steps of this mode are not built yet."
-          exit 1
+          set -euo pipefail
+          at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Started at ${at}"
+          echo "at=${at}" >> "${GITHUB_OUTPUT}"
+
+      # A rollback's smoke checks are always full, whatever the checks input says, so a missing
+      # smoke token fails here, before the registry or Northflank is called.
+      - name: Check the smoke token
+        id: precheck
+        env:
+          SMOKE_CHECKS: full
+          SMOKE_TOKEN_SET: ${{ secrets.SMOKE_MCP_TOKEN != '' }}
+        run: node scripts/northflank-deploy.mjs smoke-precheck
+
+      # Signs in so the attestation check can read the image from GHCR.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # Only stdout is kept, for the summary; a failure fails the job.
+      - name: Roll back on Northflank
+        id: rollback
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          NORTHFLANK_JOB_ID: ${{ secrets.NORTHFLANK_JOB_ID }}
+          ROLLBACK_REPOSITORY: ${{ github.repository }}
+          ROLLBACK_VERSION: ${{ github.ref_name }}
+          ROLLBACK_COMMIT: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/northflank-deploy.mjs rollback | tee "${RUNNER_TEMP}/rollback-output.txt"
+
+      # As in deploy, with checks full and the version rolled back to as persist_from, fixed.
+      - name: Smoke test
+        id: smoke
+        env:
+          SMOKE_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+          SMOKE_MCP_TOKEN: ${{ secrets.SMOKE_MCP_TOKEN }}
+          SMOKE_CHECKS: full
+          SMOKE_PERSIST_FROM: ${{ github.ref_name }}
+          SMOKE_VERSION: ${{ github.ref_name }}
+          SMOKE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set +e
+          node shared/scripts/smoke-live.mjs | tee "${RUNNER_TEMP}/smoke-output.txt"
+          status="${PIPESTATUS[0]}"
+          echo "exit=${status}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Summary
+        id: summary
+        env:
+          SUMMARY_MODE: rollback
+          SUMMARY_VERSION: ${{ github.ref_name }}
+          SUMMARY_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          SUMMARY_STARTED_AT: ${{ steps.started.outputs.at }}
+          SUMMARY_DEPLOY_OUTPUT: ${{ runner.temp }}/rollback-output.txt
+          SUMMARY_CHECKS: full
+          SUMMARY_SMOKE_EXIT: ${{ steps.smoke.outputs.exit }}
+          SUMMARY_SMOKE_OUTPUT: ${{ runner.temp }}/smoke-output.txt
+        run: node scripts/northflank-deploy.mjs summary
 
   # Will pause, restart or read the logs of the live service. Its steps are not built yet, so
   # after its first steps it stops with an error.

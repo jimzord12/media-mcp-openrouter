@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T14:32:55Z'
+updated_date: '2026-12-09T14:51:27Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -658,4 +658,6 @@ The Tester changes exactly these, and adds R1 to R8's tests after S11. The file'
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 31d18ccb670ebd1ee19e2ade2407a0446709a0fb, 2026-12-09T14:18:29Z. The Engineers' worktrees start here too.
+
+Task Way: Contract First. Referee Rounds: 1 (green: northflank-deploy 1211/1211, release-workflow 170/170, root npm test 1613/1613). Joined work: TASK-24.5-referee 262e90c (tests 60fe65d, code cbf3bf1). Decisions: the rollback job keeps the spec's GHCR sign-in for gh, the script's own registry reads are anonymous; an active migration run refuses the rollback. Departure: the Engineers' worktrees of TASK-24.1 to 24.5's Tester lacked the installed skills (the Team lead skipped the skills restore of 'A new worktree'); copied in from TASK-24.5's Implementer on.
 <!-- SECTION:NOTES:END -->

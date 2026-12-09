@@ -13,19 +13,33 @@
 // never guessed. It prints fixed words, env names in failure lines and validated values only.
 // In mode smoke-precheck it makes no network call and reads no file: it refuses checks full when
 // no smoke token is set, and never falls back to basic. It sees only whether the token is set.
+// In mode rollback, run on the tag of an earlier version, it resolves that version's GHCR tag
+// once to a digest, checks that the manifest's bytes hash to it, that the image's revision label
+// in the config blob (whose bytes hash to the manifest's config digest) is the tag's commit, and
+// verifies that digest's attestation with gh, as the build jobs do, retried up to three times.
+// Only then does it call Northflank: the read calls, the active-run refusal, the two digest lines,
+// then the image change to that digest, the resume and the rollout, with no migration. It trusts
+// no tag or label alone: the digest it deploys is the one whose bytes it hashed and whose
+// attestation gh verified. Its registry reads are anonymous, and gh gets no Northflank name.
 //   node scripts/northflank-deploy.mjs deploy          exits 0 when the mode passed, 1 on any
 //                                                      failure
 //   node scripts/northflank-deploy.mjs summary         exits 0 when every fact was read and the
 //                                                      smoke checks passed, 1 otherwise
 //   node scripts/northflank-deploy.mjs smoke-precheck  exits 0 when the checks can run, 1 when
 //                                                      refused or on any failure
+//   node scripts/northflank-deploy.mjs rollback        exits 0 when the mode passed, 1 on any
+//                                                      failure
 // Mode deploy reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
 // NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
 // Mode summary reads SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM
 // (rollback), SUMMARY_DEPLOY_OUTPUT (deploy, rollback), SUMMARY_CHECKS, SUMMARY_SMOKE_EXIT,
 // SUMMARY_SMOKE_OUTPUT (when the smoke step ran) and GITHUB_STEP_SUMMARY.
 // Mode smoke-precheck reads SMOKE_CHECKS and SMOKE_TOKEN_SET (true or false) only.
+// Mode rollback reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
+// NORTHFLANK_JOB_ID, ROLLBACK_REPOSITORY, ROLLBACK_VERSION, ROLLBACK_COMMIT, GH_TOKEN (checked
+// only: gh reads it itself) and NORTHFLANK_API_URL (optional).
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -61,13 +75,38 @@ export const STEPS = Object.freeze([
   'summary-write',
   'smoke-precheck-config',
   'smoke-precheck',
+  'registry-token',
+  'registry-manifest',
+  'registry-config',
+  'attestation',
 ]);
 export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
 export const MAX_INPUT_CHARS = 1048576;
 export const SMOKE_CHECK_COUNTS = Object.freeze({ basic: 3, full: 11 });
+// Fixed: no env name can point the rollback's registry reads elsewhere.
+export const REGISTRY_URL = 'https://ghcr.io';
+export const MAX_REGISTRY_BYTES = 4194304;
+export const GH_ATTEMPTS = 3;
+export const GH_RETRY_MS = 10000;
+export const GH_TIMEOUT_MS = 60000;
+export const REVISION_LABEL = 'org.opencontainers.image.revision';
+export const MANIFEST_TYPES = Object.freeze([
+  'application/vnd.oci.image.manifest.v1+json',
+  'application/vnd.docker.distribution.manifest.v2+json',
+]);
+export const INDEX_TYPES = Object.freeze([
+  'application/vnd.oci.image.index.v1+json',
+  'application/vnd.docker.distribution.manifest.list.v2+json',
+]);
+export const CONFIG_TYPES = Object.freeze([
+  'application/vnd.oci.image.config.v1+json',
+  'application/vnd.docker.container.image.v1+json',
+]);
+export const MANIFEST_ACCEPT = [...MANIFEST_TYPES, ...INDEX_TYPES].join(', ');
+export const CONFIG_ACCEPT = CONFIG_TYPES.join(', ');
 
 const PREFIX = 'northflank-deploy: ';
-const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck']);
+const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback']);
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -813,8 +852,324 @@ export async function smokePrecheck(env, deps) {
   }
 }
 
+// --- Mode rollback --------------------------------------------------------------------------------
+
+const ROLLBACK_DEPS = Object.freeze([...DEPS, 'gh']);
+const REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+const COMMIT = /^[0-9a-f]{40}$/;
+const REGISTRY_TOKEN = /^[\x21-\x7e]{1,8192}$/;
+const REDIRECT_STATUSES = Object.freeze([301, 302, 303, 307, 308]);
+
+function isRepository(value) {
+  if (!REPOSITORY.test(value)) return false;
+  const name = value.slice(value.indexOf('/') + 1);
+  return name !== '.' && name !== '..';
+}
+
+// The env names of mode rollback, in the order they are checked, each with its rule.
+const ROLLBACK_ENV = [
+  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
+  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
+  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
+  ['jobId', 'NORTHFLANK_JOB_ID', (v) => ID.test(v)],
+  ['repository', 'ROLLBACK_REPOSITORY', isRepository],
+  ['version', 'ROLLBACK_VERSION', (v) => VERSION.test(v)],
+  ['commit', 'ROLLBACK_COMMIT', (v) => COMMIT.test(v)],
+  ['ghToken', 'GH_TOKEN', (v) => TOKEN.test(v)],
+  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+];
+
+// The config of mode rollback from env, or the first env name that fails its rule. Values are
+// used as given, with no trimming. The image is made from the repository's owner, lower-cased, as
+// the build jobs make it; GH_TOKEN is checked but not kept.
+export function readRollbackConfig(env) {
+  const config = {};
+  let name = ROLLBACK_ENV[0][1];
+  try {
+    for (const [key, envName, isValid] of ROLLBACK_ENV) {
+      name = envName;
+      const raw = isObject(env) ? env[envName] : undefined;
+      const value = raw === undefined ? '' : raw;
+      if (typeof value !== 'string' || !isValid(value)) return { ok: false, name };
+      config[key] = value;
+      if (key === 'repository') {
+        config.image = `ghcr.io/${value.slice(0, value.indexOf('/')).toLowerCase()}/media-mcp`;
+        if (!IMAGE.test(config.image)) return { ok: false, name };
+      }
+    }
+    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
+    const { token, projectId, serviceId, jobId, apiUrl, repository, image, version, commit } = config;
+    return { ok: true, config: { token, projectId, serviceId, jobId, apiUrl, repository, image, version, commit } };
+  } catch {
+    return { ok: false, name };
+  }
+}
+
+// One registry GET, awaited, with no body. Returns { ok: true, response, status } for any status
+// from 100 to 599, else { ok: false, detail: 'network' }. The body is not read here.
+async function registryGet(deps, url, headers, redirect) {
+  const init = { method: 'GET', headers, redirect, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+  let response;
+  let status;
+  try {
+    const fetchFn = deps.fetch;
+    response = await fetchFn(url, init);
+    status = response.status;
+  } catch {
+    return { ok: false, detail: 'network' };
+  }
+  if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
+  return { ok: true, response, status };
+}
+
+// The answer's bytes, read once: an ArrayBuffer of 1 to MAX_REGISTRY_BYTES bytes, or null.
+async function readBytes(response) {
+  try {
+    const bytes = await response.arrayBuffer();
+    if (Object.prototype.toString.call(bytes) !== '[object ArrayBuffer]') return null;
+    if (bytes.byteLength < 1 || bytes.byteLength > MAX_REGISTRY_BYTES) return null;
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+function sha256(bytes) {
+  return 'sha256:' + createHash('sha256').update(new Uint8Array(bytes)).digest('hex');
+}
+
+// The bytes as strict UTF-8 JSON, or null when they do not decode or parse to an object.
+function parseBytes(bytes) {
+  try {
+    const parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+    return isObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+// One header of an answer, or undefined when the headers cannot be read.
+function headerOf(response, name) {
+  try {
+    const headers = response.headers;
+    return headers.get(name);
+  } catch {
+    return undefined;
+  }
+}
+
+// The registry reads of a rollback (C40): the anonymous registry token, the version's tag
+// resolved once to the digest D (the header, equal to the sha256 of the bytes received), then the
+// config blob, whose bytes must hash to the manifest's config digest and whose revision label must
+// be the tag's commit. Prints fixed lines and D only. No request is retried.
+export async function resolveImage(config, deps) {
+  try {
+    const owner = config.image.split('/')[1];
+    const repo = `${REGISTRY_URL}/v2/${owner}/media-mcp`;
+
+    // The registry token, for this pull only. It never leaves ghcr.io.
+    const tokenUrl = `${REGISTRY_URL}/token?scope=repository:${owner}/media-mcp:pull&service=ghcr.io`;
+    const tokenAnswer = await registryGet(deps, tokenUrl, { Accept: 'application/json' }, 'error');
+    if (!tokenAnswer.ok) return fail('registry-token', tokenAnswer.detail);
+    if (tokenAnswer.status !== 200) return fail('registry-token', `HTTP ${tokenAnswer.status}`);
+    let registryToken;
+    try {
+      const text = await tokenAnswer.response.text();
+      if (typeof text !== 'string') return fail('registry-token', 'body');
+      const parsed = JSON.parse(text);
+      registryToken = isObject(parsed) ? parsed.token : undefined;
+    } catch {
+      return fail('registry-token', 'body');
+    }
+    if (typeof registryToken !== 'string' || !REGISTRY_TOKEN.test(registryToken)) {
+      return fail('registry-token', 'body');
+    }
+    out(deps, 'registry token: HTTP 200');
+
+    // The manifest: the tag is resolved here, once, and never again.
+    const manifestAnswer = await registryGet(
+      deps,
+      `${repo}/manifests/${config.version}`,
+      { Authorization: `Bearer ${registryToken}`, Accept: MANIFEST_ACCEPT },
+      'error',
+    );
+    if (!manifestAnswer.ok) return fail('registry-manifest', manifestAnswer.detail);
+    if (manifestAnswer.status !== 200) return fail('registry-manifest', `HTTP ${manifestAnswer.status}`);
+    const digest = headerOf(manifestAnswer.response, 'Docker-Content-Digest');
+    if (typeof digest !== 'string' || !DIGEST.test(digest)) return fail('registry-manifest', 'digest');
+    const manifestBytes = await readBytes(manifestAnswer.response);
+    if (manifestBytes === null) return fail('registry-manifest', 'body');
+    if (sha256(manifestBytes) !== digest) return fail('registry-manifest', 'digest');
+    const manifest = parseBytes(manifestBytes);
+    if (manifest === null) return fail('registry-manifest', 'body');
+    // The build makes a single manifest; an index or a list is refused, never followed.
+    if (Object.hasOwn(manifest, 'manifests') || INDEX_TYPES.includes(manifest.mediaType)) {
+      return fail('registry-manifest', 'index');
+    }
+    const configRef = manifest.config;
+    if (
+      manifest.schemaVersion !== 2 ||
+      !MANIFEST_TYPES.includes(manifest.mediaType) ||
+      !isObject(configRef) ||
+      !CONFIG_TYPES.includes(configRef.mediaType) ||
+      typeof configRef.digest !== 'string' ||
+      !DIGEST.test(configRef.digest) ||
+      !Array.isArray(manifest.layers)
+    ) {
+      return fail('registry-manifest', 'body');
+    }
+    const configDigest = configRef.digest;
+    out(deps, `registry manifest: HTTP 200, digest ${digest}`);
+
+    // The config blob. GHCR answers with a redirect to its storage, followed here by hand, once,
+    // to https only and without the registry token.
+    const blobAnswer = await registryGet(
+      deps,
+      `${repo}/blobs/${configDigest}`,
+      { Authorization: `Bearer ${registryToken}`, Accept: CONFIG_ACCEPT },
+      'manual',
+    );
+    if (!blobAnswer.ok) return fail('registry-config', blobAnswer.detail);
+    let blobResponse = blobAnswer.response;
+    if (REDIRECT_STATUSES.includes(blobAnswer.status)) {
+      let href;
+      try {
+        const location = headerOf(blobAnswer.response, 'Location');
+        if (typeof location !== 'string') return fail('registry-config', 'redirect');
+        const url = new URL(location);
+        if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') {
+          return fail('registry-config', 'redirect');
+        }
+        href = url.href;
+      } catch {
+        return fail('registry-config', 'redirect');
+      }
+      const storageAnswer = await registryGet(deps, href, { Accept: CONFIG_ACCEPT }, 'error');
+      if (!storageAnswer.ok) return fail('registry-config', storageAnswer.detail);
+      if (storageAnswer.status !== 200) return fail('registry-config', `HTTP ${storageAnswer.status}`);
+      blobResponse = storageAnswer.response;
+    } else if (blobAnswer.status !== 200) {
+      return fail('registry-config', `HTTP ${blobAnswer.status}`);
+    }
+    const configBytes = await readBytes(blobResponse);
+    if (configBytes === null) return fail('registry-config', 'body');
+    if (sha256(configBytes) !== configDigest) return fail('registry-config', 'digest');
+    const imageConfig = parseBytes(configBytes);
+    if (imageConfig === null) return fail('registry-config', 'body');
+    // The label is checked before the attestation, and is never enough alone.
+    const inner = Object.hasOwn(imageConfig, 'config') ? imageConfig.config : undefined;
+    const labels = isObject(inner) && Object.hasOwn(inner, 'Labels') ? inner.Labels : undefined;
+    const revision = isObject(labels) && Object.hasOwn(labels, REVISION_LABEL) ? labels[REVISION_LABEL] : undefined;
+    if (typeof revision !== 'string' || revision !== config.commit) return fail('registry-config', 'label');
+    out(deps, 'registry config: HTTP 200, revision matches');
+
+    return { ok: true, digest };
+  } catch {
+    return fail('error');
+  }
+}
+
+// Verifies the digest's attestation with Milestone 1's command (C41), up to GH_ATTEMPTS times,
+// GH_RETRY_MS apart. Every attempt is the whole verification of the same digest with the same
+// flags. Neither gh's arguments nor its output are printed.
+export async function verifyAttestation(config, digest, deps) {
+  try {
+    const { image, repository, version, commit } = config;
+    const args = [
+      'attestation',
+      'verify',
+      `oci://${image}@${digest}`,
+      '--repo',
+      repository,
+      '--signer-workflow',
+      `${repository}/.github/workflows/release.yml`,
+      '--source-ref',
+      `refs/tags/${version}`,
+      '--source-digest',
+      commit,
+    ];
+    const sleep = deps.sleep;
+    for (let attempt = 1; attempt <= GH_ATTEMPTS; attempt += 1) {
+      let passed = false;
+      try {
+        const gh = deps.gh;
+        const answer = await gh([...args]);
+        passed = typeof answer === 'object' && answer !== null && answer.status === 0;
+      } catch {
+        passed = false;
+      }
+      if (passed) {
+        out(deps, 'attestation verified');
+        return { ok: true, attempts: attempt };
+      }
+      out(deps, `attestation verify: attempt ${attempt} failed`);
+      if (attempt < GH_ATTEMPTS) await sleep(GH_RETRY_MS);
+    }
+    return fail('attestation', 'refused');
+  } catch {
+    return fail('error');
+  }
+}
+
+// The environment gh runs with: every string value of env, except any NORTHFLANK_ name, so no
+// Northflank secret reaches the child process. env itself is not changed.
+export function ghEnv(env) {
+  try {
+    if (typeof env !== 'object' || env === null) return {};
+    const entries = Object.keys(env)
+      .filter((name) => !/^NORTHFLANK_/i.test(name))
+      .map((name) => [name, env[name]])
+      .filter(([, value]) => typeof value === 'string');
+    return Object.fromEntries(entries);
+  } catch {
+    return {};
+  }
+}
+
+// Mode rollback (C38): config, the registry reads and the label, the attestation, and only then
+// the read calls, the active-run refusal, the digest lines, the image change, resume and rollout.
+// No migration. Never rejects.
+export async function rollback(env, deps) {
+  try {
+    if (!isObject(deps) || !ROLLBACK_DEPS.every((name) => typeof deps[name] === 'function')) {
+      return report(isObject(deps) ? deps : {}, fail('error'));
+    }
+
+    const read = readRollbackConfig(env);
+    if (!read.ok) return report(deps, fail('config', read.name));
+    const config = read.config;
+
+    const resolved = await resolveImage(config, deps);
+    if (!resolved.ok) return report(deps, fail(resolved.step, resolved.detail));
+    const digest = resolved.digest;
+
+    const verified = await verifyAttestation(config, digest, deps);
+    if (!verified.ok) return report(deps, fail(verified.step, verified.detail));
+
+    // No Northflank call before this point.
+    const { token, projectId, serviceId, jobId, apiUrl, image } = config;
+    const deployConfig = { token, projectId, serviceId, jobId, apiUrl, image, digest };
+
+    const state = await readState(deployConfig, deps);
+    if (!state.ok) return report(deps, fail(state.step, state.detail));
+    // A migration still running means the schema has not settled: no rollback onto it.
+    if (state.active > 0) return report(deps, fail('migration-active', String(state.active)));
+
+    out(deps, `previous digest: ${state.previousDigest}`);
+    out(deps, `new digest: ${digest}`);
+
+    const rollout = await runRollout(deployConfig, deps);
+    if (!rollout.ok) return report(deps, fail(rollout.step, rollout.detail));
+
+    out(deps, 'rollback passed');
+    return { ok: true, step: null, detail: null };
+  } catch {
+    return report(isObject(deps) ? deps : {}, fail('error'));
+  }
+}
+
 // The function of each mode.
-const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck });
+const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback });
 
 // Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
 export async function main(argv, env, deps) {
@@ -852,6 +1207,22 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
               status: error ? (Number.isInteger(error.code) ? error.code : 1) : 0,
               stdout: typeof stdout === 'string' ? stdout : '',
             }),
+        ),
+      ),
+    // No shell; gh's output is never read, and its environment holds no NORTHFLANK_ name.
+    gh: (args) =>
+      new Promise((resolve) =>
+        execFile(
+          'gh',
+          args,
+          {
+            encoding: 'utf8',
+            maxBuffer: MAX_INPUT_CHARS,
+            timeout: GH_TIMEOUT_MS,
+            windowsHide: true,
+            env: ghEnv(process.env),
+          },
+          (error) => resolve({ status: error ? (Number.isInteger(error.code) ? error.code : 1) : 0 }),
         ),
       ),
   };

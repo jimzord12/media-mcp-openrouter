@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 
 // Tests for TASK-24.1 (scripts/northflank-deploy.mjs), written from its Task Contract, clauses C1 to C10:
 // mode deploy reads the service, the job and the job's runs, refuses on an active migration run,
@@ -17,6 +19,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // writes the run summary, printing only validated values. Its files and git come through injected deps.
 // Tests for TASK-24.4, written from its Task Contract, clauses C31 to C35: mode smoke-precheck refuses
 // checks full with no smoke token, from SMOKE_CHECKS and SMOKE_TOKEN_SET only, and never falls back to basic.
+// Tests for TASK-24.5, written from its Task Contract, clauses C36 to C46: mode rollback resolves the
+// version's GHCR tag to one digest, checks the hashes and the revision label, verifies the attestation
+// with an injected gh, and only then reads Northflank and rolls the service out on that digest. The
+// registry is a mock behind the same recording fetch, and gh a recording fake of the attestation store.
 // No test reaches the network: the module gets a recording mock fetch and an injected clock, and the
 // command line talks to a node:http server on 127.0.0.1.
 
@@ -232,6 +238,8 @@ const makeDeps = ({ routes = refRoutes(), advance = (ms) => ms } = {}) => {
   const state = { t: T0, inFlight: 0, maxInFlight: 0 };
   const served = new Map();
   const build = (a, entry) => {
+    // TASK-24.5: an answer built per request (a registry Response, or an object of any shape).
+    if (a.make) return a.make(entry);
     if (a.reject) throw a.reject;
     if ('value' in a) return a.value;
     if (a.response) return new Response(a.body, { status: a.status });
@@ -372,7 +380,8 @@ const assertOneServiceCall = (r) => {
 // --- C1. Module and dependencies -----------------------------------------------------------------
 
 // Amended by TASK-24.3 (C19's change to C1): node:fs/promises and node:child_process are also allowed.
-test('C1/C19: every static and dynamic import is node:url, node:fs/promises or node:child_process', async () => {
+// Amended by TASK-24.5 (C36's change to C1): node:crypto is also allowed, for createHash only, and is used.
+test('C1/C19/C36: every static and dynamic import is node:url, node:fs/promises, node:child_process or node:crypto', async () => {
   await load();
   const text = readFileSync(scriptPath, 'utf8');
   const specifiers = [
@@ -380,8 +389,13 @@ test('C1/C19: every static and dynamic import is node:url, node:fs/promises or n
     ...text.matchAll(/\bimport\s*\(\s*['"`]([^'"`]+)['"`]\s*\)/g),
   ].map((match) => match[1]);
   assert.ok(specifiers.length >= 1);
-  for (const specifier of specifiers) assert.ok(['node:url', 'node:fs/promises', 'node:child_process'].includes(specifier), `import of ${specifier}`);
+  for (const specifier of specifiers) {
+    assert.ok(['node:url', 'node:fs/promises', 'node:child_process', 'node:crypto'].includes(specifier), `import of ${specifier}`);
+  }
   assert.doesNotMatch(text, /\brequire\s*\(/);
+  const crypto = [...text.matchAll(/\bimport\s+([^;]*?)\s+from\s*['"]node:crypto['"]/g)].map((match) => match[1]);
+  assert.equal(crypto.length, 1, 'one import from node:crypto');
+  assert.match(crypto[0], /^\{\s*createHash\s*\}$/, 'only createHash is imported from node:crypto');
 });
 
 test('C1: it uses no API added after Node 20.0', async () => {
@@ -411,7 +425,8 @@ test('C1: it uses no API added after Node 20.0', async () => {
 // Amended by TASK-24.2 (C12): STEPS now ends with the four rollout steps.
 // Amended by TASK-24.3 (C19's change to C12): STEPS then ends with the three summary steps.
 // Amended by TASK-24.4 (C31's change to C12): STEPS then ends with the two smoke precheck steps.
-test('C3/C12/C19/C31: the constants, frozen where the contract says', async () => {
+// Amended by TASK-24.5 (C36's change to C12): STEPS then ends with the three registry steps and attestation.
+test('C3/C12/C19/C31/C36: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
   assert.equal(m.MIGRATION_COMMAND, 'node dist/db/migrate.js');
@@ -443,6 +458,10 @@ test('C3/C12/C19/C31: the constants, frozen where the contract says', async () =
     'summary-write',
     'smoke-precheck-config',
     'smoke-precheck',
+    'registry-token',
+    'registry-manifest',
+    'registry-config',
+    'attestation',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
   for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'smokePrecheck', 'main']) assert.equal(typeof m[name], 'function', name);
@@ -498,6 +517,7 @@ const runNode = (args, env = {}, cwd = undefined) =>
 // others), and any use of globalThis.fetch, Date.now, setTimeout and process.stdout / stderr.
 // Amended by TASK-24.3 (C19's change to C1): they also record the summary's env names, and any use of
 // node:fs/promises' readFile and appendFile and node:child_process, which only realDeps may use.
+// Amended by TASK-24.5 (C36's change to C1): they also record the rollback's env names.
 const TRAPS = `
 import trapFsp from 'node:fs/promises';
 import trapCp from 'node:child_process';
@@ -516,7 +536,7 @@ const saved = {
   spawn: trapCp.spawn,
   exec: trapCp.exec,
 };
-const OURS = /^(NORTHFLANK_|DEPLOY_|SUMMARY_|SMOKE_|GITHUB_STEP_SUMMARY)/;
+const OURS = /^(NORTHFLANK_|DEPLOY_|SUMMARY_|SMOKE_|GITHUB_STEP_SUMMARY|ROLLBACK_|GH_TOKEN)/;
 const installFiles = () => {
   trapFsp.readFile = async () => { seen.push('fs.readFile'); throw new Error('trap'); };
   trapFsp.appendFile = async () => { seen.push('fs.appendFile'); throw new Error('trap'); };
@@ -826,11 +846,17 @@ test('C2/C3: main resolves to 0 for the reference run', async () => {
 // Amended by TASK-24.3 (C19's change to C2): summary is now accepted, so only its near misses fail usage.
 // Amended by TASK-24.4 (C31's change to C2): smoke-precheck is now accepted, so only its near misses fail
 // usage; smoke is no longer a later word but refused for good, as the script gets no smoke mode.
+// Amended by TASK-24.5 (C36's change to C2, C45): rollback is now accepted, so only its near misses fail usage.
 for (const argv of [
   [],
   ['deploy', 'deploy'],
   ['deploy', ''],
-  ['rollback'],
+  ['rollback', 'x'],
+  ['rollback', 'rollback'],
+  ['rollback', 'deploy'],
+  ['Rollback'],
+  ['rollback '],
+  ['roll-back'],
   ['pause'],
   ['smoke'],
   ['smoke-precheck', 'x'],
@@ -2396,7 +2422,8 @@ const assertNoMarker = (...texts) => {
 };
 
 // Amended by TASK-24.4 (C31): smoke, and smoke-precheck with an argument after it, fail usage too.
-for (const args of [[], ['rollback'], ['deploy', 'deploy'], ['zzmark-arg'], ['smoke'], ['smoke-precheck', 'x']]) {
+// Amended by TASK-24.5 (C36, C45): rollback is accepted, so rollback with an argument after it takes its place.
+for (const args of [[], ['rollback', 'x'], ['deploy', 'deploy'], ['zzmark-arg'], ['smoke'], ['smoke-precheck', 'x']]) {
   test(`C2: the command with ${JSON.stringify(args)} exits 1 with the usage line and makes no call`, async () => {
     await load();
     await withServer(
@@ -4041,4 +4068,1326 @@ test('C35: the command with checks full and a token exits 0 with the two pass li
   assert.equal(code, 0);
   assert.equal(stdout, `${precheckLine('full', true)}\n${PRECHECK_PASSED}\n`);
   assertNoMarker(stdout, stderr);
+});
+
+// =================================================================================================
+// TASK-24.5: mode rollback (C36 to C46)
+// =================================================================================================
+
+// --- C46's reference env -------------------------------------------------------------------------------
+
+const COMMIT = '0123456789abcdef0123456789abcdef01234567';
+const F64 = 'f'.repeat(64);
+const RB_REPO = 'ZzMark-Owner-5/zzmark-repo-46';
+const RB_IMAGE = 'ghcr.io/zzmark-owner-5/media-mcp';
+const RB_VERSION = 'v1.4.0';
+const RB_SIGNER = `${RB_REPO}/.github/workflows/release.yml`;
+const RB_ENV = Object.freeze({
+  NORTHFLANK_API_TOKEN: 'zzmark-token-1',
+  NORTHFLANK_PROJECT_ID: 'zzmark-project-2',
+  NORTHFLANK_SERVICE_ID: 'zzmark-service-3',
+  NORTHFLANK_JOB_ID: 'zzmark-job-4',
+  NORTHFLANK_API_URL: BASE,
+  ROLLBACK_REPOSITORY: RB_REPO,
+  ROLLBACK_VERSION: RB_VERSION,
+  ROLLBACK_COMMIT: COMMIT,
+  GH_TOKEN: 'zzmark-gh-49',
+  // Names that must never be read, set to markers.
+  DEPLOY_IMAGE: 'ghcr.io/zzmark-other-48/media-mcp',
+  DEPLOY_DIGEST: 'sha256:' + F64,
+  SMOKE_MCP_TOKEN: 'zzmark-smoke-21',
+  SUMMARY_MODE: 'zzmark-summary-30',
+});
+// C39: the only names rollback may read, in the order they are checked.
+const RB_NAMES = [
+  'NORTHFLANK_API_TOKEN',
+  'NORTHFLANK_PROJECT_ID',
+  'NORTHFLANK_SERVICE_ID',
+  'NORTHFLANK_JOB_ID',
+  'ROLLBACK_REPOSITORY',
+  'ROLLBACK_VERSION',
+  'ROLLBACK_COMMIT',
+  'GH_TOKEN',
+  'NORTHFLANK_API_URL',
+];
+const rbEnvWith = (changes = {}) => {
+  const env = { ...RB_ENV };
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === UNSET) delete env[key];
+    else env[key] = value;
+  }
+  return env;
+};
+
+// --- C46's reference registry, built inline ------------------------------------------------------------
+
+const OCI_MANIFEST = 'application/vnd.oci.image.manifest.v1+json';
+const OCI_CONFIG = 'application/vnd.oci.image.config.v1+json';
+const DOCKER_MANIFEST = 'application/vnd.docker.distribution.manifest.v2+json';
+const DOCKER_CONFIG = 'application/vnd.docker.container.image.v1+json';
+const OCI_INDEX = 'application/vnd.oci.image.index.v1+json';
+const DOCKER_LIST = 'application/vnd.docker.distribution.manifest.list.v2+json';
+const MANIFEST_ACCEPT = [OCI_MANIFEST, DOCKER_MANIFEST, OCI_INDEX, DOCKER_LIST].join(', ');
+const CONFIG_ACCEPT = [OCI_CONFIG, DOCKER_CONFIG].join(', ');
+const REVISION = 'org.opencontainers.image.revision';
+
+// The sha256 of a string's UTF-8 bytes, or of bytes, computed here with node:crypto.
+const sha256 = (data) => 'sha256:' + createHash('sha256').update(typeof data === 'string' ? Buffer.from(data, 'utf8') : data).digest('hex');
+
+const REF_LABELS = () => ({ [REVISION]: COMMIT, 'org.opencontainers.image.source': 'https://zzmark-source-42.example' });
+const configObject = (labels = REF_LABELS()) => ({
+  architecture: 'amd64',
+  os: 'linux',
+  config: { Labels: labels, Env: ['ZZMARK=zzmark-env-43'] },
+  rootfs: { type: 'layers', diff_ids: [] },
+});
+const CONFIG_TEXT = JSON.stringify(configObject());
+const manifestObject = (configText = CONFIG_TEXT, { mediaType = OCI_MANIFEST, configType = OCI_CONFIG } = {}) => ({
+  schemaVersion: 2,
+  mediaType,
+  config: { mediaType: configType, digest: sha256(configText), size: Buffer.byteLength(configText) },
+  layers: [{ mediaType: 'application/vnd.oci.image.layer.v1.tar+gzip', digest: 'sha256:' + 'e'.repeat(64), size: 1 }],
+  annotations: { 'zzmark-annotation-41': 'zzmark-41' },
+});
+const MANIFEST_TEXT = JSON.stringify(manifestObject());
+const C_REF = sha256(CONFIG_TEXT);
+const D_REF = sha256(MANIFEST_TEXT);
+const TOKEN_BODY = '{"token":"zzmark-registry-40","expires_in":300}';
+const REG_AUTH = 'Bearer zzmark-registry-40';
+const MARK_REG = JSON.stringify({ errors: [{ code: 'MANIFEST_UNKNOWN', message: 'zzmark-error-51' }] });
+
+const regUrls = (owner = 'zzmark-owner-5', version = RB_VERSION) => {
+  const R = `https://ghcr.io/v2/${owner}/media-mcp`;
+  return {
+    token: `https://ghcr.io/token?scope=repository:${owner}/media-mcp:pull&service=ghcr.io`,
+    manifest: `${R}/manifests/${version}`,
+    blob: (c) => `${R}/blobs/${c}`,
+  };
+};
+const RU = regUrls();
+const locationOf = (c) => `https://zzmark-blobs-44.example/ghcr1/blobs/${c}?sig=zzmark-sig-45`;
+
+// A Response whose body readers are counted on the request's log entry (as textReads).
+const reg = (status, body, headers = {}) => ({
+  make: (entry) => {
+    const response = new Response(body, { status, headers });
+    for (const name of ['text', 'arrayBuffer', 'json', 'blob', 'bytes', 'formData']) {
+      if (typeof response[name] !== 'function') continue;
+      const original = response[name].bind(response);
+      response[name] = (...args) => {
+        entry.textReads += 1;
+        return original(...args);
+      };
+    }
+    return response;
+  },
+});
+// An answer of any shape: `headers` is a plain map read through a get() that ignores case.
+const regRaw = ({ status = 200, headers = {}, arrayBuffer, text, noHeaders = false }) => ({
+  make: (entry) => {
+    const answerObject = { status };
+    if (!noHeaders) {
+      answerObject.headers = {
+        get: (name) => {
+          const key = Object.keys(headers).find((k) => k.toLowerCase() === String(name).toLowerCase());
+          return key === undefined ? null : headers[key];
+        },
+      };
+    }
+    answerObject.arrayBuffer = () => {
+      entry.textReads += 1;
+      return arrayBuffer();
+    };
+    answerObject.text = () => {
+      entry.textReads += 1;
+      return text ? text() : Promise.reject(new Error('zzmark-error-54 no text'));
+    };
+    return answerObject;
+  },
+});
+const bytesOf = (text) => new Uint8Array(Buffer.from(text, 'utf8'));
+const manifestAnswer = (text, digest = sha256(text)) => {
+  const headers = { 'Content-Type': OCI_MANIFEST };
+  if (digest !== UNSET) headers['Docker-Content-Digest'] = digest;
+  return reg(200, bytesOf(text), headers);
+};
+
+// The registry's routes for a config text (C and D computed from it), each part replaceable.
+const registryRoutes = ({ owner = 'zzmark-owner-5', configText = CONFIG_TEXT, manifestText, token, manifest, blob, location } = {}) => {
+  const u = regUrls(owner);
+  const c = sha256(configText);
+  const mText = manifestText ?? JSON.stringify(manifestObject(configText));
+  return {
+    [`GET ${u.token}`]: token ?? reg(200, TOKEN_BODY, { 'Content-Type': 'application/json' }),
+    [`GET ${u.manifest}`]: manifest ?? manifestAnswer(mText),
+    [`GET ${u.blob(c)}`]: blob ?? reg(307, 'zzmark-redirect-50', { Location: locationOf(c) }),
+    [`GET ${locationOf(c)}`]: location ?? reg(200, bytesOf(configText)),
+  };
+};
+
+// C46: the C18 answers with b×64 replaced by D's hex.
+const imageAt = (d = D_REF) => `${RB_IMAGE}@${d}`;
+const northflankRoutes = (d = D_REF) => ({
+  [K.service]: [ok(SERVICE()), ok(ROLL('PENDING', imageAt(d))), ok(ROLL('IN_PROGRESS', imageAt(d))), ok(ROLL('COMPLETED', imageAt(d)))],
+  [K.job]: ok(JOB()),
+  [K.runs1]: ok(PAGE1()),
+  [K.runs2]: ok(PAGE2()),
+  [K.patch]: ok({ data: { id: 'zzmark-service-3', name: 'zzmark-name-7', deployment: { external: { imagePath: imageAt(d) } } } }),
+  [K.resume]: ok(RESUMED()),
+});
+// The reference routes, the registry changed by `registry` and any route by `changes`.
+const rbRoutes = ({ registry = {}, changes = {}, d } = {}) => {
+  const digest = d ?? sha256(registry.manifestText ?? JSON.stringify(manifestObject(registry.configText ?? CONFIG_TEXT)));
+  return { ...registryRoutes(registry), ...northflankRoutes(digest), ...changes };
+};
+
+// --- C46's fake gh -----------------------------------------------------------------------------------------
+
+const REF_ENTRY = Object.freeze({ digest: D_REF, repo: RB_REPO, signer: RB_SIGNER, sourceRef: `refs/tags/${RB_VERSION}`, sourceDigest: COMMIT });
+const flagOf = (args, name) => {
+  const at = args.indexOf(name);
+  return at === -1 ? undefined : args[at + 1];
+};
+// Each factory makes a fresh gh for one run. The store passes only an exact match of one entry.
+const storeGh = (store = [REF_ENTRY]) => () => async (args) => {
+  const pass =
+    Array.isArray(args) &&
+    store.some(
+      (e) =>
+        args[0] === 'attestation' &&
+        args[1] === 'verify' &&
+        args[2] === `oci://${RB_IMAGE}@${e.digest}` &&
+        flagOf(args, '--repo') === e.repo &&
+        flagOf(args, '--signer-workflow') === e.signer &&
+        flagOf(args, '--source-ref') === e.sourceRef &&
+        flagOf(args, '--source-digest') === e.sourceDigest,
+    );
+  return { status: pass ? 0 : 1 };
+};
+// A fixed sequence of answers (the last repeats): an Error rejects, a function is called (and may throw).
+const seqGh = (answers) => () => {
+  let n = 0;
+  return (args) => {
+    const a = answers[Math.min(n, answers.length - 1)];
+    n += 1;
+    if (typeof a === 'function') return a(args);
+    if (a instanceof Error) return Promise.reject(a);
+    return Promise.resolve(a);
+  };
+};
+
+// C41: the 11 strings, literally.
+const ghArgs = (d = D_REF, { repo = RB_REPO, image = RB_IMAGE, version = RB_VERSION, commit = COMMIT } = {}) => [
+  'attestation',
+  'verify',
+  `oci://${image}@${d}`,
+  '--repo',
+  repo,
+  '--signer-workflow',
+  `${repo}/.github/workflows/release.yml`,
+  '--source-ref',
+  `refs/tags/${version}`,
+  '--source-digest',
+  commit,
+];
+
+// The recording deps of C10 with gh: gh records a copy of its args in the same ordered log.
+const makeRbDeps = ({ routes = rbRoutes(), gh = storeGh(), advance } = {}) => {
+  const h = makeDeps({ routes, advance });
+  const inner = gh();
+  h.deps.gh = (args) => {
+    h.log.push({ type: 'gh', args: Array.isArray(args) ? [...args] : args });
+    return inner(args);
+  };
+  h.ghCalls = () => h.log.filter((e) => e.type === 'gh').map((e) => e.args);
+  return h;
+};
+
+const rbShape = (log) => log.map(({ type, method, url, ms, line, args }) => ({ type, method, url, ms, line, args }));
+
+// C46: no line, result or code matches /zzmark/i (the owner holds ZzMark).
+const assertNoLeakI = (lines, ...values) => {
+  for (const line of lines) {
+    assert.equal(typeof line, 'string');
+    assert.ok(line.startsWith('northflank-deploy: '), `line without the prefix: ${JSON.stringify(line)}`);
+    assert.ok(!line.includes('\n'), 'a line holds a newline');
+    assert.doesNotMatch(line, /zzmark/i, `a line leaks a marker: ${JSON.stringify(line)}`);
+  }
+  for (const value of values) assert.doesNotMatch(String(JSON.stringify(value)), /zzmark/i, `a result leaks a marker: ${JSON.stringify(value)}`);
+};
+
+// C40 and C5: every request's init, by the host and path it goes to.
+const assertRbInits = (h) => {
+  for (const e of h.fetches()) {
+    assert.ok(e.init?.signal instanceof AbortSignal, `init.signal of ${e.url} is not an AbortSignal`);
+    const headers = { ...e.init.headers };
+    if (e.url.startsWith(BASE + '/')) {
+      assert.ok(['GET', 'POST', 'PATCH'].includes(e.method), `method ${e.method}`);
+      const expected = { Authorization: 'Bearer zzmark-token-1', Accept: 'application/json' };
+      if (e.method === 'PATCH') expected['Content-Type'] = 'application/json';
+      assert.deepEqual(headers, expected, `headers of ${e.method} ${e.url}`);
+      if (e.method === 'GET') assert.equal(e.init.body, undefined);
+      if (e.method === 'POST') assert.ok(e.init.body === undefined || e.init.body === null, 'the resume has no body');
+      assert.equal(e.init.redirect, 'error');
+      continue;
+    }
+    assert.equal(e.method, 'GET', `registry method ${e.method}`);
+    assert.ok(e.init.body === undefined || e.init.body === null, `a body on ${e.url}`);
+    if (e.url.startsWith('https://ghcr.io/token?')) {
+      assert.deepEqual(headers, { Accept: 'application/json' });
+      assert.equal(e.init.redirect, 'error');
+    } else if (e.url.startsWith('https://ghcr.io/v2/') && e.url.includes('/manifests/')) {
+      assert.deepEqual(headers, { Authorization: REG_AUTH, Accept: MANIFEST_ACCEPT });
+      assert.equal(e.init.redirect, 'error');
+    } else if (e.url.startsWith('https://ghcr.io/v2/') && e.url.includes('/blobs/')) {
+      assert.deepEqual(headers, { Authorization: REG_AUTH, Accept: CONFIG_ACCEPT });
+      assert.equal(e.init.redirect, 'manual');
+    } else {
+      // The Location URL: the registry token never leaves ghcr.io.
+      assert.deepEqual(headers, { Accept: CONFIG_ACCEPT }, `headers of the Location request ${e.url}`);
+      assert.equal(e.init.redirect, 'error');
+    }
+  }
+  assert.ok(h.state.maxInFlight <= 1, 'requests are made one at a time');
+};
+
+const isNorthflank = (e) => e.type === 'fetch' && e.url.startsWith(BASE);
+const outAt = (log, line) => log.findIndex((e) => e.type === 'out' && e.line === line);
+
+// Runs rollback(env, deps) and main(['rollback'], env, deps) on fresh fakes, checks they agree, and the
+// rules every case shares: only C39's names read, nothing leaks, C40's and C5's inits, no migration call,
+// the tag resolved at most once, no Northflank call before `attestation verified`, no gh call before the
+// label passed.
+const runRbCase = async (m, { env = RB_ENV, routes = rbRoutes(), gh = storeGh(), advance } = {}) => {
+  const a = recordingEnv(env);
+  const h = makeRbDeps({ routes, gh, advance });
+  const result = await m.rollback(a.env, h.deps);
+  const b = recordingEnv(env);
+  const h2 = makeRbDeps({ routes, gh, advance });
+  const code = await m.main(['rollback'], b.env, h2.deps);
+  assert.deepEqual(rbShape(h2.log), rbShape(h.log), 'main prints and calls as rollback does');
+  assert.equal(code, result?.ok === true ? 0 : 1);
+  for (const key of [...a.keys, ...b.keys]) assert.ok(RB_NAMES.includes(key), `rollback read the env name ${key}`);
+  assertNoLeakI([...h.outLines(), ...h.errLines(), ...h2.outLines(), ...h2.errLines()], result, code);
+  assertRbInits(h);
+  // C38, C43: no migration: no POST to the job's runs URL and no GET of a run.
+  for (const e of h.fetches()) {
+    assert.ok(!(e.method === 'POST' && e.url === U.start), 'a migration run was started');
+    assert.ok(!e.url.startsWith(U.start + '/'), `a run was read: ${e.url}`);
+  }
+  // C38: the tag is resolved once.
+  assert.ok(h.fetches().filter((e) => e.url.includes('/manifests/')).length <= 1, 'the tag was resolved more than once');
+  // C38: no Northflank request before `attestation verified`; no gh call before the label passed.
+  const firstNorthflank = h.log.findIndex(isNorthflank);
+  if (firstNorthflank !== -1) {
+    const verified = outAt(h.log, L('attestation verified'));
+    assert.ok(verified !== -1 && verified < firstNorthflank, 'a Northflank request before attestation verified');
+  }
+  const firstGh = h.log.findIndex((e) => e.type === 'gh');
+  if (firstGh !== -1) {
+    const label = outAt(h.log, L('registry config: HTTP 200, revision matches'));
+    assert.ok(label !== -1 && label < firstGh, 'a gh call before the label passed');
+  }
+  return { ...h, result, code, keys: [...a.keys, ...b.keys] };
+};
+
+const TOKEN_LINE = L('registry token: HTTP 200');
+const manifestLine = (d = D_REF) => L(`registry manifest: HTTP 200, digest ${d}`);
+const CONFIG_LINE = L('registry config: HTTP 200, revision matches');
+const VERIFIED_LINE = L('attestation verified');
+const attemptLine = (n) => L(`attestation verify: attempt ${n} failed`);
+const regOut = (d = D_REF) => [TOKEN_LINE, manifestLine(d), CONFIG_LINE];
+const READ_OUT = REF_OUT.slice(0, 3);
+const digestLines = (d = D_REF, previous = 'sha256:' + A64) => [L(`previous digest: ${previous}`), L(`new digest: ${d}`)];
+const RB_OUT = (d = D_REF) => [...regOut(d), VERIFIED_LINE, ...READ_OUT, ...digestLines(d), ...ROLLOUT_OUT, L('rollback passed')];
+const regCalls = (c = C_REF, u = RU) => [
+  ['GET', u.token],
+  ['GET', u.manifest],
+  ['GET', u.blob(c)],
+  ['GET', locationOf(c)],
+];
+const RB_CALLS = [...regCalls(), ...REF_CALLS.slice(0, 4), ...rolloutCalls(3)];
+
+// P8's refusals and every failure before a change: the result, the code, the one last err line ending
+// `; service not changed`, no Northflank call at all and no digest line.
+const expectRbRefusal = async (m, { env, routes, gh, step, detail, out, calls, ghCount }) => {
+  const r = await runRbCase(m, { env, routes, gh });
+  assert.deepEqual(r.result, { ok: false, step, detail });
+  assert.equal(r.code, 1);
+  const line = failLine(step, detail);
+  assert.ok(line.endsWith('; service not changed'), line);
+  assert.deepEqual(r.errLines(), [line]);
+  assert.equal(r.log.at(-1).type, 'err', 'nothing comes after the failure line');
+  assert.deepEqual(r.log.filter(isNorthflank), [], 'a Northflank request was made');
+  assert.ok(!r.outLines().some((l) => l.includes('previous digest') || l.includes('new digest')), 'a digest line was printed');
+  if (out !== undefined) assert.deepEqual(r.outLines(), out);
+  if (calls !== undefined) assert.deepEqual(r.calls(), calls);
+  if (ghCount !== undefined) assert.equal(r.ghCalls().length, ghCount);
+  return r;
+};
+
+// --- C37. New exports ------------------------------------------------------------------------------------
+
+test('C37: the registry and gh constants, frozen where the contract says, and the new functions', async () => {
+  const m = await load();
+  assert.equal(m.REGISTRY_URL, 'https://ghcr.io');
+  assert.equal(m.MAX_REGISTRY_BYTES, 4194304);
+  assert.equal(m.GH_ATTEMPTS, 3);
+  assert.equal(m.GH_RETRY_MS, 10000);
+  assert.equal(m.GH_TIMEOUT_MS, 60000);
+  assert.equal(m.REVISION_LABEL, 'org.opencontainers.image.revision');
+  assert.deepEqual(m.MANIFEST_TYPES, [OCI_MANIFEST, DOCKER_MANIFEST]);
+  assert.deepEqual(m.INDEX_TYPES, [OCI_INDEX, DOCKER_LIST]);
+  assert.deepEqual(m.CONFIG_TYPES, [OCI_CONFIG, DOCKER_CONFIG]);
+  for (const name of ['MANIFEST_TYPES', 'INDEX_TYPES', 'CONFIG_TYPES']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
+  assert.equal(m.MANIFEST_ACCEPT, MANIFEST_ACCEPT);
+  assert.equal(m.CONFIG_ACCEPT, CONFIG_ACCEPT);
+  for (const name of ['readRollbackConfig', 'resolveImage', 'verifyAttestation', 'ghEnv', 'rollback']) assert.equal(typeof m[name], 'function', name);
+});
+
+test('C36: the file header names the rollback mode and its env names', async () => {
+  await load();
+  const text = readFileSync(scriptPath, 'utf8');
+  const header = [];
+  for (const line of text.split('\n')) {
+    if (!line.startsWith('//')) break;
+    header.push(line);
+  }
+  const comment = header.join('\n');
+  for (const word of ['rollback', 'ROLLBACK_REPOSITORY', 'ROLLBACK_VERSION', 'ROLLBACK_COMMIT', 'GH_TOKEN']) {
+    assert.ok(comment.includes(word), `the header does not name ${word}`);
+  }
+});
+
+test('C36/C42: realDeps runs gh with execFile and the ghEnv environment, and no shell', async () => {
+  await load();
+  const text = readFileSync(scriptPath, 'utf8');
+  assert.match(text, /\bexecFile\s*\(\s*['"]gh['"]/);
+  assert.match(text, /\bghEnv\s*\(\s*process\.env\s*\)/);
+  assert.doesNotMatch(text, /\bshell\s*:/);
+  const imports = [...text.matchAll(/\bimport\s+([^;]*?)\s+from\s*['"]node:child_process['"]/g)].map((match) => match[1]);
+  assert.equal(imports.length, 1, 'one import from node:child_process');
+  assert.match(imports[0], /^\{\s*execFile\s*\}$/, 'only execFile is imported from node:child_process');
+});
+
+test('C37: readRollbackConfig returns the config for the reference env, with no GH_TOKEN in it', async () => {
+  const m = await load();
+  assert.deepEqual(m.readRollbackConfig({ ...RB_ENV }), {
+    ok: true,
+    config: {
+      token: 'zzmark-token-1',
+      projectId: 'zzmark-project-2',
+      serviceId: 'zzmark-service-3',
+      jobId: 'zzmark-job-4',
+      apiUrl: BASE,
+      repository: RB_REPO,
+      image: RB_IMAGE,
+      version: RB_VERSION,
+      commit: COMMIT,
+    },
+  });
+  const unset = m.readRollbackConfig(rbEnvWith({ NORTHFLANK_API_URL: UNSET }));
+  assert.equal(unset.ok, true);
+  assert.equal(unset.config.apiUrl, DEFAULT_API_URL);
+  assert.equal(m.readRollbackConfig(rbEnvWith({ NORTHFLANK_API_URL: '' })).config.apiUrl, DEFAULT_API_URL);
+});
+
+test('C37: readRollbackConfig on an empty env names NORTHFLANK_API_TOKEN, and never throws on a value that is not a string', async () => {
+  const m = await load();
+  assert.deepEqual(m.readRollbackConfig({}), { ok: false, name: 'NORTHFLANK_API_TOKEN' });
+  assert.deepEqual(m.readRollbackConfig(rbEnvWith({ ROLLBACK_VERSION: Symbol('zzmark') })), { ok: false, name: 'ROLLBACK_VERSION' });
+  assert.deepEqual(m.readRollbackConfig(rbEnvWith({ ROLLBACK_COMMIT: {} })), { ok: false, name: 'ROLLBACK_COMMIT' });
+  assert.deepEqual(m.readRollbackConfig(rbEnvWith({ GH_TOKEN: 42 })), { ok: false, name: 'GH_TOKEN' });
+  assert.deepEqual(m.readRollbackConfig(rbEnvWith({ ROLLBACK_REPOSITORY: null })), { ok: false, name: 'ROLLBACK_REPOSITORY' });
+});
+
+test('C37/C40: resolveImage makes the four registry requests, prints their three lines and returns D', async () => {
+  const m = await load();
+  const h = makeRbDeps();
+  const { config } = m.readRollbackConfig({ ...RB_ENV });
+  const result = await m.resolveImage(config, h.deps);
+  assert.deepEqual(result, { ok: true, digest: D_REF });
+  assert.deepEqual(h.calls(), regCalls());
+  assert.deepEqual(h.outLines(), regOut());
+  assert.deepEqual(h.errLines(), []);
+  assert.deepEqual(h.ghCalls(), []);
+  assertRbInits(h);
+});
+
+test('C37: resolveImage returns the failing step and detail and prints no failure line', async () => {
+  const m = await load();
+  const index = JSON.stringify({ schemaVersion: 2, mediaType: OCI_INDEX, manifests: [] });
+  const h = makeRbDeps({ routes: rbRoutes({ registry: { manifest: manifestAnswer(index) } }) });
+  const { config } = m.readRollbackConfig({ ...RB_ENV });
+  assert.deepEqual(await m.resolveImage(config, h.deps), { ok: false, step: 'registry-manifest', detail: 'index' });
+  assert.deepEqual(h.outLines(), [TOKEN_LINE]);
+  assert.deepEqual(h.errLines(), [], 'resolveImage never prints the final failure line');
+});
+
+test('C37/C41: verifyAttestation passes on the first attempt and prints attestation verified', async () => {
+  const m = await load();
+  const h = makeRbDeps();
+  const { config } = m.readRollbackConfig({ ...RB_ENV });
+  assert.deepEqual(await m.verifyAttestation(config, D_REF, h.deps), { ok: true, attempts: 1 });
+  assert.deepEqual(h.ghCalls(), [ghArgs()]);
+  assert.deepEqual(h.outLines(), [VERIFIED_LINE]);
+  assert.deepEqual(h.sleeps(), []);
+  assert.deepEqual(h.calls(), []);
+});
+
+test('C37/C41: verifyAttestation refused after three attempts prints the attempt lines and no failure line', async () => {
+  const m = await load();
+  const h = makeRbDeps({ gh: storeGh([]) });
+  const { config } = m.readRollbackConfig({ ...RB_ENV });
+  assert.deepEqual(await m.verifyAttestation(config, D_REF, h.deps), { ok: false, step: 'attestation', detail: 'refused' });
+  assert.deepEqual(h.ghCalls(), [ghArgs(), ghArgs(), ghArgs()]);
+  assert.deepEqual(h.outLines(), [attemptLine(1), attemptLine(2), attemptLine(3)]);
+  assert.deepEqual(h.sleeps(), [10000, 10000]);
+  assert.deepEqual(h.errLines(), [], 'verifyAttestation never prints the final failure line');
+});
+
+test('C37/C41: verifyAttestation passing on the second attempt resolves attempts 2', async () => {
+  const m = await load();
+  const h = makeRbDeps({ gh: seqGh([{ status: 1 }, { status: 0 }]) });
+  const { config } = m.readRollbackConfig({ ...RB_ENV });
+  assert.deepEqual(await m.verifyAttestation(config, D_REF, h.deps), { ok: true, attempts: 2 });
+  assert.deepEqual(h.outLines(), [attemptLine(1), VERIFIED_LINE]);
+  assert.deepEqual(h.sleeps(), [10000]);
+});
+
+test('C37: verifyAttestation resolves to error when out throws, and never rejects', async () => {
+  const m = await load();
+  const h = makeRbDeps();
+  h.deps.out = () => {
+    throw new Error('zzmark-error-55 out failed');
+  };
+  const { config } = m.readRollbackConfig({ ...RB_ENV });
+  const result = await m.verifyAttestation(config, D_REF, h.deps);
+  assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+  assertNoLeakI([], result);
+});
+
+// --- C37. ghEnv ---------------------------------------------------------------------------------------------
+
+test('C37/C46: ghEnv keeps every string value but the NORTHFLANK_ names, in any case, and changes nothing', async () => {
+  const m = await load();
+  const input = {
+    PATH: '/bin',
+    HOME: '/h',
+    GH_TOKEN: 'zzmark-gh-49',
+    NORTHFLANK_API_TOKEN: 'zzmark-token-1',
+    NORTHFLANK_JOB_ID: 'zzmark-job-4',
+    northflank_x: 'zzmark-53',
+    N: 1,
+  };
+  const copy = { ...input };
+  const result = m.ghEnv(input);
+  assert.deepEqual(result, { PATH: '/bin', HOME: '/h', GH_TOKEN: 'zzmark-gh-49' });
+  assert.equal(Object.getPrototypeOf(result), Object.prototype, 'a plain object');
+  assert.notEqual(result, input, 'a new object');
+  assert.deepEqual(input, copy, 'the input is unchanged');
+  assert.deepEqual(m.ghEnv(null), {});
+  assert.deepEqual(m.ghEnv(undefined), {});
+  assert.deepEqual(m.ghEnv('zzmark'), {});
+});
+
+// --- C46. The reference run (criteria 1 and 3) --------------------------------------------------------------
+
+test('C46: the reference rollback passes, with its calls in order, its lines, its sleeps and nothing on err', async () => {
+  const m = await load();
+  const r = await runRbCase(m);
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.equal(r.code, 0);
+  assert.deepEqual(r.calls(), RB_CALLS);
+  assert.deepEqual(r.ghCalls(), [ghArgs()]);
+  assert.deepEqual(r.outLines(), RB_OUT());
+  assert.deepEqual(r.errLines(), []);
+  assert.deepEqual(r.sleeps(), [10000, 10000, 10000]);
+  // The whole log, in order: the four registry requests, gh once, then Northflank.
+  const order = r.log.filter((e) => e.type === 'fetch' || e.type === 'gh').map((e) => (e.type === 'gh' ? 'gh' : `${e.method} ${e.url}`));
+  assert.deepEqual(order, [...regCalls().map(([method, url]) => `${method} ${url}`), 'gh', ...[...REF_CALLS.slice(0, 4), ...rolloutCalls(3)].map(([method, url]) => `${method} ${url}`)]);
+});
+
+test('C38/C43: the PATCH sets the image at D, and the rollout polls need it', async () => {
+  const m = await load();
+  const r = await runRbCase(m);
+  const patch = r.fetches().find((e) => e.method === 'PATCH');
+  assert.deepEqual(JSON.parse(patch.body), { deployment: { external: { imagePath: 'ghcr.io/zzmark-owner-5/media-mcp@' + D_REF } } });
+  // Polls still showing the old image never complete the rollout: it is D the polls need.
+  const r2 = await runRbCase(m, { routes: rbRoutes({ changes: { [K.service]: [ok(SERVICE()), ok(ROLL('COMPLETED', IMAGE_A))] } }) });
+  assert.equal(r2.result.ok, false);
+});
+
+test('C43/C24: parseDigests reads the rollback output: previous the service digest, next D', async () => {
+  const m = await load();
+  const r = await runRbCase(m);
+  assert.deepEqual(m.parseDigests(r.outLines().join('\n')), { previous: 'sha256:' + A64, next: D_REF });
+});
+
+test('C40/C46: the registry requests carry the contract headers and redirect modes, and no Northflank token', async () => {
+  const m = await load();
+  const r = await runRbCase(m);
+  const registry = r.fetches().filter((e) => !e.url.startsWith(BASE));
+  assert.equal(registry.length, 4);
+  assert.deepEqual(
+    registry.map((e) => e.init.redirect),
+    ['error', 'error', 'manual', 'error'],
+  );
+  assert.ok(!Object.hasOwn({ ...registry[0].init.headers }, 'Authorization'), 'the token request has Authorization');
+  assert.equal(registry[1].init.headers.Authorization, REG_AUTH);
+  assert.equal(registry[1].init.headers.Accept, MANIFEST_ACCEPT);
+  assert.equal(registry[2].init.headers.Authorization, REG_AUTH);
+  assert.equal(registry[2].init.headers.Accept, CONFIG_ACCEPT);
+  assert.ok(!Object.hasOwn({ ...registry[3].init.headers }, 'Authorization'), 'the Location request has Authorization');
+  for (const e of registry) assert.doesNotMatch(JSON.stringify(e.init.headers), /zzmark-token-1|zzmark-gh-49/);
+  // C40: the first blob answer's body is never read.
+  assert.equal(registry[2].textReads, 0);
+});
+
+test('C46: the gh call comes after the registry config line, and the first Northflank request after gh and attestation verified', async () => {
+  const m = await load();
+  const r = await runRbCase(m);
+  const ghAt = r.log.findIndex((e) => e.type === 'gh');
+  const firstNorthflank = r.log.findIndex(isNorthflank);
+  assert.ok(outAt(r.log, CONFIG_LINE) < ghAt);
+  assert.ok(ghAt < firstNorthflank);
+  assert.ok(outAt(r.log, VERIFIED_LINE) < firstNorthflank);
+});
+
+test("C41/C46: every gh call's args are Milestone 1's verify command from release.yml, and the literal list", async () => {
+  const m = await load();
+  const W = parseYaml(readFileSync(fileURLToPath(new URL('../.github/workflows/release.yml', import.meta.url)), 'utf8'));
+  const verify = W.jobs.build.steps.find((s) => s.id === 'verify');
+  const line = verify.run
+    .split('\n')
+    .map((s) => s.trim())
+    .find((s) => s.startsWith('gh attestation verify '));
+  assert.ok(line, 'no gh attestation verify line in the build job');
+  const words = line
+    .split(' ')
+    .map((word) => (word.length >= 2 && word.startsWith('"') && word.endsWith('"') ? word.slice(1, -1) : word))
+    .map((word) =>
+      word
+        .replaceAll('${IMAGE}', RB_IMAGE)
+        .replaceAll('${DIGEST}', D_REF)
+        .replaceAll('${GITHUB_REPOSITORY}', RB_REPO)
+        .replaceAll('${SOURCE_REF}', 'refs/tags/v1.4.0')
+        .replaceAll('${SOURCE_DIGEST}', COMMIT),
+    );
+  assert.equal(words[0], 'gh');
+  const expected = words.slice(1);
+  assert.deepEqual(expected, [
+    'attestation',
+    'verify',
+    'oci://ghcr.io/zzmark-owner-5/media-mcp@' + D_REF,
+    '--repo',
+    'ZzMark-Owner-5/zzmark-repo-46',
+    '--signer-workflow',
+    'ZzMark-Owner-5/zzmark-repo-46/.github/workflows/release.yml',
+    '--source-ref',
+    'refs/tags/v1.4.0',
+    '--source-digest',
+    '0123456789abcdef0123456789abcdef01234567',
+  ]);
+  for (const gh of [storeGh(), storeGh([]), seqGh([{ status: 1 }, { status: 0 }])]) {
+    const r = await runRbCase(m, { gh });
+    assert.ok(r.ghCalls().length >= 1);
+    for (const args of r.ghCalls()) assert.deepEqual(args, expected);
+  }
+});
+
+test('C41: each gh attempt gets a fresh copy of the list', async () => {
+  const m = await load();
+  // The first attempt empties the list it was given: the second must still get the whole list.
+  const r = await runRbCase(m, {
+    gh: seqGh([
+      (args) => {
+        args.length = 0;
+        return Promise.resolve({ status: 1 });
+      },
+      () => Promise.resolve({ status: 0 }),
+    ]),
+  });
+  assert.equal(r.result.ok, true);
+  assert.deepEqual(r.ghCalls(), [ghArgs(), ghArgs()]);
+});
+
+test('C38: a rollback to the digest the service already runs goes on as usual, and the PATCH sets the same image', async () => {
+  const m = await load();
+  const service = SERVICE();
+  service.data.deployment.external.imagePath = imageAt();
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.service]: [ok(service), ...northflankRoutes()[K.service].slice(1)] } }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines().filter((l) => l.includes('digest: ')), digestLines(D_REF, D_REF));
+  assert.deepEqual(JSON.parse(r.fetches().find((e) => e.method === 'PATCH').body), { deployment: { external: { imagePath: imageAt() } } });
+});
+
+// --- C40 / C46. Variants that pass --------------------------------------------------------------------------
+
+test('C40/C46: a blob answered directly with 200 (no redirect) passes, with no Location request', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { routes: rbRoutes({ registry: { blob: reg(200, bytesOf(CONFIG_TEXT)) } }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...regCalls().slice(0, 3), ...REF_CALLS.slice(0, 4), ...rolloutCalls(3)]);
+  assert.deepEqual(r.outLines(), RB_OUT());
+});
+
+test('C40/C46: the Docker v2 manifest and config types pass', async () => {
+  const m = await load();
+  const text = JSON.stringify(manifestObject(CONFIG_TEXT, { mediaType: DOCKER_MANIFEST, configType: DOCKER_CONFIG }));
+  const d = sha256(text);
+  const r = await runRbCase(m, {
+    routes: rbRoutes({ registry: { manifestText: text } }),
+    gh: storeGh([{ ...REF_ENTRY, digest: d }]),
+  });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines(), RB_OUT(d));
+  assert.deepEqual(r.ghCalls(), [ghArgs(d)]);
+});
+
+for (const status of [301, 302, 303, 308]) {
+  test(`C40: a blob redirect of ${status} is followed once, like 307`, async () => {
+    const m = await load();
+    const r = await runRbCase(m, { routes: rbRoutes({ registry: { blob: reg(status, 'zzmark-redirect-50', { Location: locationOf(C_REF) }) } }) });
+    assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+    assert.deepEqual(r.calls(), RB_CALLS);
+  });
+}
+
+test('C40: the manifest Content-Type is not read: a text/plain one still passes', async () => {
+  const m = await load();
+  const manifest = reg(200, bytesOf(MANIFEST_TEXT), { 'Docker-Content-Digest': D_REF, 'Content-Type': 'text/plain' });
+  const r = await runRbCase(m, { routes: rbRoutes({ registry: { manifest } }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+});
+
+// --- C46. P8's refusals (criteria 1 and 2) --------------------------------------------------------------------
+
+test('P8 case 1: no attestation: gh called 3 times with the exact list, 10 s apart, then attestation (refused)', async () => {
+  const m = await load();
+  const r = await expectRbRefusal(m, {
+    gh: storeGh([]),
+    step: 'attestation',
+    detail: 'refused',
+    out: [...regOut(), attemptLine(1), attemptLine(2), attemptLine(3)],
+    calls: regCalls(),
+    ghCount: 3,
+  });
+  assert.deepEqual(r.ghCalls(), [ghArgs(), ghArgs(), ghArgs()]);
+  assert.deepEqual(r.sleeps(), [10000, 10000]);
+  assert.equal(r.errLines()[0], 'northflank-deploy: failed: attestation (refused); service not changed');
+});
+
+for (const [name, change] of [
+  ['another workflow', { signer: 'ZzMark-Owner-5/zzmark-repo-46/.github/workflows/zzmark-other.yml' }],
+  ['a branch ref', { sourceRef: 'refs/heads/batch/zzmark-47' }],
+  ['another tag', { sourceRef: 'refs/tags/v1.5.0' }],
+  ['another commit', { sourceDigest: 'f'.repeat(40) }],
+  ['another repository', { repo: 'ZzMark-Owner-5/zzmark-fork-52' }],
+]) {
+  test(`P8 case 2: an attestation from ${name} is refused, and gh was asked for release.yml on refs/tags/v1.4.0 at the commit`, async () => {
+    const m = await load();
+    const r = await expectRbRefusal(m, {
+      gh: storeGh([{ ...REF_ENTRY, ...change }]),
+      step: 'attestation',
+      detail: 'refused',
+      out: [...regOut(), attemptLine(1), attemptLine(2), attemptLine(3)],
+      calls: regCalls(),
+      ghCount: 3,
+    });
+    for (const args of r.ghCalls()) assert.deepEqual(args, ghArgs());
+  });
+}
+
+for (const [name, configText] of [
+  ['the revision f×40', JSON.stringify(configObject({ ...REF_LABELS(), [REVISION]: 'f'.repeat(40) }))],
+  ['the label missing', JSON.stringify(configObject({ 'org.opencontainers.image.source': 'https://zzmark-source-42.example' }))],
+  ['Labels null', JSON.stringify(configObject(null))],
+  ['no config key', JSON.stringify({ architecture: 'amd64', os: 'linux', rootfs: { type: 'layers', diff_ids: [] } })],
+  ['config not an object', JSON.stringify({ architecture: 'amd64', os: 'linux', config: 'zzmark-56', rootfs: { type: 'layers', diff_ids: [] } })],
+  ['the commit in upper case', JSON.stringify(configObject({ ...REF_LABELS(), [REVISION]: COMMIT.toUpperCase() }))],
+  ['the commit plus a newline', JSON.stringify(configObject({ ...REF_LABELS(), [REVISION]: COMMIT + '\n' }))],
+  ['the label a number', JSON.stringify(configObject({ ...REF_LABELS(), [REVISION]: 123 }))],
+]) {
+  test(`P8 case 3: a mismatched label (${name}), every hash matching, fails registry-config (label) with no gh call`, async () => {
+    const m = await load();
+    const c = sha256(configText);
+    const d = sha256(JSON.stringify(manifestObject(configText)));
+    await expectRbRefusal(m, {
+      routes: rbRoutes({ registry: { configText } }),
+      gh: storeGh([{ ...REF_ENTRY, digest: d }]),
+      step: 'registry-config',
+      detail: 'label',
+      out: [TOKEN_LINE, manifestLine(d)],
+      calls: regCalls(c),
+      ghCount: 0,
+    });
+  });
+}
+
+for (const [name, gh] of [
+  ['an empty store', storeGh([])],
+  ['gh rejecting each time', seqGh([new Error('zzmark-error-57 gh rejected')])],
+  ['gh throwing each time', seqGh([() => {
+    throw new Error('zzmark-error-58 gh threw');
+  }])],
+  ["gh resolving { status: '0' }", seqGh([{ status: '0' }])],
+  ['gh resolving {}', seqGh([{}])],
+  ['gh resolving null', seqGh([null])],
+  ['gh resolving { status: 1 }', seqGh([{ status: 1 }])],
+  ['gh resolving 0', seqGh([0])],
+]) {
+  test(`P8 case 4: a matching label without a valid attestation (${name}) fails attestation (refused) after 3 gh calls`, async () => {
+    const m = await load();
+    const r = await expectRbRefusal(m, {
+      gh,
+      step: 'attestation',
+      detail: 'refused',
+      out: [...regOut(), attemptLine(1), attemptLine(2), attemptLine(3)],
+      calls: regCalls(),
+      ghCount: 3,
+    });
+    assert.deepEqual(r.sleeps(), [10000, 10000]);
+  });
+}
+
+const rawManifest = (text, digest) =>
+  regRaw({ headers: { 'Docker-Content-Digest': digest, 'Content-Type': OCI_MANIFEST }, arrayBuffer: async () => bytesOf(text).buffer.slice(0) });
+
+for (const [name, manifest] of [
+  ["the header the sha256 of the text plus a space", manifestAnswer(MANIFEST_TEXT, sha256(MANIFEST_TEXT + ' '))],
+  ['the header absent', manifestAnswer(MANIFEST_TEXT, UNSET)],
+  ['the header in upper-case hex', manifestAnswer(MANIFEST_TEXT, 'sha256:' + D_REF.slice(7).toUpperCase())],
+  ['the header sha512', manifestAnswer(MANIFEST_TEXT, 'sha512:' + 'a'.repeat(128))],
+  ['the header D plus a newline', rawManifest(MANIFEST_TEXT, D_REF + '\n')],
+  ['no headers object', regRaw({ noHeaders: true, arrayBuffer: async () => bytesOf(MANIFEST_TEXT).buffer.slice(0) })],
+  [
+    'headers.get throwing',
+    {
+      make: (entry) => ({
+        status: 200,
+        headers: {
+          get: () => {
+            throw new Error('zzmark-error-59 get threw');
+          },
+        },
+        arrayBuffer: async () => {
+          entry.textReads += 1;
+          return bytesOf(MANIFEST_TEXT).buffer.slice(0);
+        },
+      }),
+    },
+  ],
+]) {
+  test(`P8 case 5: a manifest digest that does not match (${name}) fails registry-manifest (digest), with no blob request`, async () => {
+    const m = await load();
+    await expectRbRefusal(m, {
+      routes: rbRoutes({ registry: { manifest } }),
+      step: 'registry-manifest',
+      detail: 'digest',
+      out: [TOKEN_LINE],
+      calls: regCalls().slice(0, 2),
+      ghCount: 0,
+    });
+  });
+}
+
+for (const [name, index] of [
+  [
+    'an OCI index',
+    { schemaVersion: 2, mediaType: OCI_INDEX, manifests: [{ mediaType: OCI_MANIFEST, digest: D_REF, size: 1, platform: { architecture: 'amd64', os: 'linux' } }] },
+  ],
+  [
+    'a Docker manifest list',
+    { schemaVersion: 2, mediaType: DOCKER_LIST, manifests: [{ mediaType: DOCKER_MANIFEST, digest: D_REF, size: 1, platform: { architecture: 'amd64', os: 'linux' } }] },
+  ],
+  ['an object with manifests but no mediaType', { schemaVersion: 2, manifests: [{ mediaType: OCI_MANIFEST, digest: D_REF, size: 1 }] }],
+  ['an index mediaType with config and layers', { ...manifestObject(), mediaType: OCI_INDEX }],
+]) {
+  test(`P8 case 6: ${name}, with its true digest, fails registry-manifest (index), with no blob request and no gh call`, async () => {
+    const m = await load();
+    await expectRbRefusal(m, {
+      routes: rbRoutes({ registry: { manifest: manifestAnswer(JSON.stringify(index)) } }),
+      step: 'registry-manifest',
+      detail: 'index',
+      out: [TOKEN_LINE],
+      calls: regCalls().slice(0, 2),
+      ghCount: 0,
+    });
+  });
+}
+
+for (const status of [404, 401]) {
+  test(`P8 case 7: a tag that does not resolve (manifest ${status}) fails registry-manifest (HTTP ${status}), its body never read`, async () => {
+    const m = await load();
+    const r = await expectRbRefusal(m, {
+      routes: rbRoutes({ registry: { manifest: reg(status, MARK_REG, { 'Content-Type': 'application/json' }) } }),
+      step: 'registry-manifest',
+      detail: `HTTP ${status}`,
+      out: [TOKEN_LINE],
+      calls: regCalls().slice(0, 2),
+      ghCount: 0,
+    });
+    assert.equal(r.fetches()[1].textReads, 0, 'the manifest body was read');
+  });
+}
+
+// --- C46. Other registry cases ----------------------------------------------------------------------------------
+
+const tokenCase = (name, token, detail) => [name, { token }, 'registry-token', detail, [], 1];
+const manifestCase = (name, manifest, detail) => [name, { manifest }, 'registry-manifest', detail, [TOKEN_LINE], 2];
+const manifestTextCase = (name, object) => manifestCase(name, manifestAnswer(typeof object === 'string' ? object : JSON.stringify(object)), 'body');
+const blobCase = (name, registry, detail, calls = 3) => [name, registry, 'registry-config', detail, [TOKEN_LINE, manifestLine()], calls];
+const withoutKey = (object, key) => {
+  const copy = { ...object };
+  delete copy[key];
+  return copy;
+};
+const bigBytes = new Uint8Array(4194304 + 1).fill(0x7b);
+
+for (const [name, registry, step, detail, out, calls] of [
+  tokenCase('the token answering 401', reg(401, MARK_REG), 'HTTP 401'),
+  tokenCase('the token answering 500', reg(500, MARK_REG), 'HTTP 500'),
+  tokenCase('the token fetch rejecting', rejects(), 'network'),
+  tokenCase('the token answer with a status that is not an integer', resolvesTo({ status: '200', text: async () => TOKEN_BODY }), 'network'),
+  tokenCase('the token answer with status 600', resolvesTo({ status: 600, text: async () => TOKEN_BODY }), 'network'),
+  tokenCase('a token body that is not JSON', reg(200, 'zzmark-not-json'), 'body'),
+  tokenCase('a token body {}', reg(200, '{}'), 'body'),
+  tokenCase('a token body {"token":""}', reg(200, '{"token":""}'), 'body'),
+  tokenCase('a token body {"token":"zz mark"}', reg(200, '{"token":"zz mark"}'), 'body'),
+  tokenCase('a token of 8193 characters', reg(200, JSON.stringify({ token: 'a'.repeat(8193) })), 'body'),
+  tokenCase('a token that is a number', reg(200, '{"token":42}'), 'body'),
+  tokenCase('a token body that is an array', reg(200, '["zzmark"]'), 'body'),
+  tokenCase('text() rejecting on the token', regRaw({ arrayBuffer: async () => new ArrayBuffer(1), text: () => Promise.reject(new Error('zzmark-error-60')) }), 'body'),
+  manifestCase('the manifest fetch rejecting', rejects(), 'network'),
+  manifestCase('the manifest answering 500', reg(500, MARK_REG), 'HTTP 500'),
+  manifestTextCase('manifest bytes that are not JSON, with a matching header', 'zzmark-not-json'),
+  manifestTextCase('a manifest that is JSON null', 'null'),
+  manifestTextCase('a manifest that is an array', '[]'),
+  manifestTextCase('schemaVersion 1', { ...manifestObject(), schemaVersion: 1 }),
+  manifestTextCase('schemaVersion "2"', { ...manifestObject(), schemaVersion: '2' }),
+  manifestTextCase('mediaType missing', withoutKey(manifestObject(), 'mediaType')),
+  manifestTextCase('mediaType text/plain', { ...manifestObject(), mediaType: 'text/plain' }),
+  manifestTextCase('config.digest of 63 hex', { ...manifestObject(), config: { ...manifestObject().config, digest: 'sha256:' + 'c'.repeat(63) } }),
+  manifestTextCase('config.mediaType unknown', { ...manifestObject(), config: { ...manifestObject().config, mediaType: 'application/zzmark' } }),
+  manifestTextCase('config missing', withoutKey(manifestObject(), 'config')),
+  manifestTextCase('layers missing', withoutKey(manifestObject(), 'layers')),
+  manifestTextCase('layers not an array', { ...manifestObject(), layers: {} }),
+  manifestCase('arrayBuffer rejecting', regRaw({ headers: { 'Docker-Content-Digest': D_REF }, arrayBuffer: () => Promise.reject(new Error('zzmark-error-61')) }), 'body'),
+  manifestCase('arrayBuffer resolving a Uint8Array, not an ArrayBuffer', regRaw({ headers: { 'Docker-Content-Digest': D_REF }, arrayBuffer: async () => bytesOf(MANIFEST_TEXT) }), 'body'),
+  manifestCase('an empty body', reg(200, new Uint8Array(0), { 'Docker-Content-Digest': sha256(new Uint8Array(0)) }), 'body'),
+  manifestCase('a buffer of MAX_REGISTRY_BYTES + 1 bytes', reg(200, bigBytes, { 'Docker-Content-Digest': sha256(bigBytes) }), 'body'),
+  manifestCase('invalid UTF-8 bytes with a matching header', reg(200, new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { 'Docker-Content-Digest': sha256(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d])) }), 'body'),
+  blobCase('the blob answering 404', { blob: reg(404, MARK_REG) }, 'HTTP 404'),
+  blobCase('the blob answering 500', { blob: reg(500, MARK_REG) }, 'HTTP 500'),
+  blobCase('the blob fetch rejecting', { blob: rejects() }, 'network'),
+  blobCase('a 307 with no Location', { blob: reg(307, 'zzmark-redirect-50') }, 'redirect'),
+  blobCase('a 307 to http:', { blob: reg(307, 'zzmark-redirect-50', { Location: 'http://zzmark-blobs-44.example/x' }) }, 'redirect'),
+  blobCase('a 307 to a relative Location', { blob: reg(307, 'zzmark-redirect-50', { Location: '/relative-zzmark' }) }, 'redirect'),
+  blobCase('a 307 to a URL with credentials', { blob: reg(307, 'zzmark-redirect-50', { Location: 'https://u:zzmark@zzmark-blobs-44.example/x' }) }, 'redirect'),
+  blobCase('a 307 to a URL with a user name only', { blob: reg(307, 'zzmark-redirect-50', { Location: 'https://zzmark@zzmark-blobs-44.example/x' }) }, 'redirect'),
+  blobCase('the Location request answering 500', { location: reg(500, MARK_REG) }, 'HTTP 500', 4),
+  blobCase('the Location request answering 307', { location: reg(307, 'zzmark-redirect-62', { Location: locationOf(C_REF) }) }, 'HTTP 307', 4),
+  blobCase('the Location request rejecting', { location: rejects() }, 'network', 4),
+  blobCase('config bytes that hash to another digest', { location: reg(200, bytesOf(CONFIG_TEXT + ' ')) }, 'digest', 4),
+  blobCase('a direct 200 blob whose bytes hash to another digest', { blob: reg(200, bytesOf(CONFIG_TEXT + ' ')) }, 'digest', 3),
+  blobCase('config bytes over MAX_REGISTRY_BYTES', { location: reg(200, bigBytes) }, 'body', 4),
+  blobCase('config arrayBuffer rejecting', { location: regRaw({ arrayBuffer: () => Promise.reject(new Error('zzmark-error-63')) }) }, 'body', 4),
+]) {
+  test(`C40/C46: ${name} fails ${step} (${detail}), with no Northflank call and no gh call`, async () => {
+    const m = await load();
+    const r = await expectRbRefusal(m, {
+      routes: rbRoutes({ registry }),
+      step,
+      detail,
+      out,
+      calls: regCalls().slice(0, calls),
+      ghCount: 0,
+    });
+    // C40: a status not accepted is never read.
+    if (detail.startsWith('HTTP ')) assert.equal(r.fetches().at(-1).textReads, 0, 'a refused answer was read');
+  });
+}
+
+test('C40/C46: config bytes with a valid hash but not JSON fail registry-config (body)', async () => {
+  const m = await load();
+  const configText = 'zzmark-not-json';
+  await expectRbRefusal(m, {
+    routes: rbRoutes({ registry: { configText } }),
+    step: 'registry-config',
+    detail: 'body',
+    out: [TOKEN_LINE, manifestLine(sha256(JSON.stringify(manifestObject(configText))))],
+    calls: regCalls(sha256(configText)),
+    ghCount: 0,
+  });
+});
+
+test('C40: no registry request is retried: a token answering 500 is asked once', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { routes: rbRoutes({ registry: { token: reg(500, MARK_REG) } }) });
+  assert.deepEqual(r.calls(), regCalls().slice(0, 1));
+  assert.deepEqual(r.sleeps(), []);
+});
+
+// --- C41 / C46. Retry ------------------------------------------------------------------------------------------------
+
+test('C41/C46: gh answering 1 then 0 passes, with one 10 s sleep before any Northflank call', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { gh: seqGh([{ status: 1 }, { status: 0 }]) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  const out = r.outLines();
+  assert.deepEqual(out.slice(0, 5), [...regOut(), attemptLine(1), VERIFIED_LINE]);
+  assert.deepEqual(r.sleeps(), [10000, 10000, 10000, 10000]);
+  const firstSleep = r.log.findIndex((e) => e.type === 'sleep');
+  assert.ok(firstSleep < r.log.findIndex(isNorthflank), 'the retry sleep came after a Northflank call');
+  assert.deepEqual(r.ghCalls(), [ghArgs(), ghArgs()]);
+});
+
+test('C41/C46: gh answering 1, 1, 0 passes on the third attempt', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { gh: seqGh([{ status: 1 }, { status: 1 }, { status: 0 }]) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines().slice(0, 6), [...regOut(), attemptLine(1), attemptLine(2), VERIFIED_LINE]);
+  assert.equal(r.ghCalls().length, 3);
+});
+
+test('C41: gh rejecting once, then passing, passes on the second attempt', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { gh: seqGh([new Error('zzmark-error-64 gh rejected'), { status: 0 }]) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines().slice(3, 5), [attemptLine(1), VERIFIED_LINE]);
+});
+
+// --- C43 / C46. After the verification (criterion 3) -------------------------------------------------------------
+
+test('C43/C46: an active run on page 2 fails migration-active (1), with no write call and no digest line', async () => {
+  const m = await load();
+  const page = PAGE2();
+  page.data.runs[0] = { id: 'zzmark-run-12', status: 'RUNNING', concluded: false, active: 1 };
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.runs2]: ok(page) } }) });
+  assert.deepEqual(r.result, { ok: false, step: 'migration-active', detail: '1' });
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: migration-active (1); service not changed']);
+  assert.deepEqual(r.calls(), [...regCalls(), ...REF_CALLS.slice(0, 4)]);
+  assert.equal(writeCalls(r).length, 0);
+  assert.deepEqual(r.outLines(), [...regOut(), VERIFIED_LINE, READ_OUT[0], READ_OUT[1], L('read job runs: HTTP 200, pages 2, runs 3, active 1')]);
+});
+
+test('C43/C46: the service read answering 500 fails read-service (HTTP 500)', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.service]: answer(500, MARK_ERR) } }) });
+  assert.deepEqual(r.result, { ok: false, step: 'read-service', detail: 'HTTP 500' });
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: read-service (HTTP 500); service not changed']);
+  assert.deepEqual(r.calls(), [...regCalls(), ['GET', U.service]]);
+  assert.deepEqual(r.outLines(), [...regOut(), VERIFIED_LINE]);
+});
+
+test('C43/C46: a service on another image fails read-service (image): the image is the version\'s, never DEPLOY_IMAGE', async () => {
+  const m = await load();
+  const service = SERVICE();
+  // DEPLOY_IMAGE's value: a script that read it would accept this.
+  service.data.deployment.external.imagePath = 'ghcr.io/zzmark-other-48/media-mcp@sha256:' + A64;
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.service]: ok(service) } }) });
+  assert.deepEqual(r.result, { ok: false, step: 'read-service', detail: 'image' });
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: read-service (image); service not changed']);
+  assert.equal(writeCalls(r).length, 0);
+});
+
+test('C43/C46: a FAILED rollout fails rollout (FAILED); service changed', async () => {
+  const m = await load();
+  const routes = rbRoutes();
+  routes[K.service] = [ok(SERVICE()), ok(ROLL('FAILED', imageAt()))];
+  const r = await runRbCase(m, { routes });
+  assert.deepEqual(r.result, { ok: false, step: 'rollout', detail: 'FAILED' });
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: rollout (FAILED); service changed']);
+  assert.deepEqual(r.outLines(), [...regOut(), VERIFIED_LINE, ...READ_OUT, ...digestLines(), IMAGE_SET, RESUME_LINE(200), ROLL_LINE('FAILED', 10)]);
+  assert.deepEqual(r.calls(), [...regCalls(), ...REF_CALLS.slice(0, 4), ...rolloutCalls(1)]);
+});
+
+test('C43/C46: the PATCH answering 500 fails service-update (HTTP 500); service may have changed, with no resume', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.patch]: answer(500, MARK_ERR) } }) });
+  assert.deepEqual(r.result, { ok: false, step: 'service-update', detail: 'HTTP 500' });
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: service-update (HTTP 500); service may have changed']);
+  assert.deepEqual(r.calls(), [...regCalls(), ...REF_CALLS.slice(0, 4), ['PATCH', U.patch]]);
+  assert.ok(!r.fetches().some(isResume), 'the service was resumed');
+});
+
+test('C43: a resume answering 409 is accepted, as in deploy', async () => {
+  const m = await load();
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.resume]: answer(409, MARK_409) } }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+});
+
+// --- C39 / C46. Config -------------------------------------------------------------------------------------------
+
+const RB_REFUSED = [
+  ['NORTHFLANK_API_TOKEN', UNSET],
+  ['NORTHFLANK_API_TOKEN', ''],
+  ['NORTHFLANK_API_TOKEN', 'zzmark token'],
+  ['NORTHFLANK_API_TOKEN', 'zzmark-token\n'],
+  ['NORTHFLANK_API_TOKEN', 'a'.repeat(4097)],
+  ['NORTHFLANK_PROJECT_ID', UNSET],
+  ['NORTHFLANK_PROJECT_ID', 'Media-MCP'],
+  ['NORTHFLANK_SERVICE_ID', UNSET],
+  ['NORTHFLANK_SERVICE_ID', 'media-mcp-'],
+  ['NORTHFLANK_JOB_ID', UNSET],
+  ['NORTHFLANK_JOB_ID', ''],
+  ['ROLLBACK_REPOSITORY', UNSET],
+  ['ROLLBACK_REPOSITORY', ''],
+  ['ROLLBACK_REPOSITORY', 'owner'],
+  ['ROLLBACK_REPOSITORY', 'owner/'],
+  ['ROLLBACK_REPOSITORY', '-owner/repo'],
+  ['ROLLBACK_REPOSITORY', 'owner/repo/x'],
+  ['ROLLBACK_REPOSITORY', 'owner/..'],
+  ['ROLLBACK_REPOSITORY', 'owner/.'],
+  ['ROLLBACK_REPOSITORY', 'ow ner/repo'],
+  ['ROLLBACK_REPOSITORY', 'o'.repeat(40) + '/repo'],
+  ['ROLLBACK_REPOSITORY', 'owner/' + 'r'.repeat(101)],
+  ['ROLLBACK_REPOSITORY', 42],
+  ['ROLLBACK_VERSION', UNSET],
+  ['ROLLBACK_VERSION', '1.4.0'],
+  ['ROLLBACK_VERSION', 'v1.4'],
+  ['ROLLBACK_VERSION', 'v1.4.0-rc1'],
+  ['ROLLBACK_VERSION', 'refs/tags/v1.4.0'],
+  ['ROLLBACK_VERSION', 'v1.4.0\n'],
+  ['ROLLBACK_VERSION', 'v1.4.0;zzmark'],
+  ['ROLLBACK_COMMIT', UNSET],
+  ['ROLLBACK_COMMIT', COMMIT.slice(1)],
+  ['ROLLBACK_COMMIT', COMMIT.toUpperCase()],
+  ['ROLLBACK_COMMIT', 'a'.repeat(64)],
+  ['GH_TOKEN', UNSET],
+  ['GH_TOKEN', ''],
+  ['GH_TOKEN', 'zzmark gh'],
+  ['GH_TOKEN', 'a'.repeat(4097)],
+  ['NORTHFLANK_API_URL', 'http://example.com'],
+  ['NORTHFLANK_API_URL', BASE + '/'],
+];
+
+for (const [name, value] of RB_REFUSED) {
+  test(`C39/C46: ${name} ${shownValue(value)} fails config (${name}) with no call at all`, async () => {
+    const m = await load();
+    const r = await expectRbRefusal(m, {
+      env: rbEnvWith({ [name]: value }),
+      step: 'config',
+      detail: name,
+      out: [],
+      calls: [],
+      ghCount: 0,
+    });
+    assert.deepEqual(r.sleeps(), []);
+  });
+}
+
+test('C39: the names are checked in order: fixing each failing one names the next', async () => {
+  const m = await load();
+  const changes = Object.fromEntries(RB_NAMES.map((name) => [name, name === 'NORTHFLANK_API_URL' ? 'http://example.com' : '']));
+  for (const [index, name] of RB_NAMES.entries()) {
+    assert.deepEqual(m.readRollbackConfig(rbEnvWith(changes)), { ok: false, name }, `step ${index}`);
+    const h = makeRbDeps();
+    const result = await m.rollback(rbEnvWith(changes), h.deps);
+    assert.deepEqual(result, { ok: false, step: 'config', detail: name });
+    delete changes[name];
+  }
+  assert.equal(m.readRollbackConfig(rbEnvWith(changes)).ok, true);
+});
+
+test('C39: an owner of 39 characters and a repository name with . _ and - are accepted', async () => {
+  const m = await load();
+  const owner = 'A' + 'b'.repeat(37) + '9';
+  const result = m.readRollbackConfig(rbEnvWith({ ROLLBACK_REPOSITORY: `${owner}/a.b_c-d` }));
+  assert.equal(result.ok, true);
+  assert.equal(result.config.image, `ghcr.io/${owner.toLowerCase()}/media-mcp`);
+  assert.equal(result.config.repository, `${owner}/a.b_c-d`);
+});
+
+test('C39/C46: ROLLBACK_REPOSITORY=Media-Owner/x gives ghcr.io/media-owner/media-mcp in the token scope and the manifest URL, and --repo keeps its case', async () => {
+  const m = await load();
+  const u = regUrls('media-owner');
+  const env = rbEnvWith({ ROLLBACK_REPOSITORY: 'Media-Owner/x' });
+  assert.equal(m.readRollbackConfig(env).config.image, 'ghcr.io/media-owner/media-mcp');
+  const r = await runRbCase(m, { env, routes: rbRoutes({ registry: { owner: 'media-owner' } }), gh: storeGh([]) });
+  assert.deepEqual(r.calls(), regCalls(C_REF, u));
+  assert.deepEqual(r.ghCalls()[0], ghArgs(D_REF, { repo: 'Media-Owner/x', image: 'ghcr.io/media-owner/media-mcp' }));
+  assert.deepEqual(r.result, { ok: false, step: 'attestation', detail: 'refused' });
+});
+
+test('C39: DEPLOY_IMAGE, DEPLOY_DIGEST, SMOKE_ and SUMMARY_ names are never read, even when invalid or missing', async () => {
+  const m = await load();
+  const env = rbEnvWith({ DEPLOY_IMAGE: UNSET, DEPLOY_DIGEST: 'zzmark', SMOKE_MCP_TOKEN: UNSET, SUMMARY_MODE: 'zzmark' });
+  const r = await runRbCase(m, { env });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  for (const key of r.keys) assert.ok(!/^(DEPLOY_|SMOKE_|SUMMARY_)/.test(key), `read ${key}`);
+});
+
+// --- C38 / C46. Deps ----------------------------------------------------------------------------------------------
+
+for (const member of ['gh', 'fetch', 'now', 'sleep', 'out', 'err']) {
+  for (const value of [UNSET, 'zzmark-not-a-function', 42]) {
+    test(`C38/C46: deps.${member} ${value === UNSET ? 'missing' : `= ${JSON.stringify(value)}`} fails error before any env read and any call`, async () => {
+      const m = await load();
+      for (const run of ['rollback', 'main']) {
+        const a = recordingEnv(RB_ENV);
+        const h = makeRbDeps();
+        if (value === UNSET) delete h.deps[member];
+        else h.deps[member] = value;
+        const result = run === 'rollback' ? await m.rollback(a.env, h.deps) : await m.main(['rollback'], a.env, h.deps);
+        if (run === 'rollback') assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+        else assert.equal(result, 1);
+        assert.deepEqual(a.keys, [], `${run} read the env`);
+        assert.deepEqual(h.calls(), []);
+        assert.deepEqual(h.ghCalls(), []);
+        assert.deepEqual(h.sleeps(), []);
+        assert.deepEqual(h.outLines(), []);
+        if (member !== 'err') assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+      }
+    });
+  }
+}
+
+test('C38: no deps at all: rollback resolves to error and main to 1', async () => {
+  const m = await load();
+  assert.deepEqual(await m.rollback({ ...RB_ENV }, undefined), { ok: false, step: 'error', detail: null });
+  assert.equal(await m.main(['rollback'], { ...RB_ENV }, undefined), 1);
+});
+
+test('C38: out throwing makes rollback resolve to error, with the error line printed and no Northflank call', async () => {
+  const m = await load();
+  const h = makeRbDeps();
+  h.deps.out = () => {
+    throw new Error('zzmark-error-65 out failed');
+  };
+  const result = await m.rollback({ ...RB_ENV }, h.deps);
+  assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  assert.equal(h.log.at(-1).type, 'err');
+  assert.deepEqual(h.log.filter(isNorthflank), []);
+  assertNoLeakI(h.errLines(), result);
+});
+
+test('C38: err throwing on every call: rollback and main still resolve', async () => {
+  const m = await load();
+  const env = rbEnvWith({ GH_TOKEN: '' });
+  const throwing = () => {
+    throw new Error('zzmark-error-66 err failed');
+  };
+  const h = makeRbDeps();
+  h.deps.err = throwing;
+  assert.equal((await m.rollback(env, h.deps)).ok, false);
+  const h2 = makeRbDeps();
+  h2.deps.err = throwing;
+  assert.equal(await m.main(['rollback'], env, h2.deps), 1);
+});
+
+test('C40: fetch throwing at once (not rejecting) on the token is network', async () => {
+  const m = await load();
+  await expectRbRefusal(m, {
+    routes: rbRoutes({
+      registry: {
+        token: {
+          make: () => {
+            throw new Error('zzmark-error-67 threw');
+          },
+        },
+      },
+    }),
+    step: 'registry-token',
+    detail: 'network',
+    out: [],
+    calls: regCalls().slice(0, 1),
+    ghCount: 0,
+  });
+});
+
+// --- C36 / C1. rollback reaches the outside only through deps -----------------------------------------------------
+
+test('C1/C36: readRollbackConfig, resolveImage, verifyAttestation, rollback and main(rollback) reach the outside only through deps', async () => {
+  await load();
+  const routes = {};
+  for (const [key, value] of Object.entries(rbRoutes())) {
+    if (key.startsWith('GET https://ghcr.io/token')) routes[key] = { status: 200, b64: Buffer.from(TOKEN_BODY).toString('base64'), headers: {} };
+    else if (key.includes('/manifests/')) routes[key] = { status: 200, b64: Buffer.from(MANIFEST_TEXT).toString('base64'), headers: { 'Docker-Content-Digest': D_REF } };
+    else if (key.includes('/blobs/') && key.includes('ghcr.io/v2/')) routes[key] = { status: 307, b64: '', headers: { Location: locationOf(C_REF) } };
+    else if (key.startsWith('GET https://zzmark-blobs-44.example')) routes[key] = { status: 200, b64: Buffer.from(CONFIG_TEXT).toString('base64'), headers: {} };
+    else routes[key] = Array.isArray(value) ? value.map((a) => ({ status: a.status, body: a.body })) : { status: value.status, body: value.body };
+  }
+  await withTempDir(async (dir) => {
+    const child = join(dir, 'rollback-through-deps.mjs');
+    writeFileSync(
+      child,
+      `${TRAPS}
+const mod = await import(${JSON.stringify(scriptUrl)});
+const ENV = ${JSON.stringify(RB_ENV)};
+const routes = ${JSON.stringify(routes)};
+const D = ${JSON.stringify(D_REF)};
+let served = {};
+let t = ${T0};
+const lines = [];
+const deps = {
+  fetch: async (url, init) => {
+    const key = init.method + ' ' + String(url);
+    let a = routes[key];
+    if (Array.isArray(a)) { const n = served[key] ?? 0; served[key] = n + 1; a = a[Math.min(n, a.length - 1)]; }
+    if (!a) a = { status: 404, body: '{}' };
+    if (a.b64 !== undefined) return new Response(a.b64 === '' ? null : Buffer.from(a.b64, 'base64'), { status: a.status, headers: a.headers });
+    return { status: a.status, text: async () => a.body };
+  },
+  now: () => t,
+  sleep: async (ms) => { t += ms; },
+  out: (line) => lines.push(line),
+  err: (line) => lines.push(line),
+  gh: async () => ({ status: 0 }),
+};
+const results = {};
+install();
+try {
+  const config = mod.readRollbackConfig(ENV);
+  results.config = config.ok;
+  served = {};
+  results.image = await mod.resolveImage(config.config, deps);
+  results.attestation = await mod.verifyAttestation(config.config, D, deps);
+  served = {};
+  results.rollback = (await mod.rollback(ENV, deps)).ok;
+  served = {};
+  results.main = await mod.main(['rollback'], ENV, deps);
+} finally {
+  restore();
+}
+saved.out('RESULT ' + JSON.stringify({ seen, results }) + '\\n');
+`,
+    );
+    const { code, stdout, stderr } = await runNode([child], {});
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    const result = JSON.parse(stdout.split('\n').find((line) => line.startsWith('RESULT ')).slice(7));
+    assert.deepEqual(result, {
+      seen: [],
+      results: { config: true, image: { ok: true, digest: D_REF }, attestation: { ok: true, attempts: 1 }, rollback: true, main: 0 },
+    });
+  });
+});
+
+// --- C45 / C46. The command line ---------------------------------------------------------------------------------
+
+test('C45/C46: the command rollback with only PATH set exits 1 with the NORTHFLANK_API_TOKEN config line', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'rollback'], {});
+  assert.equal(code, 1);
+  assert.equal(stdout, '');
+  assert.equal(stderr, 'northflank-deploy: failed: config (NORTHFLANK_API_TOKEN); service not changed\n');
+});
+
+test('C45/C46: the command rollback with ROLLBACK_VERSION=v1.4.0;zzmark exits 1 with the ROLLBACK_VERSION config line and no marker', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'rollback'], {
+    NORTHFLANK_API_TOKEN: 'zzmark-token-1',
+    NORTHFLANK_PROJECT_ID: 'zzmark-project-2',
+    NORTHFLANK_SERVICE_ID: 'zzmark-service-3',
+    NORTHFLANK_JOB_ID: 'zzmark-job-4',
+    ROLLBACK_REPOSITORY: RB_REPO,
+    ROLLBACK_VERSION: 'v1.4.0;zzmark',
+  });
+  assert.equal(code, 1);
+  assert.equal(stdout, '');
+  assert.equal(stderr, 'northflank-deploy: failed: config (ROLLBACK_VERSION); service not changed\n');
+  assert.doesNotMatch(stdout + stderr, /zzmark/i);
 });
