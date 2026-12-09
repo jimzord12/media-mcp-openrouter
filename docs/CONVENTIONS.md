@@ -27,7 +27,7 @@ Run all three in a new checkout or worktree before the first build, test or comm
 
 A worktree holds committed work only and has no installed dependencies.
 
-- **Set it up first.** In a new worktree, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills).
+- **Set it up first.** In a new worktree, or any copy of the repository an agent works or runs checks in, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills), before any check runs. A check that cannot run before the dependencies are installed is reported as not run, not worked round: see [how a tool runs](#checks-by-part-of-the-repository).
 - **Team leads that run at the same time** each need their own worktree and test database, and take turns with [the Compose smoke test](#commands-that-are-easy-to-get-wrong).
 - **An agent cannot remove the worktree it is standing in.**
 - **A test database for a brief.** A brief for a Reviewer, or for an agent that runs the integration tests, gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, never a production credential.
@@ -63,6 +63,7 @@ The repository holds two packages, each with its own checks, so the checks a pie
 | `shared/` | Everything under `shared/` | From `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` the brief gives. One test file: see [Commands that are easy to get wrong](#commands-that-are-easy-to-get-wrong) |
 
 - **The Node version.** Each part needs the Node version that `engines` in its own `package.json` names; `shared/` asks for a later one than the root.
+- **A tool runs as the project installs it.** A tool the project installs (Biome, oxlint, Vitest, TypeScript, esbuild, any tool in a part's `package.json`) runs through that part's install: a package script such as `pnpm run lint`, or `pnpm exec <tool>` in `shared/`. Never by a bare name through `npx`, `pnpm dlx` or `npm exec`: with no local copy they fetch whatever package has that name from the public registry, which runs code nobody chose in a session that can push. When no install can be used, the tool runs by its real, scoped package name at the lockfile's exact version, such as `@biomejs/biome@<version>`, or not at all. A tool the project does not install, such as pnpm or skills, runs by its real name at an exact version, as these conventions give it: `npx --yes pnpm@<version>`, `npx --yes skills@1.5.0`.
 - **Each Engineer's profile, the Referee's and the Reviewer's** names the checks of each part that its role runs, and when. A profile can run fewer of a part's checks than this table lists.
 
 ## Commands that are easy to get wrong
