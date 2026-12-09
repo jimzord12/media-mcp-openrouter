@@ -50,3 +50,22 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Chosen:** in place, on branch `drafts/jz-factory-book-docker-first`. Each changed chapter keeps the old choice under "Why this and not something else" with its date.
 - **Why:** the blueprint changes about 8 of 18 chapters (2, 3, 4, 5, 12, 17, 18, plus decisions and glossary) and adds one (security and infrastructure). That is under half. The book's own rule says it holds what is true now; Git keeps the old text.
 - **Who:** the design session, after the owner sent the blueprint without objecting; reversible.
+
+### S2. Agents run in containers, and HQ starts them (map rows M2, M3, M4)
+
+- **Question:** where do agents run, and who starts them?
+- **Options:** A, the blueprint folded into HQ (HQ is the dispatcher; a container per Release Batch and per Milestone, each with its own Herdr; agents decide, HQ executes every start through `jzf`); B, one container per project with agents starting agents; C, the book as written, everything on the host.
+- **Chosen:** A, by the owner.
+- **Why:** isolation between Milestones and projects, one trusted place that enforces caps and roles, and it matches the owner's locked Q12. D2 is kept (an agent decides the flow); D4 changes (the container replaces the Herdr Workspace and Tab as the physical boundary).
+- **Open follow-up:** how `jzf` inside a container reaches HQ (the blueprint proposes a file mailbox the host polls).
+
+### S3. The blueprint goes into the repository
+
+- **Chosen:** committed as [sources/pi-infrastructure-blueprint-2026-12-09.md](jz-factory-book/sources/pi-infrastructure-blueprint-2026-12-09.md), unchanged.
+- **Why:** the owner confirmed it holds nothing sensitive; checked for IPs, hostnames and paths (only public DNS resolvers, RFC ranges and placeholders).
+
+### S4. A tracer bullet through the Pi infrastructure (raised by the owner; placement pending)
+
+- **Owner's idea:** when the factory's own repository is created, migrate the docs and lessons from this project, review the plan again, decompose it into Milestones and Tasks, and make one of them a tracer bullet: something very small that touches the whole Pi infrastructure end to end.
+- **Session's view:** yes. It is the riskiest-first rule (D25) applied to the blueprint's go/no-go gates (G3 isolation, G4 subscription login, G5 Herdr in containers, G7 phone to Pi).
+- **Pending:** where it sits in the roadmap.
