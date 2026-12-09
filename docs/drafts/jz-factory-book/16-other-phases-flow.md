@@ -1,7 +1,7 @@
 ---
 chapter: 16
 title: Stages and Steps of Discovery, Planning, Release and Feedback
-status: proposed
+status: agreed
 decisions: [D22]
 updated: 2026-12-09
 ---
