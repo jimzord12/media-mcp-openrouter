@@ -63,7 +63,8 @@ Five rules hold in every Stage:
 | Task Criteria Limit | 5 | The most acceptance criteria one Task may have |
 | Task File Limit | 8 | The most files one Task may change, not counting test files |
 | Referee Round Limit | 3 | The most Referee Rounds one Task may take before its open failures go to the Team lead |
-| Review Round Limit | 3 | The most Rounds of Review before the findings still open go to the Manager |
+| Review Round Limit | 3 | How many Rounds of Review run before the Manager decides whether more run, as [Review](#review) says |
+| Review Round Ceiling | 10 | The most Rounds of Review in all, as [Review](#review) says |
 | Milestone Report Picture Limit | 6 | The most pictures from the Proof Walk in one milestone report |
 | Factory Default Task Way | Contract First | The Task Way the factory gives a project to write as its Default Task Way, when the project has no reason to choose another. One of the three Task Ways |
 | Pit Stop Triage Card Limit | 5 | The most Triage Cards the owner is shown in one Pit Stop that is not a Catch-up |
@@ -470,7 +471,7 @@ Tidying comes before Review, so that nothing reaches the Batch Branch that no Re
 | Contains | 1 Reviewer Briefing, 2 Milestone Review, 3 Review Fixes, 4 Open Findings Decision. Steps 1 to 3 are one Round. Step 4 runs only when the last Round allowed did not approve |
 | Done when | A Round's Reviewer approves with no finding that must be fixed, or the Manager has settled every finding still open |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. At most the Review Round Limit |
+| Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. From the Review Round Limit on, the Reviewer's report of a Round that did not approve goes to the Manager before Review Fixes. The Manager may grant a next Round while [the findings fall](../GLOSSARY.md#the-framework) and no finding is a real risk to what the owner wants protected. When it grants one, Review Fixes runs and the next Round follows. When it does not, this Round is the last Round allowed so far, and its findings go to the Open Findings Decision. It grants none when a Round's findings do not fall, when a finding is a real risk to what the owner wants protected, or at the Review Round Ceiling. The reason: while the findings fall the Rounds converge, and one more Round costs less than findings settled without a fix |
 
 ### Reviewer Briefing
 
@@ -510,7 +511,7 @@ The Team lead keeps each Round's brief word for word. It is part of the evidence
 | Done when | Every finding that must be fixed has a fix and a test that would have caught it, and the tests and the Proof Walk are green |
 | Skills | none: each fix is written from its finding |
 
-- This Step runs when the Reviewer did not approve. The last Round allowed is the exception: its findings go to Step 4 as they are.
+- This Step runs when the Reviewer did not approve. From the Review Round Limit on, it runs only once the Manager has granted a next Round, as [the Rounds of Review](#review) say. The last Round allowed is the exception: its findings go to Step 4 as they are.
 - The Team lead takes an optional finding when it is cheap and clearly right. One taken after an approval is fixed in this Step too, and the evidence names it, so that the Manager checks it in Examine.
 - When the Team lead believes a finding is wrong, it checks the finding by experiment and keeps the result as evidence. It does not argue with the finding in the next brief.
 
@@ -569,7 +570,7 @@ The evidence holds:
 - **Each acceptance criterion** with the part of the Proof Walk, the test or the command that proves it, and the result. A criterion with no proof is listed as not proven, with the reason.
 - **The full verification:** each command and its result, with counts.
 - **The edge cases:** which were checked and how, and which were left out on purpose.
-- **The Review:** each Round's brief word for word, its verdict and its count of findings.
+- **The Review:** each Round's brief word for word, its verdict, its count of findings, and of those that must be fixed.
 - **Each Task's Task Way** and its count of Referee Rounds.
 - **A cost line for each agent the Team lead started,** an Engineer or not. The line holds:
   - its role, or "run" or "judge" for an agent of a Behaviour Check;
@@ -650,7 +651,7 @@ The Manager asks of each proof:
 | Done when | Both lists are empty, and the Manager has approved and given the Team lead its summary of what was delivered |
 | Skills | none: the Step is a decision |
 
-What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit. When no Round is left, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
+What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit and the Review Round Ceiling, and it needs no grant from the Manager: it runs whenever fewer Rounds than the Review Round Ceiling have run. Once the ceiling is reached, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
 
 A criterion that the evidence itself lists as not proven is not a mismatch. The Manager decides whether the Milestone can be merged without that proof, and the milestone report tells the owner.
 

@@ -53,7 +53,8 @@ The Intent Interview and Option Shaping need the owner whenever they run. They a
 | Size Score 3 Anchor | One Milestone | The work a Work Request with a Size Score of 3 is expected to need |
 | Size Score 4 Anchor | Two Milestones | The work a Work Request with a Size Score of 4 is expected to need |
 | Split Size Score | 5 | The Size Score of a Work Request that needs more work than the largest anchor. It is too big for a Release Batch and is split first |
-| Approval Round Limit | 3 | The most Rounds Spec Approval or Milestone Map Approval runs without the approver's yes before the Manager takes what is still open to the owner |
+| Approval Round Limit | 3 | How many Rounds Spec Approval or Milestone Map Approval runs before the Manager decides whether more run, as [Spec Approval](#spec-approval) says |
+| Approval Round Ceiling | 10 | The most Rounds Spec Approval or Milestone Map Approval runs without the owner, as [Spec Approval](#spec-approval) says |
 
 ## Planning Intake
 
@@ -289,7 +290,7 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Contains | 1 Spec Size Re-check, 2 Spec Review, 3 Draft Spec Examination, 4 Spec Sign-off |
 | Done when | The spec file records the approver's explicit yes |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one pass through the Steps, with a new fresh Reviewer. A finding in the Spec Review or the Draft Spec Examination, or a no from the approver, ends the Round: the Solutions Architect corrects the Draft Spec, and the corrected Draft Spec starts the next Round. The repeating ends with the approver's explicit yes. The limit is the Approval Round Limit: after that many Rounds without a yes, the Manager takes what is still open to the owner, and the owner says how the Stage goes on, including how many more Rounds it gets |
+| Rounds | One Round is one pass through the Steps, with a new fresh Reviewer. A finding in the Spec Review or the Draft Spec Examination, or a no from the approver, ends the Round: the Solutions Architect corrects the Draft Spec, and the corrected Draft Spec starts the next Round. The repeating ends with the approver's explicit yes. Past the Approval Round Limit, the Manager may grant each next Round itself while [the findings fall](../GLOSSARY.md#the-framework) and no finding needs the owner's answer. A finding needs the owner's answer when it reopens a decision the owner took, or when it is the owner's to decide. It grants none when a Round's findings do not fall, when a finding needs the owner's answer, or at the Approval Round Ceiling. When it grants none, it takes what is still open to the owner, and the owner says how the Stage goes on. Rounds the owner gives are the owner's to count, and the Manager grants none past them. The reason: while the findings fall the Rounds converge, and one more Round costs less than the owner's attention |
 
 **The approver** is the owner, unless every Work Request of the Release Batch is a Bug Report. Then the approver is the Manager. The reason: a Bug Report asks for behaviour the spec already describes, so approving its Delta Spec does not change what the software is meant to do. The table in [Planning Path Selection](#planning-path-selection) gives the approver for each kind, and a mixed batch has the approver of its strictest path.
 

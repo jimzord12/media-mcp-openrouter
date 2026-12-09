@@ -4,4 +4,4 @@ One line for each Pit Stop, as [Agent Quick Triage](../../jz-software-factory/ph
 
 | # | Followed | Catch-up | Ended |
 |---|---|---|---|
-| 1 | Milestone 1 of batch v1-shared-service (TASK-23) | Yes: 20 open Friction Reports after Inbox Reading, more than the Pit Stop Catch-up Inbox Limit of 15 | No |
+| 1 | Milestone 1 of batch v1-shared-service (TASK-23) | Yes: 20 open Friction Reports after Inbox Reading, more than the Pit Stop Catch-up Inbox Limit of 15 | Yes: 2026-12-09, when Repair Milestone 3 (TASK-44, PR #81) was merged, the last of the Repair's three (PRs #79, #80, #81) |

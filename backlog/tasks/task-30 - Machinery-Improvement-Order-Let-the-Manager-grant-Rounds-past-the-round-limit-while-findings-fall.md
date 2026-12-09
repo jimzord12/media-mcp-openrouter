@@ -3,9 +3,10 @@ id: TASK-30
 title: >-
   Machinery Improvement Order: Let the Manager grant Rounds past the round limit
   while findings fall
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:44Z'
+updated_date: '2026-12-09T12:56:13Z'
 labels:
   - machinery-improvement-order
 dependencies: []
