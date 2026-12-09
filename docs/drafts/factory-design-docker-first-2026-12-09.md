@@ -159,3 +159,20 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Chosen:** A, by the owner, using the owner's own delivery system from the owner's company work, named here the **Pirates protocol**: a First Mate (the default agent the owner talks to; renewed by succession after 3 to 5 compactions, instead of one Manager per Release Batch) starts Captains (new isolated agents in Herdr Tabs), each working a Program (work bigger than a session, with its own Backlog.md, state and decisions). Plus Addy Osmani's Agent Skills, and a setup agent that reads the owner's three latest projects and company repositories for inspiration.
 - **Later:** the session will read the owner's workspace code and may question a First Mate in one batch of questions.
 - **Session's cautions given to the owner:** company code and process stay out of this public repository and out of the factory (notes, not copies); the inspiration read gets a small budget, not an open-ended study; whether the First Mate's succession beats one Manager per Release Batch for the factory's own product flow is a review item for later, not a change now.
+
+## Review of the book: 5 closed Rounds (the owner's call)
+
+Each Round is a new Reviewer with no memory of this session, with a different lead lens. The session fixes between Rounds, and brings the owner only what needs the owner.
+
+### Round 1: consistency
+
+- **Result:** FINDINGS: 2 Critical, 15 Important, 8 Minor (R1-01 to R1-25). About 124k tokens.
+- **All fixed by the session, none needed the owner.** The main ones:
+  - Slice 0's tracer bullet now pushes through the mailbox and the pusher, not from the agent's container (R1-01).
+  - Slices 2 and 3 rewritten for D27 and D30 to D35 (R1-02, R1-03).
+  - Old Docker row removed from chapter 7; chapter 9's version 1 table, chapter 2, chapter 8's Init and chapter 16's Init updated for containers (R1-04 to R1-08).
+  - Chapter 12's events split by kind; a Step waits for its push when GitHub is down (R1-09, R1-15).
+  - Every GitHub, Vercel and Doppler action a Step needs is now a `jzf` request that HQ executes (a table in chapter 6) (R1-14).
+  - The pusher builds a fresh repository and fetches only the exact commit, so the workspace's own Git config cannot redirect the token (R1-16).
+  - Tokens and cost are fields of `step.finished`, read by HQ, not by `jzf` (R1-17, R1-25).
+  - README status, decision rows D3, D25, D27, D34, front matter, glossary (dispatcher, tracer bullet, slice, gate, admission, Doppler, Tailscale Serve), container names, the first batch's provisional container name (R1-10 to R1-13, R1-18 to R1-24).

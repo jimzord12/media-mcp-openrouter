@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D6, D23]
+decisions: [D3, D6, D23, D27, D30, D35]
 updated: 2026-12-09
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
 
 | Question | Values | Effect in version 1 |
 |---|---|---|
-| Name | A short name | The repository's name and the Workspace's |
+| Name | A short name | The repository's name and the containers' prefix |
 | Ambition | hobby, side project, business | The interview's depth: about 8, 15 or 25 questions |
 | Rigor | light, standard, strict | The Review Round limit: 1, 2 or 3 |
 | Technical level | none, some, developer | How the Interviewer words its questions, and whether it shows technical choices |
@@ -56,7 +56,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Herdr, and that Claude Code is installed and logged in (Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then the project's Herdr Workspace (from slice 3) | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the project container (`<project>-plan`), where the owner logs Claude Code in once (gate G4), and the product's Doppler project | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
 | Discovery: Interview | The Interviewer, with the user | About 15 questions, more for larger ambitions. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the user accepts or rejects them in groups | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the user | One page: who it is for, the features, what is out, the first release. **The user's yes** (D6) | `product-brief.md` |
@@ -66,7 +66,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 | Release | A Team lead, the Manager | Deploys to the target set up in Discovery, runs the smoke checks | A live version |
 | Feedback | The user | Comments after the demo become Work Requests, which go back to Discovery | Work Requests |
 
-**Discovery from a phone (D23).** The first sitting can run in a Claude Code cloud session in the Claude app (Claude only in version 1), so the user can think while walking. There, `jzf` runs **detached**: it appends events to the log and commits and pushes each Interview Round; HQ on the factory's machine pulls from Git every few minutes and catches up. This works because Git is the truth (D3). The Web App sees each Round when it is pushed, not live. Init always runs on the factory's machine first: it needs Herdr and `gh`, and it creates the repository the cloud session opens. When the user picks Discovery from the phone, `jzf init` also prints the cloud environment's one-line setup script (it installs the factory package). The Interview Rounds and Brief Writing then run detached in the cloud. For the rest (Brief Review, Fixes and Approval, then Setup, which needs the machine's CLI logins and `jzf secret set`), the user runs `jzf resume` on the machine, over SSH from the phone: it pulls the Rounds and starts the Interviewer there in the discovery Tab, and from then on Discovery runs as usual. The user approves the brief in that pane; HQ starts no agent itself (chapter 3).
+**Discovery from a phone (D23).** The first sitting can run in a Claude Code cloud session in the Claude app (Claude only in version 1), so the user can think while walking. There, `jzf` runs **detached**: it appends events to the log and commits and pushes each Interview Round; HQ on the factory's machine pulls from Git every few minutes and catches up. This works because Git is the truth about the work (D3, D30). The Web App sees each Round when it is pushed, not live. Init always runs on the Pi first: it needs HQ, Docker and `gh`, and it creates the repository the cloud session opens. When the user picks Discovery from the phone, `jzf init` also prints the cloud environment's one-line setup script (it installs the factory package). The Interview Rounds and Brief Writing then run detached in the cloud. For the rest (Brief Review, Fixes and Approval, then Setup, which needs the project container's login and `jzf secret set`), the user runs `jzf resume` on the Pi, over SSH from the phone: it pulls the Rounds and asks HQ, which starts the Interviewer in the project container's discovery Tab, and from then on Discovery runs as usual. The user approves the brief in that pane, attached with `docker exec … herdr`. HQ starts no agent on its own initiative: it executes what `jzf` asks (D27).
 
 **Planning does not wait for the setup.** The Architect starts when the brief is approved, while the user works through the Owner Setup List; Delivery starts only once `jzf setup verify` passes.
 

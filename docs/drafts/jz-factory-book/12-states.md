@@ -2,7 +2,7 @@
 chapter: 12
 title: States
 status: agreed
-decisions: [D17]
+decisions: [D17, D30, D32]
 updated: 2026-12-09
 ---
 
@@ -39,6 +39,8 @@ stateDiagram-v2
 | running | An agent is on it | The Implementer is coding |
 | waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `external` (CI running) |
 | done | Finished; its commit is pushed | |
+
+A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the pusher, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 
@@ -46,13 +48,13 @@ stateDiagram-v2
 
 **Roll-up.** A Task, Stage, Milestone, Phase and the whole run take their state from their Steps: failed if any Step is failed and undecided; running if any is running; waiting if some wait and none run; done when all are done or skipped; otherwise pending or ready.
 
-**Events, not edits.** HQ never edits a state. Each change is an event in the log (`step.ready`, `step.started`, `step.waiting` with its reason and expected end, `step.resumed`, `step.finished` with its commit, `step.failed`, `step.skipped`), and the state is what the events add up to. That is what makes rebuilding from Git possible (chapter 5).
+**Events, not edits.** HQ never edits a state. Each change is an event, and the state is what the events add up to. The events come in the two kinds of chapter 5 (D30). **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `jzf`). **Runtime events**, in HQ's SQLite: `step.ready`, `step.waiting` with its reason and expected end, `step.resumed`. Ready is also derived: a Step whose inputs exist is ready.
 
-**Guards.** HQ refuses a transition that does not fit: `jzf step start` only on a ready Step; `jzf step finish` only on a running one, with a pushed commit.
+**Guards.** HQ refuses a transition that does not fit: `jzf step start` only on a ready Step; `jzf step finish` only on a running one, with a commit on the branch HQ assigned to that container; HQ then pushes it (D32).
 
-**After a crash or reboot.** HQ rebuilds from Git; any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
+**After a crash or reboot.** HQ rebuilds the work records from Git, and reconciles its SQLite with what Docker and GitHub report (chapter 5); any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
 
-**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (D2's option B).
+**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (D2's option B).
 
 ## Why this and not something else
 

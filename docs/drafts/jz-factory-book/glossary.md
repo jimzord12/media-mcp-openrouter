@@ -8,20 +8,26 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
 | Workspace, Tab, Pane | Herdr's three levels. Here they live inside worker containers: the project container holds the Discovery and Planning Tabs, a Release Batch's container the Manager's, a Milestone's container its Tab; one Pane per agent |
-| Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: one for the project's Discovery and Planning, one per Release Batch, one per Milestone (D27) |
+| Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: the project container (`<project>-plan`, for Discovery and Planning), one per Release Batch, one per Milestone and one for the Release (D27) |
 | Mailbox | A container's `/exchange` folder, through which `jzf` sends requests to HQ and reads its replies (D31) |
 | Pusher | A short-lived trusted container that pushes a finished Step's commit with a token no agent can read (D32) |
-| Factory HQ | The trusted service on the Pi's host that holds the factory's state, transitions and data, controls Docker (starting containers and agents when asked and allowed), pushes Steps, and serves the Web App |
-| Work record | An event about what the work produced (a Step started or finished, a verdict, a decision, a finding, a story entry), committed with the Step's work in the product's repository (D30) |
+| Factory HQ | Also called the dispatcher. The trusted service on the Pi's host that holds the factory's state, transitions and data, controls Docker (starting containers and agents when asked and allowed), pushes Steps, and serves the Web App |
+| Work record | An event about what the work produced (a Step started or finished, with its tokens and cost; a verdict, a decision, a finding, a story entry), committed with the Step's work in the product's repository (D30) |
 | Runtime event | An event about what the machine is doing (containers, starts, limits, logins, CI runs), held in HQ's SQLite on the Pi (D30) |
 | Outbox | The runtime events HQ has not yet exported; an exporter sends them in order to the ops log every 15 minutes |
 | Ops log | The factory's private GitHub record of exported runtime events, one JSONL file per month |
 | Story entry | A few lines written when a Task or slice finishes: what was done, why, and how it connects; the raw material of the Story (chapter 17) |
+| Tracer bullet | Slice 0: one thin path through the whole Pi infrastructure, with no factory logic, to test the gates that could change the architecture (D28, chapter 19) |
+| Slice | One step of the build roadmap (chapter 18), slices 0 to 9, each ending with a demo |
+| Gate | A test from the Pi research (G0 to G11) that must pass before the slice depending on it runs agents unattended (chapter 20) |
+| Admission | HQ's check before starting a container or an agent: free memory, disk, temperature, the usage window, the caps (chapter 4) |
+| Doppler | The cloud vault holding every secret: the factory's, and each product's, synced to Vercel (D35) |
+| Tailscale Serve | Tailscale's way of publishing HQ on the owner's private network with HTTPS, adding the caller's identity header (D33) |
 | Pirates protocol | The owner's own delivery system, used to build the factory's repository (D36): a First Mate (the default agent the owner talks to, renewed by a successor after 3 to 5 compactions) starts Captains (isolated agents in Herdr Tabs), each running a Program (work bigger than a session, with its own Backlog.md, state and decisions). Not part of the factory's product flow |
 | Web App | The visual, live view of the factory, served by Factory HQ |
 | `jzf` | The factory's command-line tool, used by people and agents |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |
-| Event log | `.factory/events/*.jsonl` in the product repo: the durable truth of what happened |
+| Event log | `.factory/events/*.jsonl` in the product repo: the work records, the durable truth about the work (D30). What the machine did lives in HQ's SQLite and the ops log |
 | Release Batch (kept) | The set of Work Requests taken to a live version together. A Manager is started with one; the first Manager is started at Brief approval, with Planning and the first batch |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |
@@ -59,7 +65,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail |
 | Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination |
 | First sitting | The user's session in Discovery: Init, the interview, the brief, the setup list |
-| Detached mode | `jzf` without a reachable HQ, as in a Claude Code cloud session: it appends events and commits; HQ pulls them from Git |
+| Detached mode | `jzf` outside the Pi, with no `/exchange` mailbox, as in a Claude Code cloud session (inside a container, `jzf` waits for HQ instead): it appends events and commits; HQ pulls them from Git |
 | Pushover | The notification service that tells the user when they are needed, or a release is live |
 | Tailscale | The private network through which the user's phone reaches the Web App |
 | Cut Check | The machine check of a Milestone's Task cut against the Task rules |

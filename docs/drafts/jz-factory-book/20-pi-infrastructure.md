@@ -2,7 +2,7 @@
 chapter: 20
 title: The Pi infrastructure and its security
 status: draft
-decisions: [D27, D28, D32, D34, D35]
+decisions: [D27, D28, D31, D32, D33, D34, D35]
 updated: 2026-12-09
 ---
 
@@ -37,7 +37,7 @@ The factory runs unattended agents that install packages and run code from the i
 
 **Heavy work off the Pi.** The Pi runs Git, installs, lint, typecheck and small tests. Production builds, browser end-to-end tests and anything heavy run on GitHub Actions, asked for by HQ for an exact commit, with a hard spending limit.
 
-**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. Routine work happens in the Web App and through Pushover; SSH is for repairs.
+**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. SSH carries the first sitting (`jzf init`, `jzf resume`, attaching to the project container's Herdr for the interview) and repairs; everything else happens in the Web App and through Pushover.
 
 **Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with.
 

@@ -2,7 +2,7 @@
 chapter: 11
 title: Phases
 status: agreed
-decisions: [D15, D16]
+decisions: [D15, D16, D36]
 updated: 2026-12-09
 ---
 

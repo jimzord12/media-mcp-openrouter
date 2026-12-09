@@ -2,7 +2,7 @@
 chapter: 16
 title: Stages and Steps of Discovery, Planning, Release and Feedback
 status: agreed
-decisions: [D22]
+decisions: [D16, D21, D22, D27, D35]
 updated: 2026-12-09
 ---
 
@@ -20,7 +20,7 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: the six of chapter 8) → ⚙️ Repository from the project template, then the project's Herdr Workspace | A machine that cannot run the factory |
+| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Docker, the worker image, HQ running, Doppler reachable) → 👤 Init Questions (`jzf init`: the six of chapter 8) → ⚙️ Repository from the project template, then the project container and the product's Doppler project; 👤 the owner logs the engine in inside the container | A machine that cannot run the factory |
 | **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
 | **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 🧑 Brief Fixes (Interviewer) → 👤 Brief Approval | A brief that misreads the interview |
 | **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |

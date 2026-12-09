@@ -6,11 +6,11 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 
 ## Status on 9 December 2026, and how to resume
 
-**Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. Decisions D1 to D26, all closed.
+**Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. On 9 December 2026 the owner's Docker-first Pi research was merged in: agents in containers with HQ as the trusted dispatcher, the truth split into work records and runtime events, the bootstrap and slice 0's tracer bullet (chapter 19), and the Pi infrastructure (chapter 20). Decisions D1 to D36, all closed; the session record is [factory-design-docker-first-2026-12-09.md](../factory-design-docker-first-2026-12-09.md).
 
-**Still open:** chapter 7. Only one item comes before build slice 1: naming and creating the factory's repository.
+**Still open:** chapter 7. Next comes the bootstrap (chapter 19): name and create the factory's repository, migrate what was learned, set up the way of working and decompose slice 0; then slice 0.
 
-**To resume:** read chapters 1 to 3 (five minutes), then [decisions.md](decisions.md) and chapter 18. A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start slice 1 of chapter 18, as my co-founder, strict about version 1's scope."
+**To resume:** read chapters 1 to 3 (five minutes), then [decisions.md](decisions.md) and chapter 18. A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start the bootstrap of chapter 19, as my co-founder, strict about version 1's scope."
 
 ## How to read it
 

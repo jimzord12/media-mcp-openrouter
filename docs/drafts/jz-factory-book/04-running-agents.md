@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D27, D2, D4]
+decisions: [D2, D4, D23, D27, D31, D34]
 updated: 2026-12-09
 ---
 
@@ -25,6 +25,7 @@ Container "<project>-plan"    (created by jzf init)        Herdr: Workspace "pro
 
 Container "<project>-<batch>" (one per Release Batch)      Herdr: Workspace "<batch>"
  └─ Tab "manager"     → Pane: the batch's Manager
+                        (the first batch is "<project>-batch-1" until Slicing names it)
 
 Container "<project>-<batch>-m1" (one per Milestone, and one for the Release)
  └─ Tab "M1 <name>"   → Panes: Team lead │ Implementer │ Tester │ Referee …

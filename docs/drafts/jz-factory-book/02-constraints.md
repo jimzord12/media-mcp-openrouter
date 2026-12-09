@@ -2,7 +2,7 @@
 chapter: 2
 title: Constraints
 status: agreed
-decisions: [D1]
+decisions: [D1, D27]
 updated: 2026-12-09
 ---
 
@@ -18,7 +18,7 @@ Without fixed constraints, every design question reopens every other one. These 
 |---|---|
 | JS/TS only, for now | Every predefined option is in the JS/TS ecosystem |
 | No Factory Harness of our own (D1) | We do not build a program that wraps the agents. The harness is **Herdr plus Claude Code or Codex** |
-| Local or remote, through Herdr | It runs on any machine with Herdr; the user attaches locally, over SSH, or from Herdr's mobile app. No desktop apps |
+| Local or remote, through Herdr in containers | It runs on a Linux machine with Docker (the Pi 5 first); agents run in Herdr inside worker containers (D27); the user attaches with `docker exec … herdr` over SSH. No desktop apps |
 | Easy to set up on a Raspberry Pi 5 | A small always-on box is the reference machine |
 | Engines are swappable | Claude Code and Codex are engines, not specialists. Configuration picks which runs where (chapter 4). Version 1 runs Claude Code only (chapter 9) |
 | Product repositories on GitHub, private first | Both public and private are to be supported; the first version supports private only |
@@ -32,7 +32,7 @@ Without fixed constraints, every design question reopens every other one. These 
 
 ## Example
 
-The owner sets up a Pi 5 once: Node, pnpm, Git, the GitHub CLI (`gh`), Herdr, Claude Code, Tailscale, the factory package (Codex joins after version 1). From then on, they start a project from their phone over SSH and watch it in the Web App.
+The owner sets up a Pi 5 once, by the runbook of chapter 20: on the host Node, Git, the GitHub CLI (`gh`), Docker, Tailscale, the factory package with HQ, and HQ's Doppler token; then the worker image with Herdr and Claude Code (Codex joins after version 1). From then on, they start a project from their phone over SSH, hold the first sitting there or in a Claude Code cloud session, and watch everything else in the Web App.
 
 ## For visuals
 

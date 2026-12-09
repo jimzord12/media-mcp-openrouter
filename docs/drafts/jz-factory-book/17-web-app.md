@@ -2,7 +2,7 @@
 chapter: 17
 title: The Web App
 status: agreed
-decisions: [D24, D33]
+decisions: [D17, D21, D24, D33]
 updated: 2026-12-09
 ---
 

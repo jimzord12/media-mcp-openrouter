@@ -29,14 +29,16 @@ Four steps, in order:
 phone (Tailscale) → HQ stub on the Pi: one "Start" button
   → HQ starts one container (pinned image, non-root, internet only, no Docker socket)
   → Herdr inside it starts one Claude Code agent, logged in to the owner's subscription
-  → the agent edits a README in a scratch repository, commits and pushes
+  → the agent edits a README in a scratch repository and commits, inside the container
+  → its `jzf` drops a request in the `/exchange` mailbox; HQ starts the pusher,
+    which pushes the commit from a read-only mount (the agent holds no token)
   → GitHub Actions runs a ten-second check
   → HQ records each event in SQLite and exports it as JSONL to GitHub
   → the phone sees "done" live, and a Pushover notification arrives
   → the Pi reboots; HQ comes back and shows the same state
 ```
 
-**Done when** the path runs twice in a row from the owner's phone on mobile data, and survives a reboot. It passes the blueprint's gates G0 to G5 and G7 (hardware, OS, image, isolation, subscription login, Herdr, phone). Gates G6 and G8 to G11 (caches, CI budget, durability drills, load, operations) wait for the slices that need them.
+**Done when** the path runs twice in a row from the owner's phone on mobile data, the pusher pushes from a read-only mount with the agent holding no GitHub token, and it survives a reboot. It passes the blueprint's gates G0 to G5 and G7 (hardware, OS, image, isolation, subscription login, Herdr, phone), and tries the mailbox (D31) and the pusher (D32) in their simplest form. Gates G6 and G8 to G11 (caches, CI budget, durability drills, load, operations) wait for the slices that need them.
 
 **Two budgets, whichever runs out first (D29):** about 12 hours of the owner's own time, and about one weekly allowance of the engine's plan in agent usage. Both are starting guesses, not measurements. A small table, one row per working session (date, the owner's hours, the share of the allowance used), tracks them. A calendar week would be a poor measure, because the owner's hours vary from week to week; and agent usage alone would miss the hands-on work (flashing the card, Tailscale on the phone, logging Claude Code in inside a container), which is where infrastructure eats evenings. When a budget runs out, the owner and the co-founder look at which gate failed and decide whether the design changes; the slice does not quietly grow.
 

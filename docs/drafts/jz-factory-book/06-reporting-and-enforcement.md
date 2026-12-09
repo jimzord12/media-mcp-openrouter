@@ -23,7 +23,7 @@ Four layers, from soft to hard:
 | 3 | **Engine gate** | A Claude Code Stop hook will not let the agent end its turn while its Step is open, and names the command to run, with a retry cap | Claude Code; Codex to be checked |
 | 4 | **Watchdog** | HQ sees in Herdr that a pane went idle with no `finish`, prompts that agent once, then marks it red in the Web App | Any engine |
 
-Four sources feed HQ, near real time:
+Five sources feed HQ, near real time:
 
 | Source | Tells HQ | Kind |
 |---|---|---|
@@ -31,11 +31,22 @@ Four sources feed HQ, near real time:
 | Docker's event stream | Each container started, stopped, out of memory | Observed |
 | `jzf` calls, through the mailbox (D31) | Step started or finished, verdicts, decisions | Claimed |
 | Engine hooks (optional) | Each tool call | Observed |
-| The engine's usage record, read by `jzf step finish` (Claude Code's session transcript) | Tokens per Step, priced at the API-equivalent rate | Observed |
+| The engine's usage record (Claude Code's session transcript), read by HQ through `docker exec` when the Step finishes, not by `jzf` | Tokens per Step, priced at the API-equivalent rate; written into `step.finished` | Observed |
 
 **The mailbox (D31).** Each container's `/exchange` folder is shared with the Pi. `jzf` writes a request into `exchange/tmp/`, then renames it into `exchange/requests/`: a rename is atomic, so HQ never reads a half-written file. HQ finds it three ways: a scan of every folder when it starts (requests made while it was down), a file watcher (Linux `inotify`, instant), and a sweep every 30 seconds (a missed event). Each request has an ID; a request already handled gets its old reply again (idempotency), so a crash between acting and replying does no harm. HQ writes the reply the same way, and `jzf` polls for it every 200 ms, for at most two minutes.
 
-**The push (D32).** For each push HQ starts a pusher: a tiny trusted container from its own image, with the Step's workspace mounted read-only, Git hooks off, and a GitHub token scoped to that one repository. HQ fetches the token from Doppler (the Doppler token lives on the host only) and hands it to the pusher as a file, not an environment variable. The pusher runs `git push` and exits. It costs a second or two per Step.
+**The push (D32).** For each push HQ starts a pusher: a tiny trusted container from its own image, with the Step's workspace mounted read-only and a GitHub token scoped to that one repository, which HQ reads from Doppler on the host and hands over as a file, not an environment variable. The workspace is agent-controlled, and its `.git/config` could redirect a push or run a command even with hooks off. So the pusher never runs Git in it: it creates a fresh, empty repository with its own config (system and global config ignored, no credential helper), fetches from the read-only mount only the exact commit HQ names, and pushes `<commit>:refs/heads/<branch>` to the repository's URL, the branch being the one HQ assigned to that container. `main` is protected on GitHub. It costs a second or two per Step.
+
+**Other actions agents cannot do themselves.** No container holds a GitHub, Vercel or Doppler credential, so every outside action a Step needs is a `jzf` request through the mailbox, which HQ checks against the role and executes with a token from Doppler scoped to that action:
+
+| Request | Used by | HQ does |
+|---|---|---|
+| `jzf step finish`, `jzf step checkpoint` | Every agent | Push through the pusher |
+| `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
+| `jzf ci run`, `jzf ci wait` | Referee, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
+| `jzf deploy wait`, `jzf deploy rollback` | Release (Deploy, Log Watch, Rollback) | Watches Vercel's deploy and logs; rolls back on failure |
+| `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a secret up in Doppler and Vercel by name, never by value |
+| `jzf issue file` | Manager (Friction Triage, D16) | Searches and files issues in the factory's repository |
 
 **Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, the cost tiles of chapter 17 and the budget cap of chapter 8. When the cap is reached, HQ's guard refuses `jzf step start`; it decides nothing, and the Manager brings the Blocker Decision to the user.
 

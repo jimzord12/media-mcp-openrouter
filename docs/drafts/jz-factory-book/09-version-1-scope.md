@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D7, D8, D11]
+decisions: [D7, D8, D11, D14, D23, D27, D30, D33, D34, D35]
 updated: 2026-12-09
 ---
 
@@ -26,11 +26,12 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Product | Greenfield only, hosted web apps on one golden path (chapter 10) |
 | Providers | One provider per slot (host, database, LLM through OpenRouter, and the like), with a hand-kept Provider Notes file each |
 | Flow | Discovery, Planning (Milestone Map included), Delivery, Release, Feedback (comments only); walking skeleton first; the Manager drives (D2) |
-| Agents | Every agent a Herdr pane (D4); Claude Code as the only engine, behind an engine interface and the engines file |
-| State | Git event log as the truth, a local libSQL cache (D3) |
+| Agents | Every agent a Herdr pane inside a worker container, and HQ executes every start (D27): unattended agents running code from the internet cannot be let loose on the owner's machine; Claude Code as the only engine, behind an engine interface and the engines file |
+| State | Work records in Git as the truth about the work; runtime events in HQ's SQLite, exported to the ops log (D30) |
+| Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds every secret (D35); the security baseline of chapter 20. Needed: without them no unattended run is safe, and products cannot get their secrets |
 | Reporting | The four layers of chapter 6 (layer 3 is Claude Code's Stop hook) |
 | Questions | Product Questions and Blocker Decisions; two modes: **Autopilot** (Product Questions take defaults) and **Strict** (wait); a Pushover notification for each Blocker Decision; a later answer becomes new work |
-| Web App | One live board: batches, Milestones, Steps, agents and their state, the inbox. No 3D |
+| Web App | One live board: batches, Milestones, Steps, agents and their state, the inbox. No 3D. Served by HQ over Tailscale (D33) |
 | Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo |
 
 ### Later: after 2 apps

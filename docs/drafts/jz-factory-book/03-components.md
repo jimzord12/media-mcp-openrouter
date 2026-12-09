@@ -2,7 +2,7 @@
 chapter: 3
 title: Components
 status: agreed in outline
-decisions: [D2, D3, D23, D27, D30, D31, D32]
+decisions: [D1, D2, D3, D23, D27, D30, D31, D32, D33]
 updated: 2026-12-09
 ---
 
@@ -17,10 +17,11 @@ The first version of the factory was only instructions that agents read. It had 
 ```mermaid
 flowchart TB
     Owner["Owner: phone or browser"] -->|Tailscale| Web["Web App"]
-    Owner -->|attaches for interviews: docker exec, herdr| C1
+    Owner -->|SSH, attaches for interviews: docker exec, herdr| C0
     Web <-->|WebSocket| HQ
     subgraph Pi["The Pi 5 (always on)"]
       HQ["Factory HQ (host, trusted, not AI): state, guards, API, Docker control, outbox"]
+      HQ -->|starts, stops, docker exec herdr| C0["Project container <project>-plan (Herdr: Interviewer, Architect)"]
       HQ -->|starts, stops, docker exec herdr| C1["Container: Release Batch (Herdr: Manager)"]
       HQ -->|starts, stops, docker exec herdr| C2["Container: Milestone M1 (Herdr: Team lead, Engineers)"]
       C1 -->|jzf via /exchange mailbox| HQ
@@ -38,7 +39,7 @@ flowchart TB
 | 1 | Software Product | Its own Git repository | The product's code, plus a `.factory/` folder: the project's choices, the engine config, the work records |
 | 2 | Factory package (npm) | On the Pi, and in the worker image | The **Playbook** (roles, flow, predefined options, prompts), the project template, the `jzf` CLI, Factory HQ, the Web App |
 | 3 | Factory HQ | A trusted service on the Pi's host (systemd), never in a container | The factory's state, transitions and data; guards; the live event stream; serves the Web App; **the only part that controls Docker**: it starts and stops containers and agents when an agent asks and the rules allow (D27); exports runtime events (D30); pushes Steps through the pusher (D32) |
-| 4 | Worker containers | On the Pi, from one pinned image | One per Release Batch (the Manager), one per Milestone (the Team lead and its Engineers), and one for the project's Discovery and Planning. Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only (chapter 20) |
+| 4 | Worker containers | On the Pi, from one pinned image | The project container (`<project>-plan`, for Discovery and Planning), one per Release Batch (the Manager), one per Milestone (the Team lead and its Engineers) and one for the Release. Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only (chapter 20) |
 | 5 | Harness | Herdr + Claude Code inside each worker container (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
 | 6 | Pusher | A tiny trusted container HQ starts for each push | Pushing a finished Step's commit with a token no agent can read (D32) |
 | 7 | Web App | Served by HQ, opened in any browser over Tailscale | Showing everything at a glance, live |
@@ -55,7 +56,7 @@ How they talk:
 
 ## Why this and not something else
 
-- **HQ beside the agents, not around them.** HQ holds state and guards transitions, but Herdr and the engines run the agents. This keeps "no Factory Harness of our own" (D1).
+- **HQ outside the agents, not inside them.** HQ boxes and starts them, holds state and guards transitions, but Herdr and the engines run the agents. This keeps "no Factory Harness of our own" (D1).
 - **An agent drives first (D2).** HQ driving the flow is more robust (it resumes by itself, the same input always gives the same next step), but it needs about one to two weeks of orchestration code. We start simple and move parts to HQ once they are proven.
 - **Containers with HQ as the only starter (D27, 9 December 2026).** The book first had one Herdr server on the host, every agent a pane in a Workspace per Release Batch, and agents starting agents directly (D4). Unattended agents with full access to the Pi, and nothing to hold a cap, were what the owner's Pi research rejected. A container per Release Batch and per Milestone isolates Milestones and projects, and an agent that can reach neither Docker nor another container's Herdr cannot start anything HQ did not allow. One container per project was weighed: simpler, but Milestones would share credentials and files.
 - **A mailbox, not an API (D31).** A socket file per container is faster but fails while HQ restarts; a firewall hole to HQ's API would let any code an agent runs reach HQ. Requests in a folder wait on disk for HQ.
