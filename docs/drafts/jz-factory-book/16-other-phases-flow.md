@@ -1,0 +1,78 @@
+---
+chapter: 16
+title: Stages and Steps of Discovery, Planning, Release and Feedback
+status: proposed
+decisions: [D22]
+updated: 2026-12-09
+---
+
+# 16. Stages and Steps of Discovery, Planning, Release and Feedback
+
+## The problem
+
+Delivery was slimmed in chapter 15. The other Phases need the same pass, with the same rules: keep every Step that catches a defect; make mechanical Steps machine Steps; fold handovers into context packs; record every check's findings (D21). And one more rule for version 1, the owner's: a check is not skipped to save tokens; the findings records will show later which checks pay.
+
+## How it works
+
+🧑 agent Step · ⚙️ machine Step · 👤 the user
+
+### Discovery (the first sitting; Interviewer)
+
+| Stage | Steps | Catches |
+|---|---|---|
+| **Init** | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: greenfield, ambition, rigor, technical level, Autopilot or Strict, a budget cap) → ⚙️ Repository from the project template | A machine that cannot run the factory |
+| **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
+| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (fresh Reviewer, run **while the user works through the Owner Setup List**, so it adds no waiting) → 👤 Brief Approval | A brief that misreads the interview |
+| **Setup** | 🧑 Owner Setup List Writing (from the brief, the golden path and the Provider Notes; says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
+
+Interview Rounds make a sitting of several hours safe: a crash loses one topic, and the user can stop and resume another day.
+
+### Planning (unattended; Architect, Reviewer, Manager)
+
+| Stage | Steps | Catches |
+|---|---|---|
+| **Spec** | 🧑 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🧑 Spec Review, per Round (fresh Reviewer) → 🧑 Spec Fixes → 🧑 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
+| **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → ⚙️ Map Check (every spec section belongs to a Milestone; size limits) → 🧑 Map Review (fresh Reviewer) → 🧑 Map Examination and approval (Manager) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
+
+New Work Requests from Feedback enter the same Stages as a change to the spec.
+
+### Release (Team lead running the Release; Manager)
+
+| Stage | Steps | Catches |
+|---|---|---|
+| **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) → 👤 Deploy Approval, **Strict mode only** | Configuration that works in previews and fails in production |
+| **Deploy** | ⚙️ Merge and Tag → ⚙️ Deploy → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
+| **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) | |
+
+Rollback is the golden path's standard (Netlify's previous deploy; the database migration's down step), written once in the Provider Notes, not a plan per Release. A failed rollback is a Blocker Decision.
+
+### Feedback (version 1)
+
+| Stage | Steps |
+|---|---|
+| **Comments** | 👤 The user leaves comments after the demo, in the Web App's inbox → ⚙️ they become Work Requests, which the next Discovery picks up |
+
+Monitoring, bug collection and self-maintenance come after version 1 (chapter 9).
+
+### Step counts
+
+| Phase | First factory | New |
+|---|---|---|
+| Planning Intake + Planning + Decomposition | about 24 | Discovery about 11, Planning about 9 per Round pattern |
+| Release | 13 | about 10 |
+| Feedback | 10 | 2 |
+
+## Why this and not something else
+
+- **No Brief Review**: the sitting ends sooner, but a misread brief costs a whole wrong spec. Running it during the Setup List makes it free in time.
+- **No Map Review, the Manager alone**: cheaper, but in the first factory the map's reviews found real problems (for example a Milestone that would outgrow the Task limit). Kept for version 1; D21's records decide later.
+- **A rollback plan per Release** (first factory): on one golden path the rollback is always the same, so it belongs in the Provider Notes.
+- **Release notes as an agent Step**: they are copied from the records, so a machine Step writes them.
+
+## Example
+
+Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address and fixes it; Deploy, smoke checks and log watch pass; the user gets a Pushover "Finish Line is live" with three pictures. Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
+
+## For visuals
+
+- Each Phase as a short track of beads (agent Steps as figures, machine Steps as gears, user Steps as a person), the Discovery track glowing because the user is there.

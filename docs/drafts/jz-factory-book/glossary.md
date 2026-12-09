@@ -40,3 +40,4 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Project template | The golden path's starting repository, created by `jzf init` |
 | Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` does deterministically (checks, merge, cleanup, records) |
 | Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included |
+| Interview Round | One topic of the Discovery interview, committed when it ends, so a long interview can stop and resume |

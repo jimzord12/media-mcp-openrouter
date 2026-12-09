@@ -196,3 +196,5 @@ D18 = A. Know-how: chapter 14, D19 open (a context pack per Step, assembled by H
 D19 = A. Delivery flow: chapter 15, D20 open (five Stages, machine Steps).
 
 D20 = B (keep the Manager's Task Examination). D21: the owner proposed that every check records its findings to HQ, so analytics can show which checks pay for their tokens.
+
+The other Phases' Stages: chapter 16, D22 open.

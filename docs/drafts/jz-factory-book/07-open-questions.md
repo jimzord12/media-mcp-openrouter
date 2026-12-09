@@ -21,5 +21,5 @@ Each moves into a chapter once decided.
 | Moving to option B | After version 1 (chapter 9) |
 | Public product repositories | After version 1 (chapter 9) |
 | The factory's own design: Phases, states, roles, skills, the interview | Back in scope (8 December 2026): Phases first (chapter 11), then states, roles, skills; the Web App after them |
-| The Stages and Steps inside each Phase, especially Delivery's eight Stages | After the know-how chapter: keep what catches defects, shrink what only coordinates |
+| The Stages and Steps inside each Phase | Delivery agreed (chapter 15); the others proposed (chapter 16) |
 | What stays of the first factory | It was a spike; its roles, Phases and Stages may change completely |
