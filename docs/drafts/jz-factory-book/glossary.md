@@ -17,6 +17,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Outbox | The runtime events HQ has not yet exported; an exporter sends them in order to the ops log every 15 minutes |
 | Ops log | The factory's private GitHub record of exported runtime events, one JSONL file per month |
 | Story entry | A few lines written when a Task or slice finishes: what was done, why, and how it connects; the raw material of the Story (chapter 17) |
+| Pirates protocol | The owner's own delivery system, used to build the factory's repository (D36): a First Mate (the default agent the owner talks to, renewed by a successor after 3 to 5 compactions) starts Captains (isolated agents in Herdr Tabs), each running a Program (work bigger than a session, with its own Backlog.md, state and decisions). Not part of the factory's product flow |
 | Web App | The visual, live view of the factory, served by Factory HQ |
 | `jzf` | The factory's command-line tool, used by people and agents |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |

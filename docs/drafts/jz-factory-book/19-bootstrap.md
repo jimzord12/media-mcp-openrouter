@@ -2,7 +2,7 @@
 chapter: 19
 title: "Bootstrap: from this repository to slice 1"
 status: draft
-decisions: [D27, D28, D29]
+decisions: [D27, D28, D29, D36]
 updated: 2026-12-09
 ---
 
@@ -20,7 +20,7 @@ Four steps, in order:
 |---|---|---|
 | 1 | **Create the factory's repository** (its name is chapter 7's last item before building) | The repository exists, private, with this book as its first docs |
 | 2 | **Migrate what was learned** | The book, the Pi infrastructure blueprint, the machinery friction inbox, and the lessons distilled from the Media MCP batches (Manager decisions, agent costs, the cloud-session notes) are in the new repository. Lessons are distilled into one file, not copied raw |
-| 3 | **Review the plan once more, then decompose it** | The roadmap (chapter 18) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks. How the factory's repository is built is still open (chapter 7) |
+| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): the owner's own delivery system (the Pirates protocol) and Addy Osmani's Agent Skills, set up by an agent that reads the owner's recent projects for inspiration. The roadmap (chapter 18) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done |
 | 4 | **Slice 0: the tracer bullet** (D28) | The thin path below runs end to end |
 
 **The tracer bullet.** One thin path through the whole Pi infrastructure, with no factory logic:
@@ -43,6 +43,8 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
 **Not thrown away.** The HQ stub, the worker image, the firewall rules and the event export become the starting points of slices 2 and 3.
 
 ## Why this and not something else
+
+- **The current JZ Software Factory builds the new one** (D36's option B). Proven, but heavy: in Release Batch `v1-shared-service` a Milestone cost about $100 and the Pit Stop's Repair 121 agents; agents outrunning the owner is the risk the Story exists for; and slice 0 is mostly hands-on work no agent can do. A hybrid (by hand to slice 3, then the current factory) stays open, to decide with evidence.
 
 - **Template first (slice 1 before the infrastructure).** Chapter 18 put the golden-path template first (D25) as the riskiest part. That was before the Docker-first design. The template does not touch the Pi, and its risk does not change the architecture; a failed subscription-login gate does. Changed on 9 December 2026 (D28).
 - **The blueprint's full stages 0 to 6 first.** Every gate before any factory code: thorough, but weeks of infrastructure with nothing to show.

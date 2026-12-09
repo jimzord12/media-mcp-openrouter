@@ -65,7 +65,7 @@ flowchart LR
 - **Triage:** the Manager reads each report, checks it, merges duplicates, and searches the factory's open issues first (a match gets a comment, not a new issue).
 - **Forward or drop (D16):** the Manager files the issues itself; the Release report lists what was forwarded and what was dropped, one line each.
 - **Nothing private leaves the product:** an issue describes the factory's problem in general terms, with no product code, names, data or secrets. The product repository is private; the factory's may not be.
-- **How the factory itself is built:** not with the factory. Its repository is worked on the traditional way, with an agent, context files and skills. That avoids the factory repairing itself with itself.
+- **How the factory itself is built:** not with the factory. Its repository is worked on the traditional way, with structure (D36): the owner with Claude Code, Backlog.md Milestones and Tasks, Agent Skills, and the owner's own delivery system (the Pirates protocol: a long-lived First Mate renewed by succession, Captains for bigger pieces of work called Programs). That avoids the factory repairing itself with itself.
 
 ## Why this and not something else
 

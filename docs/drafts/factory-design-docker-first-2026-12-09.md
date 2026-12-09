@@ -151,3 +151,11 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Chosen:** A, by the owner.
 - **Why:** one vault; secrets set or rotated from the phone in Doppler's web app with no SSH; a dead SD card loses none.
 - **To verify:** Doppler's Vercel sync on the free plan; if not, B with no redesign.
+
+### S17. The factory is built traditionally, with structure: the Pirates protocol (book D36)
+
+- **Options:** A, planned with structure and built traditionally; B, built by the current JZ Software Factory; C, a hybrid.
+- **Evidence shown:** in `v1-shared-service`, Milestone 1 cost $98, Milestone 2 $111 (38 agents), the Repair $59 (121 agents, 9.4M tokens), Spec Review 8 Rounds about 1.2M tokens.
+- **Chosen:** A, by the owner, using the owner's own delivery system from the owner's company work, named here the **Pirates protocol**: a First Mate (the default agent the owner talks to; renewed by succession after 3 to 5 compactions, instead of one Manager per Release Batch) starts Captains (new isolated agents in Herdr Tabs), each working a Program (work bigger than a session, with its own Backlog.md, state and decisions). Plus Addy Osmani's Agent Skills, and a setup agent that reads the owner's three latest projects and company repositories for inspiration.
+- **Later:** the session will read the owner's workspace code and may question a First Mate in one batch of questions.
+- **Session's cautions given to the owner:** company code and process stay out of this public repository and out of the factory (notes, not copies); the inspiration read gets a small budget, not an open-ended study; whether the First Mate's succession beats one Manager per Release Batch for the factory's own product flow is a review item for later, not a change now.
