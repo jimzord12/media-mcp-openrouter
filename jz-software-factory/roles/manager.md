@@ -30,10 +30,11 @@ The Product Analyst and the Solutions Architect run [Planning](../phases/plannin
 
 Before Planning Intake starts, the Manager cuts the Release Batch's Batch Branch from the main branch, as [Planning](../phases/planning.md#planning) says.
 
-Two rules for those Stages are the Manager's:
+Three rules for those Stages are the Manager's:
 
-- **It keeps the count of Rounds.** The Manager starts each Round's Reviewer, so it knows the Round's number. It writes that number on the draft each time it starts a Reviewer, and reads it there when the work goes on in a new session. The reason: [the Approval Round Limit](../phases/planning.md#tunable-values) can only be kept if the count outlives the session that counted.
-- **A yes is recorded as the yes of whoever gave it.** When the Approval Round Limit is reached, the Manager takes what is still open to the owner, also where the Manager is the approver. When the owner then approves the draft itself, the yes recorded is the owner's. When the owner gives more Rounds, the Manager stays the approver, and the yes recorded is the Manager's. The reason: the record must show whose decision a later reader goes back to.
+- **It keeps the count of Rounds.** The Manager starts each Round's Reviewer, so it knows the Round's number. It writes that number on the draft each time it starts a Reviewer, and reads it there when the work goes on in a new session. The reason: [the Approval Round Limit and the Approval Round Ceiling](../phases/planning.md#tunable-values) can only be kept if the count outlives the session that counted.
+- **Past the Approval Round Limit it grants Rounds while the findings fall.** It grants each next Round itself while the findings fall and no finding needs the owner's answer, as [Spec Approval](../phases/planning.md#spec-approval) defines both. It takes what is still open to the owner when a Round's findings do not fall, when a finding needs the owner's answer, or at [the Approval Round Ceiling](../phases/planning.md#tunable-values), also where the Manager is the approver. It records each Round it grants with its reason, the count of findings that must be fixed in this Round and in the one before, as it records each decision it takes on the owner's behalf.
+- **A yes is recorded as the yes of whoever gave it.** A Round the Manager grants changes no approver: where the Manager is the approver, the yes recorded is the Manager's. When the owner takes what is still open and approves the draft itself, the yes recorded is the owner's. When the owner gives more Rounds instead, the Manager stays the approver where it was, and the yes recorded is the Manager's. The reason: the record must show whose decision a later reader goes back to.
 
 ### Its part in Delivery
 
@@ -96,7 +97,7 @@ A Manager that nears its context limit is succeeded by a fresh Manager, as [a Te
 
 ## What it decides
 
-In Planning and Decomposition: whether a draft is ready for its approver, and the yes itself where the Manager is the approver.
+In Planning and Decomposition: whether a draft is ready for its approver, each Round past the Approval Round Limit while the findings fall, and the yes itself where the Manager is the approver.
 
 In Delivery:
 
@@ -131,7 +132,7 @@ To the owner:
 
 - A finding still open after Review, or after a Form Check, that is a real risk to what the owner wants protected.
 - A question that only the owner can answer.
-- What is still open when Spec Approval or Milestone Map Approval reaches the Approval Round Limit.
+- What is still open when Spec Approval or Milestone Map Approval is past the Approval Round Limit and a Round's findings do not fall, a finding needs the owner's answer, or the Stage reaches the Approval Round Ceiling.
 - In Release: a value only the owner can set.
 - In Release: a Release that would ship a rolled-back version, for the owner to decide whether it waits.
 - In Release: a rollback, at once, and a rollback that itself failed, for the owner to decide what happens next.
