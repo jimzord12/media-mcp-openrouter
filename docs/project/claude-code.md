@@ -31,7 +31,7 @@ When the Manager runs in a Claude Code cloud session, these steps run differentl
 
 | Factory step | In a cloud session |
 |---|---|
-| Milestone Briefing and Repair Briefing: the Manager starts a Team lead in a worktree of its own | The Claude Code Remote tool `create_session`, with the repository as `source_url`, the Batch Branch as `source_revision` and the brief as `prompt`. Not the Agent tool: an agent started with the Agent tool has no Agent tool of its own, so it could start no agent. The new session's checkout stands for the Team lead's worktree. There it cuts the Milestone's branch, or a successor checks it out, and sets the checkout up, as the Milestone Briefing row above says. `create_session` returns the Team lead's session ID. |
+| Milestone Briefing and Repair Briefing: the Manager starts a Team lead in a worktree of its own | The Claude Code Remote tool `create_session`, with the repository as `source_url`, the Batch Branch as `source_revision`, the project's environment as `environment_id` (see [The cloud environment](#the-cloud-environment)) and the brief as `prompt`. Not the Agent tool: an agent started with the Agent tool has no Agent tool of its own, so it could start no agent. The new session's checkout stands for the Team lead's worktree. There it cuts the Milestone's branch, or a successor checks it out, and sets the checkout up, as the Milestone Briefing row above says, except for what the environment has already done. `create_session` returns the Team lead's session ID. |
 | A Team lead sends a question up to the Manager | The Claude Code Remote tool `send_message` with `session_id: "@parent"`, which reaches the session that created it. It then goes on as the row above says. |
 | The Manager answers a Team lead, or tells it something | `send_message` with `session_id:` the Team lead's session ID. |
 | Receive a message from the other session | A message arrives as a notification, which the receiver reads with `ReadNotifications`. |
@@ -42,6 +42,28 @@ When the Manager runs in a Claude Code cloud session, these steps run differentl
 The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through a web-fetch agent instead.
 
 A cloud session cannot build the service image or run [the Compose smoke test](../CONVENTIONS.md#commands-that-are-easy-to-get-wrong): Docker Hub refuses its anonymous pull of the base image, the build container does not trust the session's TLS-intercepting proxy, and the Docker daemon is not running and does not survive a restart of the session's machine. So the Docker check of [the local setup checks](../CONVENTIONS.md#local-setup-checks) does not apply there, and no brief written for a cloud session asks for either, not even on condition that Docker answers: the image is checked by the `Build image` job of the Release workflow, which runs on GitHub's runner on each push to a Batch Branch, and the Compose smoke test runs in a session on the owner's machine, through the Manager.
+
+### The cloud environment
+
+This project's cloud sessions run on the personal cloud environment named `media-mcp-openrouter`, not on "Default". The Manager starts every session of this project on it: it finds the environment by name with the Claude Code Remote tool `list_environments` and gives its `environment_id` to `create_session`. The owner picks it for each new session the owner starts.
+
+The environment's setup script runs before Claude starts, each time a session's machine is built, so a session on it starts with:
+
+- Node 26 first on the shell's `PATH`.
+- The Backlog.md CLI, `backlog`.
+- The installed skills restored, and Claude Code's copy in `.claude/skills/` refreshed, as [CLAUDE.md](../../CLAUDE.md) says.
+- The commit identity set to the owner's noreply address in the checkout's local Git config.
+- `npm ci` done at the root.
+
+Still done by hand:
+
+- [The local setup checks](../CONVENTIONS.md#local-setup-checks) still run, the commit identity check before the first commit among them. The script only makes it pass.
+- pnpm is run as `npx --yes pnpm@<version>`, with the version in the `packageManager` field of `shared/package.json`, as the pnpm check says. `pnpm install --frozen-lockfile` in `shared/` is run in that form.
+- A worktree made in the session is set up as [A new worktree](../CONVENTIONS.md#a-new-worktree) says. The script sets up only the session's checkout.
+
+The setup script is a setting of the environment, not a file in the repository. It is changed in the Claude app, under Settings, Environments.
+
+The environment's network is limited to the package registries, the MCP servers and a list of named hosts. A missing host is added only once a session is refused it, never in advance: the network proxy's refusal names the host, the session takes it to the Manager, and the Manager proposes adding that host with the Claude Code Remote tool `update_environment`, which the owner approves in its approval prompt.
 
 ### On GitHub
 
