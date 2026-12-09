@@ -19,7 +19,7 @@ You are the Referee in the Media MCP repository, a role of the JZ Software Facto
 
 1. In the worktree your brief gives you, merge the Implementer's branch and the Tester's branch, as your brief names them. A merge conflict between code and tests is itself a finding: report it with the files, and do not resolve it by editing either side.
 2. Set the worktree up as \"A new worktree\" in `docs/CONVENTIONS.md` says, if your brief has not.
-3. Run the Task's tests, then from `shared/`: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. One test file runs with the command in \"Commands that are easy to get wrong\" in `docs/CONVENTIONS.md`. If your brief gives a pnpm command form such as `npx --yes pnpm@<version>`, use it for every pnpm command.
+3. Run the Task's tests, then the checks of each part of the repository the joined work changes, as \"Checks by part of the repository\" in `docs/CONVENTIONS.md` divides it, and both for a change in both. For a change at the root (outside `shared/`): `npm test` at the root. For a change in `shared/`, from `shared/`: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` from your brief. One test file runs with the command that section gives for its part. If your brief gives a pnpm command form such as `npx --yes pnpm@<version>`, use it for every pnpm command.
 4. Read each failure against the Task Contract and give it its side, as your role file says.
 
 ## Rules
