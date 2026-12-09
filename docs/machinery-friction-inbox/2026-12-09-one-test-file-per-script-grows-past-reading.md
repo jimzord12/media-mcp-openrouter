@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, Milestone 2 of batch v1-shared-service (TASK-24), 2026-12-09, in Build, from the reports of the Testers of TASK-24.5 and TASK-24.6
+- **Seen again:** 2026-12-09, Team lead, Review Round 1 of Milestone 2, at the Manager's request. The Reviewer confirmed that most of the Milestone's tests are generated variants that pin one behaviour many times over: the root suite went from 344 to 2,017 tests; `tests/northflank-deploy.test.mjs`'s 306 `test()` declarations expand to 1,382 tests, about 219 of them the same transport, status and body matrix of one request helper repeated at each call site and about 175 env-refusal cases (76 tests for a 23-line precheck), so one mutation failed 431 tests, while a few critical conditions (the manifest hash, the pause and restart limits, the image prefix, gh's env filter) have one or two focused tests each. The tests run in about 10 seconds; the cost is reading them: every later Tester, Implementer, Reviewer and Polisher of the Milestone paid it, and the Testers of TASK-24.3 to 24.6 spent 165k to 235k tokens each. What would have prevented it: guidance for Test Writing to pin a shared helper's failure matrix once, through one call site, and keep one case per failure class at each other call site; and for a Task Contract's test clause to ask for the meaningful cases, not a cross product.
 
 ## What happened
 
