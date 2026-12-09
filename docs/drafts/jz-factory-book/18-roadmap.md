@@ -1,7 +1,7 @@
 ---
 chapter: 18
 title: Build roadmap for version 1
-status: proposed
+status: agreed
 decisions: [D25]
 updated: 2026-12-09
 ---

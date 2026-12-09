@@ -208,3 +208,5 @@ D24 = A (Tailscale). Mockup of Pulse and Needs you published as a private Design
 Decisions and Findings and costs screens described in chapter 17 (not drawn). Roadmap: chapter 18, D25 open.
 
 D26 = A: Vercel replaces Netlify (first-class Next.js; Hobby for test apps, Pro once an app earns money). Applied across the book.
+
+D25 = A (risk first). The book's README now carries the status, the open items and how to resume. The session's design work is complete in outline.
