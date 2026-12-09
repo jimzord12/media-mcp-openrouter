@@ -6,9 +6,21 @@
 // the service's image to the new digest, resumes the service and polls its rollout for at most
 // 10 minutes until COMPLETED. No call is retried. It prints fixed words, env names, HTTP codes,
 // the two digests, enum statuses, seconds and counts, never another value it read.
-//   node scripts/northflank-deploy.mjs deploy   exits 0 when the mode passed, 1 on any failure
-// Reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, NORTHFLANK_JOB_ID,
-// DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
+// In mode summary it makes no network call: it reads the run's facts (the two digest lines of the
+// deploy output, the schema tag of the migration journal, at the deployed commit or by git show at
+// the rolled-back-from tag, and the smoke output's fixed-format lines), prints them and appends
+// them as Markdown to the step summary. A fact it cannot read is named missing or unreadable,
+// never guessed. It prints fixed words, env names in failure lines and validated values only.
+//   node scripts/northflank-deploy.mjs deploy    exits 0 when the mode passed, 1 on any failure
+//   node scripts/northflank-deploy.mjs summary   exits 0 when every fact was read and the smoke
+//                                                checks passed, 1 otherwise
+// Mode deploy reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
+// NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
+// Mode summary reads SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM
+// (rollback), SUMMARY_DEPLOY_OUTPUT (deploy, rollback), SUMMARY_CHECKS, SUMMARY_SMOKE_EXIT,
+// SUMMARY_SMOKE_OUTPUT (when the smoke step ran) and GITHUB_STEP_SUMMARY.
+import { execFile } from 'node:child_process';
+import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_API_URL = 'https://api.northflank.com/v1';
@@ -38,10 +50,16 @@ export const STEPS = Object.freeze([
   'service-resume',
   'rollout-poll',
   'rollout',
+  'summary-config',
+  'summary',
+  'summary-write',
 ]);
+export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
+export const MAX_INPUT_CHARS = 1048576;
+export const SMOKE_CHECK_COUNTS = Object.freeze({ basic: 3, full: 11 });
 
 const PREFIX = 'northflank-deploy: ';
-const MODES = Object.freeze(['deploy']);
+const MODES = Object.freeze(['deploy', 'summary']);
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -345,9 +363,13 @@ const SUFFIXES = Object.freeze({
   rollout: '; service changed',
 });
 
+// The summary steps change no service, so their failure lines have no suffix.
+const SUMMARY_STEPS = Object.freeze(['summary-config', 'summary', 'summary-write']);
+
 function failureLine(step, detail) {
   if (step === 'error') return `${PREFIX}failed: error`;
   const suffix = detail === null ? '' : ` (${detail})`;
+  if (SUMMARY_STEPS.includes(step)) return `${PREFIX}failed: ${step}${suffix}`;
   const service = Object.hasOwn(SUFFIXES, step) ? SUFFIXES[step] : '; service not changed';
   return `${PREFIX}failed: ${step}${suffix}${service}`;
 }
@@ -406,6 +428,335 @@ export async function deploy(env, deps) {
   }
 }
 
+// --- Mode summary ---------------------------------------------------------------------------------
+
+const SUMMARY_DEPS = Object.freeze(['readFile', 'appendFile', 'git', 'out', 'err']);
+const SUMMARY_MODES = Object.freeze(['deploy', 'rollback', 'smoke']);
+const VERSION = /^v[0-9]+\.[0-9]+\.[0-9]+$/;
+const ISO_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,9})?(Z|[+-](\d{2}):(\d{2}))$/;
+const PATH = /^[^\x00-\x1f\x7f]{1,4096}$/;
+const SMOKE_EXIT = /^[0-9]{1,3}$/;
+const PREVIOUS_DIGEST_LINE = /^northflank-deploy: previous digest: (sha256:[0-9a-f]{64})$/;
+const NEW_DIGEST_LINE = /^northflank-deploy: new digest: (sha256:[0-9a-f]{64})$/;
+const JOURNAL_TAG = /^[0-9]{4}_[a-z0-9_]{1,60}$/;
+const SMOKE_CHECK_LINE = /^smoke: check ([1-9]|1[01]) ([a-z0-9-]{1,40}): (pass|fail)$/;
+const SMOKE_FINAL_LINE = /^smoke: (passed|failed)$/;
+const SMOKE_REFUSED_LINE = /^smoke: refused: [a-z0-9-]{1,40}$/;
+
+// Copied from release-validate.mjs's input-since rule, not imported.
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function isValidTime(value) {
+  const match = ISO_TIME.exec(value);
+  if (!match) return false;
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number);
+  if (month < 1 || month > 12) return false;
+  const daysInMonth = [31, isLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day < 1 || day > daysInMonth) return false;
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  if (match[8] !== 'Z' && (Number(match[9]) > 23 || Number(match[10]) > 59)) return false;
+  return true;
+}
+
+// Text that may be parsed: a string no longer than MAX_INPUT_CHARS.
+function isInputText(text) {
+  return typeof text === 'string' && text.length <= MAX_INPUT_CHARS;
+}
+
+// Splits on \n and drops one trailing \r from each line.
+function splitLines(text) {
+  return text.split('\n').map((line) => (line.endsWith('\r') ? line.slice(0, -1) : line));
+}
+
+// The two digests of the deploy output (C24): each a digest, 'missing' or 'unreadable'.
+export function parseDigests(text) {
+  try {
+    if (!isInputText(text)) return { previous: 'unreadable', next: 'unreadable' };
+    const previous = [];
+    const next = [];
+    for (const line of splitLines(text)) {
+      const p = PREVIOUS_DIGEST_LINE.exec(line);
+      if (p) previous.push(p[1]);
+      const n = NEW_DIGEST_LINE.exec(line);
+      if (n) next.push(n[1]);
+    }
+    const pick = (found) => (found.length === 0 ? 'missing' : found.length === 1 ? found[0] : 'unreadable');
+    return { previous: pick(previous), next: pick(next) };
+  } catch {
+    return { previous: 'unreadable', next: 'unreadable' };
+  }
+}
+
+// The tag of the journal entry with the highest idx (C25), or 'unreadable'.
+export function parseJournal(text) {
+  try {
+    if (!isInputText(text)) return 'unreadable';
+    const journal = JSON.parse(text);
+    if (!isObject(journal)) return 'unreadable';
+    const entries = journal.entries;
+    if (!Array.isArray(entries) || entries.length === 0) return 'unreadable';
+    const seen = new Set();
+    let last = null;
+    for (const entry of entries) {
+      if (!isObject(entry)) return 'unreadable';
+      const idx = entry.idx;
+      if (!Number.isSafeInteger(idx) || idx < 0 || seen.has(idx)) return 'unreadable';
+      seen.add(idx);
+      if (last === null || idx > last.idx) last = entry;
+    }
+    const tag = last.tag;
+    return typeof tag === 'string' && JOURNAL_TAG.test(tag) ? tag : 'unreadable';
+  } catch {
+    return 'unreadable';
+  }
+}
+
+// The smoke output's fixed-format lines (C26). Every other line is ignored; the refusal word is
+// never returned.
+export function parseSmokeOutput(text, count) {
+  try {
+    if (!isInputText(text) || !Number.isSafeInteger(count) || count < 1) return { ok: false };
+    const checks = [];
+    let final = null;
+    for (const line of splitLines(text)) {
+      const check = SMOKE_CHECK_LINE.exec(line);
+      if (check) {
+        const n = Number(check[1]);
+        if (final !== null || n > count) return { ok: false };
+        if (checks.length > 0 && n <= checks[checks.length - 1].n) return { ok: false };
+        checks.push({ n, name: check[2], outcome: check[3] });
+        continue;
+      }
+      const end = SMOKE_FINAL_LINE.exec(line);
+      const refused = SMOKE_REFUSED_LINE.test(line);
+      if (end || refused) {
+        if (final !== null) return { ok: false };
+        final = end ? end[1] : 'refused';
+      }
+    }
+    return { ok: true, checks, final };
+  } catch {
+    return { ok: false };
+  }
+}
+
+// One env value checked by its rule: { value } when it holds, else { word: 'missing' } for a
+// required '' or { word: 'unreadable' }. Unset or undefined counts as ''.
+function readSummaryEnv(env, name, isValid, emptyIsValid = false) {
+  const raw = isObject(env) ? env[name] : undefined;
+  const value = raw === undefined ? '' : raw;
+  if (typeof value !== 'string') return { word: 'unreadable' };
+  if (value === '' && !emptyIsValid) return { word: 'missing' };
+  return isValid(value) ? { value } : { word: 'unreadable' };
+}
+
+// The text of readFile(path) or of a git answer, or null when it rejects, throws, is not a string
+// or is over MAX_INPUT_CHARS.
+async function readInput(deps, path) {
+  try {
+    const readFile = deps.readFile;
+    const text = await readFile(path);
+    return isInputText(text) ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readGitJournal(deps, tag) {
+  try {
+    const git = deps.git;
+    const answer = await git(['show', `refs/tags/${tag}:${JOURNAL_PATH}`]);
+    if (!isObject(answer) || answer.status !== 0) return null;
+    const stdout = answer.stdout;
+    return isInputText(stdout) ? stdout : null;
+  } catch {
+    return null;
+  }
+}
+
+// A fact as printed: the value, or its word. In Markdown, a value is in backticks.
+const shown = (fact) => (Object.hasOwn(fact, 'value') ? fact.value : fact.word);
+const marked = (fact) => (Object.hasOwn(fact, 'value') ? `\`${fact.value}\`` : fact.word);
+
+// Mode summary (C20 to C29): reads the facts, prints them, appends them as Markdown to the step
+// summary, then prints the final line. Never rejects.
+export async function summary(env, deps) {
+  try {
+    if (!isObject(deps) || !SUMMARY_DEPS.every((name) => typeof deps[name] === 'function')) {
+      return report(isObject(deps) ? deps : {}, fail('error'));
+    }
+
+    // The env, in C22's order. Each entry is [name, fact]; the first failing one is the detail.
+    const checked = [];
+    const check = (name, isValid, emptyIsValid) => {
+      const fact = readSummaryEnv(env, name, isValid, emptyIsValid);
+      checked.push([name, fact]);
+      return fact;
+    };
+    const modeFact = check('SUMMARY_MODE', (v) => SUMMARY_MODES.includes(v));
+    const versionFact = check('SUMMARY_VERSION', (v) => VERSION.test(v));
+    const startedFact = check('SUMMARY_STARTED_AT', isValidTime);
+    const mode = Object.hasOwn(modeFact, 'value') ? modeFact.value : null;
+    const isPath = (v) => PATH.test(v);
+
+    let rolledBackFact = null;
+    let deployOutputFact = null;
+    let checksFact = null;
+    let exitFact = null;
+    let smokeOutputFact = null;
+    if (mode !== null) {
+      if (mode === 'rollback') rolledBackFact = check('SUMMARY_ROLLED_BACK_FROM', (v) => VERSION.test(v));
+      if (mode !== 'smoke') deployOutputFact = check('SUMMARY_DEPLOY_OUTPUT', isPath);
+      checksFact = check('SUMMARY_CHECKS', (v) => Object.hasOwn(SMOKE_CHECK_COUNTS, v));
+      exitFact = check('SUMMARY_SMOKE_EXIT', (v) => v === '' || SMOKE_EXIT.test(v), true);
+      if (!(Object.hasOwn(exitFact, 'value') && exitFact.value === '')) {
+        smokeOutputFact = check('SUMMARY_SMOKE_OUTPUT', isPath);
+      }
+    }
+    const summaryFact = check('GITHUB_STEP_SUMMARY', isPath);
+    const configFailure = checked.find(([, fact]) => !Object.hasOwn(fact, 'value'));
+
+    // The reads, in C23's order, each at most once.
+    let previousFact = null;
+    let nextFact = null;
+    let schemaFact = null;
+    if (mode === 'deploy' || mode === 'rollback') {
+      if (Object.hasOwn(deployOutputFact, 'value')) {
+        const text = await readInput(deps, deployOutputFact.value);
+        const digests = parseDigests(text === null ? undefined : text);
+        previousFact = DIGEST.test(digests.previous) ? { value: digests.previous } : { word: digests.previous };
+        nextFact = DIGEST.test(digests.next) ? { value: digests.next } : { word: digests.next };
+      } else {
+        previousFact = { word: deployOutputFact.word };
+        nextFact = { word: deployOutputFact.word };
+      }
+
+      let journal = null;
+      if (mode === 'deploy') {
+        journal = await readInput(deps, JOURNAL_PATH);
+        schemaFact = { word: 'unreadable' };
+      } else if (Object.hasOwn(rolledBackFact, 'value')) {
+        journal = await readGitJournal(deps, rolledBackFact.value);
+        schemaFact = { word: 'unreadable' };
+      } else {
+        schemaFact = { word: rolledBackFact.word };
+      }
+      if (journal !== null) {
+        const tag = parseJournal(journal);
+        schemaFact = tag === 'unreadable' ? { word: 'unreadable' } : { value: tag };
+      }
+    }
+
+    // The smoke result word (C26), the first rule that applies.
+    let smokeResult = null;
+    let smokeChecks = null;
+    let count = 0;
+    if (mode !== null) {
+      const exitValid = Object.hasOwn(exitFact, 'value');
+      const checksValid = Object.hasOwn(checksFact, 'value');
+      if (exitValid && exitFact.value === '') {
+        smokeResult = 'not run';
+      } else if (!exitValid || !checksValid) {
+        smokeResult = 'unreadable';
+      } else if (!Object.hasOwn(smokeOutputFact, 'value')) {
+        smokeResult = smokeOutputFact.word;
+      } else {
+        count = SMOKE_CHECK_COUNTS[checksFact.value];
+        const text = await readInput(deps, smokeOutputFact.value);
+        const parsed = text === null ? { ok: false } : parseSmokeOutput(text, count);
+        if (parsed.ok !== true) {
+          smokeResult = 'unreadable';
+        } else if (exitFact.value === '2') {
+          smokeResult = 'refused';
+        } else {
+          const all = parsed.checks.length === count && parsed.checks.every((c) => c.outcome === 'pass');
+          smokeResult = exitFact.value === '0' && parsed.final === 'passed' && all ? 'passed' : 'failed';
+          smokeChecks = parsed.checks;
+        }
+      }
+    }
+
+    // The rows of the check table, when the result is passed or failed.
+    const rows = [];
+    if (smokeChecks !== null) {
+      for (let n = 1; n <= count; n += 1) {
+        const found = smokeChecks.find((c) => c.n === n);
+        rows.push(found ? { n, name: found.name, outcome: found.outcome } : { n, name: null, outcome: 'missing' });
+      }
+    }
+
+    // The out lines (C27) and the Markdown (C28), in the same order.
+    const lines = [];
+    const markdown = ['## Release run summary', ''];
+    lines.push(`summary mode: ${mode !== null ? mode : modeFact.word}`);
+    markdown.push(`- Mode: ${mode !== null ? mode : modeFact.word}`);
+    lines.push(`summary version: ${shown(versionFact)}`);
+    markdown.push(`- Version: ${marked(versionFact)}`);
+    if (mode === 'rollback') {
+      lines.push(`summary rolled back from: ${shown(rolledBackFact)}`);
+      markdown.push(`- Rolled back from: ${marked(rolledBackFact)}`);
+    }
+    lines.push(`summary started: ${shown(startedFact)}`);
+    markdown.push(`- Started: ${marked(startedFact)}`);
+    if (mode === 'deploy' || mode === 'rollback') {
+      lines.push(`summary previous digest: ${shown(previousFact)}`);
+      markdown.push(`- Previous digest: ${marked(previousFact)}`);
+      lines.push(`summary new digest: ${shown(nextFact)}`);
+      markdown.push(`- New digest: ${marked(nextFact)}`);
+      lines.push(`summary schema state: ${shown(schemaFact)}`);
+      markdown.push(`- Schema state: ${marked(schemaFact)}`);
+    }
+    if (mode !== null) {
+      lines.push(`summary smoke checks: ${shown(checksFact)}`);
+      markdown.push(`- Smoke checks: ${shown(checksFact)}`);
+      for (const row of rows) {
+        lines.push(
+          row.name === null
+            ? `summary smoke check ${row.n}: missing`
+            : `summary smoke check ${row.n} ${row.name}: ${row.outcome}`,
+        );
+      }
+      lines.push(`summary smoke result: ${smokeResult}`);
+      markdown.push(`- Smoke result: ${smokeResult}`);
+      if (smokeChecks !== null) {
+        markdown.push('', '| # | Check | Result |', '|---|---|---|');
+        for (const row of rows) markdown.push(`| ${row.n} | ${row.name === null ? '-' : row.name} | ${row.outcome} |`);
+      }
+    }
+    for (const line of lines) out(deps, line);
+
+    let written = false;
+    if (Object.hasOwn(summaryFact, 'value')) {
+      try {
+        const appendFile = deps.appendFile;
+        await appendFile(summaryFact.value, `${markdown.join('\n')}\n`);
+        written = true;
+      } catch {
+        written = false;
+      }
+    }
+
+    // The final line: the first failure that applies, else summary passed.
+    if (configFailure) return report(deps, fail('summary-config', configFailure[0]));
+    const facts = [
+      ['previous-digest', previousFact],
+      ['new-digest', nextFact],
+      ['schema', schemaFact],
+    ];
+    const factFailure = facts.find(([, fact]) => fact !== null && !Object.hasOwn(fact, 'value'));
+    if (factFailure) return report(deps, fail('summary', factFailure[0]));
+    if (smokeResult !== 'passed') return report(deps, fail('summary', 'smoke'));
+    if (!written) return report(deps, fail('summary-write'));
+
+    out(deps, 'summary passed');
+    return { ok: true, step: null, detail: null };
+  } catch {
+    return report(isObject(deps) ? deps : {}, fail('error'));
+  }
+}
+
 // Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
 export async function main(argv, env, deps) {
   try {
@@ -413,7 +764,7 @@ export async function main(argv, env, deps) {
       report(isObject(deps) ? deps : {}, fail('usage'));
       return 1;
     }
-    const outcome = await deploy(env, deps);
+    const outcome = argv[0] === 'summary' ? await summary(env, deps) : await deploy(env, deps);
     return outcome.ok === true ? 0 : 1;
   } catch {
     return 1;
@@ -428,6 +779,22 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     out: (line) => process.stdout.write(line + '\n'),
     err: (line) => process.stderr.write(line + '\n'),
+    readFile: (path) => fsReadFile(path, 'utf8'),
+    appendFile: (path, text) => fsAppendFile(path, text, 'utf8'),
+    // No shell; git's stderr is never read.
+    git: (args) =>
+      new Promise((resolve) =>
+        execFile(
+          'git',
+          args,
+          { encoding: 'utf8', maxBuffer: MAX_INPUT_CHARS, timeout: 30000, windowsHide: true },
+          (error, stdout) =>
+            resolve({
+              status: error ? (Number.isInteger(error.code) ? error.code : 1) : 0,
+              stdout: typeof stdout === 'string' ? stdout : '',
+            }),
+        ),
+      ),
   };
   main(process.argv.slice(2), process.env, realDeps)
     .then((code) => {

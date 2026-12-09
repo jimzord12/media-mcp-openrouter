@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +12,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // prints the previous digest before any write, then starts and polls the migration run.
 // Tests for TASK-24.2, written from its Task Contract, clauses C11 to C18: after the migration passed,
 // deploy sets the service's image by digest, resumes the service and polls the rollout.
+// Tests for TASK-24.3, written from its Task Contract, clauses C19 to C30: mode summary reads the deploy
+// output, the schema journal (from the checkout, or from git for a rollback) and the smoke output, and
+// writes the run summary, printing only validated values. Its files and git come through injected deps.
 // No test reaches the network: the module gets a recording mock fetch and an injected clock, and the
 // command line talks to a node:http server on 127.0.0.1.
 
@@ -366,7 +369,8 @@ const assertOneServiceCall = (r) => {
 
 // --- C1. Module and dependencies -----------------------------------------------------------------
 
-test('C1: every static and dynamic import is node:url alone', async () => {
+// Amended by TASK-24.3 (C19's change to C1): node:fs/promises and node:child_process are also allowed.
+test('C1/C19: every static and dynamic import is node:url, node:fs/promises or node:child_process', async () => {
   await load();
   const text = readFileSync(scriptPath, 'utf8');
   const specifiers = [
@@ -374,7 +378,7 @@ test('C1: every static and dynamic import is node:url alone', async () => {
     ...text.matchAll(/\bimport\s*\(\s*['"`]([^'"`]+)['"`]\s*\)/g),
   ].map((match) => match[1]);
   assert.ok(specifiers.length >= 1);
-  for (const specifier of specifiers) assert.equal(specifier, 'node:url');
+  for (const specifier of specifiers) assert.ok(['node:url', 'node:fs/promises', 'node:child_process'].includes(specifier), `import of ${specifier}`);
   assert.doesNotMatch(text, /\brequire\s*\(/);
 });
 
@@ -403,7 +407,8 @@ test('C1: it uses no API added after Node 20.0', async () => {
 });
 
 // Amended by TASK-24.2 (C12): STEPS now ends with the four rollout steps.
-test('C3/C12: the constants, frozen where the contract says', async () => {
+// Amended by TASK-24.3 (C19's change to C12): STEPS then ends with the three summary steps.
+test('C3/C12/C19: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
   assert.equal(m.MIGRATION_COMMAND, 'node dist/db/migrate.js');
@@ -430,6 +435,9 @@ test('C3/C12: the constants, frozen where the contract says', async () => {
     'service-resume',
     'rollout-poll',
     'rollout',
+    'summary-config',
+    'summary',
+    'summary-write',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
   for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'main']) assert.equal(typeof m[name], 'function', name);
@@ -462,10 +470,10 @@ const baseEnv = () => {
   return env;
 };
 
-// Runs node with `args` in a child process, with only the base env and `env`.
-const runNode = (args, env = {}) =>
+// Runs node with `args` in a child process, with only the base env and `env`, in `cwd` when given.
+const runNode = (args, env = {}, cwd = undefined) =>
   new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { env: { ...baseEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, args, { cwd, env: { ...baseEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     child.stdout.setEncoding('utf8').on('data', (chunk) => (stdout += chunk));
@@ -483,7 +491,12 @@ const runNode = (args, env = {}) =>
 
 // Child-side traps: they record the contract's env names read through process.env (Node itself reads
 // others), and any use of globalThis.fetch, Date.now, setTimeout and process.stdout / stderr.
+// Amended by TASK-24.3 (C19's change to C1): they also record the summary's env names, and any use of
+// node:fs/promises' readFile and appendFile and node:child_process, which only realDeps may use.
 const TRAPS = `
+import trapFsp from 'node:fs/promises';
+import trapCp from 'node:child_process';
+import { syncBuiltinESMExports as trapSync } from 'node:module';
 const seen = [];
 const saved = {
   env: process.env,
@@ -492,8 +505,29 @@ const saved = {
   setTimeout: globalThis.setTimeout,
   out: process.stdout.write.bind(process.stdout),
   err: process.stderr.write.bind(process.stderr),
+  readFile: trapFsp.readFile,
+  appendFile: trapFsp.appendFile,
+  execFile: trapCp.execFile,
+  spawn: trapCp.spawn,
+  exec: trapCp.exec,
 };
-const OURS = /^(NORTHFLANK_|DEPLOY_)/;
+const OURS = /^(NORTHFLANK_|DEPLOY_|SUMMARY_|SMOKE_|GITHUB_STEP_SUMMARY)/;
+const installFiles = () => {
+  trapFsp.readFile = async () => { seen.push('fs.readFile'); throw new Error('trap'); };
+  trapFsp.appendFile = async () => { seen.push('fs.appendFile'); throw new Error('trap'); };
+  trapCp.execFile = () => { seen.push('child_process.execFile'); throw new Error('trap'); };
+  trapCp.spawn = () => { seen.push('child_process.spawn'); throw new Error('trap'); };
+  trapCp.exec = () => { seen.push('child_process.exec'); throw new Error('trap'); };
+  trapSync();
+};
+const restoreFiles = () => {
+  trapFsp.readFile = saved.readFile;
+  trapFsp.appendFile = saved.appendFile;
+  trapCp.execFile = saved.execFile;
+  trapCp.spawn = saved.spawn;
+  trapCp.exec = saved.exec;
+  trapSync();
+};
 const install = () => {
   Object.defineProperty(process, 'env', {
     configurable: true,
@@ -509,8 +543,10 @@ const install = () => {
   globalThis.setTimeout = (...args) => { seen.push('setTimeout'); return saved.setTimeout(...args); };
   process.stdout.write = () => { seen.push('process.stdout'); return true; };
   process.stderr.write = () => { seen.push('process.stderr'); return true; };
+  installFiles();
 };
 const restore = () => {
+  restoreFiles();
   Object.defineProperty(process, 'env', { configurable: true, writable: true, value: saved.env });
   globalThis.fetch = saved.fetch;
   Date.now = saved.now;
@@ -782,7 +818,23 @@ test('C2/C3: main resolves to 0 for the reference run', async () => {
   assert.deepEqual(h.outLines(), FULL_OUT);
 });
 
-for (const argv of [[], ['deploy', 'deploy'], ['deploy', ''], ['rollback'], ['pause'], ['smoke'], ['Deploy'], ['deploy '], [''], ['zzmark-arg']]) {
+// Amended by TASK-24.3 (C19's change to C2): summary is now accepted, so only its near misses fail usage.
+for (const argv of [
+  [],
+  ['deploy', 'deploy'],
+  ['deploy', ''],
+  ['rollback'],
+  ['pause'],
+  ['smoke'],
+  ['Deploy'],
+  ['deploy '],
+  [''],
+  ['zzmark-arg'],
+  ['summary', 'summary'],
+  ['summary', 'deploy'],
+  ['Summary'],
+  ['summary '],
+]) {
   test(`C2: main(${JSON.stringify(argv)}) fails usage before any env read and before any call`, async () => {
     const m = await load();
     const reads = [];
@@ -2398,4 +2450,1200 @@ test('C2/C6: the command with the job answering 404 prints the service line, the
       assertNoMarker(stdout, stderr);
     },
   );
+});
+
+// =================================================================================================
+// TASK-24.3: mode summary (C19 to C30)
+// =================================================================================================
+
+// --- C30's fixtures, reference env, deploy output and smoke output ---------------------------------
+
+const FIXTURES = fileURLToPath(new URL('./fixtures/northflank-deploy/', import.meta.url));
+const JOURNAL_DEPLOY = readFileSync(join(FIXTURES, 'journal-deploy.json'), 'utf8');
+const JOURNAL_ROLLBACK = readFileSync(join(FIXTURES, 'journal-rollback.json'), 'utf8');
+const JOURNAL = 'shared/migrations/meta/_journal.json';
+const MAX_CHARS = 1048576;
+const C64 = 'c'.repeat(64);
+const D64 = 'd'.repeat(64);
+const STARTED = '2026-12-09T13:35:21Z';
+const P = { deploy: '/zzmark-dir-20/deploy.txt', smoke: '/zzmark-dir-20/smoke.txt', summary: '/zzmark-dir-20/summary.md' };
+// C22's names, in their order.
+const SUMMARY_NAMES = [
+  'SUMMARY_MODE',
+  'SUMMARY_VERSION',
+  'SUMMARY_STARTED_AT',
+  'SUMMARY_ROLLED_BACK_FROM',
+  'SUMMARY_DEPLOY_OUTPUT',
+  'SUMMARY_CHECKS',
+  'SUMMARY_SMOKE_EXIT',
+  'SUMMARY_SMOKE_OUTPUT',
+  'GITHUB_STEP_SUMMARY',
+];
+
+const SUMMARY_ENV = Object.freeze({
+  ...REF_ENV,
+  SMOKE_MCP_TOKEN: 'zzmark-smoke-21',
+  SUMMARY_MODE: 'deploy',
+  SUMMARY_VERSION: 'v1.4.0',
+  SUMMARY_STARTED_AT: STARTED,
+  SUMMARY_CHECKS: 'full',
+  SUMMARY_SMOKE_EXIT: '0',
+  SUMMARY_DEPLOY_OUTPUT: P.deploy,
+  SUMMARY_SMOKE_OUTPUT: P.smoke,
+  GITHUB_STEP_SUMMARY: P.summary,
+});
+const ROLLBACK_ENV = Object.freeze({ ...SUMMARY_ENV, SUMMARY_MODE: 'rollback', SUMMARY_ROLLED_BACK_FROM: 'v1.5.0' });
+const SMOKE_ENV = Object.freeze({ ...SUMMARY_ENV, SUMMARY_MODE: 'smoke' });
+
+const summaryEnvWith = (changes = {}, base = SUMMARY_ENV) => {
+  const env = { ...base };
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === UNSET) delete env[key];
+    else env[key] = value;
+  }
+  return env;
+};
+
+// C30: the deploy output is C18's out lines, with a marker line before each of the first five.
+const DEPLOY_MARKERS = [
+  'northflank-deploy: read service: zzmark-23',
+  ' northflank-deploy: previous digest: sha256:' + C64,
+  'northflank-deploy: new digest: sha256:' + D64 + ' zzmark-24',
+  'northflank-deploy: previous digest: sha256:' + 'C'.repeat(64),
+  'northflank-deploy: failed: zzmark-25',
+];
+const deployText = (lines = FULL_OUT, eol = '\n') => {
+  const all = [];
+  lines.forEach((line, i) => {
+    if (i < DEPLOY_MARKERS.length) all.push(DEPLOY_MARKERS[i]);
+    all.push(line);
+  });
+  return all.join(eol) + eol;
+};
+const PREVIOUS_LINE = L('previous digest: sha256:' + A64);
+const NEW_LINE = L('new digest: sha256:' + B64);
+
+// C30: the smoke output.
+const CHECK_NAMES = ['health', 'mcp-key', 'admin-no-token', 'admin-smoke-token', 'tool-list', 'service-info', 'account', 'key-status', 'upload', 'persistence', 'playback'];
+const SMOKE_MARKERS = ['::add-mask::zzmark-link-26', 'smoke: check 1 health: pass zzmark-27', 'smoke: check 01 zzmark: pass', 'smoke: check 4 ZZMARK: pass', 'smoke: note zzmark-28'];
+const checkLine = (n, outcome = 'pass', name = CHECK_NAMES[n - 1]) => `smoke: check ${n} ${name}: ${outcome}`;
+// Check lines 1 to count, all pass unless `outcomes` says otherwise, leaving out the numbers in `absent`.
+const checkLines = (count = 11, { outcomes = {}, absent = [] } = {}) =>
+  Array.from({ length: count }, (_, i) => i + 1)
+    .filter((n) => !absent.includes(n))
+    .map((n) => checkLine(n, outcomes[n] ?? 'pass'));
+// The mask line first, a marker after each of the first four lines, and a final-looking marker last.
+const smokeText = (lines, eol = '\n') => {
+  const all = [SMOKE_MARKERS[0]];
+  lines.forEach((line, i) => {
+    all.push(line);
+    if (i < 4) all.push(SMOKE_MARKERS[i + 1]);
+  });
+  all.push('smoke: passed zzmark-29');
+  return all.join(eol) + eol;
+};
+const SMOKE_PASSED = () => [...checkLines(11), 'smoke: passed'];
+
+const refFiles = () => ({ [P.deploy]: deployText(), [JOURNAL]: JOURNAL_DEPLOY, [P.smoke]: smokeText(SMOKE_PASSED()) });
+
+// --- C30's fake deps and recording env --------------------------------------------------------------
+
+const fileRejects = (error = new Error('zzmark-error-30 read failed at /zzmark-dir-20')) => ({ reject: error });
+const fileValue = (value) => ({ value });
+const gitAnswer = (stdout, status = 0) => ({ value: { status, stdout } });
+const gitRejects = (error = new Error('zzmark-error-31 git failed')) => ({ reject: error });
+
+// One ordered log shared by readFile, git, appendFile, out, err, and fetch, now and sleep (never to be called).
+const makeSummaryDeps = ({ files = refFiles(), git = gitAnswer(JOURNAL_ROLLBACK), append = 'ok' } = {}) => {
+  const log = [];
+  const deps = {
+    readFile: async (path) => {
+      log.push({ type: 'readFile', path });
+      if (!Object.hasOwn(files, path)) throw new Error('zzmark-error-32 no such file');
+      const a = files[path];
+      if (a !== null && typeof a === 'object' && 'reject' in a) throw a.reject;
+      if (a !== null && typeof a === 'object' && 'value' in a) return a.value;
+      return a;
+    },
+    appendFile: async (path, text) => {
+      log.push({ type: 'appendFile', path, text });
+      if (append === 'reject') throw new Error('zzmark-error-33 append failed');
+    },
+    git: async (args) => {
+      log.push({ type: 'git', args: Array.isArray(args) ? [...args] : args });
+      if ('reject' in git) throw git.reject;
+      return git.value;
+    },
+    out: (line) => log.push({ type: 'out', line }),
+    err: (line) => log.push({ type: 'err', line }),
+    fetch: async () => {
+      log.push({ type: 'fetch' });
+      throw new Error('zzmark-error-34 no network');
+    },
+    now: () => {
+      log.push({ type: 'now' });
+      return T0;
+    },
+    sleep: async () => {
+      log.push({ type: 'sleep' });
+    },
+  };
+  return {
+    deps,
+    log,
+    outLines: () => log.filter((e) => e.type === 'out').map((e) => e.line),
+    errLines: () => log.filter((e) => e.type === 'err').map((e) => e.line),
+    reads: () => log.filter((e) => ['readFile', 'git', 'appendFile'].includes(e.type)).map((e) => (e.type === 'git' ? ['git', e.args] : [e.type, e.path])),
+    appends: () => log.filter((e) => e.type === 'appendFile').map(({ path, text }) => ({ path, text })),
+  };
+};
+
+// C30: an env Proxy whose get, has and getOwnPropertyDescriptor traps record the keys asked for.
+const recordingEnv = (values) => {
+  const keys = [];
+  const record = (key) => {
+    if (typeof key === 'string') keys.push(key);
+  };
+  const env = new Proxy(
+    { ...values },
+    {
+      get(target, key) {
+        record(key);
+        return target[key];
+      },
+      has(target, key) {
+        record(key);
+        return key in target;
+      },
+      getOwnPropertyDescriptor(target, key) {
+        record(key);
+        return Reflect.getOwnPropertyDescriptor(target, key);
+      },
+    },
+  );
+  return { env, keys };
+};
+
+// --- C27 and C28: the expected out lines and Markdown -------------------------------------------------
+
+const WORDS = new Set(['missing', 'unreadable']);
+const VALID_MODES = ['deploy', 'rollback', 'smoke'];
+const rowsFor = (count = 11, { outcomes = {}, absent = [] } = {}) =>
+  Array.from({ length: count }, (_, i) => i + 1).map((n) => (absent.includes(n) ? [n, null, null] : [n, CHECK_NAMES[n - 1], outcomes[n] ?? 'pass']));
+const REF_FACTS = Object.freeze({
+  mode: 'deploy',
+  version: 'v1.4.0',
+  rolledBackFrom: null,
+  started: STARTED,
+  previous: 'sha256:' + A64,
+  next: 'sha256:' + B64,
+  schema: '0002_settings_access',
+  checks: 'full',
+  rows: rowsFor(11),
+  result: 'passed',
+});
+const ROLLBACK_FACTS = Object.freeze({ ...REF_FACTS, mode: 'rollback', rolledBackFrom: 'v1.5.0', schema: '0003_upload_lifecycle' });
+const SMOKE_FACTS = Object.freeze({ ...REF_FACTS, mode: 'smoke' });
+const hasTable = (f) => f.result === 'passed' || f.result === 'failed';
+
+const summaryOut = (f) => {
+  const S = (text) => L('summary ' + text);
+  const lines = [S(`mode: ${f.mode}`), S(`version: ${f.version}`)];
+  if (f.mode === 'rollback') lines.push(S(`rolled back from: ${f.rolledBackFrom}`));
+  lines.push(S(`started: ${f.started}`));
+  if (!VALID_MODES.includes(f.mode)) return lines;
+  if (f.mode !== 'smoke') lines.push(S(`previous digest: ${f.previous}`), S(`new digest: ${f.next}`), S(`schema state: ${f.schema}`));
+  lines.push(S(`smoke checks: ${f.checks}`));
+  if (hasTable(f)) {
+    for (const [n, name, outcome] of f.rows) lines.push(name === null ? S(`smoke check ${n}: missing`) : S(`smoke check ${n} ${name}: ${outcome}`));
+  }
+  lines.push(S(`smoke result: ${f.result}`));
+  return lines;
+};
+
+const tick = (value) => (WORDS.has(value) ? value : '`' + value + '`');
+const summaryMarkdown = (f) => {
+  const lines = ['## Release run summary', '', `- Mode: ${f.mode}`, `- Version: ${tick(f.version)}`];
+  if (f.mode === 'rollback') lines.push(`- Rolled back from: ${tick(f.rolledBackFrom)}`);
+  lines.push(`- Started: ${tick(f.started)}`);
+  if (VALID_MODES.includes(f.mode)) {
+    if (f.mode !== 'smoke') lines.push(`- Previous digest: ${tick(f.previous)}`, `- New digest: ${tick(f.next)}`, `- Schema state: ${tick(f.schema)}`);
+    lines.push(`- Smoke checks: ${f.checks}`, `- Smoke result: ${f.result}`);
+    if (hasTable(f)) {
+      lines.push('', '| # | Check | Result |', '|---|---|---|');
+      for (const [n, name, outcome] of f.rows) lines.push(name === null ? `| ${n} | - | missing |` : `| ${n} | ${name} | ${outcome} |`);
+    }
+  }
+  return lines.join('\n') + '\n';
+};
+
+// C9 as C19 amends it, and C27: a summary failure line has no suffix.
+const summaryFail = (step, detail) => `northflank-deploy: failed: ${step}${detail === null ? '' : ` (${detail})`}`;
+
+// The reads (C23) of the reference runs.
+const R = {
+  deploy: ['readFile', P.deploy],
+  journal: ['readFile', JOURNAL],
+  smoke: ['readFile', P.smoke],
+  append: ['appendFile', P.summary],
+  git: (tag) => ['git', ['show', `refs/tags/${tag}:${JOURNAL}`]],
+};
+const REF_READS = [R.deploy, R.journal, R.smoke, R.append];
+const ROLLBACK_READS = [R.deploy, R.git('v1.5.0'), R.smoke, R.append];
+const SMOKE_READS = [R.smoke, R.append];
+
+// Runs summary(env, deps) and main(['summary'], env, deps) on fresh fakes, checks they agree, and the
+// rules every case shares: no network or clock (C20), only C22's env names (C20, C30), each read at most
+// once (C23), and nothing printed, appended or returned holds `zzmark` (C29, C30).
+const runSummary = async (m, { env = SUMMARY_ENV, files = refFiles(), git, append } = {}) => {
+  const a = recordingEnv(env);
+  const h = makeSummaryDeps({ files, git, append });
+  const result = await m.summary(a.env, h.deps);
+  const b = recordingEnv(env);
+  const h2 = makeSummaryDeps({ files, git, append });
+  const code = await m.main(['summary'], b.env, h2.deps);
+  assert.deepEqual(h2.log, h.log, 'main reads, prints and appends as summary does');
+  assert.equal(code, result.ok === true ? 0 : 1);
+  assert.deepEqual(
+    h.log.filter((e) => ['fetch', 'now', 'sleep'].includes(e.type)),
+    [],
+    'summary never calls fetch, now or sleep',
+  );
+  for (const key of [...a.keys, ...b.keys]) assert.ok(SUMMARY_NAMES.includes(key), `summary read the env name ${key}`);
+  const seen = new Set();
+  for (const read of h.reads()) {
+    const id = JSON.stringify(read[0] === 'git' ? ['git'] : read);
+    assert.ok(!seen.has(id), `made twice: ${id}`);
+    seen.add(id);
+  }
+  assert.ok(h.appends().length <= 1, 'appendFile is called at most once');
+  assertNoLeak([...h.outLines(), ...h.errLines()], result, code);
+  for (const { text } of h.appends()) {
+    assert.equal(typeof text, 'string');
+    assert.ok(!text.includes('zzmark'), `the summary text leaks a marker: ${JSON.stringify(text)}`);
+  }
+  return { ...h, result, code, keys: a.keys };
+};
+
+// The outcome of a run: its out lines (C27), the final line, the result and code, and the appended text
+// (C28), made after out lines 1 to 10 and before the final line.
+const expectSummary = (r, facts, failure = null, { appended = true } = {}) => {
+  const lines = summaryOut(facts);
+  if (failure === null) {
+    assert.deepEqual(r.outLines(), [...lines, L('summary passed')]);
+    assert.deepEqual(r.errLines(), []);
+    assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+    assert.equal(r.code, 0);
+  } else {
+    assert.deepEqual(r.outLines(), lines);
+    assert.deepEqual(r.errLines(), [summaryFail(failure[0], failure[1])]);
+    assert.deepEqual(r.result, { ok: false, step: failure[0], detail: failure[1] });
+    assert.equal(r.code, 1);
+  }
+  const finalAt = r.log.length - 1;
+  assert.ok(['out', 'err'].includes(r.log[finalAt].type), 'the final line is the last thing done');
+  if (appended) {
+    assert.deepEqual(r.appends(), [{ path: P.summary, text: summaryMarkdown(facts) }]);
+    const appendAt = r.log.findIndex((e) => e.type === 'appendFile');
+    const lastOutAt = r.log.findLastIndex((e, i) => e.type === 'out' && i < finalAt);
+    assert.ok(appendAt > lastOutAt, 'the append comes after out lines 1 to 10');
+    assert.ok(appendAt < finalAt, 'the append comes before the final line');
+  } else {
+    assert.deepEqual(r.appends(), []);
+  }
+};
+
+// --- C21. New exports ------------------------------------------------------------------------------------
+
+test('C21: JOURNAL_PATH, MAX_INPUT_CHARS and SMOKE_CHECK_COUNTS, frozen; summary and the three parsers exported', async () => {
+  const m = await load();
+  assert.equal(m.JOURNAL_PATH, 'shared/migrations/meta/_journal.json');
+  assert.equal(m.MAX_INPUT_CHARS, 1048576);
+  assert.deepEqual(m.SMOKE_CHECK_COUNTS, { basic: 3, full: 11 });
+  assert.ok(Object.isFrozen(m.SMOKE_CHECK_COUNTS), 'SMOKE_CHECK_COUNTS is frozen');
+  for (const name of ['summary', 'parseDigests', 'parseJournal', 'parseSmokeOutput']) assert.equal(typeof m[name], 'function', name);
+});
+
+// --- C19. C1 and C2 as amended ----------------------------------------------------------------------------
+
+test('C19: realDeps runs git with execFile, the one name taken from node:child_process, and no shell', async () => {
+  await load();
+  const text = readFileSync(scriptPath, 'utf8');
+  assert.match(text, /\bexecFile\s*\(\s*['"]git['"]/);
+  assert.doesNotMatch(text, /\bshell\s*:/);
+  const imports = [...text.matchAll(/\bimport\s+([^;]*?)\s+from\s*['"]node:child_process['"]/g)].map((match) => match[1]);
+  assert.equal(imports.length, 1, 'one import from node:child_process');
+  assert.match(imports[0], /^\{\s*execFile\s*\}$/, 'only execFile is imported from node:child_process');
+});
+
+test('C1/C19: summary and the three parsers reach the outside only through deps', async () => {
+  await load();
+  const files = refFiles();
+  await withTempDir(async (dir) => {
+    const child = join(dir, 'summary-through-deps.mjs');
+    writeFileSync(
+      child,
+      `${TRAPS}
+const mod = await import(${JSON.stringify(scriptUrl)});
+const ENV = ${JSON.stringify(SUMMARY_ENV)};
+const RB = ${JSON.stringify(ROLLBACK_ENV)};
+const files = ${JSON.stringify(files)};
+const mk = () => ({
+  readFile: async (path) => { if (!Object.hasOwn(files, path)) throw new Error('none'); return files[path]; },
+  appendFile: async () => {},
+  git: async () => ({ status: 0, stdout: ${JSON.stringify(JOURNAL_ROLLBACK)} }),
+  out: () => {},
+  err: () => {},
+});
+const results = {};
+install();
+try {
+  results.deploy = (await mod.summary(ENV, mk())).ok;
+  results.rollback = (await mod.summary(RB, mk())).ok;
+  results.main = await mod.main(['summary'], ENV, mk());
+  results.digests = mod.parseDigests(files[${JSON.stringify(P.deploy)}]);
+  results.journal = mod.parseJournal(files[${JSON.stringify(JOURNAL)}]);
+  results.smoke = mod.parseSmokeOutput(files[${JSON.stringify(P.smoke)}], 11).ok;
+} finally {
+  restore();
+}
+saved.out('RESULT ' + JSON.stringify({ seen, results }) + '\\n');
+`,
+    );
+    const { code, stdout, stderr } = await runNode([child], {});
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    const result = JSON.parse(stdout.split('\n').find((line) => line.startsWith('RESULT ')).slice(7));
+    assert.deepEqual(result, {
+      seen: [],
+      results: {
+        deploy: true,
+        rollback: true,
+        main: 0,
+        digests: { previous: 'sha256:' + A64, next: 'sha256:' + B64 },
+        journal: '0002_settings_access',
+        smoke: true,
+      },
+    });
+  });
+});
+
+// --- C24. parseDigests ----------------------------------------------------------------------------------
+
+test('C24: parseDigests reads the two digest lines of the reference deploy output and ignores the markers', async () => {
+  const m = await load();
+  assert.deepEqual(m.parseDigests(deployText()), { previous: 'sha256:' + A64, next: 'sha256:' + B64 });
+  assert.deepEqual(m.parseDigests(deployText(FULL_OUT, '\r\n')), { previous: 'sha256:' + A64, next: 'sha256:' + B64 });
+  assert.deepEqual(m.parseDigests([PREVIOUS_LINE, NEW_LINE].join('\n')), { previous: 'sha256:' + A64, next: 'sha256:' + B64 });
+});
+
+test('C24: no matching line gives missing; the marker lines alone match nothing', async () => {
+  const m = await load();
+  assert.deepEqual(m.parseDigests(''), { previous: 'missing', next: 'missing' });
+  assert.deepEqual(m.parseDigests(DEPLOY_MARKERS.join('\n') + '\n'), { previous: 'missing', next: 'missing' });
+  assert.deepEqual(m.parseDigests(deployText(FULL_OUT.filter((l) => l !== PREVIOUS_LINE))), { previous: 'missing', next: 'sha256:' + B64 });
+  assert.deepEqual(m.parseDigests(deployText(FULL_OUT.filter((l) => l !== NEW_LINE))), { previous: 'sha256:' + A64, next: 'missing' });
+});
+
+test('C24: two or more matching lines give unreadable for that digest, even when they agree', async () => {
+  const m = await load();
+  assert.deepEqual(m.parseDigests(deployText([...FULL_OUT, NEW_LINE])), { previous: 'sha256:' + A64, next: 'unreadable' });
+  assert.deepEqual(m.parseDigests(deployText([...FULL_OUT, L('new digest: sha256:' + D64)])), { previous: 'sha256:' + A64, next: 'unreadable' });
+  assert.deepEqual(m.parseDigests(deployText([...FULL_OUT, L('previous digest: sha256:' + C64)])), { previous: 'unreadable', next: 'sha256:' + B64 });
+  assert.deepEqual(m.parseDigests([PREVIOUS_LINE, PREVIOUS_LINE, PREVIOUS_LINE].join('\n')), { previous: 'unreadable', next: 'missing' });
+});
+
+for (const [label, line] of [
+  ['a leading space', ' ' + PREVIOUS_LINE],
+  ['a trailing space', PREVIOUS_LINE + ' '],
+  ['two trailing carriage returns', PREVIOUS_LINE + '\r\r'],
+  ['upper-case hex', L('previous digest: sha256:' + 'A'.repeat(64))],
+  ['63 hex', L('previous digest: sha256:' + 'a'.repeat(63))],
+  ['65 hex', L('previous digest: sha256:' + 'a'.repeat(65))],
+  ['no prefix', 'previous digest: sha256:' + A64],
+  ['another algorithm', L('previous digest: sha512:' + A64)],
+  ['a tab before the digest', L('previous digest:\tsha256:' + A64)],
+]) {
+  test(`C24: a previous digest line with ${label} is not used`, async () => {
+    const m = await load();
+    assert.deepEqual(m.parseDigests([line, NEW_LINE].join('\n')), { previous: 'missing', next: 'sha256:' + B64 });
+  });
+}
+
+test('C24: text that is not a string, or longer than MAX_INPUT_CHARS, gives unreadable for both; never throws', async () => {
+  const m = await load();
+  const both = { previous: 'unreadable', next: 'unreadable' };
+  const throwing = {
+    toString() {
+      throw new Error('zzmark');
+    },
+  };
+  for (const value of [undefined, null, 42, Buffer.from(deployText()), [deployText()], throwing]) assert.deepEqual(m.parseDigests(value), both);
+  const text = deployText();
+  assert.deepEqual(m.parseDigests(text + '\n'.repeat(MAX_CHARS - text.length + 1)), both);
+  assert.deepEqual(m.parseDigests(text + '\n'.repeat(MAX_CHARS - text.length)), { previous: 'sha256:' + A64, next: 'sha256:' + B64 });
+});
+
+// --- C25. parseJournal ----------------------------------------------------------------------------------
+
+test('C25/C30: parseJournal gives the tag of the highest idx in each fixture journal', async () => {
+  const m = await load();
+  assert.equal(m.parseJournal(JOURNAL_DEPLOY), '0002_settings_access');
+  // idx 3 is listed before idx 1, and the last entry in the array is idx 2.
+  assert.equal(m.parseJournal(JOURNAL_ROLLBACK), '0003_upload_lifecycle');
+});
+
+test('C25: the tag rule and the idx rule at their edges', async () => {
+  const m = await load();
+  const journal = (entries) => JSON.stringify({ entries });
+  assert.equal(m.parseJournal(journal([{ idx: 0, tag: '0000_a' }])), '0000_a');
+  assert.equal(m.parseJournal(journal([{ idx: 0, tag: '0000_' + 'a'.repeat(60) }])), '0000_' + 'a'.repeat(60));
+  assert.equal(m.parseJournal(journal([{ idx: 5, tag: '0005_b' }, { idx: Number.MAX_SAFE_INTEGER, tag: '9999_top' }, { idx: 0, tag: 'not checked' }])), '9999_top');
+  assert.equal(m.parseJournal(journal([{ idx: 1, tag: '0001_a_b_9' }, { idx: 0 }])), '0001_a_b_9');
+});
+
+const MALFORMED_JOURNALS = [
+  ['not JSON', 'zzmark not json'],
+  ['[]', '[]'],
+  ['{}', '{}'],
+  ['null', 'null'],
+  ['{"entries":[]}', '{"entries":[]}'],
+  ['entries an object', JSON.stringify({ entries: { 0: { idx: 0, tag: '0000_zzmark' } } })],
+  ['an entry without idx', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark' }, { tag: '0001_zzmark' }] })],
+  ['idx -1', JSON.stringify({ entries: [{ idx: -1, tag: '0000_zzmark' }] })],
+  ['idx 1.5', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark' }, { idx: 1.5, tag: '0001_zzmark' }] })],
+  ['idx "2"', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark' }, { idx: '2', tag: '0002_zzmark' }] })],
+  ['idx not a safe integer', '{"entries":[{"idx":9007199254740992,"tag":"0000_zzmark"}]}'],
+  ['a duplicate idx', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark' }, { idx: 1, tag: '0001_zzmark' }, { idx: 1, tag: '0001_zzmark_b' }] })],
+  ['an entry null', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark' }, null] })],
+  ['an entry an array', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark' }, [1]] })],
+  ['the last tag ZZMARK', JSON.stringify({ entries: [{ idx: 0, tag: '0000_ok' }, { idx: 1, tag: 'ZZMARK' }] })],
+  ['the last tag zzmark', JSON.stringify({ entries: [{ idx: 0, tag: '0000_ok' }, { idx: 1, tag: 'zzmark' }] })],
+  ['the last tag 0002_Zzmark', JSON.stringify({ entries: [{ idx: 0, tag: '0000_ok' }, { idx: 2, tag: '0002_Zzmark' }] })],
+  ['the last tag with a 61-character suffix', JSON.stringify({ entries: [{ idx: 0, tag: '0000_ok' }, { idx: 1, tag: '0001_zzmark' + 'a'.repeat(55) }] })],
+  ['the last tag a number', JSON.stringify({ entries: [{ idx: 0, tag: '0000_ok' }, { idx: 1, tag: 2 }] })],
+  ['the last tag missing', JSON.stringify({ entries: [{ idx: 0, tag: '0000_ok' }, { idx: 1, note: 'zzmark' }] })],
+  ['the last tag with a hyphen', JSON.stringify({ entries: [{ idx: 0, tag: '0000-zzmark' }] })],
+  ['the last tag with a trailing newline', JSON.stringify({ entries: [{ idx: 0, tag: '0000_zzmark\n' }] })],
+  ['the highest idx not last, with a bad tag', JSON.stringify({ entries: [{ idx: 2, tag: 'zzmark' }, { idx: 1, tag: '0001_ok' }] })],
+];
+
+for (const [label, text] of MALFORMED_JOURNALS) {
+  test(`C25: parseJournal on ${label} gives unreadable`, async () => {
+    const m = await load();
+    assert.equal(m.parseJournal(text), 'unreadable');
+  });
+}
+
+test('C25: parseJournal on a value that is not a string gives unreadable and never throws', async () => {
+  const m = await load();
+  for (const value of [undefined, null, 42, { entries: [{ idx: 0, tag: '0000_a' }] }, Buffer.from(JOURNAL_DEPLOY)]) assert.equal(m.parseJournal(value), 'unreadable');
+});
+
+// --- C26. parseSmokeOutput -----------------------------------------------------------------------------
+
+const checksOf = (count = 11, { outcomes = {}, absent = [] } = {}) =>
+  rowsFor(count, { outcomes, absent })
+    .filter(([, name]) => name !== null)
+    .map(([n, name, outcome]) => ({ n, name, outcome }));
+
+test('C26/C30: parseSmokeOutput reads the reference full output, ignoring every marker line', async () => {
+  const m = await load();
+  const expected = { ok: true, checks: checksOf(11), final: 'passed' };
+  assert.deepEqual(m.parseSmokeOutput(smokeText(SMOKE_PASSED()), 11), expected);
+  assert.deepEqual(m.parseSmokeOutput(smokeText(SMOKE_PASSED(), '\r\n'), 11), expected);
+});
+
+test('C26: parseSmokeOutput lists only the checks present, in ascending n, with fail outcomes and final failed', async () => {
+  const m = await load();
+  assert.deepEqual(m.parseSmokeOutput(smokeText([...checkLines(11, { absent: [7], outcomes: { 3: 'fail' } }), 'smoke: failed']), 11), {
+    ok: true,
+    checks: checksOf(11, { absent: [7], outcomes: { 3: 'fail' } }),
+    final: 'failed',
+  });
+  assert.deepEqual(m.parseSmokeOutput(smokeText(checkLines(3)), 3), { ok: true, checks: checksOf(3), final: null });
+  assert.deepEqual(m.parseSmokeOutput('', 11), { ok: true, checks: [], final: null });
+});
+
+test('C26: a refusal gives final refused, and the refusal word is never returned', async () => {
+  const m = await load();
+  const result = m.parseSmokeOutput(smokeText(['smoke: refused: zzmark-word']), 11);
+  assert.deepEqual(result, { ok: true, checks: [], final: 'refused' });
+  assert.ok(!JSON.stringify(result).includes('zzmark'));
+});
+
+for (const [label, lines] of [
+  ['a check numbered 12', [...checkLines(11), 'smoke: check 12 extra: pass', 'smoke: passed']],
+  ['a check numbered 0', ['smoke: check 0 zero: pass', ...checkLines(11), 'smoke: passed']],
+  ['a check with an upper-case name', [checkLine(1), 'smoke: check 2 Mcp-key: fail', ...checkLines(11).slice(1), 'smoke: passed']],
+  ['a name of 41 characters', ['smoke: check 1 ' + 'a'.repeat(41) + ': pass', ...checkLines(11), 'smoke: passed']],
+  ['an outcome PASS', [...checkLines(11), 'smoke: check 11 playback: PASS', 'smoke: passed']],
+  ['a refusal with an upper-case word', [...checkLines(11), 'smoke: passed', 'smoke: refused: ZZMARK']],
+  ['a final line with a trailing space', [...checkLines(11), 'smoke: passed ', 'smoke: passed']],
+]) {
+  test(`C26: a line that does not match exactly is ignored: ${label}`, async () => {
+    const m = await load();
+    assert.deepEqual(m.parseSmokeOutput(smokeText(lines), 11), { ok: true, checks: checksOf(11), final: 'passed' });
+  });
+}
+
+for (const [label, lines, count] of [
+  ['basic with a check 4 line', [...checkLines(4), 'smoke: passed'], 3],
+  ['full with checks out of order', [checkLine(2), checkLine(1), ...checkLines(11).slice(2), 'smoke: passed'], 11],
+  ['a duplicate check number', [...checkLines(3), checkLine(3), 'smoke: passed'], 11],
+  ['two final lines', [...checkLines(11), 'smoke: passed', 'smoke: passed'], 11],
+  ['passed and failed', [...checkLines(11), 'smoke: failed', 'smoke: passed'], 11],
+  ['a final line and a refusal', [...checkLines(3), 'smoke: refused: no-token', 'smoke: failed'], 11],
+  ['a check after the final line', [...checkLines(10), 'smoke: passed', checkLine(11)], 11],
+]) {
+  test(`C26: parseSmokeOutput gives ok false for ${label}`, async () => {
+    const m = await load();
+    assert.deepEqual(m.parseSmokeOutput(smokeText(lines), count), { ok: false });
+  });
+}
+
+test('C26: parseSmokeOutput on text that is not a string, or longer than MAX_INPUT_CHARS, gives ok false and never throws', async () => {
+  const m = await load();
+  for (const value of [undefined, null, 42, Buffer.from(smokeText(SMOKE_PASSED())), [smokeText(SMOKE_PASSED())]]) assert.deepEqual(m.parseSmokeOutput(value, 11), { ok: false });
+  const text = smokeText(SMOKE_PASSED());
+  assert.deepEqual(m.parseSmokeOutput(text + '\n'.repeat(MAX_CHARS - text.length + 1), 11), { ok: false });
+  assert.deepEqual(m.parseSmokeOutput(text + '\n'.repeat(MAX_CHARS - text.length), 11), { ok: true, checks: checksOf(11), final: 'passed' });
+});
+
+// --- C30. The reference runs ---------------------------------------------------------------------------
+
+test('C30: the reference deploy summary passes, with its reads in order, its lines and its Markdown', async () => {
+  const m = await load();
+  const r = await runSummary(m);
+  expectSummary(r, REF_FACTS);
+  assert.deepEqual(r.reads(), REF_READS);
+  assert.ok(!r.keys.includes('SUMMARY_ROLLED_BACK_FROM'), 'deploy never reads SUMMARY_ROLLED_BACK_FROM');
+});
+
+test('C28: the reference Markdown, written out in full', async () => {
+  const m = await load();
+  const r = await runSummary(m);
+  const expected = [
+    '## Release run summary',
+    '',
+    '- Mode: deploy',
+    '- Version: `v1.4.0`',
+    '- Started: `2026-12-09T13:35:21Z`',
+    '- Previous digest: `sha256:' + A64 + '`',
+    '- New digest: `sha256:' + B64 + '`',
+    '- Schema state: `0002_settings_access`',
+    '- Smoke checks: full',
+    '- Smoke result: passed',
+    '',
+    '| # | Check | Result |',
+    '|---|---|---|',
+    '| 1 | health | pass |',
+    '| 2 | mcp-key | pass |',
+    '| 3 | admin-no-token | pass |',
+    '| 4 | admin-smoke-token | pass |',
+    '| 5 | tool-list | pass |',
+    '| 6 | service-info | pass |',
+    '| 7 | account | pass |',
+    '| 8 | key-status | pass |',
+    '| 9 | upload | pass |',
+    '| 10 | persistence | pass |',
+    '| 11 | playback | pass |',
+    '',
+  ].join('\n');
+  assert.deepEqual(r.appends(), [{ path: P.summary, text: expected }]);
+});
+
+test('C27: the reference out lines, written out in full', async () => {
+  const m = await load();
+  const r = await runSummary(m);
+  assert.deepEqual(r.outLines(), [
+    'northflank-deploy: summary mode: deploy',
+    'northflank-deploy: summary version: v1.4.0',
+    'northflank-deploy: summary started: 2026-12-09T13:35:21Z',
+    'northflank-deploy: summary previous digest: sha256:' + A64,
+    'northflank-deploy: summary new digest: sha256:' + B64,
+    'northflank-deploy: summary schema state: 0002_settings_access',
+    'northflank-deploy: summary smoke checks: full',
+    ...CHECK_NAMES.map((name, i) => `northflank-deploy: summary smoke check ${i + 1} ${name}: pass`),
+    'northflank-deploy: summary smoke result: passed',
+    'northflank-deploy: summary passed',
+  ]);
+});
+
+test('C30: the reference rollback reads the schema from git show of the tag, with the exact argument list', async () => {
+  const m = await load();
+  const r = await runSummary(m, { env: ROLLBACK_ENV });
+  expectSummary(r, ROLLBACK_FACTS);
+  assert.deepEqual(r.reads(), ROLLBACK_READS);
+  const gitCalls = r.log.filter((e) => e.type === 'git');
+  assert.equal(gitCalls.length, 1);
+  assert.deepEqual(gitCalls[0].args, ['show', 'refs/tags/v1.5.0:shared/migrations/meta/_journal.json']);
+});
+
+test('C30: mode smoke reads no deploy output, makes no git call and prints no digest or schema line', async () => {
+  const m = await load();
+  const env = summaryEnvWith({ SUMMARY_ROLLED_BACK_FROM: 'zzmark-tag' }, SMOKE_ENV);
+  const r = await runSummary(m, { env, files: { ...refFiles(), [P.deploy]: fileRejects() } });
+  expectSummary(r, SMOKE_FACTS);
+  assert.deepEqual(r.reads(), SMOKE_READS);
+  for (const name of ['SUMMARY_DEPLOY_OUTPUT', 'SUMMARY_ROLLED_BACK_FROM']) assert.ok(!r.keys.includes(name), `smoke never reads ${name}`);
+});
+
+test('C22: mode smoke passes with SUMMARY_DEPLOY_OUTPUT missing or invalid, since it is never read', async () => {
+  const m = await load();
+  for (const value of [UNSET, '', '/zzmark\n/deploy.txt']) {
+    const r = await runSummary(m, { env: summaryEnvWith({ SUMMARY_DEPLOY_OUTPUT: value }, SMOKE_ENV) });
+    expectSummary(r, SMOKE_FACTS);
+  }
+});
+
+test('C22: deploy passes with SUMMARY_ROLLED_BACK_FROM set to anything, since it is never read', async () => {
+  const m = await load();
+  for (const value of ['zzmark', 'v1.5.0', '']) {
+    const r = await runSummary(m, { env: summaryEnvWith({ SUMMARY_ROLLED_BACK_FROM: value }) });
+    expectSummary(r, REF_FACTS);
+    assert.ok(!r.keys.includes('SUMMARY_ROLLED_BACK_FROM'));
+  }
+});
+
+test('C3/C19: main(["summary"]) runs summary with deps that hold only its five members', async () => {
+  const m = await load();
+  const h = makeSummaryDeps();
+  const { readFile, appendFile, git, out, err } = h.deps;
+  assert.equal(await m.main(['summary'], { ...SUMMARY_ENV }, { readFile, appendFile, git, out, err }), 0);
+  assert.deepEqual(h.outLines().at(-1), L('summary passed'));
+});
+
+// --- C22. The env names, one changed at a time (criterion 3) ---------------------------------------------
+
+// Each case changes the reference deploy env (or `base`) and gives the facts shown, the failure and reads.
+const EVERY_LINE_ONLY_MODE = ['SUMMARY_MODE', 'SUMMARY_VERSION', 'SUMMARY_STARTED_AT', 'GITHUB_STEP_SUMMARY'];
+const ENV_CASES = [];
+for (const value of [UNSET, '', undefined]) {
+  ENV_CASES.push({ label: `SUMMARY_MODE ${value === UNSET ? 'unset' : JSON.stringify(value) ?? 'undefined'}`, env: { SUMMARY_MODE: value }, facts: { mode: 'missing' }, fail: ['summary-config', 'SUMMARY_MODE'], reads: [R.append], onlyKeys: EVERY_LINE_ONLY_MODE });
+}
+for (const value of ['zzmark-mode', 'Deploy', 'deploy ', 'pause', 'summary', 5]) {
+  ENV_CASES.push({ label: `SUMMARY_MODE ${JSON.stringify(value)}`, env: { SUMMARY_MODE: value }, facts: { mode: 'unreadable' }, fail: ['summary-config', 'SUMMARY_MODE'], reads: [R.append], onlyKeys: EVERY_LINE_ONLY_MODE });
+}
+ENV_CASES.push({
+  label: 'SUMMARY_MODE invalid, with the other mode-dependent names invalid too',
+  env: { SUMMARY_MODE: 'zzmark', SUMMARY_CHECKS: 'zzmark', SUMMARY_SMOKE_EXIT: 'zzmark', SUMMARY_DEPLOY_OUTPUT: '' },
+  facts: { mode: 'unreadable' },
+  fail: ['summary-config', 'SUMMARY_MODE'],
+  reads: [R.append],
+  onlyKeys: EVERY_LINE_ONLY_MODE,
+});
+ENV_CASES.push({ label: 'SUMMARY_MODE invalid and SUMMARY_VERSION missing', env: { SUMMARY_MODE: 'zzmark', SUMMARY_VERSION: UNSET }, facts: { mode: 'unreadable', version: 'missing' }, fail: ['summary-config', 'SUMMARY_MODE'], reads: [R.append], onlyKeys: EVERY_LINE_ONLY_MODE });
+ENV_CASES.push({ label: 'SUMMARY_MODE missing and GITHUB_STEP_SUMMARY missing', env: { SUMMARY_MODE: UNSET, GITHUB_STEP_SUMMARY: UNSET }, facts: { mode: 'missing' }, fail: ['summary-config', 'SUMMARY_MODE'], reads: [], appended: false, onlyKeys: EVERY_LINE_ONLY_MODE });
+
+for (const value of [UNSET, '', undefined]) {
+  ENV_CASES.push({ label: `SUMMARY_VERSION ${value === UNSET ? 'unset' : JSON.stringify(value) ?? 'undefined'}`, env: { SUMMARY_VERSION: value }, facts: { version: 'missing' }, fail: ['summary-config', 'SUMMARY_VERSION'], reads: REF_READS });
+}
+for (const value of ['v1.4.0-zzmark', '1.4.0', 'v1.4', 'zzmark', 'v1.4.0\n', 'V1.4.0', 140]) {
+  ENV_CASES.push({ label: `SUMMARY_VERSION ${JSON.stringify(value)}`, env: { SUMMARY_VERSION: value }, facts: { version: 'unreadable' }, fail: ['summary-config', 'SUMMARY_VERSION'], reads: REF_READS });
+}
+
+ENV_CASES.push({ label: 'SUMMARY_STARTED_AT unset', env: { SUMMARY_STARTED_AT: UNSET }, facts: { started: 'missing' }, fail: ['summary-config', 'SUMMARY_STARTED_AT'], reads: REF_READS });
+for (const value of [
+  'zzmark',
+  '2026-02-29T00:00:00Z',
+  '2100-02-29T00:00:00Z',
+  '2026-13-01T00:00:00Z',
+  '2026-00-01T00:00:00Z',
+  '2026-04-31T00:00:00Z',
+  '2026-12-00T00:00:00Z',
+  '2026-12-09T24:00:00Z',
+  '2026-12-09T13:60:00Z',
+  '2026-12-09T13:35:60Z',
+  '2026-12-09T13:35:21+24:00',
+  '2026-12-09T13:35:21+05:60',
+  '2026-12-09 13:35:21Z',
+  '2026-12-09T13:35:21',
+  '2026-12-09T13:35:21.1234567890Z',
+  '2026-12-09T13:35:21z',
+  ' 2026-12-09T13:35:21Z',
+  1765287321000,
+]) {
+  ENV_CASES.push({ label: `SUMMARY_STARTED_AT ${JSON.stringify(value)}`, env: { SUMMARY_STARTED_AT: value }, facts: { started: 'unreadable' }, fail: ['summary-config', 'SUMMARY_STARTED_AT'], reads: REF_READS });
+}
+for (const value of ['2028-02-29T00:00:00Z', '2000-02-29T23:59:59-23:59', '2026-12-09T13:35:21.123456789+05:30', '2026-12-31T00:00:00.5Z']) {
+  ENV_CASES.push({ label: `SUMMARY_STARTED_AT ${JSON.stringify(value)} is valid and shown`, env: { SUMMARY_STARTED_AT: value }, facts: { started: value }, fail: null, reads: REF_READS });
+}
+
+// The word on the digest lines when SUMMARY_DEPLOY_OUTPUT fails is taken from the run: see the report.
+for (const value of [UNSET, '']) {
+  ENV_CASES.push({ label: `SUMMARY_DEPLOY_OUTPUT ${value === UNSET ? 'unset' : '""'}`, env: { SUMMARY_DEPLOY_OUTPUT: value }, digestWord: true, fail: ['summary-config', 'SUMMARY_DEPLOY_OUTPUT'], reads: [R.journal, R.smoke, R.append] });
+}
+for (const [label, value] of [
+  ['with a newline', '/zzmark\n/deploy.txt'],
+  ['with a NUL', '/zzmark\u0000'],
+  ['with 0x1f', '/zzmark\u001f'],
+  ['with 0x7f', '/zzmark\u007f'],
+  ['of 4097 characters', '/zzmark' + 'x'.repeat(4090)],
+  ['a number', 7],
+]) {
+  ENV_CASES.push({ label: `SUMMARY_DEPLOY_OUTPUT ${label}`, env: { SUMMARY_DEPLOY_OUTPUT: value }, digestWord: true, fail: ['summary-config', 'SUMMARY_DEPLOY_OUTPUT'], reads: [R.journal, R.smoke, R.append] });
+}
+{
+  const long = '/zzmark-dir-20/' + 'x'.repeat(4096 - 15);
+  ENV_CASES.push({ label: 'SUMMARY_DEPLOY_OUTPUT of 4096 characters is a valid path', env: { SUMMARY_DEPLOY_OUTPUT: long }, files: { [long]: deployText() }, facts: {}, fail: null, reads: [['readFile', long], R.journal, R.smoke, R.append] });
+  const spaced = '/zzmark-dir-20/a b~é.txt';
+  ENV_CASES.push({ label: 'SUMMARY_DEPLOY_OUTPUT with a space and non-ASCII is a valid path', env: { SUMMARY_DEPLOY_OUTPUT: spaced }, files: { [spaced]: deployText() }, facts: {}, fail: null, reads: [['readFile', spaced], R.journal, R.smoke, R.append] });
+}
+
+for (const value of [UNSET, '']) {
+  ENV_CASES.push({ label: `SUMMARY_CHECKS ${value === UNSET ? 'unset' : '""'}`, env: { SUMMARY_CHECKS: value }, facts: { checks: 'missing', result: 'unreadable' }, fail: ['summary-config', 'SUMMARY_CHECKS'], reads: [R.deploy, R.journal, R.append] });
+}
+for (const value of ['zzmark', 'Full', 'full ', 'basic,full', 3]) {
+  ENV_CASES.push({ label: `SUMMARY_CHECKS ${JSON.stringify(value)}`, env: { SUMMARY_CHECKS: value }, facts: { checks: 'unreadable', result: 'unreadable' }, fail: ['summary-config', 'SUMMARY_CHECKS'], reads: [R.deploy, R.journal, R.append] });
+}
+ENV_CASES.push({ label: 'SUMMARY_CHECKS invalid with SUMMARY_SMOKE_EXIT "": the smoke did not run', env: { SUMMARY_CHECKS: 'zzmark', SUMMARY_SMOKE_EXIT: '' }, facts: { checks: 'unreadable', result: 'not run' }, fail: ['summary-config', 'SUMMARY_CHECKS'], reads: [R.deploy, R.journal, R.append] });
+
+for (const value of [UNSET, '', undefined]) {
+  ENV_CASES.push({
+    label: `SUMMARY_SMOKE_EXIT ${value === UNSET ? 'unset' : JSON.stringify(value) ?? 'undefined'}: not run`,
+    env: { SUMMARY_SMOKE_EXIT: value, SUMMARY_SMOKE_OUTPUT: '/zzmark\n' },
+    facts: { result: 'not run' },
+    fail: ['summary', 'smoke'],
+    reads: [R.deploy, R.journal, R.append],
+    notRead: ['SUMMARY_SMOKE_OUTPUT'],
+  });
+}
+// Whether the smoke file is read when the exit is invalid is left open by C23: see the report.
+for (const value of ['abc', 'zzmark', '1234', '-1', ' 0', '0\n', '1.0', 0]) {
+  ENV_CASES.push({ label: `SUMMARY_SMOKE_EXIT ${JSON.stringify(value)}`, env: { SUMMARY_SMOKE_EXIT: value }, facts: { result: 'unreadable' }, fail: ['summary-config', 'SUMMARY_SMOKE_EXIT'] });
+}
+ENV_CASES.push({ label: 'SUMMARY_SMOKE_EXIT "00": failed', env: { SUMMARY_SMOKE_EXIT: '00' }, facts: { result: 'failed' }, fail: ['summary', 'smoke'], reads: REF_READS });
+ENV_CASES.push({ label: 'SUMMARY_SMOKE_EXIT "1" with every check passed: failed', env: { SUMMARY_SMOKE_EXIT: '1' }, facts: { result: 'failed' }, fail: ['summary', 'smoke'], reads: REF_READS });
+ENV_CASES.push({ label: 'SUMMARY_SMOKE_EXIT "255" with every check passed: failed', env: { SUMMARY_SMOKE_EXIT: '255' }, facts: { result: 'failed' }, fail: ['summary', 'smoke'], reads: REF_READS });
+
+for (const value of [UNSET, '']) {
+  ENV_CASES.push({ label: `SUMMARY_SMOKE_OUTPUT ${value === UNSET ? 'unset' : '""'}`, env: { SUMMARY_SMOKE_OUTPUT: value }, facts: { result: 'missing' }, fail: ['summary-config', 'SUMMARY_SMOKE_OUTPUT'], reads: [R.deploy, R.journal, R.append] });
+}
+for (const [label, value] of [
+  ['with a newline', '/zzmark\n'],
+  ['with a tab', '/zzmark\t/smoke.txt'],
+  ['of 4097 characters', '/zzmark' + 'x'.repeat(4090)],
+  ['an object', { path: '/zzmark' }],
+]) {
+  ENV_CASES.push({ label: `SUMMARY_SMOKE_OUTPUT ${label}`, env: { SUMMARY_SMOKE_OUTPUT: value }, facts: { result: 'unreadable' }, fail: ['summary-config', 'SUMMARY_SMOKE_OUTPUT'], reads: [R.deploy, R.journal, R.append] });
+}
+
+for (const [label, value] of [
+  ['unset', UNSET],
+  ['""', ''],
+  ['with 0x1f', '/zzmark\u001f'],
+  ['with a carriage return', '/zzmark\r'],
+  ['of 4097 characters', '/zzmark' + 'x'.repeat(4090)],
+  ['a number', 1],
+]) {
+  ENV_CASES.push({ label: `GITHUB_STEP_SUMMARY ${label}: no append`, env: { GITHUB_STEP_SUMMARY: value }, facts: {}, fail: ['summary-config', 'GITHUB_STEP_SUMMARY'], reads: [R.deploy, R.journal, R.smoke], appended: false });
+}
+
+// Rollback's own name.
+for (const value of ['v1.5.0;zzmark', '1.5.0', '--output=zzmark', 'v1.5', 'refs/tags/v1.5.0', 15]) {
+  ENV_CASES.push({
+    label: `rollback with SUMMARY_ROLLED_BACK_FROM ${JSON.stringify(value)}: no git call`,
+    base: ROLLBACK_ENV,
+    env: { SUMMARY_ROLLED_BACK_FROM: value },
+    facts: { ...ROLLBACK_FACTS, rolledBackFrom: 'unreadable', schema: 'unreadable' },
+    fail: ['summary-config', 'SUMMARY_ROLLED_BACK_FROM'],
+    reads: [R.deploy, R.smoke, R.append],
+  });
+}
+for (const value of [UNSET, '']) {
+  ENV_CASES.push({
+    label: `rollback with SUMMARY_ROLLED_BACK_FROM ${value === UNSET ? 'unset' : '""'}: no git call`,
+    base: ROLLBACK_ENV,
+    env: { SUMMARY_ROLLED_BACK_FROM: value },
+    facts: { ...ROLLBACK_FACTS, rolledBackFrom: 'missing', schema: 'missing' },
+    fail: ['summary-config', 'SUMMARY_ROLLED_BACK_FROM'],
+    reads: [R.deploy, R.smoke, R.append],
+  });
+}
+
+// A config failure comes before a fact failure, and before summary-write.
+ENV_CASES.push({ label: 'SUMMARY_VERSION missing and the journal unreadable: the config failure is named', env: { SUMMARY_VERSION: UNSET }, files: { [JOURNAL]: 'zzmark' }, facts: { version: 'missing', schema: 'unreadable' }, fail: ['summary-config', 'SUMMARY_VERSION'], reads: REF_READS });
+ENV_CASES.push({ label: 'SUMMARY_VERSION missing and the append rejecting: the config failure is named', env: { SUMMARY_VERSION: UNSET }, append: 'reject', facts: { version: 'missing' }, fail: ['summary-config', 'SUMMARY_VERSION'], reads: REF_READS });
+
+for (const c of ENV_CASES) {
+  test(`C22/C27/C28: ${c.label}`, async () => {
+    const m = await load();
+    const base = c.base ?? SUMMARY_ENV;
+    const r = await runSummary(m, { env: summaryEnvWith(c.env, base), files: { ...refFiles(), ...(c.files ?? {}) }, append: c.append });
+    let facts = { ...(base === ROLLBACK_ENV ? ROLLBACK_FACTS : REF_FACTS), ...c.facts };
+    if (c.digestWord) {
+      const word = r.outLines()[3]?.replace(L('summary previous digest: '), '');
+      assert.ok(WORDS.has(word), `the previous digest is missing or unreadable: ${word}`);
+      facts = { ...facts, previous: word, next: word };
+    }
+    expectSummary(r, facts, c.fail, { appended: c.appended ?? true });
+    if (c.reads) assert.deepEqual(r.reads(), c.reads);
+    if (c.onlyKeys) for (const key of r.keys) assert.ok(c.onlyKeys.includes(key), `with the mode failing, ${key} is read`);
+    for (const name of c.notRead ?? []) assert.ok(!r.keys.includes(name), `${name} is read`);
+  });
+}
+
+test('C22: the names are checked in order: fixing each failing one names the next', async () => {
+  const m = await load();
+  const env = {
+    ...ROLLBACK_ENV,
+    SUMMARY_MODE: 'zzmark',
+    SUMMARY_VERSION: 'zzmark',
+    SUMMARY_STARTED_AT: 'zzmark',
+    SUMMARY_ROLLED_BACK_FROM: 'zzmark',
+    SUMMARY_DEPLOY_OUTPUT: '',
+    SUMMARY_CHECKS: 'zzmark',
+    SUMMARY_SMOKE_EXIT: 'zzmark',
+    SUMMARY_SMOKE_OUTPUT: '',
+    GITHUB_STEP_SUMMARY: '',
+  };
+  for (const name of SUMMARY_NAMES) {
+    const r = await runSummary(m, { env: { ...env } });
+    assert.deepEqual(r.result, { ok: false, step: 'summary-config', detail: name });
+    assert.deepEqual(r.errLines(), [summaryFail('summary-config', name)]);
+    env[name] = ROLLBACK_ENV[name];
+  }
+  const r = await runSummary(m, { env });
+  expectSummary(r, ROLLBACK_FACTS);
+});
+
+// --- C23, C24, C25. The deploy output and the journal (criteria 1 and 3) ------------------------------------
+
+const textOver = (text, pad = '\n') => text + pad.repeat(MAX_CHARS - text.length + 1);
+const FILE_CASES = [
+  ['the deploy file rejects', { [P.deploy]: fileRejects() }, { previous: 'unreadable', next: 'unreadable' }, ['summary', 'previous-digest']],
+  ['the deploy file is over the limit', { [P.deploy]: textOver(deployText()) }, { previous: 'unreadable', next: 'unreadable' }, ['summary', 'previous-digest']],
+  ['the deploy file is not a string', { [P.deploy]: fileValue(Buffer.from(deployText())) }, { previous: 'unreadable', next: 'unreadable' }, ['summary', 'previous-digest']],
+  ['the deploy file resolves to undefined', { [P.deploy]: fileValue(undefined) }, { previous: 'unreadable', next: 'unreadable' }, ['summary', 'previous-digest']],
+  ['the deploy file is exactly at the limit', { [P.deploy]: deployText() + '\n'.repeat(MAX_CHARS - deployText().length) }, {}, null],
+  ['the deploy file uses CRLF', { [P.deploy]: deployText(FULL_OUT, '\r\n') }, {}, null],
+  ['the deploy file is empty', { [P.deploy]: '' }, { previous: 'missing', next: 'missing' }, ['summary', 'previous-digest']],
+  ['the previous digest line is absent', { [P.deploy]: deployText(FULL_OUT.filter((l) => l !== PREVIOUS_LINE)) }, { previous: 'missing' }, ['summary', 'previous-digest']],
+  ['the new digest line is absent', { [P.deploy]: deployText(FULL_OUT.filter((l) => l !== NEW_LINE)) }, { next: 'missing' }, ['summary', 'new-digest']],
+  ['two new digest lines', { [P.deploy]: deployText([...FULL_OUT, NEW_LINE]) }, { next: 'unreadable' }, ['summary', 'new-digest']],
+  ['two previous digest lines', { [P.deploy]: deployText([...FULL_OUT, L('previous digest: sha256:' + C64)]) }, { previous: 'unreadable' }, ['summary', 'previous-digest']],
+  ['a failed deploy output with only the digest lines', { [P.deploy]: deployText([...FULL_OUT.slice(0, 5), 'northflank-deploy: failed: migration (FAILED); service not changed']) }, {}, null],
+  ['the journal rejects', { [JOURNAL]: fileRejects() }, { schema: 'unreadable' }, ['summary', 'schema']],
+  ['the journal is not a string', { [JOURNAL]: fileValue(Buffer.from(JOURNAL_DEPLOY)) }, { schema: 'unreadable' }, ['summary', 'schema']],
+  ['the journal is over the limit', { [JOURNAL]: textOver(JOURNAL_DEPLOY, ' ') }, { schema: 'unreadable' }, ['summary', 'schema']],
+  ['the journal is the rollback fixture', { [JOURNAL]: JOURNAL_ROLLBACK }, { schema: '0003_upload_lifecycle' }, null],
+  ['the deploy file and the journal both unreadable: previous-digest is named', { [P.deploy]: fileRejects(), [JOURNAL]: 'zzmark' }, { previous: 'unreadable', next: 'unreadable', schema: 'unreadable' }, ['summary', 'previous-digest']],
+  ['the new digest and the journal both unreadable: new-digest is named', { [P.deploy]: deployText([...FULL_OUT, NEW_LINE]), [JOURNAL]: 'zzmark' }, { next: 'unreadable', schema: 'unreadable' }, ['summary', 'new-digest']],
+  ['the journal unreadable and the smoke failed: schema is named', { [JOURNAL]: 'zzmark', [P.smoke]: smokeText([...checkLines(11), 'smoke: failed']) }, { schema: 'unreadable', result: 'failed' }, ['summary', 'schema']],
+];
+for (const [label, text] of MALFORMED_JOURNALS) FILE_CASES.push([`the journal is ${label}`, { [JOURNAL]: text }, { schema: 'unreadable' }, ['summary', 'schema']]);
+
+for (const [label, files, facts, fail] of FILE_CASES) {
+  test(`C23/C24/C25/C27: deploy, ${label}`, async () => {
+    const m = await load();
+    const r = await runSummary(m, { files: { ...refFiles(), ...files } });
+    expectSummary(r, { ...REF_FACTS, ...facts }, fail);
+    assert.deepEqual(r.reads(), REF_READS);
+  });
+}
+
+// --- C23 and C25. The rollback's git answer (criterion 2) ---------------------------------------------------
+
+const GIT_CASES = [
+  ['status 128', gitAnswer(JOURNAL_ROLLBACK, 128), 'unreadable'],
+  ['status 1 with no output', gitAnswer('', 1), 'unreadable'],
+  ['a rejection', gitRejects(), 'unreadable'],
+  ['stdout undefined', { value: { status: 0 } }, 'unreadable'],
+  ['stdout a number', gitAnswer(42), 'unreadable'],
+  ['stdout null', gitAnswer(null), 'unreadable'],
+  ['stdout a Buffer', gitAnswer(Buffer.from(JOURNAL_ROLLBACK)), 'unreadable'],
+  ["stdout 'zzmark-git-22'", gitAnswer('zzmark-git-22'), 'unreadable'],
+  ['stdout over the limit', gitAnswer(textOver(JOURNAL_ROLLBACK, ' ')), 'unreadable'],
+  ['stdout a malformed journal', gitAnswer('{"entries":[]}'), 'unreadable'],
+  ['stdout the deploy fixture', gitAnswer(JOURNAL_DEPLOY), '0002_settings_access'],
+];
+for (const [label, git, schema] of GIT_CASES) {
+  test(`C23/C25/C30: rollback, git ${label}: schema ${schema}`, async () => {
+    const m = await load();
+    const r = await runSummary(m, { env: ROLLBACK_ENV, git });
+    expectSummary(r, { ...ROLLBACK_FACTS, schema }, schema === 'unreadable' ? ['summary', 'schema'] : null);
+    assert.deepEqual(r.reads(), ROLLBACK_READS);
+  });
+}
+
+test('C23: rollback never reads JOURNAL_PATH from the checkout, even when it holds another journal', async () => {
+  const m = await load();
+  const r = await runSummary(m, { env: ROLLBACK_ENV, files: { ...refFiles(), [JOURNAL]: JOURNAL_DEPLOY } });
+  expectSummary(r, ROLLBACK_FACTS);
+  assert.ok(!r.reads().some(([type, path]) => type === 'readFile' && path === JOURNAL));
+});
+
+test('C23: the git tag comes from SUMMARY_ROLLED_BACK_FROM', async () => {
+  const m = await load();
+  const r = await runSummary(m, { env: summaryEnvWith({ SUMMARY_ROLLED_BACK_FROM: 'v10.0.12' }, ROLLBACK_ENV) });
+  expectSummary(r, { ...ROLLBACK_FACTS, rolledBackFrom: 'v10.0.12' });
+  assert.deepEqual(r.reads(), [R.deploy, R.git('v10.0.12'), R.smoke, R.append]);
+});
+
+// --- C26. The smoke result in summary (criterion 3) ----------------------------------------------------------
+
+const SMOKE_CASES = [
+  {
+    label: 'exit 1 with one fail line: failed, row fail',
+    env: { SUMMARY_SMOKE_EXIT: '1' },
+    smoke: [...checkLines(11, { outcomes: { 5: 'fail' } }), 'smoke: failed'],
+    facts: { result: 'failed', rows: rowsFor(11, { outcomes: { 5: 'fail' } }) },
+  },
+  {
+    label: 'exit 1 stopping after a failed check 3: the rest missing',
+    env: { SUMMARY_SMOKE_EXIT: '1' },
+    smoke: [...checkLines(3, { outcomes: { 3: 'fail' } }), 'smoke: failed'],
+    facts: { result: 'failed', rows: rowsFor(11, { outcomes: { 3: 'fail' }, absent: [4, 5, 6, 7, 8, 9, 10, 11] }) },
+  },
+  { label: 'exit 0 but smoke: failed', smoke: [...checkLines(11), 'smoke: failed'], facts: { result: 'failed' } },
+  { label: 'exit 0, every check passed, no final line', smoke: checkLines(11), facts: { result: 'failed' } },
+  { label: 'exit 0, smoke: passed, check 7 absent', smoke: [...checkLines(11, { absent: [7] }), 'smoke: passed'], facts: { result: 'failed', rows: rowsFor(11, { absent: [7] }) } },
+  { label: 'exit 0, smoke: passed, one check fail', smoke: [...checkLines(11, { outcomes: { 11: 'fail' } }), 'smoke: passed'], facts: { result: 'failed', rows: rowsFor(11, { outcomes: { 11: 'fail' } }) } },
+  { label: 'exit 0 with an empty smoke file', files: { [P.smoke]: '' }, facts: { result: 'failed', rows: rowsFor(11, { absent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }) } },
+  { label: 'exit 0 with only marker lines', files: { [P.smoke]: SMOKE_MARKERS.join('\n') + '\nsmoke: passed zzmark-29\n' }, facts: { result: 'failed', rows: rowsFor(11, { absent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }) } },
+  { label: 'exit 2 with a refusal: refused, no table', env: { SUMMARY_SMOKE_EXIT: '2' }, smoke: ['smoke: refused: zzmark-word'], facts: { result: 'refused' } },
+  { label: 'exit 2 with every check passed: refused', env: { SUMMARY_SMOKE_EXIT: '2' }, smoke: SMOKE_PASSED(), facts: { result: 'refused' } },
+  { label: 'exit 0 with a refusal line: failed', smoke: ['smoke: refused: zzmark-word'], facts: { result: 'failed', rows: rowsFor(11, { absent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }) } },
+  { label: 'basic with checks 1 to 3: passed', env: { SUMMARY_CHECKS: 'basic' }, smoke: [...checkLines(3), 'smoke: passed'], facts: { checks: 'basic', rows: rowsFor(3) }, pass: true },
+  { label: 'basic with a check 4 line: unreadable', env: { SUMMARY_CHECKS: 'basic' }, smoke: [...checkLines(4), 'smoke: passed'], facts: { checks: 'basic', result: 'unreadable' } },
+  { label: 'basic with check 2 absent: failed', env: { SUMMARY_CHECKS: 'basic' }, smoke: [checkLine(1), checkLine(3), 'smoke: passed'], facts: { checks: 'basic', result: 'failed', rows: rowsFor(3, { absent: [2] }) } },
+  { label: 'out-of-order numbers: unreadable', smoke: [checkLine(2), checkLine(1), ...checkLines(11).slice(2), 'smoke: passed'], facts: { result: 'unreadable' } },
+  { label: 'a duplicate number: unreadable', smoke: [...checkLines(5), checkLine(5), ...checkLines(11).slice(5), 'smoke: passed'], facts: { result: 'unreadable' } },
+  { label: 'two final lines: unreadable', smoke: [...checkLines(11), 'smoke: passed', 'smoke: passed'], facts: { result: 'unreadable' } },
+  { label: 'a check after the final line: unreadable', smoke: [...checkLines(10), 'smoke: passed', checkLine(11)], facts: { result: 'unreadable' } },
+  { label: 'exit 2 with two final lines: unreadable', env: { SUMMARY_SMOKE_EXIT: '2' }, smoke: ['smoke: refused: no-token', 'smoke: refused: no-token'], facts: { result: 'unreadable' } },
+  { label: 'the smoke file rejects: unreadable', files: { [P.smoke]: fileRejects() }, facts: { result: 'unreadable' } },
+  { label: 'the smoke file is not a string: unreadable', files: { [P.smoke]: fileValue(Buffer.from(smokeText(SMOKE_PASSED()))) }, facts: { result: 'unreadable' } },
+  { label: 'the smoke file is over the limit: unreadable', files: { [P.smoke]: textOver(smokeText(SMOKE_PASSED())) }, facts: { result: 'unreadable' } },
+  { label: 'the smoke file uses CRLF: passed', files: { [P.smoke]: smokeText(SMOKE_PASSED(), '\r\n') }, facts: {}, pass: true },
+  { label: 'the smoke file is exactly at the limit: passed', files: { [P.smoke]: smokeText(SMOKE_PASSED()) + '\n'.repeat(MAX_CHARS - smokeText(SMOKE_PASSED()).length) }, facts: {}, pass: true },
+];
+for (const c of SMOKE_CASES) {
+  test(`C26/C27/C28: smoke ${c.label}`, async () => {
+    const m = await load();
+    const files = { ...refFiles(), ...(c.smoke ? { [P.smoke]: smokeText(c.smoke) } : {}), ...(c.files ?? {}) };
+    const r = await runSummary(m, { env: summaryEnvWith(c.env ?? {}), files });
+    expectSummary(r, { ...REF_FACTS, ...c.facts }, c.pass ? null : ['summary', 'smoke']);
+    assert.deepEqual(r.reads(), REF_READS);
+  });
+}
+
+test('C26: exit 2 with a refusal prints no check line and no table, and never the word', async () => {
+  const m = await load();
+  const r = await runSummary(m, { env: summaryEnvWith({ SUMMARY_SMOKE_EXIT: '2' }), files: { ...refFiles(), [P.smoke]: smokeText(['smoke: refused: zzmark-word']) } });
+  assert.ok(!r.outLines().some((line) => line.includes('smoke check ')));
+  assert.ok(!r.appends()[0].text.includes('| # |'));
+  assert.ok(r.outLines().includes(L('summary smoke result: refused')));
+});
+
+test('C26/C30: check 7 absent prints its missing line and row', async () => {
+  const m = await load();
+  const r = await runSummary(m, { files: { ...refFiles(), [P.smoke]: smokeText([...checkLines(11, { absent: [7] }), 'smoke: passed']) } });
+  assert.ok(r.outLines().includes(L('summary smoke check 7: missing')));
+  assert.ok(r.appends()[0].text.includes('\n| 7 | - | missing |\n'));
+  assert.ok(r.outLines().includes(L('summary smoke result: failed')));
+});
+
+test('C30: mode smoke with the smoke failed fails summary (smoke) only, with no digest fact', async () => {
+  const m = await load();
+  const r = await runSummary(m, { env: SMOKE_ENV, files: { [P.smoke]: smokeText([...checkLines(11, { outcomes: { 2: 'fail' } }), 'smoke: failed']) } });
+  expectSummary(r, { ...SMOKE_FACTS, result: 'failed', rows: rowsFor(11, { outcomes: { 2: 'fail' } }) }, ['summary', 'smoke']);
+  assert.deepEqual(r.reads(), SMOKE_READS);
+});
+
+// --- C27 and C28. The write ----------------------------------------------------------------------------------
+
+test('C27/C30: appendFile rejecting prints every out line, then failed: summary-write', async () => {
+  const m = await load();
+  const r = await runSummary(m, { append: 'reject' });
+  expectSummary(r, REF_FACTS, ['summary-write', null]);
+  assert.deepEqual(r.reads(), REF_READS);
+});
+
+test('C27: appendFile rejecting after a fact failure: the fact is named', async () => {
+  const m = await load();
+  const r = await runSummary(m, { env: summaryEnvWith({ SUMMARY_SMOKE_EXIT: '' }), append: 'reject' });
+  expectSummary(r, { ...REF_FACTS, result: 'not run' }, ['summary', 'smoke']);
+});
+
+// --- C20. deps, and never rejecting ----------------------------------------------------------------------
+
+for (const member of ['readFile', 'appendFile', 'git', 'out', 'err']) {
+  for (const value of [undefined, 'zzmark-not-a-function', 42]) {
+    test(`C20/C30: deps.${member} = ${JSON.stringify(value) ?? 'undefined'} fails error before reading the env or calling anything`, async () => {
+      const m = await load();
+      const a = recordingEnv(SUMMARY_ENV);
+      const h = makeSummaryDeps();
+      h.deps[member] = value;
+      const result = await m.summary(a.env, h.deps);
+      assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+      assert.deepEqual(a.keys, []);
+      assert.deepEqual(h.reads(), []);
+      assert.deepEqual(h.outLines(), []);
+      assert.deepEqual(h.errLines(), member === 'err' ? [] : ['northflank-deploy: failed: error']);
+      const b = recordingEnv(SUMMARY_ENV);
+      const h2 = makeSummaryDeps();
+      h2.deps[member] = value;
+      assert.equal(await m.main(['summary'], b.env, h2.deps), 1);
+      assert.deepEqual(b.keys, []);
+      assert.deepEqual(h2.reads(), []);
+      assertNoLeak(h.errLines(), result);
+    });
+  }
+}
+
+test('C20: no deps at all: summary resolves to error and main to 1', async () => {
+  const m = await load();
+  assert.deepEqual(await m.summary({ ...SUMMARY_ENV }, undefined), { ok: false, step: 'error', detail: null });
+  assert.deepEqual(await m.summary({ ...SUMMARY_ENV }, null), { ok: false, step: 'error', detail: null });
+  assert.equal(await m.main(['summary'], { ...SUMMARY_ENV }, undefined), 1);
+});
+
+test('C20: out throwing makes summary resolve to error, with the error line printed last and no suffix', async () => {
+  const m = await load();
+  const h = makeSummaryDeps();
+  h.deps.out = () => {
+    throw new Error('zzmark-error-35 out failed');
+  };
+  const result = await m.summary({ ...SUMMARY_ENV }, h.deps);
+  assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  assert.equal(h.log.at(-1).type, 'err');
+  const h2 = makeSummaryDeps();
+  h2.deps.out = h.deps.out;
+  assert.equal(await m.main(['summary'], { ...SUMMARY_ENV }, h2.deps), 1);
+  assertNoLeak(h.errLines(), result);
+});
+
+test('C20: err throwing on every call: summary and main still resolve', async () => {
+  const m = await load();
+  const throwing = () => {
+    throw new Error('zzmark-error-36 err failed');
+  };
+  const env = summaryEnvWith({ SUMMARY_VERSION: UNSET });
+  const h = makeSummaryDeps();
+  h.deps.err = throwing;
+  const result = await m.summary(env, h.deps);
+  assert.equal(result.ok, false);
+  assertNoLeak([], result);
+  const h2 = makeSummaryDeps();
+  h2.deps.err = throwing;
+  assert.equal(await m.main(['summary'], env, h2.deps), 1);
+});
+
+// --- C29 and C30. No leak (criterion 4) -----------------------------------------------------------------------
+
+test('C29/C30: the reference rollback output holds no path, no journal field and no other line of the inputs', async () => {
+  // C30: every value given that is not to be printed carries a marker.
+  assert.ok(Object.entries(SUMMARY_ENV).filter(([k]) => /^(NORTHFLANK_|DEPLOY_IMAGE|SMOKE_)/.test(k)).every(([, v]) => v.includes('zzmark')));
+  for (const path of Object.values(P)) assert.ok(path.includes('zzmark'));
+  assert.ok(JOURNAL_DEPLOY.includes('zzmark-dialect') && JOURNAL_DEPLOY.includes('zzmark-note'));
+  assert.ok(JOURNAL_ROLLBACK.includes('zzmark-dialect') && JOURNAL_ROLLBACK.includes('zzmark-note'));
+  assert.equal(JSON.parse(JOURNAL_ROLLBACK).entries.at(-1).idx, 2, 'the last entry in the array is not the highest idx');
+  for (const marker of [...DEPLOY_MARKERS, ...SMOKE_MARKERS]) assert.ok(marker.toLowerCase().includes('zzmark') || /sha256:(c{64}|C{64})/.test(marker));
+  const m = await load();
+  const r = await runSummary(m, { env: ROLLBACK_ENV });
+  const text = [...r.outLines(), ...r.errLines(), r.appends()[0].text].join('\n');
+  for (const value of ['/zzmark-dir-20', 'deploy.txt', 'smoke.txt', 'summary.md', '_journal.json', 'dialect', 'note', '0000_', '0001_', '0002_', 'sha256:' + C64, 'sha256:' + D64, 'sha256:' + 'C'.repeat(64), '::add-mask::', 'read service', 'migration', 'rollout', 'refs/tags']) {
+    assert.ok(!text.includes(value), `output holds ${value}`);
+  }
+});
+
+// --- C30. The command line --------------------------------------------------------------------------------
+
+// A working directory holding the journal at JOURNAL_PATH, the deploy and smoke files and an empty summary
+// file. Its path carries a marker, which must never be printed.
+const withSummaryDir = (fn) =>
+  withTempDir(async (dir) => {
+    const work = join(dir, 'zzmark-dir-20');
+    mkdirSync(join(work, 'shared', 'migrations', 'meta'), { recursive: true });
+    writeFileSync(join(work, ...JOURNAL.split('/')), JOURNAL_DEPLOY);
+    writeFileSync(join(work, 'deploy.txt'), deployText());
+    writeFileSync(join(work, 'smoke.txt'), smokeText(SMOKE_PASSED()));
+    writeFileSync(join(work, 'summary.md'), '');
+    const env = {
+      ...SUMMARY_ENV,
+      HOME: dir,
+      SUMMARY_DEPLOY_OUTPUT: join(work, 'deploy.txt'),
+      SUMMARY_SMOKE_OUTPUT: join(work, 'smoke.txt'),
+      GITHUB_STEP_SUMMARY: join(work, 'summary.md'),
+    };
+    return fn(work, env, dir);
+  });
+
+const passedStdout = (facts) => [...summaryOut(facts), L('summary passed')].join('\n') + '\n';
+
+test('C30: the command summary in a working directory exits 0 and appends the summary', async () => {
+  await load();
+  await withSummaryDir(async (work, env) => {
+    const { code, stdout, stderr } = await runNode([scriptPath, 'summary'], env, work);
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    assert.equal(stdout, passedStdout(REF_FACTS));
+    const written = readFileSync(join(work, 'summary.md'), 'utf8');
+    assert.equal(written, summaryMarkdown(REF_FACTS));
+    assertNoMarker(stdout, stderr, written);
+  });
+});
+
+// git in the test's own setup, with no user or system config.
+const gitIn = (cwd, home, ...args) =>
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'init.defaultBranch=main', ...args], {
+    cwd,
+    env: { ...baseEnv(), HOME: home, GIT_CONFIG_NOSYSTEM: '1' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+// A git repository where tag v1.5.0 holds the rollback fixture, and the checkout then holds the deploy one.
+const withRollbackRepo = (fn) =>
+  withSummaryDir(async (work, env, dir) => {
+    writeFileSync(join(work, ...JOURNAL.split('/')), JOURNAL_ROLLBACK);
+    gitIn(work, dir, 'init', '-q');
+    gitIn(work, dir, 'add', JOURNAL);
+    gitIn(work, dir, 'commit', '-q', '-m', 'journal');
+    gitIn(work, dir, 'tag', 'v1.5.0');
+    writeFileSync(join(work, ...JOURNAL.split('/')), JOURNAL_DEPLOY);
+    return fn(work, { ...env, SUMMARY_MODE: 'rollback', SUMMARY_ROLLED_BACK_FROM: 'v1.5.0' }, dir);
+  });
+
+test('C30: the command summary for a rollback reads the schema from tag v1.5.0 with git', async () => {
+  await load();
+  await withRollbackRepo(async (work, env) => {
+    const { code, stdout, stderr } = await runNode([scriptPath, 'summary'], env, work);
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    assert.equal(stdout, passedStdout(ROLLBACK_FACTS));
+    assert.ok(stdout.includes(L('summary schema state: 0003_upload_lifecycle')));
+    const written = readFileSync(join(work, 'summary.md'), 'utf8');
+    assert.equal(written, summaryMarkdown(ROLLBACK_FACTS));
+    assertNoMarker(stdout, stderr, written);
+  });
+});
+
+test('C19/C23: the command summary for a rollback to a tag that does not exist names the schema unreadable, and never prints git stderr', async () => {
+  await load();
+  await withRollbackRepo(async (work, env) => {
+    const { code, stdout, stderr } = await runNode([scriptPath, 'summary'], { ...env, SUMMARY_ROLLED_BACK_FROM: 'v9.9.9' }, work);
+    assert.equal(code, 1);
+    assert.equal(stderr, 'northflank-deploy: failed: summary (schema)\n');
+    const facts = { ...ROLLBACK_FACTS, rolledBackFrom: 'v9.9.9', schema: 'unreadable' };
+    assert.equal(stdout, summaryOut(facts).join('\n') + '\n');
+    assert.equal(readFileSync(join(work, 'summary.md'), 'utf8'), summaryMarkdown(facts));
+    assert.doesNotMatch(stdout + stderr, /fatal|invalid|v9\.9\.9:|refs\/tags/);
+  });
+});
+
+test('C30: the command summary with SUMMARY_MODE=zzmark exits 1 with the summary-config line and no marker', async () => {
+  await load();
+  await withSummaryDir(async (work, env) => {
+    const { code, stdout, stderr } = await runNode([scriptPath, 'summary'], { ...env, SUMMARY_MODE: 'zzmark' }, work);
+    assert.equal(code, 1);
+    assert.equal(stderr, 'northflank-deploy: failed: summary-config (SUMMARY_MODE)\n');
+    const facts = { ...REF_FACTS, mode: 'unreadable' };
+    assert.equal(stdout, summaryOut(facts).join('\n') + '\n');
+    const written = readFileSync(join(work, 'summary.md'), 'utf8');
+    assert.equal(written, summaryMarkdown(facts));
+    assertNoMarker(stdout, stderr, written);
+  });
 });

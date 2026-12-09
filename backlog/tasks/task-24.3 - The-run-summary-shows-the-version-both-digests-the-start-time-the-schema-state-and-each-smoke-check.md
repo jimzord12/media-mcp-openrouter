@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:54:21Z'
+updated_date: '2026-12-09T13:57:51Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -305,4 +305,6 @@ TASK-24.5's rollback prints C7's two digest lines, and its checkout holds refs/t
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit d984f5e5f4c11fa3ef482398d268faf3682b2667, 2026-12-09T13:35:21Z.
+
+Task Way: Contract First. Referee Rounds: 1 (green, 914/914; root npm test 1258/1258). Joined work: TASK-24.3-referee dce2f87 (tests b2beaf6, code 3aafbd2). The worktrees started at 8a36663, the commit that records the start, one commit after d984f5e; the code is the same.
 <!-- SECTION:NOTES:END -->
