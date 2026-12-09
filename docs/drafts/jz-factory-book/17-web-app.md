@@ -1,7 +1,7 @@
 ---
 chapter: 17
 title: The Web App
-status: proposed
+status: agreed
 decisions: [D24]
 mockup: https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk
 updated: 2026-12-09
@@ -29,6 +29,15 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | **Agents** | Who is working now? | Each live agent: role, engine and model, state from Herdr, its Step, how long, tokens; **Peek**: the last lines of its pane | |
 | **Decisions** | What was decided without me? | The Manager's decision log: what, where, options, choice, why | |
 | **Findings and costs** | Do the checks pay? | Findings per check (D21), with zero counts; tokens and cost per role and Phase; plain tables | |
+
+### Where Decisions and Findings and costs sit
+
+A phone's bottom bar holds four tabs (Pulse, Needs you, Run map, Agents). A fifth tab, **More**, lists Decisions and Findings and costs (settings later). Shortcuts matter more: Pulse's cost tile opens Findings and costs; "12 decided without you" on Needs you opens Decisions.
+
+- **Decisions:** filter chips (all; Product Questions, the defaults the user can still change; Manager decisions; Blockers answered); one row per decision, newest first: number, where (Phase › Stage), the question in one line, the choice, and "can still change" or "hard to undo"; a tap shows the options, the reason, and for a Product Question a Change button, which becomes new work. Needs you shows what is open now; Decisions is the whole history.
+- **Findings and costs:** run totals (tokens, money, calendar time against the senior-developer estimate); cost by Phase and by role as bars; **check yield** (D21): per check, its runs, how often it found something, its findings and its average tokens, flagging a check with no findings over many runs as a lighter-mode candidate; pauses (usage windows hit, time waiting for the user). It is the screen that tests the pitch: more tokens, much less attention.
+
+Not drawn yet; low risk to draw later.
 
 ### Later (after the two apps)
 

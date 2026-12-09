@@ -204,3 +204,5 @@ D22 = A. The owner asked whether design and brainstorming (Discovery) can run fr
 D23 = A. The Web App: chapter 17, D24 open (reaching it from a phone).
 
 D24 = A (Tailscale). Mockup of Pulse and Needs you published as a private Design canvas.
+
+Decisions and Findings and costs screens described in chapter 17 (not drawn). Roadmap: chapter 18, D25 open.
