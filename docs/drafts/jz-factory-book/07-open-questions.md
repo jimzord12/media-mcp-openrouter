@@ -18,7 +18,7 @@ Each moves into a chapter once decided.
 | Docker for the factory's machine: one image with the package and a pinned toolchain (Node, Claude Code, Herdr, `gh`), isolating unattended agents from the Pi. To weigh: logins kept in volumes, Herdr reached through the container, Playwright's size on ARM64, one container or one per project, and an owner's exception to the version 1 rule (chapter 9). HQ stays the non-AI orchestrator either way | Before slice 3 |
 | The numbers in the Task rules and the Map Check's size limits | Slice 5 |
 | Drawing the Decisions and Findings-and-costs screens (chapter 17) | Slice 4 |
-| The first factory's Machinery Idea Drafts this book absorbs: DRAFT-1 (slots and presets), DRAFT-2 (lanes and targeted runs), DRAFT-3 (Small Change Path), DRAFT-4 (Step Events and a live UI), DRAFT-5 (Local Factory Harness), DRAFT-13 (one-interview black-box factory), in the Media MCP repository's backlog | The owner's call |
+| Closing or archiving the six Machinery Idea Drafts this book absorbs (DRAFT-1, 2, 3, 4, 5 and 13 in the Media MCP repository's backlog; each is already marked absorbed) | The owner's call |
 | Facts to verify: Neon through Vercel's Marketplace; Codex hooks; OpenRouter's free-model limits; a GitHub App's client ID and secret as Better Auth's GitHub sign-in; Herdr's resume after a reboot; which branch a Claude Code cloud session may push to, and which branch HQ pulls | When their slice comes |
 
 Everything else that waits is on the Later list in chapter 9.

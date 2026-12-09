@@ -29,6 +29,8 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | **Decisions** | What was decided without me? | The Manager's decision log: what, where, options, choice, why | |
 | **Findings and costs** | Do the checks pay? | Findings per check (D21), with zero counts; tokens and cost per role and Phase; plain tables | |
 
+The Agents view also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
+
 ### Where Decisions and Findings and costs sit
 
 A phone's bottom bar holds four tabs (Pulse, Needs you, Run map, Agents). A fifth tab, **More**, lists Decisions and Findings and costs (settings later). Shortcuts matter more: Pulse's cost tile opens Findings and costs; "12 decided without you" on Needs you opens Decisions.
@@ -50,7 +52,6 @@ Through **Tailscale**: a private network between the user's phone and the factor
 
 A private mockup of Pulse, Needs you, Run map and Agents (sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; clickable in Play: the Blocker card, the Step beads (round = agent Step, square = machine Step) and each agent's Peek. The owner liked the look on 9 December 2026.
 
-The Agents view also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
 
 ## Why this and not something else
 

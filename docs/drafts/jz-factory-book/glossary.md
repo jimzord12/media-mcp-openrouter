@@ -66,7 +66,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
 | Deploy Approval | In Strict mode, the user's yes before a production deploy |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
-| `jzf next` | Starts the next Release Batch: the next planned batch's Manager if one exists; otherwise the Interviewer for waiting Work Requests, then the Architect, then the new batch's Manager. Refuses while a batch runs. Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
+| `jzf next` | Starts the next Release Batch: the next planned batch's Manager if one exists; otherwise the Interviewer for waiting Work Requests, then the Architect, then the new batch's Manager. Refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
 | Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything |
 | Evaluation Case (kept) | A record of a finding that a check missed and a later one caught, kept to improve the checks |

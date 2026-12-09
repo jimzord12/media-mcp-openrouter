@@ -56,7 +56,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the user | Checks Node, Git, GitHub CLI, Herdr, and that Claude Code is installed and logged in (Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, and the project's Herdr Workspace (from slice 3) | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Herdr, and that Claude Code is installed and logged in (Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then the project's Herdr Workspace (from slice 3) | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
 | Discovery: Interview | The Interviewer, with the user | About 15 questions, more for larger ambitions. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the user accepts or rejects them in groups | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the user | One page: who it is for, the features, what is out, the first release. **The user's yes** (D6) | `product-brief.md` |
