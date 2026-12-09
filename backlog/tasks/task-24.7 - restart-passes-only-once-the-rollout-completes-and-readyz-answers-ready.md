@@ -1,10 +1,10 @@
 ---
 id: TASK-24.7
 title: restart passes only once the rollout completes and /readyz answers ready
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:02:32Z'
+updated_date: '2026-12-09T15:21:13Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -29,4 +29,6 @@ Way: Contract First. Way Signals: 1 yes; 2 yes (production); 3 yes; 4 yes; 5 no.
 
 <!-- SECTION:NOTES:BEGIN -->
 Criterion 2 reworded from 'The operate job' to 'Its own job in release.yml' (the Manager's decision 55).
+
+Task start: commit 8e9671ea0a3aed691ce26d4951d1107a7051f8a9, 2026-12-09T15:21:12Z. The Engineers' worktrees start here too.
 <!-- SECTION:NOTES:END -->
