@@ -3,10 +3,10 @@ id: TASK-24.8
 title: >-
   logs reports error lines, their times and peak memory from since, and names
   its ending
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:17Z'
-updated_date: '2026-12-09T15:30:09Z'
+updated_date: '2026-12-09T15:42:25Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -35,4 +35,6 @@ Way: Contract First. Way Signals: 1 yes (the endings are read by the Release Eng
 Criterion 4 reworded from 'The operate job' to 'Its own job in release.yml' (the Manager's decision 55).
 
 The proofs name tests/northflank-deploy-logs.test.mjs, the Task's own test file (the Manager's decision 56).
+
+Task start: commit 6f4a7cdc973b2dcde558b6b2bd616042bff09aa4, 2026-12-09T15:42:25Z. The Engineers' worktrees start here too.
 <!-- SECTION:NOTES:END -->
