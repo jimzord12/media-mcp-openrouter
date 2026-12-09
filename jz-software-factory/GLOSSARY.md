@@ -37,7 +37,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
 | Step | The smallest Process Element: one piece of work inside a Stage, with no children. |
 | Round | One pass of a Stage that repeats. |
-| the findings fall | A Round finds fewer findings that must be fixed than the Round before it. The findings of the Round's Reviewer, and of the Manager's own examination where the Round has one, count, the same way in each Round. |
+| the findings fall | A Round finds fewer findings that must be fixed than the last Round before it that ended without approval. In Spec Approval and Milestone Map Approval that is always the Round just before. With no such Round, the findings fall. The findings of the Round's Reviewer, and of the Manager's own examination where the Round has one, count, the same way in each Round. |
 | Flow | A named run of Stages that is used as one unit, such as the Milestone Flow. |
 | Handover | The one thing a Process Element hands to the next: what the first produces and the second accepts. |
 | Tunable Value | A number, a limit or a default that someone may want to change. |
