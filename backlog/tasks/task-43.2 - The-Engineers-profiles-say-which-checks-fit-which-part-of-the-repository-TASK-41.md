@@ -3,9 +3,10 @@ id: TASK-43.2
 title: >-
   The Engineers' profiles say which checks fit which part of the repository
   (TASK-41)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09T12:02:21Z'
+updated_date: '2026-12-09T12:31:17Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-43
