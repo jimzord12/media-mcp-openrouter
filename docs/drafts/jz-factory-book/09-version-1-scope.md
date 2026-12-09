@@ -31,7 +31,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Reporting | The four layers of chapter 6 (Codex's layer 3 is not needed while Claude Code is the only engine) |
 | Questions | Product Questions and Blocker Decisions; two modes: **Autopilot** (defaults, never ask) and **Strict** (wait); a Pushover notification for each Blocker Decision; a later answer becomes new work |
 | Web App | One live board: batches, Milestones, Steps, agents and their state, the inbox. No 3D |
-| Measuring | The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo |
+| Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo |
 
 ### Later: after 2 apps
 

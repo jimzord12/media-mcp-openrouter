@@ -22,7 +22,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [12. States](12-states.md) | What state can a Step be in, and what happens after a crash or a usage limit? | Agreed |
 | [13. Roles](13-roles.md) | Who does what, and who talks to the user? | Agreed |
 | [14. Know-how](14-know-how.md) | How does each agent get the right instructions, skills and guides? | Agreed |
-| [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Proposed |
+| [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Agreed |
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 

@@ -39,3 +39,4 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs |
 | Project template | The golden path's starting repository, created by `jzf init` |
 | Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` does deterministically (checks, merge, cleanup, records) |
+| Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included |

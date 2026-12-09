@@ -194,3 +194,5 @@ D17 = A. Roles: chapter 13, D18 open (ten roles: Product Analyst becomes Intervi
 D18 = A. Know-how: chapter 14, D19 open (a context pack per Step, assembled by HQ, or engine discovery).
 
 D19 = A. Delivery flow: chapter 15, D20 open (five Stages, machine Steps).
+
+D20 = B (keep the Manager's Task Examination). D21: the owner proposed that every check records its findings to HQ, so analytics can show which checks pay for their tokens.

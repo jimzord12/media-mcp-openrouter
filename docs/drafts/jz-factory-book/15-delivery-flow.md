@@ -1,8 +1,8 @@
 ---
 chapter: 15
 title: Delivery's Stages and Steps
-status: proposed
-decisions: [D20]
+status: agreed
+decisions: [D20, D21]
 updated: 2026-12-08
 ---
 
@@ -34,6 +34,7 @@ flowchart LR
 | | Milestone Study | Agent | Team lead (+ Scouts) | Misreading the spec |
 | | Task Cutting (with each Task's Way) | Agent | Team lead | A wrong cut |
 | | Task Check | Machine | `jzf` | A cut that breaks the Task rules (count, criteria per Task, a proof named per criterion) |
+| | Task Examination | Agent | Manager | A cut that follows the rules but is wrong in substance: two outcomes in one Task, a proof that cannot show its criterion, a Way that does not fit the risk, a gap in the Milestone |
 | **Build**, per Task | Contract Writing *(Contract First only)* | Agent | Implementer | Interface mistakes |
 | | Contract Examination *(Contract First only)* | Agent | Team lead | A contract that misses the criteria |
 | | Blind Test Writing *(Test First, Contract First)* | Agent | Tester | Tests shaped by the code |
@@ -51,14 +52,16 @@ flowchart LR
 | | Merge and Cleanup (merge, remove worktrees and branches, verify) | Machine | `jzf` | Leftovers |
 | | Records (Evaluation Cases, the Milestone report, results) | Machine | `jzf` from HQ's events | |
 
-About 11 Steps per Milestone plus 2 to 5 per Task, instead of about 33.
+About 12 Steps per Milestone plus 2 to 5 per Task, instead of about 33.
+
+**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination, and the machine checks) records each finding to HQ as it finds it (`jzf finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
 
 ### What changed
 
 | First factory | New | Why |
 |---|---|---|
 | Brief Stage (Start Check, Briefing) | Start Check becomes a machine Step; the Briefing becomes the Team lead's context pack | A handover, not a check |
-| Task Examination by the Manager | **Task Check**, a machine Step against the Task rules | The Manager's context stays small; the rules are checkable. The judgement part moves to the Reviewer and the Examination |
+| Task Examination by the Manager | Kept, after a machine **Task Check** against the Task rules (D20) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
 | After-code Test Writing (Build then Test) | Kept only inside that Way | |
 | Task Check and Commit | Part of Refereeing's finish | `jzf step finish` commits (chapter 6) |
 | Milestone Tidying by the Polisher | Tidy Pass by the Implementer | The Polisher is cut (chapter 13) |
@@ -70,11 +73,11 @@ About 11 Steps per Milestone plus 2 to 5 per Task, instead of about 33.
 
 - **Keep the 8 Stages**: no risk of losing a check, but about 33 ticks per Milestone, most of them handovers.
 - **Cut the Manager's Examination too**, trusting the Reviewer: cheaper, but the Examination is the only Step that reruns the proofs against the final diff.
-- **The risk taken:** without the Manager's Task Examination, a cut that follows the rules but is wrong in substance is caught later, by the Reviewer or the Examination, at a higher cost.
+- **Replace the Manager's Task Examination with the machine check alone** (proposed first, 8 December 2026): one agent Step cheaper per Milestone, but a cut that follows the rules and is wrong in substance would be caught later, at a higher cost. The owner kept it for version 1.
 
 ## Example
 
-Finish Line's Milestone 2, three Tasks, all Test First: 4 Plan Steps, 3 Steps per Task (9), 3 Harden Steps, 2 Review Steps per Round (one Round), 5 Close Steps. 23 ticks, of which 9 are machine Steps that cost no tokens.
+Finish Line's Milestone 2, three Tasks, all Test First: 5 Plan Steps, 3 Steps per Task (9), 3 Harden Steps, 2 Review Steps per Round (one Round), 5 Close Steps. 24 ticks, of which 5 are machine Steps that cost no tokens.
 
 ## For visuals
 
