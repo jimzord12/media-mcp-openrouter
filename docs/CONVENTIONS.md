@@ -27,7 +27,7 @@ Run all three in a new checkout or worktree before the first build, test or comm
 
 A worktree holds committed work only and has no installed dependencies.
 
-- **Set it up first.** In a new worktree, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills).
+- **Set it up first.** In a new worktree, or any other copy of the repository with no installed dependencies that an agent works or runs checks in, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills), before any check runs. A scratch copy that an agent only runs checks in, such as a Proof Walk's or Examine's, needs only the two dependency installs. When it cannot be set up, a check runs only in the pinned form that [A tool runs as the project installs it](#checks-by-part-of-the-repository) gives, or is reported as not run. The mutation runner's scratch copies are not set up: see "Mutation checks" in `.claude/agents/reviewer.md`.
 - **Team leads that run at the same time** each need their own worktree and test database, and take turns with [the Compose smoke test](#commands-that-are-easy-to-get-wrong).
 - **An agent cannot remove the worktree it is standing in.**
 - **A test database for a brief.** A brief for a Reviewer, or for an agent that runs the integration tests, gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, never a production credential.
@@ -63,6 +63,7 @@ The repository holds two packages, each with its own checks, so the checks a pie
 | `shared/` | Everything under `shared/` | From `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` the brief gives. One test file: see [Commands that are easy to get wrong](#commands-that-are-easy-to-get-wrong) |
 
 - **The Node version.** Each part needs the Node version that `engines` in its own `package.json` names; `shared/` asks for a later one than the root.
+- **A tool runs as the project installs it.** A tool the project installs (Biome, oxlint, Vitest, TypeScript, esbuild, any tool in a part's `package.json`) runs through that part's install: at the root a package script, `npm test` or `npm run build`; in `shared/` a package script such as `pnpm run lint`, or `pnpm exec <tool>`. Never by a bare name through `npx`, `pnpm dlx` or `npm exec`: with no local copy they fetch whatever package has that name from the public registry, which runs code nobody chose in a session that can push. In a copy with no installed dependencies, set it up first, as [A new worktree](#a-new-worktree) says; only when it cannot be set up does the tool run by its real package name, scoped where it has one, at the lockfile's exact version, such as `npx --yes @biomejs/biome@<the lockfile's version> check <file>`, or `npx --yes -p typescript@<the lockfile's version> tsc ...` for a binary whose name differs from its package, or else not at all. A tool the project does not install, such as pnpm or skills, runs by its real name at an exact version, as these conventions give it: `npx --yes pnpm@<version>`, `npx --yes skills@1.5.0`.
 - **Each Engineer's profile, the Referee's and the Reviewer's** names the checks of each part that its role runs, and when. A profile can run fewer of a part's checks than this table lists.
 
 ## Commands that are easy to get wrong
@@ -135,7 +136,11 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 | Release work | `shipping-and-launch` |
 
 - Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
-- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
+- **Restoring the installed skills.** To restore them, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`. The restore may rewrite another entry of `skills-lock.json`; undo that change before a commit, with `git checkout -- skills-lock.json` when nothing else in it is meant to change.
+- **Adding an installed skill** is a change to the Machinery, reviewed as [Reviewing a change to agent docs](#reviewing-a-change-to-agent-docs) says. Use the pinned tool, never `skills@latest` or an unpinned `skills`, which can rewrite the whole lock file:
+  - Run `npx --yes skills@1.5.0 add <source> --skill <name> -a claude-code -y`. `--list` in place of `--skill <name>` lists a source's skills.
+  - Check `git diff skills-lock.json`: it must show only the new entry. Add to it by hand the `ref` the source's other entries carry, or the source's release tag, so the restore stays pinned. When they carry none and the source has no release tag, the entry stays without one, and the pull request's description says so. Undo any other changed line, such as the format or another entry.
+  - Run the restore above, which installs the skill in `.agents/skills/<name>/`; undo, as above, any line it changed in other entries, and run the copy step when the restore bullet says it is needed.
 
 ### Agent profiles
 
