@@ -4,7 +4,7 @@ title: release.yml's deploy job runs the deploy script and the smoke step
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T14:07:42Z'
+updated_date: '2026-12-09T14:14:58Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -464,6 +464,10 @@ New tests, one or more per clause:
 Team lead's notes on approval:
 - Decision 4 is settled: the precheck stays in the `deploy` and `smoke` jobs only, and `validate` is unchanged. Criterion 3 asks for the refusal before any Northflank call, which the precheck gives; a version image pushed and attested by a run that then refuses deploys nothing, and changing `validate` would reopen Milestone 1's D6 and put a secret's boolean in the job every dispatched run passes through.
 - TASK-24.5 adds the rollback job's smoke and summary steps; its contract amends S7's count and paths.
+
+**Clarifications by the Team lead, 2026-12-09, after Blind Test Writing:**
+- A10 (C14e): the five token-named keys are required at their paths, as S4 and S5 already require; no other token-named key is allowed.
+- A11 (C32, C34): when `deps.err` is not a function, nothing is printed at all (nothing to `out` either). When `err` throws while printing a failure line, the result is `ok: false` and the code 1; which step the result names is not fixed.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
