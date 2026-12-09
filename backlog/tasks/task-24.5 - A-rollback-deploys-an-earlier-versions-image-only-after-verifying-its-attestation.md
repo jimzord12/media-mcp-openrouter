@@ -3,9 +3,10 @@ id: TASK-24.5
 title: >-
   A rollback deploys an earlier version's image only after verifying its
   attestation
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
+updated_date: '2026-12-09T14:18:29Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -27,3 +28,9 @@ Way: Contract First. Way Signals: 1 yes (the verification command is Milestone 1
 - [ ] #3 After verification: the read calls, the previous digest, the patch and resume and rollout as in deploy, with no checks, build or migration call. Proof: the same test, the call list
 - [ ] #4 The rollback job runs the script and the smoke step with checks full and persist_from the version rolled back to, keeping only contents, packages and attestations read. Proof: tests/release-workflow.test.mjs
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 31d18ccb670ebd1ee19e2ade2407a0446709a0fb, 2026-12-09T14:18:29Z. The Engineers' worktrees start here too.
+<!-- SECTION:NOTES:END -->
