@@ -24,6 +24,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [14. Know-how](14-know-how.md) | How does each agent get the right instructions, skills and guides? | Agreed |
 | [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Agreed |
 | [16. The other Phases' Stages](16-other-phases-flow.md) | What happens in Discovery, Planning, Release and Feedback, Step by Step? | Agreed |
+| [17. The Web App](17-web-app.md) | What does the user see, and how do they reach it? | Proposed |
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 

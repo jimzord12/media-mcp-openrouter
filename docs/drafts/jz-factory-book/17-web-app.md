@@ -1,0 +1,47 @@
+---
+chapter: 17
+title: The Web App
+status: proposed
+decisions: [D24]
+updated: 2026-12-09
+---
+
+# 17. The Web App
+
+## The problem
+
+The user is not at a monitor; they are walking, or doing something else. They need to know in seconds: is the run moving, does it need me, what did it cost, and is it on track. Version 1 has one rule from chapter 9: **one clear live board, no 3D yet**. The ultra-visual version (animations, diagrams, 3D) comes after the two apps, built on the same data.
+
+## How it works
+
+The Web App is served by HQ and reads only HQ's API: the state built from events (chapter 12), live through a WebSocket. It writes only through HQ too: answering a Blocker is an event, like everything else.
+
+**Mobile first.** Every view works one-handed on a phone; the desktop gets more columns, not more features.
+
+### Version 1's views
+
+| View | Answers | Shows | Writes |
+|---|---|---|---|
+| **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today | |
+| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; a box for demo comments | Answers, comments |
+| **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, engine, time, tokens, commit and findings | |
+| **Agents** | Who is working now? | Each live agent: role, engine and model, state from Herdr, its Step, how long, tokens; **Peek**: the last lines of its pane | |
+| **Decisions** | What was decided without me? | The Manager's decision log: what, where, options, choice, why | |
+| **Findings and costs** | Do the checks pay? | Findings per check (D21), with zero counts; tokens and cost per role and Phase; plain tables | |
+
+### Later (after the two apps)
+
+Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 3D, several projects at once, analytics dashboards.
+
+## Why this and not something else
+
+- **A read-only board, answering in chat**: simpler, but the user would need a second tool to answer a Blocker, and answers would not be events.
+- **The ultra-visual version first**: the owner's wish, but it would be designed before the data is proven, and redrawn.
+
+## Example
+
+On a walk, a Pushover arrives: "Finish Line needs you: 1 decision". The user opens Pulse (amber: waiting for you), taps Needs you, reads the Blocker (the GitHub App needs a production callback URL the agent cannot set), sets it in GitHub, taps "Done". The run continues; Pulse turns blue.
+
+## For visuals
+
+- The Pulse view as a large coloured ring with one word in it, the Run map as bead tracks under it.

@@ -200,3 +200,5 @@ D20 = B (keep the Manager's Task Examination). D21: the owner proposed that ever
 The other Phases' Stages: chapter 16, D22 open.
 
 D22 = A. The owner asked whether design and brainstorming (Discovery) can run from the Claude app on a phone, Claude only, in version 1: they think better while walking, and find the Claude apps better than the CLIs for brainstorming. D23 open.
+
+D23 = A. The Web App: chapter 17, D24 open (reaching it from a phone).

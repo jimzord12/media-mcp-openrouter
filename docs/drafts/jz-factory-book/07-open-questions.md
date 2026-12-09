@@ -16,7 +16,7 @@ Each moves into a chapter once decided.
 | Budgets and usage windows | A run will hit a plan limit, pause and must resume by itself |
 | The golden path: which stack and which providers | Next subject after the version 1 scope |
 | Measuring the promise | Version 1: the two apps of chapter 9 are the benchmark |
-| The Web App | Version 1: one live board (chapter 9); its layout is open |
+| The Web App | Proposed in chapter 17; access from a phone is D24 |
 | Codex hooks | After version 1 (chapter 9) |
 | Moving to option B | After version 1 (chapter 9) |
 | Public product repositories | After version 1 (chapter 9) |

@@ -44,7 +44,7 @@ How they talk:
 - **Herdr to HQ:** Herdr's socket events (an agent became busy, blocked or done).
 - **HQ to the Web App:** a WebSocket stream of events.
 - **Agents to Git:** one commit and push per Step, through `jzf` (chapter 6).
-- **HQ from Git:** HQ rebuilds its state from the event log in Git (chapter 5).
+- **HQ from Git:** HQ rebuilds its state from the event log in Git (chapter 5), and pulls every few minutes to take in events committed elsewhere, such as a Discovery run in a Claude Code cloud session (D23).
 
 Who drives the flow (D2): **an agent, for now.** The Manager agent reads HQ's state and starts the other agents through Herdr. Later, HQ itself may start each Step's agent.
 

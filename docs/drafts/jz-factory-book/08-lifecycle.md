@@ -41,6 +41,8 @@ flowchart LR
 | 7 | Delivery | Team leads, Engineers | Milestone by Milestone, Step by Step (chapters 4 to 6) | Merged Milestones |
 | 8 | Release | Release role | Deploys to the target set up in Stage 4, runs the smoke checks | A live version |
 
+**Discovery from a phone (D23).** The first sitting can run in a Claude Code cloud session in the Claude app (Claude only in version 1), so the user can think while walking. There, `jzf` runs **detached**: it appends events to the log and commits and pushes each Interview Round; HQ on the factory's machine pulls from Git every few minutes and catches up. This works because Git is the truth (D3). The Web App sees each Round when it is pushed, not live. The cloud environment needs the factory package installed once, by a setup script: one Owner Setup item.
+
 **The second sitting.** The walking skeleton is the core, most important slice: ugly is fine, but functional and deployed. Deploying it surfaces the problems that would otherwise come late: GitHub settings and rulesets, provider settings an agent misses. Those often need the user. So the user is told, at the end of the first sitting, to expect a short second sitting during the walking skeleton. The agent predicts it from its **Provider Notes** (chapter 9): a provider the factory has used and recorded recently means few surprises; one it has no notes on means a second sitting is likely.
 
 Questions during the unattended part go one of two ways:
