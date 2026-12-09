@@ -105,14 +105,14 @@ Proof Walk, Milestone 2 (TASK-24, Deploy script). Synthetic data only; no Northf
 
 == P11 logs: logs reads from since, prints only counts, times and memory percent, and ends passed, errors found or watch could not run
   note: the command always waits 15 real minutes and has no setting to shorten it, so the log watch is shown through the exported main(['logs']) with the real fetch against a local stand-in and an injected clock; the command itself is run once, for a since in the future
-  saw:  only info and warn lines (and an error line before since) -> exit 0, lines: watch window: 2026-12-09T11:30:00.000Z to 2026-12-09T12:15:00.000Z | read logs: HTTP 200, pages 1, lines 2 | lines outside window: 1 | read memory: HTTP 200, points 2 | error lines: 0 | peak memory: 63.5 % | logs passed
+  saw:  only info and warn lines (and an error line before since) -> exit 0, lines: watch window: 2026-12-09T11:30:00.000Z to 2026-12-09T12:15:00.000Z | read logs: HTTP 200, pages 2, lines 2 | lines outside window: 1 | read memory: HTTP 200, points 2 | error lines: 0 | peak memory: 63.5 % | logs passed
   ok    exit 0 and "logs passed"
   ok    the error line before since is counted outside the window, not as an error
   ok    the window starts at since and ends 15 minutes after the watch started
   ok    the logs are read only after the 15-minute wait
   ok    the peak memory is printed in percent
   ok    the step summary names the ending
-  saw:  two error lines -> exit 2, lines: watch window: 2026-12-09T11:30:00.000Z to 2026-12-09T12:15:00.000Z | read logs: HTTP 200, pages 1, lines 4 | lines outside window: 1 | read memory: HTTP 200, points 2 | error lines: 2 | error line at 2026-12-09T11:40:00.250Z | error line at 2026-12-09T11:41:00Z | peak memory: 63.5 % | failed: logs (errors found)
+  saw:  two error lines -> exit 2, lines: watch window: 2026-12-09T11:30:00.000Z to 2026-12-09T12:15:00.000Z | read logs: HTTP 200, pages 2, lines 4 | lines outside window: 1 | read memory: HTTP 200, points 2 | error lines: 2 | error line at 2026-12-09T11:40:00.250Z | error line at 2026-12-09T11:41:00Z | peak memory: 63.5 % | failed: logs (errors found)
   ok    exit 2 and "errors found"
   ok    it prints the count and the time of each error line, and no line's text
   saw:  the logs call answering 500 -> exit 1, "northflank-deploy: failed: read-logs (HTTP 500); watch could not run"

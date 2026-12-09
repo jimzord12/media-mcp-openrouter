@@ -34,7 +34,7 @@ on:
   push:
     branches: ['batch/**']
   # The run's ref is the version tag, so there is no version input. Each input reaches a step
-  # only through env, and only in the validation step.
+  # only through env, and only after that job's validation step.
   workflow_dispatch:
     inputs:
       mode:

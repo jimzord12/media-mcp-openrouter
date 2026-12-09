@@ -126,6 +126,10 @@ const rej = (error) => ({ reject: error });
 const thr = (error) => ({ throwSync: error });
 const REF_PAGE = () => page(REF_LINES());
 const ERRORS_PAGE = () => page([...REF_LINES(), ...ERR_LINES()]);
+// The page that ends a walk: a short page is no end, so each walk ends on a GET that brings no new line.
+const END_PAGE = () => page([]);
+const REF_PAGES = () => [REF_PAGE(), END_PAGE()];
+const ERRORS_PAGES = () => [ERRORS_PAGE(), END_PAGE()];
 
 // Every answer: every property read is recorded, besides status and then; text() calls are counted.
 const recordingAnswer = (spec, record) => {
@@ -159,7 +163,7 @@ const recordingAnswer = (spec, record) => {
 // C77's mock deps: one ordered log for fetch, sleep, appendFile, out and err. The log pages are given in
 // sequence (a GET past the list gets a 404); the metrics URL gets `metrics`. The C10 clock, a variant
 // `advance`, or a `now` factory. appendFile records and resolves, or rejects, throws, or resolves to a value.
-const makeDeps = ({ pages = [REF_PAGE()], metricsAnswer = metrics(), base = BASE, advance = (ms) => ms, makeNow, append = 'ok' } = {}) => {
+const makeDeps = ({ pages = REF_PAGES(),metricsAnswer = metrics(), base = BASE, advance = (ms) => ms, makeNow, append = 'ok' } = {}) => {
   const log = [];
   const answers = [];
   const state = { t: T0, runaway: false, pageIndex: 0 };
@@ -395,7 +399,7 @@ test('C67 (C12): STEPS ends with logs-config, read-logs, read-metrics and logs, 
 
 const PASS_OUT = [
   WINDOW_LINE,
-  L('read logs: HTTP 200, pages 1, lines 3'),
+  L('read logs: HTTP 200, pages 2, lines 3'),
   L('lines outside window: 0'),
   L('read memory: HTTP 200, points 3'),
   L('error lines: 0'),
@@ -403,12 +407,13 @@ const PASS_OUT = [
   L('logs passed'),
 ];
 const PASS_TEXT =
-  '## Log watch\n\n- Window: `2027-01-15T07:00:00.000Z` to `2027-01-15T08:15:00.000Z`\n- Log pages read: 1, lines: 3\n- Lines outside window: 0\n- Memory points read: 3\n- Error lines: 0\n- Peak memory: 37.4 %\n- Ending: passed\n';
+  '## Log watch\n\n- Window: `2027-01-15T07:00:00.000Z` to `2027-01-15T08:15:00.000Z`\n- Log pages read: 2, lines: 3\n- Lines outside window: 0\n- Memory points read: 3\n- Error lines: 0\n- Peak memory: 37.4 %\n- Ending: passed\n';
 const PASS_LOG = [
   O(`watch window: ${S_ISO} to ${E_ISO}`),
   S(900000),
   F(logsUrl()),
-  O('read logs: HTTP 200, pages 1, lines 3'),
+  F(logsUrl(at(7, 12))),
+  O('read logs: HTTP 200, pages 2, lines 3'),
   O('lines outside window: 0'),
   F(metricsUrl()),
   O('read memory: HTTP 200, points 3'),
@@ -440,6 +445,7 @@ test('C70/C77 reference passed: the exact query URLs of the logs and metrics GET
     r.fetches().map((e) => e.url),
     [
       'https://zzmark-origin-6.example/v1/projects/zzmark-project-2/services/zzmark-service-3/logs?type=runtime&startTime=2027-01-15T07%3A00%3A00.000Z&endTime=2027-01-15T08%3A15%3A00.000Z&lineLimit=1000&direction=forward',
+      'https://zzmark-origin-6.example/v1/projects/zzmark-project-2/services/zzmark-service-3/logs?type=runtime&startTime=2027-01-15T07%3A12%3A00.000Z&endTime=2027-01-15T08%3A15%3A00.000Z&lineLimit=1000&direction=forward',
       'https://zzmark-origin-6.example/v1/projects/zzmark-project-2/services/zzmark-service-3/metrics?queryType=range&metricTypes=memory&startTime=2027-01-15T07%3A00%3A00.000Z&endTime=2027-01-15T08%3A15%3A00.000Z',
     ],
   );
@@ -468,14 +474,14 @@ test('C5/C77 reference passed: each request times out at 30000 ms', async () => 
   } finally {
     AbortSignal.timeout = original;
   }
-  assert.deepEqual(timeouts, [30000, 30000]);
+  assert.deepEqual(timeouts, [30000, 30000, 30000]);
 });
 
 const ERRORS_TEXT =
-  '## Log watch\n\n- Window: `2027-01-15T07:00:00.000Z` to `2027-01-15T08:15:00.000Z`\n- Log pages read: 1, lines: 5\n- Lines outside window: 0\n- Memory points read: 3\n- Error lines: 2\n- Error line at: `2027-01-15T07:30:00.123456789Z`\n- Error line at: `2027-01-15T07:31:00Z`\n- Peak memory: 37.4 %\n- Ending: errors found\n';
+  '## Log watch\n\n- Window: `2027-01-15T07:00:00.000Z` to `2027-01-15T08:15:00.000Z`\n- Log pages read: 2, lines: 5\n- Lines outside window: 0\n- Memory points read: 3\n- Error lines: 2\n- Error line at: `2027-01-15T07:30:00.123456789Z`\n- Error line at: `2027-01-15T07:31:00Z`\n- Peak memory: 37.4 %\n- Ending: errors found\n';
 const ERRORS_OUT = [
   WINDOW_LINE,
-  L('read logs: HTTP 200, pages 1, lines 5'),
+  L('read logs: HTTP 200, pages 2, lines 5'),
   L('lines outside window: 0'),
   L('read memory: HTTP 200, points 3'),
   L('error lines: 2'),
@@ -486,7 +492,7 @@ const ERRORS_OUT = [
 
 test('C70/C74/C75/C76/C77 reference errors found: two error lines, their times, no text, exit 2, the summary before the failure line', async () => {
   const m = await load();
-  const r = await run(m, { pages: [ERRORS_PAGE()] });
+  const r = await run(m, { pages: ERRORS_PAGES() });
   assert.deepEqual(r.result, ERRORS_FOUND);
   assert.equal(r.code, 2);
   assert.deepEqual(r.outLines(), ERRORS_OUT);
@@ -497,6 +503,7 @@ test('C70/C74/C75/C76/C77 reference errors found: two error lines, their times, 
     O(`watch window: ${S_ISO} to ${E_ISO}`),
     S(900000),
     F(logsUrl()),
+    F(logsUrl(at(7, 31))),
     ...ERRORS_OUT.slice(1, 3).map((text) => ({ type: 'out', line: text })),
     F(metricsUrl()),
     ...ERRORS_OUT.slice(3).map((text) => ({ type: 'out', line: text })),
@@ -538,7 +545,7 @@ test('C70/C76 the append is awaited: the final line comes only after appendFile 
 test('C76 summary 1: errors found survives a missing or invalid GITHUB_STEP_SUMMARY (unset, empty, a newline, 4097 characters)', async () => {
   const m = await load();
   for (const value of [UNSET, '', 'a\nb', 'x'.repeat(4097)]) {
-    const r = await run(m, { pages: [ERRORS_PAGE()], env: envWith({ GITHUB_STEP_SUMMARY: value }) });
+    const r = await run(m, { pages: ERRORS_PAGES(), env: envWith({ GITHUB_STEP_SUMMARY: value }) });
     assert.deepEqual(r.result, { ...ERRORS_FOUND, summaryWritten: false });
     assert.equal(r.code, 2);
     assert.deepEqual(r.appends(), []);
@@ -551,7 +558,7 @@ test('C76 summary 1: errors found survives a missing or invalid GITHUB_STEP_SUMM
 test('C76 summary 2: errors found survives an appendFile that rejects or throws synchronously', async () => {
   const m = await load();
   for (const append of ['reject', 'throw']) {
-    const r = await run(m, { pages: [ERRORS_PAGE()], append });
+    const r = await run(m, { pages: ERRORS_PAGES(), append });
     assert.deepEqual(r.result, { ...ERRORS_FOUND, summaryWritten: false }, append);
     assert.equal(r.code, 2);
     assert.equal(r.appends().length, 1, 'the append is never retried');
@@ -596,8 +603,8 @@ test('C76 summary 4: could not run is written too: a logs GET answering 500, and
   assertLog(r1, [O(`watch window: ${S_ISO} to ${E_ISO}`), S(), F(logsUrl()), A(r1.appends()[0].text), ERR(failLine('read-logs', 'HTTP 500'))]);
   const body = structuredClone(METRICS);
   body.data.memory.metricInfo.metricUnit = 'bytes';
-  const r2 = await expectCouldNotRun(m, { pages: [page([line('2027-01-15T07:10:00Z', { level: 50 })])], metricsAnswer: metrics(body) }, 'read-metrics', 'unit');
-  assert.equal(r2.appends()[0].text, summaryText({ pages: 1, lines: 1, outside: 0, ending: 'watch could not run (read-metrics: unit)' }));
+  const r2 = await expectCouldNotRun(m, { pages: [page([line('2027-01-15T07:10:00Z', { level: 50 })]), END_PAGE()], metricsAnswer: metrics(body) }, 'read-metrics', 'unit');
+  assert.equal(r2.appends()[0].text, summaryText({ pages: 2, lines: 1, outside: 0, ending: 'watch could not run (read-metrics: unit)' }));
 });
 
 test('C76 summary 5: a config failure is written: LOGS_SINCE in the future gives the heading and the ending, no sleep, no fetch', async () => {
@@ -636,18 +643,19 @@ test('C69/C77 window 2: LOGS_SINCE with nine fraction digits gives startTime tru
   assert.deepEqual(r.result, PASSED);
   assert.equal(r.fetches()[0].url, logsUrl(since));
   assert.ok(r.fetches()[0].url.includes('startTime=2027-01-15T07%3A00%3A00.123Z&'));
-  assert.equal(r.fetches()[1].url, metricsUrl(since));
+  assert.equal(r.fetches()[2].url, metricsUrl(since));
   assert.equal(r.outLines()[0], L(`watch window: 2027-01-15T07:00:00.123Z to ${E_ISO}`));
 });
 
 test('C69/C77 window 3: LOGS_SINCE equal to t0 is accepted', async () => {
   const m = await load();
-  const r = await run(m, { env: envWith({ LOGS_SINCE: '2027-01-15T08:00:00Z' }), pages: [page([line('2027-01-15T08:05:00Z', { level: 30 })])] });
+  const r = await run(m, { env: envWith({ LOGS_SINCE: '2027-01-15T08:00:00Z' }), pages: [page([line('2027-01-15T08:05:00Z', { level: 30 })]), END_PAGE()] });
   assert.deepEqual(r.result, PASSED);
   assert.equal(r.outLines()[0], L(`watch window: 2027-01-15T08:00:00.000Z to ${E_ISO}`));
   assert.equal(r.fetches()[0].url, logsUrl(T0));
-  assert.equal(r.fetches()[1].url, metricsUrl(T0));
-  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 1, lines 1')));
+  assert.equal(r.fetches()[1].url, logsUrl(at(8, 5)));
+  assert.equal(r.fetches()[2].url, metricsUrl(T0));
+  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 2, lines 1')));
 });
 
 test('C70/C77 window 4: a sleep that wakes 1000 ms early is followed by a sleep of the rest, and the reads come after it', async () => {
@@ -709,14 +717,14 @@ test('C71/C77 walk 1: two pages with a repeat: page 2 starts at the last line\'s
   ];
   const page1 = [...filler(997, at(7, 10)), ...last];
   const page2 = [...last, line('2027-01-15T07:41:00Z', { level: 30 }), line('2027-01-15T07:42:00Z', { level: 30 })];
-  const r = await run(m, { pages: [page(page1), page(page2)] });
+  const r = await run(m, { pages: [page(page1), page(page2), END_PAGE()] });
   assert.deepEqual(r.result, ERRORS_FOUND);
   assert.deepEqual(
     r.fetches().map((e) => e.url),
-    [logsUrl(), logsUrl(at(7, 40, 0, 500)), metricsUrl()],
+    [logsUrl(), logsUrl(at(7, 40, 0, 500)), logsUrl(at(7, 42)), metricsUrl()],
   );
   assert.ok(r.fetches()[1].url.includes('startTime=2027-01-15T07%3A40%3A00.500Z&'));
-  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 2, lines 1002')));
+  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 3, lines 1002')));
   assert.ok(r.outLines().includes(L('error lines: 1')));
   assert.ok(r.outLines().includes(L('error line at 2027-01-15T07:40:00.5Z')));
 });
@@ -727,10 +735,10 @@ test('C71/C77 walk 2: a repeat within the same millisecond is counted once', asy
   const lastLine = line('2027-01-15T07:40:00.5004Z', { level: 30 });
   const page1 = [...filler(998, at(7, 10)), x, lastLine];
   const page2 = [x, lastLine, line('2027-01-15T07:41:00Z', { level: 30 })];
-  const r = await run(m, { pages: [page(page1), page(page2)] });
+  const r = await run(m, { pages: [page(page1), page(page2), END_PAGE()] });
   assert.deepEqual(r.result, ERRORS_FOUND);
   assert.ok(r.fetches()[1].url.includes('startTime=2027-01-15T07%3A40%3A00.500Z&'));
-  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 2, lines 1001')));
+  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 3, lines 1001')));
   assert.deepEqual(
     r.outLines().filter((text) => text.startsWith(L('error line'))),
     [L('error lines: 1'), L('error line at 2027-01-15T07:40:00.5001Z')],
@@ -745,7 +753,7 @@ test('C71/C77 walk 3: a full page all at the since instant cannot move forward: 
   assertLog(r, [O(`watch window: ${S_ISO} to ${E_ISO}`), S(), F(logsUrl()), A(r.appends()[0].text), ERR(failLine('read-logs', 'pages'))]);
 });
 
-test('C71/C77 walk 4: 20 full pages fail read-logs (pages) after the 20th GET; 19 full pages and a 20th of 5 lines pass', async () => {
+test('C71/C77 walk 4: 20 full pages fail read-logs (pages) after the 20th GET; 18 full pages, a 19th of 5 lines and an empty 20th pass; 19 full pages and a 20th of 5 lines fail', async () => {
   const m = await load();
   const fullPages = (count) =>
     Array.from({ length: count }, (_, k) => {
@@ -760,11 +768,14 @@ test('C71/C77 walk 4: 20 full pages fail read-logs (pages) after the 20th GET; 1
     r1.fetches().map((e) => e.url),
     Array.from({ length: 20 }, (_, k) => logsUrl(SINCE_MS + k * 1000)),
   );
-  const tail = page(Array.from({ length: 5 }, (_, i) => line(iso(SINCE_MS + 19000 + i), { level: 30 })));
-  const r2 = await run(m, { pages: [...fullPages(19), tail] });
+  const tail = (startMs) => page(Array.from({ length: 5 }, (_, i) => line(iso(startMs + i), { level: 30 })));
+  const r2 = await run(m, { pages: [...fullPages(18), tail(SINCE_MS + 18000), END_PAGE()] });
   assert.deepEqual(r2.result, PASSED);
   assert.equal(r2.fetches().length, 21);
-  assert.ok(r2.outLines().includes(L('read logs: HTTP 200, pages 20, lines 19005')), r2.outLines().join('\n'));
+  assert.ok(r2.outLines().includes(L('read logs: HTTP 200, pages 20, lines 18005')), r2.outLines().join('\n'));
+  // A 20th page that brings new lines leaves the end unconfirmed within the cap.
+  const r3 = await expectReadLogsFailure(m, [...fullPages(19), tail(SINCE_MS + 19000)], 'pages');
+  assert.equal(r3.fetches().length, 20, 'not exactly 20 GETs');
 });
 
 test('C71/C77 walk 5: an empty page passes with pages 1, lines 0, outside 0, error lines 0', async () => {
@@ -786,9 +797,9 @@ test('C71/C77 walk 6: two identical lines from different containers are both cou
   const m = await load();
   const a = line('2027-01-15T07:20:00Z', { level: 50 }, 'zzmark-container-73');
   const b = { ...a, containerId: 'zzmark-container-74' };
-  const r = await run(m, { pages: [page([a, b])] });
+  const r = await run(m, { pages: [page([a, b]), END_PAGE()] });
   assert.deepEqual(r.result, ERRORS_FOUND);
-  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 1, lines 2')));
+  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 2, lines 2')));
   assert.ok(r.outLines().includes(L('error lines: 2')));
 });
 
@@ -817,7 +828,7 @@ test('C71/C77 walk 7: lines outside the window are skipped and counted, never as
   assert.equal(r1.appends()[0].text, summaryText({ pages: 1, lines: 1, outside: 2, points: 3, errors: [], peak: '37.4', ending: 'passed' }));
   const all = [...r1.outLines(), ...r1.errLines(), r1.appends()[0].text].join('\n');
   assert.ok(!all.includes('06:59:59') && !all.includes('08:15:00.001'), 'an outside line\'s ts is printed or written');
-  const r2 = await run(m, { pages: [page([line('2027-01-15T07:00:00Z', { level: 50 }), line('2027-01-15T08:15:00Z', { level: 50 })])] });
+  const r2 = await run(m, { pages: [page([line('2027-01-15T07:00:00Z', { level: 50 }), line('2027-01-15T08:15:00Z', { level: 50 })]), END_PAGE()] });
   assert.deepEqual(r2.result, ERRORS_FOUND);
   assert.ok(r2.outLines().includes(L('lines outside window: 0')));
   assert.ok(r2.outLines().includes(L('error lines: 2')));
@@ -859,7 +870,42 @@ test('C71/C77 walk 10: a full page wholly before since cannot move forward: read
   assert.equal(r.fetches().length, 1);
 });
 
-// --- C71 / C72 / C77. Read failures (criterion 3) ---------------------------------------------------------
+test('Review walk 11: an API that answers at most 500 lines a page: a short page is no end, the error line at 600 is found', async () => {
+  const m = await load();
+  // 700 lines a second apart from 07:10, the 600th an error line; each page is what such an API
+  // answers from its startTime: at most 500 lines at or after it.
+  const entries = Array.from({ length: 700 }, (_, i) => line(iso(at(7, 10) + i * 1000), { level: i === 599 ? 50 : 30 }));
+  const r = await run(m, { pages: [page(entries.slice(0, 500)), page(entries.slice(499)), page(entries.slice(699))] });
+  assert.deepEqual(r.result, ERRORS_FOUND);
+  assert.equal(r.code, 2);
+  assert.deepEqual(
+    r.fetches().map((e) => e.url),
+    [logsUrl(), logsUrl(at(7, 10) + 499 * 1000), logsUrl(at(7, 10) + 699 * 1000), metricsUrl()],
+  );
+  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 3, lines 700')), r.outLines().join('\n'));
+  assert.ok(r.outLines().includes(L('error lines: 1')));
+  assert.ok(r.outLines().includes(L(`error line at ${iso(at(7, 10) + 599 * 1000)}`)));
+});
+
+test('Review walk 12: a short page whose last line is at its start asks again from the same start and ends when nothing new comes', async () => {
+  const m = await load();
+  const a = line('2027-01-15T07:00:00Z', { level: 30 });
+  const b = line('2027-01-15T07:00:00Z', { level: 50 });
+  // The API answers one line at the since instant, then the next one, then only repeats.
+  const r = await run(m, { pages: [page([a]), page([a, b]), page([a, b])] });
+  assert.deepEqual(r.result, ERRORS_FOUND);
+  assert.deepEqual(
+    r.fetches().map((e) => e.url),
+    [logsUrl(), logsUrl(), logsUrl(), metricsUrl()],
+  );
+  assert.ok(r.outLines().includes(L('read logs: HTTP 200, pages 3, lines 2')));
+  // One that keeps bringing a new line at the same instant ends at the page cap: read-logs (pages).
+  const same = Array.from({ length: 20 }, (_, k) => page([line('2027-01-15T07:00:00Z', { level: 30, k })]));
+  const r2 = await expectReadLogsFailure(m, same, 'pages');
+  assert.equal(r2.fetches().length, 20);
+});
+
+// --- C71 / C72 / C77. Read failures (criterion 3)---------------------------------------------------------
 
 test('C71/C77 read-logs: a logs GET answering 401, 404 or 500 fails read-logs (HTTP <n>)', async () => {
   const m = await load();
@@ -921,12 +967,12 @@ const metricsWith = (edit) => {
 };
 const ONE_ERROR_PAGE = () => page([line('2027-01-15T07:10:00Z', { level: 50 })]);
 const expectMetricsFailure = async (m, metricsAnswer, detail) => {
-  const r = await expectCouldNotRun(m, { pages: [ONE_ERROR_PAGE()], metricsAnswer }, 'read-metrics', detail);
+  const r = await expectCouldNotRun(m, { pages: [ONE_ERROR_PAGE(), END_PAGE()], metricsAnswer }, 'read-metrics', detail);
   assert.deepEqual(
     r.fetches().map((e) => e.url),
-    [logsUrl(), metricsUrl()],
+    [logsUrl(), logsUrl(at(7, 10)), metricsUrl()],
   );
-  assert.deepEqual(r.outLines(), [WINDOW_LINE, L('read logs: HTTP 200, pages 1, lines 1'), L('lines outside window: 0')]);
+  assert.deepEqual(r.outLines(), [WINDOW_LINE, L('read logs: HTTP 200, pages 2, lines 1'), L('lines outside window: 0')]);
   return r;
 };
 
@@ -1084,7 +1130,7 @@ test('C69/C77 config: with NORTHFLANK_API_URL unset, or empty, every URL starts 
     assert.deepEqual(r.result, PASSED);
     assert.deepEqual(
       r.fetches().map((e) => e.url),
-      [logsUrl(SINCE_MS, DEFAULT_BASE), metricsUrl(SINCE_MS, DEFAULT_BASE)],
+      [logsUrl(SINCE_MS, DEFAULT_BASE), logsUrl(at(7, 12), DEFAULT_BASE), metricsUrl(SINCE_MS, DEFAULT_BASE)],
     );
     for (const e of r.fetches()) assert.ok(e.url.startsWith(DEFAULT_BASE + '/projects/'));
   }
@@ -1175,7 +1221,7 @@ for (const member of ['fetch', 'now', 'sleep', 'appendFile', 'out', 'err']) {
 test("C67/C75/C77 main: main(['logs']) resolves to 0 when passed, 2 on errors found and 1 when the watch could not run", async () => {
   const m = await load();
   assert.equal(await m.main(['logs'], { ...ENV }, makeDeps().deps), 0);
-  assert.equal(await m.main(['logs'], { ...ENV }, makeDeps({ pages: [ERRORS_PAGE()] }).deps), 2);
+  assert.equal(await m.main(['logs'], { ...ENV }, makeDeps({ pages: ERRORS_PAGES() }).deps), 2);
   assert.equal(await m.main(['logs'], { ...ENV }, makeDeps({ pages: [res(500)] }).deps), 1);
   assert.equal(await m.main(['logs'], envWith({ LOGS_SINCE: UNSET }), makeDeps().deps), 1);
 });

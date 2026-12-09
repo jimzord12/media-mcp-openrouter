@@ -1477,8 +1477,9 @@ function isLogEntry(entry) {
 }
 
 // The log walk (C71): runtime log pages forward from since to end, each line counted once by its
-// key, lines outside the window skipped and counted apart. Returns the counts and the times of the
-// error lines, or the failure. No request is retried.
+// key, lines outside the window skipped and counted apart, until a page brings no new line inside
+// the window. Returns the counts and the times of the error lines, or the failure. No request is
+// retried.
 async function readLogs(config, end, deps) {
   const { apiUrl, projectId, serviceId, sinceMs } = config;
   const logsUrl = `${apiUrl}/projects/${projectId}/services/${serviceId}/logs`;
@@ -1503,6 +1504,7 @@ async function readLogs(config, end, deps) {
     const instants = data.map((entry) => isoMs(entry.ts));
     if (instants.some((ms, i) => i > 0 && ms < instants[i - 1])) return fail('read-logs', 'body');
 
+    let fresh = 0;
     data.forEach((entry, i) => {
       const key = JSON.stringify([entry.ts, entry.containerId, entry.log]);
       if (seen.has(key)) return;
@@ -1511,16 +1513,27 @@ async function readLogs(config, end, deps) {
         outside += 1;
         return;
       }
+      fresh += 1;
       lines += 1;
       if (isErrorLine(entry.log)) errors.push(entry.ts);
     });
 
-    if (data.length < LOG_LINE_LIMIT) break;
+    // The API may answer fewer lines than lineLimit while more exist, so a short page is no end: a
+    // short page ends the walk only when it brings no new line inside the window (empty, only
+    // repeats, or only lines outside it).
+    const full = data.length >= LOG_LINE_LIMIT;
+    if (!full && fresh === 0) break;
     const next = instants[instants.length - 1];
     // Every later line is after the window.
     if (next > end) break;
-    // A page that cannot move forward, or more pages than the cap, is not a walk to trust.
-    if (next <= pageStart || pages === MAX_LOG_PAGES) return fail('read-logs', 'pages');
+    // More pages than the cap, or a full page that cannot move forward, is not a walk to trust.
+    if (pages === MAX_LOG_PAGES) return fail('read-logs', 'pages');
+    if (next <= pageStart) {
+      if (full) return fail('read-logs', 'pages');
+      // A short page that cannot move forward asks again from the same start: the walk ends when
+      // that brings no new line, or at the page cap.
+      continue;
+    }
     pageStart = next;
   }
   out(deps, `read logs: HTTP 200, pages ${pages}, lines ${lines}`);
