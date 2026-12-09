@@ -206,3 +206,5 @@ D23 = A. The Web App: chapter 17, D24 open (reaching it from a phone).
 D24 = A (Tailscale). Mockup of Pulse and Needs you published as a private Design canvas.
 
 Decisions and Findings and costs screens described in chapter 17 (not drawn). Roadmap: chapter 18, D25 open.
+
+D26 = A: Vercel replaces Netlify (first-class Next.js; Hobby for test apps, Pro once an app earns money). Applied across the book.

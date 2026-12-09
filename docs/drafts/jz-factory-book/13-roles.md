@@ -53,7 +53,7 @@ flowchart TB
 |---|---|---|
 | Product Analyst | **Interviewer** | Same job, focused on the first sitting |
 | Solutions Architect | **Architect** | No Stack Choices left to bring to the owner: the golden path decides |
-| Release Engineer | Gone: a **Team lead runs the Release** as a last, special Milestone with a release playbook | On the golden path the deploy is scripted (Netlify); one fewer role and profile |
+| Release Engineer | Gone: a **Team lead runs the Release** as a last, special Milestone with a release playbook | On the golden path the deploy is scripted (Vercel); one fewer role and profile |
 | Polisher | Gone: the **Implementer's tidy pass** at the end of Harden | Tidying catches few defects; the Reviewer still checks the result |
 | Engineer (the shared base) | Kept as a concept: what every Engineer has in common | |
 | All others | Kept | Each catches defects or protects another role's context |

@@ -74,7 +74,7 @@ flowchart LR
 
 ## Example
 
-Finish Line: Discovery is a one-hour sitting that ends with the brief and a verified setup (GitHub, a GitHub App, Netlify, Neon, an LLM key). Planning writes the spec and cuts two Release Batches: a walking skeleton (sign in with GitHub, list repositories, deployed) and the rest. Delivery runs the skeleton's Milestones; Release deploys it, and a GitHub App setting the agent missed brings the user back for a ten-minute second sitting. Everything after that runs without the user.
+Finish Line: Discovery is a one-hour sitting that ends with the brief and a verified setup (GitHub, a GitHub App, Vercel, Neon, an LLM key). Planning writes the spec and cuts two Release Batches: a walking skeleton (sign in with GitHub, list repositories, deployed) and the rest. Delivery runs the skeleton's Milestones; Release deploys it, and a GitHub App setting the agent missed brings the user back for a ten-minute second sitting. Everything after that runs without the user.
 
 ## For visuals
 

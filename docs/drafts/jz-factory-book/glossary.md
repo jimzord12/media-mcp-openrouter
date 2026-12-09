@@ -30,7 +30,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces |
 | Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes |
 | Autopilot, Strict | Version 1's two modes for Product Questions: take the default and never ask; or wait for the user |
-| Release target | Where an app runs once released. Version 1 has one: hosted (Netlify + Neon). Local comes later |
+| Release target | Where an app runs once released. Version 1 has one: hosted (Vercel + Neon). Local comes later |
 | BFF | Backend for the frontend: Next.js renders pages and calls the service, with no business logic of its own |
 | Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends |
 | Friction Triage | The Manager's pass over the friction inbox at the end of each Release: forward to the factory's repository as GitHub issues, or drop with a reason |

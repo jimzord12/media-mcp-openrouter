@@ -44,7 +44,7 @@ New Work Requests from Feedback enter the same Stages as a change to the spec.
 | **Deploy** | ⚙️ Merge and Tag → ⚙️ Deploy → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
 | **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) | |
 
-Rollback is the golden path's standard (Netlify's previous deploy; the database migration's down step), written once in the Provider Notes, not a plan per Release. A failed rollback is a Blocker Decision.
+Rollback is the golden path's standard (Vercel's instant rollback to the previous deploy; the database migration's down step), written once in the Provider Notes, not a plan per Release. A failed rollback is a Blocker Decision.
 
 ### Feedback (version 1)
 

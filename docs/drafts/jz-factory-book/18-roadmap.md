@@ -26,7 +26,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 
 | # | Slice | Demo at the end ("done when") | Size |
 |---|---|---|---|
-| 1 | **Golden-path template and `jzf init` (environment check, questions, repository from the template)** | One command creates a repository that deploys a "hello" app to Netlify with Neon: Next.js as BFF, a Hono service under `/api`, Drizzle, Better Auth sign-in, CI green | M |
+| 1 | **Golden-path template and `jzf init` (environment check, questions, repository from the template)** | One command creates a repository that deploys a "hello" app to Vercel with Neon: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in, CI green | M |
 | 2 | **Event log and HQ core** (event format, `jzf step start` and `finish`, the one commit path, the libSQL projection, states and guards, rebuild from Git) | A hand-run, three-Step flow; `jzf status` shows the right state after killing HQ and restarting it | M |
 | 3 | **Herdr adapter, watchdog and clock** (agents as panes, observed states, silent detection, waking after a usage limit or a reboot) | A Manager starts a Team lead and an Implementer in panes; one is killed and resumed; a faked usage limit pauses and wakes them | M |
 | 4 | **Web App v1** (Pulse, Needs you, Run map, Agents; Pushover; Tailscale) | Slices 2 and 3's runs, watched and answered from the owner's phone | M |
@@ -38,7 +38,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 
 S is a few days, M about a week, L about two weeks, of the owner with Claude Code.
 
-**Why slice 1 first:** it holds the riskiest unknowns of the golden path (Next.js, Hono, Better Auth and cookies on one Netlify site; Typst later for CVgen), and it is useful at once without the rest: the owner can build with the template and Claude Code the old way.
+**Why slice 1 first:** it holds the riskiest unknowns of the golden path (Next.js, Hono, Better Auth and cookies in one Vercel project; Typst later for CVgen), and it is useful at once without the rest: the owner can build with the template and Claude Code the old way.
 
 ## Why this and not something else
 
@@ -48,7 +48,7 @@ S is a few days, M about a week, L about two weeks, of the owner with Claude Cod
 
 ## Example
 
-End of slice 1: on the Pi, `jzf init demo` asks five questions, creates `demo` on GitHub from the template, and two minutes later prints a Netlify URL where "Sign in with GitHub" works. Even if the owner stops there, every future project starts from that template.
+End of slice 1: on the Pi, `jzf init demo` asks five questions, creates `demo` on GitHub from the template, and two minutes later prints a Vercel URL where "Sign in with GitHub" works. Even if the owner stops there, every future project starts from that template.
 
 ## For visuals
 
