@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Tests for TASK-24.1 (scripts/northflank-deploy.mjs), written from its Task Contract, clauses C1 to C10:
 // mode deploy reads the service, the job and the job's runs, refuses on an active migration run,
 // prints the previous digest before any write, then starts and polls the migration run.
+// Tests for TASK-24.2, written from its Task Contract, clauses C11 to C18: after the migration passed,
+// deploy sets the service's image by digest, resumes the service and polls the rollout.
 // No test reaches the network: the module gets a recording mock fetch and an injected clock, and the
 // command line talks to a node:http server on 127.0.0.1.
 
@@ -85,13 +87,27 @@ const POLL = (status, concluded) => ({ data: { id: RUN_ID, name: 'zzmark-runname
 // Error answers carry marker bodies.
 const MARK_ERR = JSON.stringify({ message: 'zzmark-error-14' });
 
+// --- C18's reference answers for the image change, the resume and the rollout polls ----------------
+
+const IMAGE_A = 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + A64;
+const IMAGE_B = 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + B64;
+const PATCHED = () => ({ data: { id: 'zzmark-service-3', name: 'zzmark-name-7', deployment: { external: { imagePath: IMAGE_B } } } });
+const RESUMED = () => ({ data: { id: 'zzmark-service-3', note: 'zzmark-resume-15' } });
+const ROLL = (status, imagePath = IMAGE_B) => ({
+  data: { id: 'zzmark-service-3', deployment: { external: { imagePath } }, status: { deployment: { status, reason: 'zzmark-reason-16' } } },
+});
+const PATCH_BODY = { deployment: { external: { imagePath: IMAGE_B } } };
+const MARK_409 = JSON.stringify({ message: 'zzmark-error-17 not paused' });
+
 // --- answers -------------------------------------------------------------------------------------
 
 const answer = (status, body) => ({ status, body });
 const ok = (value, status = 200) => answer(status, JSON.stringify(value));
 const rejects = (error = new Error('zzmark-error-16 rejected at zzmark-origin-6.example')) => ({ reject: error });
 const resolvesTo = (value) => ({ value });
-const textRejects = (status = 200) => ({ status, textRejects: true });
+const textRejects = (status = 200, body = MARK_ERR) => ({ status, body, textRejects: true });
+// text() that throws at once, rather than rejecting.
+const textThrows = (status = 200, body = MARK_ERR) => ({ status, body, textThrows: true });
 const asResponse = (status, value) => ({ response: true, status, body: JSON.stringify(value) });
 
 // --- URLs (C5) -----------------------------------------------------------------------------------
@@ -101,6 +117,8 @@ const urls = (base = BASE, env = REF_ENV) => {
   const j = `${p}/jobs/${env.NORTHFLANK_JOB_ID}`;
   return {
     service: `${p}/services/${env.NORTHFLANK_SERVICE_ID}`,
+    patch: `${p}/services/deployment/${env.NORTHFLANK_SERVICE_ID}`,
+    resume: `${p}/services/${env.NORTHFLANK_SERVICE_ID}/resume`,
     job: j,
     runs1: `${j}/runs?per_page=100`,
     runsAfter: (cursor) => `${j}/runs?per_page=100&cursor=${encodeURIComponent(cursor)}`,
@@ -116,18 +134,38 @@ const K = {
   runs2: `GET ${U.runsAfter(CURSOR)}`,
   start: `POST ${U.start}`,
   poll: `GET ${U.run(RUN_ID)}`,
+  patch: `PATCH ${U.patch}`,
+  resume: `POST ${U.resume}`,
 };
+
+// C18: the rollout polls the reference run's GET service URL gives after its first (C6) answer.
+const ROLL_POLLS = () => [ok(ROLL('PENDING')), ok(ROLL('IN_PROGRESS')), ok(ROLL('COMPLETED'))];
 
 // Routes are `${method} ${url}` -> answer, or an array of answers served in turn (the last repeats).
 const refRoutes = (u = U) => ({
-  [`GET ${u.service}`]: ok(SERVICE()),
+  [`GET ${u.service}`]: [ok(SERVICE()), ...ROLL_POLLS()],
   [`GET ${u.job}`]: ok(JOB()),
   [`GET ${u.runs1}`]: ok(PAGE1()),
   [`GET ${u.runsAfter(CURSOR)}`]: ok(PAGE2()),
   [`POST ${u.start}`]: ok(START()),
   [`GET ${u.run(RUN_ID)}`]: [ok(POLL('RUNNING', false)), ok(POLL('RUNNING', false)), ok(POLL('SUCCESS', true))],
+  [`PATCH ${u.patch}`]: ok(PATCHED()),
+  [`POST ${u.resume}`]: ok(RESUMED()),
 });
-const routesWith = (changes) => ({ ...refRoutes(), ...changes });
+// A single answer given for the GET service URL is its first (C6) answer; the rollout polls follow it (C18).
+const routesWith = (changes) => {
+  const routes = { ...refRoutes(), ...changes };
+  if (K.service in changes && !Array.isArray(changes[K.service])) routes[K.service] = [changes[K.service], ...ROLL_POLLS()];
+  return routes;
+};
+// The reference routes with the rollout's answers changed: `polls` are the GET service answers after the first.
+const rolloutRoutes = ({ patch, resume, polls, changes = {} } = {}) => {
+  const routes = routesWith(changes);
+  if (patch !== undefined) routes[K.patch] = patch;
+  if (resume !== undefined) routes[K.resume] = resume;
+  if (polls !== undefined) routes[K.service] = [ok(SERVICE()), ...polls];
+  return routes;
+};
 
 // --- the reference run (C10) ---------------------------------------------------------------------
 
@@ -160,10 +198,26 @@ const START_BODY = {
     docker: { configType: 'customCommand', customCommand: 'node dist/db/migrate.js' },
   },
 };
+// C18: the rollout's calls and lines after C10's.
+const rolloutCalls = (polls, u = U) => [['PATCH', u.patch], ['POST', u.resume], ...Array.from({ length: polls }, () => ['GET', u.service])];
+const IMAGE_SET = L('service image set: HTTP 200');
+const RESUME_LINE = (status = 200) => L(`service resume: HTTP ${status}`);
+const ROLL_LINE = (status, seconds) => L(`rollout: ${status}, ${seconds} s`);
+const ROLLOUT_OUT = [IMAGE_SET, RESUME_LINE(200), ROLL_LINE('PENDING', 10), ROLL_LINE('IN_PROGRESS', 20), ROLL_LINE('COMPLETED', 30), L('rollout completed')];
+const FULL_CALLS = [...REF_CALLS, ...rolloutCalls(3)];
+const FULL_OUT = [...REF_OUT, ...ROLLOUT_OUT, L('deploy passed')];
+
+// C9 and C17: each step's suffix.
+const SUFFIX = {
+  'service-update': '; service may have changed',
+  'service-resume': '; service changed',
+  'rollout-poll': '; service changed',
+  rollout: '; service changed',
+};
 const failLine = (step, detail) =>
   step === 'error'
     ? 'northflank-deploy: failed: error'
-    : `northflank-deploy: failed: ${step}${detail === null ? '' : ` (${detail})`}; service not changed`;
+    : `northflank-deploy: failed: ${step}${detail === null ? '' : ` (${detail})`}${SUFFIX[step] ?? '; service not changed'}`;
 
 // --- the recording mock deps (C10) ---------------------------------------------------------------
 
@@ -176,6 +230,15 @@ const makeDeps = ({ routes = refRoutes(), advance = (ms) => ms } = {}) => {
     if (a.reject) throw a.reject;
     if ('value' in a) return a.value;
     if (a.response) return new Response(a.body, { status: a.status });
+    if (a.textThrows) {
+      return {
+        status: a.status,
+        text: () => {
+          entry.textReads += 1;
+          throw new Error('zzmark-error-19 text threw');
+        },
+      };
+    }
     return {
       status: a.status,
       text: async () => {
@@ -243,14 +306,18 @@ const assertNoLeak = (lines, ...values) => {
   }
 };
 
-// C5: every request's init.
+// C5, as C11 amends it: every request's init. A body, and Content-Type, only on the migration-start POST
+// and the PATCH; the resume POST has neither.
+const isResume = (e) => e.method === 'POST' && e.url.endsWith('/resume');
 const assertInits = (h, token = REF_ENV.NORTHFLANK_API_TOKEN) => {
   for (const e of h.fetches()) {
-    assert.ok(e.method === 'GET' || e.method === 'POST', `method ${e.method}`);
+    assert.ok(e.method === 'GET' || e.method === 'POST' || e.method === 'PATCH', `method ${e.method}`);
+    const hasBody = e.method === 'PATCH' || (e.method === 'POST' && !isResume(e));
     const headers = { Authorization: 'Bearer ' + token, Accept: 'application/json' };
-    if (e.method === 'POST') headers['Content-Type'] = 'application/json';
+    if (hasBody) headers['Content-Type'] = 'application/json';
     assert.deepEqual({ ...e.init.headers }, headers);
     if (e.method === 'GET') assert.equal(e.init.body, undefined);
+    else if (isResume(e)) assert.ok(e.init.body === undefined || e.init.body === null, 'the resume has no body');
     else assert.equal(typeof e.init.body, 'string');
     assert.equal(e.init.redirect, 'error');
     assert.ok(e.init.signal instanceof AbortSignal, 'init.signal is an AbortSignal');
@@ -335,7 +402,8 @@ test('C1: it uses no API added after Node 20.0', async () => {
   }
 });
 
-test('C3: the constants, frozen where the contract says', async () => {
+// Amended by TASK-24.2 (C12): STEPS now ends with the four rollout steps.
+test('C3/C12: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
   assert.equal(m.MIGRATION_COMMAND, 'node dist/db/migrate.js');
@@ -358,9 +426,21 @@ test('C3: the constants, frozen where the contract says', async () => {
     'migration-poll',
     'migration',
     'error',
+    'service-update',
+    'service-resume',
+    'rollout-poll',
+    'rollout',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
   for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'main']) assert.equal(typeof m[name], 'function', name);
+});
+
+test('C12/C13: ROLLOUT_LIMIT_MS, MAX_ROLLOUT_POLLS and runRollout are exported', async () => {
+  const m = await load();
+  assert.equal(m.ROLLOUT_LIMIT_MS, 600000);
+  assert.equal(m.MAX_ROLLOUT_POLLS, 60);
+  assert.equal(m.POLL_INTERVAL_MS, 10000);
+  assert.equal(typeof m.runRollout, 'function');
 });
 
 // Calls fn with a new temporary directory, removed afterwards.
@@ -470,7 +550,8 @@ saved.out('RESULT ' + JSON.stringify({ seen, before: before ?? null, after: proc
   });
 });
 
-test('C1: readConfig, readState, runMigration, deploy and main reach the outside only through deps', async () => {
+// Amended by TASK-24.2 (C11's change to C1): runRollout joins the list.
+test('C1/C11: readConfig, readState, runMigration, runRollout, deploy and main reach the outside only through deps', async () => {
   await load();
   const routes = Object.fromEntries(
     Object.entries(refRoutes()).map(([key, value]) => [key, Array.isArray(value) ? value.map((a) => ({ status: a.status, body: a.body })) : { status: value.status, body: value.body }]),
@@ -508,6 +589,9 @@ try {
   results.state = (await mod.readState(config.config, deps)).ok;
   served = {};
   results.migration = (await mod.runMigration(config.config, deps)).ok;
+  // runRollout's GETs take the poll answers, after the service's first (C6) answer.
+  served = { ${JSON.stringify(K.service)}: 1 };
+  results.rollout = (await mod.runRollout(config.config, deps)).ok;
   served = {};
   results.deploy = (await mod.deploy(ENV, deps)).ok;
   served = {};
@@ -525,7 +609,7 @@ saved.out('RESULT ' + JSON.stringify({ seen, results }) + '\\n');
     const result = JSON.parse(stdout.split('\n').find((line) => line.startsWith('RESULT ')).slice(7));
     assert.deepEqual(result, {
       seen: [],
-      results: { config: true, state: true, migration: true, deploy: true, main: 0, usage: 1 },
+      results: { config: true, state: true, migration: true, rollout: true, deploy: true, main: 0, usage: 1 },
     });
   });
 });
@@ -612,24 +696,27 @@ test('C3/C8: runMigration returns the failing step and detail', async () => {
 
 // --- C10. The reference run ----------------------------------------------------------------------
 
-test('C10: the reference run passes, with the calls, sleeps and lines in order', async () => {
+// Amended by TASK-24.2 (C11, C18): the reference run goes on past `migration passed` to the rollout.
+test('C10/C18: the reference run passes, with the calls, sleeps and lines in order', async () => {
   const m = await load();
   const r = await runCase(m);
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
   assert.equal(r.code, 0);
-  assert.deepEqual(r.calls(), REF_CALLS);
-  assert.deepEqual(r.sleeps(), [10000, 10000, 10000]);
-  assert.deepEqual(r.outLines(), REF_OUT);
+  assert.deepEqual(r.calls(), FULL_CALLS);
+  assert.deepEqual(r.sleeps(), [10000, 10000, 10000, 10000, 10000, 10000]);
+  assert.deepEqual(r.outLines(), FULL_OUT);
   assert.deepEqual(r.errLines(), []);
 });
 
+// Amended by TASK-24.2 (C11): the PATCH and the resume are write calls too; the migration start is still one.
 test('C8: the POST body starts the migration on the new digest with node dist/db/migrate.js', async () => {
   const m = await load();
   const r = await runCase(m);
-  const [post] = writeCalls(r);
-  assert.equal(post.url, U.start);
-  assert.deepEqual(JSON.parse(post.body), START_BODY);
-  assert.equal(writeCalls(r).length, 1, 'exactly one write call');
+  const starts = writeCalls(r).filter((e) => e.url === U.start);
+  assert.equal(starts.length, 1, 'exactly one migration start');
+  assert.equal(starts[0].method, 'POST');
+  assert.deepEqual(JSON.parse(starts[0].body), START_BODY);
+  assert.equal(writeCalls(r)[0], starts[0], 'the migration start is the first write call');
 });
 
 test('C7/C10: the digest lines come after the reads and before the POST, in the one shared log', async () => {
@@ -645,23 +732,28 @@ test('C7/C10: the digest lines come after the reads and before the POST, in the 
   assert.ok(post > next, 'the POST after both digest lines');
 });
 
-test('C8: each poll sleeps first, then reads the run', async () => {
+// Amended by TASK-24.2 (C11, C16): after the migration's polls come the PATCH, the resume and the rollout polls,
+// each of which also sleeps first.
+test('C8/C16: each poll sleeps first, then reads the run or the service', async () => {
   const m = await load();
   const r = await runCase(m);
   const tail = r.log.slice(r.log.findIndex((e) => e.type === 'fetch' && e.method === 'POST'));
   const kinds = tail.filter((e) => e.type !== 'out').map((e) => (e.type === 'sleep' ? 'sleep' : e.method));
-  assert.deepEqual(kinds, ['POST', 'sleep', 'GET', 'sleep', 'GET', 'sleep', 'GET']);
+  assert.deepEqual(kinds, ['POST', 'sleep', 'GET', 'sleep', 'GET', 'sleep', 'GET', 'PATCH', 'POST', 'sleep', 'GET', 'sleep', 'GET', 'sleep', 'GET']);
 });
 
+// Amended by TASK-24.2 (C11): the run passes only after the rollout, so the rollout's answers are Responses too.
 test('C5: answers given as a Response are read the same way', async () => {
   const m = await load();
   const routes = {
-    [K.service]: asResponse(200, SERVICE()),
+    [K.service]: [asResponse(200, SERVICE()), asResponse(200, ROLL('IN_PROGRESS')), asResponse(200, ROLL('COMPLETED'))],
     [K.job]: asResponse(200, JOB()),
     [K.runs1]: asResponse(200, PAGE1()),
     [K.runs2]: asResponse(200, PAGE2()),
     [K.start]: asResponse(201, START()),
     [K.poll]: [asResponse(200, POLL('RUNNING', false)), asResponse(200, POLL('SUCCESS', true))],
+    [K.patch]: asResponse(200, PATCHED()),
+    [K.resume]: asResponse(202, RESUMED()),
   };
   const r = await runCase(m, { routes });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
@@ -671,16 +763,23 @@ test('C5: answers given as a Response are read the same way', async () => {
     L('migration run: RUNNING, 10 s'),
     L('migration run: SUCCESS, 20 s'),
     L('migration passed'),
+    IMAGE_SET,
+    RESUME_LINE(202),
+    ROLL_LINE('IN_PROGRESS', 10),
+    ROLL_LINE('COMPLETED', 20),
+    L('rollout completed'),
+    L('deploy passed'),
   ]);
 });
 
 // --- C2 / C3. main -------------------------------------------------------------------------------
 
+// Amended by TASK-24.2 (C11, C18): main resolves to 0 only after the rollout passed.
 test('C2/C3: main resolves to 0 for the reference run', async () => {
   const m = await load();
   const h = makeDeps();
   assert.equal(await m.main(['deploy'], { ...REF_ENV }, h.deps), 0);
-  assert.deepEqual(h.outLines(), REF_OUT);
+  assert.deepEqual(h.outLines(), FULL_OUT);
 });
 
 for (const argv of [[], ['deploy', 'deploy'], ['deploy', ''], ['rollback'], ['pause'], ['smoke'], ['Deploy'], ['deploy '], [''], ['zzmark-arg']]) {
@@ -943,6 +1042,7 @@ for (const value of [UNSET, '', undefined]) {
   });
 }
 
+// Amended by TASK-24.2 (C11, C18): the rollout's calls follow, on the same base.
 test('C4/C5: the calls go to the base given, with its port and path', async () => {
   const m = await load();
   for (const base of ['http://127.0.0.1:8080', 'https://zzmark-origin-6.example:8443/a/v1']) {
@@ -959,6 +1059,7 @@ test('C4/C5: the calls go to the base given, with its port and path', async () =
       ['GET', u.run(RUN_ID)],
       ['GET', u.run(RUN_ID)],
       ['GET', u.run(RUN_ID)],
+      ...rolloutCalls(3, u),
     ]);
   }
 });
@@ -1068,10 +1169,13 @@ test('C5: fetch throwing synchronously counts as network', async () => {
   assertNoLeak([...h.outLines(), ...h.errLines()], result);
 });
 
-test('C5: an accepted answer is read once; the content type is not checked', async () => {
+// Amended by TASK-24.2 (C11's change to C5): the resume answer's body is never read.
+test('C5/C15: an accepted answer is read once, except the resume, never read; the content type is not checked', async () => {
   const m = await load();
   const r = await runCase(m);
-  for (const e of r.fetches()) assert.equal(e.textReads, 1, `${e.method} ${e.url} read once`);
+  assert.equal(r.result.ok, true);
+  assert.equal(r.fetches().filter(isResume).length, 1);
+  for (const e of r.fetches()) assert.equal(e.textReads, isResume(e) ? 0 : 1, `${e.method} ${e.url} read ${isResume(e) ? 'never' : 'once'}`);
 });
 
 // --- C6.1 The service ----------------------------------------------------------------------------
@@ -1116,12 +1220,13 @@ for (const [name, change, detail] of SERVICE_FIELDS) {
   });
 }
 
+// Amended by TASK-24.2 (C11, C18): the run goes on through the rollout.
 for (const status of ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED']) {
   test(`C6: deployment status ${status} is printed and the run goes on`, async () => {
     const m = await load();
     const r = await runCase(m, { routes: routesWith({ [K.service]: serviceWith((d) => (d.status.deployment.status = status)) }) });
     assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-    assert.deepEqual(r.outLines(), [L(`read service: HTTP 200, deployment ${status}`), ...REF_OUT.slice(1)]);
+    assert.deepEqual(r.outLines(), [L(`read service: HTTP 200, deployment ${status}`), ...FULL_OUT.slice(1)]);
   });
 }
 
@@ -1211,21 +1316,23 @@ test('C6: a run with no active field, or active 0 or false, is not active', asyn
   assert.equal(r.outLines()[2], L('read job runs: HTTP 200, pages 2, runs 4, active 0'));
 });
 
+// Amended by TASK-24.2 (C11, C18): the rollout's calls follow the migration's.
 test('C6: a single page with no runs passes with pages 1, runs 0', async () => {
   const m = await load();
   const r = await runCase(m, { routes: routesWith({ [K.runs1]: ok({ data: { runs: [] }, pagination: { hasNextPage: false } }) }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.calls(), [...REF_CALLS.slice(0, 3), ...REF_CALLS.slice(4)]);
+  assert.deepEqual(r.calls(), [...FULL_CALLS.slice(0, 3), ...FULL_CALLS.slice(4)]);
   assert.equal(r.outLines()[2], L('read job runs: HTTP 200, pages 1, runs 0, active 0'));
 });
 
+// Amended by TASK-24.2 (C11, C18): the rollout's calls follow the migration's.
 test('C6: hasNextPage false ends the listing even with a cursor', async () => {
   const m = await load();
   const page = PAGE1();
   page.pagination = { hasNextPage: false, cursor: CURSOR };
   const r = await runCase(m, { routes: routesWith({ [K.runs1]: ok(page) }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.equal(r.calls().length, REF_CALLS.length - 1);
+  assert.equal(r.calls().length, FULL_CALLS.length - 1);
   assert.equal(r.outLines()[2], L('read job runs: HTTP 200, pages 1, runs 2, active 0'));
 });
 
@@ -1392,12 +1499,14 @@ for (const [name, a] of START_BODY_FAILURES) {
   });
 }
 
+// Amended by TASK-24.2 (C11, C18): the run poll is now followed by the rollout's calls.
 test('C8: a run id of 128 characters with _ and - is accepted and polled', async () => {
   const m = await load();
   const id = ('zzmark_Run-' + 'X9'.repeat(70)).slice(0, 128);
   const r = await runCase(m, { routes: routesWith({ [K.start]: ok({ data: { id } }), [`GET ${U.run(id)}`]: ok(POLL('SUCCESS', true)) }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.calls().at(-1), ['GET', `${U.job}/runs/${encodeURIComponent(id)}`]);
+  assert.deepEqual(r.calls()[5], ['GET', `${U.job}/runs/${encodeURIComponent(id)}`]);
+  assert.deepEqual(r.calls().slice(6), rolloutCalls(3));
 });
 
 const pollFailure = async (m, { polls, out, detail, step = 'migration', advance }) => {
@@ -1536,22 +1645,661 @@ test('C8: a slow clock (9 s per sleep) still stops at the 60th poll, at 540 s', 
   });
 });
 
+// Amended by TASK-24.2 (C11, C18): the rollout follows `migration passed`; runMigration itself still calls no
+// /services/ URL, so the only service call before the PATCH is C6's GET.
 test('C8: SUCCESS on the 60th poll passes', async () => {
   const m = await load();
   const polls = [...Array.from({ length: 59 }, () => ok(POLL('RUNNING', false))), ok(POLL('SUCCESS', true))];
   const r = await runCase(m, { routes: routesWith({ [K.poll]: polls }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.equal(r.calls().length, 5 + 60);
-  assert.deepEqual(r.outLines().slice(-2), [L('migration run: SUCCESS, 600 s'), L('migration passed')]);
-  assertOneServiceCall(r);
+  assert.equal(r.calls().length, 5 + 60 + 5);
+  assert.deepEqual(r.calls().slice(65), rolloutCalls(3));
+  assert.deepEqual(r.outLines().slice(-9, -7), [L('migration run: SUCCESS, 600 s'), L('migration passed')]);
+  assert.deepEqual(r.outLines().slice(-7), [...ROLLOUT_OUT, L('deploy passed')]);
+  assertOneServiceCall({ fetches: () => r.fetches().slice(0, 65) });
 });
 
+// Amended by TASK-24.2 (C11, C18): the rollout follows, with its three sleeps.
 test('C8: SUCCESS at once passes after one poll, at 10 s', async () => {
   const m = await load();
   const r = await runCase(m, { routes: routesWith({ [K.poll]: ok(POLL('SUCCESS', true)) }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.outLines().slice(5), [L('migration run started: HTTP 200'), L('migration run: SUCCESS, 10 s'), L('migration passed')]);
-  assert.deepEqual(r.sleeps(), [10000]);
+  assert.deepEqual(r.outLines().slice(5), [L('migration run started: HTTP 200'), L('migration run: SUCCESS, 10 s'), L('migration passed'), ...ROLLOUT_OUT, L('deploy passed')]);
+  assert.deepEqual(r.sleeps(), [10000, 10000, 10000, 10000]);
+});
+
+// =================================================================================================
+// TASK-24.2: the image change, the resume and the rollout (C11 to C18)
+// =================================================================================================
+
+const writesIn = (calls) => calls.filter(([method]) => method !== 'GET').length;
+
+// A failure after `migration passed`: C10's calls and lines (or `pre`), then the rollout's.
+const expectRolloutFailure = async (m, { routes, advance, rollCalls, rollOut, step, detail, preOut = REF_OUT }) => {
+  const calls = [...REF_CALLS, ...rollCalls];
+  const r = await expectFailure(m, { routes, advance, calls, out: [...preOut, ...rollOut], step, detail, writes: writesIn(calls) });
+  assert.ok(!r.outLines().includes(L('deploy passed')), 'no deploy passed line on a failure');
+  return r;
+};
+
+const indexIn = (r, predicate) => r.log.findIndex(predicate);
+const outIndex = (r, line) => indexIn(r, (e) => e.type === 'out' && e.line === line);
+const fetchIndex = (r, method, url, from = 0) => r.log.findIndex((e, i) => i >= from && e.type === 'fetch' && e.method === method && e.url === url);
+
+// --- C13. runRollout and deploy's result -----------------------------------------------------------
+
+const rolloutDeps = (routesChange = {}) => {
+  // runRollout on its own: the GET service URL gives the poll answers at once.
+  const routes = { ...refRoutes(), [K.service]: ROLL_POLLS(), ...routesChange };
+  return makeDeps({ routes });
+};
+const refConfig = (m) => m.readConfig({ ...REF_ENV }, 'deploy').config;
+
+test('C13: runRollout makes the PATCH, the resume and the polls, prints their lines and resolves to ok, resumeStatus, polls', async () => {
+  const m = await load();
+  const h = rolloutDeps();
+  const result = await m.runRollout(refConfig(m), h.deps);
+  assert.deepEqual(result, { ok: true, resumeStatus: 200, polls: 3 });
+  assert.deepEqual(h.calls(), rolloutCalls(3));
+  assert.deepEqual(h.outLines(), ROLLOUT_OUT);
+  assert.deepEqual(h.errLines(), []);
+  assert.deepEqual(h.sleeps(), [10000, 10000, 10000]);
+  assertInits(h);
+  assertNoLeak(h.outLines(), result);
+});
+
+test('C13: runRollout resolves to the resume status actually given, and the polls made', async () => {
+  const m = await load();
+  const h = rolloutDeps({ [K.resume]: answer(409, MARK_409), [K.service]: [ok(ROLL('COMPLETED'))] });
+  const result = await m.runRollout(refConfig(m), h.deps);
+  assert.deepEqual(result, { ok: true, resumeStatus: 409, polls: 1 });
+  assert.deepEqual(h.outLines(), [IMAGE_SET, RESUME_LINE(409), ROLL_LINE('COMPLETED', 10), L('rollout completed')]);
+  assertNoLeak(h.outLines(), result);
+});
+
+for (const [name, change, step, detail, out] of [
+  ['the PATCH answering 500', { [K.patch]: answer(500, MARK_ERR) }, 'service-update', 'HTTP 500', []],
+  ['the resume answering 404', { [K.resume]: answer(404, MARK_ERR) }, 'service-resume', 'HTTP 404', [IMAGE_SET]],
+  ['a poll answering 500', { [K.service]: [answer(500, MARK_ERR)] }, 'rollout-poll', 'HTTP 500', [IMAGE_SET, RESUME_LINE(200)]],
+  ['a poll with FAILED', { [K.service]: [ok(ROLL('FAILED'))] }, 'rollout', 'FAILED', [IMAGE_SET, RESUME_LINE(200), ROLL_LINE('FAILED', 10)]],
+]) {
+  test(`C13: runRollout with ${name} resolves to ${step} (${detail}) and prints no failure line`, async () => {
+    const m = await load();
+    const h = rolloutDeps(change);
+    const result = await m.runRollout(refConfig(m), h.deps);
+    assert.deepEqual(result, { ok: false, step, detail });
+    assert.deepEqual(h.outLines(), out);
+    assert.deepEqual(h.errLines(), [], 'runRollout never prints the final failure line');
+    assertNoLeak(h.outLines(), result);
+  });
+}
+
+test('C13: runRollout never rejects: deps.now not a finite number, or sleep rejecting, resolves to error', async () => {
+  const m = await load();
+  for (const value of [NaN, Infinity, '1800000000000', undefined, null]) {
+    const h = rolloutDeps();
+    h.deps.now = () => value;
+    assert.deepEqual(await m.runRollout(refConfig(m), h.deps), { ok: false, step: 'error', detail: null }, `now() = ${String(value)}`);
+    assert.deepEqual(h.errLines(), []);
+    assert.ok(!h.outLines().includes(L('rollout completed')));
+  }
+  const h = rolloutDeps();
+  h.deps.sleep = async () => {
+    throw new Error('zzmark-error-20 sleep failed');
+  };
+  assert.deepEqual(await m.runRollout(refConfig(m), h.deps), { ok: false, step: 'error', detail: null });
+});
+
+test('C13: deploy prints deploy passed last, only after rollout completed, and main resolves to 0', async () => {
+  const m = await load();
+  const r = await runCase(m);
+  assert.equal(r.code, 0);
+  assert.equal(r.log.at(-1).type, 'out');
+  assert.equal(r.log.at(-1).line, L('deploy passed'));
+  assert.equal(outIndex(r, L('deploy passed')), outIndex(r, L('rollout completed')) + 1);
+  assert.equal(r.outLines().filter((line) => line === L('deploy passed')).length, 1);
+});
+
+test('C13/C17: a rollout failure makes deploy print its line once and main resolve to 1', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [ok(ROLL('FAILED'))] }) });
+  assert.deepEqual(r.result, { ok: false, step: 'rollout', detail: 'FAILED' });
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: rollout (FAILED); service changed']);
+  const h = makeDeps({ routes: rolloutRoutes({ polls: [ok(ROLL('FAILED'))] }) });
+  assert.equal(await m.main(['deploy'], { ...REF_ENV }, h.deps), 1);
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: rollout (FAILED); service changed']);
+});
+
+test('C13/C17: deps.now turning non-finite after the PATCH fails error, printed with no suffix', async () => {
+  const m = await load();
+  const h = makeDeps();
+  h.deps.now = () => (h.fetches().some((e) => e.method === 'PATCH') ? NaN : h.state.t);
+  const result = await expectError(m, h);
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  assert.ok(!h.outLines().includes(L('rollout completed')));
+  assert.ok(!h.outLines().includes(L('deploy passed')));
+  assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+  const h2 = makeDeps();
+  h2.deps.now = () => (h2.fetches().some((e) => e.method === 'PATCH') ? NaN : h2.state.t);
+  assert.equal(await m.main(['deploy'], { ...REF_ENV }, h2.deps), 1);
+});
+
+test('C13/C17: out throwing on the image line fails error, printed with no suffix', async () => {
+  const m = await load();
+  const h = makeDeps();
+  const out = h.deps.out;
+  h.deps.out = (line) => {
+    if (line === IMAGE_SET) throw new Error('zzmark-error-21 out failed');
+    out(line);
+  };
+  await expectError(m, h);
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  assert.equal(h.fetches().filter(isResume).length, 0, 'no resume after the error');
+});
+
+// --- C11 / C14 / C15 / C18. Order (criterion 1) ----------------------------------------------------
+
+test('C14/C15/C18: the PATCH follows migration passed and the last migration poll; the resume follows the PATCH and its line; the polls follow the resume line', async () => {
+  const m = await load();
+  const r = await runCase(m);
+  const passed = outIndex(r, L('migration passed'));
+  const lastMigrationPoll = r.log.findLastIndex((e) => e.type === 'fetch' && e.url === U.run(RUN_ID));
+  const patch = fetchIndex(r, 'PATCH', U.patch);
+  const imageSet = outIndex(r, IMAGE_SET);
+  const resume = fetchIndex(r, 'POST', U.resume);
+  const resumeLine = outIndex(r, RESUME_LINE(200));
+  const firstPoll = fetchIndex(r, 'GET', U.service, 1);
+  assert.ok(passed >= 0 && lastMigrationPoll >= 0);
+  assert.ok(patch > passed, 'the PATCH after migration passed');
+  assert.ok(patch > lastMigrationPoll, 'the PATCH after the last migration poll');
+  assert.ok(imageSet > patch, 'the image line after the PATCH');
+  assert.ok(resume > patch && resume > imageSet, 'the resume after the PATCH and the image line');
+  assert.ok(resumeLine > resume, 'the resume line after the resume');
+  assert.ok(firstPoll > resumeLine, 'the first rollout GET after the resume line');
+  assert.deepEqual(r.calls().slice(0, 8), REF_CALLS, 'C4, C6, C7 and C8 come first');
+});
+
+test('C16: after the resume the only requests are GETs of the service, each after a sleep of 10000', async () => {
+  const m = await load();
+  const r = await runCase(m);
+  const resume = fetchIndex(r, 'POST', U.resume);
+  const tail = r.log.slice(resume + 1).filter((e) => e.type !== 'out');
+  assert.deepEqual(
+    tail.map((e) => (e.type === 'sleep' ? `sleep ${e.ms}` : `${e.method} ${e.url}`)),
+    [`sleep 10000`, K.service, `sleep 10000`, K.service, `sleep 10000`, K.service],
+  );
+});
+
+// Every C8 failure kind: no PATCH, no resume. (These hold for TASK-24.1's code too: they guard the order.)
+for (const [name, routes] of [
+  ['the migration FAILED', routesWith({ [K.poll]: ok(POLL('FAILED', true)) })],
+  ['an unexpected migration status', routesWith({ [K.poll]: ok(POLL('zzmark-status-22', false)) })],
+  ['the migration timing out', routesWith({ [K.poll]: ok(POLL('RUNNING', false)) })],
+  ['a migration poll failing', routesWith({ [K.poll]: answer(500, MARK_ERR) })],
+  ['the migration start failing', routesWith({ [K.start]: answer(500, MARK_ERR) })],
+]) {
+  test(`C14/C18: ${name} makes no PATCH and no resume`, async () => {
+    const m = await load();
+    const r = await runCase(m, { routes });
+    assert.equal(r.result.ok, false);
+    assert.ok(!r.outLines().includes(L('migration passed')));
+    assert.equal(r.fetches().filter((e) => e.method === 'PATCH').length, 0, 'no PATCH');
+    assert.equal(r.fetches().filter(isResume).length, 0, 'no resume');
+    assert.equal(r.fetches().filter((e) => e.url.includes('/services/')).length, 1, 'only C6 GET of the service');
+    assert.match(r.errLines()[0], /; service not changed$/);
+  });
+}
+
+// --- C14. The image change -------------------------------------------------------------------------
+
+test('C14: exactly one PATCH to services/deployment, with the headers, Content-Type, redirect, signal and the image body', async () => {
+  const m = await load();
+  const r = await runCase(m);
+  const patches = r.fetches().filter((e) => e.method === 'PATCH');
+  assert.equal(patches.length, 1);
+  const [p] = patches;
+  assert.equal(p.url, U.patch);
+  assert.deepEqual({ ...p.init.headers }, { Authorization: 'Bearer zzmark-token-1', Accept: 'application/json', 'Content-Type': 'application/json' });
+  assert.equal(typeof p.init.body, 'string');
+  assert.deepEqual(JSON.parse(p.init.body), PATCH_BODY);
+  assert.equal(p.init.redirect, 'error');
+  assert.ok(p.init.signal instanceof AbortSignal);
+  assert.equal(p.textReads, 1, 'the 200 body is read once');
+});
+
+test('C14: the PATCH body carries the image and digest from the env', async () => {
+  const m = await load();
+  const digest = 'sha256:' + '0123456789abcdef'.repeat(4);
+  const env = envWith({ DEPLOY_DIGEST: digest });
+  const imagePath = 'ghcr.io/zzmark-owner-5/media-mcp@' + digest;
+  const routes = rolloutRoutes({ polls: [ok(ROLL('COMPLETED', imagePath))] });
+  const r = await runCase(m, { env, routes });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  const [p] = r.fetches().filter((e) => e.method === 'PATCH');
+  assert.deepEqual(JSON.parse(p.init.body), { deployment: { external: { imagePath } } });
+});
+
+for (const [name, a] of [
+  ['data empty', ok({ data: {} })],
+  ['data with the old image', ok({ data: { id: 'zzmark-service-3', deployment: { external: { imagePath: IMAGE_A } } } })],
+  ['data with fields of any type', ok({ data: { id: 7, deployment: 'zzmark-x-23' }, extra: ['zzmark-x-24'] })],
+]) {
+  test(`C14: a PATCH answering 200 with ${name} passes: no field of data is checked`, async () => {
+    const m = await load();
+    const r = await runCase(m, { routes: rolloutRoutes({ patch: a }) });
+    assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+    assert.deepEqual(r.outLines(), FULL_OUT);
+  });
+}
+
+for (const status of [500, 201, 204, 202, 404, 409, 302, 100]) {
+  test(`C14/C17: the PATCH answering ${status} fails service-update (HTTP ${status}); service may have changed, body unread, no resume`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, {
+      routes: rolloutRoutes({ patch: answer(status, status === 201 ? JSON.stringify(PATCHED()) : MARK_ERR) }),
+      rollCalls: [['PATCH', U.patch]],
+      rollOut: [],
+      step: 'service-update',
+      detail: `HTTP ${status}`,
+    });
+    assert.equal(r.fetches().at(-1).textReads, 0);
+    assert.equal(r.errLines()[0], `northflank-deploy: failed: service-update (HTTP ${status}); service may have changed`);
+  });
+}
+
+for (const [name, a] of NETWORK_FAILURES) {
+  test(`C14: the PATCH, ${name}: fails service-update (network), not retried, no resume`, async () => {
+    const m = await load();
+    await expectRolloutFailure(m, { routes: rolloutRoutes({ patch: a }), rollCalls: [['PATCH', U.patch]], rollOut: [], step: 'service-update', detail: 'network' });
+  });
+}
+
+const PATCH_BODY_FAILURES = [...BODY_FAILURES, ['data an array', ok({ data: [] })], ['an array', ok([])], ['data an array of objects', ok({ data: [{ id: 'zzmark-service-3' }] })]];
+
+for (const [name, a] of PATCH_BODY_FAILURES) {
+  test(`C14: the PATCH answering 200 with ${name} fails service-update (body); service may have changed`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, { routes: rolloutRoutes({ patch: a }), rollCalls: [['PATCH', U.patch]], rollOut: [], step: 'service-update', detail: 'body' });
+    if (!a.textRejects) assert.equal(r.fetches().at(-1).textReads, 1, 'the body is read once');
+  });
+}
+
+// --- C15. The resume (criterion 2) -----------------------------------------------------------------
+
+test('C15: exactly one resume POST, with Authorization and Accept only, no body, redirect and the signal', async () => {
+  const m = await load();
+  const r = await runCase(m);
+  const resumes = r.fetches().filter(isResume);
+  assert.equal(resumes.length, 1);
+  const [p] = resumes;
+  assert.equal(p.method, 'POST');
+  assert.equal(p.url, U.resume);
+  assert.deepEqual({ ...p.init.headers }, { Authorization: 'Bearer zzmark-token-1', Accept: 'application/json' });
+  assert.ok(p.init.body === undefined || p.init.body === null, 'no body');
+  assert.equal(p.init.redirect, 'error');
+  assert.ok(p.init.signal instanceof AbortSignal);
+  assert.equal(p.textReads, 0, 'the resume body is never read');
+});
+
+for (const [status, body] of [
+  [200, JSON.stringify(RESUMED())],
+  [201, JSON.stringify(RESUMED())],
+  [202, JSON.stringify(RESUMED())],
+  [204, ''],
+  [299, JSON.stringify(RESUMED())],
+  [409, MARK_409],
+]) {
+  test(`C15: the resume answering ${status} passes, prints its line and goes on to the polls, its body never read`, async () => {
+    const m = await load();
+    const r = await runCase(m, { routes: rolloutRoutes({ resume: answer(status, body) }) });
+    assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.calls(), FULL_CALLS);
+    assert.deepEqual(r.outLines(), [...REF_OUT, IMAGE_SET, RESUME_LINE(status), ...ROLLOUT_OUT.slice(2), L('deploy passed')]);
+    assert.equal(r.fetches().find(isResume).textReads, 0);
+  });
+}
+
+for (const [kind, make] of [
+  ['rejects', textRejects],
+  ['throws', textThrows],
+]) {
+  for (const status of [200, 409]) {
+    test(`C15: the resume answering ${status} with a text() that ${kind} still passes: the body is never read`, async () => {
+      const m = await load();
+      const r = await runCase(m, { routes: rolloutRoutes({ resume: make(status, MARK_409) }) });
+      assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+      assert.equal(r.fetches().find(isResume).textReads, 0);
+      assert.ok(r.outLines().includes(RESUME_LINE(status)));
+    });
+  }
+}
+
+test('C15: the resume answering 409 as a Response passes, its body never printed', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ resume: { response: true, status: 409, body: MARK_409 } }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.ok(r.outLines().includes(RESUME_LINE(409)));
+});
+
+for (const status of [400, 404, 500, 301, 300, 100, 410, 503]) {
+  test(`C15/C17: the resume answering ${status} fails service-resume (HTTP ${status}); service changed, with no poll`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, {
+      routes: rolloutRoutes({ resume: answer(status, MARK_ERR) }),
+      rollCalls: rolloutCalls(0),
+      rollOut: [IMAGE_SET],
+      step: 'service-resume',
+      detail: `HTTP ${status}`,
+    });
+    assert.equal(r.fetches().at(-1).textReads, 0);
+    assert.equal(r.errLines()[0], `northflank-deploy: failed: service-resume (HTTP ${status}); service changed`);
+    assert.deepEqual(r.sleeps(), [10000, 10000, 10000], 'no rollout sleep');
+  });
+}
+
+for (const [name, a] of NETWORK_FAILURES) {
+  test(`C15: the resume, ${name}: fails service-resume (network), not retried, with no poll`, async () => {
+    const m = await load();
+    await expectRolloutFailure(m, { routes: rolloutRoutes({ resume: a }), rollCalls: rolloutCalls(0), rollOut: [IMAGE_SET], step: 'service-resume', detail: 'network' });
+  });
+}
+
+test('C15: the resume answering 400 with a text() that throws still fails HTTP 400: the body is never read', async () => {
+  const m = await load();
+  const r = await expectRolloutFailure(m, { routes: rolloutRoutes({ resume: textThrows(400) }), rollCalls: rolloutCalls(0), rollOut: [IMAGE_SET], step: 'service-resume', detail: 'HTTP 400' });
+  assert.equal(r.fetches().at(-1).textReads, 0);
+});
+
+test('C15/C16: t0 is read after the resume line is printed: time spent in the resume and its line does not count', async () => {
+  const m = await load();
+  const h = makeDeps();
+  const { fetch, out } = h.deps;
+  h.deps.fetch = async (url, init) => {
+    const res = await fetch(url, init);
+    if (String(url) === U.resume) h.state.t += 7000;
+    return res;
+  };
+  h.deps.out = (line) => {
+    out(line);
+    if (line === RESUME_LINE(200)) h.state.t += 5000;
+  };
+  const result = await m.deploy({ ...REF_ENV }, h.deps);
+  assert.deepEqual(result, { ok: true, step: null, detail: null });
+  assert.deepEqual(h.outLines().slice(-5), [ROLL_LINE('PENDING', 10), ROLL_LINE('IN_PROGRESS', 20), ROLL_LINE('COMPLETED', 30), L('rollout completed'), L('deploy passed')]);
+});
+
+// --- C16. The rollout poll (criterion 3) -----------------------------------------------------------
+
+const rollLines = (statuses, secondsAt = (n) => n * 10) => statuses.map((s, i) => ROLL_LINE(s, secondsAt(i + 1)));
+const PRE_ROLL = [IMAGE_SET, RESUME_LINE(200)];
+
+test('C16: COMPLETED on the first poll passes at 10 s', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [ok(ROLL('COMPLETED'))] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(1)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ROLL_LINE('COMPLETED', 10), L('rollout completed'), L('deploy passed')]);
+});
+
+test('C16/C18: FAILED on the first poll prints rollout: FAILED, 10 s and fails rollout (FAILED); service changed', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('FAILED'))] }),
+    rollCalls: rolloutCalls(1),
+    rollOut: [...PRE_ROLL, ROLL_LINE('FAILED', 10)],
+    step: 'rollout',
+    detail: 'FAILED',
+  });
+});
+
+test('C16: IN_PROGRESS, then FAILED, fails rollout (FAILED) at 20 s', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('IN_PROGRESS')), ok(ROLL('FAILED'))] }),
+    rollCalls: rolloutCalls(2),
+    rollOut: [...PRE_ROLL, ...rollLines(['IN_PROGRESS', 'FAILED'])],
+    step: 'rollout',
+    detail: 'FAILED',
+  });
+});
+
+for (const status of ['IN_PROGRESS', 'PENDING']) {
+  test(`C16/C18: always ${status} makes 60 polls, the last at 600 s, and fails rollout (timeout); service changed`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, {
+      routes: rolloutRoutes({ polls: [ok(ROLL(status))] }),
+      rollCalls: rolloutCalls(60),
+      rollOut: [...PRE_ROLL, ...rollLines(Array(60).fill(status))],
+      step: 'rollout',
+      detail: 'timeout',
+    });
+    assert.equal(r.outLines().at(-1), ROLL_LINE(status, 600));
+    assert.equal(r.errLines()[0], 'northflank-deploy: failed: rollout (timeout); service changed');
+    assert.equal(r.sleeps().length, 3 + 60);
+  });
+}
+
+const migrationLines = (secondsAt) => [
+  ...REF_OUT.slice(0, 6),
+  L(`migration run: RUNNING, ${secondsAt(1)} s`),
+  L(`migration run: RUNNING, ${secondsAt(2)} s`),
+  L(`migration run: SUCCESS, ${secondsAt(3)} s`),
+  L('migration passed'),
+];
+
+test('C16/C18: the limit is measured by the clock: 60000 per sleep times out on the 10th poll, at 600 s', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('IN_PROGRESS'))] }),
+    advance: () => 60000,
+    preOut: migrationLines((n) => n * 60),
+    rollCalls: rolloutCalls(10),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(10).fill('IN_PROGRESS'), (n) => n * 60)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+});
+
+test('C16: elapsed seconds are floored: 10.5 s per sleep times out after 58 polls, at 609 s', async () => {
+  const m = await load();
+  const secondsAt = (n) => Math.floor((n * 10500) / 1000);
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('PENDING'))] }),
+    advance: () => 10500,
+    preOut: migrationLines(secondsAt),
+    rollCalls: rolloutCalls(58),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(58).fill('PENDING'), secondsAt)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+});
+
+test('C16: a clock that does not move still stops at the 60th poll', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('IN_PROGRESS'))] }),
+    advance: () => 0,
+    preOut: migrationLines(() => 0),
+    rollCalls: rolloutCalls(60),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(60).fill('IN_PROGRESS'), () => 0)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+});
+
+test('C16: COMPLETED on the 60th poll passes, at 600 s', async () => {
+  const m = await load();
+  const polls = [...Array.from({ length: 59 }, (_, i) => ok(ROLL(i % 2 ? 'PENDING' : 'IN_PROGRESS'))), ok(ROLL('COMPLETED'))];
+  const r = await runCase(m, { routes: rolloutRoutes({ polls }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(60)]);
+  assert.deepEqual(r.outLines().slice(-3), [ROLL_LINE('COMPLETED', 600), L('rollout completed'), L('deploy passed')]);
+});
+
+for (const status of ['zzmark-status-18', 'completed', '', 'SUCCESS', 'RUNNING', 'COMPLETED ']) {
+  test(`C16/C18: rollout status ${JSON.stringify(status)} fails rollout (status) with no line for that poll`, async () => {
+    const m = await load();
+    await expectRolloutFailure(m, {
+      routes: rolloutRoutes({ polls: [ok(ROLL(status))] }),
+      rollCalls: rolloutCalls(1),
+      rollOut: PRE_ROLL,
+      step: 'rollout',
+      detail: 'status',
+    });
+  });
+}
+
+test('C16: an unexpected status after PENDING fails rollout (status) on the second poll, its line not printed', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('PENDING')), ok(ROLL('zzmark-status-25'))] }),
+    rollCalls: rolloutCalls(2),
+    rollOut: [...PRE_ROLL, ROLL_LINE('PENDING', 10)],
+    step: 'rollout',
+    detail: 'status',
+  });
+});
+
+for (const [status, a] of [
+  [500, answer(500, MARK_ERR)],
+  [404, answer(404, MARK_ERR)],
+  [302, answer(302, MARK_ERR)],
+  [201, ok(ROLL('COMPLETED'), 201)],
+  [204, answer(204, '')],
+  [409, answer(409, MARK_ERR)],
+]) {
+  test(`C16/C18: a rollout poll answering ${status} fails rollout-poll (HTTP ${status}); service changed, body unread`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, {
+      routes: rolloutRoutes({ polls: [ok(ROLL('PENDING')), a] }),
+      rollCalls: rolloutCalls(2),
+      rollOut: [...PRE_ROLL, ROLL_LINE('PENDING', 10)],
+      step: 'rollout-poll',
+      detail: `HTTP ${status}`,
+    });
+    assert.equal(r.fetches().at(-1).textReads, 0);
+  });
+}
+
+for (const [name, a] of NETWORK_FAILURES) {
+  test(`C16: a rollout poll, ${name}: fails rollout-poll (network), not retried`, async () => {
+    const m = await load();
+    await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'network' });
+  });
+}
+
+const rollWith = (change) => {
+  const value = ROLL('COMPLETED');
+  change(value.data);
+  return ok(value);
+};
+
+const ROLL_BODY_FAILURES = [
+  ...BODY_FAILURES,
+  ['data an array', ok({ data: [] })],
+  ['an array', ok([])],
+  ['no deployment', rollWith((d) => delete d.deployment)],
+  ['deployment null', rollWith((d) => (d.deployment = null))],
+  ['deployment an array', rollWith((d) => (d.deployment = [{ external: { imagePath: IMAGE_B } }]))],
+  ['no external', rollWith((d) => delete d.deployment.external)],
+  ['external a string', rollWith((d) => (d.deployment.external = IMAGE_B))],
+  ['external an array', rollWith((d) => (d.deployment.external = [IMAGE_B]))],
+  ['no imagePath', rollWith((d) => delete d.deployment.external.imagePath)],
+  ['imagePath null', rollWith((d) => (d.deployment.external.imagePath = null))],
+  ['imagePath a number', rollWith((d) => (d.deployment.external.imagePath = 5))],
+  ['imagePath an array', rollWith((d) => (d.deployment.external.imagePath = [IMAGE_B]))],
+  ['no status', rollWith((d) => delete d.status)],
+  ['status null', rollWith((d) => (d.status = null))],
+  ['status an array', rollWith((d) => (d.status = [{ deployment: { status: 'COMPLETED' } }]))],
+  ['status a string', rollWith((d) => (d.status = 'COMPLETED'))],
+  ['no status.deployment', rollWith((d) => delete d.status.deployment)],
+  ['status.deployment null', rollWith((d) => (d.status.deployment = null))],
+  ['status.deployment an array', rollWith((d) => (d.status.deployment = [{ status: 'COMPLETED' }]))],
+  ['no deployment status', rollWith((d) => delete d.status.deployment.status)],
+  ['a numeric deployment status', rollWith((d) => (d.status.deployment.status = 1))],
+  ['a null deployment status', rollWith((d) => (d.status.deployment.status = null))],
+  ['a boolean deployment status', rollWith((d) => (d.status.deployment.status = true))],
+];
+
+for (const [name, a] of ROLL_BODY_FAILURES) {
+  test(`C16/C18: a rollout poll with ${name} fails rollout-poll (body); service changed`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
+    if (!a.textRejects) assert.equal(r.fetches().at(-1).textReads, 1, 'the body is read once');
+  });
+}
+
+test('C16: the body checks come before the image check: a missing status with the old image fails body', async () => {
+  const m = await load();
+  const value = ROLL('COMPLETED', IMAGE_A);
+  delete value.data.status;
+  await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [ok(value)] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
+});
+
+for (const [name, imagePath, status] of [
+  ['the old a x 64 digest, with COMPLETED', IMAGE_A, 'COMPLETED'],
+  ['the old digest, with PENDING', IMAGE_A, 'PENDING'],
+  ['the old digest, with an unexpected status', IMAGE_A, 'zzmark-status-26'],
+  ['another owner', 'ghcr.io/zzmark-other-27/media-mcp@sha256:' + B64, 'COMPLETED'],
+  ['no digest', 'ghcr.io/zzmark-owner-5/media-mcp', 'COMPLETED'],
+  ['a tag', 'ghcr.io/zzmark-owner-5/media-mcp:zzmark-tag-28', 'COMPLETED'],
+  ['upper-case hex', 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + 'B'.repeat(64), 'COMPLETED'],
+  ['a trailing newline', IMAGE_B + '\n', 'COMPLETED'],
+  ['an empty string', '', 'COMPLETED'],
+]) {
+  test(`C16/C18: a rollout poll whose imagePath has ${name} fails rollout-poll (image), with no line and no pass`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, {
+      routes: rolloutRoutes({ polls: [ok(ROLL(status, imagePath))] }),
+      rollCalls: rolloutCalls(1),
+      rollOut: PRE_ROLL,
+      step: 'rollout-poll',
+      detail: 'image',
+    });
+    assert.ok(!r.outLines().includes(L('rollout completed')));
+  });
+}
+
+test('C16: the image check holds on every poll: a good poll, then the old digest, fails rollout-poll (image)', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [ok(ROLL('IN_PROGRESS')), ok(ROLL('COMPLETED', IMAGE_A))] }),
+    rollCalls: rolloutCalls(2),
+    rollOut: [...PRE_ROLL, ROLL_LINE('IN_PROGRESS', 10)],
+    step: 'rollout-poll',
+    detail: 'image',
+  });
+});
+
+test('C16: a rollout poll as a Response is read the same way', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [asResponse(200, ROLL('PENDING')), asResponse(200, ROLL('COMPLETED'))] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines().slice(-4), [ROLL_LINE('PENDING', 10), ROLL_LINE('COMPLETED', 20), L('rollout completed'), L('deploy passed')]);
+});
+
+// --- C17. Output: no value is printed (criterion 4) -------------------------------------------------
+
+test('C17/C18: every new mocked body and ID in the reference run carries a zzmark marker', async () => {
+  for (const value of [PATCHED(), RESUMED(), ...['PENDING', 'IN_PROGRESS', 'COMPLETED'].map((s) => ROLL(s))]) {
+    assert.match(JSON.stringify(value), /zzmark/);
+  }
+  assert.match(MARK_409, /zzmark/);
+  assert.match(U.patch, /zzmark/);
+  assert.match(U.resume, /zzmark/);
+});
+
+test('C17: no output line holds the image path, the image, a URL, a reason or the 409 body', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ resume: answer(409, MARK_409), polls: [ok(ROLL('IN_PROGRESS')), ok(ROLL('COMPLETED'))] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines().slice(10), [IMAGE_SET, RESUME_LINE(409), ROLL_LINE('IN_PROGRESS', 10), ROLL_LINE('COMPLETED', 20), L('rollout completed'), L('deploy passed')]);
+  const text = [...r.outLines(), ...r.errLines()].join('\n');
+  for (const value of ['ghcr.io', 'media-mcp', 'http', '/services/', '/resume', 'reason', 'not paused', 'zzmark']) {
+    assert.ok(!text.includes(value), `output holds ${value}`);
+  }
 });
 
 // --- C2 / C9 / C10. The command line -------------------------------------------------------------

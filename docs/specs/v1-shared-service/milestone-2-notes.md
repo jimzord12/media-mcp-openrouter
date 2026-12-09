@@ -41,6 +41,9 @@ Read from `https://northflank.com/docs/v1/api/project/...` through a web-fetch a
 - **Timeouts:** a deploy can take 10 minutes of migration and 10 of rollout before the smoke; the log watch waits 15 minutes. The jobs' 10-minute limits must grow.
 - **Logs have no documented paging.** Pages are walked forward by time from `since`; lines at a page's last `ts` can repeat on the next page and must not be counted twice; a page that cannot move forward, or too many pages, ends "watch could not run".
 - **Pause on a paused service** is not documented: the spec lets `/healthz` decide.
+- **The service's image must be named exactly `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`.** The deploy's first read refuses any other `imagePath` (TASK-24.1, C6), so the runbook must create the service that way.
+- **A rollout poll might still show the previous deployment's `COMPLETED`.** Every poll checks that `imagePath` is the new one (TASK-24.2, C16), but the first poll after the resume could still carry the old status. Watch for it in P9's live run.
+- **After a failed image change the service may be on the new image, still paused.** The failure line says "service may have changed", and the rollback path must allow for it.
 - **The smoke script does not exist until Milestone 3.** This Milestone fixes how it is called; its tests and the Proof Walk use a stand-in.
 - **The pinned skills restore changes one line of `skills-lock.json`.** Revert it: `git checkout skills-lock.json`.
 

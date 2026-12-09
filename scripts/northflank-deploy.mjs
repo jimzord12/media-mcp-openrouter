@@ -1,9 +1,11 @@
 // Deploys a release to Northflank: the deploy job of release.yml runs it. In mode deploy it reads
 // the service, the job and every page of the job's runs; refuses while a migration run is still
 // active; prints the digest the service runs now and the new one; then runs the migration job on
-// the new digest and polls it for at most 10 minutes. Any unexpected answer stops it before the
-// service changes. It prints fixed words, env names, HTTP codes, the two digests, enum statuses
-// and counts, never another value it read.
+// the new digest and polls it for at most 10 minutes. Any unexpected answer up to there stops it
+// before the service changes: the service changes only after the migration passed. Then it sets
+// the service's image to the new digest, resumes the service and polls its rollout for at most
+// 10 minutes until COMPLETED. No call is retried. It prints fixed words, env names, HTTP codes,
+// the two digests, enum statuses, seconds and counts, never another value it read.
 //   node scripts/northflank-deploy.mjs deploy   exits 0 when the mode passed, 1 on any failure
 // Reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, NORTHFLANK_JOB_ID,
 // DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
@@ -14,6 +16,8 @@ export const MIGRATION_COMMAND = 'node dist/db/migrate.js';
 export const POLL_INTERVAL_MS = 10000;
 export const MIGRATION_LIMIT_MS = 600000;
 export const MAX_MIGRATION_POLLS = 60;
+export const ROLLOUT_LIMIT_MS = 600000;
+export const MAX_ROLLOUT_POLLS = 60;
 export const RUNS_PER_PAGE = 100;
 export const MAX_RUN_PAGES = 50;
 export const REQUEST_TIMEOUT_MS = 30000;
@@ -30,6 +34,10 @@ export const STEPS = Object.freeze([
   'migration-poll',
   'migration',
   'error',
+  'service-update',
+  'service-resume',
+  'rollout-poll',
+  'rollout',
 ]);
 
 const PREFIX = 'northflank-deploy: ';
@@ -260,10 +268,88 @@ export async function runMigration(config, deps) {
   }
 }
 
+// The resume call: no body and no Content-Type, and its answer's body is never read, whatever the
+// status. Returns { ok: true, status } on 2xx or 409, else { ok: false, detail }.
+async function resume(deps, config, url) {
+  const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
+  const init = { method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+  let status;
+  try {
+    const fetchFn = deps.fetch;
+    const response = await fetchFn(url, init);
+    status = response.status;
+  } catch {
+    return { ok: false, detail: 'network' };
+  }
+  if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
+  // 409: the service was not paused, which is as good as resumed.
+  if ((status >= 200 && status <= 299) || status === 409) return { ok: true, status };
+  return { ok: false, detail: `HTTP ${status}` };
+}
+
+// Sets the service's image to the new digest, resumes the service and polls its rollout until
+// COMPLETED, a failure or the limit. Runs only after the migration passed; never retries a call.
+export async function runRollout(config, deps) {
+  try {
+    const { apiUrl, projectId, serviceId, image, digest } = config;
+    const services = `${apiUrl}/projects/${projectId}/services`;
+    const imagePath = `${image}@${digest}`;
+
+    const body = { deployment: { external: { imagePath } } };
+    const update = await request(deps, config, 'PATCH', `${services}/deployment/${serviceId}`, [200], body);
+    if (!update.ok) return fail('service-update', update.detail);
+    out(deps, `service image set: HTTP ${update.status}`);
+
+    const resumed = await resume(deps, config, `${services}/${serviceId}/resume`);
+    if (!resumed.ok) return fail('service-resume', resumed.detail);
+    out(deps, `service resume: HTTP ${resumed.status}`);
+    const t0 = readNow(deps);
+
+    const sleep = deps.sleep;
+    for (let polls = 1; polls <= MAX_ROLLOUT_POLLS; polls += 1) {
+      await sleep(POLL_INTERVAL_MS);
+      const poll = await request(deps, config, 'GET', `${services}/${serviceId}`, [200]);
+      if (!poll.ok) return fail('rollout-poll', poll.detail);
+      const { deployment, status: serviceStatus } = poll.data;
+      const polledPath = isObject(deployment) && isObject(deployment.external)
+        ? deployment.external.imagePath
+        : undefined;
+      if (typeof polledPath !== 'string') return fail('rollout-poll', 'body');
+      const status = isObject(serviceStatus) && isObject(serviceStatus.deployment)
+        ? serviceStatus.deployment.status
+        : undefined;
+      if (typeof status !== 'string') return fail('rollout-poll', 'body');
+      if (polledPath !== imagePath) return fail('rollout-poll', 'image');
+      const elapsed = readNow(deps) - t0;
+      // An unexpected status string is never printed.
+      if (DEPLOYMENT_STATUSES.includes(status)) out(deps, `rollout: ${status}, ${Math.floor(elapsed / 1000)} s`);
+      if (status === 'COMPLETED') {
+        out(deps, 'rollout completed');
+        return { ok: true, resumeStatus: resumed.status, polls };
+      }
+      if (status === 'FAILED') return fail('rollout', 'FAILED');
+      if (status !== 'PENDING' && status !== 'IN_PROGRESS') return fail('rollout', 'status');
+      if (elapsed >= ROLLOUT_LIMIT_MS || polls === MAX_ROLLOUT_POLLS) return fail('rollout', 'timeout');
+    }
+    return fail('rollout', 'timeout');
+  } catch {
+    return fail('error');
+  }
+}
+
+// What a failure says about the service: nothing changes before service-update.
+const SUFFIXES = Object.freeze({
+  'service-update': '; service may have changed',
+  'service-resume': '; service changed',
+  'rollout-poll': '; service changed',
+  rollout: '; service changed',
+});
+
 function failureLine(step, detail) {
   if (step === 'error') return `${PREFIX}failed: error`;
   const suffix = detail === null ? '' : ` (${detail})`;
-  return `${PREFIX}failed: ${step}${suffix}; service not changed`;
+  const service = Object.hasOwn(SUFFIXES, step) ? SUFFIXES[step] : '; service not changed';
+  return `${PREFIX}failed: ${step}${suffix}${service}`;
 }
 
 // Prints the final failure line once, and returns the failure. A throw while printing it becomes
@@ -286,8 +372,8 @@ function report(deps, outcome) {
   }
 }
 
-// Mode deploy: config (C4), the read calls, the active-run refusal, the digest lines and the
-// migration run, in that order. Never rejects.
+// Mode deploy: config (C4), the read calls, the active-run refusal, the digest lines, the
+// migration run, then the image change, resume and rollout, in that order. Never rejects.
 export async function deploy(env, deps) {
   try {
     if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
@@ -309,6 +395,11 @@ export async function deploy(env, deps) {
     const migration = await runMigration(config, deps);
     if (!migration.ok) return report(deps, fail(migration.step, migration.detail));
 
+    // The service changes only from here, after the migration passed.
+    const rollout = await runRollout(config, deps);
+    if (!rollout.ok) return report(deps, fail(rollout.step, rollout.detail));
+
+    out(deps, 'deploy passed');
     return { ok: true, step: null, detail: null };
   } catch {
     return report(isObject(deps) ? deps : {}, fail('error'));
