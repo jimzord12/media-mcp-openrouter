@@ -2,7 +2,7 @@
 chapter: 5
 title: State and durability
 status: agreed
-decisions: [D3]
+decisions: [D3, D30]
 updated: 2026-12-09
 ---
 
@@ -10,45 +10,69 @@ updated: 2026-12-09
 
 ## The problem
 
-A long run on a small machine will meet reboots, crashes, usage-limit pauses, and one day a dead machine. The factory must lose as little as possible and resume by itself.
+A long run on a small machine will meet reboots, crashes, usage-limit pauses, and one day a dead machine. On a Raspberry Pi the part most likely to die is the microSD card it boots from. The factory must lose as little as possible and resume by itself. It also has two very different kinds of facts to keep: what the work produced, and what the machine is doing right now. One store cannot serve both well.
 
 ## How it works
 
-**The tick is a Step.** When a Step completes, its work and its record are committed and pushed together.
+**Two kinds of events, two roads (D30).**
 
-- A **reboot**: Herdr restores the layout and resumes supported agent sessions. The turn that was running is lost, so every Step must be safe to run again from its last commit.
-- A **dead machine**: at most the Step each running agent was on is lost. Everything else is on GitHub.
-- A Step that produces no file (a review verdict, a decision) still commits a record of it.
-
-**Where the truth lives (D3):**
+| | Work records | Runtime events |
+|---|---|---|
+| What | What the work produced: a Step started or finished, a review verdict, a decision, a finding, a story entry | What the machine is doing: a container started or stopped, out of memory, a start asked for and allowed or refused, admission waiting, an agent blocked, a usage limit and the wake after it, a login expired, a CI run asked for and its result, HQ restarted and reconciled |
+| How often | Tens per Milestone | About a hundred an hour |
+| Who writes them | The agent, through `jzf` | HQ, as it sees Docker's event stream, Herdr's socket and GitHub's API |
+| Where the truth lives | `.factory/events/*.jsonl` in the product's repository, **in the same commit as the Step's work** (D3) | HQ's SQLite database on the Pi |
+| How they reach GitHub | Pushed with the code, at once | Through the outbox, in batches, to the factory's private **ops log** |
+| If the SD card dies | Nothing lost | At most the last batch interval; HQ rebuilds what is running from Docker and GitHub |
 
 ```mermaid
 flowchart LR
-    Step["A Step finishes"] -->|one commit| Git[".factory/events/*.jsonl in Git: the truth"]
-    Git -->|rebuild on start| Cache["HQ's libSQL file: a fast cache"]
-    Cache -. "optional switch" .-> Cloud["Turso Cloud (or another provider)"]
-    Cache --> Web["Web App"]
+    Agent["Agent: jzf step finish"] -->|one commit with the work| Prod[".factory/events/*.jsonl in the product repo: truth about the work"]
+    Seen["HQ sees Docker, Herdr, GitHub"] -->|one local transaction| DB["HQ's SQLite on the Pi: truth about what is running"]
+    DB -->|exportable rows, every 15 min| Ops["Factory ops log on GitHub: ops/YYYY-MM.jsonl"]
+    Prod -->|read on start and every few minutes| DB
+    DB --> Web["Web App"]
+    DB -. "optional switch" .-> Cloud["Turso Cloud"]
 ```
 
-- The **event log in Git** is the truth: one JSON line per event, written in the same commit as the Step's work.
-- HQ's **libSQL** file (SQLite-compatible) is a cache for fast queries. HQ rebuilds it from Git when it starts.
-- **Cloud sync** (Turso, or another provider with a generous free tier) is an optional switch. It lets a hosted Web App read the factory while the machine is off.
+**The tick is a Step.** When a Step completes, its work and its work record are committed and pushed together. A Step that produces no file (a review verdict, a decision) still commits its record.
+
+**HQ's database.** One SQLite file (libSQL, so cloud sync stays possible) on the Pi. It holds the current state (each container, agent, lease, queue) and the history of runtime events. It also mirrors the work records from the product repositories for fast queries; for those it is a cache, rebuilt from Git when HQ starts. HQ is its only writer.
+
+**The outbox.** Not a separate place: it is the runtime events whose `exported_at` is still empty. When HQ sees something happen, it changes the current state and adds the event in one local transaction, so both happen or neither does. An exporter wakes every 15 minutes, and only if there is something new: it takes every unsent event in order, appends them as JSON lines to the month's file in a local clone of the ops log, commits once and pushes. When the push succeeds it marks them sent; when it fails they wait for the next round. Each event has a unique ID, so one sent twice after a crash is recognised. HQ never waits for GitHub.
+
+**What is exported.** Only events worth keeping: container lifecycle, out of memory, starts allowed and refused, admission waits, usage limits and wakes, logins expired, CI runs and results, failed pushes after all retries, HQ's reconciliations, an agent blocked for more than 10 minutes. Heartbeats, every flicker of an agent's state, and metrics samples stay on the Pi.
+
+**Limits: nothing grows forever.** The numbers are starting defaults, tuned by measurement.
+
+| Where | Limit |
+|---|---|
+| The outbox | Empties at every successful push. A Pushover warning when the oldest unsent event is over 1 hour old; critical at 24 hours or 10,000 events. Never dropped silently: when the disk is tight, HQ admits no new work and the queue waits |
+| Runtime history in SQLite | Full detail for 30 days, then one summary row per day |
+| Heartbeats | Not history: one "last seen" field, overwritten |
+| Metrics samples | 7 days, then the daily summary |
+| The ops log | One file per month; about 60 KB a day, some 20 MB a year |
+| Work records | Tens per Milestone, in each product's repository; no limit needed |
+
+**After a reboot.** Containers are not restarted by Docker on their own. HQ starts, rebuilds the work-record cache from Git, compares its runtime state with what Docker and GitHub report (reconciliation), and recreates each container a Step was running in, at that Step's last commit. The turn that was running is lost, so every Step must be safe to run again from its last commit.
+
+**A dead machine or SD card.** The work is on GitHub to the last finished Step; the runtime history to the last batch. A fresh install restores HQ and rebuilds both. Uncommitted work in a container's workspace is lost; that loss is recorded, not hidden.
 
 ## Why this and not something else
 
 | Option | Why not chosen |
 |---|---|
-| SQLite on the machine only | A dead machine loses everything since the last backup |
-| Event log in Git, plain SQLite cache | Close; libSQL keeps the door open to cloud sync without a rewrite |
-| Turso as the truth | A Step's Git commit and its database write would be two separate acts; after a crash they can disagree. It also needs an account at init |
-| **Git as the truth, libSQL cache, optional sync** | Chosen: works with no account, one atomic commit per Step, and sync can be added later |
+| Git as the truth for everything (D3 as first written, 8 December 2026) | Runtime events come by the hundred an hour; Git would become a queue with hundreds of commits an hour. Kept for work records only |
+| SQLite as the authority for everything, with batched export (the Pi blueprint, §6.1) | One writer and the simplest scheduler, but a dead SD card would lose the work's record since the last export, and Discovery in a cloud session (D23) would need another way in |
+| Turso as the truth | A Step's Git commit and its database write would be two separate acts that can disagree after a crash; it also needs an account at init. Stays an optional switch |
+| **Split by kind** | Chosen on 9 December 2026 (D30): each kind gets the store that suits it; the work survives a dead card; HQ never blocks on GitHub |
 
-Private repositories (chapter 2) mean the event log can hold costs and decisions safely.
+Private repositories (chapter 2) mean the event log and the ops log can hold costs and decisions safely.
 
 ## Example
 
-The Pi loses power during Task 5's Code Writing. On restart, HQ rebuilds its cache from Git and sees Task 5's Step started but not finished. Herdr resumes the Implementer's session, which runs the Step again from Task 5's last commit.
+At 14:02:07 Docker reports that Milestone M1's container was killed for lack of memory during `pnpm install`. In one transaction HQ marks M1 "out of memory" and adds event 48213, unsent. It recreates M1's container at the Step's last commit. GitHub is down until 14:20, so the 14:15 export fails and nothing changes. At 14:30 the exporter appends nine events to `ops/2026-12.jsonl` in one commit, and marks them sent. Task 5's work records were never at risk: the last one was pushed with its code at 13:58.
 
 ## For visuals
 
-- A timeline of Steps as beads on a string, each bead a commit; a lightning bolt cuts after one bead, and only the bead in progress is lost.
+- Two roads leaving a Pi: a narrow, solid one where each bead is a commit carrying code and its record to the product repository; a wider one where small envelopes pile in a tray and leave in a bundle every 15 minutes for the ops log. A lightning bolt hits the Pi: the solid road is untouched, the tray loses only its last few envelopes.

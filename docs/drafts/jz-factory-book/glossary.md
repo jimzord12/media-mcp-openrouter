@@ -9,6 +9,11 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
 | Workspace, Tab, Pane | Herdr's three levels. Here: one Workspace for the project (Discovery, Planning and Manager Tabs), one per Release Batch (a Tab per Milestone and a Release Tab), one Pane per agent |
 | Factory HQ | The process beside Herdr that holds the factory's state, transitions and data, and serves the Web App |
+| Work record | An event about what the work produced (a Step started or finished, a verdict, a decision, a finding, a story entry), committed with the Step's work in the product's repository (D30) |
+| Runtime event | An event about what the machine is doing (containers, starts, limits, logins, CI runs), held in HQ's SQLite on the Pi (D30) |
+| Outbox | The runtime events HQ has not yet exported; an exporter sends them in order to the ops log every 15 minutes |
+| Ops log | The factory's private GitHub record of exported runtime events, one JSONL file per month |
+| Story entry | A few lines written when a Task or slice finishes: what was done, why, and how it connects; the raw material of the Story (chapter 17) |
 | Web App | The visual, live view of the factory, served by Factory HQ |
 | `jzf` | The factory's command-line tool, used by people and agents |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |

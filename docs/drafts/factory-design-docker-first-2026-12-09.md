@@ -100,3 +100,13 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Options:** A, two budgets (about 12 owner hours and about one weekly allowance of agent usage), whichever runs out first; B, agent usage only; C, owner hours only.
 - **Chosen:** A, by the owner (book D29).
 - **Why:** owner hours vary week to week, so a calendar week misleads; agent usage alone misses the hands-on infrastructure work, where the real risk of polishing lies; on a subscription, the visible measure is the share of the weekly allowance, not exact tokens.
+
+### S10. The truth is split by kind (map row M5; book D30)
+
+- **Options:** A, split by kind; B, SQLite as the authority for everything (the blueprint); C, Git for everything.
+- **Chosen:** A, by the owner, after walking through runtime events, the outbox, where one event is stored and how often it is sent.
+- **What it means:** work records stay in Git in each Step's commit (D3 kept for them). Runtime events live in HQ's SQLite on the Pi; the outbox is the unsent rows; an exporter appends them to a private ops log on GitHub every 15 minutes, one commit per batch, one file per month.
+- **Why:** the microSD card is the Pi's likeliest failure, and the work must survive it; runtime events come by the hundred an hour and would turn Git into a queue; HQ must never wait for GitHub.
+- **Limits, set by the session as defaults:** outbox alarms at 1 hour (warning) and 24 hours or 10,000 events (critical), never dropped; runtime history 30 days then daily summaries; heartbeats overwritten; metrics 7 days; ops log one file per month.
+- **The owner's questions on the way** (useful for the Story): is the outbox "the last 1000"? (No: a queue of unsent events, all sent.) Does it hold work events? (No: only runtime events.) Where is one stored, and when sent? (In SQLite at once; exported every 15 minutes.)
+- **Written:** chapter 5 rewritten, D30, glossary (work record, runtime event, outbox, ops log, story entry).
