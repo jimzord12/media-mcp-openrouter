@@ -2,7 +2,7 @@
 chapter: 19
 title: "Bootstrap: from this repository to slice 1"
 status: draft
-decisions: [D27, D28, D29, D36]
+decisions: [D27, D28, D29, D36, D40]
 updated: 2026-12-09
 ---
 
@@ -20,7 +20,7 @@ Four steps, in order:
 |---|---|---|
 | 1 | **Create the factory's repository** (its name is chapter 7's last item before building) | The repository exists, private, with this book as its first docs |
 | 2 | **Migrate what was learned** | The book, the Pi infrastructure blueprint, the machinery friction inbox, and the lessons distilled from the Media MCP batches (Manager decisions, agent costs, the cloud-session notes) are in the new repository. Lessons are distilled into one file, not copied raw |
-| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): the owner's own delivery system (the Pirates protocol) and Addy Osmani's Agent Skills, set up by an agent that reads the owner's recent projects for inspiration. The roadmap (chapter 18) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done |
+| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): plain Backlog.md, Addy Osmani's Agent Skills and Claude Code, with the owner's Pirates protocol adopted only as it already runs, with no design work; an agent may read the owner's recent projects for inspiration. **Budget: 4 owner hours** (D40). The roadmap (chapter 18) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done. Every item on chapter 9's Later list becomes a backlog task tagged `someday`, so nothing cut is forgotten |
 | 4 | **Slice 0: the tracer bullet** (D28) | The thin path below runs end to end |
 
 **The tracer bullet.** One thin path through the whole Pi infrastructure, with no factory logic:
@@ -30,19 +30,18 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
   → HQ starts one container (pinned image, non-root, internet only, no Docker socket)
   → Herdr inside it starts one Claude Code agent, logged in to the owner's subscription
   → the agent edits a README in a scratch repository and commits, inside the container
-  → its `jzf` drops a request in the `/exchange` mailbox; HQ starts the pusher,
-    which pushes the commit from a read-only mount (the agent holds no token)
-  → GitHub Actions runs a ten-second check
-  → HQ records each event in SQLite and exports it as JSONL to GitHub
-  → the phone sees "done" live, and a Pushover notification arrives
+  → its `jzf` drops a request in the `/exchange` mailbox; HQ has the Git keeper
+    push the commit from a read-only mount (the agent holds no token)
+  → HQ records each event in SQLite
+  → the phone, polling HQ, sees "done"
   → the Pi reboots; HQ comes back and shows the same state
 ```
 
-**Done when** the path runs twice in a row from the owner's phone on mobile data, the pusher pushes from a read-only mount with the agent holding no GitHub token, and it survives a reboot. It passes the blueprint's gates G0 to G5 and G7 (hardware, OS, image, isolation, subscription login, Herdr, phone), and tries the mailbox (D31) and the pusher (D32) in their simplest form. Gates G6 and G8 to G11 (caches, CI budget, durability drills, load, operations) wait for the slices that need them.
+**Done when** the path runs twice in a row from the owner's phone on mobile data, the Git keeper pushes from a read-only mount with the agent holding no GitHub token, and it survives a reboot. It passes the blueprint's gates G0 to G5 and G7 (hardware, OS, image, isolation, subscription login, Herdr, phone), and tries the mailbox (D31) and the Git keeper (D32) in their simplest form. Nothing else: no CI run, no notification, no export (cut in review Round 3, D40), since none of them is a risk that could change the architecture. Gates G6 and G8 to G11 (caches, CI budget, durability drills, load, operations) wait for the slices that need them.
 
 **Two budgets, whichever runs out first (D29):** about 12 hours of the owner's own time, and about one weekly allowance of the engine's plan in agent usage. Both are starting guesses, not measurements. A small table, one row per working session (date, the owner's hours, the share of the allowance used), tracks them. A calendar week would be a poor measure, because the owner's hours vary from week to week; and agent usage alone would miss the hands-on work (flashing the card, Tailscale on the phone, logging Claude Code in inside a container), which is where infrastructure eats evenings. When a budget runs out, the owner and the co-founder look at which gate failed and decide whether the design changes; the slice does not quietly grow.
 
-**Not thrown away.** The HQ stub, the worker image, the firewall rules and the event export become the starting points of slices 2 and 3.
+**Not thrown away.** The HQ stub, the worker image, the firewall rules and the Git keeper become the starting points of slices 2 and 3.
 
 ## Why this and not something else
 

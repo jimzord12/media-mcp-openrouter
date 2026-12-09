@@ -2,7 +2,7 @@
 chapter: 13
 title: Roles
 status: agreed
-decisions: [D18]
+decisions: [D18, D40]
 updated: 2026-12-09
 ---
 
@@ -28,8 +28,6 @@ flowchart TB
     T --> Rf["Referee"]
     T --> E["Edge-case Tester"]
     T --> Rv["Reviewer (fresh each Round)"]
-    T --> S["Scout"]
-    A --> S
     I --> Rv
     A --> Rv
 ```
@@ -40,12 +38,11 @@ flowchart TB
 | **Architect** | Planning; started when the Product Brief is approved | The spec on the golden path, the Release Batches (walking skeleton first), the Milestone Map | No |
 | **Manager** | One Release Batch. The first batch's Manager is started at Brief approval and also examines and approves Planning's spec and map; a Manager started for new Work Requests approves the changed spec and map | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
 | **Team lead** | One Milestone, or the Release | Cutting Tasks, starting Engineers with their context packs, the Milestone's evidence and pull request, its context bank | No |
-| **Implementer** | One Task | The code, and the Milestone's tidy pass | No |
+| **Implementer** | One Task | The contract and the code | No |
 | **Tester** | One Task | Tests written from the Task's criteria, without seeing the code | No |
 | **Referee** | One Task | Joining code and tests, running them, saying whose side a failure is on | No |
 | **Edge-case Tester** | One Milestone | Edge cases, mutation checks, the Proof Walk | No |
 | **Reviewer** | One Round; started by the Interviewer, the Architect or a Team lead | An independent review of the Product Brief, the spec, the map or a Milestone | No |
-| **Scout** | One question | Read-only answers about the code | No |
 
 **Two roles talk to the user, and only two:** the Interviewer in the first sitting, the Manager for Blocker Decisions (the second sitting included) and the inbox. Everyone else is unattended.
 
@@ -56,16 +53,18 @@ flowchart TB
 | Product Analyst | **Interviewer** | Same job, focused on the first sitting |
 | Solutions Architect | **Architect** | No Stack Choices left to bring to the owner: the golden path decides |
 | Release Engineer | Gone: a **Team lead runs the Release** as a last, special Milestone with a release playbook | On the golden path the deploy is scripted (Vercel); one fewer role and profile |
-| Polisher | Gone: the **Implementer's tidy pass** at the end of Harden | Tidying catches few defects; the Reviewer still checks the result |
+| Polisher | Gone, and no tidy pass in its place (D40) | Tidying catches few defects; the Reviewer still checks the result |
+| Scout | Gone (D40) | Agents read the code themselves; a pane per question was more than version 1 needs |
 | Engineer (the shared base) | Kept as a concept: what every Engineer has in common | |
 | All others | Kept | Each catches defects or protects another role's context |
 
-13 roles become 10.
+13 roles become 9.
 
-**Engines are set per Phase and Stage, with an optional role override** (chapter 4): for example a high effort for the Interviewer, Architect and Reviewer, a cheaper model for the Scout. The defaults live in the engines file, not here.
+**Engines are set per role** (chapter 4, D40): for example a high effort for the Interviewer, Architect and Reviewer. The defaults live in the engines file, not here.
 
 ## Why this and not something else
 
+- **Ten roles, the Scout among them, and an Implementer's tidy pass** (8 December 2026, cut on 9 December 2026 in review Round 3, D40).
 - **Keep all 13**: no change risk, but two roles whose main job is gone, and two more agents per run to brief.
 - **Merge the Tester, Referee and Edge-case Tester into one**: cheaper, but the blind Tester's value is that it never sees the code, and the Referee's is that it protects the Team lead's context.
 - **No Architect, the Manager plans**: the Manager would fill its context with the spec it then has to judge.

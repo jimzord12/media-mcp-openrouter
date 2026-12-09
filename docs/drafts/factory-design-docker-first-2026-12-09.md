@@ -194,3 +194,11 @@ Each Round is a new Reviewer with no memory of this session, with a different le
 - **Options:** A, a factory GitHub App with a token per request; B, a fine-grained token per product made by hand; C, one classic token.
 - **Chosen:** B for version 1, by the owner; A goes to the Later list.
 - **Why:** two apps and the factory's repository mean three tokens, a few minutes each; the App's extra code is not needed yet. Expiry is handled as `waiting: owner (credential)` with a Pushover.
+
+### Round 3: scope
+
+- **Result:** FINDINGS: 1 Critical, 14 Important, 6 Minor (R3-01 to R3-21). About 130k tokens. Headline: the roadmap as designed is about 21 to 31 full-time weeks, not the 9.5 chapter 18 states; with the cuts, 13 to 18.
+- **Accepted by the owner and applied (book D40):** R3-03 (runtime events stay on the Pi, no ops-log export), R3-06 (three Web App views, `jzf report`), R3-08 (Tasks one after another), R3-09 (product secrets in Vercel, Doppler for the factory only: D35's option B), R3-13 (CI gates only Full Verification and the Release), R3-15 (slimmer slice 0; 4 owner hours for bootstrap step 3), R3-16 to R3-21 (one-second mailbox poll; one Git keeper for mirror and push; static caps; a flat engines file; no Cut Check, Map Check, Tidy Pass, Scout or Evaluation Cases; smaller cuts; two kinds of notification).
+- **R3-14, the owner's variant:** one Task Way, as the reviewer proposed, but **Contract First**, the strictest, not Test First. The owner's reason: the vision puts autonomy and the owner's time far above tokens and unattended time.
+- **The owner's rule on cuts:** nothing cut is forgotten. Every cut item is on chapter 9's Later list, marked "cut in review Round 3", with what is already known; when the factory's backlog is populated (bootstrap step 3), every Later-list item becomes a backlog task tagged `someday`.
+- **Pending with the owner:** R3-01 (re-sizing the roadmap with two budgets per slice), R3-02 (HQ starts a fresh agent per ready Step; the owner asked whether this bypasses the Pirates protocol), R3-04 (detached Discovery, in plain language), R3-05 (Feedback to Later), R3-07 (one control container), R3-10 (fixed Init settings), R3-11 (roll forward instead of rollback), R3-12 (Friction Triage by hand). The owner wants more detail on R3-05, R3-10, R3-11 and R3-12.

@@ -2,7 +2,7 @@
 chapter: 20
 title: The Pi infrastructure and its security
 status: draft
-decisions: [D27, D28, D31, D32, D33, D34, D35, D39]
+decisions: [D27, D28, D31, D32, D33, D34, D35, D39, D40]
 updated: 2026-12-09
 ---
 
@@ -24,12 +24,12 @@ The factory runs unattended agents that install packages and run code from the i
 |---|---|---|
 | The Pi's host | Factory HQ (systemd service, its own user), Docker Engine, Tailscale, Git | Trusted |
 | Worker containers | Herdr, Claude Code, the agents, `pnpm`, the product's code | Untrusted: may run anything from the internet |
-| The pusher | `git push` with a one-repository token | Trusted, lives seconds |
-| The cloud | GitHub (code, CI, ops log), Doppler (the factory's secrets), Pushover, Vercel and Neon (the products) | External |
+| The Git keeper | The product mirrors, fetch and push with the GitHub tokens | Trusted |
+| The cloud | GitHub (code, CI), Doppler (the factory's secrets), Pushover, Vercel and Neon (the products) | External |
 
 **The worker boundary.** Every worker container: runs as a non-root user; has no Docker socket, no privileged mode, no host network, no host folders except its own workspace, `/exchange` and its project's `pnpm` cache; has all Linux capabilities dropped; has limits on memory, CPU and processes. Its network reaches the public internet only: the Pi, the home network, the tailnet and other containers are blocked by firewall rules, IPv6 included. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
 
-**Secrets (D35).** Doppler is the one vault, with two kinds of secret in it. The factory's own (the GitHub push token, Pushover's keys) sit in a `factory` project that only HQ reads, on the host, with a read-only token. Each product's (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) sit in a Doppler project per product, entered with `jzf secret set` or from the phone in Doppler's web app, and Doppler's Vercel integration copies them to the deployed app. Agents never see a value: tests use fake providers, and `jzf setup verify` and the Pre-launch Check look for each secret by name only. No Doppler token and no product or deploy secret ever enters a worker container; GitHub push tokens reach only the pusher (D32). HQ keeps the `factory` secrets it needs in memory for 24 hours, so a Doppler outage does not stop pushes or Pushover; a product-secret lookup during an outage waits (`waiting: external (doppler)`). **HQ's own credentials (D39).** For GitHub, one fine-grained token per product repository (contents, pull requests, actions), and one for the factory's repository (issues), each made by the owner on github.com when the repository is created and kept in Doppler's `factory` project; `jzf init` creates the repository with the owner's own `gh` login on the host. For Vercel and Doppler, one token each, also in `factory`. A token that expires or is refused makes the affected Steps `waiting: owner (credential)`, with a Pushover saying which token to renew. A factory GitHub App, minting a short-lived token per request, is on the Later list.
+**Secrets (D35, narrowed by D40).** Two kinds, two homes. The factory's own (HQ's GitHub tokens, its Vercel token, Pushover's keys) sit in Doppler, in a `factory` project that only HQ reads, on the host, with a read-only token; HQ keeps them in memory for 24 hours, so a Doppler outage stops nothing. Each product's (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) go straight into the product's Vercel project, from Vercel's dashboard on the phone or with `vercel env add` on the host. Agents never see a value: tests use fake providers, and `jzf setup verify` and the Pre-launch Check look for each secret by name, through Vercel's API (`jzf secret check`). No Doppler token and no product or deploy secret ever enters a worker container; GitHub tokens reach only the Git keeper (D32). **HQ's own credentials (D39).** For GitHub, one fine-grained token per product repository (contents, pull requests, actions), and one for the factory's repository (issues), each made by the owner on github.com when the repository is created and kept in Doppler's `factory` project; `jzf init` creates the repository with the owner's own `gh` login on the host. For Vercel, one token, also in `factory`. A token that expires or is refused makes the affected Steps `waiting: owner (credential)`, with a Pushover saying which token to renew. A factory GitHub App, minting a short-lived token per request, is on the Later list.
 
 **One engine in version 1 (D34).** The worker image holds Claude Code only; Codex joins after version 1, through the engines file, with its own login gate.
 
@@ -69,4 +69,4 @@ An Engineer installs a package whose install script tries to reach the Pi's SSH 
 
 ## For visuals
 
-- The Pi as a house with one trusted room (HQ) and several glass boxes (containers); each box has a door to the street (internet) and none to the house; a small courier (the pusher) carries finished work out through the trusted room.
+- The Pi as a house with one trusted room (HQ) and several glass boxes (containers); each box has a door to the street (internet) and none to the house; a gatekeeper (the Git keeper) carries code in and finished work out through the trusted room.

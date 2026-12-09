@@ -68,7 +68,7 @@ Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, a
 - Vercel's Hobby plan is for non-commercial use: the Owner Setup List says when Pro is needed.
 - Hono mounted in Next.js: the typed client, Better Auth's routes and cookies on one domain.
 - Typst on Vercel Functions: a native or WebAssembly compiler must run inside the function's size and time limits.
-- GitHub App: the private key in the product's Doppler project, synced to Vercel (D35), the install and uninstall flow, tokens refreshed.
+- GitHub App: the private key as a Vercel environment secret (D35, D40), the install and uninstall flow, tokens refreshed.
 
 ## The two apps (D8)
 

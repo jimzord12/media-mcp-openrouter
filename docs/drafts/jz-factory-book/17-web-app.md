@@ -2,7 +2,7 @@
 chapter: 17
 title: The Web App
 status: agreed
-decisions: [D17, D21, D24, D33]
+decisions: [D17, D21, D24, D33, D40]
 updated: 2026-12-09
 ---
 
@@ -24,21 +24,11 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 |---|---|---|---|
 | **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today | |
 | **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; in Strict mode, Deploy Approvals; a box for demo comments and a "Start next batch" button | Answers, comments, "Start next batch" |
-| **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, engine, time, tokens, commit and findings | |
-| **Agents** | Who is working now? | Each live agent: role, engine and model, state from Herdr, its Step, how long, tokens; **Peek**: the last lines of its pane | |
-| **Decisions** | What was decided without me? | The Manager's decision log: what, where, options, choice, why | |
-| **Findings and costs** | Do the checks pay? | Findings per check (D21), with zero counts; tokens and cost per role and Phase; plain tables | |
+| **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, its state, time, tokens, commit and findings, and the **last lines of its agent's pane** | |
 
-The Agents view also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
+Pulse also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
 
-### Where Decisions and Findings and costs sit
-
-A phone's bottom bar holds four tabs (Pulse, Needs you, Run map, Agents). A fifth tab, **More**, lists Decisions and Findings and costs (settings later). Shortcuts matter more: Pulse's cost tile opens Findings and costs; "12 decided without you" on Needs you opens Decisions.
-
-- **Decisions:** filter chips (all; Product Questions, the defaults the user can still change; Manager decisions; Blockers answered); one row per decision, newest first: number, where (Phase › Stage), the question in one line, the choice, and "can still change" or "hard to undo"; a tap shows the options, the reason, and for a Product Question a Change button, which becomes new work. Needs you shows what is open now; Decisions is the whole history.
-- **Findings and costs:** run totals (tokens, money, calendar time against the senior-developer estimate); cost by Phase and by role as bars; **check yield** (D21): per check, its runs, how often it found something, its findings and its average tokens, flagging a check with no findings over many runs as a lighter-mode candidate; pauses (usage windows hit, time waiting for the user). It is the screen that tests the pitch: more tokens, much less attention.
-
-Not drawn yet; low risk to draw later.
+**Decisions and costs without a screen (D40).** `jzf report` prints, as plain text, the decision log (what, where, options, choice, why) and the findings and costs (findings per check with zero counts, D21; tokens and cost per role and Phase). The Agents, Decisions and Findings-and-costs views are on the Later list.
 
 ### The Story (requirement; design open)
 
@@ -69,17 +59,18 @@ Weighed and set aside:
 
 ### Mockup
 
-A private mockup of Pulse, Needs you, Run map and Agents (sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; clickable in Play: the Blocker card, the Step beads (round = agent Step, square = machine Step) and each agent's Peek. The owner liked the look on 9 December 2026.
+A private mockup of Pulse, Needs you, Run map and Agents (drawn before D40 cut the Agents view; sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; clickable in Play: the Blocker card, the Step beads (round = agent Step, square = machine Step) and each agent's Peek. The owner liked the look on 9 December 2026.
 
 
 ## Why this and not something else
 
 - **A read-only board, answering in chat**: simpler, but the user would need a second tool to answer a Blocker, and answers would not be events.
+- **Six views in version 1** (Pulse, Needs you, Run map, Agents, Decisions, Findings and costs; 9 December 2026): cut to three the same day in review Round 3 (D40). Two were not drawn yet, check yield serves the lighter mode that is itself Later, and Peek duplicated attaching to Herdr.
 - **The ultra-visual version first**: the owner's wish, but it would be designed before the data is proven, and redrawn.
 
 ## Example
 
-**What else sends a Pushover.** Besides Blockers, the outbox alarms and "it's live": anything waiting on the owner (a login expired, the CI budget reached, a credential refused), with the exact repair; an open Blocker again after 12 hours, then daily; and "the Interviewer is waiting" when Discovery starts for waiting Work Requests, with the attach command. The same items appear on Needs you.
+**Two kinds of Pushover (D40).** **Needs you**, always with the repair: a Blocker (again after 12 hours, then daily while open), anything waiting on the owner (a login expired, the CI budget reached, a credential refused, with the exact command), and "the Interviewer is waiting" with the attach command. **It's live**, when a Release is deployed. The same items appear on Needs you.
 
 On a walk, a Pushover arrives: "Finish Line needs you: 1 decision". The user opens Pulse (amber: waiting for you), taps Needs you, reads the Blocker (the GitHub App needs a production callback URL the agent cannot set), sets it in GitHub, taps "Done". The run continues; Pulse turns blue.
 

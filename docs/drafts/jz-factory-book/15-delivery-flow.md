@@ -2,7 +2,7 @@
 chapter: 15
 title: Delivery's Stages and Steps
 status: agreed
-decisions: [D20, D21]
+decisions: [D20, D21, D40]
 updated: 2026-12-09
 ---
 
@@ -31,59 +31,60 @@ flowchart LR
 | Stage | Steps | Kind | Run by | Catches |
 |---|---|---|---|---|
 | **Plan** | Start Check | Machine | `jzf` | Missing inputs, a dirty branch |
-| | Milestone Study | Agent | Team lead (+ Scouts) | Misreading the spec |
-| | Task Cutting (with each Task's Way) | Agent | Team lead | A wrong cut |
-| | Cut Check | Machine | `jzf` | A cut that breaks the Task rules (count, criteria per Task, a proof named per criterion) |
-| | Task Examination | Agent | Manager | A cut that follows the rules but is wrong in substance: two outcomes in one Task, a proof that cannot show its criterion, a Way that does not fit the risk, a gap in the Milestone |
-| **Build**, per Task | Contract Writing *(Contract First only)* | Agent | Implementer | Interface mistakes |
-| | Contract Examination *(Contract First only)* | Agent | Team lead | A contract that misses the criteria |
-| | Blind Test Writing *(Test First, Contract First)* | Agent | Tester | Tests shaped by the code |
+| | Milestone Study | Agent | Team lead | Misreading the spec |
+| | Task Cutting | Agent | Team lead | A wrong cut |
+| | Task Examination | Agent | Manager | A cut that breaks the Task rules (count, criteria per Task, a proof named per criterion; the rules are in its brief), or follows them but is wrong in substance: two outcomes in one Task, a proof that cannot show its criterion, a gap in the Milestone |
+| **Build**, per Task, one Task after another | Contract Writing | Agent | Implementer | Interface mistakes |
+| | Contract Examination | Agent | Team lead | A contract that misses the criteria |
+| | Blind Test Writing | Agent | Tester | Tests shaped by the code |
 | | Code Writing | Agent | Implementer | |
-| | After-code Test Writing *(Build then Test only)* | Agent | Tester | Behaviour the code has but no test pins |
-| | Refereeing, per Round (runs everything, commits the Task when green) | Agent | Referee | Failures, and whose side each is on |
+| | Refereeing, per Round (runs everything in the container, commits the Task when green) | Agent | Referee | Failures, and whose side each is on |
 | | Refereeing Fixes *(after a red Round)* | Agent | Implementer or Tester, the side named | |
 | **Harden** | Edge-case Search and Proof Walk | Agent | Edge-case Tester | Untested behaviour; a proof that cannot fail |
 | | Harden Fixes | Agent | Implementer | |
-| | Tidy Pass | Agent | Implementer | Duplication, dead code, stale docs |
 | **Review**, per Round | Milestone Review | Agent | Reviewer (fresh) | What the builders cannot see |
 | | Review Fixes | Agent | Implementer | |
 | | Open Findings Decision *(only at the Round limit)* | Agent | Manager | |
-| **Close** | Full Verification | Machine | `jzf` | Anything red on the final commit |
+| **Close** | Full Verification (on CI, for the final commit) | Machine | `jzf` | Anything red on the final commit |
 | | Evidence and Pull Request | Agent | Team lead | |
-| | Examination (diff, proofs rerun, decision) | Agent | Manager | Evidence that claims more than the diff holds |
-| | Merge and Cleanup (merge, remove worktrees and branches, verify) | Machine | `jzf` | Leftovers |
-| | Records (Evaluation Cases, the Milestone report, results) | Machine | `jzf` from HQ's events | |
+| | Examination (diff, Full Verification's CI result for the same commit, decision) | Agent | Manager | Evidence that claims more than the diff holds |
+| | Merge and Cleanup (merge, remove the worktree and branch, verify) | Machine | `jzf` | Leftovers |
+| | Records (the Milestone report, results) | Machine | `jzf` from HQ's events | |
 
-**Where checks run.** Unit tests, lint and typecheck run in the Milestone's container, as the Engineers' working loop. Anything whose result gates a merge runs on CI for the exact commit, through `jzf ci run`: Refereeing's full test run, Full Verification, the Examination's proofs rerun, and every browser test (chapter 20). A result from inside a container is a claim; a CI result is observed. When CI's spending limit is reached, the Step waits on the owner (chapter 12).
+**One Task Way in version 1: Contract First (D40).** Every Task runs Contract Writing, Contract Examination, Blind Test Writing, Code Writing, Refereeing: the strictest of the three Ways, so the Team lead chooses none. The vision puts autonomy and the owner's time far above tokens and unattended time (chapter 1), so version 1 pays the extra Steps on every Task rather than risk a wrong interface found late. Test First alone and Build then Test are on the Later list. Tasks run one after another on the Milestone's branch, in one worktree: one subscription window is the real limit, so parallel Tasks would only reach it sooner.
+
+**Where checks run (D40).** Unit tests, lint, typecheck and Refereeing run in the Milestone's container: Refereeing's green is a claim, which Full Verification checks one Stage later. CI gates only Full Verification on the final commit (through `jzf ci run`, every browser test included, chapter 20) and the Release; the Examination reads Full Verification's CI result for the same commit instead of rerunning proofs. A result from inside a container is a claim; a CI result is observed. When CI's spending limit is reached, the Step waits on the owner (chapter 12).
 
 **The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, chapter 8); findings still open then go to the Manager's Open Findings Decision.
 
-About 15 Steps per Milestone (2 per extra Review Round) plus 3 to 5 per Task, instead of about 33.
+About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead of about 33.
 
-**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination, and the machine checks such as the Cut Check) records each finding to HQ as it finds it (`jzf finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
+**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination) records each finding to HQ as it finds it (`jzf finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
 
 ### What changed
 
 | First factory | New | Why |
 |---|---|---|
 | Brief Stage (Start Check, Briefing) | Start Check becomes a machine Step; the Briefing becomes the Team lead's context pack | A handover, not a check |
-| Task Examination by the Manager | Kept, after a machine **Cut Check** against the Task rules (D20) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
-| After-code Test Writing (Build then Test) | Kept only inside that Way | |
+| Task Examination by the Manager | Kept, with the Task rules in its brief (D20; the machine Cut Check cut by D40) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
+| After-code Test Writing (Build then Test) | On the Later list with that Way (D40) | |
 | Task Check and Commit | Part of Refereeing's finish | `jzf step finish` commits (chapter 6) |
-| Milestone Tidying by the Polisher | Tidy Pass by the Implementer | The Polisher is cut (chapter 13) |
+| Milestone Tidying by the Polisher | Cut (D18, D40) | Tidying catches few defects; the Reviewer still checks the result |
 | Reviewer Briefing | The Reviewer's context pack | A handover |
 | Prove and Examine Stages | Folded into Close | One end-of-Milestone Stage |
-| Evaluation Case Recording, Result Recording, Cleanup Verification, Milestone Reporting | Machine Steps, from HQ's events | They copy what exists; a program does it without mistakes |
+| Result Recording, Cleanup Verification, Milestone Reporting | Machine Steps, from HQ's events | They copy what exists; a program does it without mistakes |
+| Evaluation Case Recording | On the Later list (D40) | Linking findings across checks is analytics |
 
 ## Why this and not something else
 
+- **Three Task Ways, a machine Cut Check, a Tidy Pass, Scouts, Evaluation Cases, parallel Tasks on their own branches, and CI for every Refereeing Round** (9 December 2026, cut the same day in review Round 3, D40): each was more than one owner's two apps need. For the Ways, the owner kept the strictest rather than the simplest.
 - **Keep the 8 Stages**: no risk of losing a check, but about 33 ticks per Milestone, most of them handovers.
 - **Cut the Manager's Examination too**, trusting the Reviewer: cheaper, but the Examination is the only Step that reruns the proofs against the final diff.
 - **Replace the Manager's Task Examination with the machine check alone** (proposed first, 8 December 2026): one agent Step cheaper per Milestone, but a cut that follows the rules and is wrong in substance would be caught later, at a higher cost. The owner kept it for version 1.
 
 ## Example
 
-Finish Line's Milestone 2, three Tasks, all Test First: 5 Plan Steps, 3 Steps per Task (9), 3 Harden Steps, 2 Review Steps per Round (one Round), 5 Close Steps. 24 ticks, of which 5 are machine Steps that cost no tokens.
+Finish Line's Milestone 2, three Tasks, all Contract First: 4 Plan Steps, 5 Steps per Task (15), 2 Harden Steps, 2 Review Steps per Round (one Round), 5 Close Steps. 28 ticks, of which 4 are machine Steps that cost no tokens.
 
 ## For visuals
 

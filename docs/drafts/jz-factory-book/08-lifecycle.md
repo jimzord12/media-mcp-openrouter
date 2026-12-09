@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D3, D6, D23, D27, D30, D35]
+decisions: [D3, D6, D23, D27, D30, D35, D40]
 updated: 2026-12-09
 ---
 
@@ -56,11 +56,11 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the project container (`<project>-plan`), where the owner logs Claude Code in once (gate G4), and the product's Doppler project | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the project container (`<project>-plan`), where the owner logs Claude Code in once (gate G4) | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
 | Discovery: Interview | The Interviewer, with the user | About 15 questions, more for larger ambitions. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the user accepts or rejects them in groups | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the user | One page: who it is for, the features, what is out, the first release. **The user's yes** (D6) | `product-brief.md` |
-| Discovery: Owner Setup List | The Interviewer, the user | Everything only the user can do, derived from the brief and the golden path: accounts, and the tokens the factory keeps in Doppler (the repository's fine-grained GitHub token, D39), payment methods, domains, the product's Vercel project and its Doppler-to-Vercel sync. Secrets go through `jzf secret set`, which runs on the Pi's host over SSH and never in a container (or Doppler's web app, from the phone), into the product's Doppler project, never chat or Git; Doppler syncs them to Vercel (D35). `jzf setup verify` checks each item through HQ (an account answers, a secret exists by name). It also tells the user whether to **expect a second sitting** (below) | A verified setup |
+| Discovery: Owner Setup List | The Interviewer, the user | Everything only the user can do, derived from the brief and the golden path: accounts, and the tokens the factory keeps in Doppler (the repository's fine-grained GitHub token, D39), payment methods, domains, the product's Vercel project. Product secrets go straight into that Vercel project, from Vercel's dashboard on the phone or with `jzf secret set` (which runs `vercel env add` on the Pi's host over SSH, never in a container), never chat or Git (D35, D40). `jzf setup verify` checks each item through HQ (an account answers, a secret exists by name in Vercel). It also tells the user whether to **expect a second sitting** (below) | A verified setup |
 | Planning | Architect, Reviewers, Manager | The spec, from the brief and the golden path, reviewed. Cut into Release Batches; the first one is a **walking skeleton** that deploys end to end early. The Milestone Map | Approved spec, Release Batches, Milestone Map |
 | Delivery | Team leads, Engineers | Milestone by Milestone, Step by Step | Merged Milestones |
 | Release | A Team lead, the Manager | Deploys to the target set up in Discovery, runs the smoke checks | A live version |

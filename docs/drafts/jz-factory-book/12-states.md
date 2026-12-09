@@ -40,7 +40,7 @@ stateDiagram-v2
 | waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `external` (CI running, a push pending) |
 | done | Finished; its commit is pushed | |
 
-A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the pusher, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
+A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 

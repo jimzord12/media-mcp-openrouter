@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D7, D8, D11, D14, D23, D27, D30, D33, D34, D35]
+decisions: [D7, D8, D11, D14, D23, D27, D30, D33, D34, D35, D40]
 updated: 2026-12-09
 ---
 
@@ -27,11 +27,11 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Providers | One provider per slot (host, database, LLM through OpenRouter, and the like), with a hand-kept Provider Notes file each |
 | Flow | Discovery, Planning (Milestone Map included), Delivery, Release, Feedback (comments only); walking skeleton first; the Manager drives (D2) |
 | Agents | Every agent a Herdr pane inside a worker container, and HQ executes every start (D27): unattended agents running code from the internet cannot be let loose on the owner's machine; Claude Code as the only engine, behind an engine interface and the engines file |
-| State | Work records in Git as the truth about the work; runtime events in HQ's SQLite, exported to the ops log (D30) |
-| Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds every secret (D35); the security baseline of chapter 20. Needed: without them no unattended run is safe, and products cannot get their secrets |
+| State | Work records in Git as the truth about the work; runtime events in HQ's SQLite on the Pi, kept 30 days (D30, D40) |
+| Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds the factory's own secrets and Vercel each product's (D35, D40); the security baseline of chapter 20. Needed: without them no unattended run is safe, and products cannot get their secrets |
 | Reporting | The four layers of chapter 6 (layer 3 is Claude Code's Stop hook) |
 | Questions | Product Questions and Blocker Decisions; two modes: **Autopilot** (Product Questions take defaults) and **Strict** (wait); a Pushover notification for each Blocker Decision; a later answer becomes new work |
-| Web App | One live board: batches, Milestones, Steps, agents and their state, the inbox. No 3D. Served by HQ over Tailscale (D33) |
+| Web App | Three views: Pulse, Needs you, Run map (a Step shows its agent and the last lines of its pane); decisions and costs through `jzf report`. No 3D. Served by HQ over Tailscale (D33, D40) |
 | Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo |
 
 ### Later: after 2 apps
@@ -55,6 +55,27 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Public product repositories | Private is simpler for the event log | |
 | A richer Web App: animations, diagrams, 3D | One clear board first | The book's "For visuals" hints |
 | Metrics, analytics, monitoring beyond the two apps' numbers | Start simple | |
+| The ops log: runtime events exported to a private GitHub repository through an outbox every 15 minutes, with alarms, daily summaries and a project registry | Cut in review Round 3, 9 December 2026 (D40). It protected only diagnostics against a dead card | Designed in chapter 5's first version (D30): one local transaction per event, an exporter appending unsent rows to `ops/YYYY-MM.jsonl`, one commit per batch, unique IDs; alarms at 1 hour and 24 hours or 10,000 events; about 20 MB a year |
+| The Agents, Decisions and Findings-and-costs views of the Web App | Cut in review Round 3, 9 December 2026 (D40). Three views are enough to watch and answer; `jzf report` covers the rest | Agents: role, model, state, Step, time, tokens, Peek of the pane. Decisions: filter chips, one row per decision, a Change button. Findings and costs: run totals, cost by Phase and role, check yield (D21). A fifth "More" tab on the phone |
+| Parallel Tasks in a Milestone, each on its own branch and worktree | Cut in review Round 3, 9 December 2026 (D40). One subscription window is the real limit; parallel Tasks only reach it sooner | Branches `m/<id>/t<n>`, merged into `m/<id>` by Refereeing's finish inside the container |
+| A Doppler project per product, synced to Vercel by Doppler's integration | Cut in review Round 3, 9 December 2026 (D40). Product secrets straight into Vercel are enough for two apps | One vault, rotation from Doppler's web app, secrets surviving a dead card; needs a Doppler token able to create projects and the sync on the free plan (unverified) |
+| CI for every Refereeing Round and the Examination's proofs rerun | Cut in review Round 3, 9 December 2026 (D40). Full Verification on CI catches a false green one Stage later | Each is a CI round trip of minutes and uses the private-repository minutes |
+| The other two Task Ways: Test First alone, and Build then Test (with After-code Test Writing) | Cut in review Round 3, 9 December 2026 (D40). Version 1 runs Contract First on every Task, the strictest Way | The Team lead chose a Way per Task by risk, and Task Examination checked that the Way fit the risk |
+| GitHub Actions, notifications and event export in slice 0's tracer bullet | Cut in review Round 3, 9 December 2026 (D40). None is a risk that could change the architecture | They come with slices 2, 4 and 5 |
+| A file watcher (`inotify`) and a 30-second sweep for the mailbox | Cut in review Round 3, 9 December 2026 (D40). A one-second poll cannot miss an event | `inotify` works through native bind mounts; watchers can miss events, hence the sweep |
+| A pusher container started per push, separate from the mirror on the host | Cut in review Round 3, 9 December 2026 (D40). One Git keeper has one credential path | The per-push pusher with a read-only workspace, a fresh repository and an exact commit (D32) |
+| Dynamic admission: free memory, memory pressure and temperature, with a queue and an "admitted" event | Cut in review Round 3, 9 December 2026 (D40). Static caps sized to fit 8 GB never reach those limits | The blueprint's thresholds: a reserve of 1.5 GiB, a warning near 75 °C, a pause near 80 °C |
+| An engines file resolved from a default to a Phase, a Stage and a role override, behind an engine interface | Cut in review Round 3, 9 December 2026 (D40). One engine (D34) needs one setting per role | The sketch in chapter 4's first version, with Codex for the Tester or the Review Stage |
+| The machine Cut Check and Map Check | Cut in review Round 3, 9 December 2026 (D40). Their rules live in the Examination briefs | The Task rules (count, criteria per Task, a proof per criterion) and the map rules (every spec section in a Milestone, size limits) |
+| The Implementer's Tidy Pass | Cut in review Round 3, 9 December 2026 (D40). Tidying catches few defects; the Reviewer still checks | It replaced the Polisher (D18) |
+| The Scout role | Cut in review Round 3, 9 December 2026 (D40). Agents read the code themselves | Read-only answers to one question, a cheaper model |
+| Evaluation Cases | Cut in review Round 3, 9 December 2026 (D40). Linking findings across checks is analytics | A finding a check missed and a later one caught, kept to improve the checks |
+| `jzf step checkpoint` | Cut in review Round 3, 9 December 2026 (D40). A Step is small enough not to need a mid-Step push | It pushed work mid-Step the same way as `finish` |
+| Stopping a container that waits on the owner for more than 12 hours | Cut in review Round 3, 9 December 2026 (D40). Not needed at one Milestone at a time | It would be recreated on the answer by the standing-role restore (D37) |
+| Engine hooks (each tool call) as a source for HQ | Cut in review Round 3, 9 December 2026 (D40). Herdr, Docker, `jzf` and the transcript are enough | Observed per tool call |
+| Story entries as a product-flow work record | Cut in review Round 3, 9 December 2026 (D40). The Story's design is open; entries stay in the factory's own build | Chapter 17's Story section |
+| Release demo pictures | Cut in review Round 3, 9 December 2026 (D40). The owner checks the live app at the demo | Made from events and the Proof Walk |
+| More kinds of notification than "needs you" and "it's live" | Cut in review Round 3, 9 December 2026 (D40). Two kinds cover what the owner must act on | Outbox alarms and per-event notices were in the first design |
 
 ## Why this and not something else
 
