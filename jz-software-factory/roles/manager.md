@@ -33,7 +33,7 @@ Before Planning Intake starts, the Manager cuts the Release Batch's Batch Branch
 Three rules for those Stages are the Manager's:
 
 - **It keeps the count of Rounds.** The Manager starts each Round's Reviewer, so it knows the Round's number. It writes that number on the draft each time it starts a Reviewer, and reads it there when the work goes on in a new session. The reason: [the Approval Round Limit and the Approval Round Ceiling](../phases/planning.md#tunable-values) can only be kept if the count outlives the session that counted.
-- **Past the Approval Round Limit it grants Rounds while the findings fall.** It grants each next Round itself while the findings fall and no finding needs the owner's answer, as [Spec Approval](../phases/planning.md#spec-approval) defines both. It takes what is still open to the owner when a Round's findings do not fall, when a finding needs the owner's answer, or at [the Approval Round Ceiling](../phases/planning.md#tunable-values), also where the Manager is the approver. It records each Round it grants with its reason, the count of findings that must be fixed in this Round and in the one before, as it records each decision it takes on the owner's behalf.
+- **Past the Approval Round Limit it may grant Rounds while the findings fall.** It may grant each next Round itself while [the findings fall](../GLOSSARY.md#the-framework) and no finding needs the owner's answer, as [Spec Approval](../phases/planning.md#spec-approval) says. When it grants no next Round, it takes what is still open to the owner, also where the Manager is the approver: always when a Round's findings do not fall, when a finding needs the owner's answer, or at [the Approval Round Ceiling](../phases/planning.md#tunable-values). It records each Round it grants with its reason, the count of findings that must be fixed in the Round that ended and in the one before, as it records each decision it takes on the owner's behalf.
 - **A yes is recorded as the yes of whoever gave it.** A Round the Manager grants changes no approver: where the Manager is the approver, the yes recorded is the Manager's. When the owner takes what is still open and approves the draft itself, the yes recorded is the owner's. When the owner gives more Rounds instead, the Manager stays the approver where it was, and the yes recorded is the Manager's. The reason: the record must show whose decision a later reader goes back to.
 
 ### Its part in Delivery
@@ -44,7 +44,7 @@ A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manag
 |---|---|
 | [Brief](../phases/delivery.md#brief) | Checks that the Milestone can start, starts its Team lead and briefs it |
 | [Research](../phases/delivery.md#research) | Examines the Tasks the Team lead cut, and each Task's answers to the Way Signals |
-| [Review](../phases/delivery.md#review) | From [the Review Round Limit](../phases/delivery.md#tunable-values) on, grants each next Round while the findings fall and no finding needs the owner's answer, up to the Review Round Ceiling, or settles the findings still open, as [Review](../phases/delivery.md#review) says. It records each Round it grants with its reason, the count of findings that must be fixed in the Round that ended and in the one before |
+| [Review](../phases/delivery.md#review) | From [the Review Round Limit](../phases/delivery.md#tunable-values) on, reads each Round's report before Review Fixes, and may grant a next Round while [the findings fall](../GLOSSARY.md#the-framework) and no finding is a real risk to what the owner wants protected, below the Review Round Ceiling. When it grants none, it settles the findings still open in the Open Findings Decision, as [Review](../phases/delivery.md#review) says. It records each Round it grants with its reason, the count of findings that must be fixed in the Round that ended and in the one before |
 | [Examine](../phases/delivery.md#examine) | Reads the pull request's diff, tests the evidence, and approves or sends back |
 | [Close](../phases/delivery.md#close) | Merges the pull request into the Batch Branch, verifies the cleanup, and sends the milestone report |
 
@@ -97,14 +97,14 @@ A Manager that nears its context limit is succeeded by a fresh Manager, as [a Te
 
 ## What it decides
 
-In Planning and Decomposition: whether a draft is ready for its approver, each Round past the Approval Round Limit while the findings fall, and the yes itself where the Manager is the approver.
+In Planning and Decomposition: whether a draft is ready for its approver, whether to grant each Round past the Approval Round Limit, and the yes itself where the Manager is the approver.
 
 In Delivery:
 
 - Whether a Milestone can start, and what its brief says.
 - Whether the Tasks a Team lead cut pass, and whether each Task Way is the right one.
 - What happens to a Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
-- Each Round of Review past the Review Round Limit while the findings fall, and each finding still open after the last Round allowed, unless it is the owner's.
+- Whether to grant each Round of Review past the Review Round Limit, and each finding still open after the last Round allowed, unless it is the owner's.
 - Whether the evidence holds, and with that whether the pull request is merged.
 - Whether a Team lead may make a fix that changes the Machinery, when only that unblocks its Milestone.
 - Every question a Team lead sends up that is not the owner's, and the lines of a records map that the design record cannot fill.
@@ -132,7 +132,7 @@ To the owner:
 
 - A finding still open after Review, or after a Form Check, that is a real risk to what the owner wants protected.
 - A question that only the owner can answer.
-- What is still open when Spec Approval or Milestone Map Approval is past the Approval Round Limit and a Round's findings do not fall, a finding needs the owner's answer, or the Stage reaches the Approval Round Ceiling.
+- What is still open when Spec Approval or Milestone Map Approval reaches the Approval Round Limit and the Manager grants no next Round, as [Spec Approval](../phases/planning.md#spec-approval) says.
 - In Release: a value only the owner can set.
 - In Release: a Release that would ship a rolled-back version, for the owner to decide whether it waits.
 - In Release: a rollback, at once, and a rollback that itself failed, for the owner to decide what happens next.
