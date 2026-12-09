@@ -1,9 +1,10 @@
 ---
 id: TASK-24
 title: 'Milestone 2 of v1-shared-service: Deploy script'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
+updated_date: '2026-12-09T13:00:05Z'
 labels: []
 dependencies:
   - TASK-23
