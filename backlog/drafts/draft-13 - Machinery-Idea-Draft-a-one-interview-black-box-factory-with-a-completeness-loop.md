@@ -15,6 +15,8 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Absorbed, 9 December 2026:** this idea is now part of the JZ Factory design book, `docs/drafts/jz-factory-book/` (see its chapter 7). Read the book, not this draft, for the current design.
+
 Machinery Idea Draft, 7 December 2026, from the owner, stated to the Manager of Release Batch v1-shared-service. For a separate session that is fully about this topic. Nothing below is agreed or designed yet: the first two parts are the owner's words, lightly ordered, and the rest is context the Manager added.
 
 THE OWNER'S IDEAL, ONCE THE JZ SOFTWARE FACTORY IS COMPLETE

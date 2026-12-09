@@ -14,6 +14,8 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Absorbed, 9 December 2026:** this idea is now part of the JZ Factory design book, `docs/drafts/jz-factory-book/` (see its chapter 7). Read the book, not this draft, for the current design.
+
 ### Outcome
 Build a local workflow harness that a fresh agent can use without the previous chat or a vendor-specific skill. Its brief should need only three things: the **Factory entities and conventions**, the **project and work ID**, and the **main CLI commands**. Everything else should be discoverable through help or returned with the current state. Claude Code, Codex, and a person use the same interface. The harness does not run agents or call a model. This is not a dependency for Media MCP V1.
 

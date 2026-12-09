@@ -1,0 +1,59 @@
+# The JZ Factory Book
+
+A short book that explains the next JZ Software Factory: what it is, how it is built, and why each choice was made. It exists so that the owner, or anyone, can return after weeks away and get up to speed fast, and so that an agent can turn it into videos, HTML pages or slides.
+
+Started on 8 December 2026 in the Machinery design session. Not a rule: nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
+
+## Status on 9 December 2026, and how to resume
+
+**Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. Decisions D1 to D26, all closed.
+
+**Still open:** chapter 7. Only one item comes before build slice 1: naming and creating the factory's repository.
+
+**To resume:** read chapters 1 to 3 (five minutes), then [decisions.md](decisions.md) and chapter 18. A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start slice 1 of chapter 18, as my co-founder, strict about version 1's scope."
+
+## How to read it
+
+| Chapter | Answers | Status |
+|---|---|---|
+| [1. Vision](01-vision.md) | What are we building, for whom, and what is the trade? | Agreed |
+| [2. Constraints](02-constraints.md) | What is fixed from day one? | Agreed |
+| [3. Components](03-components.md) | What are the parts, where do they live, how do they talk? | Agreed in outline |
+| [4. Running agents](04-running-agents.md) | Who starts agents, where do they run, which engine runs what? | Agreed |
+| [5. State and durability](05-state-and-durability.md) | Where does the truth live, and what survives a crash? | Agreed |
+| [6. Reporting and enforcement](06-reporting-and-enforcement.md) | How do we know what agents are doing, without trusting them? | Agreed |
+| [7. Open questions](07-open-questions.md) | What is not decided yet? | Open |
+| [8. Lifecycle](08-lifecycle.md) | What happens from `jzf init` to a deployed app, and when is the user needed? | Agreed |
+| [9. Version 1 scope](09-version-1-scope.md) | What is in version 1, what waits, and when version 1 is done? | Agreed |
+| [10. Golden path](10-golden-path.md) | Which stack and which single provider per slot version 1 ships with? | Agreed |
+| [11. Phases](11-phases.md) | What are the Phases, and where is the user needed? | Agreed |
+| [12. States](12-states.md) | What state can a Step be in, and what happens after a crash or a usage limit? | Agreed |
+| [13. Roles](13-roles.md) | Who does what, and who talks to the user? | Agreed |
+| [14. Know-how](14-know-how.md) | How does each agent get the right instructions, skills and guides? | Agreed |
+| [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Agreed |
+| [16. Stages and Steps of Discovery, Planning, Release and Feedback](16-other-phases-flow.md) | What happens in Discovery, Planning, Release and Feedback, Step by Step? | Agreed |
+| [17. The Web App](17-web-app.md) | What does the user see, and how do they reach it? | Agreed |
+| [18. Build roadmap](18-roadmap.md) | In what order is version 1 built, so that every step is usable? | Agreed |
+| [Decisions](decisions.md) | Every decision, in one table | Living |
+| [Glossary](glossary.md) | Every term, defined once | Living |
+
+Read chapters 1 to 3 for the gist (about five minutes). The rest when needed.
+
+## The shape of every chapter
+
+Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapter 7, a list of open questions, is an exception: it is a single table. Chapters 1 and 10 add sections of their own (who it is for, the pitch and where it goes; the two apps) beside the five.
+
+1. **The problem**: what goes wrong without this.
+2. **How it works**: the design, with a diagram where it helps.
+3. **Why this and not something else**: the options we weighed and the tradeoff.
+4. **Example**: one concrete, realistic case.
+5. **For visuals**: hints for an agent that turns the chapter into a slide, an animation or a diagram.
+
+## Rules for keeping it
+
+- The book says what is **true now**. When a decision changes, the chapter is rewritten, and the old choice moves to "Why this and not something else" with the date it changed.
+- Every decision gets a row in [decisions.md](decisions.md) with its number (D1, D2, ...). Chapters cite decisions by number.
+- Every new term goes into [glossary.md](glossary.md) once, and is used the same way everywhere.
+- The history of the conversation stays in the dated design record, [machinery-and-harness-design-2026-12-08.md](../machinery-and-harness-design-2026-12-08.md). The book is the clean version.
+- Plain language. One idea per sentence. A diagram before a paragraph.
+- When the factory moves to its own repository, this folder moves with it.

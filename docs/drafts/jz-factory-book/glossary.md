@@ -1,0 +1,73 @@
+# Glossary
+
+Each term once. Terms from the first factory that keep their meaning are marked (kept).
+
+| Term | Meaning |
+|---|---|
+| Agent Harness | The program that runs a model as an agent: Claude Code or Codex |
+| Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` |
+| Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
+| Workspace, Tab, Pane | Herdr's three levels. Here: one Workspace for the project (Discovery, Planning and Manager Tabs), one per Release Batch (a Tab per Milestone and a Release Tab), one Pane per agent |
+| Factory HQ | The process beside Herdr that holds the factory's state, transitions and data, and serves the Web App |
+| Web App | The visual, live view of the factory, served by Factory HQ |
+| `jzf` | The factory's command-line tool, used by people and agents |
+| Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |
+| Event log | `.factory/events/*.jsonl` in the product repo: the durable truth of what happened |
+| Release Batch (kept) | The set of Work Requests taken to a live version together. A Manager is started with one; the first Manager is started at Brief approval, with Planning and the first batch |
+| Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
+| Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |
+| Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push |
+| Manager, Team lead, Engineer (kept) | The three levels of agents in Delivery and Release, beside the Interviewer and the Architect. Engineers are the Implementer, Tester, Referee and the others |
+| Owner Setup List | Everything only the user can do (accounts, CLIs, logins, payment), gathered up front |
+| Blocker Decision | A decision only the user can take and without which the work cannot go on |
+| Golden path | The one predefined, proven set of technical options the factory uses for a kind of product |
+| Spec Readiness checklist | The items the Discovery Interview must fill before work starts; replaces an agent's "I'm confident" |
+| Completeness loop | The part of the interview where the agent proposes what else the chosen features need to work reliably |
+| Product Brief | One page the user approves at the end of the first sitting: who it is for, the features, what is out, the first release |
+| Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the user answers later |
+| Walking skeleton | The first Release Batch: the thinnest version that deploys end to end |
+| Provider Notes | A file per supported provider (host, database, and so on): how it works, its settings, its quirks, kept so the next project meets no surprise |
+| Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces |
+| Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes |
+| Autopilot, Strict | The autonomy setting, chosen at init. Autopilot: Product Questions take their default and the Team lead deploys without asking. Strict: Product Questions wait for the user, and each production deploy needs the user's Deploy Approval |
+| Release target | Where an app runs once released. Version 1 has one: hosted (Vercel + Neon). Local comes later |
+| BFF | Backend for the frontend: Next.js renders pages and calls the service, with no business logic of its own |
+| Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends |
+| Friction Triage | The Manager's pass over the friction inbox at the end of each Release: forward to the factory's repository as GitHub issues, or drop with a reason |
+| Interviewer | The role that runs Discovery with the user (was the Product Analyst) |
+| Architect | The role that writes the spec on the golden path and the Milestone Map (was the Solutions Architect) |
+| Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs |
+| Project template | The golden path's starting repository, shipped in the package; `jzf init` creates each product's repository from it |
+| Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` does deterministically (checks, merge, cleanup, records) |
+| Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included |
+| Interview Round | One topic of the Discovery interview, committed when it ends, so a long interview can stop and resume |
+| Phase | One of the five big parts of the flow: Discovery, Planning, Delivery, Release, Feedback (chapter 11) |
+| Stage | A part of a Phase, made of Steps (chapters 15 and 16) |
+| Round | One pass of a repeating Stage or Step, such as a Review Round |
+| Task Way (kept) | How a Task is built: Contract First (the default), Test First, or Build then Test |
+| Work Request (kept) | A request for new or changed behaviour, from the user's comments or a new idea; it goes through Discovery |
+| Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers |
+| Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail |
+| Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination |
+| First sitting | The user's session in Discovery: Init, the interview, the brief, the setup list |
+| Detached mode | `jzf` without a reachable HQ, as in a Claude Code cloud session: it appends events and commits; HQ pulls them from Git |
+| Pushover | The notification service that tells the user when they are needed, or a release is live |
+| Tailscale | The private network through which the user's phone reaches the Web App |
+| Cut Check | The machine check of a Milestone's Task cut against the Task rules |
+| Map Check | The machine check of a Milestone Map: every spec section belongs to a Milestone, and each Milestone is within the size limits |
+| `jzf resume` | Run on the factory's machine: continues a Discovery begun in a cloud session |
+| Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion |
+| Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) |
+| Ambition | An Init answer (hobby, side project, business) that sets the interview's depth |
+| Technical level | An Init answer (none, some, developer) that sets how the Interviewer words things |
+| Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; reaching it stops new Steps until the user decides |
+| Watchdog | HQ's check for silent or stuck agents: it prompts once, then marks the agent red (chapter 6) |
+| Golden-path guides | The template, conventions per slot and Provider Notes the factory package ships (chapter 14) |
+| Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
+| Deploy Approval | In Strict mode, the user's yes before a production deploy |
+| Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
+| `jzf next` | Starts the next Release Batch: the next planned batch's Manager if one exists; otherwise the Interviewer for waiting Work Requests, then the Architect, then the new batch's Manager. Refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
+| Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 |
+| Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything |
+| Evaluation Case (kept) | A record of a finding that a check missed and a later one caught, kept to improve the checks |
+| Engineer roles | Implementer, Tester, Referee, Edge-case Tester; Reviewer and Scout support them (chapter 13) |

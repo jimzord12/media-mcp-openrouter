@@ -14,6 +14,8 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Absorbed, 9 December 2026:** this idea is now part of the JZ Factory design book, `docs/drafts/jz-factory-book/` (see its chapter 7). Read the book, not this draft, for the current design.
+
 Machinery Idea Draft, 5 December 2026, from a review conversation about the factory. The need is the owner's; the design below is the proposal of the agent that wrote this draft, and nothing in it is agreed. Not for version 1 unless the owner takes it up earlier.
 
 Problem: nothing records that each Step ran and that its rules held. Most Steps leave commits or files, and whoever receives a report checks the work behind it, but there is no record of the run itself: which Step started and ended, which agent did it, and whether a rule such as the blind tests held throughout. The owner also wants, later, a UI that shows the factory working in real time. Both need the same thing: a record of what happens, written as it happens, and not only by the agent doing the work.
