@@ -20,7 +20,7 @@ A session loads the profiles of its checkout once, when it starts. A profile cha
 | A Team lead sends a question up to the Manager | `SendMessage` with `to: "main"`. If the tool is listed as deferred, load it first with `ToolSearch`, `select:SendMessage`. The Team lead keeps working on what the question does not block. When everything is blocked, it ends its turn with the question. |
 | The Manager answers a Team lead, or tells it something | `SendMessage` with `to:` the Team lead's agent ID. The same Team lead continues, with its context. |
 | Start a role the owner talks to: the Product Analyst and the Solutions Architect in Planning and Decomposition, the Product Analyst in Feedback, which the owner starts, and a successor Manager | Each is started as a session of its own that the owner can open and talk to, not as a sub-agent, with a brief that names the role, its profile if it has one, and its role file. In the Claude desktop app: the app's tool that starts a new session. In the Claude Code command line: through Herdr, the owner's tool for running several sessions. The Release Engineer need not be such a session: it is a sub-agent with the `release-engineer` profile. |
-| A role the owner talks to and the Manager reach each other | Everything they hand each other, such as the Handover, a Draft Spec for examination or a Reviewer's findings, is a file on the Batch Branch, as [Planning](../../jz-software-factory/phases/planning.md#planning) says every Handover inside it is written down. The session that writes it pushes it and says so. Between two cloud sessions the word goes by `send_message`, as [In a cloud session](#in-a-cloud-session) says. Otherwise the owner carries the word between them, such as "the draft is ready" or "the findings are on the branch", and each reads the files. |
+| A role the owner talks to and the Manager reach each other | Everything they hand each other, such as the Handover, a Draft Spec for examination or a Reviewer's findings, is a file on the Batch Branch, as [Planning](../../jz-software-factory/phases/planning.md#planning) says every Handover inside it is written down. The session that writes it pushes it and says so. When the Manager started the other cloud session, the word goes between them by `send_message`, as [In a cloud session](#in-a-cloud-session) says. Otherwise, as for a session the owner started, the owner carries the word between them, such as "the draft is ready" or "the findings are on the branch", and each reads the files. |
 | [Evidence Writing](../../jz-software-factory/phases/delivery.md#evidence-writing): the cost line of each agent | The Agent tool's result reports each agent's tokens, tool calls and duration. The model is the profile's. Money is not reported, so the line says "not reported" for it. |
 | A Team lead's succession, [when its context runs low](../../jz-software-factory/roles/team-lead.md#when-its-context-runs-low) | Once the outgoing Team lead has pushed, the Manager removes its worktree first, because Git refuses to check out one branch in two worktrees. It then starts the successor as in Milestone Briefing above. |
 | [Cleanup Verification](../../jz-software-factory/phases/delivery.md#cleanup-verification): let the Team lead go | The Manager lists the worktrees and branches with `git worktree list` and `git branch --all`, removes the worktree the harness created for the Team lead, and stops continuing the Team lead. |
@@ -46,7 +46,7 @@ The Docker check of [the local setup checks](../CONVENTIONS.md#local-setup-check
 
 ### What auto mode refuses
 
-The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It has also refused `git push --force-with-lease` of a branch whose pull request was squash-merged: merge the remote branch in and push without force instead.
+The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead.
 
 ### The cloud environment
 
@@ -63,7 +63,7 @@ The environment's setup script runs before Claude starts, each time a session's 
 Still done by hand:
 
 - [The local setup checks](../CONVENTIONS.md#local-setup-checks) still run, except the Docker check, as above. The commit identity check runs before the first commit. The script only makes it pass.
-- pnpm is run as `npx --yes pnpm@<version>`, with the version in the `packageManager` field of `shared/package.json`, as the pnpm check says. `pnpm install --frozen-lockfile` in `shared/` is run in that form.
+- The pnpm check fails there, so pnpm runs in the `npx --yes pnpm@<version>` form it gives, `pnpm install --frozen-lockfile` in `shared/` included.
 - A worktree made in the session is set up as [A new worktree](../CONVENTIONS.md#a-new-worktree) says. The script sets up only the session's checkout.
 
 The setup script is a setting of the environment, not a file in the repository. It is changed in the Claude app, under Settings, Environments, or proposed from a session with the Claude Code Remote tool `update_environment`, which the owner approves.
@@ -87,7 +87,7 @@ A cloud session reaches GitHub through a proxy that allows only part of what the
   - Reading Environments, Actions variables and user packages, and the secrets path under `actions/`.
 - **Not yet tried from a cloud session:** re-running a run's failed jobs, `gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/rerun-failed-jobs`.
 
-A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. In [Deploy Approval](../../jz-software-factory/phases/release.md#deploy-approval), the Release Engineer's tag push is refused, so it is done on the owner's machine; a workflow it starts by `workflow_dispatch` works from the cloud session.
+A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. The tag push of [Version Tagging](../../jz-software-factory/phases/release.md#version-tagging) is refused, so it is done on the owner's machine. The `workflow_dispatch` of [Deploy](../../jz-software-factory/phases/release.md#deploy) works from the cloud session.
 
 ## Limits
 
