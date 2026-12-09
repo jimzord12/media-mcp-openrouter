@@ -1540,14 +1540,14 @@ export function readSummaryPath(env) {
 }
 
 // Whether a log line counts as an error line: pino's error and fatal, and any line whose level
-// cannot be read. Never throws.
+// cannot be read, a non-finite numeric level among them. Never throws.
 export function isErrorLine(log) {
   try {
     if (typeof log !== 'string') return true;
     const parsed = JSON.parse(log.replace(RUNTIME_PREFIX, ''));
     if (!isObject(parsed)) return true;
     const level = parsed.level;
-    if (typeof level === 'number') return Number.isFinite(level) && level >= ERROR_LEVEL;
+    if (typeof level === 'number') return !Number.isFinite(level) || level >= ERROR_LEVEL;
     if (typeof level === 'string') return ERROR_LEVELS.includes(level) || !QUIET_LEVELS.includes(level);
     return true;
   } catch {
