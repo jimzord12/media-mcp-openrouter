@@ -8,7 +8,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 
 **Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. Decisions D1 to D26, all closed.
 
-**Still open:** chapter 7. None of it blocks build slice 1.
+**Still open:** chapter 7. Only one item comes before build slice 1: naming and creating the factory's repository.
 
 **To resume:** read chapters 1 to 3 (five minutes), then [decisions.md](decisions.md) and chapter 18. A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start slice 1 of chapter 18, as my co-founder, strict about version 1's scope."
 
@@ -41,7 +41,7 @@ Read chapters 1 to 3 for the gist (about five minutes). The rest when needed.
 
 ## The shape of every chapter
 
-Each chapter starts with a front-matter block (status, the decisions it holds, last update), then:
+Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapter 7, a list of open questions, is the one exception: it is a single table.
 
 1. **The problem**: what goes wrong without this.
 2. **How it works**: the design, with a diagram where it helps.

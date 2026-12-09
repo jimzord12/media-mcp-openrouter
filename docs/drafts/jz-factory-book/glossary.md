@@ -7,13 +7,13 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Agent Harness | The program that runs a model as an agent: Claude Code or Codex. Also called an engine |
 | Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
-| Workspace, Tab, Pane | Herdr's three levels. Here: one Workspace for the project (Discovery and Planning Tabs), one per Release Batch (a Manager Tab and a Tab per Milestone), one Pane per agent |
+| Workspace, Tab, Pane | Herdr's three levels. Here: one Workspace for the project (Discovery, Planning and Manager Tabs), one per Release Batch (a Tab per Milestone and a Release Tab), one Pane per agent |
 | Factory HQ | The process beside Herdr that holds the factory's state, transitions and data, and serves the Web App |
 | Web App | The visual, live view of the factory, served by Factory HQ |
 | `jzf` | The factory's command-line tool, used by people and agents |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |
 | Event log | `.factory/events/*.jsonl` in the product repo: the durable truth of what happened |
-| Release Batch (kept) | The set of Work Requests taken to a live version together. A Manager is started with one |
+| Release Batch (kept) | The set of Work Requests taken to a live version together. A Manager is started with one; the first Manager is started at Brief approval, with Planning and the first batch |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |
 | Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push |
@@ -48,9 +48,16 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Work Request (kept) | A request for new or changed behaviour, from the user's comments or a new idea; it goes through Discovery |
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers |
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail |
-| Examination | The Manager's checks: of the Task cut at the start of a Milestone, and of the evidence and diff at its end |
+| Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination |
 | First sitting | The user's session in Discovery: the interview, the brief, the setup list |
 | Detached mode | `jzf` without a reachable HQ, as in a Claude Code cloud session: it appends events and commits; HQ pulls them from Git |
 | Pushover | The notification service that tells the user when they are needed, or a release is live |
 | Tailscale | The private network through which the user's phone reaches the Web App |
 | Cut Check | The machine check of a Milestone's Task cut against the Task rules |
+| Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion |
+| Deploy Approval | In Strict mode, the user's yes before a production deploy |
+| Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
+| `jzf next` | Starts the next Release Batch: the Interviewer and the Architect first when Work Requests wait, then the batch's Manager |
+| Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything |
+| Evaluation Case (kept) | A record of a finding that a check missed and a later one caught, kept to improve the checks |
+| Engineer roles | Implementer, Tester, Referee, Edge-case Tester; Reviewer and Scout support them (chapter 13) |

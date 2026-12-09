@@ -39,7 +39,8 @@ flowchart LR
 | | Contract Examination *(Contract First only)* | Agent | Team lead | A contract that misses the criteria |
 | | Blind Test Writing *(Test First, Contract First)* | Agent | Tester | Tests shaped by the code |
 | | Code Writing | Agent | Implementer | |
-| | Refereeing (runs everything, commits the Task) | Agent | Referee | Failures, and whose side each is on |
+| | After-code Test Writing *(Build then Test only)* | Agent | Tester | Behaviour the code has but no test pins |
+| | Refereeing, per Round (runs everything, commits the Task when green) | Agent | Referee | Failures, and whose side each is on |
 | **Harden** | Edge-case Search and Proof Walk | Agent | Edge-case Tester | Untested behaviour; a proof that cannot fail |
 | | Harden Fixes | Agent | Implementer | |
 | | Tidy Pass | Agent | Implementer | Duplication, dead code, stale docs |
@@ -51,6 +52,8 @@ flowchart LR
 | | Examination (diff, proofs rerun, decision) | Agent | Manager | Evidence that claims more than the diff holds |
 | | Merge and Cleanup (merge, remove worktrees and branches, verify) | Machine | `jzf` | Leftovers |
 | | Records (Evaluation Cases, the Milestone report, results) | Machine | `jzf` from HQ's events | |
+
+**The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, chapter 8); findings still open then go to the Manager's Open Findings Decision.
 
 About 15 Steps per Milestone (2 per extra Review Round) plus 3 to 5 per Task, instead of about 33.
 

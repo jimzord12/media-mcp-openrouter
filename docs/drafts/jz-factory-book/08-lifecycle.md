@@ -24,19 +24,40 @@ flowchart LR
       R -->|next Release Batch| M
     end
     O --> P
-    F -->|"Work Requests"| I
+    F -->|"Work Requests"| V
     M -. "Blocker Decision only" .-> U(("User"))
     M -. "Product Questions, answered later" .-> Q["Inbox in the Web App"]
     R --> Done["Deployed app + demo"]
+```
+
+**The six Init Questions** (version 1; greenfield is the only answer, so it is not asked):
+
+| Question | Values | Effect in version 1 |
+|---|---|---|
+| Name | A short name | The repository's name and the Workspace's |
+| Ambition | hobby, side project, business | The interview's depth: about 8, 15 or 25 questions |
+| Rigor | light, standard, strict | The Review Round limit: 1, 2 or 3 |
+| Technical level | none, some, developer | How the Interviewer words its questions, and whether it shows technical choices |
+| Autonomy | Autopilot, Strict | Product Questions and Deploy Approval (glossary) |
+| Budget cap | US dollars per Release Batch | When HQ's cost records reach it, HQ raises a Blocker Decision and the run waits |
+
+```yaml
+# .factory/project.yaml (sketch)
+name: finish-line
+ambition: side-project
+rigor: standard
+technical_level: none
+autonomy: autopilot
+budget_cap_usd: 150
 ```
 
 The Phases are those of chapter 11; their Stages and Steps are in chapters 15 and 16.
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the user | Checks Node, Git, GitHub CLI, Herdr, and that Claude Code is installed and logged in (Codex after version 1). Asks: greenfield (brownfield after version 1), ambition (weekend hobby to real business), rigor, the user's technical level, Autopilot or Strict (the autonomy setting), a budget cap. Creates the private repository from the project template, and the project's Herdr Workspace | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the user | Checks Node, Git, GitHub CLI, Herdr, and that Claude Code is installed and logged in (Codex after version 1). Asks the six Init Questions below. Creates the private repository from the project template, and the project's Herdr Workspace (from slice 3) | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
-| Discovery: Interview | The Interviewer, with the user | About 15 questions, more for larger or stricter projects. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: password reset, rate limits, what happens to a job after a restart), and the user accepts or rejects them in groups | Answers, accepted features |
+| Discovery: Interview | The Interviewer, with the user | About 15 questions, more for larger or stricter projects. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the user accepts or rejects them in groups | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the user | One page: who it is for, the features, what is out, the first release. **The user's yes** (D6) | `product-brief.md` |
 | Discovery: Owner Setup List | The Interviewer, the user | Everything only the user can do, derived from the brief and the golden path: accounts, CLI logins, payment methods, domains. Secrets go through `jzf secret set`, never chat or Git. `jzf setup verify` checks each item (for example the CLI's "who am I"). It also tells the user whether to **expect a second sitting** (below) | A verified setup |
 | Planning | Architect, Reviewers, Manager | The spec, from the brief and the golden path, reviewed. Cut into Release Batches; the first one is a **walking skeleton** that deploys end to end early. The Milestone Map | Approved spec, Release Batches, Milestone Map |
@@ -46,7 +67,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 **Discovery from a phone (D23).** The first sitting can run in a Claude Code cloud session in the Claude app (Claude only in version 1), so the user can think while walking. There, `jzf` runs **detached**: it appends events to the log and commits and pushes each Interview Round; HQ on the factory's machine pulls from Git every few minutes and catches up. This works because Git is the truth (D3). The Web App sees each Round when it is pushed, not live. The cloud environment needs the factory package installed once, by a setup script: one Owner Setup item.
 
-**The second sitting.** The walking skeleton is the core, most important slice: ugly is fine, but functional and deployed. Deploying it surfaces the problems that would otherwise come late: GitHub settings and rulesets, provider settings an agent misses. Those often need the user. So the user is told, at the end of the first sitting, to expect a short second sitting during the walking skeleton. The agent predicts it from its **Provider Notes** (chapter 9): a provider the factory has used and recorded recently means few surprises; one it has no notes on means a second sitting is likely.
+**The second sitting.** The walking skeleton is the core, most important slice: ugly is fine, but functional and deployed. Deploying it surfaces the problems that would otherwise come late: GitHub settings and rulesets, provider settings an agent misses. Those often need the user. So the user is told, at the end of the first sitting, to expect a short second sitting during the walking skeleton. The agent predicts it from its **Provider Notes** (chapters 10 and 14): a provider the factory has used and recorded recently means few surprises; one it has no notes on means a second sitting is likely.
 
 Questions during the unattended part go one of two ways:
 
@@ -64,7 +85,7 @@ Questions during the unattended part go one of two ways:
 
 ## Example
 
-A weekend project, a habit tracker. Init takes 3 minutes. The interview asks 9 questions and the completeness loop adds reminders and data export; the user drops export. The brief is one page; yes. The setup list asks for a Vercel and a Neon account; `jzf setup verify` confirms both. The user leaves. Three days later the app is live, with two logged Product Questions in the inbox and no Blocker Decisions.
+A weekend project, a habit tracker. Init takes 3 minutes. The interview asks 9 questions and the completeness loop adds account deletion and data export; the user drops export. The brief is one page; yes. The setup list asks for a Vercel and a Neon account; `jzf setup verify` confirms both. The user leaves. Three days later the app is live, with two logged Product Questions in the inbox and no Blocker Decisions.
 
 ## For visuals
 

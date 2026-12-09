@@ -14,7 +14,7 @@ The Web App, the watchdog and a restart after a crash all need one answer to "wh
 
 ## How it works
 
-**A Step instance.** Each time a Step runs it is an instance: the Step's name, where it sits (Phase, Stage, Milestone, Task), and its attempt number. A repeating Stage (a Review Round, a Referee Round) creates new instances, so nothing is overwritten.
+**A Step instance.** Each time a Step runs it is an instance: the Step's name, where it sits (Phase, Stage, Milestone, Task), and its attempt number. A repeating Step or Stage (a Refereeing Round, a Review Round) creates new instances, so nothing is overwritten.
 
 ```mermaid
 stateDiagram-v2
@@ -39,7 +39,7 @@ stateDiagram-v2
 | running | An agent is on it | The Implementer is coding |
 | waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `external` (CI running) |
 | done | Finished; its commit is pushed | |
-| failed | Gave up after its attempts, or a check failed; needs a decision | The Referee's third Round still red |
+| failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 
 **Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **stuck** when it runs far past its usual time. The watchdog acts on flags (chapter 6); the Step keeps its state.

@@ -20,9 +20,9 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Init** | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: greenfield, ambition, rigor, technical level, Autopilot or Strict, a budget cap; they create the project's Herdr Workspace) → ⚙️ Repository from the project template | A machine that cannot run the factory |
+| **Init** | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: the six of chapter 8; it then creates the project's Herdr Workspace) → ⚙️ Repository from the project template | A machine that cannot run the factory |
 | **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
-| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (fresh Reviewer), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 👤 Brief Approval | A brief that misreads the interview |
+| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 👤 Brief Approval | A brief that misreads the interview |
 | **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
 
 Interview Rounds make a long sitting safe: a crash loses one topic, and the user can stop and resume later.
@@ -31,10 +31,10 @@ Interview Rounds make a long sitting safe: a crash loses one topic, and the user
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Spec** | 🧑 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🧑 Spec Review, per Round (fresh Reviewer) → 🧑 Spec Fixes → 🧑 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
-| **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → ⚙️ Map Check (every spec section belongs to a Milestone; size limits) → 🧑 Map Review (fresh Reviewer) → 🧑 Map Examination and approval (Manager) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
+| **Spec** | 🧑 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🧑 Spec Review, per Round (a fresh Reviewer the Architect starts) → 🧑 Spec Fixes → 🧑 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
+| **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → ⚙️ Map Check (every spec section belongs to a Milestone; size limits) → 🧑 Map Review (a fresh Reviewer the Architect starts) → 🧑 Map Examination and approval (Manager) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
 
-New Work Requests come through Discovery (a short one, for the user's product view) and then enter these Stages as a change to the spec.
+New Work Requests come through Discovery (a short one, for the user's product view) and then enter these Stages as a change to the spec. `jzf next` runs that path: it starts the Interviewer when Work Requests wait, then the Architect, then the next batch's Manager, which examines and approves the changed spec and map.
 
 ### Release (Team lead running the Release; Manager)
 

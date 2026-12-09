@@ -30,19 +30,21 @@ flowchart TB
     T --> Rv["Reviewer (fresh each Round)"]
     T --> S["Scout"]
     A --> S
+    I --> Rv
+    A --> Rv
 ```
 
 | Role | Runs | Owns | Talks to the user |
 |---|---|---|---|
 | **Interviewer** | Discovery, once per project and for new Work Requests; started by `jzf init` | The interview, the completeness loop, web research, the Product Brief, the Owner Setup List | Yes: the first sitting |
 | **Architect** | Planning; started when the Product Brief is approved | The spec on the golden path, the Release Batches (walking skeleton first), the Milestone Map | No |
-| **Manager** | One Release Batch. The first batch's Manager also examines and approves Planning's spec and map | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
-| **Team lead** | One Milestone, or the Release | Cutting Tasks, briefing Engineers, the Milestone's evidence and pull request, its context bank | No |
+| **Manager** | One Release Batch. The first batch's Manager is started at Brief approval and also examines and approves Planning's spec and map; a later batch's Manager approves the changed spec and map | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
+| **Team lead** | One Milestone, or the Release | Cutting Tasks, starting Engineers with their context packs, the Milestone's evidence and pull request, its context bank | No |
 | **Implementer** | One Task | The code, and the Milestone's tidy pass | No |
 | **Tester** | One Task | Tests written from the Task's criteria, without seeing the code | No |
 | **Referee** | One Task | Joining code and tests, running them, saying whose side a failure is on | No |
 | **Edge-case Tester** | One Milestone | Edge cases, mutation checks, the Proof Walk | No |
-| **Reviewer** | One Round | An independent review of the spec, the map or a Milestone | No |
+| **Reviewer** | One Round; started by the Interviewer, the Architect or a Team lead | An independent review of the Product Brief, the spec, the map or a Milestone | No |
 | **Scout** | One question | Read-only answers about the code | No |
 
 **Two roles talk to the user, and only two:** the Interviewer in the first sitting, the Manager for Blocker Decisions (the second sitting included) and the inbox. Everyone else is unattended.

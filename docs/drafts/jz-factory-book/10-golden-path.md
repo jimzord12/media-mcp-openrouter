@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D8, D10, D12, D13, D14, D26]
+decisions: [D9, D8, D10, D12, D13, D14, D26]
 updated: 2026-12-09
 ---
 
@@ -34,7 +34,7 @@ flowchart LR
 - The boundary: only the service touches the database and external APIs, and only the service holds business rules.
 - Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `app/api/[[...route]]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service stays a separate workspace package, so it can move to its own host later without a rewrite. To prove in the walking skeleton.
 
-**The locked stack.** Version 1's golden path is exactly what the two apps need. A slot neither app needs waits until after version 1.
+**The locked stack.**
 
 | Slot | Choice | Why | Used by | Needs an account |
 |---|---|---|---|---|
@@ -45,9 +45,9 @@ flowchart LR
 | Validation | Zod | One schema for forms, API and environment | Both | No |
 | Database | PostgreSQL on Neon | Serverless Postgres with branches per preview. To check: adding Neon through Vercel's Marketplace may remove one account | Both | Yes (unless through Vercel) |
 | ORM | Drizzle | Typed SQL, plain migrations | Both | No |
-| Auth | Better Auth, social sign-in only, inside the service (D10) | Lives in the app's own database, no extra vendor; no email slot, no domain, no passwords. The provider is a setting: Google for CVgen Studio, GitHub for Finish Line | Both | An OAuth client per provider |
+| Auth | Better Auth, social sign-in only, inside the service (D10) | Lives in the app's own database, no extra vendor; no email slot, no domain, no passwords. The provider is a setting: Google for CVgen Studio, GitHub for Finish Line, GitHub in the project template | Both | An OAuth client per provider (for GitHub, the GitHub App's own client ID and secret, when the app has one) |
 | Hosting | Vercel (D26) | First-class Next.js (Vercel makes it); previews per pull request. Hobby plan for the test apps while they earn nothing; Pro (about $20 a month) once an app earns money | Both | Yes |
-| LLM | The Vercel AI SDK as the one interface; the provider is a setting | Swapping the provider changes no app code. Providers: Anthropic API (Haiku for tests), OpenRouter (paid or free models). A user's own subscription cannot serve a hosted app | Finish Line (one button) | Yes |
+| LLM | The Vercel AI SDK, with **OpenRouter** as version 1's one provider | One key reaches paid models (Anthropic's among them) and free ones; swapping the provider later changes no app code. Anthropic's API directly is on the Later list. A user's own subscription cannot serve a hosted app | Finish Line (one button) | Yes |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
 | GitHub data | A GitHub App, read-only (Metadata, Contents, Issues), through Octokit's App helpers | Fine-grained: the user picks the repositories; short-lived installation tokens; no write access | Finish Line | A GitHub App registration |
 | Tests | Vitest + Playwright | Unit and end-to-end | Both | No |
@@ -101,7 +101,7 @@ Alternatives weighed, not chosen: React Router or TanStack Start instead of Next
 
 ## Example
 
-Finish Line's Owner Setup List: GitHub, a GitHub App registration, Vercel, Neon (or none, through Vercel's Marketplace), an API key for the LLM. CVgen Studio's: GitHub, Vercel, Neon, a Google OAuth client.
+Finish Line's Owner Setup List: GitHub, a GitHub App registration (its client ID and secret also serve "Sign in with GitHub"), Vercel, Neon (or none, through Vercel's Marketplace), an OpenRouter API key. CVgen Studio's: GitHub, Vercel, Neon, a Google OAuth client.
 
 ## For visuals
 

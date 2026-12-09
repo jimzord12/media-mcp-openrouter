@@ -14,25 +14,26 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 ## How it works
 
-**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. Each later Release Batch gets its own Manager, started by `jzf next` (a person, a script, later HQ). The Manager starts a **Team lead** for each Milestone. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
+**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later Release Batch gets its own Manager, started by `jzf next` (run by a person, a script, later HQ), which also starts the Interviewer and the Architect first when Work Requests wait (chapter 16). The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and one for the Release. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
 
 **Every agent is a Herdr pane** (D4), never a sub-agent:
 
 ```
 Workspace  = the project            (created by jzf init)
- ├─ Tab "discovery"   → Pane: Interviewer
- └─ Tab "planning"    → Panes: Architect │ Reviewer │ Scout
+ ├─ Tab "discovery"   → Panes: Interviewer │ Reviewer
+ ├─ Tab "planning"    → Panes: Architect │ Reviewer │ Scout
+ └─ Tab "manager"     → Pane: the current batch's Manager
 
-Workspace  = one Release Batch      (its directory is the product repo)
- ├─ Tab "manager"     → Pane: Manager
+Workspace  = one Release Batch      (created when its Manager starts it)
  ├─ Tab "M1 <name>"   → Panes: Team lead │ Implementer │ Tester │ Referee …
- └─ Tab "M2 <name>"   → Panes: Team lead │ …
+ ├─ Tab "M2 <name>"   → Panes: Team lead │ …
+ └─ Tab "release"     → Panes: Team lead │ …
                         (each Engineer's pane opens in its Task's worktree)
 ```
 
 A Team lead starts an Engineer with `herdr agent start`, waits with `herdr agent wait`, and reads the Engineer's report from a file the Engineer writes, not from the pane's text.
 
-**Engines are configured, not assigned.** A file in `.factory/` says which Agent Harness, model and effort run where. It resolves from a default, to a Phase, to a Stage, with an optional role override inside a Stage. There is no per-Step setting: a Step is done by one role, so the role override covers it.
+**Engines are configured, not assigned.** A file in `.factory/` says which Agent Harness, model and effort run where. It resolves from a default, to a Phase, to a Stage (keyed by Phase, as in `delivery.review`, because Stage names such as Close repeat), with an optional role override inside a Stage. There is no per-Step setting: a Step is done by one role, so the role override covers it.
 
 In version 1 the file sets `harness: claude` everywhere (chapter 9). The sketch below shows what it allows after version 1:
 
@@ -42,8 +43,8 @@ default:  { harness: claude, model: opus,        effort: medium }
 phases:
   planning: { effort: high }
 stages:
-  review:   { harness: codex,  model: gpt-6.2-sol, effort: xhigh }
-  build:
+  delivery.review: { harness: codex, model: gpt-6.2-sol, effort: xhigh }
+  delivery.build:
     roles:
       tester: { harness: codex, model: gpt-6.2-sol, effort: high }
 ```
