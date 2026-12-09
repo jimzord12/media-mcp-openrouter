@@ -1,9 +1,10 @@
 ---
 id: TASK-24.4
 title: release.yml's deploy job runs the deploy script and the smoke step
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
+updated_date: '2026-12-09T13:57:56Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -25,3 +26,9 @@ Way: Contract First. Way Signals: 1 yes (the smoke invocation is Milestone 3's i
 - [ ] #3 checks: full with no smoke token fails before any Northflank call and never falls back to basic. Proof: the same test, and node --test tests/northflank-deploy.test.mjs for the script's refusal
 - [ ] #4 P6 and P10 still hold: inputs only through env, every dispatched job's first steps unchanged, permissions unchanged, job timeouts fit the work. Proof: tests/release-workflow.test.mjs
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 95e67da62613aad0f067e05fa8193687c66e0f1b, 2026-12-09T13:57:55Z.
+<!-- SECTION:NOTES:END -->
