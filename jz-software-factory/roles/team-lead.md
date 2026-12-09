@@ -88,7 +88,7 @@ To the Manager:
 - A spec it finds wrong, or missing a decision the Milestone needs.
 - A Task that it cut again, or whose criteria changed, for the Manager to examine again before the Task is built further.
 - A Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
-- The findings still open when [the Review Round Limit](../phases/delivery.md#tunable-values) is reached.
+- The findings still open at the end of each Round of Review from [the Review Round Limit](../phases/delivery.md#tunable-values) on, for the Manager to grant the next Round or settle them, as [Review](../phases/delivery.md#review) says. It starts no Round past the limit that the Manager has not granted.
 - A fix that changes the Machinery, when only that unblocks its Milestone. It asks before the fix is made.
 - In Repair: the findings still open when a Form Check reaches the pass limit the Repair brief names, as [the Form Check](../phases/delivery.md#form-check) says, and an order not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values).
 - Friction it meets after it has recorded the Milestone's result, for the Manager to write down.

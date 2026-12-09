@@ -63,7 +63,8 @@ Five rules hold in every Stage:
 | Task Criteria Limit | 5 | The most acceptance criteria one Task may have |
 | Task File Limit | 8 | The most files one Task may change, not counting test files |
 | Referee Round Limit | 3 | The most Referee Rounds one Task may take before its open failures go to the Team lead |
-| Review Round Limit | 3 | The most Rounds of Review before the findings still open go to the Manager |
+| Review Round Limit | 3 | The Rounds of Review before the findings still open go to the Manager, which judges whether the Rounds converge. Past it, the Manager grants each next Round itself only while the findings fall, as [Review](#review) says |
+| Review Round Ceiling | 10 | The most Rounds of Review in all. At the ceiling, the findings still open are settled in the [Open Findings Decision](#open-findings-decision) |
 | Milestone Report Picture Limit | 6 | The most pictures from the Proof Walk in one milestone report |
 | Factory Default Task Way | Contract First | The Task Way the factory gives a project to write as its Default Task Way, when the project has no reason to choose another. One of the three Task Ways |
 | Pit Stop Triage Card Limit | 5 | The most Triage Cards the owner is shown in one Pit Stop that is not a Catch-up |
@@ -470,7 +471,7 @@ Tidying comes before Review, so that nothing reaches the Batch Branch that no Re
 | Contains | 1 Reviewer Briefing, 2 Milestone Review, 3 Review Fixes, 4 Open Findings Decision. Steps 1 to 3 are one Round. Step 4 runs only when the last Round allowed did not approve |
 | Done when | A Round's Reviewer approves with no finding that must be fixed, or the Manager has settled every finding still open |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. At most the Review Round Limit |
+| Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. From the Review Round Limit on, the findings still open at the end of each Round go to the Manager. Past the limit, the Manager may grant each next Round itself while the findings fall and no finding needs the owner's answer, both as [Spec Approval](planning.md#spec-approval) defines them, or settle the findings still open in the Open Findings Decision. It settles them there when a Round's findings do not fall, when a finding needs the owner's answer, or at the Review Round Ceiling. The last Round allowed is the Round after which the Manager grants no next Round. The reason: while the findings fall the Rounds converge, and one more Round costs less than findings settled without a fix |
 
 ### Reviewer Briefing
 
@@ -650,7 +651,7 @@ The Manager asks of each proof:
 | Done when | Both lists are empty, and the Manager has approved and given the Team lead its summary of what was delivered |
 | Skills | none: the Step is a decision |
 
-What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit. When no Round is left, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
+What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit and the Review Round Ceiling. Past the limit it runs only when the Manager grants it, and never past the ceiling. When the Round does not run, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
 
 A criterion that the evidence itself lists as not proven is not a mismatch. The Manager decides whether the Milestone can be merged without that proof, and the milestone report tells the owner.
 

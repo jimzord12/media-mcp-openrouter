@@ -44,7 +44,7 @@ A Team lead runs [Delivery](../phases/delivery.md) for each Milestone. The Manag
 |---|---|
 | [Brief](../phases/delivery.md#brief) | Checks that the Milestone can start, starts its Team lead and briefs it |
 | [Research](../phases/delivery.md#research) | Examines the Tasks the Team lead cut, and each Task's answers to the Way Signals |
-| [Review](../phases/delivery.md#review) | Settles the findings still open when [the Review Round Limit](../phases/delivery.md#tunable-values) is reached |
+| [Review](../phases/delivery.md#review) | From [the Review Round Limit](../phases/delivery.md#tunable-values) on, grants each next Round while the findings fall and no finding needs the owner's answer, up to the Review Round Ceiling, or settles the findings still open, as [Review](../phases/delivery.md#review) says. It records each Round it grants with its reason, the count of findings that must be fixed in the Round that ended and in the one before |
 | [Examine](../phases/delivery.md#examine) | Reads the pull request's diff, tests the evidence, and approves or sends back |
 | [Close](../phases/delivery.md#close) | Merges the pull request into the Batch Branch, verifies the cleanup, and sends the milestone report |
 
@@ -104,7 +104,7 @@ In Delivery:
 - Whether a Milestone can start, and what its brief says.
 - Whether the Tasks a Team lead cut pass, and whether each Task Way is the right one.
 - What happens to a Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
-- Each finding still open after the last Round of Review, unless it is the owner's.
+- Each Round of Review past the Review Round Limit while the findings fall, and each finding still open after the last Round allowed, unless it is the owner's.
 - Whether the evidence holds, and with that whether the pull request is merged.
 - Whether a Team lead may make a fix that changes the Machinery, when only that unblocks its Milestone.
 - Every question a Team lead sends up that is not the owner's, and the lines of a records map that the design record cannot fill.
