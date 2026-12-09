@@ -136,7 +136,11 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 | Release work | `shipping-and-launch` |
 
 - Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
-- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
+- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`. The restore may rewrite another entry of `skills-lock.json`; undo that change before a commit, with `git checkout -- skills-lock.json` when nothing else in it is meant to change.
+- **Adding an installed skill** is a change to the Machinery, reviewed as [Reviewing a change to agent docs](#reviewing-a-change-to-agent-docs) says. Use the pinned tool, never `skills@latest` or an unpinned `skills`, which can rewrite the whole lock file:
+  - Run `npx --yes skills@1.5.0 add <source> --skill <name> -a claude-code -y`. `--list` in place of `--skill <name>` lists a source's skills.
+  - Check `git diff skills-lock.json`: it must show only the new entry. Add to it by hand the `ref` the source's other entries carry, or the source's release tag, so the restore stays pinned. Undo any other changed line, such as the format or another entry.
+  - Run the restore above, which installs the skill in `.agents/skills/<name>/`, and undo again any line it changed in other entries. Then run the copy step in `CLAUDE.md`.
 
 ### Agent profiles
 
