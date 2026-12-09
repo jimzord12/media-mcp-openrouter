@@ -11,14 +11,20 @@
 // the rolled-back-from tag, and the smoke output's fixed-format lines), prints them and appends
 // them as Markdown to the step summary. A fact it cannot read is named missing or unreadable,
 // never guessed. It prints fixed words, env names in failure lines and validated values only.
-//   node scripts/northflank-deploy.mjs deploy    exits 0 when the mode passed, 1 on any failure
-//   node scripts/northflank-deploy.mjs summary   exits 0 when every fact was read and the smoke
-//                                                checks passed, 1 otherwise
+// In mode smoke-precheck it makes no network call and reads no file: it refuses checks full when
+// no smoke token is set, and never falls back to basic. It sees only whether the token is set.
+//   node scripts/northflank-deploy.mjs deploy          exits 0 when the mode passed, 1 on any
+//                                                      failure
+//   node scripts/northflank-deploy.mjs summary         exits 0 when every fact was read and the
+//                                                      smoke checks passed, 1 otherwise
+//   node scripts/northflank-deploy.mjs smoke-precheck  exits 0 when the checks can run, 1 when
+//                                                      refused or on any failure
 // Mode deploy reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
 // NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
 // Mode summary reads SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM
 // (rollback), SUMMARY_DEPLOY_OUTPUT (deploy, rollback), SUMMARY_CHECKS, SUMMARY_SMOKE_EXIT,
 // SUMMARY_SMOKE_OUTPUT (when the smoke step ran) and GITHUB_STEP_SUMMARY.
+// Mode smoke-precheck reads SMOKE_CHECKS and SMOKE_TOKEN_SET (true or false) only.
 import { execFile } from 'node:child_process';
 import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -53,13 +59,15 @@ export const STEPS = Object.freeze([
   'summary-config',
   'summary',
   'summary-write',
+  'smoke-precheck-config',
+  'smoke-precheck',
 ]);
 export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
 export const MAX_INPUT_CHARS = 1048576;
 export const SMOKE_CHECK_COUNTS = Object.freeze({ basic: 3, full: 11 });
 
 const PREFIX = 'northflank-deploy: ';
-const MODES = Object.freeze(['deploy', 'summary']);
+const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck']);
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -363,8 +371,14 @@ const SUFFIXES = Object.freeze({
   rollout: '; service changed',
 });
 
-// The summary steps change no service, so their failure lines have no suffix.
-const SUMMARY_STEPS = Object.freeze(['summary-config', 'summary', 'summary-write']);
+// The summary and precheck steps change no service, so their failure lines have no suffix.
+const SUMMARY_STEPS = Object.freeze([
+  'summary-config',
+  'summary',
+  'summary-write',
+  'smoke-precheck-config',
+  'smoke-precheck',
+]);
 
 function failureLine(step, detail) {
   if (step === 'error') return `${PREFIX}failed: error`;
@@ -757,6 +771,51 @@ export async function summary(env, deps) {
   }
 }
 
+// --- Mode smoke-precheck --------------------------------------------------------------------------
+
+const PRECHECK_DEPS = Object.freeze(['out', 'err']);
+const SMOKE_CHECKS = Object.freeze(['basic', 'full']);
+const TOKEN_SET = Object.freeze(['true', 'false']);
+
+// One precheck env value as given: the string, '' when unset or undefined, or null when it is
+// not a string.
+function readPrecheckEnv(env, name) {
+  const raw = isObject(env) ? env[name] : undefined;
+  const value = raw === undefined ? '' : raw;
+  return typeof value === 'string' ? value : null;
+}
+
+// Mode smoke-precheck (C31 to C35): refuses checks full when no smoke token is set, before any
+// Northflank call, and never turns full into basic. Never rejects.
+export async function smokePrecheck(env, deps) {
+  try {
+    if (!isObject(deps) || !PRECHECK_DEPS.every((name) => typeof deps[name] === 'function')) {
+      return report(isObject(deps) ? deps : {}, fail('error'));
+    }
+
+    const checks = readPrecheckEnv(env, 'SMOKE_CHECKS');
+    if (!SMOKE_CHECKS.includes(checks)) {
+      return report(deps, fail('smoke-precheck-config', 'SMOKE_CHECKS'));
+    }
+    const tokenSet = readPrecheckEnv(env, 'SMOKE_TOKEN_SET');
+    if (!TOKEN_SET.includes(tokenSet)) {
+      return report(deps, fail('smoke-precheck-config', 'SMOKE_TOKEN_SET'));
+    }
+    if (checks === 'full' && tokenSet === 'false') {
+      return report(deps, fail('smoke-precheck', 'no-smoke-token'));
+    }
+
+    out(deps, `smoke precheck: checks ${checks}, token ${tokenSet === 'true' ? 'set' : 'not set'}`);
+    out(deps, 'smoke precheck passed');
+    return { ok: true, step: null, detail: null };
+  } catch {
+    return report(isObject(deps) ? deps : {}, fail('error'));
+  }
+}
+
+// The function of each mode.
+const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck });
+
 // Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
 export async function main(argv, env, deps) {
   try {
@@ -764,7 +823,7 @@ export async function main(argv, env, deps) {
       report(isObject(deps) ? deps : {}, fail('usage'));
       return 1;
     }
-    const outcome = argv[0] === 'summary' ? await summary(env, deps) : await deploy(env, deps);
+    const outcome = await RUNS[argv[0]](env, deps);
     return outcome.ok === true ? 0 : 1;
   } catch {
     return 1;

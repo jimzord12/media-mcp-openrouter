@@ -15,6 +15,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Tests for TASK-24.3, written from its Task Contract, clauses C19 to C30: mode summary reads the deploy
 // output, the schema journal (from the checkout, or from git for a rollback) and the smoke output, and
 // writes the run summary, printing only validated values. Its files and git come through injected deps.
+// Tests for TASK-24.4, written from its Task Contract, clauses C31 to C35: mode smoke-precheck refuses
+// checks full with no smoke token, from SMOKE_CHECKS and SMOKE_TOKEN_SET only, and never falls back to basic.
 // No test reaches the network: the module gets a recording mock fetch and an injected clock, and the
 // command line talks to a node:http server on 127.0.0.1.
 
@@ -408,7 +410,8 @@ test('C1: it uses no API added after Node 20.0', async () => {
 
 // Amended by TASK-24.2 (C12): STEPS now ends with the four rollout steps.
 // Amended by TASK-24.3 (C19's change to C12): STEPS then ends with the three summary steps.
-test('C3/C12/C19: the constants, frozen where the contract says', async () => {
+// Amended by TASK-24.4 (C31's change to C12): STEPS then ends with the two smoke precheck steps.
+test('C3/C12/C19/C31: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
   assert.equal(m.MIGRATION_COMMAND, 'node dist/db/migrate.js');
@@ -438,9 +441,11 @@ test('C3/C12/C19: the constants, frozen where the contract says', async () => {
     'summary-config',
     'summary',
     'summary-write',
+    'smoke-precheck-config',
+    'smoke-precheck',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
-  for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'main']) assert.equal(typeof m[name], 'function', name);
+  for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'smokePrecheck', 'main']) assert.equal(typeof m[name], 'function', name);
 });
 
 test('C12/C13: ROLLOUT_LIMIT_MS, MAX_ROLLOUT_POLLS and runRollout are exported', async () => {
@@ -819,6 +824,8 @@ test('C2/C3: main resolves to 0 for the reference run', async () => {
 });
 
 // Amended by TASK-24.3 (C19's change to C2): summary is now accepted, so only its near misses fail usage.
+// Amended by TASK-24.4 (C31's change to C2): smoke-precheck is now accepted, so only its near misses fail
+// usage; smoke is no longer a later word but refused for good, as the script gets no smoke mode.
 for (const argv of [
   [],
   ['deploy', 'deploy'],
@@ -826,6 +833,13 @@ for (const argv of [
   ['rollback'],
   ['pause'],
   ['smoke'],
+  ['smoke-precheck', 'x'],
+  ['smoke-precheck', 'smoke-precheck'],
+  ['smoke-precheck', 'deploy'],
+  ['Smoke-precheck'],
+  ['smoke-precheck '],
+  ['smoke_precheck'],
+  ['precheck'],
   ['Deploy'],
   ['deploy '],
   [''],
@@ -2381,7 +2395,8 @@ const assertNoMarker = (...texts) => {
   for (const text of texts) assert.ok(!text.includes('zzmark'), `output leaks a marker: ${JSON.stringify(text)}`);
 };
 
-for (const args of [[], ['rollback'], ['deploy', 'deploy'], ['zzmark-arg']]) {
+// Amended by TASK-24.4 (C31): smoke, and smoke-precheck with an argument after it, fail usage too.
+for (const args of [[], ['rollback'], ['deploy', 'deploy'], ['zzmark-arg'], ['smoke'], ['smoke-precheck', 'x']]) {
   test(`C2: the command with ${JSON.stringify(args)} exits 1 with the usage line and makes no call`, async () => {
     await load();
     await withServer(
@@ -3646,4 +3661,384 @@ test('C30: the command summary with SUMMARY_MODE=zzmark exits 1 with the summary
     assert.equal(written, summaryMarkdown(facts));
     assertNoMarker(stdout, stderr, written);
   });
+});
+
+// =================================================================================================
+// TASK-24.4: mode smoke-precheck (C31 to C35)
+// =================================================================================================
+
+// --- C35's reference env and fake deps -------------------------------------------------------------
+
+// C32: the only names smokePrecheck may read.
+const PRECHECK_NAMES = ['SMOKE_CHECKS', 'SMOKE_TOKEN_SET'];
+// C35: the reference env, with C10's markers, the smoke token and a summary name beside the two it reads.
+const PRECHECK_ENV = Object.freeze({
+  ...REF_ENV,
+  SMOKE_MCP_TOKEN: 'zzmark-smoke-21',
+  SUMMARY_MODE: 'zzmark-summary-30',
+  SMOKE_CHECKS: 'full',
+  SMOKE_TOKEN_SET: 'true',
+});
+const precheckEnvWith = (changes = {}) => summaryEnvWith(changes, PRECHECK_ENV);
+
+const PRECHECK_FORBIDDEN = ['fetch', 'now', 'sleep', 'readFile', 'appendFile', 'git'];
+// C32: the steps a failed smokePrecheck may name.
+const STEPS_OF_PRECHECK = ['smoke-precheck-config', 'smoke-precheck', 'error'];
+
+// C35: out and err record lines in one ordered log; the other members record calls and must never be called.
+const makePrecheckDeps = () => {
+  const log = [];
+  const deps = {
+    out: (line) => log.push({ type: 'out', line }),
+    err: (line) => log.push({ type: 'err', line }),
+  };
+  for (const name of PRECHECK_FORBIDDEN) {
+    deps[name] = (...args) => {
+      log.push({ type: 'forbidden', name });
+      if (name === 'now') return T0;
+      if (name === 'git') return Promise.resolve({ status: 0, stdout: '' });
+      return Promise.reject(new Error(`zzmark-error-37 ${name} called`));
+    };
+  }
+  return {
+    deps,
+    log,
+    outLines: () => log.filter((e) => e.type === 'out').map((e) => e.line),
+    errLines: () => log.filter((e) => e.type === 'err').map((e) => e.line),
+    forbidden: () => log.filter((e) => e.type === 'forbidden').map((e) => e.name),
+  };
+};
+
+const PRECHECK_PASSED = L('smoke precheck passed');
+const precheckLine = (checks, tokenSet) => L(`smoke precheck: checks ${checks}, token ${tokenSet ? 'set' : 'not set'}`);
+const precheckFail = (step, detail) => summaryFail(step, detail);
+
+// Runs smokePrecheck(env, deps) and main(['smoke-precheck'], env, deps) on fresh fakes, checks they agree,
+// and the rules every case shares: no other deps member called (C32), only C32's two env names read
+// (C32, C35), and nothing printed or returned holds `zzmark` (C34, C35).
+const runPrecheck = async (m, values) => {
+  const a = recordingEnv(values);
+  const h = makePrecheckDeps();
+  const result = await m.smokePrecheck(a.env, h.deps);
+  const b = recordingEnv(values);
+  const h2 = makePrecheckDeps();
+  const code = await m.main(['smoke-precheck'], b.env, h2.deps);
+  assert.deepEqual(h2.log, h.log, 'main prints as smokePrecheck does');
+  assert.equal(code, result.ok === true ? 0 : 1);
+  assert.deepEqual(h.forbidden(), [], 'smokePrecheck called a member other than out and err');
+  assert.deepEqual(h2.forbidden(), [], 'main called a member other than out and err');
+  for (const key of [...a.keys, ...b.keys]) assert.ok(PRECHECK_NAMES.includes(key), `smokePrecheck read the env name ${key}`);
+  assertNoLeak([...h.outLines(), ...h.errLines(), ...h2.outLines(), ...h2.errLines()], result, code);
+  return { result, code, h, keys: [...a.keys, ...b.keys] };
+};
+
+const expectPrecheckPass = async (m, values, checks, tokenSet) => {
+  const r = await runPrecheck(m, values);
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.equal(r.code, 0);
+  assert.deepEqual(r.h.outLines(), [precheckLine(checks, tokenSet), PRECHECK_PASSED]);
+  assert.deepEqual(r.h.errLines(), []);
+  return r;
+};
+
+const expectPrecheckFailure = async (m, values, step, detail) => {
+  const r = await runPrecheck(m, values);
+  assert.deepEqual(r.result, { ok: false, step, detail });
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.h.outLines(), []);
+  assert.deepEqual(r.h.errLines(), [precheckFail(step, detail)]);
+  return r;
+};
+
+const shownValue = (value) => (value === UNSET ? 'unset' : value === undefined ? 'undefined' : `${typeof value} ${JSON.stringify(value)}`);
+
+// --- C31. What changes in the earlier contracts -------------------------------------------------------
+
+test('C31: the file header names the smoke-precheck mode and its env names', async () => {
+  await load();
+  const text = readFileSync(scriptPath, 'utf8');
+  const header = [];
+  for (const line of text.split('\n')) {
+    if (!line.startsWith('//')) break;
+    header.push(line);
+  }
+  const comment = header.join('\n');
+  for (const word of ['smoke-precheck', 'SMOKE_CHECKS', 'SMOKE_TOKEN_SET']) assert.ok(comment.includes(word), `the header does not name ${word}`);
+});
+
+test('C1/C31: smokePrecheck and main(smoke-precheck) reach the outside only through deps', async () => {
+  await load();
+  await withTempDir(async (dir) => {
+    const child = join(dir, 'precheck-through-deps.mjs');
+    writeFileSync(
+      child,
+      `${TRAPS}
+const mod = await import(${JSON.stringify(scriptUrl)});
+const ENV = ${JSON.stringify(PRECHECK_ENV)};
+const lines = [];
+const mk = () => ({ out: (line) => lines.push(line), err: (line) => lines.push(line) });
+const results = {};
+install();
+try {
+  results.pass = await mod.smokePrecheck(ENV, mk());
+  results.refused = await mod.smokePrecheck({ ...ENV, SMOKE_TOKEN_SET: 'false' }, mk());
+  results.main = await mod.main(['smoke-precheck'], ENV, mk());
+  results.mainRefused = await mod.main(['smoke-precheck'], { ...ENV, SMOKE_TOKEN_SET: 'false' }, mk());
+} finally {
+  restore();
+}
+saved.out('RESULT ' + JSON.stringify({ seen, results, lines }) + '\\n');
+`,
+    );
+    const { code, stdout, stderr } = await runNode([child], {});
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    const result = JSON.parse(stdout.split('\n').find((line) => line.startsWith('RESULT ')).slice(7));
+    assert.deepEqual(result, {
+      seen: [],
+      results: {
+        pass: { ok: true, step: null, detail: null },
+        refused: { ok: false, step: 'smoke-precheck', detail: 'no-smoke-token' },
+        main: 0,
+        mainRefused: 1,
+      },
+      lines: [
+        precheckLine('full', true),
+        PRECHECK_PASSED,
+        precheckFail('smoke-precheck', 'no-smoke-token'),
+        precheckLine('full', true),
+        PRECHECK_PASSED,
+        precheckFail('smoke-precheck', 'no-smoke-token'),
+      ],
+    });
+  });
+});
+
+// --- C33 and C34. The rule and the output ---------------------------------------------------------------
+
+test('C33/C34: full with a token passes, with the checks line and the passed line, code 0', async () => {
+  const m = await load();
+  await expectPrecheckPass(m, precheckEnvWith(), 'full', true);
+});
+
+test('C33/C34: basic with a token passes, code 0', async () => {
+  const m = await load();
+  await expectPrecheckPass(m, precheckEnvWith({ SMOKE_CHECKS: 'basic' }), 'basic', true);
+});
+
+test('C33/C34: basic with no token passes: checks 1 to 3 need none, code 0', async () => {
+  const m = await load();
+  await expectPrecheckPass(m, precheckEnvWith({ SMOKE_CHECKS: 'basic', SMOKE_TOKEN_SET: 'false' }), 'basic', false);
+});
+
+test('C33/C34: full with no token fails smoke-precheck (no-smoke-token), never falling back to basic, code 1', async () => {
+  const m = await load();
+  const r = await expectPrecheckFailure(m, precheckEnvWith({ SMOKE_TOKEN_SET: 'false' }), 'smoke-precheck', 'no-smoke-token');
+  assert.deepEqual(r.h.errLines(), ['northflank-deploy: failed: smoke-precheck (no-smoke-token)']);
+  for (const entry of r.h.log) assert.ok(!JSON.stringify(entry).includes('basic'), `a line holds basic: ${JSON.stringify(entry)}`);
+});
+
+const BAD_CHECKS = [UNSET, undefined, '', 'FULL', 'Full', 'BASIC', 'full ', ' full', 'basic\n', 'zzmark-checks-31', 3, true, null];
+
+for (const value of BAD_CHECKS) {
+  for (const tokenSet of ['true', 'false', UNSET]) {
+    test(`C33/C34: SMOKE_CHECKS ${shownValue(value)}, SMOKE_TOKEN_SET ${shownValue(tokenSet)}: fails smoke-precheck-config (SMOKE_CHECKS), code 1`, async () => {
+      const m = await load();
+      await expectPrecheckFailure(m, precheckEnvWith({ SMOKE_CHECKS: value, SMOKE_TOKEN_SET: tokenSet }), 'smoke-precheck-config', 'SMOKE_CHECKS');
+    });
+  }
+}
+
+const BAD_TOKEN_SET = [UNSET, undefined, '', 'True', 'TRUE', 'False', '1', '0', 'yes', 'true ', 'false\n', 'zzmark-set-32', true, false, 1, null];
+
+for (const value of BAD_TOKEN_SET) {
+  for (const checks of ['full', 'basic']) {
+    test(`C33/C34: SMOKE_TOKEN_SET ${shownValue(value)} with ${checks}: fails smoke-precheck-config (SMOKE_TOKEN_SET), code 1`, async () => {
+      const m = await load();
+      await expectPrecheckFailure(m, precheckEnvWith({ SMOKE_CHECKS: checks, SMOKE_TOKEN_SET: value }), 'smoke-precheck-config', 'SMOKE_TOKEN_SET');
+    });
+  }
+}
+
+test('C33: both invalid names the SMOKE_CHECKS line', async () => {
+  const m = await load();
+  await expectPrecheckFailure(m, precheckEnvWith({ SMOKE_CHECKS: 'FULL', SMOKE_TOKEN_SET: 'zzmark-set-32' }), 'smoke-precheck-config', 'SMOKE_CHECKS');
+  await expectPrecheckFailure(m, precheckEnvWith({ SMOKE_CHECKS: UNSET, SMOKE_TOKEN_SET: UNSET }), 'smoke-precheck-config', 'SMOKE_CHECKS');
+});
+
+test('C32/C35: an env with only the two names gives the same results, and no other name is ever read', async () => {
+  const m = await load();
+  await expectPrecheckPass(m, { SMOKE_CHECKS: 'full', SMOKE_TOKEN_SET: 'true' }, 'full', true);
+  await expectPrecheckFailure(m, { SMOKE_CHECKS: 'full', SMOKE_TOKEN_SET: 'false' }, 'smoke-precheck', 'no-smoke-token');
+  const r = await expectPrecheckFailure(m, {}, 'smoke-precheck-config', 'SMOKE_CHECKS');
+  for (const key of r.keys) assert.ok(PRECHECK_NAMES.includes(key), key);
+});
+
+// --- C32. The deps it uses, and never rejecting ---------------------------------------------------------
+
+test('C32: smokePrecheck touches no deps member but out and err, on a pass and on a failure', async () => {
+  const m = await load();
+  for (const values of [precheckEnvWith(), precheckEnvWith({ SMOKE_TOKEN_SET: 'false' }), precheckEnvWith({ SMOKE_CHECKS: '' })]) {
+    const h = makePrecheckDeps();
+    const touched = [];
+    const deps = new Proxy(h.deps, {
+      get(target, key) {
+        if (typeof key === 'string') touched.push(key);
+        return target[key];
+      },
+      has(target, key) {
+        if (typeof key === 'string') touched.push(key);
+        return key in target;
+      },
+    });
+    await m.smokePrecheck({ ...values }, deps);
+    for (const key of touched) assert.ok(key === 'out' || key === 'err', `smokePrecheck touched deps.${key}`);
+    assert.deepEqual(h.forbidden(), []);
+  }
+});
+
+test('C32: deps with only out and err is enough for a pass and for a refusal', async () => {
+  const m = await load();
+  const log = [];
+  const deps = { out: (line) => log.push(['out', line]), err: (line) => log.push(['err', line]) };
+  assert.deepEqual(await m.smokePrecheck({ ...PRECHECK_ENV }, deps), { ok: true, step: null, detail: null });
+  assert.equal(await m.main(['smoke-precheck'], { ...PRECHECK_ENV, SMOKE_TOKEN_SET: 'false' }, deps), 1);
+  assert.deepEqual(log, [
+    ['out', precheckLine('full', true)],
+    ['out', PRECHECK_PASSED],
+    ['err', precheckFail('smoke-precheck', 'no-smoke-token')],
+  ]);
+});
+
+for (const [member, value] of [
+  ['out', UNSET],
+  ['out', 'zzmark-out-38'],
+  ['out', null],
+  ['err', UNSET],
+  ['err', 'zzmark-err-39'],
+  ['err', {}],
+]) {
+  test(`C32/C34: deps.${member} ${value === UNSET ? 'missing' : `a ${value === null ? 'null' : typeof value}`}: fails error before reading the env`, async () => {
+    const m = await load();
+    const a = recordingEnv(PRECHECK_ENV);
+    const h = makePrecheckDeps();
+    if (value === UNSET) delete h.deps[member];
+    else h.deps[member] = value;
+    const result = await m.smokePrecheck(a.env, h.deps);
+    assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+    assert.deepEqual(a.keys, []);
+    assert.deepEqual(h.forbidden(), []);
+    assert.deepEqual(h.outLines(), []);
+    // With out alone missing, the error line goes to err; with err missing it goes nowhere (C34: nothing to out).
+    assert.deepEqual(h.errLines(), member === 'err' ? [] : ['northflank-deploy: failed: error']);
+    const b = recordingEnv(PRECHECK_ENV);
+    const h2 = makePrecheckDeps();
+    if (value === UNSET) delete h2.deps[member];
+    else h2.deps[member] = value;
+    assert.equal(await m.main(['smoke-precheck'], b.env, h2.deps), 1);
+    assert.deepEqual(b.keys, []);
+    assert.deepEqual(h2.forbidden(), []);
+    assertNoLeak(h.errLines(), result);
+  });
+}
+
+test('C32: no deps at all: smokePrecheck resolves to error and main to 1, reading no env', async () => {
+  const m = await load();
+  for (const deps of [undefined, null]) {
+    const a = recordingEnv(PRECHECK_ENV);
+    assert.deepEqual(await m.smokePrecheck(a.env, deps), { ok: false, step: 'error', detail: null });
+    assert.deepEqual(a.keys, []);
+    assert.equal(await m.main(['smoke-precheck'], { ...PRECHECK_ENV }, deps), 1);
+  }
+});
+
+test('C32/C34: out throwing on a pass makes smokePrecheck resolve to error, with the error line printed', async () => {
+  const m = await load();
+  const h = makePrecheckDeps();
+  h.deps.out = () => {
+    throw new Error('zzmark-error-40 out failed');
+  };
+  const result = await m.smokePrecheck({ ...PRECHECK_ENV }, h.deps);
+  assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  const h2 = makePrecheckDeps();
+  h2.deps.out = h.deps.out;
+  assert.equal(await m.main(['smoke-precheck'], { ...PRECHECK_ENV }, h2.deps), 1);
+  assertNoLeak(h.errLines(), result);
+});
+
+test('C32: an env that throws on read makes smokePrecheck resolve to error, the thrown message never printed', async () => {
+  const m = await load();
+  const env = new Proxy(
+    {},
+    {
+      get() {
+        throw new Error('zzmark-error-41 env failed');
+      },
+      has() {
+        throw new Error('zzmark-error-41 env failed');
+      },
+      getOwnPropertyDescriptor() {
+        throw new Error('zzmark-error-41 env failed');
+      },
+    },
+  );
+  const h = makePrecheckDeps();
+  const result = await m.smokePrecheck(env, h.deps);
+  assert.deepEqual(result, { ok: false, step: 'error', detail: null });
+  assert.deepEqual(h.outLines(), []);
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  const h2 = makePrecheckDeps();
+  assert.equal(await m.main(['smoke-precheck'], env, h2.deps), 1);
+  assertNoLeak(h.errLines(), result);
+});
+
+test('C32: err throwing on every call: smokePrecheck and main still resolve, to a failure and 1', async () => {
+  const m = await load();
+  const throwing = () => {
+    throw new Error('zzmark-error-42 err failed');
+  };
+  for (const values of [precheckEnvWith({ SMOKE_TOKEN_SET: 'false' }), precheckEnvWith({ SMOKE_CHECKS: 'zzmark-checks-31' })]) {
+    const h = makePrecheckDeps();
+    h.deps.err = throwing;
+    const result = await m.smokePrecheck({ ...values }, h.deps);
+    assert.equal(result.ok, false);
+    assert.ok(STEPS_OF_PRECHECK.includes(result.step), `step ${result.step}`);
+    assertNoLeak([], result);
+    const h2 = makePrecheckDeps();
+    h2.deps.err = throwing;
+    assert.equal(await m.main(['smoke-precheck'], { ...values }, h2.deps), 1);
+  }
+});
+
+// --- C35. The command line --------------------------------------------------------------------------------
+
+test('C35: the command with checks full and no token exits 1 with the no-smoke-token line on stderr only', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'smoke-precheck'], {
+    SMOKE_CHECKS: 'full',
+    SMOKE_TOKEN_SET: 'false',
+    SMOKE_MCP_TOKEN: 'zzmark-smoke-21',
+  });
+  assert.equal(code, 1);
+  assert.equal(stdout, '');
+  assert.equal(stderr, 'northflank-deploy: failed: smoke-precheck (no-smoke-token)\n');
+  assertNoMarker(stdout, stderr);
+});
+
+test('C35: the command with checks basic and no token exits 0 with the two pass lines', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'smoke-precheck'], { SMOKE_CHECKS: 'basic', SMOKE_TOKEN_SET: 'false' });
+  assert.equal(stderr, '');
+  assert.equal(code, 0);
+  assert.equal(stdout, `${precheckLine('basic', false)}\n${PRECHECK_PASSED}\n`);
+});
+
+test('C35: the command with checks full and a token exits 0 with the two pass lines', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'smoke-precheck'], { SMOKE_CHECKS: 'full', SMOKE_TOKEN_SET: 'true', SMOKE_MCP_TOKEN: 'zzmark-smoke-21' });
+  assert.equal(stderr, '');
+  assert.equal(code, 0);
+  assert.equal(stdout, `${precheckLine('full', true)}\n${PRECHECK_PASSED}\n`);
+  assertNoMarker(stdout, stderr);
 });

@@ -4,7 +4,7 @@ title: release.yml's deploy job runs the deploy script and the smoke step
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T14:14:58Z'
+updated_date: '2026-12-09T14:18:25Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -474,4 +474,6 @@ Team lead's notes on approval:
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 95e67da62613aad0f067e05fa8193687c66e0f1b, 2026-12-09T13:57:55Z.
+
+Task Way: Contract First. Referee Rounds: 1 (green: release-workflow 150/150, northflank-deploy 1017/1017, root npm test 1399/1399). Joined work: TASK-24.4-referee c3cfeb5 (tests 4e939c9, code 6563032). Departure: the Implementer made its first batch of script edits with a Python string replace in Bash, against CLAUDE.md's Edit-and-Write rule; each replacement asserted its old text, and the Team lead read the whole diff. Decision: the smoke-token precheck sits in the deploy and smoke jobs, not in validate (see the contract's notes).
 <!-- SECTION:NOTES:END -->
