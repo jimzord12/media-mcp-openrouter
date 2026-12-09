@@ -2,7 +2,7 @@
 chapter: 5
 title: State and durability
 status: agreed
-decisions: [D3, D30, D32]
+decisions: [D3, D30, D32, D37]
 updated: 2026-12-09
 ---
 
@@ -21,7 +21,7 @@ A long run on a small machine will meet reboots, crashes, usage-limit pauses, an
 | What | What the work produced: a Step started or finished (with its tokens and cost), a review verdict, a decision, a finding, a story entry | What the machine is doing: a container started or stopped, out of memory, a start asked for and allowed or refused, admission waiting, an agent blocked, a usage limit and the wake after it, a login expired, a CI run asked for and its result, HQ restarted and reconciled |
 | How often | Tens per Milestone | About a hundred an hour |
 | Who writes them | The agent, through `jzf` | HQ, as it sees Docker's event stream, Herdr's socket and GitHub's API |
-| Where the truth lives | `.factory/events/*.jsonl` in the product's repository, **in the same commit as the Step's work** (D3) | HQ's SQLite database on the Pi |
+| Where the truth lives | `.factory/events/<step-instance>.jsonl` in the product's repository (one file per Step instance, so merges never conflict), **in the same commit as the Step's work** (D3) | HQ's SQLite database on the Pi |
 | How they reach GitHub | Pushed with the code, at once | Through the outbox, in batches, to the factory's private **ops log** |
 | If the SD card dies | Nothing lost | At most the last batch interval; HQ rebuilds what is running from Docker and GitHub |
 
@@ -54,9 +54,11 @@ flowchart LR
 | The ops log | One file per month; about 60 KB a day, some 20 MB a year |
 | Work records | Tens per Milestone, in each product's repository; no limit needed |
 
-**After a reboot.** Containers are not restarted by Docker on their own. HQ starts, rebuilds the work-record cache from Git, compares its runtime state with what Docker and GitHub report (reconciliation), and recreates each container a Step was running in, at that Step's last commit. The turn that was running is lost, so every Step must be safe to run again from its last commit.
+**After a reboot.** Containers are not restarted by Docker on their own. HQ starts, rebuilds the work-record cache from Git, compares its runtime state with what Docker and GitHub report (reconciliation), recreates every container whose project, Release Batch, Milestone or Release is open, and restores the standing roles (chapter 3, D37). A Step that was running runs again from its last commit; the turn that was running is lost, so every Step must be safe to run again.
 
-**A dead machine or SD card.** The work is on GitHub to the last finished Step; the runtime history to the last batch. A fresh install restores HQ and rebuilds both. Uncommitted work in a container's workspace is lost; that loss is recorded, not hidden.
+**A dead machine or SD card.** The work is on GitHub to the last finished Step; the runtime history to the last batch. A fresh install restores HQ and rebuilds both: HQ learns which projects it manages from a project registry kept in the ops log; the owner logs each login slot in again and enters HQ's Doppler token again. Uncommitted work in a container's workspace is lost; that loss is recorded, not hidden.
+
+**What the owner writes in the Web App.** Blocker answers, changed Product Question defaults, demo comments and "Start next batch" land in HQ's SQLite, and are exported in the next ops-log batch at the latest. They become work records when an agent consumes them: the Manager commits an answer as a decision on its next Step; the Interviewer commits demo comments as Work Requests when Discovery starts. So a dead card loses at most the last batch interval of them.
 
 ## Why this and not something else
 

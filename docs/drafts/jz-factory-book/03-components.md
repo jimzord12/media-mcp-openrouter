@@ -2,7 +2,7 @@
 chapter: 3
 title: Components
 status: agreed in outline
-decisions: [D1, D2, D3, D23, D27, D30, D31, D32, D33]
+decisions: [D1, D2, D3, D23, D27, D30, D31, D32, D33, D37]
 updated: 2026-12-09
 ---
 
@@ -53,6 +53,10 @@ How they talk:
 - **HQ from Git:** HQ rebuilds its cache of work records from Git (chapter 5), and pulls every few minutes to take in work records committed elsewhere, such as a Discovery run in a Claude Code cloud session (D23).
 
 **Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `jzf` (for example `jzf start milestone M2`, or `jzf start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps and the Pi's free memory allow it), then creates the container or the pane. HQ makes no decision of its own; the one exception stays the user's "Start next batch" button, which HQ answers by running `jzf next`. Later, HQ itself may start each Step's agent.
+
+**How a waiting agent learns something happened (D37).** The Manager sits in its own container while a Milestone builds for hours, and an agent cannot hold a command open that long. So an agent that must wait for an event (a Cut Check passed, a pull request ready for Examination, a Blocker answered, a queued start admitted) runs `jzf wait --for <event>`, which registers its interest with HQ and returns at once, and ends its turn. When that event is recorded, HQ prompts the agent's pane with it through Herdr, as it does after a usage limit (D17). HQ prompts an agent that exists; it decides nothing.
+
+**After a reboot or a kill, HQ restores the standing roles (D37).** HQ recreates every container whose project, Release Batch, Milestone or Release is open, and restarts the roles that stand between Steps (the Manager, a Team lead, the Interviewer or the Architect while their Phase is open) with one fixed prompt: run `jzf status --mine`. That returns the role's resume pack, built from the work records, the Context Bank and the decision log. Like the wake after a usage limit, this is a clock-like restore, not a decision.
 
 ## Why this and not something else
 

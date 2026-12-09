@@ -2,7 +2,7 @@
 chapter: 6
 title: Reporting and enforcement
 status: agreed
-decisions: [D5, D31, D32]
+decisions: [D5, D31, D32, D38]
 updated: 2026-12-09
 ---
 
@@ -37,18 +37,32 @@ Five sources feed HQ, near real time:
 
 **The push (D32).** For each push HQ starts a pusher: a tiny trusted container from its own image, with the Step's workspace mounted read-only and a GitHub token scoped to that one repository, which HQ reads from Doppler on the host and hands over as a file, not an environment variable. The workspace is agent-controlled, and its `.git/config` could redirect a push or run a command even with hooks off. So the pusher never runs Git in it: it creates a fresh, empty repository with its own config (system and global config ignored, no credential helper), fetches from the read-only mount only the exact commit HQ names, and pushes `<commit>:refs/heads/<branch>` to the repository's URL, the branch being the one HQ assigned to that container. `main` is protected on GitHub. It costs a second or two per Step.
 
+**Code coming in (D38).** Product repositories are private, and no container holds a GitHub credential, so a container cannot clone or fetch by itself. HQ keeps a trusted bare **mirror** of each product repository on the host, fetched with its own token (it already pulls for work records). When it creates a container, HQ clones from the mirror into the run's workspace, before any agent runs there. The mirror is mounted read-only in every container of that project as the `origin` remote. `jzf sync` asks HQ to fetch GitHub into the mirror; the agent then runs `git fetch origin` against it. A new Milestone's container starts from the batch branch with every merged Milestone in it.
+
+**Branches (D38).**
+
+| Container | Commits on | Reaches the next level by |
+|---|---|---|
+| Project (`<project>-plan`) | `plan` | Planning's last Step: `jzf pr merge` into `main`; HQ then creates `batch/<name>` from `main` |
+| Release Batch | `batch/<name>` (the Manager's records) | Holds the merged Milestones |
+| Milestone | `m/<id>`; parallel Tasks on `m/<id>/t<n>` in their worktrees | Refereeing's finish merges the Task into `m/<id>` inside the container; Merge and Cleanup merges `m/<id>` into `batch/<name>` by pull request |
+| Release | `batch/<name>` | Merge and Tag merges it into `main` |
+
+The pusher pushes fast-forward only. A rejected push makes the Step `waiting: external (push)`; `jzf sync` and a rebase inside the container clear it.
+
 **Other actions agents cannot do themselves.** No container holds a GitHub, Vercel or Doppler credential, so every outside action a Step needs is a `jzf` request through the mailbox, which HQ checks against the role and executes with a token from Doppler scoped to that action:
 
 | Request | Used by | HQ does |
 |---|---|---|
 | `jzf step finish`, `jzf step checkpoint` | Every agent | Push through the pusher |
+| `jzf sync` | Every agent | Fetches GitHub into the project's mirror |
 | `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
 | `jzf ci run`, `jzf ci wait` | Referee, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
 | `jzf deploy wait`, `jzf deploy rollback` | Release (Deploy, Log Watch, Rollback) | Watches Vercel's deploy and logs; rolls back on failure |
 | `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a secret up in Doppler and Vercel by name, never by value |
-| `jzf issue file` | Manager (Friction Triage, D16) | Searches and files issues in the factory's repository |
+| `jzf issue file` | Manager (Friction Triage, D16) | Searches and files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
 
-**Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, the cost tiles of chapter 17 and the budget cap of chapter 8. When the cap is reached, HQ's guard refuses `jzf step start`; it decides nothing, and the Manager brings the Blocker Decision to the user.
+**Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, the cost tiles of chapter 17 and the budget cap of chapter 8. When the cap is reached, HQ's guard refuses `jzf step start` for every Step except the Manager's Blocker and decision Steps; it decides nothing, and the Manager brings the Blocker Decision to the user and commits the answer (a raised cap) as a decision.
 
 An agent with a shell could still fake a `jzf` call. Observed signals cross-check claims, and HQ flags a mismatch.
 

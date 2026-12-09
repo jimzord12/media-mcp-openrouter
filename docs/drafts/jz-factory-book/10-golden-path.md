@@ -59,6 +59,10 @@ Not in version 1: email, payments, file storage, background workers, realtime, t
 
 Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, and what the walking skeleton must check.
 
+**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main` (an ignored-build step); CI runs only when asked (`workflow_dispatch`, which `jzf ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. These go into the Vercel, Neon and GitHub Provider Notes.
+
+**Signing in during tests.** Sign-in is social only (D10), and no agent or CI job can pass a real GitHub or Google login. So the template compiles a test-only sign-in, with a fake provider API, into non-production builds only, for local runs, CI and Proof Walks. The production smoke checks the public pages, health with the database, and that the sign-in redirect starts with the right callback; the owner checks the real sign-in at the demo. A small addition to the template, accepted because no signed-in feature could be proven otherwise.
+
 **Walking-skeleton risks**, to prove first in each app:
 
 - Vercel's Hobby plan is for non-commercial use: the Owner Setup List says when Pro is needed.

@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D2, D4, D23, D27, D31, D34]
+decisions: [D2, D4, D23, D27, D31, D34, D37]
 updated: 2026-12-09
 ---
 
@@ -35,6 +35,21 @@ Container "<project>-<batch>-m1" (one per Milestone, and one for the Release)
 Each container has its own Herdr server, its own clone of the repository (worktrees inside it for parallel Tasks), its own `/exchange` mailbox and its own provider login. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
 **How an agent is started.** Every start goes through HQ (D27). The Manager runs `jzf start milestone M1`; HQ checks the rules, creates M1's container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
+
+**Logins: a few slots, reused (D37).** Containers never share one writable login. The owner logs Claude Code in once into each of a few **login slots** (persistent volumes; about three in version 1, as many as the containers that may run at once), at Pi setup. HQ mounts a free slot into each container it creates and never mounts one slot into two live containers; admission counts free slots. If gate G4 shows that several slots cannot stay logged in, version 1 runs with one slot, used by one container at a time.
+
+**Lifecycle.** Nothing stays up longer than it is needed, on a Pi with 8 GB:
+
+| What | Stopped or removed when |
+|---|---|
+| An Engineer's agent | Its last Step's `jzf step finish`, or the Team lead's `jzf stop` |
+| A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
+| The Release's container | After Release Close |
+| A Release Batch's container | After Next Batch |
+| The project container (`<project>-plan`) | Stopped when Planning ends; started again by `jzf next` for waiting Work Requests |
+| A container waiting on the owner for more than 12 hours | Stopped; recreated when the owner answers (chapter 3's restore) |
+
+Each start and stop is a runtime event.
 
 **Caps.** HQ admits a new container or agent only when the Pi has room: free memory above a reserve, no memory pressure, enough disk, a healthy temperature, and the provider's usage window open. Version 1 starts with one Release Batch, one Milestone at a time and one or two Engineers (about four to five agents in all); more only after measuring. Each container has hard limits on memory, CPU and processes, so one runaway cannot starve the Pi.
 

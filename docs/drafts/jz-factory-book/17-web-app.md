@@ -79,6 +79,8 @@ A private mockup of Pulse, Needs you, Run map and Agents (sample data from a Fin
 
 ## Example
 
+**What else sends a Pushover.** Besides Blockers, the outbox alarms and "it's live": anything waiting on the owner (a login expired, the CI budget reached, a credential refused), with the exact repair; an open Blocker again after 12 hours, then daily; and "the Interviewer is waiting" when Discovery starts for waiting Work Requests, with the attach command. The same items appear on Needs you.
+
 On a walk, a Pushover arrives: "Finish Line needs you: 1 decision". The user opens Pulse (amber: waiting for you), taps Needs you, reads the Blocker (the GitHub App needs a production callback URL the agent cannot set), sets it in GitHub, taps "Done". The run continues; Pulse turns blue.
 
 ## For visuals

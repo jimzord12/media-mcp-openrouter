@@ -2,7 +2,7 @@
 chapter: 12
 title: States
 status: agreed
-decisions: [D17, D30, D32]
+decisions: [D17, D30, D32, D37]
 updated: 2026-12-09
 ---
 
@@ -23,11 +23,11 @@ stateDiagram-v2
     pending --> skipped: not needed on this path (reason)
     ready --> running: jzf step start
     running --> done: jzf step finish (commit pushed)
-    running --> waiting: needs the user, the engine's usage window, or an external system
+    running --> waiting: jzf step wait (the user), the engine's usage window, the owner, or an external system
     waiting --> running: answered, window reset, or system back
     running --> failed: gave up, or a check failed
-    running --> ready: crash or reboot, run again from the last commit (attempt + 1)
-    failed --> ready: a new attempt, decided by the Team lead or Manager
+    running --> ready: crash, reboot or out of memory, run again from the last commit (attempt + 1, at most 2)
+    failed --> ready: a new attempt, by the ladder below
     done --> [*]
     skipped --> [*]
 ```
@@ -37,20 +37,33 @@ stateDiagram-v2
 | pending | Its inputs do not exist yet | Review waits for Harden |
 | ready | It could start now | Task 3's Code Writing, once its tests exist |
 | running | An agent is on it | The Implementer is coding |
-| waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `external` (CI running) |
+| waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `external` (CI running, a push pending) |
 | done | Finished; its commit is pushed | |
 
 A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the pusher, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 
+**Waiting for the user.** A Step that needs the user's answer (an Interview Round, Brief Approval, a Strict-mode Product Question, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
+
+**Waiting on the owner (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
+
+**When a Step fails: the ladder.**
+
+1. A crash, reboot or out-of-memory kill reruns the Step, at most twice. An out-of-memory kill ends the Step's attempt whether or not the container exits. A second one makes it `failed (resource)`.
+2. The Team lead decides first: retry, cut the Task differently, or escalate.
+3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect.
+4. Only a choice that changes the product reaches the user, as a Blocker.
+
+Each choice is a decision work record.
+
 **Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **stuck** when it runs far past its usual time. The watchdog acts on flags (chapter 6); the Step keeps its state.
 
 **Roll-up.** A Task, Stage, Milestone, Phase and the whole run take their state from their Steps: failed if any Step is failed and undecided; running if any is running; waiting if some wait and none run; done when all are done or skipped; otherwise pending or ready.
 
-**Events, not edits.** HQ never edits a state. Each change is an event, and the state is what the events add up to. The events come in the two kinds of chapter 5 (D30). **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `jzf`). **Runtime events**, in HQ's SQLite: `step.ready`, `step.waiting` with its reason and expected end, `step.resumed`. Ready is also derived: a Step whose inputs exist is ready.
+**Events, not edits.** HQ never edits a state. `step.started` is kept in HQ's SQLite until the Step finishes, then committed in the finish commit with the rest, so a start costs no push. Each change is an event, and the state is what the events add up to. The events come in the two kinds of chapter 5 (D30). **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `jzf`). **Runtime events**, in HQ's SQLite: `step.ready`, `step.waiting` with its reason and expected end, `step.resumed`. Ready is also derived: a Step whose inputs exist is ready.
 
-**Guards.** HQ refuses a transition that does not fit: `jzf step start` only on a ready Step; `jzf step finish` only on a running one, with a commit on the branch HQ assigned to that container; HQ then pushes it (D32).
+**Guards.** HQ refuses a transition that does not fit: `jzf step start` only on a ready Step; `jzf step finish` only on a running one, with a commit on the branch HQ assigned to that container; HQ then pushes it (D32). `jzf start milestone` only once `jzf setup verify` has passed; a later pass is an event the Manager can wait for.
 
 **After a crash or reboot.** HQ rebuilds the work records from Git, and reconciles its SQLite with what Docker and GitHub report (chapter 5); any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
 

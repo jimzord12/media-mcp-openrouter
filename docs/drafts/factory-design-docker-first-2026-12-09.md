@@ -176,3 +176,15 @@ Each Round is a new Reviewer with no memory of this session, with a different le
   - The pusher builds a fresh repository and fetches only the exact commit, so the workspace's own Git config cannot redirect the token (R1-16).
   - Tokens and cost are fields of `step.finished`, read by HQ, not by `jzf` (R1-17, R1-25).
   - README status, decision rows D3, D25, D27, D34, front matter, glossary (dispatcher, tracer bullet, slice, gate, admission, Doppler, Tailscale Serve), container names, the first batch's provisional container name (R1-10 to R1-13, R1-18 to R1-24).
+
+### Round 2: gaps
+
+- **Result:** FINDINGS: 4 Critical, 12 Important, 8 Minor (R2-01 to R2-24). About 142k tokens. Root: the book defined one container well, but not what crosses between containers, or between a container and GitHub.
+- **Fixed by the session** (book D37 and D38 record the new design):
+  - Containers get code from a trusted bare mirror on the host, refreshed by `jzf sync`; a branch model; fast-forward pushes only (R2-01, R2-05; D38).
+  - A pool of login slots the owner logs in once (R2-02).
+  - `jzf wait --for` plus HQ prompting the pane on the event; restoring the standing roles after a reboot (R2-03, R2-04; D37).
+  - A container and agent lifecycle table (R2-06); a failure ladder with a rerun cap (R2-08); `waiting: owner` with Pushover, Blocker reminders, a Doppler cache (R2-09); owner writes exported and then committed by the consuming agent (R2-10); `jzf step wait` (R2-11).
+  - Template triggers so pushes cost no previews or CI (R2-12); where checks run, container versus CI (R2-13); a test-only sign-in in non-production builds (R2-14, small template scope, accepted); the path after a rollback (R2-15); guards and budget exemption (R2-16).
+  - Minors R2-17 to R2-24: event files per Step instance, `step.started` committed at finish, rebuild after a dead card, detached mode, Interviewer-waiting notice, a changed answer becomes a Work Request, issues held for the owner's tap while the factory repository is public, out-of-memory ends the attempt.
+- **Brought to the owner:** R2-07, HQ's own credentials (a factory GitHub App or per-product tokens), now in chapter 7 as an owner decision.

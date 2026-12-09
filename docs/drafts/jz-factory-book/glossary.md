@@ -9,6 +9,8 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
 | Workspace, Tab, Pane | Herdr's three levels. Here they live inside worker containers: the project container holds the Discovery and Planning Tabs, a Release Batch's container the Manager's, a Milestone's container its Tab; one Pane per agent |
 | Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: the project container (`<project>-plan`, for Discovery and Planning), one per Release Batch, one per Milestone and one for the Release (D27) |
+| Login slot | A persistent volume holding one Claude Code login, logged in once by the owner; HQ mounts a free one into each new container, never one into two live containers (chapter 4) |
+| Mirror | HQ's trusted bare copy of a product repository on the host, the read-only `origin` of every container of that project (D38) |
 | Mailbox | A container's `/exchange` folder, through which `jzf` sends requests to HQ and reads its replies (D31) |
 | Pusher | A short-lived trusted container that pushes a finished Step's commit with a token no agent can read (D32) |
 | Factory HQ | Also called the dispatcher. The trusted service on the Pi's host that holds the factory's state, transitions and data, controls Docker (starting containers and agents when asked and allowed), pushes Steps, and serves the Web App |
@@ -27,7 +29,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Web App | The visual, live view of the factory, served by Factory HQ |
 | `jzf` | The factory's command-line tool, used by people and agents |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |
-| Event log | `.factory/events/*.jsonl` in the product repo: the work records, the durable truth about the work (D30). What the machine did lives in HQ's SQLite and the ops log |
+| Event log | `.factory/events/<step-instance>.jsonl` in the product repo: the work records, the durable truth about the work (D30). What the machine did lives in HQ's SQLite and the ops log |
 | Release Batch (kept) | The set of Work Requests taken to a live version together. A Manager is started with one; the first Manager is started at Brief approval, with Planning and the first batch |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |

@@ -29,11 +29,11 @@ The factory runs unattended agents that install packages and run code from the i
 
 **The worker boundary.** Every worker container: runs as a non-root user; has no Docker socket, no privileged mode, no host network, no host folders except its own workspace, `/exchange` and its project's `pnpm` cache; has all Linux capabilities dropped; has limits on memory, CPU and processes. Its network reaches the public internet only: the Pi, the home network, the tailnet and other containers are blocked by firewall rules, IPv6 included. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
 
-**Secrets (D35).** Doppler is the one vault, with two kinds of secret in it. The factory's own (the GitHub push token, Pushover's keys) sit in a `factory` project that only HQ reads, on the host, with a read-only token. Each product's (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) sit in a Doppler project per product, entered with `jzf secret set` or from the phone in Doppler's web app, and Doppler's Vercel integration copies them to the deployed app. Agents never see a value: tests use fake providers, and `jzf setup verify` and the Pre-launch Check look for each secret by name only. No Doppler token and no product or deploy secret ever enters a worker container; GitHub push tokens reach only the pusher (D32).
+**Secrets (D35).** Doppler is the one vault, with two kinds of secret in it. The factory's own (the GitHub push token, Pushover's keys) sit in a `factory` project that only HQ reads, on the host, with a read-only token. Each product's (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) sit in a Doppler project per product, entered with `jzf secret set` or from the phone in Doppler's web app, and Doppler's Vercel integration copies them to the deployed app. Agents never see a value: tests use fake providers, and `jzf setup verify` and the Pre-launch Check look for each secret by name only. No Doppler token and no product or deploy secret ever enters a worker container; GitHub push tokens reach only the pusher (D32). HQ keeps the `factory` secrets it needs in memory for 24 hours, so a Doppler outage does not stop pushes or Pushover; a product-secret lookup during an outage waits (`waiting: external (doppler)`). How HQ itself is credentialed for GitHub, Vercel and Doppler is open (chapter 7).
 
 **One engine in version 1 (D34).** The worker image holds Claude Code only; Codex joins after version 1, through the engines file, with its own login gate.
 
-**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container keeps its own login state; containers never share one writable `~/.claude`. Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0.
+**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container gets its own login slot from a small pool the owner logs in once at setup (chapter 4); containers never share one writable `~/.claude`. Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0.
 
 **Heavy work off the Pi.** The Pi runs Git, installs, lint, typecheck and small tests. Production builds, browser end-to-end tests and anything heavy run on GitHub Actions, asked for by HQ for an exact commit, with a hard spending limit.
 
@@ -53,7 +53,7 @@ The factory runs unattended agents that install packages and run code from the i
 | G7 phone | The owner acts from the phone over Tailscale, on mobile data | 0 |
 | G6 clones and cache | Independent clones and a warm `pnpm` cache work | 3 |
 | G8 CI | HQ asks for CI runs and reads their results | 5 |
-| G9 durability | Crashes, reboots and outages lose nothing acknowledged | 2 and 3 |
+| G9 durability | Crashes, reboots and outages lose nothing acknowledged; the Manager and a Team lead resume from records alone after a reboot | 2 and 3 |
 | G10 load, G11 operations | More agents at once; secret rotation, rollback, bounded logs | after 5 |
 
 ## Why this and not something else

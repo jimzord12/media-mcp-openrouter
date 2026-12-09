@@ -54,6 +54,8 @@ flowchart LR
 | | Merge and Cleanup (merge, remove worktrees and branches, verify) | Machine | `jzf` | Leftovers |
 | | Records (Evaluation Cases, the Milestone report, results) | Machine | `jzf` from HQ's events | |
 
+**Where checks run.** Unit tests, lint and typecheck run in the Milestone's container, as the Engineers' working loop. Anything whose result gates a merge runs on CI for the exact commit, through `jzf ci run`: Refereeing's full test run, Full Verification, the Examination's proofs rerun, and every browser test (chapter 20). A result from inside a container is a claim; a CI result is observed. When CI's spending limit is reached, the Step waits on the owner (chapter 12).
+
 **The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, chapter 8); findings still open then go to the Manager's Open Findings Decision.
 
 About 15 Steps per Milestone (2 per extra Review Round) plus 3 to 5 per Task, instead of about 33.
