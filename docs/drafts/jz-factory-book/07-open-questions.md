@@ -17,7 +17,6 @@ Each moves into a chapter once decided.
 | The factory's repository: its name, and creating it (the only item needed before the bootstrap, chapter 19) | Bootstrap step 1 |
 | The Pirates protocol in detail (First Mate, succession, Captains, Programs), learned from the owner's workspace and a First Mate, and how it is set up in the factory's repository | Bootstrap step 3 |
 | The Story (chapter 17): how it is drawn, chunked and delivered, and the format of a story entry | A separate design session, after the Media MCP project is complete |
-| HQ's own credentials: a factory GitHub App (a token per request, one repository and one permission at a time) or fine-grained tokens per product; a Vercel token; a Doppler token able to create product projects (Round 2 of the review, R2-07) | Owner decision, before slice 2 |
 | How the factory package reaches a Claude Code cloud session for detached Discovery (public npm, GitHub Packages, a tarball), and that detached `jzf` builds the context pack and applies the guards itself | Slice 6 |
 | The numbers in the Task rules and the Map Check's size limits | Slice 5 |
 | Drawing the Decisions and Findings-and-costs screens (chapter 17) | Slice 4 |

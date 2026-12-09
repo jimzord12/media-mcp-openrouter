@@ -188,3 +188,9 @@ Each Round is a new Reviewer with no memory of this session, with a different le
   - Template triggers so pushes cost no previews or CI (R2-12); where checks run, container versus CI (R2-13); a test-only sign-in in non-production builds (R2-14, small template scope, accepted); the path after a rollback (R2-15); guards and budget exemption (R2-16).
   - Minors R2-17 to R2-24: event files per Step instance, `step.started` committed at finish, rebuild after a dead card, detached mode, Interviewer-waiting notice, a changed answer becomes a Work Request, issues held for the owner's tap while the factory repository is public, out-of-memory ends the attempt.
 - **Brought to the owner:** R2-07, HQ's own credentials (a factory GitHub App or per-product tokens), now in chapter 7 as an owner decision.
+
+### S18. HQ's GitHub access: a fine-grained token per repository (review R2-07; book D39)
+
+- **Options:** A, a factory GitHub App with a token per request; B, a fine-grained token per product made by hand; C, one classic token.
+- **Chosen:** B for version 1, by the owner; A goes to the Later list.
+- **Why:** two apps and the factory's repository mean three tokens, a few minutes each; the App's extra code is not needed yet. Expiry is handled as `waiting: owner (credential)` with a Pushover.
