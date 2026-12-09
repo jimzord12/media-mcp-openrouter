@@ -1,10 +1,10 @@
 ---
 id: TASK-24.7
 title: restart passes only once the rollout completes and /readyz answers ready
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:42:14Z'
+updated_date: '2026-12-09T20:21:39Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -21,8 +21,8 @@ Way: Contract First. Way Signals: 1 yes; 2 yes (production); 3 yes; 4 yes; 5 no.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 restart calls the restart endpoint, then polls until the deployment is COMPLETED and the public /readyz answers ready, for at most 5 minutes; FAILED or the timeout fails the run. Proof: node --test tests/northflank-deploy-restart.test.mjs with a mocked API, origin and clock
-- [ ] #2 Its own job in release.yml runs it for mode: restart; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
+- [x] #1 restart calls the restart endpoint, then polls until the deployment is COMPLETED and the public /readyz answers ready, for at most 5 minutes; FAILED or the timeout fails the run. Proof: node --test tests/northflank-deploy-restart.test.mjs with a mocked API, origin and clock
+- [x] #2 Its own job in release.yml runs it for mode: restart; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
 <!-- AC:END -->
 
 ## Implementation Plan

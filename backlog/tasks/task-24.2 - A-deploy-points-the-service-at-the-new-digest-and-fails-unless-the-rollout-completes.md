@@ -3,10 +3,10 @@ id: TASK-24.2
 title: >-
   A deploy points the service at the new digest and fails unless the rollout
   completes
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:35:17Z'
+updated_date: '2026-12-09T20:21:36Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -23,10 +23,10 @@ Way: Contract First. Way Signals: 1 yes (extends 24.1's script interface); 2 yes
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Only after the migration's SUCCESS, the service is patched to the new image by digest, then resumed. Proof: node --test tests/northflank-deploy.test.mjs, the call order
-- [ ] #2 Resume answering 409 counts as success; any other non-2xx fails the run. Proof: the same test
-- [ ] #3 The rollout is polled for at most 10 minutes: COMPLETED passes, FAILED or the timeout fails the run. Proof: the same test with an injected clock
-- [ ] #4 No body, token or ID is printed on any of these paths. Proof: the same test, marker strings
+- [x] #1 Only after the migration's SUCCESS, the service is patched to the new image by digest, then resumed. Proof: node --test tests/northflank-deploy.test.mjs, the call order
+- [x] #2 Resume answering 409 counts as success; any other non-2xx fails the run. Proof: the same test
+- [x] #3 The rollout is polled for at most 10 minutes: COMPLETED passes, FAILED or the timeout fails the run. Proof: the same test with an injected clock
+- [x] #4 No body, token or ID is printed on any of these paths. Proof: the same test, marker strings
 <!-- AC:END -->
 
 ## Implementation Plan

@@ -3,10 +3,10 @@ id: TASK-24.5
 title: >-
   A rollback deploys an earlier version's image only after verifying its
   attestation
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T14:51:27Z'
+updated_date: '2026-12-09T20:21:38Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -23,10 +23,10 @@ Way: Contract First. Way Signals: 1 yes (the verification command is Milestone 1
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The version's GHCR tag is resolved to a digest once; that digest is verified with gh attestation verify oci://<image>@<digest> --repo --signer-workflow <repo>/.github/workflows/release.yml --source-ref refs/tags/<version> --source-digest <commit>, and the revision label must equal the tag's commit, before any Northflank call. Proof: node --test tests/northflank-deploy.test.mjs, the gh arguments compared with Milestone 1's command
-- [ ] #2 Refused before any change, one case each: no attestation, an attestation from another workflow or ref, a mismatched label, a matching label without a valid attestation. Proof: the same test
-- [ ] #3 After verification: the read calls, the previous digest, the patch and resume and rollout as in deploy, with no checks, build or migration call. Proof: the same test, the call list
-- [ ] #4 The rollback job runs the script and the smoke step with checks full and persist_from the version rolled back to, keeping only contents, packages and attestations read. Proof: tests/release-workflow.test.mjs
+- [x] #1 The version's GHCR tag is resolved to a digest once; that digest is verified with gh attestation verify oci://<image>@<digest> --repo --signer-workflow <repo>/.github/workflows/release.yml --source-ref refs/tags/<version> --source-digest <commit>, and the revision label must equal the tag's commit, before any Northflank call. Proof: node --test tests/northflank-deploy.test.mjs, the gh arguments compared with Milestone 1's command
+- [x] #2 Refused before any change, one case each: no attestation, an attestation from another workflow or ref, a mismatched label, a matching label without a valid attestation. Proof: the same test
+- [x] #3 After verification: the read calls, the previous digest, the patch and resume and rollout as in deploy, with no checks, build or migration call. Proof: the same test, the call list
+- [x] #4 The rollback job runs the script and the smoke step with checks full and persist_from the version rolled back to, keeping only contents, packages and attestations read. Proof: tests/release-workflow.test.mjs
 <!-- AC:END -->
 
 ## Implementation Plan

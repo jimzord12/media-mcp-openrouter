@@ -3,10 +3,10 @@ id: TASK-24.1
 title: >-
   A deploy stops before any change when a read call or the migration run is not
   as expected
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:21:19Z'
+updated_date: '2026-12-09T20:21:36Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -23,11 +23,11 @@ Way: Contract First. Way Signals: 1 yes (the script's CLI, env names and output 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Read calls come first: the service, then the job, then the job's runs (every page). A missing field, an unexpected status or a non-2xx answer stops the run with no write call made. Proof: node --test tests/northflank-deploy.test.mjs, the recorded call list
-- [ ] #2 A migration run still active (RUNNING or not concluded) refuses the deploy before any write. Proof: the same test
-- [ ] #3 The digest the service runs now is printed before any write call. Proof: the same test, output order against the call list
-- [ ] #4 The migration run starts on the new digest with node dist/db/migrate.js and is polled for at most 10 minutes; FAILED, any other status, or the timeout stops the run with no service update call made. Proof: the same test with an injected clock
-- [ ] #5 The output never holds a response or error body, a token, an ID or the origin. Proof: the same test, marker strings in every mocked body and ID
+- [x] #1 Read calls come first: the service, then the job, then the job's runs (every page). A missing field, an unexpected status or a non-2xx answer stops the run with no write call made. Proof: node --test tests/northflank-deploy.test.mjs, the recorded call list
+- [x] #2 A migration run still active (RUNNING or not concluded) refuses the deploy before any write. Proof: the same test
+- [x] #3 The digest the service runs now is printed before any write call. Proof: the same test, output order against the call list
+- [x] #4 The migration run starts on the new digest with node dist/db/migrate.js and is polled for at most 10 minutes; FAILED, any other status, or the timeout stops the run with no service update call made. Proof: the same test with an injected clock
+- [x] #5 The output never holds a response or error body, a token, an ID or the origin. Proof: the same test, marker strings in every mocked body and ID
 <!-- AC:END -->
 
 ## Implementation Plan

@@ -1,10 +1,10 @@
 ---
 id: TASK-24.4
 title: release.yml's deploy job runs the deploy script and the smoke step
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T14:18:25Z'
+updated_date: '2026-12-09T20:21:37Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -21,10 +21,10 @@ Way: Contract First. Way Signals: 1 yes (the smoke invocation is Milestone 3's i
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The deploy job, after its checkout and validation, runs the deploy script with the build job's digest; the Northflank secrets appear only in the deploy-script steps' env. Proof: node --test tests/release-workflow.test.mjs
-- [ ] #2 The smoke step runs node shared/scripts/smoke-live.mjs with the fixed env names and the smoke secrets only, in deploy and in mode: smoke, and the summary step reads its result lines. Proof: the same test
-- [ ] #3 checks: full with no smoke token fails before any Northflank call and never falls back to basic. Proof: the same test, and node --test tests/northflank-deploy.test.mjs for the script's refusal
-- [ ] #4 P6 and P10 still hold: inputs only through env, every dispatched job's first steps unchanged, permissions unchanged, job timeouts fit the work. Proof: tests/release-workflow.test.mjs
+- [x] #1 The deploy job, after its checkout and validation, runs the deploy script with the build job's digest; the Northflank secrets appear only in the deploy-script steps' env. Proof: node --test tests/release-workflow.test.mjs
+- [x] #2 The smoke step runs node shared/scripts/smoke-live.mjs with the fixed env names and the smoke secrets only, in deploy and in mode: smoke, and the summary step reads its result lines. Proof: the same test
+- [x] #3 checks: full with no smoke token fails before any Northflank call and never falls back to basic. Proof: the same test, and node --test tests/northflank-deploy.test.mjs for the script's refusal
+- [x] #4 P6 and P10 still hold: inputs only through env, every dispatched job's first steps unchanged, permissions unchanged, job timeouts fit the work. Proof: tests/release-workflow.test.mjs
 <!-- AC:END -->
 
 ## Implementation Plan

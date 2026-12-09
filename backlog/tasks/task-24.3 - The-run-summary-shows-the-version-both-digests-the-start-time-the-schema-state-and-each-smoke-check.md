@@ -3,10 +3,10 @@ id: TASK-24.3
 title: >-
   The run summary shows the version, both digests, the start time, the schema
   state and each smoke check
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:57:51Z'
+updated_date: '2026-12-09T20:21:37Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -23,10 +23,10 @@ Way: Contract First. Way Signals: 1 yes (reads the smoke script's output lines, 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 For deploy, the schema state is the tag of the last entry of shared/migrations/meta/_journal.json at the deployed commit. Proof: node --test tests/northflank-deploy.test.mjs with fixture journals
-- [ ] #2 For rollback, the schema state is the last tag of rolled_back_from's journal (git show <rolled_back_from>:shared/migrations/meta/_journal.json, injected). Proof: the same test
-- [ ] #3 The summary holds the version, the new and previous digest, the run's start time, and each smoke check's pass or fail read from the smoke output lines; an unreadable journal or smoke output is named as such, never guessed. Proof: the same test
-- [ ] #4 Nothing read from Northflank or the smoke output other than the fixed-format result lines reaches the summary. Proof: the same test, marker strings
+- [x] #1 For deploy, the schema state is the tag of the last entry of shared/migrations/meta/_journal.json at the deployed commit. Proof: node --test tests/northflank-deploy.test.mjs with fixture journals
+- [x] #2 For rollback, the schema state is the last tag of rolled_back_from's journal (git show <rolled_back_from>:shared/migrations/meta/_journal.json, injected). Proof: the same test
+- [x] #3 The summary holds the version, the new and previous digest, the run's start time, and each smoke check's pass or fail read from the smoke output lines; an unreadable journal or smoke output is named as such, never guessed. Proof: the same test
+- [x] #4 Nothing read from Northflank or the smoke output other than the fixed-format result lines reaches the summary. Proof: the same test, marker strings
 <!-- AC:END -->
 
 ## Implementation Plan

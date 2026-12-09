@@ -1,10 +1,10 @@
 ---
 id: TASK-24.6
 title: pause takes the service offline and passes only once /healthz stops answering
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:21:03Z'
+updated_date: '2026-12-09T20:21:38Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -21,9 +21,9 @@ Way: Contract First. Way Signals: 1 yes (extends the script interface and the wo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pause calls the pause endpoint; a 2xx or an already-paused answer (409) goes on to the /healthz check, any other answer fails. Proof: node --test tests/northflank-deploy.test.mjs
-- [ ] #2 It passes once the public /healthz stops answering 200 within 2 minutes, and fails otherwise. Proof: the same test with a mocked origin and clock
-- [ ] #3 Its own job in release.yml runs it for mode: pause; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
+- [x] #1 pause calls the pause endpoint; a 2xx or an already-paused answer (409) goes on to the /healthz check, any other answer fails. Proof: node --test tests/northflank-deploy.test.mjs
+- [x] #2 It passes once the public /healthz stops answering 200 within 2 minutes, and fails otherwise. Proof: the same test with a mocked origin and clock
+- [x] #3 Its own job in release.yml runs it for mode: pause; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
 <!-- AC:END -->
 
 ## Implementation Plan

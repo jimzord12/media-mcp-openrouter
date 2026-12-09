@@ -1,10 +1,10 @@
 ---
 id: TASK-24
 title: 'Milestone 2 of v1-shared-service: Deploy script'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-09T20:02:20Z'
+updated_date: '2026-12-09T20:21:40Z'
 labels: []
 dependencies:
   - TASK-23
@@ -23,13 +23,13 @@ Milestone 2 of 3 of Release Batch v1-shared-service (DRAFT-11, TASK-13), from th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 P3 (spec §6): a migration run that does not end in SUCCESS stops the run before the service changes; an active run blocks a new one
-- [ ] #2 P4 (spec §6): read calls first and stop-before-change on an unexpected answer; previous digest printed first; FAILED or timed-out rollout fails the run; a paused service is resumed and 409 not paused counts as success
-- [ ] #3 P8 (spec §6): rollback deploys the earlier image by digest without checks, build or migration, only after verifying its attestation; a matching label without a valid attestation is refused
+- [x] #1 P3 (spec §6): a migration run that does not end in SUCCESS stops the run before the service changes; an active run blocks a new one
+- [x] #2 P4 (spec §6): read calls first and stop-before-change on an unexpected answer; previous digest printed first; FAILED or timed-out rollout fails the run; a paused service is resumed and 409 not paused counts as success
+- [x] #3 P8 (spec §6): rollback deploys the earlier image by digest without checks, build or migration, only after verifying its attestation; a matching label without a valid attestation is refused
 - [ ] #4 P9 (spec §6, R): the read calls answer as the script expects on the live API. Delivery: the read calls and the stop-before-change, through P4's tests; listed as not proven in Delivery. Release (open): the deploy run
-- [ ] #5 P11 (spec §6): pause passes only once /healthz stops answering; restart waits for rollout and readiness; logs reads from since, prints only counts, times and memory percent, and ends passed, errors found or watch could not run
-- [ ] #6 P12 (spec §6): the script never prints a response or error body, a token or an ID
-- [ ] #7 P13 (spec §6): the schema state in the summary is the last migration tag of the deployed commit's journal for deploy, and of rolled_back_from's for rollback
+- [x] #5 P11 (spec §6): pause passes only once /healthz stops answering; restart waits for rollout and readiness; logs reads from since, prints only counts, times and memory percent, and ends passed, errors found or watch could not run
+- [x] #6 P12 (spec §6): the script never prints a response or error body, a token or an ID
+- [x] #7 P13 (spec §6): the schema state in the summary is the last migration tag of the deployed commit's journal for deploy, and of rolled_back_from's for rollback
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -84,4 +84,6 @@ You are a **Reviewer** of the JZ Software Factory (role file `jz-software-factor
 - **Earlier Rounds:** none.
 
 Report in your profile's format: a verdict, and each finding marked as one that must be fixed or optional.
+
+Result (2026-12-09): Milestone 2 delivered in #82, approved by the Manager in Examine (decision 58, head c724e62). The Manager's summary: it reran root npm test (2017/2017) and the Proof Walk (green); CI is green; rollback's flags match Milestone 1's; the change made after Review Round 1's approval (the log walk reads on past a short page) is accepted. P3, P4, P8, P11, P12 and P13 ticked. P9 (#4) stays open: its live part is Release's deploy run, ticked at Release Reporting.
 <!-- SECTION:NOTES:END -->
