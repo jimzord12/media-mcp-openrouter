@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:41:21Z'
+updated_date: '2026-12-09T13:54:21Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -294,6 +294,11 @@ Never printed: a path; any other line or field of the deploy output, the smoke o
 Team lead's notes on approval:
 TASK-24.4 records the run's start time in an early step, captures only the stdout of the deploy and smoke steps under runner.temp, and makes the summary step run after a failed smoke without a status function (the smoke step records its exit status and does not fail the job).
 TASK-24.5's rollback prints C7's two digest lines, and its checkout holds refs/tags/<rolled_back_from>.
+
+**Clarifications by the Team lead, 2026-12-09, after Blind Test Writing:**
+- A7 (C22, C27): when `SUMMARY_DEPLOY_OUTPUT` is `''`, both digest lines show `missing`; when it is invalid, both show `unreadable`. Its file is not read in either case.
+- A8 (C23 step 3): the smoke file is read only when `SUMMARY_SMOKE_EXIT` is valid and not `''`, and `SUMMARY_CHECKS` and `SUMMARY_SMOKE_OUTPUT` are valid.
+- A9 (C23, C25): the `MAX_INPUT_CHARS` limit on the journal is applied by C23 before `parseJournal`; `parseJournal` may apply it too. A `readFile` or `git` that throws synchronously counts as a rejection: `unreadable`, not `error`.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
