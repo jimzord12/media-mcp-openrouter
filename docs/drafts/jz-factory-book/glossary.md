@@ -4,7 +4,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 
 | Term | Meaning |
 |---|---|
-| Agent Harness | The program that runs a model as an agent: Claude Code or Codex. Also called an engine |
+| Agent Harness | The program that runs a model as an agent: Claude Code or Codex |
 | Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
 | Workspace, Tab, Pane | Herdr's three levels. Here: one Workspace for the project (Discovery, Planning and Manager Tabs), one per Release Batch (a Tab per Milestone and a Release Tab), one Pane per agent |
@@ -55,7 +55,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Tailscale | The private network through which the user's phone reaches the Web App |
 | Cut Check | The machine check of a Milestone's Task cut against the Task rules |
 | Map Check | The machine check of a Milestone Map: every spec section belongs to a Milestone, and each Milestone is within the size limits |
-| `jzf resume` | Continues a Discovery begun in a cloud session on the factory's machine |
+| `jzf resume` | Run on the factory's machine: continues a Discovery begun in a cloud session |
 | Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion |
 | Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) |
 | Ambition | An Init answer (hobby, side project, business) that sets the interview's depth |
@@ -66,7 +66,8 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
 | Deploy Approval | In Strict mode, the user's yes before a production deploy |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
-| `jzf next` | Starts the next Release Batch: the Interviewer and the Architect first when Work Requests wait, then the batch's Manager |
+| `jzf next` | Starts the next Release Batch: the Interviewer and the Architect first when Work Requests wait, then the batch's Manager. Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
+| Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything |
 | Evaluation Case (kept) | A record of a finding that a check missed and a later one caught, kept to improve the checks |
 | Engineer roles | Implementer, Tester, Referee, Edge-case Tester; Reviewer and Scout support them (chapter 13) |

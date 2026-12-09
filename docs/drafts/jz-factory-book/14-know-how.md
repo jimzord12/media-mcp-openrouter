@@ -1,6 +1,6 @@
 ---
 chapter: 14
-title: Know-how: Playbook, skills, golden-path guides
+title: "Know-how: Playbook, skills, golden-path guides"
 status: agreed
 decisions: [D19]
 updated: 2026-12-09

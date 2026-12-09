@@ -47,7 +47,7 @@ Private repositories (chapter 2) mean the event log can hold costs and decisions
 
 ## Example
 
-The Pi loses power during Task 5's tests. On restart, HQ rebuilds its cache from Git and sees Task 5's Step started but not finished. Herdr resumes the Implementer's session, which runs the Step again from Task 5's last commit.
+The Pi loses power during Task 5's Code Writing. On restart, HQ rebuilds its cache from Git and sees Task 5's Step started but not finished. Herdr resumes the Implementer's session, which runs the Step again from Task 5's last commit.
 
 ## For visuals
 

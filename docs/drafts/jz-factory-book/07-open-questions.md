@@ -18,6 +18,6 @@ Each moves into a chapter once decided.
 | The numbers in the Task rules and the Map Check's size limits | Slice 5 |
 | Drawing the Decisions and Findings-and-costs screens (chapter 17) | Slice 4 |
 | The first factory's Machinery Idea Drafts this book absorbs: DRAFT-1 (slots and presets), DRAFT-2 (lanes and targeted runs), DRAFT-3 (Small Change Path), DRAFT-4 (Step Events and a live UI), DRAFT-5 (Local Factory Harness), DRAFT-13 (one-interview black-box factory), in the Media MCP repository's backlog | The owner's call |
-| Facts to verify: Neon through Vercel's Marketplace; Codex hooks; OpenRouter's free-model limits; a GitHub App's client ID and secret as Better Auth's GitHub sign-in; Herdr's resume after a reboot | When their slice comes |
+| Facts to verify: Neon through Vercel's Marketplace; Codex hooks; OpenRouter's free-model limits; a GitHub App's client ID and secret as Better Auth's GitHub sign-in; Herdr's resume after a reboot; which branch a Claude Code cloud session may push to, and which branch HQ pulls | When their slice comes |
 
 Everything else that waits is on the Later list in chapter 9.

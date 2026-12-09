@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D9, D8, D10, D12, D13, D14, D26]
+decisions: [D8, D9, D10, D12, D13, D14, D26]
 updated: 2026-12-09
 ---
 

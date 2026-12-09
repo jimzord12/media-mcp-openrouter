@@ -42,7 +42,7 @@ New Work Requests come through Discovery (a short one, for the user's product vi
 |---|---|---|
 | **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) → 👤 Deploy Approval, **Strict mode only** | Configuration that works in previews and fails in production |
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
-| **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) → ⚙️ Next Batch (`jzf next` starts the next planned batch's Manager; when none is planned, the run waits for the user's comments and Work Requests) | |
+| **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) → ⚙️ Next Batch (`jzf next` starts the next planned batch's Manager; a planned batch always runs first, and waiting Work Requests wait for the user's "Start next batch" button, since their Discovery needs the user) | |
 
 Rollback is the golden path's standard, written once in the Provider Notes, not a plan per Release: migrations are forward-only and backward-compatible (Drizzle Kit writes no down migrations), so Vercel's instant rollback to the previous deploy is safe; for damaged data, Neon's point-in-time restore. A failed rollback is a Blocker Decision.
 
@@ -50,7 +50,7 @@ Rollback is the golden path's standard, written once in the Provider Notes, not 
 
 | Stage | Steps |
 |---|---|
-| **Comments** | 👤 The user leaves comments after the demo, in the Web App's inbox → ⚙️ they become Work Requests, which the next Discovery picks up; the user starts it with the "Start next batch" button in Needs you (it runs `jzf next`) |
+| **Comments** | 👤 The user leaves comments after the demo, in Needs you → ⚙️ they become Work Requests, which the next Discovery picks up; the user starts it with the "Start next batch" button in Needs you (it runs `jzf next`) |
 
 Monitoring, bug collection and self-maintenance come after version 1 (chapter 9).
 

@@ -41,7 +41,7 @@ Read chapters 1 to 3 for the gist (about five minutes). The rest when needed.
 
 ## The shape of every chapter
 
-Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapter 7, a list of open questions, is an exception: it is a single table. Chapters 1 and 10 add sections of their own (the pitch; the two apps) beside the five.
+Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapter 7, a list of open questions, is an exception: it is a single table. Chapters 1 and 10 add sections of their own (who it is for, the pitch and where it goes; the two apps) beside the five.
 
 1. **The problem**: what goes wrong without this.
 2. **How it works**: the design, with a diagram where it helps.

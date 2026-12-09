@@ -27,7 +27,7 @@ Four sources feed HQ, near real time:
 
 | Source | Tells HQ | Kind |
 |---|---|---|
-| Herdr socket events | Each agent's state: working, blocked, done | Observed |
+| Herdr socket events | Each agent's state: idle, working, blocked, done | Observed |
 | `jzf` calls | Step started or finished, verdicts, decisions | Claimed |
 | Engine hooks (optional) | Each tool call | Observed |
 | The engine's usage record, read by `jzf step finish` (Claude Code's session transcript) | Tokens per Step, priced at the API-equivalent rate | Observed |
