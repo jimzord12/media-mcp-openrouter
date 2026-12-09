@@ -48,8 +48,8 @@ In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and
 
 Throwaway files are what an agent writes to try something and does not hand over: scripts, samples, stand-ins and probes. Agents that run at the same time can share one scratch folder, as the agents of a Claude Code cloud session do ([In a cloud session](project/claude-code.md#in-a-cloud-session)). In [Build](../jz-software-factory/phases/delivery.md#build) the Implementer never sees the tests and the Tester never sees the code, and their worktrees keep them apart; a shared scratch folder would let either read the other's file, or overwrite and delete one that has the same name.
 
-- **A folder of its own.** An agent keeps its throwaway files in `<scratch>/<role>-<id>/`, for example `<scratch>/tester-TASK-7.2/`. `<scratch>` is the session's scratch folder, or the system's temp directory when the session has none; `<role>` is the agent's profile name; `<id>` is the backlog ID of the Task, or of the Milestone, its brief names. Never in the scratch folder's root, and never in a worktree or the checkout. When its brief names another folder, it uses that one.
-- **Only its own files.** It opens, lists the contents of, runs, overwrites and deletes no file in a scratch folder or a temp directory that it did not create. It cleans up by removing its own folder, never by a wildcard over a shared one.
+- **A folder of its own.** An agent keeps its throwaway files in `<scratch>/<role>-<id>/`, for example `<scratch>/tester-TASK-7.2/`. `<scratch>` is the session's scratch folder, or the system's temp directory when the session has none; `<role>` is the agent's profile name; `<id>` is the backlog ID of the Task, or of the Milestone, its brief names. Never in the scratch folder's root, and never in a worktree or the checkout. When its brief names another folder, it uses that one. When the folder already exists, as it can for a later Round's agent or for an agent started again for rework, it adds a suffix such as `-2` and leaves the existing folder alone.
+- **Only its own files.** It opens, lists the contents of, runs, overwrites and deletes no file in a scratch folder or a temp directory that it did not create, other than a file its brief hands it. It cleans up by removing its own folder, never by a wildcard over a shared one.
 - **Gone before it reports.** It removes its folder before it reports, or names the folder in its report when it leaves something there for the Team lead.
 - **Not throwaway files:** the mutation runner's scratch copies, whose place and removal "Mutation checks" in `.claude/agents/reviewer.md` gives, and what a brief tells the agent to keep, such as the Proof Walk.
 
@@ -63,7 +63,7 @@ The repository holds two packages, each with its own checks, so the checks a pie
 | `shared/` | Everything under `shared/` | From `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` the brief gives. One test file: see [Commands that are easy to get wrong](#commands-that-are-easy-to-get-wrong) |
 
 - **The Node version.** Each part needs the Node version that `engines` in its own `package.json` names; `shared/` asks for a later one than the root.
-- **Each Engineer's profile, and the Referee's,** names the checks of each part that its role runs, and when. A profile can run fewer of a part's checks than this table lists.
+- **Each Engineer's profile, the Referee's and the Reviewer's** names the checks of each part that its role runs, and when. A profile can run fewer of a part's checks than this table lists.
 
 ## Commands that are easy to get wrong
 
