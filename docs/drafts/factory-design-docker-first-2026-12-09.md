@@ -137,3 +137,9 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Chosen:** A, by the owner ("you convinced me").
 - **Why:** C works but adds four risks and buys almost nothing (the page would load empty while the Pi is off). Both use the same static build, so moving to Vercel later costs hours.
 - **Written:** chapter 17 "Reaching it", D33.
+
+### S15. Claude only in version 1 (map row M7; book D34)
+
+- **Options:** A, Claude only; B, Codex in the image but unused; C, Codex as a second engine in version 1.
+- **Chosen:** A, by the owner.
+- **Why:** slice 0 tests one subscription login, not two; the friction inbox shows a Codex Team lead using up a Plus window in 12 to 30 minutes; the engines file allows Codex later with no redesign. Overrides the blueprint's "Codex REQUIRED" for version 1.

@@ -2,7 +2,7 @@
 chapter: 20
 title: The Pi infrastructure and its security
 status: draft
-decisions: [D27, D28, D32]
+decisions: [D27, D28, D32, D34]
 updated: 2026-12-09
 ---
 
@@ -30,6 +30,8 @@ The factory runs unattended agents that install packages and run code from the i
 **The worker boundary.** Every worker container: runs as a non-root user; has no Docker socket, no privileged mode, no host network, no host folders except its own workspace, `/exchange` and its project's `pnpm` cache; has all Linux capabilities dropped; has limits on memory, CPU and processes. Its network reaches the public internet only: the Pi, the home network, the tailnet and other containers are blocked by firewall rules, IPv6 included. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
 
 **Secrets.** The factory's own secrets live in Doppler, read by HQ on the host with a read-only token. No Doppler token and no deploy secret ever enters a worker container. GitHub push tokens reach only the pusher (D32). The products' deploy secrets live in Vercel and in GitHub's deploy workflow, never with the Engineers.
+
+**One engine in version 1 (D34).** The worker image holds Claude Code only; Codex joins after version 1, through the engines file, with its own login gate.
 
 **Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container keeps its own login state; containers never share one writable `~/.claude`. Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0.
 
