@@ -143,3 +143,11 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Options:** A, Claude only; B, Codex in the image but unused; C, Codex as a second engine in version 1.
 - **Chosen:** A, by the owner.
 - **Why:** slice 0 tests one subscription login, not two; the friction inbox shows a Codex Team lead using up a Plus window in 12 to 30 minutes; the engines file allows Codex later with no redesign. Overrides the blueprint's "Codex REQUIRED" for version 1.
+
+### S16. Doppler for every secret, synced to Vercel (map row M9; book D35)
+
+- **Options:** A, Doppler for everything, synced to Vercel; B, Doppler for the factory, Vercel for products; C, a local encrypted store.
+- **Owner asked first:** why does Vercel need secrets? Answer: not for the factory (its Web App is on the Pi, D33) but for the products, whose server code on Vercel needs its database URL, auth secret, GitHub App keys and OpenRouter key at runtime.
+- **Chosen:** A, by the owner.
+- **Why:** one vault; secrets set or rotated from the phone in Doppler's web app with no SSH; a dead SD card loses none.
+- **To verify:** Doppler's Vercel sync on the free plan; if not, B with no redesign.

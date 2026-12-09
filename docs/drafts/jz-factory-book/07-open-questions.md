@@ -21,6 +21,6 @@ Each moves into a chapter once decided.
 | The numbers in the Task rules and the Map Check's size limits | Slice 5 |
 | Drawing the Decisions and Findings-and-costs screens (chapter 17) | Slice 4 |
 | Closing or archiving the six Machinery Idea Drafts this book absorbs (DRAFT-1, 2, 3, 4, 5 and 13 in the Media MCP repository's backlog; each is already marked absorbed) | The owner's call |
-| Facts to verify: Neon through Vercel's Marketplace; Codex hooks; OpenRouter's free-model limits; a GitHub App's client ID and secret as Better Auth's GitHub sign-in; Herdr's resume after a reboot; a `git push` from a read-only workspace mount (the pusher, D32); Herdr's events read through `docker exec`; which branch a Claude Code cloud session may push to, and which branch HQ pulls | When their slice comes |
+| Facts to verify: Doppler's Vercel sync on its free plan (D35; if not, product secrets are written to Vercel directly); Neon through Vercel's Marketplace; Codex hooks; OpenRouter's free-model limits; a GitHub App's client ID and secret as Better Auth's GitHub sign-in; Herdr's resume after a reboot; a `git push` from a read-only workspace mount (the pusher, D32); Herdr's events read through `docker exec`; which branch a Claude Code cloud session may push to, and which branch HQ pulls | When their slice comes |
 
 Everything else that waits is on the Later list in chapter 9.
