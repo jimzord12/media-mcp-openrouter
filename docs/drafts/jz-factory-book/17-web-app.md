@@ -40,6 +40,17 @@ A phone's bottom bar holds four tabs (Pulse, Needs you, Run map, Agents). A fift
 
 Not drawn yet; low risk to draw later.
 
+### The Story (requirement; design open)
+
+The owner's need, stated on 9 December 2026: after a month away, remembering almost nothing, the owner gets the whole picture back in a few minutes. Agents move faster than a person can follow; this view is the answer.
+
+- **A story, beside the roadmap.** Not the list of Tasks, but a narrative: what this is, the problem it solves, the roadmap, and how we got here (the first slice was about this, the second about that), up to where we are now.
+- **Small chunks, top-down.** Each chunk takes about a minute and shows the tip of the iceberg, with visuals. Deeper detail exists for every chunk, but only on request; usually the big picture brings the details back by itself.
+- **Drawn from the record, not from an agent's memory.** The chunks are built from recorded material (the roadmap, the decision log, HQ's events), so they match what happened, and a predefined format keeps the token cost low.
+- **Its raw material starts now.** Each finished Task or slice adds a short story entry (what was done, why, how it connects to the rest), from slice 0 on, before HQ or the Web App exist.
+
+How it is drawn and delivered is open (chapter 7), for a separate design session.
+
 ### Later (after the two apps)
 
 Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 3D, several projects at once, analytics dashboards.

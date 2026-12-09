@@ -87,3 +87,14 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Owner's point:** agents move faster than a human can follow, a main reason AI projects fail. At any moment the owner must be able to ask an agent what is going on and get a 2 to 5 minute visual, high-level picture.
 - **Session's view:** agreed, it is the core risk. Pushback: an agent writing a fresh visual summary each time is costly and reports what the agent believes, not what happened. The picture should be rendered from recorded state (the roadmap, HQ's events, the decision log), with the agent only adding narration.
 - **Pending:** its shape.
+
+### S8. The Story: shape settled, design deferred (answers S7)
+
+- **Owner's answer:** a combination. Keep the Task roadmap, and add a separate one told as a story: what this is, the problem it solves, the roadmap, and how we reached the current state. In small chunks (about a minute each), top-down, deeper only on request. Its predefined, low-token design is a separate session, after Media MCP is complete.
+- **Added by the session:** the Story is built from recorded material, not an agent's memory; and its raw material starts now: each finished Task or slice writes a short story entry, from slice 0 on. Cheap, and it covers the month-away case during the factory's own build, before HQ exists.
+- **Written:** chapter 17 (a requirement section), chapter 7 (the open design).
+
+### S9. Slice 0's budget unit (pending)
+
+- **Owner's point:** a calendar timebox is a poor measure, because the owner's hours vary from week to week; measure in tokens instead.
+- **Session's view:** pending the owner's answer to a two-part budget (owner hours plus agent usage).
