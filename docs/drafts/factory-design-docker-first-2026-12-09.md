@@ -69,3 +69,21 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Owner's idea:** when the factory's own repository is created, migrate the docs and lessons from this project, review the plan again, decompose it into Milestones and Tasks, and make one of them a tracer bullet: something very small that touches the whole Pi infrastructure end to end.
 - **Session's view:** yes. It is the riskiest-first rule (D25) applied to the blueprint's go/no-go gates (G3 isolation, G4 subscription login, G5 Herdr in containers, G7 phone to Pi).
 - **Pending:** where it sits in the roadmap.
+
+### S5. The tracer bullet is slice 0 (book D28)
+
+- **Options:** A, slice 0 before the template; B, slice 1 first, the tracer bullet before slice 3.
+- **Chosen:** A, by the owner ("infrastructure is even more important").
+- **Why:** a failed gate (G3, G4, G5, G7) changes the architecture; the template's risks do not.
+- **Added by the session:** a one-week timebox, and only gates G0 to G5 and G7 in slice 0. The blueprint's full stages 0 to 6 are weeks of infrastructure with nothing to show, the owner's stated failure pattern.
+- **Written:** chapter 19 (bootstrap), slice 0 in chapter 18, D27 and D28 in decisions.md, the build-method question in chapter 7.
+
+### S6. The session's stance (owner, 9 December 2026)
+
+- The owner asked the session to act as a close friend, stakeholder and co-founder, not an assistant: honest, harsh when needed, always challenging the owner's ideas and pushing back where it helps the project.
+
+### S7. Comprehension: the owner can always see what is happening (raised by the owner; shape pending)
+
+- **Owner's point:** agents move faster than a human can follow, a main reason AI projects fail. At any moment the owner must be able to ask an agent what is going on and get a 2 to 5 minute visual, high-level picture.
+- **Session's view:** agreed, it is the core risk. Pushback: an agent writing a fresh visual summary each time is costly and reports what the agent believes, not what happened. The picture should be rendered from recorded state (the roadmap, HQ's events, the decision log), with the agent only adding narration.
+- **Pending:** its shape.

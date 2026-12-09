@@ -1,0 +1,57 @@
+---
+chapter: 19
+title: "Bootstrap: from this repository to slice 1"
+status: draft
+decisions: [D27, D28]
+updated: 2026-12-09
+---
+
+# 19. Bootstrap: from this repository to slice 1
+
+## The problem
+
+The factory's design, and the lessons of running the current factory, live in the Media MCP repository: this book, the friction inbox, a Release Batch's Manager decisions and agent costs. A new repository that starts empty would lose them. And the Docker-first design (D27) rests on four assumptions no one has tested on the Pi: that containers are isolated, that Claude Code stays logged in to the owner's subscription inside a container, that Herdr works inside containers, and that the phone reaches HQ over Tailscale. If one fails, the architecture changes. Finding that out after weeks of building HQ would be the half-finished pattern chapter 18 exists to prevent.
+
+## How it works
+
+Four steps, in order:
+
+| # | Step | Done when |
+|---|---|---|
+| 1 | **Create the factory's repository** (its name is chapter 7's last item before building) | The repository exists, private, with this book as its first docs |
+| 2 | **Migrate what was learned** | The book, the Pi infrastructure blueprint, the machinery friction inbox, and the lessons distilled from the Media MCP batches (Manager decisions, agent costs, the cloud-session notes) are in the new repository. Lessons are distilled into one file, not copied raw |
+| 3 | **Review the plan once more, then decompose it** | The roadmap (chapter 18) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks. How the factory's repository is built is still open (chapter 7) |
+| 4 | **Slice 0: the tracer bullet** (D28) | The thin path below runs end to end |
+
+**The tracer bullet.** One thin path through the whole Pi infrastructure, with no factory logic:
+
+```
+phone (Tailscale) → HQ stub on the Pi: one "Start" button
+  → HQ starts one container (pinned image, non-root, internet only, no Docker socket)
+  → Herdr inside it starts one Claude Code agent, logged in to the owner's subscription
+  → the agent edits a README in a scratch repository, commits and pushes
+  → GitHub Actions runs a ten-second check
+  → HQ records each event in SQLite and exports it as JSONL to GitHub
+  → the phone sees "done" live, and a Pushover notification arrives
+  → the Pi reboots; HQ comes back and shows the same state
+```
+
+**Done when** the path runs twice in a row from the owner's phone on mobile data, and survives a reboot. It passes the blueprint's gates G0 to G5 and G7 (hardware, OS, image, isolation, subscription login, Herdr, phone). Gates G6 and G8 to G11 (caches, CI budget, durability drills, load, operations) wait for the slices that need them.
+
+**Timebox: one week.** Infrastructure is where a solo project can lose a month to polishing a runbook. If the week runs out, the owner and the co-founder decide what failed and whether the design changes; the slice does not quietly grow.
+
+**Not thrown away.** The HQ stub, the worker image, the firewall rules and the event export become the starting points of slices 2 and 3.
+
+## Why this and not something else
+
+- **Template first (slice 1 before the infrastructure).** Chapter 18 put the golden-path template first (D25) as the riskiest part. That was before the Docker-first design. The template does not touch the Pi, and its risk does not change the architecture; a failed subscription-login gate does. Changed on 9 December 2026 (D28).
+- **The blueprint's full stages 0 to 6 first.** Every gate before any factory code: thorough, but weeks of infrastructure with nothing to show.
+- **A fresh repository with only the book.** Simpler, but the friction inbox and the batch records are the only real evidence of how the factory behaves.
+
+## Example
+
+Day 3 of slice 0. The container starts and Herdr runs, but Claude Code asks to log in again after each container restart. Gate G4 is failing. The owner and the co-founder try the blueprint's fallback: one long-lived, authenticated slot reused serially. It holds through two restarts. The decision is recorded, and the cap of agents per Milestone is cut to what one slot can serve, before any of HQ's scheduler is written on the wrong assumption.
+
+## For visuals
+
+- A bullet's dotted path through seven boxes (phone, HQ, container, Herdr, agent, GitHub, phone again), each box lighting green as the gate behind it passes; a red box stops the bullet and opens a "decide" card.

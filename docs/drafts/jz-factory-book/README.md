@@ -34,6 +34,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [16. Stages and Steps of Discovery, Planning, Release and Feedback](16-other-phases-flow.md) | What happens in Discovery, Planning, Release and Feedback, Step by Step? | Agreed |
 | [17. The Web App](17-web-app.md) | What does the user see, and how do they reach it? | Agreed |
 | [18. Build roadmap](18-roadmap.md) | In what order is version 1 built, so that every step is usable? | Agreed |
+| [19. Bootstrap](19-bootstrap.md) | How do we get from this repository to slice 1, and what does the tracer bullet prove? | Draft |
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 
