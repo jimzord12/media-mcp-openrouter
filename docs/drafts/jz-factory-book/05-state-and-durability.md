@@ -17,7 +17,7 @@ A long run on a small machine will meet reboots, crashes, usage-limit pauses, an
 **The tick is a Step.** When a Step completes, its work and its record are committed and pushed together.
 
 - A **reboot**: Herdr restores the layout and resumes supported agent sessions. The turn that was running is lost, so every Step must be safe to run again from its last commit.
-- A **dead machine**: at most one Step is lost. Everything else is on GitHub.
+- A **dead machine**: at most the Step each running agent was on is lost. Everything else is on GitHub.
 - A Step that produces no file (a review verdict, a decision) still commits a record of it.
 
 **Where the truth lives (D3):**

@@ -3,7 +3,7 @@ chapter: 11
 title: Phases
 status: agreed
 decisions: [D15, D16]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 11. Phases
@@ -22,7 +22,7 @@ flowchart LR
     P -->|"Approved Spec + Milestone Map"| V["○ 3 Delivery, once per Milestone"]
     V -->|"merged Milestones"| R["○ 4 Release"]
     R -->|"live version"| F["5 Feedback"]
-    F -->|"Work Requests"| P
+    F -->|"Work Requests"| D
 ```
 
 ● the user is always needed. ○ only on some paths (a Blocker Decision; the second sitting during the walking skeleton's first Release).
@@ -30,9 +30,9 @@ flowchart LR
 | Phase | Accepts | Produces | The user |
 |---|---|---|---|
 | 1 Discovery | An idea, or new Work Requests | A Product Brief with the user's yes; a verified Owner Setup List | The first sitting |
-| 2 Planning | The Product Brief | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager |
+| 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the first Release Batch (chapter 4) |
 | 3 Delivery | One Milestone | That Milestone merged, with its evidence | Only for a Blocker Decision |
-| 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting, once, for the walking skeleton; otherwise only for a Blocker |
+| 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker; and a Deploy Approval in Strict mode |
 | 5 Feedback | The live version, the user's comments after the demo | Work Requests | Gives comments when they like |
 
 ### What changes from the first factory
@@ -43,9 +43,9 @@ flowchart LR
 | Technical Options and Stack Choices with the owner | Gone: the golden path decides | Agents no longer choose the stack |
 | Spec Sign-off and Milestone Map Sign-off by the owner | Approved by the Manager after an agent review | The user approved the Product Brief; the rest is technical |
 | Decomposition, a Phase of its own | A Stage at the end of Planning | Without an owner gate, it is one more Stage, not a hand-over |
-| Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Kept in spirit, to be slimmed in the Stages pass | The Stages that catch defects stay; the ones that only coordinate shrink |
+| Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
-| Deploy Approval by the owner | The Manager deploys, by the user's autonomy setting | The user set it at init |
+| Deploy Approval by the owner | A Team lead deploys; the user approves only in Strict mode | The user chose Autopilot or Strict at init |
 | Feedback from signal lists | Version 1: the user's comments after the demo. Monitoring comes later | Start simple |
 
 ### Friction: from a run to the factory's repository
@@ -59,7 +59,7 @@ flowchart LR
     G --> F["The factory's maintainers fix it there"]
 ```
 
-- **Who writes:** every agent (Manager, Team leads, Engineers) writes its findings to the friction inbox when its job ends, as today.
+- **Who writes:** every agent (Manager, Team leads, Engineers) writes its findings to the friction inbox when its job ends, as in the first factory.
 - **When it is triaged:** once, at the end of each Release, when every Milestone's friction is in. Never mid-run.
 - **Triage:** the Manager reads each report, checks it, merges duplicates, and searches the factory's open issues first (a match gets a comment, not a new issue).
 - **Forward or drop (D16):** the Manager files the issues itself; the Release report lists what was forwarded and what was dropped, one line each.
@@ -74,7 +74,7 @@ flowchart LR
 
 ## Example
 
-Finish Line: Discovery is a one-hour sitting that ends with the brief and a verified setup (GitHub, a GitHub App, Vercel, Neon, an LLM key). Planning writes the spec and cuts two Release Batches: a walking skeleton (sign in with GitHub, list repositories, deployed) and the rest. Delivery runs the skeleton's Milestones; Release deploys it, and a GitHub App setting the agent missed brings the user back for a ten-minute second sitting. Everything after that runs without the user.
+Finish Line: Discovery is a sitting that ends with the brief and a verified setup (GitHub, a GitHub App, Vercel, Neon, an LLM key). Planning writes the spec and cuts two Release Batches: a walking skeleton (sign in with GitHub, list repositories, deployed) and the rest. Delivery runs the skeleton's Milestones; in Release, the Pre-launch Check finds that the GitHub App still sends users to a preview address. Only the user can change that in GitHub, so the Manager raises a Blocker Decision: the second sitting, ten minutes. Everything after that runs without the user.
 
 ## For visuals
 

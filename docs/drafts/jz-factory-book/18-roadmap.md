@@ -36,7 +36,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 | 8 | **Finish Line**, run by the factory | Finish Line live; friction fixed in the factory's repository | the test |
 | 9 | **CVgen Studio**, run by the factory | CVgen Studio live: **version 1 is done** | the test |
 
-S is a few days, M about a week, L about two weeks, of the owner with Claude Code.
+M is about a week, L about two weeks, of the owner with Claude Code.
 
 **Why slice 1 first:** it holds the riskiest unknowns of the golden path (Next.js, Hono, Better Auth and cookies in one Vercel project; Typst later for CVgen), and it is useful at once without the rest: the owner can build with the template and Claude Code the old way.
 
@@ -48,7 +48,7 @@ S is a few days, M about a week, L about two weeks, of the owner with Claude Cod
 
 ## Example
 
-End of slice 1: on the Pi, `jzf init demo` asks five questions, creates `demo` on GitHub from the template, and two minutes later prints a Vercel URL where "Sign in with GitHub" works. Even if the owner stops there, every future project starts from that template.
+End of slice 1: on the Pi, `jzf init demo` asks its six questions, creates `demo` on GitHub from the template, and two minutes later prints a Vercel URL where "Sign in with GitHub" works. Even if the owner stops there, every future project starts from that template.
 
 ## For visuals
 

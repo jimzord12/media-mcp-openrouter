@@ -3,7 +3,7 @@ chapter: 4
 title: Running agents
 status: agreed
 decisions: [D2, D4]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 4. Running agents
@@ -14,11 +14,15 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 ## How it works
 
-**Roles and who starts whom.** Something (a person, a script, later HQ) starts a **Manager** with a **Release Batch**. The Manager starts a **Team lead** for each Milestone. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
+**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. Each later Release Batch gets its own Manager, started by `jzf next` (a person, a script, later HQ). The Manager starts a **Team lead** for each Milestone. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
 
 **Every agent is a Herdr pane** (D4), never a sub-agent:
 
 ```
+Workspace  = the project            (created by jzf init)
+ ├─ Tab "discovery"   → Pane: Interviewer
+ └─ Tab "planning"    → Panes: Architect │ Reviewer │ Scout
+
 Workspace  = one Release Batch      (its directory is the product repo)
  ├─ Tab "manager"     → Pane: Manager
  ├─ Tab "M1 <name>"   → Panes: Team lead │ Implementer │ Tester │ Referee …
@@ -30,8 +34,10 @@ A Team lead starts an Engineer with `herdr agent start`, waits with `herdr agent
 
 **Engines are configured, not assigned.** A file in `.factory/` says which Agent Harness, model and effort run where. It resolves from a default, to a Phase, to a Stage, with an optional role override inside a Stage. There is no per-Step setting: a Step is done by one role, so the role override covers it.
 
+In version 1 the file sets `harness: claude` everywhere (chapter 9). The sketch below shows what it allows after version 1:
+
 ```yaml
-# .factory/engines.yaml (sketch)
+# .factory/engines.yaml (sketch, after version 1)
 default:  { harness: claude, model: opus,        effort: medium }
 phases:
   planning: { effort: high }
@@ -47,13 +53,13 @@ stages:
 ## Why this and not something else
 
 - **Panes, not sub-agents.** Panes are visible to Herdr and HQ, can run any engine, and survive a client disconnect. Sub-agents were simpler to start, but are invisible and tied to their parent's engine. Engineers were first planned as sub-agents, then moved to panes on 8 December 2026 because a reliable live view matters most.
-- **Workspace per Release Batch, Tab per Milestone.** It mirrors the factory, so the owner knows where to look when attaching from a phone. One Tab per batch would crowd ten or more panes together.
+- **A project Workspace, then a Workspace per Release Batch with a Tab per Milestone.** It mirrors the factory, so the owner knows where to look when attaching from a phone. One Tab per batch would crowd ten or more panes together.
 - **No per-Step engine config.** Dozens of entries would sprawl, and mixing engines inside a Stage makes before-and-after comparisons noisy.
 - **Configuration file for engines.** An earlier preference (4 December 2026) was "instructions, not config files". For engines, the owner chose a config file: it is data that changes per project and per experiment.
 
 ## Example
 
-The tester role in Build runs on Codex while the Implementer runs on Claude Code. Two different engines writing the code and the blind tests are less likely to share the same blind spot.
+After version 1: the Tester role in Build runs on Codex while the Implementer runs on Claude Code. Two different engines writing the code and the blind tests are less likely to share the same blind spot.
 
 ## For visuals
 

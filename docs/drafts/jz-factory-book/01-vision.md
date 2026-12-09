@@ -47,7 +47,7 @@ flowchart LR
 
 ## Example
 
-A founder says: "I want a booking platform for small yoga studios." The interview finds the users, the core flows, payments and the scale. The Owner Setup List asks for a Stripe account, a hosting account and a domain. Then the factory builds, tests and deploys it. The founder is asked one more question in the whole run: whether a cancelled class refunds automatically.
+A founder says: "I want a booking platform for small yoga studios." The interview finds the users, the core flows, payments and the scale. The Owner Setup List asks for a Stripe account, a hosting account and a domain. Then the factory builds, tests and deploys it. The founder is asked one more thing in the whole run, a Blocker Decision: connecting the studio's payment account, which only they can do. A product choice (does a cancelled class refund automatically?) was answered by default and waits in the inbox, should they want to change it.
 
 ## Who it is for, and the target
 

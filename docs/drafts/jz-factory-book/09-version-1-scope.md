@@ -3,7 +3,7 @@ chapter: 9
 title: Version 1 scope
 status: agreed
 decisions: [D7, D8]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 9. Version 1 scope
@@ -25,7 +25,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Init and the first sitting | Stages 0, 2, 3, 4 of chapter 8, with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List; Discovery can run in a Claude Code cloud session from a phone (D23) |
 | Product | Greenfield only, hosted web apps on one golden path (chapter 10) |
 | Providers | One provider per slot (host, database, and the like), with a hand-kept Provider Notes file each |
-| Flow | Planning, Decomposition, Delivery, Release; walking skeleton first; the Manager drives (D2) |
+| Flow | Discovery, Planning (Milestone Map included), Delivery, Release, Feedback (comments only); walking skeleton first; the Manager drives (D2) |
 | Agents | Every agent a Herdr pane (D4); Claude Code as the only engine, behind an engine interface and the engines file |
 | State | Git event log as the truth, a local libSQL cache (D3) |
 | Reporting | The four layers of chapter 6 (Codex's layer 3 is not needed while Claude Code is the only engine) |
@@ -44,7 +44,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Brownfield (Survey, Stage 1) | Mapping foreign code is a project of its own | Chapter 8 keeps the Stage |
 | Several providers per slot, more kinds of product (games, APIs) | Each one multiplies testing | Start from Provider Notes |
 | Self-improvement: recording provider quirks and friction automatically | Needs runs to learn from | A standard record format for provider and friction notes; version 1 keeps them by hand |
-| HQ drives the flow (D2, option B) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
+| HQ drives the flow (D2's option B) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
 | Lighter mode for small projects; a modular factory the init agent configures | The owner's long-term picture (chapter 1); needs the rigid version working and measured first | |
 | The local target: personal apps run from a clone with Docker, using the user's own AI subscription | Two hosted apps prove more of what the factory is for (D14); it can come as a third app at any time | The app runs on the host and Docker runs services, so the user's own `claude` or `codex` login is used as-is (D11) |
 | Discovery in the Claude chat app (not Claude Code), through HQ as a remote MCP connector or a manual hand-off | A cloud session already gives the phone experience (D23); a remote connector would expose HQ to the internet | About 1 to 2 weeks for the connector, with OAuth |

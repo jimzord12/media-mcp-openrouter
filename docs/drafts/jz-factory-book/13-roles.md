@@ -3,7 +3,7 @@ chapter: 13
 title: Roles
 status: agreed
 decisions: [D18]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 13. Roles
@@ -34,9 +34,9 @@ flowchart TB
 
 | Role | Runs | Owns | Talks to the user |
 |---|---|---|---|
-| **Interviewer** | Discovery, once per project and for new Work Requests | The interview, the completeness loop, web research, the Product Brief, the Owner Setup List | Yes: the first sitting |
-| **Architect** | Planning | The spec on the golden path, the Release Batches (walking skeleton first), the Milestone Map | No |
-| **Manager** | One Release Batch | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Only Blocker Decisions and the inbox |
+| **Interviewer** | Discovery, once per project and for new Work Requests; started by `jzf init` | The interview, the completeness loop, web research, the Product Brief, the Owner Setup List | Yes: the first sitting |
+| **Architect** | Planning; started when the Product Brief is approved | The spec on the golden path, the Release Batches (walking skeleton first), the Milestone Map | No |
+| **Manager** | One Release Batch. The first batch's Manager also examines and approves Planning's spec and map | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
 | **Team lead** | One Milestone, or the Release | Cutting Tasks, briefing Engineers, the Milestone's evidence and pull request, its context bank | No |
 | **Implementer** | One Task | The code, and the Milestone's tidy pass | No |
 | **Tester** | One Task | Tests written from the Task's criteria, without seeing the code | No |
@@ -45,7 +45,7 @@ flowchart TB
 | **Reviewer** | One Round | An independent review of the spec, the map or a Milestone | No |
 | **Scout** | One question | Read-only answers about the code | No |
 
-**Two roles talk to the user, and only two:** the Interviewer in the sittings, the Manager for Blockers and the inbox. Everyone else is unattended.
+**Two roles talk to the user, and only two:** the Interviewer in the first sitting, the Manager for Blocker Decisions (the second sitting included) and the inbox. Everyone else is unattended.
 
 ### What changes from the first factory
 
@@ -60,7 +60,7 @@ flowchart TB
 
 13 roles become 10.
 
-**Engines are per role** (chapter 4): for example a high effort for the Interviewer, Architect and Reviewer, a cheaper model for the Scout. The defaults live in the engines file, not here.
+**Engines are set per Phase and Stage, with an optional role override** (chapter 4): for example a high effort for the Interviewer, Architect and Reviewer, a cheaper model for the Scout. The defaults live in the engines file, not here.
 
 ## Why this and not something else
 

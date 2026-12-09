@@ -20,7 +20,7 @@ Without fixed constraints, every design question reopens every other one. These 
 | No Factory Harness of our own (D1) | We do not build a program that wraps the agents. The harness is **Herdr plus Claude Code or Codex** |
 | Local or remote, through Herdr | It runs on any machine with Herdr; the user attaches locally, over SSH, or from Herdr's mobile app. No desktop apps |
 | Easy to set up on a Raspberry Pi 5 | A small always-on box is the reference machine |
-| Engines are swappable | Claude Code and Codex are engines, not specialists. Configuration picks which runs where (chapter 4) |
+| Engines are swappable | Claude Code and Codex are engines, not specialists. Configuration picks which runs where (chapter 4). Version 1 runs Claude Code only (chapter 9) |
 | Product repositories on GitHub, private first | Both public and private are to be supported; the first version supports private only |
 
 ## Why this and not something else
@@ -32,7 +32,7 @@ Without fixed constraints, every design question reopens every other one. These 
 
 ## Example
 
-The owner sets up a Pi 5 once: Node, Herdr, Claude Code, Codex, the factory package. From then on, they start a Release Batch from their phone over SSH and watch it in the Web App.
+The owner sets up a Pi 5 once: Node, Herdr, Claude Code, Tailscale, the factory package (Codex joins after version 1). From then on, they start a Release Batch from their phone over SSH and watch it in the Web App.
 
 ## For visuals
 

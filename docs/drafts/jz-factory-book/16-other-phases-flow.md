@@ -20,12 +20,12 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Init** | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: greenfield, ambition, rigor, technical level, Autopilot or Strict, a budget cap) → ⚙️ Repository from the project template | A machine that cannot run the factory |
+| **Init** | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: greenfield, ambition, rigor, technical level, Autopilot or Strict, a budget cap; they create the project's Herdr Workspace) → ⚙️ Repository from the project template | A machine that cannot run the factory |
 | **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
-| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (fresh Reviewer, run **while the user works through the Owner Setup List**, so it adds no waiting) → 👤 Brief Approval | A brief that misreads the interview |
-| **Setup** | 🧑 Owner Setup List Writing (from the brief, the golden path and the Provider Notes; says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
+| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (fresh Reviewer), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 👤 Brief Approval | A brief that misreads the interview |
+| **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
 
-Interview Rounds make a sitting of several hours safe: a crash loses one topic, and the user can stop and resume another day.
+Interview Rounds make a long sitting safe: a crash loses one topic, and the user can stop and resume later.
 
 ### Planning (unattended; Architect, Reviewer, Manager)
 
@@ -34,17 +34,17 @@ Interview Rounds make a sitting of several hours safe: a crash loses one topic, 
 | **Spec** | 🧑 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🧑 Spec Review, per Round (fresh Reviewer) → 🧑 Spec Fixes → 🧑 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
 | **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → ⚙️ Map Check (every spec section belongs to a Milestone; size limits) → 🧑 Map Review (fresh Reviewer) → 🧑 Map Examination and approval (Manager) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
 
-New Work Requests from Feedback enter the same Stages as a change to the spec.
+New Work Requests come through Discovery (a short one, for the user's product view) and then enter these Stages as a change to the spec.
 
 ### Release (Team lead running the Release; Manager)
 
 | Stage | Steps | Catches |
 |---|---|---|
 | **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) → 👤 Deploy Approval, **Strict mode only** | Configuration that works in previews and fails in production |
-| **Deploy** | ⚙️ Merge and Tag → ⚙️ Deploy → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
+| **Deploy** | ⚙️ Merge and Tag (the batch's branch into `main`, where each Milestone's branch was merged into the batch's branch; the tag marks the release) → ⚙️ Deploy → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
 | **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) | |
 
-Rollback is the golden path's standard (Vercel's instant rollback to the previous deploy; the database migration's down step), written once in the Provider Notes, not a plan per Release. A failed rollback is a Blocker Decision.
+Rollback is the golden path's standard, written once in the Provider Notes, not a plan per Release: migrations are forward-only and backward-compatible (Drizzle Kit writes no down migrations), so Vercel's instant rollback to the previous deploy is safe; for damaged data, Neon's point-in-time restore. A failed rollback is a Blocker Decision.
 
 ### Feedback (version 1)
 
@@ -58,7 +58,7 @@ Monitoring, bug collection and self-maintenance come after version 1 (chapter 9)
 
 | Phase | First factory | New |
 |---|---|---|
-| Planning Intake + Planning + Decomposition | about 24 | Discovery about 11, Planning about 9 per Round pattern |
+| Planning Intake + Planning + Decomposition | about 24 | Discovery about 11, Planning about 8 plus review Rounds |
 | Release | 13 | about 10 |
 | Feedback | 10 | 2 |
 
@@ -71,7 +71,7 @@ Monitoring, bug collection and self-maintenance come after version 1 (chapter 9)
 
 ## Example
 
-Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address and fixes it; Deploy, smoke checks and log watch pass; the user gets a Pushover "Finish Line is live" with three pictures. Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
+Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address; only the user can change it in GitHub, so the Manager raises a Blocker Decision (the second sitting), the user fixes it, and Release goes on. Deploy, smoke checks and log watch pass; the user gets a Pushover "Finish Line is live" with three pictures. Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
 
 ## For visuals
 

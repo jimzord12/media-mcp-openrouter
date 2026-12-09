@@ -36,11 +36,11 @@ An agent with a shell could still fake a `jzf` call. Observed signals cross-chec
 ## Why this and not something else
 
 - **Instructions alone** were the first version's approach; they depend on the agent remembering.
-- **Plain commits allowed, checked afterwards** (D5, option B) gives agents more freedom but finds drift only after it happens. Making `jzf step finish` the only commit path prevents it.
+- **Plain commits allowed, checked afterwards** (D5's option B) gives agents more freedom but finds drift only after it happens. Making `jzf step finish` the only commit path prevents it.
 
 ## Example
 
-An Implementer finishes coding and stops without reporting. The Stop hook sends it back with "run `jzf step finish …`". If it is on Codex, the watchdog prompts it instead. Either way, its work cannot reach Git without the event.
+An Implementer finishes coding and stops without reporting. The Stop hook sends it back with "run `jzf step finish …`". On an engine without such a hook (Codex, after version 1), the watchdog prompts it instead. Either way, its work cannot reach Git without the event.
 
 ## For visuals
 

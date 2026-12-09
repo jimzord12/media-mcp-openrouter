@@ -3,7 +3,7 @@ chapter: 10
 title: Golden path
 status: agreed
 decisions: [D8, D10, D12, D13, D14, D26]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 10. Golden path
@@ -32,7 +32,7 @@ flowchart LR
 
 - One repository, pnpm workspaces: `apps/web` (Next.js), `apps/api` (Hono), `packages/shared` (Zod schemas and types), `packages/db` (Drizzle schema, used by the service only).
 - The boundary: only the service touches the database and external APIs, and only the service holds business rules.
-- Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `/api/[...route]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service stays a separate workspace package, so it can move to its own host later without a rewrite. To prove in the walking skeleton.
+- Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `app/api/[[...route]]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service stays a separate workspace package, so it can move to its own host later without a rewrite. To prove in the walking skeleton.
 
 **The locked stack.** Version 1's golden path is exactly what the two apps need. A slot neither app needs waits until after version 1.
 
@@ -40,7 +40,7 @@ flowchart LR
 |---|---|---|---|---|
 | Language, runtime, packages | TypeScript (strict), Node LTS, pnpm | The JS/TS constraint; pnpm is fast and strict about dependencies | Both | No |
 | Frontend and BFF | Next.js (App Router), as the backend for the frontend only (D13) | The framework agents know best. It renders pages and calls the service; it holds no business logic and never touches the database | Both | No |
-| Backend service | Hono, on Node (D13) | Runs inside Next.js on Vercel, on Node, Bun and Docker unchanged; Web-standard requests; a typed client (`hono/client`) gives the BFF end-to-end types; Zod validation and OpenAPI built in | Both | No |
+| Backend service | Hono, on Node (D13) | Runs inside Next.js on Vercel, on Node, Bun and Docker unchanged; Web-standard requests; a typed client (`hono/client`) gives the BFF end-to-end types; Zod validation and OpenAPI through Hono's official middleware (`@hono/zod-validator`, `@hono/zod-openapi`) | Both | No |
 | UI | Tailwind CSS + shadcn/ui | Copy-in components agents use fluently | Both | No |
 | Validation | Zod | One schema for forms, API and environment | Both | No |
 | Database | PostgreSQL on Neon | Serverless Postgres with branches per preview. To check: adding Neon through Vercel's Marketplace may remove one account | Both | Yes (unless through Vercel) |
@@ -97,7 +97,7 @@ Settled:
 - **Vercel over Netlify** (D26, 9 December 2026): Netlify was chosen first, on 8 December, because its free plan allows commercial use. It runs Next.js through an adapter, the biggest unknown of the first build slice. The factory's pitch is spending 5 to 10 times more on tokens; next to that, Vercel Pro's about $20 a month, only once an app earns money, is noise.
 - **oxlint and Prettier over Biome**: the owner's preference.
 
-Still on the table: React Router or TanStack Start instead of Next.js; Supabase instead of Neon plus Better Auth; Prisma instead of Drizzle.
+Alternatives weighed, not chosen: React Router or TanStack Start instead of Next.js (agents know Next.js best); Supabase instead of Neon plus Better Auth (one more vendor holding the users); Prisma instead of Drizzle (Drizzle's typed SQL and plain migrations are lighter). Any of them is a change to the golden path after version 1.
 
 ## Example
 

@@ -3,7 +3,7 @@ chapter: 14
 title: Know-how: Playbook, skills, golden-path guides
 status: agreed
 decisions: [D19]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 14. Know-how: Playbook, skills, golden-path guides
@@ -36,7 +36,7 @@ Four layers of know-how, from the most general to the most specific:
 ## Why this and not something else
 
 - **Let each engine discover skills itself** (as the first factory did): no assembly code, but different behaviour per engine, and an agent may load many skills or none.
-- **Several skills per Step**: more know-how, but the skills start to carry a second workflow beside the Steps (the first factory's architecture record, A7).
+- **Several skills per Step**: more know-how, but the skills start to carry a second workflow beside the Steps (the first factory's architecture record, its point A7: a skill graph beside the Steps would be a second workflow inside the workflow).
 - **Fetch skills at run time**: always the newest, but a project's behaviour could change between two Steps.
 
 ## Example

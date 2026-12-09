@@ -3,7 +3,7 @@ chapter: 15
 title: Delivery's Stages and Steps
 status: agreed
 decisions: [D20, D21]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 15. Delivery's Stages and Steps
@@ -33,7 +33,7 @@ flowchart LR
 | **Plan** | Start Check | Machine | `jzf` | Missing inputs, a dirty branch |
 | | Milestone Study | Agent | Team lead (+ Scouts) | Misreading the spec |
 | | Task Cutting (with each Task's Way) | Agent | Team lead | A wrong cut |
-| | Task Check | Machine | `jzf` | A cut that breaks the Task rules (count, criteria per Task, a proof named per criterion) |
+| | Cut Check | Machine | `jzf` | A cut that breaks the Task rules (count, criteria per Task, a proof named per criterion) |
 | | Task Examination | Agent | Manager | A cut that follows the rules but is wrong in substance: two outcomes in one Task, a proof that cannot show its criterion, a Way that does not fit the risk, a gap in the Milestone |
 | **Build**, per Task | Contract Writing *(Contract First only)* | Agent | Implementer | Interface mistakes |
 | | Contract Examination *(Contract First only)* | Agent | Team lead | A contract that misses the criteria |
@@ -52,16 +52,16 @@ flowchart LR
 | | Merge and Cleanup (merge, remove worktrees and branches, verify) | Machine | `jzf` | Leftovers |
 | | Records (Evaluation Cases, the Milestone report, results) | Machine | `jzf` from HQ's events | |
 
-About 12 Steps per Milestone plus 2 to 5 per Task, instead of about 33.
+About 15 Steps per Milestone (2 per extra Review Round) plus 3 to 5 per Task, instead of about 33.
 
-**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination, and the machine checks) records each finding to HQ as it finds it (`jzf finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
+**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination, and the machine checks such as the Cut Check) records each finding to HQ as it finds it (`jzf finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
 
 ### What changed
 
 | First factory | New | Why |
 |---|---|---|
 | Brief Stage (Start Check, Briefing) | Start Check becomes a machine Step; the Briefing becomes the Team lead's context pack | A handover, not a check |
-| Task Examination by the Manager | Kept, after a machine **Task Check** against the Task rules (D20) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
+| Task Examination by the Manager | Kept, after a machine **Cut Check** against the Task rules (D20) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
 | After-code Test Writing (Build then Test) | Kept only inside that Way | |
 | Task Check and Commit | Part of Refereeing's finish | `jzf step finish` commits (chapter 6) |
 | Milestone Tidying by the Polisher | Tidy Pass by the Implementer | The Polisher is cut (chapter 13) |

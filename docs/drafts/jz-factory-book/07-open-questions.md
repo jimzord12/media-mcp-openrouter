@@ -3,23 +3,21 @@ chapter: 7
 title: Open questions
 status: open
 decisions: []
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 7. Open questions
 
 Each moves into a chapter once decided.
 
-| Question | Notes |
+| Question | When |
 |---|---|
-| The Spec Readiness checklist: its items | Chapter 8 names it; its content is open |
-| Budgets and usage windows | A run will hit a plan limit, pause and must resume by itself |
-| The golden path: which stack and which providers | Next subject after the version 1 scope |
-| Measuring the promise | Version 1: the two apps of chapter 9 are the benchmark |
-| The Web App | Proposed in chapter 17; access from a phone is D24 |
-| Codex hooks | After version 1 (chapter 9) |
-| Moving to option B | After version 1 (chapter 9) |
-| Public product repositories | After version 1 (chapter 9) |
-| The factory's own design: Phases, states, roles, skills, the interview | Back in scope (8 December 2026): Phases first (chapter 11), then states, roles, skills; the Web App after them |
-| The Stages and Steps inside each Phase | Delivery agreed (chapter 15); the others proposed (chapter 16) |
-| What stays of the first factory | It was a spike; its roles, Phases and Stages may change completely |
+| The Spec Readiness checklist: its items | Build slice 6 (chapter 18) |
+| The `jzf` command list and the event format, in detail | Slice 2 |
+| What a budget cap set at init does when it is reached | Slice 2 or 3 |
+| The factory's repository: its name, and creating it | Before slice 1 |
+| Drawing the Decisions and Findings-and-costs screens (chapter 17) | Slice 4 |
+| The first factory's Machinery Idea Drafts this book absorbs: DRAFT-1 (slots and presets), DRAFT-2 (lanes and targeted runs), DRAFT-3 (Small Change Path), DRAFT-4 (Step Events and a live UI), DRAFT-5 (Local Factory Harness), DRAFT-13 (one-interview black-box factory), in the Media MCP repository's backlog | The owner's call |
+| Facts to verify: Neon through Vercel's Marketplace; Codex hooks; OpenRouter's free-model limits; Herdr's resume after a reboot | When their slice comes |
+
+Everything else that waits is on the Later list in chapter 9.
