@@ -129,3 +129,11 @@ One section per decision, in the order taken. A later section wins over an earli
 
 - Chapters 3, 4 and 6 rewritten for D27, D31 and D32; chapter 20 added (the Pi infrastructure and its security, condensed from the blueprint, with the gates mapped to slices); glossary and chapter 7 updated.
 - Still open from the map: M6 (Web App hosting: HQ on the Pi, or the blueprint's locked Vercel portal), M7 (Codex in the version 1 image), M9 (Doppler against `jzf secret set`), and the build method of the factory's repository.
+
+### S14. HQ serves the Web App over Tailscale (map row M6; book D33)
+
+- **Options:** A, HQ serves a static build over Tailscale; B, Cloudflare Tunnel and Access; C, a Vercel front end calling the Pi over Tailscale (the owner's Q05).
+- **The owner's path to it:** first preferred not hosting on the Pi and asked about Cloudflare Tunnel; the session pointed out the Tunnel moves nothing off the Pi and puts HQ, root-equivalent through Docker, on the internet. The owner then argued for C, correctly: strangers get static files but cannot reach the API, and Tailscale Serve strips and sets identity headers. The session confirmed that, and named what C misses: no server-side rendering, Chrome's local-network protection (untested), version mismatch between two deploys, and a compromised Vercel account acting as the owner from the owner's own device.
+- **Chosen:** A, by the owner ("you convinced me").
+- **Why:** C works but adds four risks and buys almost nothing (the page would load empty while the Pi is off). Both use the same static build, so moving to Vercel later costs hours.
+- **Written:** chapter 17 "Reaching it", D33.

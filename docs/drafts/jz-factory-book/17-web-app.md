@@ -2,7 +2,7 @@
 chapter: 17
 title: The Web App
 status: agreed
-decisions: [D24]
+decisions: [D24, D33]
 updated: 2026-12-09
 ---
 
@@ -55,9 +55,17 @@ How it is drawn and delivered is open (chapter 7), for a separate design session
 
 Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 3D, several projects at once, analytics dashboards.
 
-### Reaching it (D24)
+### Reaching it (D24, D33)
 
-Through **Tailscale**: a private network between the user's phone and the factory's machine, free for personal use. Nothing is exposed to the internet. A public URL behind a login (Cloudflare Tunnel and Access) would put HQ on the internet; home Wi-Fi only would be useless on a walk.
+Through **Tailscale**: a private network between the user's phone and the Pi, free for personal use. Nothing is exposed to the internet. **HQ serves the Web App itself**: a static Next.js build (no server-side rendering), on the same address as its API, published to the tailnet with Tailscale Serve. Tailscale Serve strips any identity headers a request arrives with and adds its own (`Tailscale-User-Login`), so HQ checks in one middleware that the caller is the owner.
+
+The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments, "Start next batch") are real actions on the Pi, which is why only the owner's devices can reach it.
+
+Weighed and set aside:
+
+- **A Vercel-hosted front end calling the Pi over Tailscale** (the owner's Pi research, Q05; set aside on 9 December 2026, D33). It works and strangers still cannot reach the API, but it buys little (the page would load while the Pi is off, empty) and adds four risks: no server-side rendering (Vercel's servers are not on the tailnet); Chrome's local-network protection may block or prompt for a public site calling a tailnet address (untested); the front end and HQ deploy separately and can mismatch; and a compromised Vercel account or build would run its code on the owner's own device, inside the tailnet, as the owner. The same static build can move to Vercel later in a few hours.
+- **Cloudflare Tunnel and Access**: it moves nothing off the Pi, and would put HQ, which controls Docker, on the internet behind one login policy; it also needs a domain.
+- **Home Wi-Fi only**: useless on a walk.
 
 ### Mockup
 
