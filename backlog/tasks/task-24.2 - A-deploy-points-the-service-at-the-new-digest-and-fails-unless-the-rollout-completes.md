@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:24:50Z'
+updated_date: '2026-12-09T13:33:04Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -106,6 +106,11 @@ This contract extends TASK-24.1's approved contract (C1 to C10, with clarificati
 **Traceability.** Criterion 1: C11, C13, C14, C15, C18's reference call order, its order cases and the C8-failure assertion. Criterion 2: C15 and C18's resume cases. Criterion 3: C12, C16, and C18's rollout cases with the injected clock and its variant. Criterion 4: C15's unread resume body, C16 step 5, C17's no-value rule, and C18's `zzmark` markers.
 
 Team lead's notes on approval: C5's rewording is accepted as an extension. The file's header comment is to say the service changes only after the migration passed. Watched in P9 (Release): whether the first poll after the resume can still show the previous deployment's `COMPLETED` with the new `imagePath`.
+
+**Clarifications by the Team lead, 2026-12-09, after Blind Test Writing:**
+- A4 (C13): `runRollout` is called only with a `deps` whose five members are functions, as `deploy` checks first (A1). Its behaviour with any other `deps` is not part of the contract.
+- A5 (C13, C15, C16): a `deps.now()` that is not a finite number fails `error` wherever it is first read, whether at `t0` or at a poll's elapsed time; the contract fixes the result and the line, not the call where the run stops.
+- A6 (C15): the resume's `init.body` is absent (`undefined`); `null` is also accepted by the tests.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
