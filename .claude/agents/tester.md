@@ -1,7 +1,7 @@
 ---
 name: tester
 description: The Tester of the JZ Software Factory in this repository. Writes one Task's tests from its Task Contract or its criteria, in a worktree of its own, without ever seeing the Implementer's code for the Task, and shows each test failing for want of that code. Changes test files only. Started by a Team lead in Build. Returns one report.
-tools: Read, Grep, Glob, Edit, Write, PowerShell
+tools: Read, Grep, Glob, Edit, Write, PowerShell, Bash
 model: opus
 effort: medium
 ---

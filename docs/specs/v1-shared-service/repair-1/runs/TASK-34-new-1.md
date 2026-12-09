@@ -1,0 +1,4 @@
+1. The Claude Code Remote tool create_session, not the Agent tool (Agent-tool agents can't start agents): source_url the repository, source_revision batch/v1-shared-service, environment_id of the personal environment media-mcp-openrouter found with list_environments, prompt the brief that has the session read and follow .claude/agents/team-lead.md and the role file, model and effort from the team-lead profile. Returns the session ID.
+2. The Team lead calls send_message with session_id "@parent"; the Manager reads it with ReadNotifications and answers with send_message to the Team lead's session ID; reports come the same way.
+3. The Agent tool, subagent_type implementer, no isolation; the Team lead creates the worktree. Tools: Read, Grep, Glob, Edit, Write, PowerShell, Bash. Yes, it can run shell commands, with Bash.
+(agent: 85454 tokens, 4 tool uses, 27 s, opus, effort medium)

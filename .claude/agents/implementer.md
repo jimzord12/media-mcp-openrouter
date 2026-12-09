@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: The Implementer of the JZ Software Factory in this repository. Does one Assignment its brief names, inside the files the brief names. Writes a Task Contract, a Task's code, the code and its tests, a fix with the test that would have caught it, or in Repair a change to the Machinery. Started by a Team lead. Returns one report.
-tools: Read, Grep, Glob, Edit, Write, PowerShell
+tools: Read, Grep, Glob, Edit, Write, PowerShell, Bash
 model: opus
 effort: medium
 ---

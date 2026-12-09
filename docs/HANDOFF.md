@@ -59,7 +59,7 @@ TASK-6 was the first task under the protocol. The team lead and engineer flow, t
 
 **Known traps**
 
-- In tool shells, `node` may be missing from PATH. AGENTS.md gives the prefix. In Claude Code, use the PowerShell tool, not Bash.
+- On the owner's Windows machine, `node` may be missing from PATH in tool shells, and AGENTS.md gives the prefix; there Claude Code uses the PowerShell tool, not Bash, as [CLAUDE.md's Shell section](../CLAUDE.md#shell) says.
 - oxlint skips dot folders and ignored folders, so a lint probe must live in a visible folder.
 - CI does not run for a change that touches only Markdown files, by the owner's decision of 2 December 2026, so such a pull request shows no checks and is merged on the manager's reading of the diff. A change to code waits for CI. When no run appears within five minutes, read GitHub's status page before anything else: on 2 December 2026 Actions was in an outage for hours. Merge code without CI only with the owner's OK.
 - The MCP handler ends every open exchange when it is closed, which is why shutdown has a grace period.

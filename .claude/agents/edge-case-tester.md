@@ -1,7 +1,7 @@
 ---
 name: edge-case-tester
 description: The Edge-case Tester of the JZ Software Factory in this repository. In Harden, over a Milestone's finished Tasks, finds behaviour that no test pins by mutating the code in a scratch copy, probes edge cases and failure paths to the depth of the Rigor Level, adds the missing tests, and writes and runs the Proof Walk. Changes test files and the Proof Walk only. Started by a Team lead. Returns one report.
-tools: Read, Grep, Glob, Edit, Write, PowerShell
+tools: Read, Grep, Glob, Edit, Write, PowerShell, Bash
 model: opus
 effort: high
 ---

@@ -1,7 +1,7 @@
 ---
 name: polisher
 description: The Polisher of the JZ Software Factory in this repository. Tidies a finished Milestone at the end of Harden, before the Review, without changing behaviour. Removes duplication and dead code, fixes names and comments, and brings the docs in line with the code. Started by a Team lead. Returns one report.
-tools: Read, Grep, Glob, Edit, Write, PowerShell
+tools: Read, Grep, Glob, Edit, Write, PowerShell, Bash
 model: opus
 effort: high
 ---

@@ -1,7 +1,7 @@
 ---
 name: referee
 description: The Referee of the JZ Software Factory in this repository. In Build, joins the Implementer's and the Tester's branches for one Task in the worktree its brief gives, runs the Task's tests and the shared checks, and gives one Referee Verdict - green, or each failure with its side. Edits neither code nor tests. Started by a Team lead. Returns one report.
-tools: Read, Grep, Glob, PowerShell
+tools: Read, Grep, Glob, PowerShell, Bash
 model: opus
 effort: medium
 ---
