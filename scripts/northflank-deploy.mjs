@@ -1,69 +1,51 @@
-// Deploys a release to Northflank: the deploy job of release.yml runs it. In mode deploy it reads
-// the service, the job and every page of the job's runs; refuses while a migration run is still
-// active; prints the digest the service runs now and the new one; then runs the migration job on
-// the new digest and polls it for at most 10 minutes. Any unexpected answer up to there stops it
-// before the service changes: the service changes only after the migration passed. Then it sets
-// the service's image to the new digest, resumes the service and polls its rollout for at most
-// 10 minutes until COMPLETED. No call is retried. It prints fixed words, env names, HTTP codes,
-// the two digests, enum statuses, seconds and counts, never another value it read.
-// In mode summary it makes no network call: it reads the run's facts (the two digest lines of the
-// deploy output, the schema tag of the migration journal, at the deployed commit or by git show at
-// the rolled-back-from tag, and the smoke output's fixed-format lines), prints them and appends
-// them as Markdown to the step summary. A fact it cannot read is named missing or unreadable,
-// never guessed. It prints fixed words, env names in failure lines and validated values only.
-// In mode smoke-precheck it makes no network call and reads no file: it refuses checks full when
-// no smoke token is set, and never falls back to basic. It sees only whether the token is set.
-// In mode rollback, run on the tag of an earlier version, it resolves that version's GHCR tag
-// once to a digest, checks that the manifest's bytes hash to it, that the image's revision label
-// in the config blob (whose bytes hash to the manifest's config digest) is the tag's commit, and
-// verifies that digest's attestation with gh, as the build jobs do, retried up to three times.
-// Only then does it call Northflank: the read calls, the active-run refusal, the two digest lines,
-// then the image change to that digest, the resume and the rollout, with no migration. It trusts
-// no tag or label alone: the digest it deploys is the one whose bytes it hashed and whose
-// attestation gh verified. Its registry reads are anonymous, and gh gets no Northflank name.
-// In mode pause, run on the failed version's tag, it makes one GET of the public /healthz for the
-// log only, then pauses the service with one Northflank call and no read call before it. The
-// pause is checked from outside, by the public /healthz, never by a Northflank field: the mode
-// passes once two checks in a row, 5 s apart, are not answered 200, within 2 minutes of the pause
-// answer, and fails otherwise. From every answer it reads only the status.
-// In mode restart it reads the service first and refuses unless its deployment is COMPLETED, then
-// restarts the service with one Northflank call. It passes once a poll, every 10 s, sees the
-// deployment COMPLETED with the image unchanged and the public /readyz then answers 200, within 5
-// minutes of the restart answer, and fails on FAILED, an unexpected answer or the limit. From the
-// restart and /readyz answers it reads only the status. No call is retried.
-//   node scripts/northflank-deploy.mjs deploy         exits 0 when the mode passed, 1 on any
-//                                                      failure
-//   node scripts/northflank-deploy.mjs summary         exits 0 when every fact was read and the
-//                                                      smoke checks passed, 1 otherwise
-//   node scripts/northflank-deploy.mjs smoke-precheck  exits 0 when the checks can run, 1 when
-//                                                      refused or on any failure
-//   node scripts/northflank-deploy.mjs rollback        exits 0 when the mode passed, 1 on any
-//                                                      failure
-//   node scripts/northflank-deploy.mjs pause           exits 0 when /healthz stopped answering,
-//                                                      1 on any failure
-//   node scripts/northflank-deploy.mjs restart         exits 0 when the rollout completed and
-//                                                      /readyz answered ready, 1 on any failure
-// Mode deploy reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
-// NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
-// Mode summary reads SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM
-// (rollback), SUMMARY_DEPLOY_OUTPUT (deploy, rollback), SUMMARY_CHECKS, SUMMARY_SMOKE_EXIT,
-// SUMMARY_SMOKE_OUTPUT (when the smoke step ran) and GITHUB_STEP_SUMMARY.
-// Mode smoke-precheck reads SMOKE_CHECKS and SMOKE_TOKEN_SET (true or false) only.
-// Mode rollback reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
-// NORTHFLANK_JOB_ID, ROLLBACK_REPOSITORY, ROLLBACK_VERSION, ROLLBACK_COMMIT, GH_TOKEN (checked
-// only: gh reads it itself) and NORTHFLANK_API_URL (optional).
-// Mode pause reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
-// SERVICE_PUBLIC_ORIGIN, NORTHFLANK_API_URL (optional) and, test-only,
-// SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP: only its value 1 admits an http origin on 127.0.0.1.
-// Mode restart reads the same names as mode pause, the test-only allowance included.
-// In mode logs, the Log Watch, it waits 15 minutes from its own start, then reads the service's
-// runtime logs page by page, and its memory, from LOGS_SINCE to the end of the wait. Lines outside
-// that window are skipped and counted apart. It prints, and appends to the step summary, only
-// counts, the time of each error line, the peak memory in percent and its ending, never a line's
-// text. It reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, LOGS_SINCE,
-// NORTHFLANK_API_URL (optional) and GITHUB_STEP_SUMMARY.
-//   node scripts/northflank-deploy.mjs logs            exits 0 when passed, 2 when errors were
-//                                                      found, 1 when the watch could not run
+// Deploys a release to Northflank and checks it; release.yml runs one mode per step:
+//   node scripts/northflank-deploy.mjs <deploy|summary|smoke-precheck|rollback|pause|restart|logs>
+// Each mode exits 0 when it passed and 1 otherwise; logs exits 2 when it found error lines. Values
+// come from env only, and every outside effect from injected deps. No Northflank or registry call
+// is retried. Output holds only fixed words, env names, HTTP codes, digests, enum statuses, times,
+// counts and summary's validated facts: never a body, a token, an ID, an origin or a log line.
+// Every mode that calls Northflank also reads NORTHFLANK_API_URL (optional, for the tests).
+//
+// deploy: reads the service, the job and every page of the job's runs; refuses while a migration
+//   run is active; prints the digest the service runs now and the new one; runs the migration job
+//   on the new digest (at most 10 minutes). Any unexpected answer up to there stops it before the
+//   service changes. Then it sets the service's image to the new digest, resumes the service and
+//   polls the rollout until COMPLETED (at most 10 minutes). Reads NORTHFLANK_API_TOKEN,
+//   NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST.
+// summary: no network call. Reads the run's facts (the two digest lines of the deploy output, the
+//   schema tag of the migration journal at the deployed commit, or by git show at the
+//   rolled-back-from tag, and the smoke output's fixed-format lines), prints them and appends them
+//   as Markdown to the step summary. A fact it cannot read is named missing or unreadable, never
+//   guessed; it passes only when every fact was read and the smoke checks passed. Reads
+//   SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM (rollback),
+//   SUMMARY_DEPLOY_OUTPUT (deploy, rollback), SUMMARY_CHECKS, SUMMARY_SMOKE_EXIT,
+//   SUMMARY_SMOKE_OUTPUT (when the smoke step ran), GITHUB_STEP_SUMMARY.
+// smoke-precheck: no network call and no file. Refuses checks full when no smoke token is set, and
+//   never falls back to basic. Reads SMOKE_CHECKS and SMOKE_TOKEN_SET (true or false) only.
+// rollback, run on the tag of an earlier version: resolves that version's GHCR tag once to a
+//   digest, checks that the manifest's bytes hash to it and that the revision label in the config
+//   blob (whose bytes hash to the manifest's config digest) is the tag's commit, then verifies the
+//   digest's attestation with gh as the build jobs do, up to three tries. Only then does it call
+//   Northflank, as deploy does but with no migration. No tag or label is trusted alone. Its
+//   registry reads are anonymous, and gh gets no NORTHFLANK_ name. Reads NORTHFLANK_API_TOKEN,
+//   NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, NORTHFLANK_JOB_ID, ROLLBACK_REPOSITORY,
+//   ROLLBACK_VERSION, ROLLBACK_COMMIT, GH_TOKEN (checked only: gh reads it itself).
+// pause, run on the failed version's tag: one GET of the public /healthz for the log only, then
+//   the pause call, with no Northflank read before it. The pause is checked from outside, never by
+//   a Northflank field: it passes once two /healthz checks in a row, 5 s apart, are not answered
+//   200, within 2 minutes of the pause answer. Reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID,
+//   NORTHFLANK_SERVICE_ID, SERVICE_PUBLIC_ORIGIN and, test-only, SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP:
+//   only its value 1 admits an http origin on 127.0.0.1.
+// restart: reads the service and refuses unless its deployment is COMPLETED, then restarts it. It
+//   passes once a poll, every 10 s, sees the deployment COMPLETED with the image unchanged and the
+//   public /readyz then answers 200, within 5 minutes of the restart answer; it fails on FAILED.
+//   Reads the same names as pause.
+// logs, the Log Watch: waits 15 minutes from its own start, then reads the service's runtime logs
+//   page by page, and its memory, from LOGS_SINCE to the end of the wait; lines outside that window
+//   are skipped and counted apart. Prints, and appends to the step summary, only counts, the time of
+//   each error line, the peak memory in percent and its ending: passed, errors found or watch could
+//   not run. Reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID, LOGS_SINCE,
+//   GITHUB_STEP_SUMMARY.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
@@ -162,6 +144,7 @@ export const MAX_MEMORY_PERCENT = 1000;
 
 const PREFIX = 'northflank-deploy: ';
 const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback', 'pause', 'restart', 'logs']);
+// The deps of deploy, pause and restart; each other mode names its own.
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -180,50 +163,63 @@ function fail(step, detail = null) {
   return { ok: false, step, detail };
 }
 
-// The env names of a mode, in the order they are checked, each with its rule.
-const DEPLOY_ENV = [
+// One env value: the string, '' when the name is unset or undefined, or null when it is not a
+// string.
+function envValue(env, name) {
+  const raw = isObject(env) ? env[name] : undefined;
+  const value = raw === undefined ? '' : raw;
+  return typeof value === 'string' ? value : null;
+}
+
+// A mode's env names, in the order they are checked, each as [config key, env name, rule]. Every
+// mode that calls Northflank starts with the first three and ends with the API URL.
+const NORTHFLANK_ENV = [
   ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
   ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
   ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
-  ['jobId', 'NORTHFLANK_JOB_ID', (v) => ID.test(v)],
+];
+const JOB_ENV = ['jobId', 'NORTHFLANK_JOB_ID', (v) => ID.test(v)];
+const API_URL_ENV = ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)];
+const DEPLOY_ENV = [
+  ...NORTHFLANK_ENV,
+  JOB_ENV,
   ['image', 'DEPLOY_IMAGE', (v) => IMAGE.test(v)],
   ['digest', 'DEPLOY_DIGEST', (v) => DIGEST.test(v)],
-  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+  API_URL_ENV,
 ];
 
-// The config of a mode from env, or the first env name that fails its rule. Values are used as
-// given, with no trimming. Every mode of this Task reads the deploy names.
-export function readConfig(env, mode) {
-  const config = {};
-  let name = DEPLOY_ENV[0][1];
+// The values of the env names in rules, checked in order, or the first name whose rule refuses it;
+// each rule is called with the value and context. Values are used as given, with no trimming, and
+// an empty API URL becomes the default.
+function readEnv(env, rules, context) {
+  const values = {};
+  let name = rules[0][1];
   try {
-    for (const [key, envName, isValid] of DEPLOY_ENV) {
+    for (const [key, envName, isValid] of rules) {
       name = envName;
-      const raw = isObject(env) ? env[envName] : undefined;
-      const value = raw === undefined ? '' : raw;
-      if (typeof value !== 'string' || !isValid(value)) return { ok: false, name };
-      config[key] = value;
+      const value = envValue(env, envName);
+      if (value === null || !isValid(value, context)) return { ok: false, name };
+      values[key] = value;
     }
-    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
-    const { token, projectId, serviceId, jobId, apiUrl, image, digest } = config;
-    return { ok: true, config: { token, projectId, serviceId, jobId, apiUrl, image, digest } };
+    if (values.apiUrl === '') values.apiUrl = DEFAULT_API_URL;
+    return { ok: true, values };
   } catch {
     return { ok: false, name };
   }
 }
 
-// One request, awaited. Returns { ok: true, status, parsed, data } when the status is accepted and
-// the body is a JSON object with an object data (an array data when dataIsArray), else
-// { ok: false, detail }. The body of an answer whose status is not accepted is never read.
-async function request(deps, config, method, url, accepted, body, dataIsArray = false) {
-  const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
-  const init = { method, headers };
-  if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-    init.body = JSON.stringify(body);
-  }
-  init.redirect = 'error';
-  init.signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+// The config of mode deploy from env, or the first env name that fails its rule. mode is not read:
+// TASK-24.1's contract fixed this signature.
+export function readConfig(env, mode) {
+  const read = readEnv(env, DEPLOY_ENV);
+  if (!read.ok) return read;
+  const { token, projectId, serviceId, jobId, apiUrl, image, digest } = read.values;
+  return { ok: true, config: { token, projectId, serviceId, jobId, apiUrl, image, digest } };
+}
+
+// One fetch, awaited. Returns { ok: true, response, status } for any status from 100 to 599, else
+// { ok: false, detail: 'network' }. Only the answer's status is read here.
+async function send(deps, url, init) {
   let response;
   let status;
   try {
@@ -234,6 +230,24 @@ async function request(deps, config, method, url, accepted, body, dataIsArray = 
     return { ok: false, detail: 'network' };
   }
   if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
+  return { ok: true, response, status };
+}
+
+// One Northflank request. Returns { ok: true, status, parsed, data } when the status is accepted
+// and the body is a JSON object with an object data (an array data when dataIsArray), else
+// { ok: false, detail }. The body of an answer whose status is not accepted is never read.
+async function request(deps, config, method, url, accepted, body, dataIsArray = false) {
+  const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
+  const init = { method, headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  init.redirect = 'error';
+  init.signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const sent = await send(deps, url, init);
+  if (!sent.ok) return sent;
+  const { response, status } = sent;
   if (!accepted.includes(status)) return { ok: false, detail: `HTTP ${status}` };
   let parsed;
   try {
@@ -254,20 +268,23 @@ function out(deps, text) {
   write(PREFIX + text);
 }
 
-// The service's current digest and deployment status, or the detail that refuses the answer.
-function readService(data, image) {
-  const imagePath = isObject(data.deployment) && isObject(data.deployment.external)
-    ? data.deployment.external.imagePath
-    : undefined;
-  if (typeof imagePath !== 'string') return { detail: 'body' };
-  const status = isObject(data.status) && isObject(data.status.deployment)
-    ? data.status.deployment.status
-    : undefined;
-  if (!DEPLOYMENT_STATUSES.includes(status)) return { detail: 'body' };
-  const prefix = `${image}@`;
-  const digest = imagePath.slice(prefix.length);
-  if (!imagePath.startsWith(prefix) || !DIGEST.test(digest)) return { detail: 'image' };
-  return { digest, status };
+// The image path and deployment status of a service answer's data, or null when either is not a
+// string.
+function serviceState(data) {
+  const { deployment, status } = data;
+  const imagePath = isObject(deployment) && isObject(deployment.external) ? deployment.external.imagePath : undefined;
+  const deploymentStatus = isObject(status) && isObject(status.deployment) ? status.deployment.status : undefined;
+  if (typeof imagePath !== 'string' || typeof deploymentStatus !== 'string') return null;
+  return { imagePath, status: deploymentStatus };
+}
+
+// A mode's first read of the service: its state, or the detail that refuses it, body when the
+// status is not one of DEPLOYMENT_STATUSES and image when isImagePath refuses the path.
+function readService(data, isImagePath) {
+  const service = serviceState(data);
+  if (service === null || !DEPLOYMENT_STATUSES.includes(service.status)) return { detail: 'body' };
+  if (!isImagePath(service.imagePath)) return { detail: 'image' };
+  return service;
 }
 
 function isValidRun(run) {
@@ -285,7 +302,8 @@ function isActiveRun(run) {
 }
 
 // Makes the read calls in order (service, job, every page of the job's runs) and prints their
-// lines. Does not refuse on active runs: deploy does.
+// lines. The service must run config.image by digest. Does not refuse on active runs: its caller
+// does.
 export async function readState(config, deps) {
   try {
     const { apiUrl, projectId, serviceId, jobId } = config;
@@ -293,7 +311,9 @@ export async function readState(config, deps) {
 
     const service = await request(deps, config, 'GET', `${project}/services/${serviceId}`, [200]);
     if (!service.ok) return fail('read-service', service.detail);
-    const current = readService(service.data, config.image);
+    const prefix = `${config.image}@`;
+    const isDeployed = (path) => path.startsWith(prefix) && DIGEST.test(path.slice(prefix.length));
+    const current = readService(service.data, isDeployed);
     if (current.detail) return fail('read-service', current.detail);
     out(deps, `read service: HTTP ${service.status}, deployment ${current.status}`);
 
@@ -332,7 +352,8 @@ export async function readState(config, deps) {
     }
     out(deps, `read job runs: HTTP ${status}, pages ${pages}, runs ${runs}, active ${active}`);
 
-    return { ok: true, previousDigest: current.digest, deploymentStatus: current.status, pages, runs, active };
+    const previousDigest = current.imagePath.slice(prefix.length);
+    return { ok: true, previousDigest, deploymentStatus: current.status, pages, runs, active };
   } catch {
     return fail('error');
   }
@@ -396,15 +417,9 @@ export async function runMigration(config, deps) {
 async function serviceAction(deps, config, url, conflictPasses = true) {
   const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
   const init = { method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
-  let status;
-  try {
-    const fetchFn = deps.fetch;
-    const response = await fetchFn(url, init);
-    status = response.status;
-  } catch {
-    return { ok: false, detail: 'network' };
-  }
-  if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
+  const sent = await send(deps, url, init);
+  if (!sent.ok) return sent;
+  const status = sent.status;
   // 409: the service was already in the state asked for; for a pause, /healthz decides. A restart
   // is never already done, so it passes no 409.
   if ((status >= 200 && status <= 299) || (status === 409 && conflictPasses)) return { ok: true, status };
@@ -412,7 +427,8 @@ async function serviceAction(deps, config, url, conflictPasses = true) {
 }
 
 // Sets the service's image to the new digest, resumes the service and polls its rollout until
-// COMPLETED, a failure or the limit. Runs only after the migration passed; never retries a call.
+// COMPLETED, a failure or the limit. deploy runs it only after the migration passed, rollback after
+// the attestation. It never retries a call.
 export async function runRollout(config, deps) {
   try {
     const { apiUrl, projectId, serviceId, image, digest } = config;
@@ -434,16 +450,10 @@ export async function runRollout(config, deps) {
       await sleep(POLL_INTERVAL_MS);
       const poll = await request(deps, config, 'GET', `${services}/${serviceId}`, [200]);
       if (!poll.ok) return fail('rollout-poll', poll.detail);
-      const { deployment, status: serviceStatus } = poll.data;
-      const polledPath = isObject(deployment) && isObject(deployment.external)
-        ? deployment.external.imagePath
-        : undefined;
-      if (typeof polledPath !== 'string') return fail('rollout-poll', 'body');
-      const status = isObject(serviceStatus) && isObject(serviceStatus.deployment)
-        ? serviceStatus.deployment.status
-        : undefined;
-      if (typeof status !== 'string') return fail('rollout-poll', 'body');
-      if (polledPath !== imagePath) return fail('rollout-poll', 'image');
+      const service = serviceState(poll.data);
+      if (service === null) return fail('rollout-poll', 'body');
+      if (service.imagePath !== imagePath) return fail('rollout-poll', 'image');
+      const status = service.status;
       const elapsed = readNow(deps) - t0;
       // An unexpected status string is never printed.
       if (DEPLOYMENT_STATUSES.includes(status)) out(deps, `rollout: ${status}, ${Math.floor(elapsed / 1000)} s`);
@@ -461,7 +471,9 @@ export async function runRollout(config, deps) {
   }
 }
 
-// What a failure says about the service: nothing changes before service-update.
+// What a failure line says after its detail, for the steps at or after a call that changes the
+// service: the image change, the resume, the pause or the restart. Every other step of a mode that
+// calls Northflank comes before any change, and ends '; service not changed'.
 const SUFFIXES = Object.freeze({
   'service-update': '; service may have changed',
   'service-resume': '; service changed',
@@ -478,9 +490,9 @@ const SUFFIXES = Object.freeze({
   'read-metrics': '; watch could not run',
 });
 
-// The summary and precheck steps change no service, so their failure lines have no suffix; nor
-// has the log watch's errors found, whose line names its ending itself.
-const SUMMARY_STEPS = Object.freeze([
+// The summary and precheck steps call no service, so their failure lines have no suffix; nor has
+// the log watch's errors found, whose line names its ending itself.
+const NO_SUFFIX_STEPS = Object.freeze([
   'summary-config',
   'summary',
   'summary-write',
@@ -492,7 +504,7 @@ const SUMMARY_STEPS = Object.freeze([
 function failureLine(step, detail) {
   if (step === 'error') return `${PREFIX}failed: error`;
   const suffix = detail === null ? '' : ` (${detail})`;
-  if (SUMMARY_STEPS.includes(step)) return `${PREFIX}failed: ${step}${suffix}`;
+  if (NO_SUFFIX_STEPS.includes(step)) return `${PREFIX}failed: ${step}${suffix}`;
   const service = Object.hasOwn(SUFFIXES, step) ? SUFFIXES[step] : '; service not changed';
   return `${PREFIX}failed: ${step}${suffix}${service}`;
 }
@@ -517,13 +529,21 @@ function report(deps, outcome) {
   }
 }
 
+// The error failure, reported through deps when they can print it.
+function reportError(deps) {
+  return report(isObject(deps) ? deps : {}, fail('error'));
+}
+
+// Whether deps is an object holding a function for each of a mode's names.
+function hasDeps(deps, names) {
+  return isObject(deps) && names.every((name) => typeof deps[name] === 'function');
+}
+
 // Mode deploy: config (C4), the read calls, the active-run refusal, the digest lines, the
 // migration run, then the image change, resume and rollout, in that order. Never rejects.
 export async function deploy(env, deps) {
   try {
-    if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
-      return report(isObject(deps) ? deps : {}, fail('error'));
-    }
+    if (!hasDeps(deps, DEPS)) return reportError(deps);
 
     const read = readConfig(env, 'deploy');
     if (!read.ok) return report(deps, fail('config', read.name));
@@ -547,7 +567,7 @@ export async function deploy(env, deps) {
     out(deps, 'deploy passed');
     return { ok: true, step: null, detail: null };
   } catch {
-    return report(isObject(deps) ? deps : {}, fail('error'));
+    return reportError(deps);
   }
 }
 
@@ -668,9 +688,8 @@ export function parseSmokeOutput(text, count) {
 // One env value checked by its rule: { value } when it holds, else { word: 'missing' } for a
 // required '' or { word: 'unreadable' }. Unset or undefined counts as ''.
 function readSummaryEnv(env, name, isValid, emptyIsValid = false) {
-  const raw = isObject(env) ? env[name] : undefined;
-  const value = raw === undefined ? '' : raw;
-  if (typeof value !== 'string') return { word: 'unreadable' };
+  const value = envValue(env, name);
+  if (value === null) return { word: 'unreadable' };
   if (value === '' && !emptyIsValid) return { word: 'missing' };
   return isValid(value) ? { value } : { word: 'unreadable' };
 }
@@ -707,9 +726,7 @@ const marked = (fact) => (Object.hasOwn(fact, 'value') ? `\`${fact.value}\`` : f
 // summary, then prints the final line. Never rejects.
 export async function summary(env, deps) {
   try {
-    if (!isObject(deps) || !SUMMARY_DEPS.every((name) => typeof deps[name] === 'function')) {
-      return report(isObject(deps) ? deps : {}, fail('error'));
-    }
+    if (!hasDeps(deps, SUMMARY_DEPS)) return reportError(deps);
 
     // The env, in C22's order. Each entry is [name, fact]; the first failing one is the detail.
     const checked = [];
@@ -876,7 +893,7 @@ export async function summary(env, deps) {
     out(deps, 'summary passed');
     return { ok: true, step: null, detail: null };
   } catch {
-    return report(isObject(deps) ? deps : {}, fail('error'));
+    return reportError(deps);
   }
 }
 
@@ -886,27 +903,17 @@ const PRECHECK_DEPS = Object.freeze(['out', 'err']);
 const SMOKE_CHECKS = Object.freeze(['basic', 'full']);
 const TOKEN_SET = Object.freeze(['true', 'false']);
 
-// One precheck env value as given: the string, '' when unset or undefined, or null when it is
-// not a string.
-function readPrecheckEnv(env, name) {
-  const raw = isObject(env) ? env[name] : undefined;
-  const value = raw === undefined ? '' : raw;
-  return typeof value === 'string' ? value : null;
-}
-
 // Mode smoke-precheck (C31 to C35): refuses checks full when no smoke token is set, before any
 // Northflank call, and never turns full into basic. Never rejects.
 export async function smokePrecheck(env, deps) {
   try {
-    if (!isObject(deps) || !PRECHECK_DEPS.every((name) => typeof deps[name] === 'function')) {
-      return report(isObject(deps) ? deps : {}, fail('error'));
-    }
+    if (!hasDeps(deps, PRECHECK_DEPS)) return reportError(deps);
 
-    const checks = readPrecheckEnv(env, 'SMOKE_CHECKS');
+    const checks = envValue(env, 'SMOKE_CHECKS');
     if (!SMOKE_CHECKS.includes(checks)) {
       return report(deps, fail('smoke-precheck-config', 'SMOKE_CHECKS'));
     }
-    const tokenSet = readPrecheckEnv(env, 'SMOKE_TOKEN_SET');
+    const tokenSet = envValue(env, 'SMOKE_TOKEN_SET');
     if (!TOKEN_SET.includes(tokenSet)) {
       return report(deps, fail('smoke-precheck-config', 'SMOKE_TOKEN_SET'));
     }
@@ -918,7 +925,7 @@ export async function smokePrecheck(env, deps) {
     out(deps, 'smoke precheck passed');
     return { ok: true, step: null, detail: null };
   } catch {
-    return report(isObject(deps) ? deps : {}, fail('error'));
+    return reportError(deps);
   }
 }
 
@@ -936,60 +943,30 @@ function isRepository(value) {
   return name !== '.' && name !== '..';
 }
 
-// The env names of mode rollback, in the order they are checked, each with its rule.
 const ROLLBACK_ENV = [
-  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
-  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
-  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
-  ['jobId', 'NORTHFLANK_JOB_ID', (v) => ID.test(v)],
+  ...NORTHFLANK_ENV,
+  JOB_ENV,
   ['repository', 'ROLLBACK_REPOSITORY', isRepository],
   ['version', 'ROLLBACK_VERSION', (v) => VERSION.test(v)],
   ['commit', 'ROLLBACK_COMMIT', (v) => COMMIT.test(v)],
   ['ghToken', 'GH_TOKEN', (v) => TOKEN.test(v)],
-  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+  API_URL_ENV,
 ];
 
-// The config of mode rollback from env, or the first env name that fails its rule. Values are
-// used as given, with no trimming. The image is made from the repository's owner, lower-cased, as
-// the build jobs make it; GH_TOKEN is checked but not kept.
+// The config of mode rollback from env, or the first env name that fails its rule. The image is
+// made from the repository's owner, lower-cased, as the build jobs make it; GH_TOKEN is checked but
+// not kept.
 export function readRollbackConfig(env) {
-  const config = {};
-  let name = ROLLBACK_ENV[0][1];
-  try {
-    for (const [key, envName, isValid] of ROLLBACK_ENV) {
-      name = envName;
-      const raw = isObject(env) ? env[envName] : undefined;
-      const value = raw === undefined ? '' : raw;
-      if (typeof value !== 'string' || !isValid(value)) return { ok: false, name };
-      config[key] = value;
-      if (key === 'repository') {
-        config.image = `ghcr.io/${value.slice(0, value.indexOf('/')).toLowerCase()}/media-mcp`;
-        if (!IMAGE.test(config.image)) return { ok: false, name };
-      }
-    }
-    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
-    const { token, projectId, serviceId, jobId, apiUrl, repository, image, version, commit } = config;
-    return { ok: true, config: { token, projectId, serviceId, jobId, apiUrl, repository, image, version, commit } };
-  } catch {
-    return { ok: false, name };
-  }
+  const read = readEnv(env, ROLLBACK_ENV);
+  if (!read.ok) return read;
+  const { token, projectId, serviceId, jobId, apiUrl, repository, version, commit } = read.values;
+  const image = `ghcr.io/${repository.slice(0, repository.indexOf('/')).toLowerCase()}/media-mcp`;
+  return { ok: true, config: { token, projectId, serviceId, jobId, apiUrl, repository, image, version, commit } };
 }
 
-// One registry GET, awaited, with no body. Returns { ok: true, response, status } for any status
-// from 100 to 599, else { ok: false, detail: 'network' }. The body is not read here.
+// One registry GET, with no body: send's answer.
 async function registryGet(deps, url, headers, redirect) {
-  const init = { method: 'GET', headers, redirect, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
-  let response;
-  let status;
-  try {
-    const fetchFn = deps.fetch;
-    response = await fetchFn(url, init);
-    status = response.status;
-  } catch {
-    return { ok: false, detail: 'network' };
-  }
-  if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
-  return { ok: true, response, status };
+  return send(deps, url, { method: 'GET', headers, redirect, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 }
 
 // The answer's bytes, read once: an ArrayBuffer of 1 to MAX_REGISTRY_BYTES bytes, or null.
@@ -1201,9 +1178,7 @@ export function ghEnv(env) {
 // No migration. Never rejects.
 export async function rollback(env, deps) {
   try {
-    if (!isObject(deps) || !ROLLBACK_DEPS.every((name) => typeof deps[name] === 'function')) {
-      return report(isObject(deps) ? deps : {}, fail('error'));
-    }
+    if (!hasDeps(deps, ROLLBACK_DEPS)) return reportError(deps);
 
     const read = readRollbackConfig(env);
     if (!read.ok) return report(deps, fail('config', read.name));
@@ -1234,7 +1209,7 @@ export async function rollback(env, deps) {
     out(deps, 'rollback passed');
     return { ok: true, step: null, detail: null };
   } catch {
-    return report(isObject(deps) ? deps : {}, fail('error'));
+    return reportError(deps);
   }
 }
 
@@ -1256,50 +1231,24 @@ function isOrigin(value, env) {
   return env[LOOPBACK_ALLOWANCE] === '1';
 }
 
-// The env names of mode pause, in the order they are checked, each with its rule.
-const PAUSE_ENV = [
-  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
-  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
-  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
-  ['origin', 'SERVICE_PUBLIC_ORIGIN', isOrigin],
-  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
-];
+// The origin's rule reads the test-only allowance from env, which readEnv passes it as context.
+const PAUSE_ENV = [...NORTHFLANK_ENV, ['origin', 'SERVICE_PUBLIC_ORIGIN', isOrigin], API_URL_ENV];
 
-// The config of mode pause from env, or the first env name that fails its rule. Values are used
-// as given, with no trimming.
+// The config of modes pause and restart from env, or the first env name that fails its rule.
 export function readPauseConfig(env) {
-  const config = {};
-  let name = PAUSE_ENV[0][1];
-  try {
-    for (const [key, envName, isValid] of PAUSE_ENV) {
-      name = envName;
-      const raw = isObject(env) ? env[envName] : undefined;
-      const value = raw === undefined ? '' : raw;
-      if (typeof value !== 'string' || !isValid(value, env)) return { ok: false, name };
-      config[key] = value;
-    }
-    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
-    const { token, projectId, serviceId, apiUrl, origin } = config;
-    return { ok: true, config: { token, projectId, serviceId, apiUrl, origin } };
-  } catch {
-    return { ok: false, name };
-  }
+  const read = readEnv(env, PAUSE_ENV, env);
+  if (!read.ok) return read;
+  const { token, projectId, serviceId, apiUrl, origin } = read.values;
+  return { ok: true, config: { token, projectId, serviceId, apiUrl, origin } };
 }
 
-// One GET of /healthz (C51), or of /readyz (C63), with no header and no token. Only the answer's
-// status is read: up only on the number 200, down on anything else, a failure or a timeout included.
-async function healthz(deps, url) {
+// One GET of the public /healthz (C51) or /readyz (C63), with no header and no token. Only the
+// answer's status is read: up only on 200, down on anything else, a failure or a timeout included.
+async function getPublic(deps, url) {
   const init = { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(HEALTHZ_TIMEOUT_MS) };
-  let status;
-  try {
-    const fetchFn = deps.fetch;
-    const response = await fetchFn(url, init);
-    status = response.status;
-  } catch {
-    status = undefined;
-  }
-  const valid = Number.isInteger(status) && status >= 100 && status <= 599;
-  return { up: status === 200, shown: valid ? `HTTP ${status}` : 'no answer' };
+  const sent = await send(deps, url, init);
+  if (!sent.ok) return { up: false, shown: 'no answer' };
+  return { up: sent.status === 200, shown: `HTTP ${sent.status}` };
 }
 
 // The checks after the pause answer (C52): passes once HEALTHZ_STOPPED_IN_A_ROW checks in a row,
@@ -1313,7 +1262,7 @@ export async function waitForHealthzToStop(config, deps) {
     let inARow = 0;
     for (let n = 1; n <= MAX_HEALTHZ_CHECKS; n += 1) {
       if (n > 1) await sleep(HEALTHZ_INTERVAL_MS);
-      const answer = await healthz(deps, url);
+      const answer = await getPublic(deps, url);
       const elapsed = readNow(deps) - t0;
       out(deps, `healthz: ${answer.shown}, ${Math.floor(elapsed / 1000)} s`);
       inARow = answer.up ? 0 : inARow + 1;
@@ -1334,16 +1283,14 @@ export async function waitForHealthzToStop(config, deps) {
 // field, and no other Northflank call is made. Never rejects.
 export async function pause(env, deps) {
   try {
-    if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
-      return report(isObject(deps) ? deps : {}, fail('error'));
-    }
+    if (!hasDeps(deps, DEPS)) return reportError(deps);
 
     const read = readPauseConfig(env);
     if (!read.ok) return report(deps, fail('config', read.name));
     const config = read.config;
 
     // Evidence only: it never changes the result.
-    const probe = await healthz(deps, config.origin + HEALTHZ_PATH);
+    const probe = await getPublic(deps, config.origin + HEALTHZ_PATH);
     out(deps, `healthz before pause: ${probe.shown}`);
 
     const { apiUrl, projectId, serviceId } = config;
@@ -1358,7 +1305,7 @@ export async function pause(env, deps) {
     out(deps, 'pause passed');
     return { ok: true, step: null, detail: null };
   } catch {
-    return report(isObject(deps) ? deps : {}, fail('error'));
+    return reportError(deps);
   }
 }
 
@@ -1366,19 +1313,6 @@ export async function pause(env, deps) {
 
 // The image the service runs: C6's rule, with any lower-case owner, since restart has no DEPLOY_IMAGE.
 const IMAGE_PATH = /^ghcr\.io\/[a-z0-9][a-z0-9-]{0,38}\/media-mcp@sha256:[0-9a-f]{64}$/;
-
-// The service's imagePath and deployment status from a polled answer, or null when either is not
-// a string.
-function polledService(data) {
-  const imagePath = isObject(data.deployment) && isObject(data.deployment.external)
-    ? data.deployment.external.imagePath
-    : undefined;
-  const status = isObject(data.status) && isObject(data.status.deployment)
-    ? data.status.deployment.status
-    : undefined;
-  if (typeof imagePath !== 'string' || typeof status !== 'string') return null;
-  return { imagePath, status };
-}
 
 // The rounds after the restart answer (C61): every POLL_INTERVAL_MS, reads the service; fails when
 // its image changed; asks /readyz only in a round whose deployment is COMPLETED, and passes on its
@@ -1396,7 +1330,7 @@ export async function waitForRestart(config, imagePath, deps) {
       await sleep(POLL_INTERVAL_MS);
       const poll = await request(deps, config, 'GET', serviceUrl, [200]);
       if (!poll.ok) return fail('restart-poll', poll.detail);
-      const service = polledService(poll.data);
+      const service = serviceState(poll.data);
       if (service === null) return fail('restart-poll', 'body');
       // Another change is under way: neither its COMPLETED nor /readyz proves this restart.
       if (service.imagePath !== imagePath) return fail('restart-poll', 'image');
@@ -1409,7 +1343,7 @@ export async function waitForRestart(config, imagePath, deps) {
       if (status === 'COMPLETED') {
         // While the rollout is under way an old container may still answer ready, so /readyz is
         // asked only here.
-        const answer = await healthz(deps, readyzUrl);
+        const answer = await getPublic(deps, readyzUrl);
         elapsed = readNow(deps) - t0;
         out(deps, `readyz: ${answer.shown}, ${Math.floor(elapsed / 1000)} s`);
         if (answer.up) {
@@ -1431,9 +1365,7 @@ export async function waitForRestart(config, imagePath, deps) {
 // COMPLETED, the restart call, then the rounds. No other Northflank call is made. Never rejects.
 export async function restart(env, deps) {
   try {
-    if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
-      return report(isObject(deps) ? deps : {}, fail('error'));
-    }
+    if (!hasDeps(deps, DEPS)) return reportError(deps);
 
     const read = readPauseConfig(env);
     if (!read.ok) return report(deps, fail('config', read.name));
@@ -1443,16 +1375,9 @@ export async function restart(env, deps) {
     const serviceUrl = `${apiUrl}/projects/${projectId}/services/${serviceId}`;
     const service = await request(deps, config, 'GET', serviceUrl, [200]);
     if (!service.ok) return report(deps, fail('read-service', service.detail));
-    const data = service.data;
-    const imagePath = isObject(data.deployment) && isObject(data.deployment.external)
-      ? data.deployment.external.imagePath
-      : undefined;
-    if (typeof imagePath !== 'string') return report(deps, fail('read-service', 'body'));
-    const status = isObject(data.status) && isObject(data.status.deployment)
-      ? data.status.deployment.status
-      : undefined;
-    if (!DEPLOYMENT_STATUSES.includes(status)) return report(deps, fail('read-service', 'body'));
-    if (!IMAGE_PATH.test(imagePath)) return report(deps, fail('read-service', 'image'));
+    const current = readService(service.data, (path) => IMAGE_PATH.test(path));
+    if (current.detail) return report(deps, fail('read-service', current.detail));
+    const { imagePath, status } = current;
     out(deps, `read service: HTTP ${service.status}, deployment ${status}`);
 
     // A rollout already under way, or a failed one, is not restarted.
@@ -1470,7 +1395,7 @@ export async function restart(env, deps) {
     out(deps, 'restart passed');
     return { ok: true, step: null, detail: null };
   } catch {
-    return report(isObject(deps) ? deps : {}, fail('error'));
+    return reportError(deps);
   }
 }
 
@@ -1498,35 +1423,20 @@ function isoMs(value) {
   return ms;
 }
 
-// The env names of mode logs, in the order they are checked, each with its rule. now is the run's
-// start: since may not be after it.
+// now, the run's start, is readEnv's context: since may not be after it.
 const LOGS_ENV = [
-  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
-  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
-  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
+  ...NORTHFLANK_ENV,
   ['since', 'LOGS_SINCE', (v, now) => isValidTime(v) && isoMs(v) <= now],
-  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+  API_URL_ENV,
 ];
 
-// The config of mode logs from env, or the first env name that fails its rule. Values are used as
-// given, with no trimming; since is kept only as its instant.
+// The config of mode logs from env, or the first env name that fails its rule. since is kept only
+// as its instant.
 export function readLogsConfig(env, now) {
-  const config = {};
-  let name = LOGS_ENV[0][1];
-  try {
-    for (const [key, envName, isValid] of LOGS_ENV) {
-      name = envName;
-      const raw = isObject(env) ? env[envName] : undefined;
-      const value = raw === undefined ? '' : raw;
-      if (typeof value !== 'string' || !isValid(value, now)) return { ok: false, name };
-      config[key] = value;
-    }
-    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
-    const { token, projectId, serviceId, apiUrl } = config;
-    return { ok: true, config: { token, projectId, serviceId, apiUrl, sinceMs: isoMs(config.since) } };
-  } catch {
-    return { ok: false, name };
-  }
+  const read = readEnv(env, LOGS_ENV, now);
+  if (!read.ok) return read;
+  const { token, projectId, serviceId, apiUrl, since } = read.values;
+  return { ok: true, config: { token, projectId, serviceId, apiUrl, sinceMs: isoMs(since) } };
 }
 
 // The step summary's path (C22's rule), or null. It never fails the run.
@@ -1667,9 +1577,7 @@ export async function logs(env, deps) {
     return { ok: false, step: outcome.step, detail: outcome.detail, ending, summaryWritten };
   };
   try {
-    if (!isObject(deps) || !LOGS_DEPS.every((name) => typeof deps[name] === 'function')) {
-      return result(report(isObject(deps) ? deps : {}, fail('error')));
-    }
+    if (!hasDeps(deps, LOGS_DEPS)) return result(reportError(deps));
 
     const summaryPath = readSummaryPath(env);
     const t0 = readNow(deps);
@@ -1748,7 +1656,7 @@ export async function logs(env, deps) {
     return await finish({ ok: true });
   } catch {
     // A throw means the run's own state cannot be trusted to describe: no append.
-    return result(report(isObject(deps) ? deps : {}, fail('error')));
+    return result(reportError(deps));
   }
 }
 
@@ -1773,6 +1681,9 @@ export async function main(argv, env, deps) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const errorLine = `${PREFIX}failed: error\n`;
+  // A child's exit status: 0, its exit code, or 1 when it has none (a timeout, a signal, no such
+  // program).
+  const exitStatus = (error) => (error ? (Number.isInteger(error.code) ? error.code : 1) : 0);
   const realDeps = {
     fetch: globalThis.fetch,
     now: () => Date.now(),
@@ -1788,11 +1699,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
           'git',
           args,
           { encoding: 'utf8', maxBuffer: MAX_INPUT_CHARS, timeout: 30000, windowsHide: true },
-          (error, stdout) =>
-            resolve({
-              status: error ? (Number.isInteger(error.code) ? error.code : 1) : 0,
-              stdout: typeof stdout === 'string' ? stdout : '',
-            }),
+          (error, stdout) => resolve({ status: exitStatus(error), stdout: typeof stdout === 'string' ? stdout : '' }),
         ),
       ),
     // No shell; gh's output is never read, and its environment holds no NORTHFLANK_ name.
@@ -1808,7 +1715,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             windowsHide: true,
             env: ghEnv(process.env),
           },
-          (error) => resolve({ status: error ? (Number.isInteger(error.code) ? error.code : 1) : 0 }),
+          (error) => resolve({ status: exitStatus(error) }),
         ),
       ),
   };
