@@ -40,7 +40,8 @@ Read "What the Rigor Level means here" in `docs/project/project-choices.md` and 
 
 ## Rules
 
-- Create and edit test files under `shared/tests/`, and the Proof Walk where your brief says, only. Apart from those, you may write a mutation list outside the repository and the scratch copies the mutation runner and the Proof Walk make. If a test you add fails on the real code, you found a bug: leave the test in place, mark it clearly in your report, and do not fix the source. The Team lead has it fixed.
+- Create and edit test files under `shared/tests/`, and the Proof Walk where your brief says, only. Apart from those, you may write a mutation list in your own folder (next rule) and the scratch copies the mutation runner and the Proof Walk make. If a test you add fails on the real code, you found a bug: leave the test in place, mark it clearly in your report, and do not fix the source. The Team lead has it fixed.
+- Keep your throwaway files (scripts, samples, stand-ins, probes, your mutation list) in a folder of your own, `<scratch>/edge-case-tester-<id>/`, where `<id>` is the Milestone's or Task's ID from your brief, inside the session's scratch folder, or the temp directory when there is none: never in the scratch folder's root or the worktree. Open, list the contents of, run, overwrite or delete no scratch file you did not create. Remove your folder before you report, or name it in your report. "Throwaway files" in `docs/CONVENTIONS.md` gives the reason.
 - Use fixtures, fake providers and mocked provider calls only. Never call OpenRouter or any paid or external service. Never print or store a credential.
 - Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
 - Do not commit, update backlog entries, or run `pnpm run smoke:compose`, unless your brief says to.

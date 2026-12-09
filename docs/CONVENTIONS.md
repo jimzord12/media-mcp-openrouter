@@ -44,6 +44,15 @@ In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and
 - **Removed in Cleanup at the latest:** `git worktree remove <path>`, then `git worktree prune`, then `git branch -D <branch>`.
 - **From [Harden](../jz-software-factory/phases/delivery.md#harden) on,** agents work in the Team lead's worktree, one writer at a time.
 
+## Throwaway files
+
+Throwaway files are what an agent writes to try something and does not hand over: scripts, samples, stand-ins and probes. Agents that run at the same time can share one scratch folder, as the agents of a Claude Code cloud session do ([In a cloud session](project/claude-code.md#in-a-cloud-session)). In [Build](../jz-software-factory/phases/delivery.md#build) the Implementer never sees the tests and the Tester never sees the code, and their worktrees keep them apart; a shared scratch folder would let either read the other's file, or overwrite and delete one that has the same name.
+
+- **A folder of its own.** An agent keeps its throwaway files in `<scratch>/<role>-<id>/`, for example `<scratch>/tester-TASK-7.2/`. `<scratch>` is the session's scratch folder, or the system's temp directory when the session has none; `<role>` is the agent's profile name; `<id>` is the backlog ID of the Task, or of the Milestone, its brief names. Never in the scratch folder's root, and never in a worktree or the checkout. When its brief names another folder, it uses that one.
+- **Only its own files.** It opens, lists the contents of, runs, overwrites and deletes no file in a scratch folder or a temp directory that it did not create. It cleans up by removing its own folder, never by a wildcard over a shared one.
+- **Gone before it reports.** It removes its folder before it reports, or names the folder in its report when it leaves something there for the Team lead.
+- **Not throwaway files:** the mutation runner's scratch copies, whose place and removal "Mutation checks" in `.claude/agents/reviewer.md` gives, and what a brief tells the agent to keep, such as the Proof Walk.
+
 ## Commands that are easy to get wrong
 
 - **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).
