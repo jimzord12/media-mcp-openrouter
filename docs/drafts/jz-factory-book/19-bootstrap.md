@@ -2,7 +2,7 @@
 chapter: 19
 title: "Bootstrap: from this repository to slice 1"
 status: draft
-decisions: [D27, D28]
+decisions: [D27, D28, D29]
 updated: 2026-12-09
 ---
 
@@ -38,7 +38,7 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
 
 **Done when** the path runs twice in a row from the owner's phone on mobile data, and survives a reboot. It passes the blueprint's gates G0 to G5 and G7 (hardware, OS, image, isolation, subscription login, Herdr, phone). Gates G6 and G8 to G11 (caches, CI budget, durability drills, load, operations) wait for the slices that need them.
 
-**Timebox: one week.** Infrastructure is where a solo project can lose a month to polishing a runbook. If the week runs out, the owner and the co-founder decide what failed and whether the design changes; the slice does not quietly grow.
+**Two budgets, whichever runs out first (D29):** about 12 hours of the owner's own time, and about one weekly allowance of the engine's plan in agent usage. Both are starting guesses, not measurements. A small table, one row per working session (date, the owner's hours, the share of the allowance used), tracks them. A calendar week would be a poor measure, because the owner's hours vary from week to week; and agent usage alone would miss the hands-on work (flashing the card, Tailscale on the phone, logging Claude Code in inside a container), which is where infrastructure eats evenings. When a budget runs out, the owner and the co-founder look at which gate failed and decide whether the design changes; the slice does not quietly grow.
 
 **Not thrown away.** The HQ stub, the worker image, the firewall rules and the event export become the starting points of slices 2 and 3.
 

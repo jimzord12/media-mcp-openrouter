@@ -97,4 +97,6 @@ One section per decision, in the order taken. A later section wins over an earli
 ### S9. Slice 0's budget unit (pending)
 
 - **Owner's point:** a calendar timebox is a poor measure, because the owner's hours vary from week to week; measure in tokens instead.
-- **Session's view:** pending the owner's answer to a two-part budget (owner hours plus agent usage).
+- **Options:** A, two budgets (about 12 owner hours and about one weekly allowance of agent usage), whichever runs out first; B, agent usage only; C, owner hours only.
+- **Chosen:** A, by the owner (book D29).
+- **Why:** owner hours vary week to week, so a calendar week misleads; agent usage alone misses the hands-on infrastructure work, where the real risk of polishing lies; on a subscription, the visible measure is the share of the weekly allowance, not exact tokens.

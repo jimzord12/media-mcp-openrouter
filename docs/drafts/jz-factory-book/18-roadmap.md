@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D25, D28]
+decisions: [D25, D28, D29]
 updated: 2026-12-09
 ---
 
@@ -26,7 +26,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 
 | # | Slice | Demo at the end ("done when") | Size |
 |---|---|---|---|
-| 0 | **Tracer bullet through the Pi infrastructure** (chapter 19; D28) | From the phone, HQ starts a container whose Claude Code agent commits to a scratch repository; CI runs; the phone sees it live; it survives a reboot | S, timeboxed to a week |
+| 0 | **Tracer bullet through the Pi infrastructure** (chapter 19; D28) | From the phone, HQ starts a container whose Claude Code agent commits to a scratch repository; CI runs; the phone sees it live; it survives a reboot | S, within two budgets: ~12 owner hours and ~1 weekly allowance of agent usage (D29) |
 | 1 | **Golden-path template and `jzf init` (environment check, questions, repository from the template)** | One command creates a repository that deploys a "hello" app to Vercel with Neon: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in, CI green | M |
 | 2 | **Event log and HQ core** (event format, `jzf step start` and `finish`, the one commit path, the libSQL projection, states and guards, rebuild from Git) | A hand-run, three-Step flow; `jzf status` shows the right state after killing HQ and restarting it | M |
 | 3 | **Herdr adapter, watchdog and clock** (agents as panes, observed states, silent detection, waking after a usage limit or a reboot) | A Manager starts a Team lead in a pane, which starts an Implementer in another; one is killed and resumed; a faked usage limit pauses and wakes them | M |
