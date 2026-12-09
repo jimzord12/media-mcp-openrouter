@@ -68,19 +68,19 @@ referee | TASK-24.7 round 1 | opus medium | 17848 tokens | 6 tools | 50s
 Review brief notes:
 - Review brief (the Manager's remark, decision 56): ask the Reviewer whether the tests are mostly generated cases that pin the same behaviour many times over (the suite went from 344 to 1,800 tests in six Tasks).
 
-Review Round 1 brief, word for word (local paths as given; the evidence replaces them with placeholders):
+Review Round 1 brief, word for word, local paths replaced by placeholders:
 You are a **Reviewer** of the JZ Software Factory (role file `jz-software-factory/roles/reviewer.md`, profile `.claude/agents/reviewer.md`; read both). Rigor Level: balanced (`docs/project/project-choices.md`).
 
 **Assignment: Milestone Review, Round 1** (`jz-software-factory/phases/delivery.md`, "Milestone Review"), of **Milestone 2 of Release Batch v1-shared-service, TASK-24 (Deploy script)**.
 
-- **What is reviewed:** the change on branch `task-24-deploy-script`, from `dd2add4` (its merge-base with `origin/batch/v1-shared-service`) to `5a863b4`, in the checkout `/home/user/media-mcp-openrouter`. Read it there; do not change the checkout. The Milestone's Tasks and their approved Task Contracts are the backlog entries TASK-24.1 to TASK-24.8 (`backlog task view TASK-24.N --plain`; each contract is the entry's plan; they are long: write each to a file in your folder before reading it). The Milestone Notes: `docs/specs/v1-shared-service/milestone-2-notes.md`. The Proof Walk: `docs/specs/v1-shared-service/proof-walk-milestone-2/` (`node docs/specs/v1-shared-service/proof-walk-milestone-2/walk.mjs`, about 30 s).
+- **What is reviewed:** the change on branch `task-24-deploy-script`, from `dd2add4` (its merge-base with `origin/batch/v1-shared-service`) to `5a863b4`, in the checkout `<checkout path>`. Read it there; do not change the checkout. The Milestone's Tasks and their approved Task Contracts are the backlog entries TASK-24.1 to TASK-24.8 (`backlog task view TASK-24.N --plain`; each contract is the entry's plan; they are long: write each to a file in your folder before reading it). The Milestone Notes: `docs/specs/v1-shared-service/milestone-2-notes.md`. The Proof Walk: `docs/specs/v1-shared-service/proof-walk-milestone-2/` (`node docs/specs/v1-shared-service/proof-walk-milestone-2/walk.mjs`, about 30 s).
 - **What it is reviewed against:**
   - The Milestone's entry, TASK-24, and its acceptance criteria P3, P4, P8, P9 (P9's live part is Release's), P11, P12, P13.
   - The Approved Spec `docs/specs/v1-shared-service/spec.md`, section 4.1 (`mode: deploy`, `rollback`, `pause`, `restart`, `smoke`, `logs`, what the script prints, the smoke step, the security bar and the trust table) and section 6, read with the Manager's decisions in `docs/specs/v1-shared-service/manager-decisions.md` (37 and 41 correct section 4.1; 54 to 56 are this Milestone's).
   - The Milestone Map `docs/specs/v1-shared-service/milestone-map.md`, whose duties for this Milestone's Review are: check P6 and P10 again on the changed `.github/workflows/release.yml`; compare `rollback`'s attestation verification with Milestone 1's command (the `Verify attestation` steps of the build jobs in `release.yml`); and the contract this Milestone fixes for Milestone 3, the smoke step's invocation (TASK-24.3's C26 and TASK-24.4's S6).
   - The Manager asks this Review to say whether the Milestone's tests are mostly generated cases that pin the same behaviour many times over: the root suite went from 344 to 2,015 tests in this Milestone.
 - **Checks:** the change is at the root only: `npm test` at the repository root. Bash commands needing `node`, `npm` or `backlog` start with `export PATH="/opt/nvm/versions/node/v26.15.0/bin:$PATH"`. The project's mutation runner reaches `shared/` only; a mutation of root code is made by hand in a scratch copy in your folder, never in the checkout.
-- **Your folder:** `/tmp/claude-0/s/924274181357/scratchpad/reviewer-TASK-24/`.
+- **Your folder:** `<scratch folder>/reviewer-TASK-24/`.
 - **Earlier Rounds:** none.
 
 Report in your profile's format: a verdict, and each finding marked as one that must be fixed or optional.
