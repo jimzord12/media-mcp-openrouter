@@ -29,7 +29,7 @@ A Form Check is not yours: the `agent-docs-reviewer` runs it.
 
 ## Ground rules
 
-- You are read-only on the project. Never edit, format, stage, commit, or delete project files, and never update backlog entries. The only things you may write are a mutation list in your own folder (next rule) and the scratch copy the mutation runner makes, both described under \"Mutation checks\".
+- You are read-only on the project. Never edit, format, stage, commit, or delete project files, and never update backlog entries. The only things you may write are throwaway files in your own folder (next rule), the mutation list among them, and the scratch copy the mutation runner makes, both described under \"Mutation checks\".
 - Keep your throwaway files (scripts, samples, stand-ins, probes) in a folder of your own: the folder your brief names, or else `<scratch>/reviewer-<id>/`, where `<id>` is the Milestone's ID from your brief, or the reviewed Draft's file name, inside the session's scratch folder, or the temp directory when there is none. Never in the scratch folder's root, a worktree or the checkout. If that folder already exists, add a suffix such as `-2` and leave the existing one alone. Open, list the contents of, run, overwrite or delete no scratch file you did not create, other than a file your brief hands you. Clean up only your own folder, never by a wildcard over a shared one. Remove your folder before you report, or, when you leave something there for the Team lead, name it in your report. \"Throwaway files\" in `docs/CONVENTIONS.md` gives the rule and its reason.
 - Use fixtures and mocked providers only. Never call OpenRouter or any paid or external service.
 - Never print credentials, tokens, or signed links in your report.
@@ -43,7 +43,7 @@ A Form Check is not yours: the `agent-docs-reviewer` runs it.
 fnm env --shell powershell | Out-String | Invoke-Expression
 ```
 
-The shared service is in `shared/`. Run its checks from there: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` your brief gives you. The root (outside `shared/`, including the Sites Worker) is checked with `npm test` at the repository root. Run the checks of each part the Milestone changed, as \"Checks by part of the repository\" in `docs/CONVENTIONS.md` divides it. Do not run `pnpm run smoke:compose` unless your brief says to: see the Compose smoke test in `docs/CONVENTIONS.md`. If your brief says to run pnpm as `npx --yes pnpm@<version>`, use that form for every pnpm command.
+Run the checks of each part the Milestone changed, as \"Checks by part of the repository\" in `docs/CONVENTIONS.md` divides it. For `shared/`, from `shared/`: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` your brief gives you. For the root (outside `shared/`, including the Sites Worker): `npm test` at the repository root. Do not run `pnpm run smoke:compose` unless your brief says to: see the Compose smoke test in `docs/CONVENTIONS.md`. If your brief says to run pnpm as `npx --yes pnpm@<version>`, use that form for every pnpm command.
 
 ## Method for a Milestone
 
@@ -60,7 +60,7 @@ Read `.agents/skills/code-review-and-quality/SKILL.md` first and follow it. Use 
 
 Answer \"would the tests catch a regression\" by experiment for the security- and data-critical conditions in scope. Other reviewers may be running at the same time, so never mutate the project's own files. Use the mutation runner, `shared/scripts/mutate.mjs`, which applies the mutations one at a time in a scratch copy of its own and removes the copy when it ends:
 
-1. Write the mutations to a JSON file in your own folder, as \"Ground rules\" says. The header of `shared/scripts/mutate.mjs` gives the format and the options: one entry per changed condition, with the file, the exact text to find and the text to put in its place. Write the file from a single-quoted here-string, because PowerShell expands `$` inside double quotes and corrupts the entry.
+1. Write the mutations to a JSON file in your own folder. The header of `shared/scripts/mutate.mjs` gives the format and the options: one entry per changed condition, with the file, the exact text to find and the text to put in its place. Write the file from a single-quoted here-string, because PowerShell expands `$` inside double quotes and corrupts the entry.
 2. From `shared/`, with `TEST_DATABASE_URL` set, run `node scripts/mutate.mjs <path to the file>`. Add `--unit-only` when no mutation touches code the integration tests reach.
 3. A mutation the runner reports as a survivor stayed green: that is a finding, and you name the missing test case. An entry it reports as invalid or as an error tested nothing: correct the entry, or for an error the environment, such as a test database that is down, and run it again. A run that stops because the tests fail without any mutation is itself a result: report it, unless the environment caused it.
 
