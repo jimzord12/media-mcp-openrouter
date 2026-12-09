@@ -4,7 +4,7 @@ title: pause takes the service offline and passes only once /healthz stops answe
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:02:32Z'
+updated_date: '2026-12-09T15:16:58Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -29,7 +29,7 @@ Way: Contract First. Way Signals: 1 yes (extends the script interface and the wo
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-TASK CONTRACT (TASK-24.6, mode pause and release.yml's pause job), approved by the Team lead on 2026-12-09, its job-name criterion pending the Manager
+TASK CONTRACT (TASK-24.6, mode pause and release.yml's pause job), approved by the Team lead on 2026-12-09
 
 This contract has three parts:
 - Part A: the new `pause` job of `release.yml`, and what `operate` keeps (U1 to U6).
@@ -418,6 +418,9 @@ I checked the list: with U2's job spliced into a copy of `release.yml`, today's 
   - Tests: `tests/release-workflow.test.mjs`'s U1 to U5 and the amended C5, C14a, C14b, C14e, D1, D2, D3, D5, D10, D11, S7, S11; `tests/northflank-deploy.test.mjs`'s no-leak assertion over every case (markers in every body, ID, the origin and the never-read names), the recording answers, and the command-line cases.
 
 Team lead's notes on approval: decision 3 (the /healthz probe before the pause, printed only) is kept: it makes a wrong origin secret visible in the log and changes no result. The runbook (Milestone 3) should tell the Release Engineer to read that line. Criterion 3's wording ("the operate job") is sent to the Manager for the rewording "its own job"; Blind Test Writing starts after the Manager's answer.
+
+**Clarification by the Team lead, 2026-12-09, after Blind Test Writing:**
+- A12 (C48, C50): `waitForHealthzToStop(config, deps)` reads its own `t0 = deps.now()` at its start; `pause` calls it right after printing the pause line, so that is the `t0` C50 names. No clock read comes before the pause line.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
