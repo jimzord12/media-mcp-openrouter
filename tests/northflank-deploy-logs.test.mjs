@@ -1026,6 +1026,15 @@ test('C73/C77 isErrorLine: these lines are error lines', async () => {
   }
 });
 
+// Edge-case Search (Harden): JSON reads 1e999 as Infinity, a level no pino line has. A level that cannot
+// be read counts as an error line, so an infinite level, either sign, is one.
+test('Harden isErrorLine: a numeric level that parses to Infinity or -Infinity is an error line', async () => {
+  const m = await load();
+  for (const log of ['{"level":1e999}', '{"level":-1e999}', 'stdout F {"level":1e999}']) {
+    assert.equal(m.isErrorLine(log), true, JSON.stringify(log));
+  }
+});
+
 // --- C69 / C77. Config --------------------------------------------------------------------------------------
 
 for (const name of ['NORTHFLANK_API_TOKEN', 'NORTHFLANK_PROJECT_ID', 'NORTHFLANK_SERVICE_ID', 'LOGS_SINCE']) {
