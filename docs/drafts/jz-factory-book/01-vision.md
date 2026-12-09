@@ -35,7 +35,7 @@ flowchart LR
 
 1. The user has an idea (greenfield) or an existing project (brownfield), and installs the package, globally or in the repo.
 2. `init` checks that Claude Code (Codex after version 1) is installed, asks typical questions (greenfield or not, rigor, the user's technical level), and starts an interactive agent session.
-3. The agent loads the factory's context and interviews the user until it understands the project. About 15 questions; more for a larger or stricter project.
+3. The agent loads the factory's context and interviews the user until it understands the project. About 15 questions; more for a larger ambition.
 4. It lists, up front, everything only the user can do: create an account on a service, install and log in to a CLI, add a payment method.
 5. Then it works through to the end. It stops only for a Blocker Decision.
 

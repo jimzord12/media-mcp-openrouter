@@ -30,6 +30,9 @@ Three sources feed HQ, near real time:
 | Herdr socket events | Each agent's state: working, blocked, done | Observed |
 | `jzf` calls | Step started or finished, verdicts, decisions | Claimed |
 | Engine hooks (optional) | Each tool call | Observed |
+| The engine's usage record, read by `jzf step finish` (Claude Code's session transcript) | Tokens per Step, priced at the API-equivalent rate | Observed |
+
+**Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, the cost tiles of chapter 17 and the budget cap of chapter 8. When the cap is reached, HQ's guard refuses `jzf step start`; it decides nothing, and the Manager brings the Blocker Decision to the user.
 
 An agent with a shell could still fake a `jzf` call. Observed signals cross-check claims, and HQ flags a mismatch.
 

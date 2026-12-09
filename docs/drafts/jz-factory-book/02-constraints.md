@@ -32,7 +32,7 @@ Without fixed constraints, every design question reopens every other one. These 
 
 ## Example
 
-The owner sets up a Pi 5 once: Node, Herdr, Claude Code, Tailscale, the factory package (Codex joins after version 1). From then on, they start a Release Batch from their phone over SSH and watch it in the Web App.
+The owner sets up a Pi 5 once: Node, Herdr, Claude Code, Tailscale, the factory package (Codex joins after version 1). From then on, they start a project from their phone over SSH and watch it in the Web App.
 
 ## For visuals
 

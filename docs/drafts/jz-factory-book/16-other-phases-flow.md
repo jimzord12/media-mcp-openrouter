@@ -20,9 +20,9 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Init** | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: the six of chapter 8; it then creates the project's Herdr Workspace) → ⚙️ Repository from the project template | A machine that cannot run the factory |
+| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, Git, `gh`, Herdr, a logged-in engine) → 👤 Init Questions (`jzf init`: the six of chapter 8; it then creates the project's Herdr Workspace) → ⚙️ Repository from the project template | A machine that cannot run the factory |
 | **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
-| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 👤 Brief Approval | A brief that misreads the interview |
+| **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 🧑 Brief Fixes (Interviewer) → 👤 Brief Approval | A brief that misreads the interview |
 | **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
 
 Interview Rounds make a long sitting safe: a crash loses one topic, and the user can stop and resume later.
@@ -32,7 +32,7 @@ Interview Rounds make a long sitting safe: a crash loses one topic, and the user
 | Stage | Steps | Catches |
 |---|---|---|
 | **Spec** | 🧑 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🧑 Spec Review, per Round (a fresh Reviewer the Architect starts) → 🧑 Spec Fixes → 🧑 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
-| **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → ⚙️ Map Check (every spec section belongs to a Milestone; size limits) → 🧑 Map Review (a fresh Reviewer the Architect starts) → 🧑 Map Examination and approval (Manager) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
+| **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → ⚙️ Map Check (every spec section belongs to a Milestone; size limits) → 🧑 Map Review, per Round (a fresh Reviewer the Architect starts) → 🧑 Map Fixes → 🧑 Map Examination and approval (Manager) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
 
 New Work Requests come through Discovery (a short one, for the user's product view) and then enter these Stages as a change to the spec. `jzf next` runs that path: it starts the Interviewer when Work Requests wait, then the Architect, then the next batch's Manager, which examines and approves the changed spec and map.
 
@@ -41,8 +41,8 @@ New Work Requests come through Discovery (a short one, for the user's product vi
 | Stage | Steps | Catches |
 |---|---|---|
 | **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) → 👤 Deploy Approval, **Strict mode only** | Configuration that works in previews and fails in production |
-| **Deploy** | ⚙️ Merge and Tag (the batch's branch into `main`, where each Milestone's branch was merged into the batch's branch; the tag marks the release) → ⚙️ Deploy → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
-| **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) | |
+| **Deploy** | ⚙️ Merge and Tag (the batch's branch into `main`, which Vercel's Git integration deploys, where each Milestone's branch was merged into the batch's branch; the tag marks the release) → ⚙️ Deploy (waits for that Vercel deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
+| **Close** | ⚙️ Release Report and demo pictures (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) → ⚙️ Next Batch (`jzf next` starts the next planned batch's Manager; when none is planned, the run waits for the user's comments and Work Requests) | |
 
 Rollback is the golden path's standard, written once in the Provider Notes, not a plan per Release: migrations are forward-only and backward-compatible (Drizzle Kit writes no down migrations), so Vercel's instant rollback to the previous deploy is safe; for damaged data, Neon's point-in-time restore. A failed rollback is a Blocker Decision.
 

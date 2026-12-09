@@ -33,7 +33,7 @@ flowchart TB
 | # | Component | Lives | Responsible for |
 |---|---|---|---|
 | 1 | Software Product | Its own Git repository | The product's code, plus a `.factory/` folder: the project's choices, the engine config, the event log |
-| 2 | Factory package (npm) | Installed globally or in the repo | The **Playbook** (roles, flow, predefined options, prompts), the `jzf` CLI, Factory HQ, the Web App |
+| 2 | Factory package (npm) | Installed globally or in the repo | The **Playbook** (roles, flow, predefined options, prompts), the project template, the `jzf` CLI, Factory HQ, the Web App |
 | 3 | Factory HQ | One process next to Herdr | The factory's state, transitions and data; guards on transitions; the live event stream; serves the Web App |
 | 4 | Harness | Herdr server + Claude Code (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
 | 5 | Web App | Served by HQ, opened in any browser | Showing everything at a glance, live |

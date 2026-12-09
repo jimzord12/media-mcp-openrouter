@@ -3,11 +3,12 @@ chapter: 17
 title: The Web App
 status: agreed
 decisions: [D24]
-mockup: https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk
 updated: 2026-12-09
 ---
 
 # 17. The Web App
+
+Mockup: https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk
 
 ## The problem
 

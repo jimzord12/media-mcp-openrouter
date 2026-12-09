@@ -41,6 +41,7 @@ flowchart LR
 | | Code Writing | Agent | Implementer | |
 | | After-code Test Writing *(Build then Test only)* | Agent | Tester | Behaviour the code has but no test pins |
 | | Refereeing, per Round (runs everything, commits the Task when green) | Agent | Referee | Failures, and whose side each is on |
+| | Refereeing Fixes *(after a red Round)* | Agent | Implementer or Tester, the side named | |
 | **Harden** | Edge-case Search and Proof Walk | Agent | Edge-case Tester | Untested behaviour; a proof that cannot fail |
 | | Harden Fixes | Agent | Implementer | |
 | | Tidy Pass | Agent | Implementer | Duplication, dead code, stale docs |

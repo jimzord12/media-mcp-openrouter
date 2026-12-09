@@ -17,7 +17,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |
 | Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push |
-| Manager, Team lead, Engineer (kept) | The three levels of agents. Engineers are the Implementer, Tester, Referee and the others |
+| Manager, Team lead, Engineer (kept) | The three levels of agents in Delivery and Release, beside the Interviewer and the Architect. Engineers are the Implementer, Tester, Referee and the others |
 | Owner Setup List | Everything only the user can do (accounts, CLIs, logins, payment), gathered up front |
 | Blocker Decision | A decision only the user can take and without which the work cannot go on |
 | Golden path | The one predefined, proven set of technical options the factory uses for a kind of product |
@@ -49,12 +49,19 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers |
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail |
 | Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination |
-| First sitting | The user's session in Discovery: the interview, the brief, the setup list |
+| First sitting | The user's session in Discovery: Init, the interview, the brief, the setup list |
 | Detached mode | `jzf` without a reachable HQ, as in a Claude Code cloud session: it appends events and commits; HQ pulls them from Git |
 | Pushover | The notification service that tells the user when they are needed, or a release is live |
 | Tailscale | The private network through which the user's phone reaches the Web App |
 | Cut Check | The machine check of a Milestone's Task cut against the Task rules |
 | Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion |
+| Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) |
+| Ambition | An Init answer (hobby, side project, business) that sets the interview's depth |
+| Technical level | An Init answer (none, some, developer) that sets how the Interviewer words things |
+| Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; reaching it stops new Steps until the user decides |
+| Watchdog | HQ's check for silent or stuck agents: it prompts once, then marks the agent red (chapter 6) |
+| Golden-path guides | The template, conventions per slot and Provider Notes the factory package ships (chapter 14) |
+| Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
 | Deploy Approval | In Strict mode, the user's yes before a production deploy |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
 | `jzf next` | Starts the next Release Batch: the Interviewer and the Architect first when Work Requests wait, then the batch's Manager |

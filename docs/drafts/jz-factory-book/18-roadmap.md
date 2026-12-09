@@ -28,9 +28,9 @@ The owner's stated risk: projects left half finished, and too much put into vers
 |---|---|---|---|
 | 1 | **Golden-path template and `jzf init` (environment check, questions, repository from the template)** | One command creates a repository that deploys a "hello" app to Vercel with Neon: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in, CI green | M |
 | 2 | **Event log and HQ core** (event format, `jzf step start` and `finish`, the one commit path, the libSQL projection, states and guards, rebuild from Git) | A hand-run, three-Step flow; `jzf status` shows the right state after killing HQ and restarting it | M |
-| 3 | **Herdr adapter, watchdog and clock** (agents as panes, observed states, silent detection, waking after a usage limit or a reboot) | A Manager starts a Team lead and an Implementer in panes; one is killed and resumed; a faked usage limit pauses and wakes them | M |
+| 3 | **Herdr adapter, watchdog and clock** (agents as panes, observed states, silent detection, waking after a usage limit or a reboot) | A Manager starts a Team lead in a pane, which starts an Implementer in another; one is killed and resumed; a faked usage limit pauses and wakes them | M |
 | 4 | **Web App v1** (Pulse, Needs you, Run map, Agents, Decisions, Findings and costs; Pushover; Tailscale) | Slices 2 and 3's runs, watched and answered from the owner's phone | M |
-| 5 | **Playbook and Delivery** (the ten roles, chapter 15's Steps, context packs, pinned skills, finding records) | One Milestone of a hand-written spec, built on the template by agents, with evidence and a merged pull request | L |
+| 5 | **Playbook and Delivery** (Delivery's roles, chapter 15's Steps, context packs, pinned skills, finding records) | One Milestone of a hand-written spec, built on the template by agents, with evidence and a merged pull request | L |
 | 6 | **Discovery and Planning** (Interviewer, Interview Rounds, Brief, Setup List and verify, Architect, spec and map with reviews; detached mode for cloud sessions) | From an idea, on the phone, to an approved Milestone Map | L |
 | 7 | **Release, Feedback and Friction Triage** | The template's app released through the Steps of chapter 16; a friction issue filed upstream | M |
 | 8 | **Finish Line**, run by the factory | Finish Line live; friction fixed in the factory's repository | the test |
@@ -38,7 +38,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 
 M is about a week, L about two weeks, of the owner with Claude Code.
 
-**Slice 1's scope, exactly.** `jzf init <name>` runs the Environment Check, asks the six Init Questions (chapter 8), writes `.factory/project.yaml`, and creates the private repository from the project template. It does not create a Herdr Workspace (slice 3) and starts no Interviewer (slice 6): it ends by printing the template's setup checklist. In slice 1 the owner does that checklist by hand, once: link the repository to a Vercel project, add Neon through Vercel's Marketplace, register a GitHub OAuth client, and set the Better Auth secret and the other environment variables in Vercel. Slice 6 turns the same checklist into the Owner Setup List with `jzf secret set` and `jzf setup verify`. The first push to `main` then deploys through Vercel's own Git integration; the Release Steps (slice 7) come later. The template signs in with GitHub by default; Google is a setting.
+**Slice 1's scope, exactly.** `jzf init <name>` runs the Environment Check (Node, Git, `gh`; the Herdr and engine checks arrive with slices 3 and 5), asks the six Init Questions (chapter 8), writes `.factory/project.yaml`, and creates the private repository from the project template, which ships inside the factory package. It does not create a Herdr Workspace (slice 3) and starts no Interviewer (slice 6): it ends by printing the template's setup checklist. In slice 1 the owner does that checklist by hand, once: link the repository to a Vercel project, add Neon through Vercel's Marketplace (or a Neon account directly, if that route fails), register a GitHub OAuth client, and set the Better Auth secret and the other environment variables in Vercel. Slice 6 turns the same checklist into the Owner Setup List with `jzf secret set` and `jzf setup verify`. The first push to `main` then deploys through Vercel's own Git integration; the Release Steps (slice 7) come later. The template signs in with GitHub by default; Google is a setting.
 
 **Why slice 1 first:** it holds the riskiest unknowns of the golden path (Next.js, Hono, Better Auth and cookies in one Vercel project; Typst later for CVgen), and it is useful at once without the rest: the owner can build with the template and Claude Code the old way.
 
@@ -50,7 +50,7 @@ M is about a week, L about two weeks, of the owner with Claude Code.
 
 ## Example
 
-End of slice 1: on the Pi, `jzf init demo` asks its six questions, creates `demo` on GitHub from the template and prints the setup checklist. The owner does the checklist in about fifteen minutes and pushes; two minutes later Vercel shows a URL where "Sign in with GitHub" works. Even if the owner stops there, every future project starts from that template.
+End of slice 1: on the Pi, `jzf init demo` asks the other five questions, creates `demo` on GitHub from the template and prints the setup checklist. The owner does the checklist in about fifteen minutes and pushes; two minutes later Vercel shows a URL where "Sign in with GitHub" works. Even if the owner stops there, every future project starts from that template.
 
 ## For visuals
 

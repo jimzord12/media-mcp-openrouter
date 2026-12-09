@@ -18,8 +18,9 @@ The test for every Phase, Stage and Step: **does it fit the lifecycle, and does 
 
 ```mermaid
 flowchart LR
-    D["● 1 Discovery"] -->|"Product Brief + verified setup"| P["2 Planning"]
+    D["● 1 Discovery"] -->|"approved Product Brief"| P["2 Planning"]
     P -->|"Approved Spec + Milestone Map"| V["○ 3 Delivery, once per Milestone"]
+    D -.->|"verified setup"| V
     V -->|"merged Milestones"| R["○ 4 Release"]
     R -->|"live version"| F["5 Feedback"]
     F -->|"Work Requests"| D
