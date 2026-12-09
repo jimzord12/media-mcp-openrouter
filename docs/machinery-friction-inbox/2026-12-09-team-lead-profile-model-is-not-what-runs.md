@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-43), 2026-12-09, from a Behaviour Check run's report and the Manager's answer
+- **Ratings (Pit Stop after Milestone 2):** Impact Minor, Complexity Small, Risk Low. Skips: 0
+- **Left to wait (Pit Stop after Milestone 2):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip
 
 ## What happened
 

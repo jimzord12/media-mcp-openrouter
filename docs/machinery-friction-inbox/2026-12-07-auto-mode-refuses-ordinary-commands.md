@@ -1,6 +1,6 @@
 # A cloud session's auto mode refuses ordinary commands
 
-- **State:** Watching: changed by Repair Milestone 1 of the first Pit Stop (TASK-42, PR #79), Proven by Observation; the next Pit Stop's Inbox Reading settles it
+- **State:** Closed, fixed (Pit Stop after Milestone 2): Proven by Observation. The repository setting deletes head branches on merge, and GitHub deleted `task-24-deploy-script` when #82 merged; no report shows the friction again
 - **Written by:** Manager, from its own session and the Solutions Architect's report, Planning of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 15 of 18; the Manager recommends Fix Now

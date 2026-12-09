@@ -1,6 +1,6 @@
 # The mutation runner's header leaves two traps unnamed
 
-- **State:** Watching: changed by Repair Milestone 2 of the first Pit Stop (TASK-43, PR #80), Proven by Observation (Manager decision 50); the next Harden's mutation runs settle it
+- **State:** Closed, fixed (Pit Stop after Milestone 2): Proven by Observation, by the rule that no new report shows it again. The runner was not used in Milestone 2, whose mutations were made by hand on root scripts, so this observation is weak; it opens again when the friction is seen again
 - **Written by:** Team lead, TASK-7, 2026-12-03, from the reports of an Edge-case Tester (then named the tester), a Polisher and two Reviewers
 - **Seen again:** 2026-12-06, Team lead, TASK-2 (fixture playback). Two new gaps, each met by more than one agent. The Edge-case Tester and both Reviewers each lost a run to an entry refused as "find occurs 2 times", because two variables in `shared/src/config.ts` use the same regex text. And the runner copies only `shared/`, so a test that read a file at the repository root failed the baseline until it was skipped by hand.
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
