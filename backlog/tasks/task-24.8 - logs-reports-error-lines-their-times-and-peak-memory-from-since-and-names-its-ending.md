@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:17Z'
-updated_date: '2026-12-09T18:45:23Z'
+updated_date: '2026-12-09T18:56:50Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -445,6 +445,9 @@ The amended copy was a scratch file and is removed; it is reproduced exactly by 
 
 Team lead's notes on approval:
 Decisions 9 and 14 take their alternatives (the Team lead, at Task Contract Examination); every other decision is accepted as written. Watch in the first live log run (P9): whether empty entries or stderr warnings make 'errors found'.
+
+**Clarification by the Team lead, 2026-12-09, after Blind Test Writing:**
+- A13 (C78): C78 covers every existing test that expects `logs` to fail `usage`, in any test file: also C66's `main` case in `tests/northflank-deploy-restart.test.mjs` ("main(['restart', 'x']) and main(['logs']) fail usage"), where `['logs']` becomes `['operate']`.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
