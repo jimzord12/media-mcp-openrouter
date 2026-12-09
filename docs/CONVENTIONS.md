@@ -44,6 +44,27 @@ In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and
 - **Removed in Cleanup at the latest:** `git worktree remove <path>`, then `git worktree prune`, then `git branch -D <branch>`.
 - **From [Harden](../jz-software-factory/phases/delivery.md#harden) on,** agents work in the Team lead's worktree, one writer at a time.
 
+## Throwaway files
+
+Throwaway files are what an agent writes to try something and does not hand over: scripts, samples, stand-ins and probes. Agents that run at the same time can share one scratch folder, as the agents of a Claude Code cloud session do ([In a cloud session](project/claude-code.md#in-a-cloud-session)). In [Build](../jz-software-factory/phases/delivery.md#build) the Implementer never sees the tests and the Tester never sees the code, and their worktrees keep them apart; a shared scratch folder would let either read the other's file, or overwrite and delete one that has the same name.
+
+- **A folder of its own.** An agent keeps its throwaway files in `<scratch>/<role>-<id>/`, for example `<scratch>/tester-TASK-7.2/`. `<scratch>` is the session's scratch folder, or the system's temp directory when the session has none; `<role>` is the agent's profile name; `<id>` is the backlog ID of the Task, or of the Milestone, its brief names, or, for a review of a Draft Spec or a Draft Milestone Map, the Draft's file name. Never in the scratch folder's root, and never in a worktree or the checkout. When its brief names another folder, it uses that one. When the folder already exists, as it can for a later Round's agent or for an agent started again for rework, it adds a suffix such as `-2` and leaves the existing folder alone.
+- **Only its own files.** It opens, lists the contents of, runs, overwrites and deletes no file in a scratch folder or a temp directory that it did not create, other than a file its brief hands it. It cleans up by removing its own folder, never by a wildcard over a shared one.
+- **Gone before it reports.** It removes its folder before it reports, or names the folder in its report when it leaves something there for the Team lead. The Team lead may open a folder a report names, and removes it in Cleanup.
+- **Not throwaway files:** the mutation runner's scratch copies, whose place and removal "Mutation checks" in `.claude/agents/reviewer.md` gives, and what a brief tells the agent to keep, such as the Proof Walk. The scratch copy a Proof Walk breaks the feature in is a throwaway file, in the agent's own folder, unless the brief says to keep it.
+
+## Checks by part of the repository
+
+The repository holds two packages, each with its own checks, so the checks a piece of work runs depend on where its files are. An agent runs the checks of each part that the change it makes, or the work it checks, touches: the root's for a change at the root, `shared/`'s for a change in `shared/`, and both for a change in both. A part the change does not touch is not checked. When a brief names the checks, the brief wins.
+
+| Part | Its files | Its checks |
+|---|---|---|
+| The root | Everything outside `shared/`: the Sites Worker in `src/`, `scripts/`, `tests/`, `.github/`, and the files at the root, such as `package.json` | `npm test` at the root, which builds the Worker and runs the root's tests with `node --test`. The root has no format, lint or typecheck script. One test file: `node --test <file>` at the root; a test that reads the built Worker in `dist/` needs `npm run build` first after a change to `src/` |
+| `shared/` | Everything under `shared/` | From `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` the brief gives. One test file: see [Commands that are easy to get wrong](#commands-that-are-easy-to-get-wrong) |
+
+- **The Node version.** Each part needs the Node version that `engines` in its own `package.json` names; `shared/` asks for a later one than the root.
+- **Each Engineer's profile, the Referee's and the Reviewer's** names the checks of each part that its role runs, and when. A profile can run fewer of a part's checks than this table lists.
+
 ## Commands that are easy to get wrong
 
 - **One test file.** `pnpm test` runs the whole unit project, and so does `pnpm test -- <file>`. For one file, run `pnpm exec vitest run --project unit <path>` in `shared/` (or `--project integration`).

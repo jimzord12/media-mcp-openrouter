@@ -1,9 +1,10 @@
 ---
 id: TASK-42.2
 title: The mechanics say what a cloud session can do on GitHub (TASK-31, TASK-39)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:22:10Z'
+updated_date: '2026-12-09T11:53:00Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-42

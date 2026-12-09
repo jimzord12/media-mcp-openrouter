@@ -1,9 +1,10 @@
 ---
 id: TASK-31
 title: 'Machinery Improvement Order: Write down what a cloud session can do on GitHub'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:44Z'
+updated_date: '2026-12-09T11:53:01Z'
 labels:
   - machinery-improvement-order
 dependencies: []

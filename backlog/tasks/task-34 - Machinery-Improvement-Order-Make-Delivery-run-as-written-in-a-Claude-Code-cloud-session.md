@@ -3,9 +3,10 @@ id: TASK-34
 title: >-
   Machinery Improvement Order: Make Delivery run as written in a Claude Code
   cloud session
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:45Z'
+updated_date: '2026-12-09T11:53:01Z'
 labels:
   - machinery-improvement-order
 dependencies: []

@@ -3,9 +3,10 @@ id: TASK-41
 title: >-
   Machinery Improvement Order: Say in the Engineers' profiles which checks fit
   which part of the repository
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:47Z'
+updated_date: '2026-12-09T12:31:17Z'
 labels:
   - machinery-improvement-order
 dependencies: []

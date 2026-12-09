@@ -44,6 +44,8 @@ No brief written for a cloud session asks for the service image to be built or f
 
 The Docker check of [the local setup checks](../CONVENTIONS.md#local-setup-checks) does not apply in a cloud session either: the Docker daemon is not running when the session starts. The daemon is started by hand only for the integration tests' disposable PostgreSQL 18 (`TEST_DATABASE_URL`): `nohup dockerd > <a log file of the session's own> 2>&1 &`. Then `docker info` must answer. Then the database is started as [the README](../../README.md#run-the-shared-service) says, with the `postgres:18` image. If Docker Hub refuses that pull, the integration tests go to the Manager. The daemon does not survive a restart of the session's machine, so after one it is started again.
 
+The agents a Team lead starts with the Agent tool share the session's scratch folder with it and with each other. Each agent keeps its throwaway files in a folder of its own there, as [Throwaway files](../CONVENTIONS.md#throwaway-files) says, and a brief may name each agent's own folder.
+
 ### What auto mode refuses
 
 The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead.

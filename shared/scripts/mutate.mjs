@@ -4,10 +4,14 @@
 //
 // Write the list as a .json file, using a PowerShell single-quoted here-string to keep dollar signs literal.
 // The JSON file is an array of { "file": "src/...", "find": "<exact text>", "replace": "<exact text>", "note": "..." },
-// with file relative to shared/. find must occur exactly once in the file. The script never edits this checkout: it
-// copies shared/ to <repo root>/.review-mutate-<random>/shared (git-ignored), links node_modules into it with a
-// junction, runs the unit and, unless --unit-only, the integration project once without mutations and then once per
-// mutation, and removes the copy at the end. The integration project needs TEST_DATABASE_URL, as for test:integration.
+// with file relative to shared/. find must occur exactly once in the file: to make a repeated text unique, widen find
+// over several lines to take in surrounding text that is not repeated, such as the variable's name, with JSON \n for
+// the line breaks and the file's own indentation. The script never edits this checkout: it copies shared/ to
+// <repo root>/.review-mutate-<random>/shared (git-ignored), links node_modules into it with a junction, runs the unit
+// and, unless --unit-only, the integration project once without mutations and then once per mutation, and removes the
+// copy at the end. It copies only shared/, so a test that reads a file outside shared/ fails the baseline in the copy:
+// do not write such a test, or leave it out with --skip-test.
+// The integration project needs TEST_DATABASE_URL, as for test:integration.
 // --skip-test excludes full Vitest test names matching the regex from both baseline and mutation runs.
 // Exit code: 0 when every mutation was killed, 1 when one survived, was invalid or could not be tested, 2 on a failed
 // baseline or invalid command-line arguments.

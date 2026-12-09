@@ -3,9 +3,10 @@ id: TASK-26
 title: >-
   Machinery Improvement Order: Give each blind Engineer a scratch folder of its
   own
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:42Z'
+updated_date: '2026-12-09T12:31:17Z'
 labels:
   - machinery-improvement-order
 dependencies: []

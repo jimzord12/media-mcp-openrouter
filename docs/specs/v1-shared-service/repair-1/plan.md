@@ -7,7 +7,7 @@ Written by the Team lead of the Repair on 8 December 2026, from [the Repair brie
 | # | Repair Milestone (backlog entry, branch) | Orders | Files it changes |
 |---|---|---|---|
 | 1 | Cloud session mechanics (TASK-42, `task-42-cloud-session-mechanics`) | TASK-34, TASK-31, TASK-29, TASK-28, TASK-39, TASK-40 | `docs/project/claude-code.md`, `CLAUDE.md`, the `tools:` line of five profiles in `.claude/agents/` and their generated `.codex/agents/` files |
-| 2 | What a blind Engineer touches and runs (TASK-43) | TASK-26, TASK-41, TASK-36 | The profiles `implementer`, `tester`, `referee`, `edge-case-tester`, `polisher`, their `.codex/agents/` files, `docs/project/claude-code.md` (one row), the header of `shared/scripts/mutate.mjs` |
+| 2 | What a blind Engineer touches and runs (TASK-43) | TASK-26, TASK-41, TASK-36 | The profiles `implementer`, `tester`, `referee`, `edge-case-tester`, `polisher`, their `.codex/agents/` files, the profile `reviewer` and its `.codex/agents/` file, `docs/CONVENTIONS.md`, `docs/project/claude-code.md` (one paragraph), the header of `shared/scripts/mutate.mjs` |
 | 3 | Rounds past the round limit (TASK-44) | TASK-30 | `jz-software-factory/phases/planning.md`, `decomposition.md`, `delivery.md`, `roles/manager.md`, `roles/team-lead.md`, `GLOSSARY.md` |
 
 Why this grouping: each Milestone is one subject a Form Check Reviewer can hold at once. Milestone 1 is every order about how a cloud session runs the factory, and they all land in the mechanics file. Milestone 2 is every order about the Engineers' own instructions. Milestone 3 changes the Factory Core alone, so it is kept apart from project files. Milestone 1 goes first because TASK-34 is the order rated Risk High.

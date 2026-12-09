@@ -3,9 +3,10 @@ id: TASK-36
 title: >-
   Machinery Improvement Order: Name the mutation runner's two remaining traps in
   its header
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:45Z'
+updated_date: '2026-12-09T12:31:18Z'
 labels:
   - machinery-improvement-order
 dependencies: []

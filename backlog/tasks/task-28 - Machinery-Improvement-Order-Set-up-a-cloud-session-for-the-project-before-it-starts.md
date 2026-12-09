@@ -3,9 +3,10 @@ id: TASK-28
 title: >-
   Machinery Improvement Order: Set up a cloud session for the project before it
   starts
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:43Z'
+updated_date: '2026-12-09T11:53:02Z'
 labels:
   - machinery-improvement-order
 dependencies: []
