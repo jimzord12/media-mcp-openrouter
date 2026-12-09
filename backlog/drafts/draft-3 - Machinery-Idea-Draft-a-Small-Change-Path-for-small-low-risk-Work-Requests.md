@@ -14,6 +14,8 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Absorbed, 9 December 2026:** this idea is now part of the JZ Factory design book, `docs/drafts/jz-factory-book/` (see its chapter 7). Read the book, not this draft, for the current design.
+
 Machinery Idea Draft, 5 December 2026, from a review conversation about the factory. The idea of a lighter path for small, simple changes is the owner's; the lists below are the proposal of the agent that wrote this draft, and nothing in them is agreed. Not for version 1 unless the owner takes it up earlier.
 
 Problem: a small change pays for the whole factory. An Enhancement Request or a Bug Report that needs one Task (Size Score 1) still runs every Planning Stage its path holds, Decomposition with Milestone Map Approval, a Team lead, and all eight Stages of the Milestone Flow. Many of those Steps exist to manage size, scope and coordination, which a one-Task change hardly has. The cost is the owner's time and the run's length.

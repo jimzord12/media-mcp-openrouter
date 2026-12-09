@@ -14,6 +14,8 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Absorbed, 9 December 2026:** this idea is now part of the JZ Factory design book, `docs/drafts/jz-factory-book/` (see its chapter 7). Read the book, not this draft, for the current design.
+
 The owner's idea, recorded for later. Not acted on now; the factory is written as designed first.
 
 ## The idea

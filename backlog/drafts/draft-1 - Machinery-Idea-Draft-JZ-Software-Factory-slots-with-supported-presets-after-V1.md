@@ -16,6 +16,8 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Absorbed, 9 December 2026:** this idea is now part of the JZ Factory design book, `docs/drafts/jz-factory-book/` (see its chapter 7). Read the book, not this draft, for the current design.
+
 Machinery Idea Draft from the owner, 4 December 2026. Not for version 1: pick it up only after version 1 of the JZ Software Factory is finished and tested.
 
 Idea: turn the factory's pluggable parts into slots, each offering a few supported presets.
