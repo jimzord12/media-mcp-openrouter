@@ -21,6 +21,11 @@
 // then the image change to that digest, the resume and the rollout, with no migration. It trusts
 // no tag or label alone: the digest it deploys is the one whose bytes it hashed and whose
 // attestation gh verified. Its registry reads are anonymous, and gh gets no Northflank name.
+// In mode pause, run on the failed version's tag, it makes one GET of the public /healthz for the
+// log only, then pauses the service with one Northflank call and no read call before it. The
+// pause is checked from outside, by the public /healthz, never by a Northflank field: the mode
+// passes once two checks in a row, 5 s apart, are not answered 200, within 2 minutes of the pause
+// answer, and fails otherwise. From every answer it reads only the status.
 //   node scripts/northflank-deploy.mjs deploy          exits 0 when the mode passed, 1 on any
 //                                                      failure
 //   node scripts/northflank-deploy.mjs summary         exits 0 when every fact was read and the
@@ -29,6 +34,8 @@
 //                                                      refused or on any failure
 //   node scripts/northflank-deploy.mjs rollback        exits 0 when the mode passed, 1 on any
 //                                                      failure
+//   node scripts/northflank-deploy.mjs pause           exits 0 when /healthz stopped answering,
+//                                                      1 on any failure
 // Mode deploy reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
 // NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
 // Mode summary reads SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM
@@ -38,6 +45,9 @@
 // Mode rollback reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
 // NORTHFLANK_JOB_ID, ROLLBACK_REPOSITORY, ROLLBACK_VERSION, ROLLBACK_COMMIT, GH_TOKEN (checked
 // only: gh reads it itself) and NORTHFLANK_API_URL (optional).
+// Mode pause reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
+// SERVICE_PUBLIC_ORIGIN, NORTHFLANK_API_URL (optional) and, test-only,
+// SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP: only its value 1 admits an http origin on 127.0.0.1.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
@@ -79,6 +89,8 @@ export const STEPS = Object.freeze([
   'registry-manifest',
   'registry-config',
   'attestation',
+  'service-pause',
+  'pause',
 ]);
 export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
 export const MAX_INPUT_CHARS = 1048576;
@@ -104,9 +116,17 @@ export const CONFIG_TYPES = Object.freeze([
 ]);
 export const MANIFEST_ACCEPT = [...MANIFEST_TYPES, ...INDEX_TYPES].join(', ');
 export const CONFIG_ACCEPT = CONFIG_TYPES.join(', ');
+export const PAUSE_LIMIT_MS = 120000;
+export const HEALTHZ_PATH = '/healthz';
+export const HEALTHZ_INTERVAL_MS = 5000;
+export const HEALTHZ_TIMEOUT_MS = 5000;
+export const HEALTHZ_STOPPED_IN_A_ROW = 2;
+export const MAX_HEALTHZ_CHECKS = 25;
+// Test-only: only its exact value '1' admits a loopback http origin. release.yml never sets it.
+export const LOOPBACK_ALLOWANCE = 'SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP';
 
 const PREFIX = 'northflank-deploy: ';
-const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback']);
+const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback', 'pause']);
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -333,9 +353,9 @@ export async function runMigration(config, deps) {
   }
 }
 
-// The resume call: no body and no Content-Type, and its answer's body is never read, whatever the
-// status. Returns { ok: true, status } on 2xx or 409, else { ok: false, detail }.
-async function resume(deps, config, url) {
+// The resume or pause call: no body and no Content-Type, and its answer's body is never read,
+// whatever the status. Returns { ok: true, status } on 2xx or 409, else { ok: false, detail }.
+async function serviceAction(deps, config, url) {
   const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
   const init = { method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
   let status;
@@ -347,7 +367,7 @@ async function resume(deps, config, url) {
     return { ok: false, detail: 'network' };
   }
   if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
-  // 409: the service was not paused, which is as good as resumed.
+  // 409: the service was already in the state asked for; for a pause, /healthz decides.
   if ((status >= 200 && status <= 299) || status === 409) return { ok: true, status };
   return { ok: false, detail: `HTTP ${status}` };
 }
@@ -365,7 +385,7 @@ export async function runRollout(config, deps) {
     if (!update.ok) return fail('service-update', update.detail);
     out(deps, `service image set: HTTP ${update.status}`);
 
-    const resumed = await resume(deps, config, `${services}/${serviceId}/resume`);
+    const resumed = await serviceAction(deps, config, `${services}/${serviceId}/resume`);
     if (!resumed.ok) return fail('service-resume', resumed.detail);
     out(deps, `service resume: HTTP ${resumed.status}`);
     const t0 = readNow(deps);
@@ -408,6 +428,8 @@ const SUFFIXES = Object.freeze({
   'service-resume': '; service changed',
   'rollout-poll': '; service changed',
   rollout: '; service changed',
+  'service-pause': '; service may have changed',
+  pause: '; service may have changed',
 });
 
 // The summary and precheck steps change no service, so their failure lines have no suffix.
@@ -1168,8 +1190,132 @@ export async function rollback(env, deps) {
   }
 }
 
+// --- Mode pause -----------------------------------------------------------------------------------
+
+const LABEL = '[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?';
+const HTTPS_ORIGIN = new RegExp(`^https:\\/\\/${LABEL}(?:\\.${LABEL})*(?::(?<port>[1-9][0-9]{0,4}))?$`);
+const LOOPBACK_ORIGIN = /^http:\/\/127\.0\.0\.1:(?<port>[1-9][0-9]{0,4})$/;
+const MAX_ORIGIN_CHARS = 2048;
+
+// The public origin (C50): https, a host name and an optional port, nothing after it; or, only
+// with the test-only allowance exactly '1', http on 127.0.0.1 with a port.
+function isOrigin(value, env) {
+  if (value.length > MAX_ORIGIN_CHARS) return false;
+  const https = HTTPS_ORIGIN.exec(value);
+  if (https) return https.groups.port === undefined || Number(https.groups.port) <= 65535;
+  const loopback = LOOPBACK_ORIGIN.exec(value);
+  if (!loopback || Number(loopback.groups.port) > 65535) return false;
+  return env[LOOPBACK_ALLOWANCE] === '1';
+}
+
+// The env names of mode pause, in the order they are checked, each with its rule.
+const PAUSE_ENV = [
+  ['token', 'NORTHFLANK_API_TOKEN', (v) => TOKEN.test(v)],
+  ['projectId', 'NORTHFLANK_PROJECT_ID', (v) => ID.test(v)],
+  ['serviceId', 'NORTHFLANK_SERVICE_ID', (v) => ID.test(v)],
+  ['origin', 'SERVICE_PUBLIC_ORIGIN', isOrigin],
+  ['apiUrl', 'NORTHFLANK_API_URL', (v) => v === '' || API_URL.test(v)],
+];
+
+// The config of mode pause from env, or the first env name that fails its rule. Values are used
+// as given, with no trimming.
+export function readPauseConfig(env) {
+  const config = {};
+  let name = PAUSE_ENV[0][1];
+  try {
+    for (const [key, envName, isValid] of PAUSE_ENV) {
+      name = envName;
+      const raw = isObject(env) ? env[envName] : undefined;
+      const value = raw === undefined ? '' : raw;
+      if (typeof value !== 'string' || !isValid(value, env)) return { ok: false, name };
+      config[key] = value;
+    }
+    if (config.apiUrl === '') config.apiUrl = DEFAULT_API_URL;
+    const { token, projectId, serviceId, apiUrl, origin } = config;
+    return { ok: true, config: { token, projectId, serviceId, apiUrl, origin } };
+  } catch {
+    return { ok: false, name };
+  }
+}
+
+// One GET of /healthz (C51), with no header and no token. Only the answer's status is read: up
+// only on the number 200, down on anything else, a failure or a timeout included.
+async function healthz(deps, url) {
+  const init = { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(HEALTHZ_TIMEOUT_MS) };
+  let status;
+  try {
+    const fetchFn = deps.fetch;
+    const response = await fetchFn(url, init);
+    status = response.status;
+  } catch {
+    status = undefined;
+  }
+  const valid = Number.isInteger(status) && status >= 100 && status <= 599;
+  return { up: status === 200, shown: valid ? `HTTP ${status}` : 'no answer' };
+}
+
+// The checks after the pause answer (C52): passes once HEALTHZ_STOPPED_IN_A_ROW checks in a row,
+// HEALTHZ_INTERVAL_MS apart, are down, and fails when PAUSE_LIMIT_MS have passed since its own
+// start, measured by deps.now(), or after MAX_HEALTHZ_CHECKS checks. No request is retried.
+export async function waitForHealthzToStop(config, deps) {
+  try {
+    const t0 = readNow(deps);
+    const url = config.origin + HEALTHZ_PATH;
+    const sleep = deps.sleep;
+    let inARow = 0;
+    for (let n = 1; n <= MAX_HEALTHZ_CHECKS; n += 1) {
+      if (n > 1) await sleep(HEALTHZ_INTERVAL_MS);
+      const answer = await healthz(deps, url);
+      const elapsed = readNow(deps) - t0;
+      out(deps, `healthz: ${answer.shown}, ${Math.floor(elapsed / 1000)} s`);
+      inARow = answer.up ? 0 : inARow + 1;
+      if (inARow >= HEALTHZ_STOPPED_IN_A_ROW) {
+        out(deps, 'healthz stopped answering');
+        return { ok: true, checks: n };
+      }
+      if (elapsed >= PAUSE_LIMIT_MS || n === MAX_HEALTHZ_CHECKS) return fail('pause', 'timeout');
+    }
+    return fail('pause', 'timeout');
+  } catch {
+    return fail('error');
+  }
+}
+
+// Mode pause (C49): config, one /healthz probe for the log only, the pause call, then the checks
+// that /healthz has stopped answering. The pause is confirmed from outside, never by a Northflank
+// field, and no other Northflank call is made. Never rejects.
+export async function pause(env, deps) {
+  try {
+    if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
+      return report(isObject(deps) ? deps : {}, fail('error'));
+    }
+
+    const read = readPauseConfig(env);
+    if (!read.ok) return report(deps, fail('config', read.name));
+    const config = read.config;
+
+    // Evidence only: it never changes the result.
+    const probe = await healthz(deps, config.origin + HEALTHZ_PATH);
+    out(deps, `healthz before pause: ${probe.shown}`);
+
+    const { apiUrl, projectId, serviceId } = config;
+    const pauseUrl = `${apiUrl}/projects/${projectId}/services/${serviceId}/pause`;
+    const paused = await serviceAction(deps, config, pauseUrl);
+    if (!paused.ok) return report(deps, fail('service-pause', paused.detail));
+    out(deps, `service pause: HTTP ${paused.status}`);
+
+    const stopped = await waitForHealthzToStop(config, deps);
+    if (!stopped.ok) return report(deps, fail(stopped.step, stopped.detail));
+
+    out(deps, 'pause passed');
+    return { ok: true, step: null, detail: null };
+  } catch {
+    return report(isObject(deps) ? deps : {}, fail('error'));
+  }
+}
+
 // The function of each mode.
-const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback });
+const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback, pause });
 
 // Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
 export async function main(argv, env, deps) {

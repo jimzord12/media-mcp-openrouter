@@ -17,8 +17,9 @@
 # digest, runs the smoke checks and writes the run's summary. Mode smoke runs only the smoke
 # checks and the summary. A rollback, on the tag of the version it goes back to, verifies that
 # version's image and deploys it by its digest, then runs the smoke checks and writes the run's
-# summary. The steps that pause, restart and read logs are not built yet: that job stops with an
-# error after its first steps.
+# summary. A pause, on the failed version's tag, pauses the service and passes only once its
+# public health check stops answering. The steps that restart and read logs are not built yet:
+# that job stops with an error after its first steps.
 #
 # The push chain references no secret. In a dispatched run, the Environment's secrets reach
 # only the steps that need them, through env. Neither chain calls a model provider or imports
@@ -608,11 +609,53 @@ jobs:
           SUMMARY_SMOKE_OUTPUT: ${{ runner.temp }}/smoke-output.txt
         run: node scripts/northflank-deploy.mjs summary
 
-  # Will pause, restart or read the logs of the live service. Its steps are not built yet, so
-  # after its first steps it stops with an error.
+  # The rollback of a Release while no live version exists to go back to: pauses the service,
+  # then passes only once its public health check has stopped answering 200, within 2 minutes.
+  # The schema stays. No smoke checks and no summary step: the spec gives none for a pause, and
+  # the step's log holds the script's lines. The Northflank token, the project and service IDs
+  # and the public origin reach only the pause step. 10 minutes: about 2 for the first steps, at
+  # most about 3 for the health probe, the pause call and the 2-minute check, 5 to spare.
+  pause:
+    name: Pause
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'pause'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # The script's exit status is the step's: a pause the health check does not confirm within
+      # 2 minutes fails the job, and the rollback has failed.
+      - name: Pause on Northflank
+        id: pause
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          SERVICE_PUBLIC_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+        run: node scripts/northflank-deploy.mjs pause
+
+  # Will restart or read the logs of the live service. Its steps are not built yet, so after its
+  # first steps it stops with an error.
   operate:
     name: Operate
-    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'pause' || inputs.mode == 'restart' || inputs.mode == 'logs')
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'restart' || inputs.mode == 'logs')
     needs: validate
     runs-on: ubuntu-latest
     environment: production

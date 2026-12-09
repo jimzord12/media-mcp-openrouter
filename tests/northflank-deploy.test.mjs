@@ -23,6 +23,9 @@ import { parse as parseYaml } from 'yaml';
 // version's GHCR tag to one digest, checks the hashes and the revision label, verifies the attestation
 // with an injected gh, and only then reads Northflank and rolls the service out on that digest. The
 // registry is a mock behind the same recording fetch, and gh a recording fake of the attestation store.
+// Tests for TASK-24.6, written from its Task Contract, clauses C47 to C56: mode pause probes the public
+// /healthz once, pauses the service with one Northflank POST, then passes only once two /healthz checks in a
+// row, 5 s apart, are not 200, within 2 minutes. Its answers are recording proxies: the script reads only status.
 // No test reaches the network: the module gets a recording mock fetch and an injected clock, and the
 // command line talks to a node:http server on 127.0.0.1.
 
@@ -426,7 +429,8 @@ test('C1: it uses no API added after Node 20.0', async () => {
 // Amended by TASK-24.3 (C19's change to C12): STEPS then ends with the three summary steps.
 // Amended by TASK-24.4 (C31's change to C12): STEPS then ends with the two smoke precheck steps.
 // Amended by TASK-24.5 (C36's change to C12): STEPS then ends with the three registry steps and attestation.
-test('C3/C12/C19/C31/C36: the constants, frozen where the contract says', async () => {
+// Amended by TASK-24.6 (C47's change to C12): STEPS then ends with service-pause and pause.
+test('C3/C12/C19/C31/C36/C47: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
   assert.equal(m.MIGRATION_COMMAND, 'node dist/db/migrate.js');
@@ -462,6 +466,9 @@ test('C3/C12/C19/C31/C36: the constants, frozen where the contract says', async 
     'registry-manifest',
     'registry-config',
     'attestation',
+    // TASK-24.6 (C47's change to C12): the pause call and the /healthz checks.
+    'service-pause',
+    'pause',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
   for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'smokePrecheck', 'main']) assert.equal(typeof m[name], 'function', name);
@@ -518,6 +525,7 @@ const runNode = (args, env = {}, cwd = undefined) =>
 // Amended by TASK-24.3 (C19's change to C1): they also record the summary's env names, and any use of
 // node:fs/promises' readFile and appendFile and node:child_process, which only realDeps may use.
 // Amended by TASK-24.5 (C36's change to C1): they also record the rollback's env names.
+// Amended by TASK-24.6 (C47's change to C1): they also record the pause's SERVICE_ names.
 const TRAPS = `
 import trapFsp from 'node:fs/promises';
 import trapCp from 'node:child_process';
@@ -536,7 +544,7 @@ const saved = {
   spawn: trapCp.spawn,
   exec: trapCp.exec,
 };
-const OURS = /^(NORTHFLANK_|DEPLOY_|SUMMARY_|SMOKE_|GITHUB_STEP_SUMMARY|ROLLBACK_|GH_TOKEN)/;
+const OURS = /^(NORTHFLANK_|DEPLOY_|SUMMARY_|SMOKE_|GITHUB_STEP_SUMMARY|ROLLBACK_|GH_TOKEN|SERVICE_)/;
 const installFiles = () => {
   trapFsp.readFile = async () => { seen.push('fs.readFile'); throw new Error('trap'); };
   trapFsp.appendFile = async () => { seen.push('fs.appendFile'); throw new Error('trap'); };
@@ -847,6 +855,8 @@ test('C2/C3: main resolves to 0 for the reference run', async () => {
 // Amended by TASK-24.4 (C31's change to C2): smoke-precheck is now accepted, so only its near misses fail
 // usage; smoke is no longer a later word but refused for good, as the script gets no smoke mode.
 // Amended by TASK-24.5 (C36's change to C2, C45): rollback is now accepted, so only its near misses fail usage.
+// Amended by TASK-24.6 (C47's change to C2, C55): pause is now accepted, so only its near misses fail usage;
+// the later words are restart and logs.
 for (const argv of [
   [],
   ['deploy', 'deploy'],
@@ -857,7 +867,14 @@ for (const argv of [
   ['Rollback'],
   ['rollback '],
   ['roll-back'],
-  ['pause'],
+  ['pause', 'x'],
+  ['pause', 'pause'],
+  ['pause', 'deploy'],
+  ['Pause'],
+  ['pause '],
+  ['PAUSE'],
+  ['restart'],
+  ['logs'],
   ['smoke'],
   ['smoke-precheck', 'x'],
   ['smoke-precheck', 'smoke-precheck'],
@@ -5390,4 +5407,1094 @@ test('C45/C46: the command rollback with ROLLBACK_VERSION=v1.4.0;zzmark exits 1 
   assert.equal(stdout, '');
   assert.equal(stderr, 'northflank-deploy: failed: config (ROLLBACK_VERSION); service not changed\n');
   assert.doesNotMatch(stdout + stderr, /zzmark/i);
+});
+
+// =================================================================================================
+// TASK-24.6: mode pause (C47 to C56)
+// =================================================================================================
+
+// --- C56's reference env --------------------------------------------------------------------------
+
+const ORIGIN = 'https://zzmark-public-54.example';
+const HZ = `${ORIGIN}/healthz`;
+const PU = `${BASE}/projects/zzmark-project-2/services/zzmark-service-3/pause`;
+const ALLOWANCE = 'SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP';
+const PAUSE_ENV = Object.freeze({
+  NORTHFLANK_API_TOKEN: 'zzmark-token-1',
+  NORTHFLANK_PROJECT_ID: 'zzmark-project-2',
+  NORTHFLANK_SERVICE_ID: 'zzmark-service-3',
+  NORTHFLANK_API_URL: BASE,
+  SERVICE_PUBLIC_ORIGIN: ORIGIN,
+  // Names that must never be read, set to markers.
+  NORTHFLANK_JOB_ID: 'zzmark-job-4',
+  DEPLOY_IMAGE: REF_ENV.DEPLOY_IMAGE,
+  DEPLOY_DIGEST: REF_ENV.DEPLOY_DIGEST,
+  ROLLBACK_REPOSITORY: 'ZzMark-Owner-5/zzmark-repo-46',
+  GH_TOKEN: 'zzmark-gh-49',
+  SMOKE_MCP_TOKEN: 'zzmark-smoke-21',
+  SMOKE_ORIGIN: 'https://zzmark-smoke-origin-55.example',
+  SUMMARY_MODE: 'zzmark-summary-30',
+});
+// C50: the only names pause may read.
+const PAUSE_NAMES = [
+  'NORTHFLANK_API_TOKEN',
+  'NORTHFLANK_PROJECT_ID',
+  'NORTHFLANK_SERVICE_ID',
+  'SERVICE_PUBLIC_ORIGIN',
+  'NORTHFLANK_API_URL',
+  ALLOWANCE,
+];
+const pauseEnvWith = (changes = {}) => {
+  const env = { ...PAUSE_ENV };
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === UNSET) delete env[key];
+    else env[key] = value;
+  }
+  return env;
+};
+
+// --- C56's answers: recording proxies that read only status ---------------------------------------
+
+const HZ_UP_BODY = 'zzmark-healthz-56';
+const HZ_DOWN_BODY = 'zzmark-healthz-57 paused';
+const PAUSE_BODY = '{"data":{},"note":"zzmark-pause-58"}';
+const PAUSE_409_BODY = '{"message":"zzmark-error-59 already paused"}';
+const PAUSE_ERR_BODY = '{"message":"zzmark-error-60"}';
+
+// An answer: a status (or none), served as a recording proxy holding `marker` in every other member.
+const res = (status, marker = status === 200 ? HZ_UP_BODY : HZ_DOWN_BODY) => ({ status, marker });
+const noStatus = (marker = HZ_DOWN_BODY) => ({ noStatus: true, marker });
+const rej = (error) => ({ reject: error });
+const thr = (error) => ({ throwSync: error });
+const raw = (value) => ({ raw: value });
+const up = () => res(200);
+const down = () => res(503);
+const ups = (n) => Array.from({ length: n }, up);
+const PAUSE_OK = () => res(200, PAUSE_BODY);
+
+const recordingAnswer = (spec, reads) => {
+  const marker = spec.marker;
+  const target = {
+    body: marker,
+    headers: { get: () => marker, marker },
+    text: async () => marker,
+    json: async () => ({ marker }),
+    arrayBuffer: async () => new TextEncoder().encode(marker).buffer,
+    blob: async () => marker,
+    formData: async () => marker,
+  };
+  if (!spec.noStatus) target.status = spec.status;
+  const ignored = (key) => key === 'status' || key === 'then';
+  return new Proxy(target, {
+    get(t, key, receiver) {
+      if (!ignored(key)) reads.push(String(key));
+      return Reflect.get(t, key, receiver);
+    },
+    has(t, key) {
+      if (!ignored(key)) reads.push(`has ${String(key)}`);
+      return Reflect.has(t, key);
+    },
+  });
+};
+
+// C56's mock deps: one ordered log for fetch, sleep, out and err; the C10 clock, or `now` given.
+// The /healthz URL gives `probe` first, then `checks` in turn (the last repeats); the pause URL gives `pause`.
+const makePauseDeps = ({ probe = up(), pause = PAUSE_OK(), checks = [up(), down(), down()], hzUrl = HZ, pauseUrl = PU, advance = (ms) => ms, now } = {}) => {
+  const log = [];
+  const reads = [];
+  const nowAt = [];
+  const state = { t: T0, runaway: false };
+  const hzAnswers = [probe, ...checks];
+  let hzServed = 0;
+  const fetch = (url, init) => {
+    const entry = { type: 'fetch', method: init?.method, url: String(url), init };
+    log.push(entry);
+    if (log.filter((e) => e.type === 'fetch').length > 100) {
+      // A loop that never stops: end it here (as a down answer), and fail the test.
+      state.runaway = true;
+      throw new Error('more than 100 requests');
+    }
+    let spec;
+    if (entry.method === 'GET' && entry.url === hzUrl) {
+      spec = hzAnswers[Math.min(hzServed, hzAnswers.length - 1)];
+      hzServed += 1;
+    } else if (entry.method === 'POST' && entry.url === pauseUrl) {
+      spec = pause;
+    } else {
+      spec = res(404, 'zzmark-error-18 no such route');
+    }
+    if (spec.throwSync) throw spec.throwSync;
+    return new Promise((resolve) => setImmediate(resolve)).then(() => {
+      if (spec.reject) throw spec.reject;
+      if ('raw' in spec) return spec.raw;
+      return recordingAnswer(spec, reads);
+    });
+  };
+  const deps = {
+    fetch,
+    now:
+      now ??
+      (() => {
+        nowAt.push(log.length);
+        return state.t;
+      }),
+    sleep: async (ms) => {
+      log.push({ type: 'sleep', ms });
+      state.t += advance(ms);
+    },
+    out: (line) => log.push({ type: 'out', line }),
+    err: (line) => log.push({ type: 'err', line }),
+  };
+  const fetches = () => log.filter((e) => e.type === 'fetch');
+  return {
+    deps,
+    log,
+    reads,
+    nowAt,
+    state,
+    fetches,
+    calls: () => fetches().map((e) => [e.method, e.url]),
+    sleeps: () => log.filter((e) => e.type === 'sleep').map((e) => e.ms),
+    outLines: () => log.filter((e) => e.type === 'out').map((e) => e.line),
+    errLines: () => log.filter((e) => e.type === 'err').map((e) => e.line),
+  };
+};
+
+// C54: every line has the prefix and no newline, and nothing printed or returned holds a marker or a URL.
+const assertPauseNoLeak = (lines, ...values) => {
+  for (const line of lines) {
+    assert.equal(typeof line, 'string');
+    assert.ok(line.startsWith('northflank-deploy: '), `line without the prefix: ${JSON.stringify(line)}`);
+    assert.ok(!line.includes('\n'), 'a line holds a newline');
+    assert.doesNotMatch(line, /zzmark/i, `a line leaks a marker: ${JSON.stringify(line)}`);
+    assert.ok(!line.includes('://') && !line.includes('/healthz'), `a line holds a URL: ${JSON.stringify(line)}`);
+  }
+  for (const value of values) assert.doesNotMatch(String(JSON.stringify(value)), /zzmark/i, `a result leaks a marker: ${JSON.stringify(value)}`);
+};
+
+// C50 and C51: the pause init and every /healthz init.
+const assertPauseInits = (h, { pauseUrl = PU, token = PAUSE_ENV.NORTHFLANK_API_TOKEN } = {}) => {
+  for (const e of h.fetches()) {
+    const init = e.init;
+    assert.equal(typeof init, 'object');
+    if (e.url === pauseUrl) {
+      assert.equal(init.method, 'POST');
+      assert.deepEqual({ ...init.headers }, { Authorization: 'Bearer ' + token, Accept: 'application/json' });
+      assert.ok(init.body === undefined || init.body === null, 'the pause has no body');
+      assert.deepEqual(
+        Object.keys(init)
+          .filter((key) => !(key === 'body' && init.body == null))
+          .sort(),
+        ['headers', 'method', 'redirect', 'signal'],
+      );
+    } else {
+      assert.equal(init.method, 'GET', `${e.url} is not a GET`);
+      assert.deepEqual(Object.keys(init).sort(), ['method', 'redirect', 'signal'], 'a /healthz init has headers or a body');
+    }
+    assert.equal(init.redirect, 'error');
+    assert.ok(init.signal instanceof AbortSignal, 'init.signal is an AbortSignal');
+  }
+};
+
+const pauseShape = (log) => log.map(({ type, method, url, ms, line }) => ({ type, method, url, ms, line }));
+
+// Runs pause(env, deps) and main(['pause'], env, deps) on fresh mocks and a recording env, and checks that
+// they agree, that nothing leaks, that only status is read, and that only C50's names are read.
+const runPause = async (m, opts = {}) => {
+  const values = opts.env ?? PAUSE_ENV;
+  const e1 = recordingEnv(values);
+  const h = makePauseDeps(opts);
+  const result = await m.pause(e1.env, h.deps);
+  const e2 = recordingEnv(values);
+  const h2 = makePauseDeps(opts);
+  const code = await m.main(['pause'], e2.env, h2.deps);
+  assert.deepEqual(pauseShape(h2.log), pauseShape(h.log), 'main prints and calls as pause does');
+  assert.equal(code, result?.ok === true ? 0 : 1);
+  for (const x of [h, h2]) {
+    assertPauseNoLeak([...x.outLines(), ...x.errLines()], result, code);
+    assert.deepEqual(x.reads, [], 'an answer member other than status was read');
+    assert.equal(x.state.runaway, false, 'more than 100 requests');
+  }
+  for (const key of [...e1.keys, ...e2.keys]) assert.ok(PAUSE_NAMES.includes(key), `env key ${key} read`);
+  assertPauseInits(h, { pauseUrl: opts.pauseUrl ?? PU, token: values.NORTHFLANK_API_TOKEN });
+  return { ...h, result, code, keys: e1.keys };
+};
+
+// --- C54's lines ---------------------------------------------------------------------------------
+
+const probeLine = (label) => L(`healthz before pause: ${label}`);
+const pauseLine = (status) => L(`service pause: HTTP ${status}`);
+const hzLine = (label, seconds) => L(`healthz: ${label}, ${seconds} s`);
+const STOPPED = L('healthz stopped answering');
+const PAUSE_PASSED = L('pause passed');
+const pauseFail = (step, detail) =>
+  step === 'error'
+    ? 'northflank-deploy: failed: error'
+    : `northflank-deploy: failed: ${step}${detail === null ? '' : ` (${detail})`}${step === 'config' ? '; service not changed' : '; service may have changed'}`;
+const PASSED = { ok: true, step: null, detail: null };
+const TIMED_OUT = { ok: false, step: 'pause', detail: 'timeout' };
+const ERROR = { ok: false, step: 'error', detail: null };
+
+// The log of the checks with these printed labels, the n-th at secondsAt(n) (C52).
+const checkLog = (labels, secondsAt = (n) => (n - 1) * 5, hzUrl = HZ) =>
+  labels.flatMap((label, i) => [
+    ...(i > 0 ? [{ type: 'sleep', ms: 5000 }] : []),
+    { type: 'fetch', method: 'GET', url: hzUrl },
+    { type: 'out', line: hzLine(label, secondsAt(i + 1)) },
+  ]);
+// The log up to the pause answer's line.
+const preLog = ({ probe = 'HTTP 200', status = 200, hzUrl = HZ, pauseUrl = PU } = {}) => [
+  { type: 'fetch', method: 'GET', url: hzUrl },
+  { type: 'out', line: probeLine(probe) },
+  { type: 'fetch', method: 'POST', url: pauseUrl },
+  { type: 'out', line: pauseLine(status) },
+];
+const passLog = (labels, opts = {}) => [...preLog(opts), ...checkLog(labels, undefined, opts.hzUrl), { type: 'out', line: STOPPED }, { type: 'out', line: PAUSE_PASSED }];
+const REF_CHECKS = ['HTTP 200', 'HTTP 503', 'HTTP 503'];
+const shapeOf = (entries) => entries.map(({ type, method, url, ms, line }) => ({ type, method, url, ms, line }));
+const assertLog = (r, entries) => assert.deepEqual(pauseShape(r.log), shapeOf(entries));
+
+const expectPass = async (m, opts, labels, preOpts = {}) => {
+  const r = await runPause(m, opts);
+  assert.deepEqual(r.result, PASSED);
+  assert.equal(r.code, 0);
+  assertLog(r, passLog(labels, preOpts));
+  assert.deepEqual(r.errLines(), []);
+  return r;
+};
+
+// A config failure: no call of any kind, no line but the failure line.
+const expectConfigFailure = async (m, env, name) => {
+  const r = await runPause(m, { env });
+  assert.deepEqual(r.result, { ok: false, step: 'config', detail: name });
+  assert.deepEqual(r.calls(), []);
+  assert.deepEqual(r.sleeps(), []);
+  assert.deepEqual(r.outLines(), []);
+  assert.deepEqual(r.errLines(), [pauseFail('config', name)]);
+  assert.deepEqual(r.nowAt, [], 'now was read');
+  return r;
+};
+
+// --- C47 / C48. The exports ----------------------------------------------------------------------
+
+test('C48: the pause constants and functions are exported', async () => {
+  const m = await load();
+  assert.equal(m.PAUSE_LIMIT_MS, 120000);
+  assert.equal(m.HEALTHZ_PATH, '/healthz');
+  assert.equal(m.HEALTHZ_INTERVAL_MS, 5000);
+  assert.equal(m.HEALTHZ_TIMEOUT_MS, 5000);
+  assert.equal(m.HEALTHZ_STOPPED_IN_A_ROW, 2);
+  assert.equal(m.MAX_HEALTHZ_CHECKS, 25);
+  assert.equal(m.LOOPBACK_ALLOWANCE, 'SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP');
+  for (const name of ['readPauseConfig', 'waitForHealthzToStop', 'pause', 'main']) assert.equal(typeof m[name], 'function', name);
+});
+
+test("C47: the file's header comment names the pause mode, its env names and /healthz", async () => {
+  await load();
+  const text = readFileSync(scriptPath, 'utf8');
+  const header = text.slice(0, text.search(/^\s*(import|export)\b/m));
+  for (const word of ['pause', 'SERVICE_PUBLIC_ORIGIN', 'SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP', '/healthz']) {
+    assert.ok(header.includes(word), `the header comment does not name ${word}`);
+  }
+});
+
+// --- C48 / C50. readPauseConfig ------------------------------------------------------------------
+
+test('C48/C50: readPauseConfig returns the config for the reference env, the origin exactly as given', async () => {
+  const m = await load();
+  assert.deepEqual(m.readPauseConfig({ ...PAUSE_ENV }), {
+    ok: true,
+    config: { token: 'zzmark-token-1', projectId: 'zzmark-project-2', serviceId: 'zzmark-service-3', apiUrl: BASE, origin: ORIGIN },
+  });
+});
+
+test("C50: readPauseConfig with NORTHFLANK_API_URL unset or '' uses DEFAULT_API_URL", async () => {
+  const m = await load();
+  for (const value of [UNSET, '']) {
+    const result = m.readPauseConfig(pauseEnvWith({ NORTHFLANK_API_URL: value }));
+    assert.equal(result.ok, true);
+    assert.equal(result.config.apiUrl, DEFAULT_API_URL);
+  }
+});
+
+test('C48/C50: readPauseConfig on an empty env names NORTHFLANK_API_TOKEN, and never throws on a value that is not a string', async () => {
+  const m = await load();
+  assert.deepEqual(m.readPauseConfig({}), { ok: false, name: 'NORTHFLANK_API_TOKEN' });
+  assert.deepEqual(m.readPauseConfig(pauseEnvWith({ NORTHFLANK_API_TOKEN: Symbol('zzmark') })), { ok: false, name: 'NORTHFLANK_API_TOKEN' });
+  assert.deepEqual(m.readPauseConfig(pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: {} })), { ok: false, name: 'SERVICE_PUBLIC_ORIGIN' });
+  assert.deepEqual(m.readPauseConfig(pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: 54 })), { ok: false, name: 'SERVICE_PUBLIC_ORIGIN' });
+});
+
+// --- C50. Config failures through pause ----------------------------------------------------------
+
+for (const name of ['NORTHFLANK_API_TOKEN', 'NORTHFLANK_PROJECT_ID', 'NORTHFLANK_SERVICE_ID', 'SERVICE_PUBLIC_ORIGIN']) {
+  for (const value of [UNSET, '', undefined]) {
+    test(`C50/C56: ${name} ${value === UNSET ? 'unset' : JSON.stringify(value) ?? 'undefined'} fails config (${name}) with no call at all`, async () => {
+      const m = await load();
+      await expectConfigFailure(m, pauseEnvWith({ [name]: value }), name);
+    });
+  }
+}
+
+for (const [name, value] of [
+  ['NORTHFLANK_API_TOKEN', 'zzmark token'],
+  ['NORTHFLANK_API_TOKEN', 'zzmark-token\n'],
+  ['NORTHFLANK_PROJECT_ID', 'Media-MCP'],
+  ['NORTHFLANK_SERVICE_ID', 'zzmark_id'],
+  ['NORTHFLANK_SERVICE_ID', 7],
+  ['NORTHFLANK_API_URL', 'http://zzmark-origin-6.example/v1'],
+  ['NORTHFLANK_API_URL', 'https://zzmark-origin-6.example/v1/'],
+]) {
+  test(`C50: ${name} = ${JSON.stringify(value)} is refused by C4's rule with config (${name}) and no call`, async () => {
+    const m = await load();
+    await expectConfigFailure(m, pauseEnvWith({ [name]: value }), name);
+  });
+}
+
+// The origin's length limit: a host of 31 labels of 63 characters and a last label, 2048 characters in all.
+const longOrigin = (total) => 'https://' + ('a'.repeat(63) + '.').repeat(31) + 'b'.repeat(total - 8 - 64 * 31);
+assert.equal(longOrigin(2048).length, 2048);
+
+const ORIGIN_REFUSED = [
+  '',
+  'zzmark-public-54.example',
+  'http://zzmark-public-54.example',
+  'https://zzmark-public-54.example/',
+  'https://zzmark-public-54.example/healthz',
+  'https://zzmark-public-54.example?x=1',
+  'https://zzmark-public-54.example#x',
+  'https://zzmark:pw@zzmark-public-54.example',
+  'https://zzmark-public-54.example:',
+  'https://zzmark-public-54.example:0',
+  'https://zzmark-public-54.example:65536',
+  'https://zzmark-public-54.example:08443',
+  'https://-zzmark.example',
+  'https://zzmark-.example',
+  'https://zzmark..example',
+  'https://zzmark-public-54.example.',
+  'HTTPS://zzmark-public-54.example',
+  ' https://zzmark-public-54.example',
+  'https://zzmark-public-54.example\n',
+  'https://[::1]:8443',
+  54,
+  longOrigin(2049),
+];
+
+for (const value of ORIGIN_REFUSED) {
+  const shown = typeof value === 'string' && value.length > 80 ? `a valid form of ${value.length} characters` : JSON.stringify(value);
+  test(`C50/C56: SERVICE_PUBLIC_ORIGIN = ${shown} is refused with config (SERVICE_PUBLIC_ORIGIN) and no call`, async () => {
+    const m = await load();
+    const env = pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: value });
+    assert.deepEqual(m.readPauseConfig(env), { ok: false, name: 'SERVICE_PUBLIC_ORIGIN' });
+    await expectConfigFailure(m, env, 'SERVICE_PUBLIC_ORIGIN');
+  });
+}
+
+for (const [value, allowance] of [
+  ['http://127.0.0.1:8080', UNSET],
+  ['http://127.0.0.1:8080', ''],
+  ['http://127.0.0.1:8080', '0'],
+  ['http://127.0.0.1:8080', 'true'],
+  ['http://127.0.0.1:8080', ' 1'],
+  ['http://127.0.0.1:8080', '1\n'],
+  ['http://127.0.0.1:8080', 1],
+  ['http://localhost:8080', '1'],
+  ['http://127.0.0.1', '1'],
+  ['http://127.0.0.1:8080/', '1'],
+  ['http://127.0.0.1:65536', '1'],
+  ['http://127.0.0.1:0', '1'],
+  ['https://zzmark-public-54.example/', '1'],
+]) {
+  test(`C50/C56: SERVICE_PUBLIC_ORIGIN = ${JSON.stringify(value)} with the allowance ${allowance === UNSET ? 'unset' : JSON.stringify(allowance)} is refused with config (SERVICE_PUBLIC_ORIGIN)`, async () => {
+    const m = await load();
+    const env = pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: value, [ALLOWANCE]: allowance });
+    assert.deepEqual(m.readPauseConfig(env), { ok: false, name: 'SERVICE_PUBLIC_ORIGIN' });
+    await expectConfigFailure(m, env, 'SERVICE_PUBLIC_ORIGIN');
+  });
+}
+
+test('C50/C56: the first failing name wins: an invalid token with an invalid origin fails config (NORTHFLANK_API_TOKEN)', async () => {
+  const m = await load();
+  await expectConfigFailure(m, pauseEnvWith({ NORTHFLANK_API_TOKEN: '', SERVICE_PUBLIC_ORIGIN: 'zzmark' }), 'NORTHFLANK_API_TOKEN');
+});
+
+test('C50: the names are checked in order: an invalid origin with an invalid API URL fails config (SERVICE_PUBLIC_ORIGIN)', async () => {
+  const m = await load();
+  await expectConfigFailure(m, pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: 'zzmark', NORTHFLANK_API_URL: 'http://zzmark.example' }), 'SERVICE_PUBLIC_ORIGIN');
+  await expectConfigFailure(m, pauseEnvWith({ NORTHFLANK_SERVICE_ID: '', SERVICE_PUBLIC_ORIGIN: 'zzmark' }), 'NORTHFLANK_SERVICE_ID');
+});
+
+test('C50: an allowance value that is not 1 is never itself a config failure', async () => {
+  const m = await load();
+  for (const allowance of ['', '0', 'true', ' 1', 'zzmark-allow', 1, null]) {
+    const r = await expectPass(m, { env: pauseEnvWith({ [ALLOWANCE]: allowance }) }, REF_CHECKS);
+    assert.deepEqual(r.keys.filter((key) => !PAUSE_NAMES.includes(key)), []);
+  }
+});
+
+const ORIGIN_ACCEPTED = [
+  'https://zzmark-public-54.example',
+  'https://Zzmark-Public-54.Example:8443',
+  'https://p01--media-mcp--zzmark.code.run',
+  'https://127.0.0.1:8443',
+  'https://zzmark-public-54.example:1',
+  'https://zzmark-public-54.example:65535',
+  'https://z',
+  longOrigin(2048),
+];
+
+for (const origin of ORIGIN_ACCEPTED) {
+  const shown = origin.length > 80 ? `a valid form of ${origin.length} characters` : JSON.stringify(origin);
+  test(`C50/C51: SERVICE_PUBLIC_ORIGIN = ${shown} is accepted, and every /healthz request goes to it + /healthz`, async () => {
+    const m = await load();
+    const env = pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: origin });
+    assert.deepEqual(m.readPauseConfig(env), {
+      ok: true,
+      config: { token: 'zzmark-token-1', projectId: 'zzmark-project-2', serviceId: 'zzmark-service-3', apiUrl: BASE, origin },
+    });
+    await expectPass(m, { env, hzUrl: `${origin}/healthz` }, REF_CHECKS, { hzUrl: `${origin}/healthz` });
+  });
+}
+
+test('C50/C56: http://127.0.0.1:8080 with the allowance 1 is accepted, and every /healthz request goes to http://127.0.0.1:8080/healthz', async () => {
+  const m = await load();
+  const env = pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: 'http://127.0.0.1:8080', [ALLOWANCE]: '1' });
+  assert.equal(m.readPauseConfig(env).config.origin, 'http://127.0.0.1:8080');
+  const hzUrl = 'http://127.0.0.1:8080/healthz';
+  const r = await expectPass(m, { env, hzUrl }, REF_CHECKS, { hzUrl });
+  assert.deepEqual(
+    r.fetches().filter((e) => e.method === 'GET').map((e) => e.url),
+    Array(4).fill(hzUrl),
+  );
+});
+
+test('C50/C56: an HTTPS origin with the allowance 1 passes as without it', async () => {
+  const m = await load();
+  await expectPass(m, { env: pauseEnvWith({ [ALLOWANCE]: '1' }) }, REF_CHECKS);
+});
+
+test('C50/C56: with NORTHFLANK_API_URL unset, the pause URL is under https://api.northflank.com/v1/projects/', async () => {
+  const m = await load();
+  const pauseUrl = `${DEFAULT_API_URL}/projects/zzmark-project-2/services/zzmark-service-3/pause`;
+  const r = await expectPass(m, { env: pauseEnvWith({ NORTHFLANK_API_URL: UNSET }), pauseUrl }, REF_CHECKS, { pauseUrl });
+  assert.equal(r.fetches().filter((e) => e.url.startsWith('https://api.northflank.com/v1/projects/')).length, 1);
+});
+
+// --- C56. The reference run (criteria 1 and 2) -------------------------------------------------------
+
+test('C49/C56: the reference run passes: probe, pause, checks 200, 503, 503, and main resolves to 0', async () => {
+  const m = await load();
+  const r = await runPause(m);
+  assert.deepEqual(r.result, PASSED);
+  assert.equal(r.code, 0);
+  assertLog(r, passLog(REF_CHECKS));
+  assert.deepEqual(r.sleeps(), [5000, 5000]);
+  assert.deepEqual(r.outLines(), [
+    L('healthz before pause: HTTP 200'),
+    L('service pause: HTTP 200'),
+    L('healthz: HTTP 200, 0 s'),
+    L('healthz: HTTP 503, 5 s'),
+    L('healthz: HTTP 503, 10 s'),
+    L('healthz stopped answering'),
+    L('pause passed'),
+  ]);
+  assert.deepEqual(r.errLines(), []);
+});
+
+test('C49/C56: in the reference run, exactly one request is under the API base, the pause POST; every other is a GET of /healthz', async () => {
+  const m = await load();
+  const r = await runPause(m);
+  const underBase = r.fetches().filter((e) => e.url.startsWith(BASE));
+  assert.deepEqual(
+    underBase.map((e) => [e.method, e.url]),
+    [['POST', PU]],
+  );
+  for (const e of r.fetches().filter((x) => !x.url.startsWith(BASE))) assert.deepEqual([e.method, e.url], ['GET', HZ]);
+});
+
+test('C50/C51/C56: the pause init has the two headers and no body; each /healthz init has no headers and no body', async () => {
+  const m = await load();
+  const r = await runPause(m);
+  const post = r.fetches().find((e) => e.method === 'POST');
+  assert.deepEqual({ ...post.init.headers }, { Authorization: 'Bearer zzmark-token-1', Accept: 'application/json' });
+  assert.ok(!Object.keys(post.init.headers).some((key) => /content-type/i.test(key)), 'the pause has a Content-Type');
+  for (const e of r.fetches().filter((x) => x.method === 'GET')) {
+    assert.equal(e.init.headers, undefined);
+    assert.equal(e.init.body, undefined);
+  }
+});
+
+test('C50/C51/C56: the signals time out at 30000 ms for the pause and 5000 ms for each /healthz request', async () => {
+  const m = await load();
+  const original = AbortSignal.timeout;
+  const args = [];
+  AbortSignal.timeout = (ms) => {
+    args.push(ms);
+    return original.call(AbortSignal, ms);
+  };
+  let h;
+  try {
+    h = makePauseDeps();
+    assert.deepEqual(await m.pause({ ...PAUSE_ENV }, h.deps), PASSED);
+  } finally {
+    AbortSignal.timeout = original;
+  }
+  assert.deepEqual(args, [5000, 30000, 5000, 5000, 5000]);
+});
+
+test('C50/C51: the probe reads no clock and sleeps not; t0 and the elapsed times are read only after the pause answer', async () => {
+  const m = await load();
+  const h = makePauseDeps();
+  assert.deepEqual(await m.pause({ ...PAUSE_ENV }, h.deps), PASSED);
+  const pauseLineAt = h.log.findIndex((e) => e.type === 'out' && e.line === pauseLine(200));
+  assert.notEqual(pauseLineAt, -1);
+  assert.ok(h.nowAt.length >= 1, 'now was never read');
+  for (const at of h.nowAt) assert.ok(at > pauseLineAt, 'now was read before the service pause line');
+  assert.equal(h.log.findIndex((e) => e.type === 'sleep') > pauseLineAt, true);
+});
+
+// --- C50 / C56. The pause call (criterion 1) --------------------------------------------------------
+
+for (const status of [200, 201, 202, 204, 299]) {
+  test(`C50/C56: a pause answer of ${status} prints service pause: HTTP ${status} and goes on to the checks, which pass`, async () => {
+    const m = await load();
+    await expectPass(m, { pause: res(status, PAUSE_BODY) }, REF_CHECKS, { status });
+  });
+}
+
+test('C50/C56: a pause answer of 409 goes on to the checks; with 503, 503 it passes (an already-paused service)', async () => {
+  const m = await load();
+  await expectPass(m, { pause: res(409, PAUSE_409_BODY), checks: [down(), down()] }, ['HTTP 503', 'HTTP 503'], { status: 409 });
+});
+
+test('C50/C56: a pause answer of 409 with every check 200 fails pause (timeout): the 409 alone never passes', async () => {
+  const m = await load();
+  const r = await runPause(m, { pause: res(409, PAUSE_409_BODY), checks: [up()] });
+  assert.deepEqual(r.result, TIMED_OUT);
+  assert.equal(r.code, 1);
+  assert.equal(r.outLines()[1], pauseLine(409));
+  assert.deepEqual(r.errLines(), [pauseFail('pause', 'timeout')]);
+  assert.equal(r.errLines()[0], 'northflank-deploy: failed: pause (timeout); service may have changed');
+});
+
+// A failure of the pause call: the log ends at the POST, then the one failure line.
+const expectPauseCallFailure = async (m, opts, detail, probe = 'HTTP 200') => {
+  const r = await runPause(m, opts);
+  assert.deepEqual(r.result, { ok: false, step: 'service-pause', detail });
+  assert.equal(r.code, 1);
+  assertLog(r, [
+    { type: 'fetch', method: 'GET', url: HZ },
+    { type: 'out', line: probeLine(probe) },
+    { type: 'fetch', method: 'POST', url: PU },
+    { type: 'err', line: pauseFail('service-pause', detail) },
+  ]);
+  assert.deepEqual(r.sleeps(), []);
+  return r;
+};
+
+for (const status of [100, 301, 302, 400, 401, 403, 404, 422, 500, 502]) {
+  test(`C50/C56: a pause answer of ${status} fails service-pause (HTTP ${status}); service may have changed, with no check after it`, async () => {
+    const m = await load();
+    const r = await expectPauseCallFailure(m, { pause: res(status, PAUSE_ERR_BODY) }, `HTTP ${status}`);
+    assert.equal(r.errLines()[0], `northflank-deploy: failed: service-pause (HTTP ${status}); service may have changed`);
+  });
+}
+
+for (const [label, pause] of [
+  ['a rejecting fetch', rej(new TypeError('zzmark-fetch-62 failed at https://zzmark-origin-6.example'))],
+  ['a fetch that throws synchronously', thr(new Error('zzmark-error-63 threw'))],
+  ['a timeout', rej(new DOMException('zzmark-timeout-61', 'TimeoutError'))],
+  ["status '200'", res('200', PAUSE_BODY)],
+  ['status 200.5', res(200.5, PAUSE_BODY)],
+  ['status 0', res(0, PAUSE_BODY)],
+  ['status 600', res(600, PAUSE_BODY)],
+  ['no status', noStatus(PAUSE_BODY)],
+  ['an answer of null', raw(null)],
+]) {
+  test(`C50/C56: ${label} on the pause fails service-pause (network); service may have changed`, async () => {
+    const m = await load();
+    await expectPauseCallFailure(m, { pause }, 'network');
+  });
+}
+
+// --- C51 / C56. The probe before the pause never changes the result ------------------------------
+
+test('C51/C56: a probe of 503 prints healthz before pause: HTTP 503, and the run goes on as the reference', async () => {
+  const m = await load();
+  const r = await expectPass(m, { probe: down() }, REF_CHECKS, { probe: 'HTTP 503' });
+  assert.equal(r.outLines()[0], L('healthz before pause: HTTP 503'));
+});
+
+for (const [label, probe] of [
+  ['rejecting', rej(new TypeError('zzmark-fetch-62 failed'))],
+  ["answering { status: '200' }", res('200')],
+  ['throwing synchronously', thr(new Error('zzmark-error-63 threw'))],
+  ['answering null', raw(null)],
+]) {
+  test(`C51/C56: a probe ${label} prints healthz before pause: no answer, and the run goes on`, async () => {
+    const m = await load();
+    await expectPass(m, { probe }, REF_CHECKS, { probe: 'no answer' });
+  });
+}
+
+test('C51/C56: probe 200 and pause 500: the run fails service-pause (HTTP 500), after the probe line', async () => {
+  const m = await load();
+  const r = await expectPauseCallFailure(m, { probe: up(), pause: res(500, PAUSE_ERR_BODY) }, 'HTTP 500');
+  assert.deepEqual(r.outLines(), [L('healthz before pause: HTTP 200')]);
+});
+
+// --- C52 / C53 / C56. The checks (criterion 2) ---------------------------------------------------------
+
+test('C52/C56 case 1: checks 503, 503 stop at once', async () => {
+  const m = await load();
+  const r = await expectPass(m, { checks: [down(), down()] }, ['HTTP 503', 'HTTP 503']);
+  assert.deepEqual(r.outLines().slice(2), [hzLine('HTTP 503', 0), hzLine('HTTP 503', 5), STOPPED, PAUSE_PASSED]);
+  assert.deepEqual(r.sleeps(), [5000]);
+});
+
+test('C52/C56 case 2: six 200s, then 404, then 502 pass at the 8th check, at 35 s', async () => {
+  const m = await load();
+  const r = await expectPass(m, { checks: [...ups(6), res(404), res(502)] }, [...Array(6).fill('HTTP 200'), 'HTTP 404', 'HTTP 502']);
+  assert.equal(r.outLines().at(-3), hzLine('HTTP 502', 35));
+  assert.deepEqual(r.sleeps(), Array(7).fill(5000));
+});
+
+test('C52/C53/C56 case 3: a single down answer is not enough: 200, 503, 200, 503, 503 pass at the 5th check, at 20 s', async () => {
+  const m = await load();
+  const r = await expectPass(m, { checks: [up(), down(), up(), down(), down()] }, ['HTTP 200', 'HTTP 503', 'HTTP 200', 'HTTP 503', 'HTTP 503']);
+  assert.equal(r.outLines().at(-3), hzLine('HTTP 503', 20));
+  // The 503 at 5 s did not pass the run: a check followed it.
+  const at5 = r.log.findIndex((e) => e.type === 'out' && e.line === hzLine('HTTP 503', 5));
+  assert.equal(r.log[at5 + 1].type, 'sleep');
+});
+
+test('C52/C56 case 4: never: with every check 200, 25 checks, the last at 120 s, then pause (timeout), and main resolves to 1', async () => {
+  const m = await load();
+  const r = await runPause(m, { checks: [up()] });
+  assert.deepEqual(r.result, TIMED_OUT);
+  assert.equal(r.code, 1);
+  assertLog(r, [
+    ...preLog(),
+    ...checkLog(Array(25).fill('HTTP 200')),
+    { type: 'err', line: pauseFail('pause', 'timeout') },
+  ]);
+  assert.equal(r.outLines().at(-1), hzLine('HTTP 200', 120));
+  assert.deepEqual(r.sleeps(), Array(24).fill(5000));
+  assert.ok(!r.outLines().includes(STOPPED));
+  assert.ok(!r.outLines().includes(PAUSE_PASSED));
+  assert.deepEqual(r.errLines(), ['northflank-deploy: failed: pause (timeout); service may have changed']);
+});
+
+test('C52/C56 case 5: a single down answer at the limit: 24 checks of 200 then one 503 at 120 s fail pause (timeout)', async () => {
+  const m = await load();
+  const r = await runPause(m, { checks: [...ups(24), down()] });
+  assert.deepEqual(r.result, TIMED_OUT);
+  assertLog(r, [...preLog(), ...checkLog([...Array(24).fill('HTTP 200'), 'HTTP 503']), { type: 'err', line: pauseFail('pause', 'timeout') }]);
+});
+
+test('C52/C56 case 6: a pass at exactly the limit: 23 checks of 200, then 503 at 115 s and 503 at 120 s', async () => {
+  const m = await load();
+  const r = await expectPass(m, { checks: [...ups(23), down(), down()] }, [...Array(23).fill('HTTP 200'), 'HTTP 503', 'HTTP 503']);
+  assert.equal(r.outLines().at(-4), hzLine('HTTP 503', 115));
+  assert.equal(r.outLines().at(-3), hzLine('HTTP 503', 120));
+});
+
+test('C52/C56 case 7: the limit is measured by the clock: 30 s per sleep and every check 200 fail at the 5th check, at 120 s', async () => {
+  const m = await load();
+  const r = await runPause(m, { checks: [up()], advance: () => 30000 });
+  assert.deepEqual(r.result, TIMED_OUT);
+  assertLog(r, [...preLog(), ...checkLog(Array(5).fill('HTTP 200'), (n) => (n - 1) * 30), { type: 'err', line: pauseFail('pause', 'timeout') }]);
+  assert.equal(r.outLines().at(-1), hzLine('HTTP 200', 120));
+  assert.deepEqual(r.sleeps(), Array(4).fill(5000));
+});
+
+test('C52: the elapsed seconds are floored: with 7.5 s per sleep the checks print 0, 7 and 15 s', async () => {
+  const m = await load();
+  const r = await runPause(m, { advance: () => 7500 });
+  assert.deepEqual(r.result, PASSED);
+  assertLog(r, [...preLog(), ...checkLog(REF_CHECKS, (n) => Math.floor(((n - 1) * 7500) / 1000)), { type: 'out', line: STOPPED }, { type: 'out', line: PAUSE_PASSED }]);
+});
+
+test('C51/C56 case 8: two rejecting checks (a TimeoutError and a TypeError) print no answer, 0 s and no answer, 5 s, and pass', async () => {
+  const m = await load();
+  const r = await expectPass(
+    m,
+    { checks: [rej(new DOMException('zzmark-timeout-61', 'TimeoutError')), rej(new TypeError('zzmark-fetch-62'))] },
+    ['no answer', 'no answer'],
+  );
+  assert.deepEqual(r.outLines().slice(2, 4), [hzLine('no answer', 0), hzLine('no answer', 5)]);
+});
+
+for (const [label, make, printed] of [
+  ['a synchronous throw', () => thr(new Error('zzmark-error-63 threw')), 'no answer'],
+  ['a resolved null', () => raw(null), 'no answer'],
+  ['a resolved string', () => raw('zzmark-healthz-56'), 'no answer'],
+  ['{}', () => noStatus(), 'no answer'],
+  ["{ status: '200' }", () => res('200'), 'no answer'],
+  ['{ status: 0 }', () => res(0), 'no answer'],
+  ['{ status: 600 }', () => res(600), 'no answer'],
+  ['{ status: 200.5 }', () => res(200.5), 'no answer'],
+  ['204', () => res(204), 'HTTP 204'],
+  ['301', () => res(301), 'HTTP 301'],
+  ['404', () => res(404), 'HTTP 404'],
+  ['500', () => res(500), 'HTTP 500'],
+]) {
+  test(`C51/C56 cases 8 and 9: ${label} twice counts as down twice, printed as ${printed}, and passes`, async () => {
+    const m = await load();
+    await expectPass(m, { checks: [make(), make()] }, [printed, printed]);
+  });
+}
+
+test('C51/C56 case 8: a 503 then a rejection pass (both down)', async () => {
+  const m = await load();
+  await expectPass(m, { checks: [down(), rej(new TypeError('zzmark-fetch-62'))] }, ['HTTP 503', 'no answer']);
+});
+
+test('C52/C53: an up answer between two down answers resets the count', async () => {
+  const m = await load();
+  await expectPass(m, { checks: [down(), up(), down(), down()] }, ['HTTP 503', 'HTTP 200', 'HTTP 503', 'HTTP 503']);
+});
+
+test('C51: only the number 200 is up: a 200 answer with every other member a marker still counts as up', async () => {
+  const m = await load();
+  await expectPass(m, { checks: [up(), up(), down(), down()] }, ['HTTP 200', 'HTTP 200', 'HTTP 503', 'HTTP 503']);
+});
+
+for (const [label, nowAnswers] of [
+  ['NaN at t0', [NaN]],
+  ['Infinity at t0', [Infinity]],
+  ['a string at t0', ['1800000000000']],
+  ['NaN at the first check', [T0, NaN]],
+  ['undefined at the second check', [T0, T0, undefined]],
+]) {
+  test(`C48/C56 case 10: now ${label} fails error`, async () => {
+    const m = await load();
+    const make = () => {
+      let n = 0;
+      return () => nowAnswers[Math.min(n++, nowAnswers.length - 1)];
+    };
+    const h = makePauseDeps({ now: make() });
+    const result = await m.pause({ ...PAUSE_ENV }, h.deps);
+    assert.deepEqual(result, ERROR);
+    assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+    assert.equal(h.log.at(-1).type, 'err', 'nothing comes after the failure line');
+    assert.ok(!h.outLines().includes(PAUSE_PASSED));
+    const h2 = makePauseDeps({ now: make() });
+    assert.equal(await m.main(['pause'], { ...PAUSE_ENV }, h2.deps), 1);
+    assertPauseNoLeak([...h.outLines(), ...h.errLines()], result);
+  });
+}
+
+// --- C48. waitForHealthzToStop on its own ------------------------------------------------------------
+
+const waitConfig = (m) => m.readPauseConfig({ ...PAUSE_ENV }).config;
+
+test('C48/C52: waitForHealthzToStop resolves to { ok: true, checks } and prints the check lines and healthz stopped answering only', async () => {
+  const m = await load();
+  const h = makePauseDeps({ probe: up(), checks: [down(), down()] });
+  // Its first request takes the probe's place in the mock: 200, then 503, 503.
+  const result = await m.waitForHealthzToStop(waitConfig(m), h.deps);
+  assert.deepEqual(result, { ok: true, checks: 3 });
+  assertLog(h, [...checkLog(REF_CHECKS), { type: 'out', line: STOPPED }]);
+  assert.deepEqual(h.errLines(), []);
+  assert.deepEqual(h.reads, []);
+});
+
+test('C48/C52/C56 case 6: waitForHealthzToStop passing at exactly the limit resolves to checks: 25', async () => {
+  const m = await load();
+  const h = makePauseDeps({ probe: up(), checks: [...ups(22), down(), down()] });
+  assert.deepEqual(await m.waitForHealthzToStop(waitConfig(m), h.deps), { ok: true, checks: 25 });
+  assert.equal(h.outLines().at(-2), hzLine('HTTP 503', 120));
+});
+
+test('C48/C52: waitForHealthzToStop never stopping resolves to pause (timeout) and prints no failure line (A2)', async () => {
+  const m = await load();
+  const h = makePauseDeps({ probe: up(), checks: [up()] });
+  assert.deepEqual(await m.waitForHealthzToStop(waitConfig(m), h.deps), TIMED_OUT);
+  assert.deepEqual(h.errLines(), []);
+  assert.equal(h.fetches().length, 25);
+  assert.ok(h.fetches().every((e) => e.method === 'GET' && e.url === HZ), 'the checks call only /healthz');
+});
+
+test('C48: waitForHealthzToStop with a now that is not finite resolves to error and never rejects', async () => {
+  const m = await load();
+  const h = makePauseDeps({ now: () => NaN });
+  assert.deepEqual(await m.waitForHealthzToStop(waitConfig(m), h.deps), ERROR);
+  assert.deepEqual(h.errLines(), []);
+});
+
+// --- C49 / C56. Deps (A1, A4, A11) ---------------------------------------------------------------------
+
+for (const member of ['fetch', 'now', 'sleep', 'out', 'err']) {
+  for (const [label, value] of [
+    ['missing', UNSET],
+    ['not a function', 'zzmark-not-a-function'],
+  ]) {
+    test(`C49/C56: deps.${member} ${label} fails error before any env read and any call`, async () => {
+      const m = await load();
+      const h = makePauseDeps();
+      const deps = { ...h.deps };
+      if (value === UNSET) delete deps[member];
+      else deps[member] = value;
+      const e = recordingEnv(PAUSE_ENV);
+      const result = await m.pause(e.env, deps);
+      assert.deepEqual(result, ERROR);
+      assert.deepEqual(e.keys, [], 'the env was read');
+      assert.deepEqual(h.calls(), []);
+      assert.deepEqual(h.sleeps(), []);
+      assert.deepEqual(h.nowAt, []);
+      assert.deepEqual(h.outLines(), []);
+      if (member === 'err') assert.deepEqual(h.errLines(), []);
+      else assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+      const e2 = recordingEnv(PAUSE_ENV);
+      assert.equal(await m.main(['pause'], e2.env, { ...deps }), 1);
+      assert.deepEqual(e2.keys, []);
+    });
+  }
+}
+
+test('C49: no deps at all: pause resolves to error and main to 1', async () => {
+  const m = await load();
+  assert.deepEqual(await m.pause({ ...PAUSE_ENV }, undefined), ERROR);
+  assert.equal(await m.main(['pause'], { ...PAUSE_ENV }, undefined), 1);
+});
+
+test('C49/C56: a deps with only fetch, now, sleep, out and err passes the reference run', async () => {
+  const m = await load();
+  const h = makePauseDeps();
+  assert.deepEqual(Object.keys(h.deps).sort(), ['err', 'fetch', 'now', 'out', 'sleep']);
+  assert.deepEqual(await m.pause({ ...PAUSE_ENV }, h.deps), PASSED);
+});
+
+test('C49: pause never checks or calls gh, readFile, appendFile or git', async () => {
+  const m = await load();
+  const h = makePauseDeps();
+  const touched = [];
+  const deps = new Proxy(
+    { ...h.deps, gh: () => touched.push('gh call'), readFile: () => touched.push('readFile call'), appendFile: () => touched.push('appendFile call'), git: () => touched.push('git call') },
+    {
+      get(target, key) {
+        if (['gh', 'readFile', 'appendFile', 'git'].includes(key)) touched.push(`get ${key}`);
+        return target[key];
+      },
+      has(target, key) {
+        if (['gh', 'readFile', 'appendFile', 'git'].includes(key)) touched.push(`has ${key}`);
+        return key in target;
+      },
+    },
+  );
+  assert.deepEqual(await m.pause({ ...PAUSE_ENV }, deps), PASSED);
+  assert.deepEqual(touched, []);
+});
+
+test('C49/C54: out throwing makes pause resolve to error, with the error line printed', async () => {
+  const m = await load();
+  const h = makePauseDeps();
+  h.deps.out = () => {
+    throw new Error('zzmark-error-64 out failed');
+  };
+  const result = await m.pause({ ...PAUSE_ENV }, h.deps);
+  assert.deepEqual(result, ERROR);
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+  assert.equal(h.log.at(-1).type, 'err');
+});
+
+test('C49: sleep rejecting makes pause resolve to error', async () => {
+  const m = await load();
+  const h = makePauseDeps();
+  h.deps.sleep = async () => {
+    throw new Error('zzmark-error-65 sleep failed');
+  };
+  assert.deepEqual(await m.pause({ ...PAUSE_ENV }, h.deps), ERROR);
+  assert.deepEqual(h.errLines(), ['northflank-deploy: failed: error']);
+});
+
+test('C49: err throwing on every call: pause and main still resolve', async () => {
+  const m = await load();
+  const throwing = () => {
+    throw new Error('zzmark-error-66 err failed');
+  };
+  const h = makePauseDeps();
+  h.deps.err = throwing;
+  assert.equal((await m.pause(pauseEnvWith({ NORTHFLANK_API_TOKEN: '' }), h.deps)).ok, false);
+  const h2 = makePauseDeps({ pause: res(500, PAUSE_ERR_BODY) });
+  h2.deps.err = throwing;
+  assert.equal(await m.main(['pause'], { ...PAUSE_ENV }, h2.deps), 1);
+});
+
+// --- C55. main ---------------------------------------------------------------------------------------
+
+test('C55: main([pause]) resolves to 0 on the reference and 1 on a failure', async () => {
+  const m = await load();
+  assert.equal(await m.main(['pause'], { ...PAUSE_ENV }, makePauseDeps().deps), 0);
+  assert.equal(await m.main(['pause'], { ...PAUSE_ENV }, makePauseDeps({ checks: [up()] }).deps), 1);
+  assert.equal(await m.main(['pause'], pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: UNSET }), makePauseDeps().deps), 1);
+});
+
+// main(['pause', 'x']), main(['restart']) and main(['logs']) failing usage are in C2's list above.
+
+// --- C47 / C1. pause reaches the outside only through deps ----------------------------------------------
+
+test('C1/C47: readPauseConfig, waitForHealthzToStop, pause and main(pause) reach the outside only through deps', async () => {
+  await load();
+  await withTempDir(async (dir) => {
+    const child = join(dir, 'pause-through-deps.mjs');
+    writeFileSync(
+      child,
+      `${TRAPS}
+const mod = await import(${JSON.stringify(scriptUrl)});
+const ENV = ${JSON.stringify(PAUSE_ENV)};
+const HZ = ${JSON.stringify(HZ)};
+const PU = ${JSON.stringify(PU)};
+let paused = false;
+let t = ${T0};
+const lines = [];
+const deps = {
+  fetch: async (url, init) => {
+    if (init.method === 'POST' && String(url) === PU) { paused = true; return { status: 200 }; }
+    if (init.method === 'GET' && String(url) === HZ) return { status: paused ? 503 : 200 };
+    return { status: 404 };
+  },
+  now: () => t,
+  sleep: async (ms) => { t += ms; },
+  out: (line) => lines.push(line),
+  err: (line) => lines.push(line),
+};
+const results = {};
+install();
+try {
+  const config = mod.readPauseConfig(ENV);
+  results.config = config.ok;
+  paused = true;
+  results.wait = await mod.waitForHealthzToStop(config.config, deps);
+  paused = false;
+  results.pause = (await mod.pause(ENV, deps)).ok;
+  paused = false;
+  results.main = await mod.main(['pause'], ENV, deps);
+} finally {
+  restore();
+}
+saved.out('RESULT ' + JSON.stringify({ seen, results }) + '\\n');
+`,
+    );
+    const { code, stdout, stderr } = await runNode([child], {});
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    const result = JSON.parse(stdout.split('\n').find((line) => line.startsWith('RESULT ')).slice(7));
+    assert.deepEqual(result, { seen: [], results: { config: true, wait: { ok: true, checks: 2 }, pause: true, main: 0 } });
+  });
+});
+
+// --- C56. The command line -------------------------------------------------------------------------------
+
+const PAUSE_PATH = '/projects/zzmark-project-2/services/zzmark-service-3/pause';
+
+// A node:http server on 127.0.0.1 standing for both the API and the origin. It answers GET /healthz with 200
+// until it has received the pause POST, and 503 after it; the pause POST with `pauseStatus`.
+const withPauseServer = async (pauseStatus, fn) => {
+  const requests = [];
+  let paused = false;
+  const server = createServer((req, res) => {
+    let body = '';
+    req.setEncoding('utf8');
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      requests.push({ method: req.method, url: req.url, authorization: req.headers.authorization, body });
+      let status = 404;
+      let text = JSON.stringify({ message: 'zzmark-error-18 no such route' });
+      if (req.method === 'POST' && req.url === PAUSE_PATH) {
+        status = pauseStatus;
+        text = pauseStatus === 200 ? PAUSE_BODY : PAUSE_ERR_BODY;
+        if (pauseStatus === 200) paused = true;
+      } else if (req.method === 'GET' && req.url === '/healthz') {
+        status = paused ? 503 : 200;
+        text = paused ? HZ_DOWN_BODY : HZ_UP_BODY;
+      }
+      res.writeHead(status, { 'content-type': 'text/plain', 'x-zzmark': 'zzmark-header-67' });
+      res.end(text);
+    });
+  });
+  // Idle connections close soon, so the child is not kept waiting on them.
+  server.keepAliveTimeout = 500;
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    return await fn(`http://127.0.0.1:${server.address().port}`, requests);
+  } finally {
+    server.closeAllConnections?.();
+    await new Promise((resolve) => server.close(resolve));
+  }
+};
+
+const cliPauseEnv = (origin) => ({
+  NORTHFLANK_API_TOKEN: 'zzmark-token-1',
+  NORTHFLANK_PROJECT_ID: 'zzmark-project-2',
+  NORTHFLANK_SERVICE_ID: 'zzmark-service-3',
+  NORTHFLANK_API_URL: origin,
+  SERVICE_PUBLIC_ORIGIN: origin,
+  [ALLOWANCE]: '1',
+});
+
+test('C55/C56 command line 1: pause with only PATH set exits 1 with the NORTHFLANK_API_TOKEN config line', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'pause'], {});
+  assert.equal(code, 1);
+  assert.equal(stdout, '');
+  assert.equal(stderr, 'northflank-deploy: failed: config (NORTHFLANK_API_TOKEN); service not changed\n');
+});
+
+test('C55/C56 command line 2: pause with an origin holding a path exits 1 with the SERVICE_PUBLIC_ORIGIN config line and no marker', async () => {
+  await load();
+  const { code, stdout, stderr } = await runNode([scriptPath, 'pause'], {
+    NORTHFLANK_API_TOKEN: 'zzmark-token-1',
+    NORTHFLANK_PROJECT_ID: 'zzmark-project-2',
+    NORTHFLANK_SERVICE_ID: 'zzmark-service-3',
+    SERVICE_PUBLIC_ORIGIN: 'https://zzmark-public-54.example/zzmark',
+  });
+  assert.equal(code, 1);
+  assert.equal(stdout, '');
+  assert.equal(stderr, 'northflank-deploy: failed: config (SERVICE_PUBLIC_ORIGIN); service not changed\n');
+  assert.doesNotMatch(stdout + stderr, /zzmark/i);
+});
+
+test('C55/C56 command line 3: pause against a loopback server passes once /healthz answers 503 twice', { timeout: 30_000 }, async () => {
+  await load();
+  await withPauseServer(200, async (origin, requests) => {
+    const { code, stdout, stderr } = await runNode([scriptPath, 'pause'], cliPauseEnv(origin));
+    assert.equal(stderr, '');
+    assert.equal(code, 0);
+    const lines = stdout.split('\n');
+    assert.equal(lines.pop(), '', 'stdout ends with a newline');
+    assert.equal(lines.length, 6, stdout);
+    assert.equal(lines[0], L('healthz before pause: HTTP 200'));
+    assert.equal(lines[1], L('service pause: HTTP 200'));
+    assert.match(lines[2], /^northflank-deploy: healthz: HTTP 503, \d+ s$/);
+    assert.match(lines[3], /^northflank-deploy: healthz: HTTP 503, \d+ s$/);
+    assert.equal(lines[4], L('healthz stopped answering'));
+    assert.equal(lines[5], L('pause passed'));
+    assert.doesNotMatch(stdout + stderr, /zzmark/i);
+    assert.deepEqual(requests, [
+      { method: 'GET', url: '/healthz', authorization: undefined, body: '' },
+      { method: 'POST', url: PAUSE_PATH, authorization: 'Bearer zzmark-token-1', body: '' },
+      { method: 'GET', url: '/healthz', authorization: undefined, body: '' },
+      { method: 'GET', url: '/healthz', authorization: undefined, body: '' },
+    ]);
+  });
+});
+
+test('C55/C56 command line 4: pause against a server answering the pause 500 exits 1, with no /healthz request after the POST', { timeout: 30_000 }, async () => {
+  await load();
+  await withPauseServer(500, async (origin, requests) => {
+    const { code, stdout, stderr } = await runNode([scriptPath, 'pause'], cliPauseEnv(origin));
+    assert.equal(code, 1);
+    assert.equal(stderr, 'northflank-deploy: failed: service-pause (HTTP 500); service may have changed\n');
+    assert.equal(stdout, 'northflank-deploy: healthz before pause: HTTP 200\n');
+    assert.doesNotMatch(stdout + stderr, /zzmark/i);
+    assert.deepEqual(
+      requests.map((r) => [r.method, r.url]),
+      [
+        ['GET', '/healthz'],
+        ['POST', PAUSE_PATH],
+      ],
+    );
+  });
 });

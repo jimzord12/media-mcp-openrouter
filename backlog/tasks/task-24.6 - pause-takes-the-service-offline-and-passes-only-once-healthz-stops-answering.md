@@ -4,7 +4,7 @@ title: pause takes the service offline and passes only once /healthz stops answe
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:16:58Z'
+updated_date: '2026-12-09T15:21:03Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -429,4 +429,6 @@ Team lead's notes on approval: decision 3 (the /healthz probe before the pause, 
 Task start: commit 661d353b6f9c13b2b4cc658bf75d3a79403cd157, 2026-12-09T14:51:32Z. The Engineers' worktrees start here too.
 
 Criterion 3 reworded from 'The operate job' to 'Its own job in release.yml' (the Manager's decision 55).
+
+Task Way: Contract First. Referee Rounds: 1 (green: northflank-deploy 1383/1383, release-workflow 185/185, root npm test 1800/1800). Joined work: TASK-24.6-referee 8db558a (tests 78dbabd, code 0f7f9a6).
 <!-- SECTION:NOTES:END -->
