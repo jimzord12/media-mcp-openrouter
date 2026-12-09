@@ -4,7 +4,7 @@ title: 'Milestone 2 of v1-shared-service: Deploy script'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-09T13:00:05Z'
+updated_date: '2026-12-09T18:37:54Z'
 labels: []
 dependencies:
   - TASK-23
@@ -31,3 +31,40 @@ Milestone 2 of 3 of Release Batch v1-shared-service (DRAFT-11, TASK-13), from th
 - [ ] #6 P12 (spec §6): the script never prints a response or error body, a token or an ID
 - [ ] #7 P13 (spec §6): the schema state in the summary is the last migration tag of the deployed commit's journal for deploy, and of rolled_back_from's for rollback
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidence so far (Team lead, 2026-12-09, before stopping at the account's 5-hour usage limit). Tasks 24.1 to 24.7 committed, each Contract First, each green in Referee Round 1; TASK-24.8's start recorded at 6f4a7cd, its contract draft lost when its writer hit the limit (start again from the brief). Cost lines, one per agent the Team lead started (role | Task | model and effort | tokens | tool calls | duration; money not reported):
+web-fetch | Research, Northflank docs | sonnet? (agent type default) | 239616 tokens | 13 tools | 70s
+implementer | TASK-24.1 contract | opus medium | 77172 tokens | 9 tools | 233s
+tester | TASK-24.1 blind tests | opus medium | 109175 tokens | 17 tools | 588s
+implementer | TASK-24.1 code | opus medium | 59470 tokens | 9 tools | 147s
+referee | TASK-24.1 round 1 | opus medium | 26321 tokens | 5 tools | 23s
+implementer | TASK-24.2 contract | opus medium | 54114 tokens | 7 tools | 139s
+tester | TASK-24.2 blind tests | opus medium | 148051 tokens | 50 tools | 463s
+implementer | TASK-24.2 code | opus medium | 43145 tokens | 14 tools | 91s
+referee | TASK-24.2 round 1 | opus medium | 24250 tokens | 4 tools | 19s
+implementer | TASK-24.3 contract, with the file write | opus medium | 94901 tokens (cumulative) | 12 tools | 318s
+tester | TASK-24.3 blind tests | opus medium | 177880 tokens | 39 tools | 750s
+implementer | TASK-24.3 code | opus medium | 64362 tokens | 17 tools | 168s
+referee | TASK-24.3 round 1 | opus medium | 27709 tokens | 5 tools | 23s
+implementer | TASK-24.4 contract | opus medium | 181516 tokens | 24 tools | 530s
+tester | TASK-24.4 blind tests | opus medium | 165002 tokens | 56 tools | 406s
+implementer | TASK-24.4 code | opus medium | 82043 tokens | 24 tools | 149s
+referee | TASK-24.4 round 1 | opus medium | 44563 tokens | 8 tools | 35s
+implementer | TASK-24.5 contract, with the revision | opus medium | 252029 tokens (cumulative) | 50 tools | 821s
+tester | TASK-24.5 blind tests | opus medium | 235468 tokens | 98 tools | 815s
+implementer | TASK-24.5 code | opus medium | 100004 tokens | 25 tools | 213s
+referee | TASK-24.5 round 1 | opus medium | 19445 tokens | 5 tools | 26s
+implementer | TASK-24.6 contract | opus medium | 214067 tokens | 41 tools | 583s
+tester | TASK-24.6 blind tests | opus medium | 204605 tokens | 86 tools | 835s
+implementer | TASK-24.6 code | opus medium | 93570 tokens | 35 tools | 173s
+referee | TASK-24.6 round 1 | opus medium | 42591 tokens | 7 tools | 44s
+implementer | TASK-24.7 contract | opus medium | 188940 tokens | 51 tools | 468s
+tester | TASK-24.7 blind tests | opus medium | 195672 tokens | 82 tools | 505s
+implementer | TASK-24.7 code | opus medium | 93917 tokens | 27 tools | 120s
+referee | TASK-24.7 round 1 | opus medium | 17848 tokens | 6 tools | 50s
+Review brief notes:
+- Review brief (the Manager's remark, decision 56): ask the Reviewer whether the tests are mostly generated cases that pin the same behaviour many times over (the suite went from 344 to 1,800 tests in six Tasks).
+<!-- SECTION:NOTES:END -->
