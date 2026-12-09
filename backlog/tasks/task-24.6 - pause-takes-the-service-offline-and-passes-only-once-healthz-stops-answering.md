@@ -4,7 +4,7 @@ title: pause takes the service offline and passes only once /healthz stops answe
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:02:00Z'
+updated_date: '2026-12-09T15:02:32Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -23,7 +23,7 @@ Way: Contract First. Way Signals: 1 yes (extends the script interface and the wo
 <!-- AC:BEGIN -->
 - [ ] #1 pause calls the pause endpoint; a 2xx or an already-paused answer (409) goes on to the /healthz check, any other answer fails. Proof: node --test tests/northflank-deploy.test.mjs
 - [ ] #2 It passes once the public /healthz stops answering 200 within 2 minutes, and fails otherwise. Proof: the same test with a mocked origin and clock
-- [ ] #3 The operate job runs it for mode: pause; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
+- [ ] #3 Its own job in release.yml runs it for mode: pause; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -424,4 +424,6 @@ Team lead's notes on approval: decision 3 (the /healthz probe before the pause, 
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 661d353b6f9c13b2b4cc658bf75d3a79403cd157, 2026-12-09T14:51:32Z. The Engineers' worktrees start here too.
+
+Criterion 3 reworded from 'The operate job' to 'Its own job in release.yml' (the Manager's decision 55).
 <!-- SECTION:NOTES:END -->
