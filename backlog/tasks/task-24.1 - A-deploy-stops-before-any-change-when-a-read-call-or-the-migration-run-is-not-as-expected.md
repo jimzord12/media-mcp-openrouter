@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
-updated_date: '2026-12-09T13:07:34Z'
+updated_date: '2026-12-09T13:17:51Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -116,6 +116,11 @@ TASK CONTRACT (TASK-24.1, `scripts/northflank-deploy.mjs`), approved by the Team
 **Traceability.** Criterion 1: C5, C6, C9, and C10's read failure cases. Criterion 2: C7, and C10's active-run cases (`RUNNING`, `concluded:false`, an unknown status, `active:1`, on page 1 or page 2). Criterion 3: C7's print order before the POST, and C10's shared ordered log. Criterion 4: C8 and C10's FAILED, other status, timeout and poll failure cases. Criterion 5: C9 and C10's `zzmark` assertion over every case.
 
 Team lead's notes on approval: the mode is the command's argument (C2); a job that serves several modes passes it from an `env:` value as a quoted shell variable, and the script's own check refuses any other word. C6's image rule means the runbook (Milestone 3) must create the service with `imagePath` exactly `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`.
+
+**Clarifications by the Team lead, 2026-12-09, after Blind Test Writing** (they settle readings the Tester named; no test depends on the other reading):
+- A1 (C3, `deps`): `deploy` checks that each of `fetch`, `now`, `sleep`, `out` and `err` is a function first, before it reads the env and before any call. A member that is not a function fails `error` there, so no request is made.
+- A2 (C3, C9): `readState` and `runMigration` print only their progress lines. They never print the final failure line; `deploy` prints it, once, from the `{ step, detail }` they return.
+- A3 (C5, C6, C8): "an object" means a non-null object that is not an array, everywhere the contract says object (the parsed answer, `data`, each run, `pagination`). An array there counts as `body`.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
