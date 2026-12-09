@@ -4,7 +4,7 @@ title: restart passes only once the rollout completes and /readyz answers ready
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:29:39Z'
+updated_date: '2026-12-09T15:30:25Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -21,7 +21,7 @@ Way: Contract First. Way Signals: 1 yes; 2 yes (production); 3 yes; 4 yes; 5 no.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 restart calls the restart endpoint, then polls until the deployment is COMPLETED and the public /readyz answers ready, for at most 5 minutes; FAILED or the timeout fails the run. Proof: node --test tests/northflank-deploy.test.mjs with a mocked API, origin and clock
+- [ ] #1 restart calls the restart endpoint, then polls until the deployment is COMPLETED and the public /readyz answers ready, for at most 5 minutes; FAILED or the timeout fails the run. Proof: node --test tests/northflank-deploy-restart.test.mjs with a mocked API, origin and clock
 - [ ] #2 Its own job in release.yml runs it for mode: restart; no body, token, ID or origin is printed. Proof: the same tests and tests/release-workflow.test.mjs
 <!-- AC:END -->
 
@@ -430,7 +430,7 @@ I checked the list: with V2's job and the amended `operate` spliced into a copy 
   - Contract: V1 to V5 (the `restart` job, decision 1), C64 (the no-value rule), C63 and C60 (only `status` read from those answers).
   - Tests: `tests/release-workflow.test.mjs`'s V1 to V5 and the amended C5, C14a, C14b, C14e, D1, D2, D3, D5, D10, D11, S7, S11; `tests/northflank-deploy-restart.test.mjs`'s no-leak assertion over every case (markers in every body, ID, `imagePath`, the origin and the never-read names), the recording answers, and the command-line cases.
 
-Team lead's notes on approval: every decision is accepted as written, decision 5 included (a COMPLETED seen without an earlier PENDING or IN_PROGRESS counts; the line "rollout seen in progress: yes|no" keeps it visible; C62's strict alternative is not taken, because Northflank documents no status change on restart and the strict reading could fail every restart). The runbook (Milestone 3) should tell the Release Engineer what "rollout seen in progress: no" means. The tests go in tests/northflank-deploy-restart.test.mjs; criterion 1's proof is reworded to name it, pending the Manager.
+Team lead's notes on approval: every decision is accepted as written, decision 5 included (a COMPLETED seen without an earlier PENDING or IN_PROGRESS counts; the line "rollout seen in progress: yes|no" keeps it visible; C62's strict alternative is not taken, because Northflank documents no status change on restart and the strict reading could fail every restart). The runbook (Milestone 3) should tell the Release Engineer what "rollout seen in progress: no" means. The tests go in tests/northflank-deploy-restart.test.mjs; criterion 1's proof names it (the Manager's decision 56).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -439,4 +439,6 @@ Team lead's notes on approval: every decision is accepted as written, decision 5
 Criterion 2 reworded from 'The operate job' to 'Its own job in release.yml' (the Manager's decision 55).
 
 Task start: commit 8e9671ea0a3aed691ce26d4951d1107a7051f8a9, 2026-12-09T15:21:12Z. The Engineers' worktrees start here too.
+
+The proofs name tests/northflank-deploy-restart.test.mjs, the Task's own test file (the Manager's decision 56).
 <!-- SECTION:NOTES:END -->

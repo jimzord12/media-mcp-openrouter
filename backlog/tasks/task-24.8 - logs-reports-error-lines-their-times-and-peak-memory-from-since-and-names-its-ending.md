@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-09T13:01:17Z'
-updated_date: '2026-12-09T15:02:32Z'
+updated_date: '2026-12-09T15:30:09Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -23,7 +23,7 @@ Way: Contract First. Way Signals: 1 yes (the endings are read by the Release Eng
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 It waits 15 minutes from its own start, then reads runtime logs and memory from since to the end of the wait, walking the log pages forward without counting a line twice. Proof: node --test tests/northflank-deploy.test.mjs, the recorded query windows
+- [ ] #1 It waits 15 minutes from its own start, then reads runtime logs and memory from since to the end of the wait, walking the log pages forward without counting a line twice. Proof: node --test tests/northflank-deploy-logs.test.mjs, the recorded query windows
 - [ ] #2 It prints only the count of lines at level error or above, the time of each, and peak memory in percent; never a line's text. Proof: the same test, a marker in a log line
 - [ ] #3 It ends passed (no error line), errors found (one or more), or watch could not run (a logs or metrics call failed or answered unexpectedly, never errors found). Proof: the same test
 - [ ] #4 Its own job in release.yml runs it for mode: logs with a timeout that fits the wait; operate is removed. Proof: tests/release-workflow.test.mjs
@@ -33,4 +33,6 @@ Way: Contract First. Way Signals: 1 yes (the endings are read by the Release Eng
 
 <!-- SECTION:NOTES:BEGIN -->
 Criterion 4 reworded from 'The operate job' to 'Its own job in release.yml' (the Manager's decision 55).
+
+The proofs name tests/northflank-deploy-logs.test.mjs, the Task's own test file (the Manager's decision 56).
 <!-- SECTION:NOTES:END -->
