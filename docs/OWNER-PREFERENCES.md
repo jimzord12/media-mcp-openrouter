@@ -23,7 +23,12 @@ Reusable blocks, used whenever they apply, in this order. Each is a pattern, not
 - **📨 Who was told.** One or two lines: which agent was informed, and what it waits for.
 - **❓ Decision needed.** See below.
 - **⚠️ Watch out.** Something the owner should know that is not a decision, in a few short lines.
-- **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. A bullet list, one bullet per step, each saying who does it. When nothing needs doing: `✅ Nothing.`
+- **🔄 Now.** Just before Next, when an agent is working: headed `**🔄 Now:**`, one bullet per agent at work, naming the agent and what it is doing. The reason: the owner must see at a glance what is under way while nobody waits on the owner. Stated by the owner on 9 December 2026.
+- **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. It is split by who acts, so the owner sees at once what is theirs. Stated by the owner on 9 December 2026.
+  - `🧑‍💼 **Manager:**` (or the writing role's own name) with the role's next steps, one bullet each.
+  - `🙋 **You:**` with the owner's steps, one bullet each. When the owner has nothing to do, this line is always the same fixed text: `🙋 **You:** 🎉 Nothing for you to do right now. ✅`
+  - Another agent's next steps go under 🔄 Now, not here.
+  - When nothing at all needs doing: `✅ Nothing.`
 
 ## What reaches the owner
 
