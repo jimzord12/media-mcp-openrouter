@@ -3,9 +3,10 @@ id: TASK-24.3
 title: >-
   The run summary shows the version, both digests, the start time, the schema
   state and each smoke check
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:15Z'
+updated_date: '2026-12-09T13:35:21Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -27,3 +28,9 @@ Way: Contract First. Way Signals: 1 yes (reads the smoke script's output lines, 
 - [ ] #3 The summary holds the version, the new and previous digest, the run's start time, and each smoke check's pass or fail read from the smoke output lines; an unreadable journal or smoke output is named as such, never guessed. Proof: the same test
 - [ ] #4 Nothing read from Northflank or the smoke output other than the fixed-format result lines reaches the summary. Proof: the same test, marker strings
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit d984f5e5f4c11fa3ef482398d268faf3682b2667, 2026-12-09T13:35:21Z.
+<!-- SECTION:NOTES:END -->
