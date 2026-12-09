@@ -1,0 +1,70 @@
+---
+chapter: 20
+title: The Pi infrastructure and its security
+status: draft
+decisions: [D27, D28, D32]
+updated: 2026-12-09
+---
+
+# 20. The Pi infrastructure and its security
+
+The full research, with its runbook, commands and sources, is the owner's [Pi infrastructure blueprint](sources/pi-infrastructure-blueprint-2026-12-09.md). This chapter keeps what the factory's design depends on.
+
+## The problem
+
+The factory runs unattended agents that install packages and run code from the internet, on a small box in the owner's home, around the clock. Without a boundary, one bad package or one confused agent could reach the Pi itself, the home network, other projects or the owner's credentials. And a Pi has real limits: 8 GB of memory, a microSD card, heat.
+
+## How it works
+
+**The machine.** A Raspberry Pi 5 with 8 GB, Raspberry Pi OS Lite 64-bit, wired Ethernet, the existing 256 GB microSD card, active cooling. No new hardware until results show the need (an SSD first). Set up by hand from a written runbook; no infrastructure-as-code tools.
+
+**What runs where.**
+
+| Place | Runs | Trust |
+|---|---|---|
+| The Pi's host | Factory HQ (systemd service, its own user), Docker Engine, Tailscale, Git | Trusted |
+| Worker containers | Herdr, Claude Code, the agents, `pnpm`, the product's code | Untrusted: may run anything from the internet |
+| The pusher | `git push` with a one-repository token | Trusted, lives seconds |
+| The cloud | GitHub (code, CI, ops log), Doppler (the factory's secrets), Pushover, Vercel and Neon (the products) | External |
+
+**The worker boundary.** Every worker container: runs as a non-root user; has no Docker socket, no privileged mode, no host network, no host folders except its own workspace, `/exchange` and its project's `pnpm` cache; has all Linux capabilities dropped; has limits on memory, CPU and processes. Its network reaches the public internet only: the Pi, the home network, the tailnet and other containers are blocked by firewall rules, IPv6 included. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
+
+**Secrets.** The factory's own secrets live in Doppler, read by HQ on the host with a read-only token. No Doppler token and no deploy secret ever enters a worker container. GitHub push tokens reach only the pusher (D32). The products' deploy secrets live in Vercel and in GitHub's deploy workflow, never with the Engineers.
+
+**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container keeps its own login state; containers never share one writable `~/.claude`. Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0.
+
+**Heavy work off the Pi.** The Pi runs Git, installs, lint, typecheck and small tests. Production builds, browser end-to-end tests and anything heavy run on GitHub Actions, asked for by HQ for an exact commit, with a hard spending limit.
+
+**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. Routine work happens in the Web App and through Pushover; SSH is for repairs.
+
+**Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with.
+
+**The gates.** Each must pass before the slice that depends on it runs agents unattended.
+
+| Gate | Proves | Slice |
+|---|---|---|
+| G0 hardware, G1 OS and boot | The Pi is healthy and comes back after a reboot | 0 |
+| G2 image | Every tool runs natively on ARM64 | 0 |
+| G3 isolation | A container reaches the internet and nothing else | 0 |
+| G4 subscription login | Claude Code stays signed in inside containers, unattended | 0 |
+| G5 Herdr | Herdr works inside containers through `docker exec` | 0 |
+| G7 phone | The owner acts from the phone over Tailscale, on mobile data | 0 |
+| G6 clones and cache | Independent clones and a warm `pnpm` cache work | 3 |
+| G8 CI | HQ asks for CI runs and reads their results | 5 |
+| G9 durability | Crashes, reboots and outages lose nothing acknowledged | 2 and 3 |
+| G10 load, G11 operations | More agents at once; secret rotation, rollback, bounded logs | after 5 |
+
+## Why this and not something else
+
+- **Agents straight on the host:** simplest, but unattended code with full access to the Pi.
+- **Virtual machines or Docker Sandboxes:** a stronger boundary, but heavy on a Pi and complex; standard containers are enough for one trusted owner, as long as no secret worth stealing is inside them.
+- **A self-hosted platform (Coolify, Kubernetes), a self-hosted vault, a self-hosted CI runner:** more to run and secure on a small box; the products are hosted elsewhere anyway.
+- **API keys as a fallback when the subscription runs out:** the owner ruled out per-token billing; the factory pauses instead.
+
+## Example
+
+An Engineer installs a package whose install script tries to reach the Pi's SSH port and to read `~/.config`. The connection to the Pi is refused by the firewall; the home folder holds only that container's Claude login, no GitHub or Doppler token. The script can still reach the internet, which is why nothing in the container is worth stealing beyond its own login.
+
+## For visuals
+
+- The Pi as a house with one trusted room (HQ) and several glass boxes (containers); each box has a door to the street (internet) and none to the house; a small courier (the pusher) carries finished work out through the trusted room.

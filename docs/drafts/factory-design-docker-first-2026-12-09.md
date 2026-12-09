@@ -110,3 +110,22 @@ One section per decision, in the order taken. A later section wins over an earli
 - **Limits, set by the session as defaults:** outbox alarms at 1 hour (warning) and 24 hours or 10,000 events (critical), never dropped; runtime history 30 days then daily summaries; heartbeats overwritten; metrics 7 days; ops log one file per month.
 - **The owner's questions on the way** (useful for the Story): is the outbox "the last 1000"? (No: a queue of unsent events, all sent.) Does it hold work events? (No: only runtime events.) Where is one stored, and when sent? (In SQLite at once; exported every 15 minutes.)
 - **Written:** chapter 5 rewritten, D30, glossary (work record, runtime event, outbox, ops log, story entry).
+
+### S11. `jzf` reaches HQ through a mailbox folder (book D31)
+
+- **Options:** A, a mailbox folder per container; B, a socket file per container; C, a firewall hole to HQ's API.
+- **Chosen:** A, by the owner.
+- **Why:** no network path from a container to the Pi; requests survive an HQ restart on disk; identity comes from the folder, not the request.
+- **How (owner asked):** a file watcher on Linux is `inotify`, events from the kernel, not polling, and it works through native bind mounts. Because watchers can miss events: a scan at start, the watcher, and a 30-second sweep. Writes go to `tmp/` then are renamed into `requests/` (a rename is atomic, so no half-written file is ever read). A handled request ID gets its old reply again: idempotency, as the owner named it. `jzf` polls its reply every 200 ms.
+
+### S12. HQ pushes through a pusher container (book D32)
+
+- **Options:** A, HQ through a short-lived pusher container; B, a token in each agent container; C, HQ pushing from the host on the shared workspace.
+- **Chosen:** A, by the owner.
+- **Correction to the owner's sketch:** the pusher does not talk to Doppler itself. HQ, on the host, reads the token from Doppler and hands it to the pusher as a file; a Doppler token inside any container would undo the boundary.
+- **To verify in slice 0 or 2:** `git push` from a read-only mount (Git may try to update its remote-tracking ref).
+
+### S13. Chapters rewritten for the containers
+
+- Chapters 3, 4 and 6 rewritten for D27, D31 and D32; chapter 20 added (the Pi infrastructure and its security, condensed from the blueprint, with the gates mapped to slices); glossary and chapter 7 updated.
+- Still open from the map: M6 (Web App hosting: HQ on the Pi, or the blueprint's locked Vercel portal), M7 (Codex in the version 1 image), M9 (Doppler against `jzf secret set`), and the build method of the factory's repository.

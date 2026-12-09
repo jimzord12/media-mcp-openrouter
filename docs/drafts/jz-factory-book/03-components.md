@@ -2,7 +2,7 @@
 chapter: 3
 title: Components
 status: agreed in outline
-decisions: [D2, D3, D23]
+decisions: [D2, D3, D23, D27, D30, D31, D32]
 updated: 2026-12-09
 ---
 
@@ -16,47 +16,54 @@ The first version of the factory was only instructions that agents read. It had 
 
 ```mermaid
 flowchart TB
-    Owner["Owner: phone or browser"] -->|views| Web["Web App"]
-    Owner -->|attaches for interviews| Herdr
-    Web <-->|WebSocket| HQ["Factory HQ: state, transitions, events, guards, API"]
-    subgraph Box["The machine (for example a Pi 5)"]
-      HQ
-      Herdr["Herdr server"] --- Agents["Agents: Claude Code or Codex, one per pane"]
-      Agents -->|jzf CLI| HQ
-      Herdr -->|socket events: agent state| HQ
-      Agents -->|commit and push per Step| Repo["Product repo + .factory/"]
-      HQ -->|reads| Repo
+    Owner["Owner: phone or browser"] -->|Tailscale| Web["Web App"]
+    Owner -->|attaches for interviews: docker exec, herdr| C1
+    Web <-->|WebSocket| HQ
+    subgraph Pi["The Pi 5 (always on)"]
+      HQ["Factory HQ (host, trusted, not AI): state, guards, API, Docker control, outbox"]
+      HQ -->|starts, stops, docker exec herdr| C1["Container: Release Batch (Herdr: Manager)"]
+      HQ -->|starts, stops, docker exec herdr| C2["Container: Milestone M1 (Herdr: Team lead, Engineers)"]
+      C1 -->|jzf via /exchange mailbox| HQ
+      C2 -->|jzf via /exchange mailbox| HQ
+      HQ -->|per Step| Push["Pusher container: read-only workspace + token"]
+      HQ --> DB[("SQLite: runtime state")]
     end
-    Repo --> GH["GitHub: code, PRs, CI"] --> Deploy["Deploy target"]
+    Push -->|git push| GH["GitHub: product repos, PRs, CI, ops log"]
+    DB -->|outbox, every 15 min| GH
+    GH --> Deploy["Vercel + Neon"]
 ```
 
 | # | Component | Lives | Responsible for |
 |---|---|---|---|
-| 1 | Software Product | Its own Git repository | The product's code, plus a `.factory/` folder: the project's choices, the engine config, the event log |
-| 2 | Factory package (npm) | Installed globally or in the repo | The **Playbook** (roles, flow, predefined options, prompts), the project template, the `jzf` CLI, Factory HQ, the Web App |
-| 3 | Factory HQ | One process next to Herdr | The factory's state, transitions and data; guards on transitions; the live event stream; serves the Web App |
-| 4 | Harness | Herdr server + Claude Code (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
-| 5 | Web App | Served by HQ, opened in any browser | Showing everything at a glance, live |
+| 1 | Software Product | Its own Git repository | The product's code, plus a `.factory/` folder: the project's choices, the engine config, the work records |
+| 2 | Factory package (npm) | On the Pi, and in the worker image | The **Playbook** (roles, flow, predefined options, prompts), the project template, the `jzf` CLI, Factory HQ, the Web App |
+| 3 | Factory HQ | A trusted service on the Pi's host (systemd), never in a container | The factory's state, transitions and data; guards; the live event stream; serves the Web App; **the only part that controls Docker**: it starts and stops containers and agents when an agent asks and the rules allow (D27); exports runtime events (D30); pushes Steps through the pusher (D32) |
+| 4 | Worker containers | On the Pi, from one pinned image | One per Release Batch (the Manager), one per Milestone (the Team lead and its Engineers), and one for the project's Discovery and Planning. Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only (chapter 20) |
+| 5 | Harness | Herdr + Claude Code inside each worker container (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
+| 6 | Pusher | A tiny trusted container HQ starts for each push | Pushing a finished Step's commit with a token no agent can read (D32) |
+| 7 | Web App | Served by HQ, opened in any browser over Tailscale | Showing everything at a glance, live |
 
 How they talk:
 
-- **Agents to HQ:** the `jzf` CLI (start a Step, finish a Step, report a verdict or a decision).
-- **Herdr to HQ:** Herdr's socket events (an agent became idle, working, blocked or done).
+- **Agents to HQ:** the `jzf` CLI, through a **mailbox folder** (D31). `jzf` writes a request file into its container's `/exchange` folder; HQ notices it, checks that this container may do this, acts, and writes a reply file. HQ knows who asks from which folder the request is in, not from what the request says. No network path from a container to the Pi exists.
+- **HQ to Herdr:** `docker exec` into the container, running `herdr` commands and reading its events. HQ never shares one container's Herdr socket with another.
 - **HQ to the Web App:** a WebSocket stream of events.
-- **Agents to Git:** one commit and push per Step, through `jzf` (chapter 6).
-- **HQ from Git:** HQ rebuilds its state from the event log in Git (chapter 5), and pulls every few minutes to take in events committed elsewhere, such as a Discovery run in a Claude Code cloud session (D23).
+- **Steps to Git:** `jzf step finish` commits inside the container; HQ pushes it through the pusher (chapter 6).
+- **HQ from Git:** HQ rebuilds its cache of work records from Git (chapter 5), and pulls every few minutes to take in work records committed elsewhere, such as a Discovery run in a Claude Code cloud session (D23).
 
-Who drives the flow (D2): **an agent, for now.** The Manager and the Team leads read HQ's state and start agents through Herdr (chapter 4). HQ never starts an agent on its own in version 1; the one exception is the user's "Start next batch" button, which HQ answers by running `jzf next`. Later, HQ itself may start each Step's agent.
+**Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `jzf` (for example `jzf start milestone M2`, or `jzf start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps and the Pi's free memory allow it), then creates the container or the pane. HQ makes no decision of its own; the one exception stays the user's "Start next batch" button, which HQ answers by running `jzf next`. Later, HQ itself may start each Step's agent.
 
 ## Why this and not something else
 
 - **HQ beside the agents, not around them.** HQ holds state and guards transitions, but Herdr and the engines run the agents. This keeps "no Factory Harness of our own" (D1).
 - **An agent drives first (D2).** HQ driving the flow is more robust (it resumes by itself, the same input always gives the same next step), but it needs about one to two weeks of orchestration code. We start simple and move parts to HQ once they are proven.
+- **Containers with HQ as the only starter (D27, 9 December 2026).** The book first had one Herdr server on the host, every agent a pane in a Workspace per Release Batch, and agents starting agents directly (D4). Unattended agents with full access to the Pi, and nothing to hold a cap, were what the owner's Pi research rejected. A container per Release Batch and per Milestone isolates Milestones and projects, and an agent that can reach neither Docker nor another container's Herdr cannot start anything HQ did not allow. One container per project was weighed: simpler, but Milestones would share credentials and files.
+- **A mailbox, not an API (D31).** A socket file per container is faster but fails while HQ restarts; a firewall hole to HQ's API would let any code an agent runs reach HQ. Requests in a folder wait on disk for HQ.
 - **One package.** The Playbook, CLI, HQ and Web App version together, so a project pins one version.
 
 ## Example
 
-The Implementer for Task 3 finishes. It runs `jzf step finish`. HQ records the event, Git gets the commit, Herdr reports the pane as done, and the Web App shows Task 3 turning green within a second.
+The Implementer for Task 3 finishes, inside Milestone M1's container. It runs `jzf step finish`, which commits and drops a request in `/exchange`. HQ checks it, starts the pusher, which pushes the commit, records the event, and replies "ok". Herdr reports the pane as idle, and the Web App shows Task 3 turning green within a few seconds.
 
 ## For visuals
 

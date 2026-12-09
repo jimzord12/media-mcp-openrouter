@@ -35,6 +35,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [17. The Web App](17-web-app.md) | What does the user see, and how do they reach it? | Agreed |
 | [18. Build roadmap](18-roadmap.md) | In what order is version 1 built, so that every step is usable? | Agreed |
 | [19. Bootstrap](19-bootstrap.md) | How do we get from this repository to slice 1, and what does the tracer bullet prove? | Draft |
+| [20. The Pi infrastructure](20-pi-infrastructure.md) | Where does everything run, and what keeps unattended agents in their box? | Draft |
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 

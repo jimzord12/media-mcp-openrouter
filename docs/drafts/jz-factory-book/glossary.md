@@ -7,8 +7,11 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Agent Harness | The program that runs a model as an agent: Claude Code or Codex |
 | Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
-| Workspace, Tab, Pane | Herdr's three levels. Here: one Workspace for the project (Discovery, Planning and Manager Tabs), one per Release Batch (a Tab per Milestone and a Release Tab), one Pane per agent |
-| Factory HQ | The process beside Herdr that holds the factory's state, transitions and data, and serves the Web App |
+| Workspace, Tab, Pane | Herdr's three levels. Here they live inside worker containers: the project container holds the Discovery and Planning Tabs, a Release Batch's container the Manager's, a Milestone's container its Tab; one Pane per agent |
+| Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: one for the project's Discovery and Planning, one per Release Batch, one per Milestone (D27) |
+| Mailbox | A container's `/exchange` folder, through which `jzf` sends requests to HQ and reads its replies (D31) |
+| Pusher | A short-lived trusted container that pushes a finished Step's commit with a token no agent can read (D32) |
+| Factory HQ | The trusted service on the Pi's host that holds the factory's state, transitions and data, controls Docker (starting containers and agents when asked and allowed), pushes Steps, and serves the Web App |
 | Work record | An event about what the work produced (a Step started or finished, a verdict, a decision, a finding, a story entry), committed with the Step's work in the product's repository (D30) |
 | Runtime event | An event about what the machine is doing (containers, starts, limits, logins, CI runs), held in HQ's SQLite on the Pi (D30) |
 | Outbox | The runtime events HQ has not yet exported; an exporter sends them in order to the ops log every 15 minutes |
