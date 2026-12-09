@@ -14,6 +14,21 @@ import { checkWorkflows } from './support/check-workflows.mjs';
 // the push build's last step, prune, runs scripts/prune-build-images.mjs.
 // TASK-23.6's Task Contract amends C2, C5, C12, C14a, C14b, C14e and W1's jobs check, and adds
 // clauses D1 to D13: a dispatched run is validated first and again at the start of every job.
+// TASK-24.4's Task Contract amends C5, C14a, C14b, C14d, C14e, D1, D2, D3, D5, D8, D9, D10 and D11, and
+// adds clauses S1 to S11: the deploy job runs the deploy script, the smoke step and the summary, and a
+// new smoke job runs the smoke step and the summary.
+// TASK-24.5's Task Contract amends C14e, D3, D8, D9 (S8), S2, S6, S7, S9, S10 and S11, and adds clauses
+// R1 to R8: the rollback job runs the precheck, the GHCR sign-in, the rollback script, the smoke step
+// and the summary.
+// TASK-24.6's Task Contract amends C5, C14a, C14b, C14e, D1, D2, D3, D5, D10, S7 and S11, and, through their
+// constants only, W1, D9, D11 and S1, and adds clauses U1 to U5: a pause job of its own runs the pause script;
+// operate keeps only restart and logs.
+// TASK-24.7's Task Contract amends C5, C14a, C14b, C14e, D1, D2, D3, D5, D10, S7 and S11, and, through their
+// constants only, W1, D9, D11 and S1, and adds clauses V1 to V5: a restart job of its own runs the restart script;
+// operate keeps only logs.
+// TASK-24.8's Task Contract amends C5, C14a, C14e, D1, D2, D3, D8, D9, S2, S7 and S11, removes V5, and, through
+// their constants only, W1, D5, D10, D11, D12 and S1, and adds clauses L1 to L4: a logs job of its own runs the
+// log watch; operate and its placeholder are removed.
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const workflowPath = join(repoRoot, '.github', 'workflows', 'release.yml');
@@ -43,10 +58,17 @@ const VERIFY_LINE =
 const DI = "github.event_name == 'workflow_dispatch'";
 const DEPLOY_IF = `${DI} && inputs.mode == 'deploy'`;
 const ROLLBACK_IF = `${DI} && inputs.mode == 'rollback'`;
-const OPERATE_IF = `${DI} && (inputs.mode == 'pause' || inputs.mode == 'restart' || inputs.mode == 'smoke' || inputs.mode == 'logs')`;
-const JOBS = ['push-checks', 'push-build', 'validate', 'checks', 'build', 'deploy', 'rollback', 'operate'];
+// TASK-24.4: a smoke job of its own; operate loses smoke.
+const SMOKE_IF = `${DI} && inputs.mode == 'smoke'`;
+// TASK-24.6 (U1): a pause job of its own; operate keeps only restart and logs.
+const PAUSE_IF = `${DI} && inputs.mode == 'pause'`;
+// TASK-24.7 (V1, V5): a restart job of its own; operate keeps only logs.
+const RESTART_IF = `${DI} && inputs.mode == 'restart'`;
+// TASK-24.8 (L1): a logs job of its own; operate is removed.
+const LOGS_IF = `${DI} && inputs.mode == 'logs'`;
+const JOBS = ['push-checks', 'push-build', 'validate', 'checks', 'build', 'deploy', 'smoke', 'rollback', 'pause', 'restart', 'logs'];
 const PUSH_JOBS = ['push-checks', 'push-build'];
-const DISPATCHED = ['validate', 'checks', 'build', 'deploy', 'rollback', 'operate'];
+const DISPATCHED = ['validate', 'checks', 'build', 'deploy', 'smoke', 'rollback', 'pause', 'restart', 'logs'];
 const STEPPED = DISPATCHED.filter((job) => job !== 'checks');
 const VALIDATE_PATH = 'scripts/release-validate.mjs';
 const D_CHECKOUT = {
@@ -66,7 +88,207 @@ const VALIDATE_STEP = {
   },
   run: `node ${VALIDATE_PATH}`,
 };
-const NOT_BUILT = { id: 'not-built', run: 'echo "::error::The steps of this mode are not built yet."\nexit 1\n' };
+
+// TASK-24.4 (S4, S5): the steps after the validation in the deploy and smoke jobs, without their names.
+const DEPLOY_SCRIPT = 'scripts/northflank-deploy.mjs';
+const SMOKE_SCRIPT = 'shared/scripts/smoke-live.mjs';
+const STARTED_STEP = {
+  id: 'started',
+  run: 'set -euo pipefail\nat="$(date -u +%Y-%m-%dT%H:%M:%SZ)"\necho "Started at ${at}"\necho "at=${at}" >> "${GITHUB_OUTPUT}"\n',
+};
+const PRECHECK_STEP = {
+  id: 'precheck',
+  env: { SMOKE_CHECKS: E('inputs.checks'), SMOKE_TOKEN_SET: E("secrets.SMOKE_MCP_TOKEN != ''") },
+  run: `node ${DEPLOY_SCRIPT} smoke-precheck`,
+};
+const DEPLOY_STEP = {
+  id: 'deploy',
+  env: {
+    NORTHFLANK_API_TOKEN: E('secrets.NORTHFLANK_API_TOKEN'),
+    NORTHFLANK_PROJECT_ID: E('secrets.NORTHFLANK_PROJECT_ID'),
+    NORTHFLANK_SERVICE_ID: E('secrets.NORTHFLANK_SERVICE_ID'),
+    NORTHFLANK_JOB_ID: E('secrets.NORTHFLANK_JOB_ID'),
+    DEPLOY_IMAGE: E('needs.build.outputs.image'),
+    DEPLOY_DIGEST: E('needs.build.outputs.digest'),
+  },
+  run: `set -euo pipefail\nnode ${DEPLOY_SCRIPT} deploy | tee "\${RUNNER_TEMP}/deploy-output.txt"\n`,
+};
+const SMOKE_ENV_NAMES = ['SMOKE_ORIGIN', 'SMOKE_MCP_TOKEN', 'SMOKE_CHECKS', 'SMOKE_PERSIST_FROM', 'SMOKE_VERSION', 'SMOKE_RUN_ID'];
+const SMOKE_NODE_LINE = `node ${SMOKE_SCRIPT} | tee "\${RUNNER_TEMP}/smoke-output.txt"`;
+const SMOKE_STEP = {
+  id: 'smoke',
+  env: {
+    SMOKE_ORIGIN: E('secrets.SERVICE_PUBLIC_ORIGIN'),
+    SMOKE_MCP_TOKEN: E('secrets.SMOKE_MCP_TOKEN'),
+    SMOKE_CHECKS: E('inputs.checks'),
+    SMOKE_PERSIST_FROM: E('inputs.persist_from'),
+    SMOKE_VERSION: E('github.ref_name'),
+    SMOKE_RUN_ID: E('github.run_id'),
+  },
+  run: `set +e\n${SMOKE_NODE_LINE}\nstatus="\${PIPESTATUS[0]}"\necho "exit=\${status}" >> "\${GITHUB_OUTPUT}"\nexit 0\n`,
+};
+const DEPLOY_SUMMARY_STEP = {
+  id: 'summary',
+  env: {
+    SUMMARY_MODE: 'deploy',
+    SUMMARY_VERSION: E('github.ref_name'),
+    SUMMARY_STARTED_AT: E('steps.started.outputs.at'),
+    SUMMARY_DEPLOY_OUTPUT: '${{ runner.temp }}/deploy-output.txt',
+    SUMMARY_CHECKS: E('inputs.checks'),
+    SUMMARY_SMOKE_EXIT: E('steps.smoke.outputs.exit'),
+    SUMMARY_SMOKE_OUTPUT: '${{ runner.temp }}/smoke-output.txt',
+  },
+  run: `node ${DEPLOY_SCRIPT} summary`,
+};
+const SMOKE_SUMMARY_STEP = {
+  id: 'summary',
+  env: {
+    SUMMARY_MODE: 'smoke',
+    SUMMARY_VERSION: E('github.ref_name'),
+    SUMMARY_STARTED_AT: E('steps.started.outputs.at'),
+    SUMMARY_CHECKS: E('inputs.checks'),
+    SUMMARY_SMOKE_EXIT: E('steps.smoke.outputs.exit'),
+    SUMMARY_SMOKE_OUTPUT: '${{ runner.temp }}/smoke-output.txt',
+  },
+  run: `node ${DEPLOY_SCRIPT} summary`,
+};
+
+// TASK-24.5 (R4): the rollback job's steps after the validation, without their names. Its started step
+// is STARTED_STEP and its login step is the build jobs' login step.
+const ROLLBACK_PRECHECK_STEP = {
+  id: 'precheck',
+  env: { SMOKE_CHECKS: 'full', SMOKE_TOKEN_SET: E("secrets.SMOKE_MCP_TOKEN != ''") },
+  run: `node ${DEPLOY_SCRIPT} smoke-precheck`,
+};
+const ROLLBACK_STEP = {
+  id: 'rollback',
+  env: {
+    NORTHFLANK_API_TOKEN: E('secrets.NORTHFLANK_API_TOKEN'),
+    NORTHFLANK_PROJECT_ID: E('secrets.NORTHFLANK_PROJECT_ID'),
+    NORTHFLANK_SERVICE_ID: E('secrets.NORTHFLANK_SERVICE_ID'),
+    NORTHFLANK_JOB_ID: E('secrets.NORTHFLANK_JOB_ID'),
+    ROLLBACK_REPOSITORY: E('github.repository'),
+    ROLLBACK_VERSION: E('github.ref_name'),
+    ROLLBACK_COMMIT: E('github.sha'),
+    GH_TOKEN: E('github.token'),
+  },
+  run: `set -euo pipefail\nnode ${DEPLOY_SCRIPT} rollback | tee "\${RUNNER_TEMP}/rollback-output.txt"\n`,
+};
+const ROLLBACK_SMOKE_STEP = {
+  id: 'smoke',
+  env: {
+    SMOKE_ORIGIN: E('secrets.SERVICE_PUBLIC_ORIGIN'),
+    SMOKE_MCP_TOKEN: E('secrets.SMOKE_MCP_TOKEN'),
+    SMOKE_CHECKS: 'full',
+    SMOKE_PERSIST_FROM: E('github.ref_name'),
+    SMOKE_VERSION: E('github.ref_name'),
+    SMOKE_RUN_ID: E('github.run_id'),
+  },
+  run: SMOKE_STEP.run,
+};
+const ROLLBACK_SUMMARY_STEP = {
+  id: 'summary',
+  env: {
+    SUMMARY_MODE: 'rollback',
+    SUMMARY_VERSION: E('github.ref_name'),
+    SUMMARY_ROLLED_BACK_FROM: E('inputs.rolled_back_from'),
+    SUMMARY_STARTED_AT: E('steps.started.outputs.at'),
+    SUMMARY_DEPLOY_OUTPUT: '${{ runner.temp }}/rollback-output.txt',
+    SUMMARY_CHECKS: 'full',
+    SUMMARY_SMOKE_EXIT: E('steps.smoke.outputs.exit'),
+    SUMMARY_SMOKE_OUTPUT: '${{ runner.temp }}/smoke-output.txt',
+  },
+  run: `node ${DEPLOY_SCRIPT} summary`,
+};
+
+// TASK-24.6 (U2): the pause job's pause step, without its name, and the pause job's step ids.
+const PAUSE_STEP = {
+  id: 'pause',
+  env: {
+    NORTHFLANK_API_TOKEN: E('secrets.NORTHFLANK_API_TOKEN'),
+    NORTHFLANK_PROJECT_ID: E('secrets.NORTHFLANK_PROJECT_ID'),
+    NORTHFLANK_SERVICE_ID: E('secrets.NORTHFLANK_SERVICE_ID'),
+    SERVICE_PUBLIC_ORIGIN: E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  },
+  run: `node ${DEPLOY_SCRIPT} pause`,
+};
+const PAUSE_IDS = [undefined, 'validate', 'pause'];
+
+// TASK-24.7 (V2): the restart job's restart step, without its name, and the restart job's step ids.
+const RESTART_STEP = {
+  id: 'restart',
+  env: {
+    NORTHFLANK_API_TOKEN: E('secrets.NORTHFLANK_API_TOKEN'),
+    NORTHFLANK_PROJECT_ID: E('secrets.NORTHFLANK_PROJECT_ID'),
+    NORTHFLANK_SERVICE_ID: E('secrets.NORTHFLANK_SERVICE_ID'),
+    SERVICE_PUBLIC_ORIGIN: E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  },
+  run: `node ${DEPLOY_SCRIPT} restart`,
+};
+const RESTART_IDS = [undefined, 'validate', 'restart'];
+
+// TASK-24.8 (L2): the logs job's logs step, without its name, and the logs job's step ids.
+const LOGS_STEP = {
+  id: 'logs',
+  env: {
+    NORTHFLANK_API_TOKEN: E('secrets.NORTHFLANK_API_TOKEN'),
+    NORTHFLANK_PROJECT_ID: E('secrets.NORTHFLANK_PROJECT_ID'),
+    NORTHFLANK_SERVICE_ID: E('secrets.NORTHFLANK_SERVICE_ID'),
+    LOGS_SINCE: E('inputs.since'),
+  },
+  run: `node ${DEPLOY_SCRIPT} logs`,
+};
+const LOGS_IDS = [undefined, 'validate', 'logs'];
+
+// S7, as TASK-24.5's R7 and TASK-24.6's U4 amend it: every value in the file that holds secrets., by its path.
+const SECRET_AT = {
+  'jobs.deploy.steps.3.env.SMOKE_TOKEN_SET': E("secrets.SMOKE_MCP_TOKEN != ''"),
+  'jobs.deploy.steps.4.env.NORTHFLANK_API_TOKEN': E('secrets.NORTHFLANK_API_TOKEN'),
+  'jobs.deploy.steps.4.env.NORTHFLANK_PROJECT_ID': E('secrets.NORTHFLANK_PROJECT_ID'),
+  'jobs.deploy.steps.4.env.NORTHFLANK_SERVICE_ID': E('secrets.NORTHFLANK_SERVICE_ID'),
+  'jobs.deploy.steps.4.env.NORTHFLANK_JOB_ID': E('secrets.NORTHFLANK_JOB_ID'),
+  'jobs.deploy.steps.5.env.SMOKE_ORIGIN': E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  'jobs.deploy.steps.5.env.SMOKE_MCP_TOKEN': E('secrets.SMOKE_MCP_TOKEN'),
+  'jobs.smoke.steps.3.env.SMOKE_TOKEN_SET': E("secrets.SMOKE_MCP_TOKEN != ''"),
+  'jobs.smoke.steps.4.env.SMOKE_ORIGIN': E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  'jobs.smoke.steps.4.env.SMOKE_MCP_TOKEN': E('secrets.SMOKE_MCP_TOKEN'),
+  'jobs.rollback.steps.3.env.SMOKE_TOKEN_SET': E("secrets.SMOKE_MCP_TOKEN != ''"),
+  'jobs.rollback.steps.5.env.NORTHFLANK_API_TOKEN': E('secrets.NORTHFLANK_API_TOKEN'),
+  'jobs.rollback.steps.5.env.NORTHFLANK_PROJECT_ID': E('secrets.NORTHFLANK_PROJECT_ID'),
+  'jobs.rollback.steps.5.env.NORTHFLANK_SERVICE_ID': E('secrets.NORTHFLANK_SERVICE_ID'),
+  'jobs.rollback.steps.5.env.NORTHFLANK_JOB_ID': E('secrets.NORTHFLANK_JOB_ID'),
+  'jobs.rollback.steps.6.env.SMOKE_ORIGIN': E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  'jobs.rollback.steps.6.env.SMOKE_MCP_TOKEN': E('secrets.SMOKE_MCP_TOKEN'),
+  // TASK-24.6 (U4): the pause step's four.
+  'jobs.pause.steps.2.env.NORTHFLANK_API_TOKEN': E('secrets.NORTHFLANK_API_TOKEN'),
+  'jobs.pause.steps.2.env.NORTHFLANK_PROJECT_ID': E('secrets.NORTHFLANK_PROJECT_ID'),
+  'jobs.pause.steps.2.env.NORTHFLANK_SERVICE_ID': E('secrets.NORTHFLANK_SERVICE_ID'),
+  'jobs.pause.steps.2.env.SERVICE_PUBLIC_ORIGIN': E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  // TASK-24.7 (V4): the restart step's four.
+  'jobs.restart.steps.2.env.NORTHFLANK_API_TOKEN': E('secrets.NORTHFLANK_API_TOKEN'),
+  'jobs.restart.steps.2.env.NORTHFLANK_PROJECT_ID': E('secrets.NORTHFLANK_PROJECT_ID'),
+  'jobs.restart.steps.2.env.NORTHFLANK_SERVICE_ID': E('secrets.NORTHFLANK_SERVICE_ID'),
+  'jobs.restart.steps.2.env.SERVICE_PUBLIC_ORIGIN': E('secrets.SERVICE_PUBLIC_ORIGIN'),
+  // TASK-24.8 (L4): the logs step's three.
+  'jobs.logs.steps.2.env.NORTHFLANK_API_TOKEN': E('secrets.NORTHFLANK_API_TOKEN'),
+  'jobs.logs.steps.2.env.NORTHFLANK_PROJECT_ID': E('secrets.NORTHFLANK_PROJECT_ID'),
+  'jobs.logs.steps.2.env.NORTHFLANK_SERVICE_ID': E('secrets.NORTHFLANK_SERVICE_ID'),
+};
+
+// S8, as TASK-24.5's R7 amends it: the env values, besides the validation steps' INPUT_ env, that read inputs., by their path.
+const INPUT_AT = {
+  'jobs.deploy.steps.3.env.SMOKE_CHECKS': E('inputs.checks'),
+  'jobs.deploy.steps.5.env.SMOKE_CHECKS': E('inputs.checks'),
+  'jobs.deploy.steps.5.env.SMOKE_PERSIST_FROM': E('inputs.persist_from'),
+  'jobs.deploy.steps.6.env.SUMMARY_CHECKS': E('inputs.checks'),
+  'jobs.smoke.steps.3.env.SMOKE_CHECKS': E('inputs.checks'),
+  'jobs.smoke.steps.4.env.SMOKE_CHECKS': E('inputs.checks'),
+  'jobs.smoke.steps.4.env.SMOKE_PERSIST_FROM': E('inputs.persist_from'),
+  'jobs.smoke.steps.5.env.SUMMARY_CHECKS': E('inputs.checks'),
+  'jobs.rollback.steps.7.env.SUMMARY_ROLLED_BACK_FROM': E('inputs.rolled_back_from'),
+  // TASK-24.8 (L4): the logs step's since.
+  'jobs.logs.steps.2.env.LOGS_SINCE': E('inputs.since'),
+};
 
 // Reads the file inside each test, so a missing file fails every test on its own.
 let cached;
@@ -178,6 +400,15 @@ const pathsOfKey = (root, wanted) => {
 
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
+// The paths and values of every string value that holds `needle`, at every depth.
+const stringsHolding = (root, needle) => {
+  const found = {};
+  walkPaths(root, (path, value) => {
+    if (typeof value === 'string' && value.includes(needle)) found[path] = value;
+  });
+  return found;
+};
+
 // C1
 test('C1: the file is one YAML document without errors, and a mapping', () => {
   const { text, W } = load();
@@ -252,8 +483,9 @@ test('C4: concurrency groups pushes by build-<ref> and never cancels in progress
   assert.equal(typeof W.concurrency['cancel-in-progress'], 'boolean');
 });
 
-// C5, as TASK-23.6 amends it
-test('C5: the jobs are exactly push-checks, push-build, validate, checks, build, deploy, rollback, operate, in order', () => {
+// C5, as TASK-23.6, TASK-24.4, TASK-24.6 and TASK-24.7 (V1) amend it
+// TASK-24.8 (L1): logs takes operate's place.
+test('C5: the jobs are exactly push-checks, push-build, validate, checks, build, deploy, smoke, rollback, pause, restart, logs, in order', () => {
   assert.deepEqual(Object.keys(load().W.jobs), JOBS);
 });
 
@@ -462,19 +694,24 @@ test('C13: summary comes after verify and has no if, so it shows only a verified
 });
 
 // C14
-test('C14a (23.6): the environment values are five times production, on validate, build, deploy, rollback, operate only', () => {
+// Amended by TASK-24.7 (V4): the restart job adds one.
+// Amended by TASK-24.8 (L1, L4): logs takes operate's place.
+test('C14a (24.8): the environment values are eight times production, on validate, build, deploy, smoke, rollback, pause, restart, logs only', () => {
   const { text, W } = load();
-  assert.deepEqual(valuesOfKey(W, 'environment'), Array(5).fill('production'));
+  assert.deepEqual(valuesOfKey(W, 'environment'), Array(8).fill('production'));
   assert.deepEqual(
     Object.keys(W.jobs).filter((name) => Object.hasOwn(W.jobs[name], 'environment')),
-    ['validate', 'build', 'deploy', 'rollback', 'operate'],
+    ['validate', 'build', 'deploy', 'smoke', 'rollback', 'pause', 'restart', 'logs'],
   );
   assert.deepEqual(pathsOfKey(W, 'environment'), [
     'jobs.validate.environment',
     'jobs.build.environment',
     'jobs.deploy.environment',
+    'jobs.smoke.environment',
     'jobs.rollback.environment',
-    'jobs.operate.environment',
+    'jobs.pause.environment',
+    'jobs.restart.environment',
+    'jobs.logs.environment',
   ]);
   assert.ok(!text.includes('always()'));
 });
@@ -484,10 +721,11 @@ test('C14b: the uses values are exactly ci.yml, the checkout and the attest acti
   assert.deepEqual(uses, new Set([CI_CALL, CHECKOUT.uses, ATTEST_USES]));
 });
 
-test('C14b (23.6): ci.yml is called twice, the checkout used 6 times and the attest action twice', () => {
+// Amended by TASK-24.7 (V4): the restart job's checkout adds one.
+test('C14b (24.7): ci.yml is called twice, the checkout used 9 times and the attest action twice', () => {
   const counts = {};
   for (const value of valuesOfKey(load().W, 'uses')) counts[value] = (counts[value] ?? 0) + 1;
-  assert.deepEqual(counts, { [CI_CALL]: 2, [CHECKOUT.uses]: 6, [ATTEST_USES]: 2 });
+  assert.deepEqual(counts, { [CI_CALL]: 2, [CHECKOUT.uses]: 9, [ATTEST_USES]: 2 });
 });
 
 test('C14b: every non-local uses is pinned to a 40-hex commit', () => {
@@ -503,9 +741,9 @@ test('C14c: no run value contains an expression', () => {
   for (const run of runs) assert.ok(!String(run).includes('${{'), `run holds \${{: ${run}`);
 });
 
-test('C14d: no secrets, no OpenRouter and no imported caches anywhere in the text (T7)', () => {
+// Amended by TASK-24.4: secrets. is no longer absent; S7's tests say where it may be.
+test('C14d (24.4): no OpenRouter and no imported caches anywhere in the text (T7); secrets only as S7 says', () => {
   const { text } = load();
-  assert.doesNotMatch(text, /secrets\./);
   assert.doesNotMatch(text, /openrouter/i);
   assert.doesNotMatch(text, /cache-(from|to)|actions\/cache|type=(gha|registry)/);
 });
@@ -516,28 +754,51 @@ test('C14c (W2): the prune step exists and its run holds no expression', () => {
   assert.ok(!run.includes('${{'), `prune run holds \${{: ${run}`);
 });
 
-test("C14e (23.6): github.token appears exactly five times, in the GH_TOKEN of both build jobs' login and verify, and of prune", () => {
+// Amended by TASK-24.5 (R7): rollback's sign-in and rollback step take the run's token too.
+test("C14e (24.5): github.token appears exactly seven times, in the GH_TOKEN of the login of both build jobs and of rollback, of both build jobs' verify, of prune, and of rollback's rollback step", () => {
   const { text } = load();
-  assert.equal(countOf(text, 'github.token'), 5);
+  assert.equal(countOf(text, 'github.token'), 7);
   for (const [name, id] of [
     ['push-build', 'login'],
     ['push-build', 'verify'],
     ['push-build', 'prune'],
     ['build', 'login'],
     ['build', 'verify'],
+    ['rollback', 'login'],
+    ['rollback', 'rollback'],
   ]) {
     assert.equal(stepOf(name, id).env?.GH_TOKEN, E('github.token'), `${name} ${id}`);
   }
 });
 
-test('C14e: no other token is used (no GITHUB_TOKEN, github-token input or runtime token)', () => {
+// Amended by TASK-24.4: besides GH_TOKEN and id-token, the Northflank token, the smoke token and the
+// precheck's boolean are allowed, each only at its own paths.
+const TOKEN_KEYS_AT = [
+  'jobs.deploy.steps.3.env.SMOKE_TOKEN_SET',
+  'jobs.deploy.steps.4.env.NORTHFLANK_API_TOKEN',
+  'jobs.deploy.steps.5.env.SMOKE_MCP_TOKEN',
+  'jobs.smoke.steps.3.env.SMOKE_TOKEN_SET',
+  'jobs.smoke.steps.4.env.SMOKE_MCP_TOKEN',
+  // TASK-24.5 (R7): the rollback job's three.
+  'jobs.rollback.steps.3.env.SMOKE_TOKEN_SET',
+  'jobs.rollback.steps.5.env.NORTHFLANK_API_TOKEN',
+  'jobs.rollback.steps.6.env.SMOKE_MCP_TOKEN',
+  // TASK-24.6 (U4): the pause step's Northflank token.
+  'jobs.pause.steps.2.env.NORTHFLANK_API_TOKEN',
+  // TASK-24.7 (V4): the restart step's Northflank token.
+  'jobs.restart.steps.2.env.NORTHFLANK_API_TOKEN',
+  // TASK-24.8 (L4): the logs step's Northflank token.
+  'jobs.logs.steps.2.env.NORTHFLANK_API_TOKEN',
+];
+
+test('C14e (24.8): no other token is used (no GITHUB_TOKEN, github-token input or runtime token); the Northflank and smoke tokens only where S4, S5, R4, U2, V2 and L2 put them', () => {
   const { text, W } = load();
   assert.doesNotMatch(text, /GITHUB_TOKEN|github-token|ACTIONS_RUNTIME_TOKEN|ACTIONS_ID_TOKEN_REQUEST_TOKEN/);
-  const tokenKeys = [];
+  const tokenPaths = [];
   walkPaths(W, (path, value, key) => {
-    if (typeof key === 'string' && /token/i.test(key) && key !== 'GH_TOKEN' && key !== 'id-token') tokenKeys.push(key);
+    if (typeof key === 'string' && /token/i.test(key) && key !== 'GH_TOKEN' && key !== 'id-token') tokenPaths.push(path);
   });
-  assert.deepEqual(tokenKeys, []);
+  assert.deepEqual(tokenPaths.sort(), [...TOKEN_KEYS_AT].sort());
 });
 
 // W1 (TASK-23.5): push-build gains one last step, prune, after summary.
@@ -617,8 +878,13 @@ const IFS = {
   checks: DEPLOY_IF,
   build: DEPLOY_IF,
   deploy: DEPLOY_IF,
+  smoke: SMOKE_IF,
   rollback: ROLLBACK_IF,
-  operate: OPERATE_IF,
+  pause: PAUSE_IF,
+  // TASK-24.7 (V1): restart's own if; operate's is now logs only.
+  restart: RESTART_IF,
+  // TASK-24.8 (L1): logs's own if; operate is removed.
+  logs: LOGS_IF,
 };
 
 for (const [name, expected] of Object.entries(IFS)) {
@@ -634,8 +900,13 @@ const NEEDS = {
   checks: 'validate',
   build: ['validate', 'checks'],
   deploy: ['validate', 'build'],
+  smoke: 'validate',
   rollback: 'validate',
-  operate: 'validate',
+  pause: 'validate',
+  // TASK-24.7 (V1).
+  restart: 'validate',
+  // TASK-24.8 (L1).
+  logs: 'validate',
 };
 
 test('D2: validate needs nothing', () => {
@@ -657,9 +928,16 @@ const SHAPES = {
     keys: ['environment', 'if', 'needs', 'outputs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'],
     timeout: 30,
   },
-  deploy: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
-  rollback: { keys: ['environment', 'if', 'needs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
-  operate: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
+  deploy: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 40 },
+  smoke: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 15 },
+  // TASK-24.5 (R1, R3): rollback's limit is 35 minutes; its keys are unchanged.
+  rollback: { keys: ['environment', 'if', 'needs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'], timeout: 35 },
+  // TASK-24.6 (U1, U3): pause has operate's shape.
+  pause: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 10 },
+  // TASK-24.7 (V1, V3): restart has pause's keys and a 15-minute limit.
+  restart: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 15 },
+  // TASK-24.8 (L1, L3): logs has restart's keys and a 30-minute limit; operate is removed.
+  logs: { keys: ['environment', 'if', 'needs', 'runs-on', 'steps', 'timeout-minutes'], timeout: 30 },
 };
 
 for (const [name, { keys, timeout }] of Object.entries(SHAPES)) {
@@ -745,11 +1023,12 @@ for (const name of STEPPED) {
   });
 }
 
-test('D5: scripts/release-validate.mjs is named exactly 5 times, all as the validation runs', () => {
+// Amended by TASK-24.7 (V4): the restart job's validation adds one.
+test('D5 (24.7): scripts/release-validate.mjs is named exactly 8 times, all as the validation runs', () => {
   const { text, W } = load();
-  assert.equal(countOf(text, VALIDATE_PATH), 5);
+  assert.equal(countOf(text, VALIDATE_PATH), 8);
   const runs = valuesOfKey(W, 'run').filter((run) => String(run).includes(VALIDATE_PATH));
-  assert.deepEqual(runs, Array(5).fill(`node ${VALIDATE_PATH}`));
+  assert.deepEqual(runs, Array(8).fill(`node ${VALIDATE_PATH}`));
 });
 
 test('D5: no step of a dispatched job but the second has the id validate', () => {
@@ -841,19 +1120,18 @@ test("D7: build's summary writes the image, the version tag and the digest", () 
   });
 });
 
-// D8
-for (const name of ['deploy', 'rollback', 'operate']) {
-  test(`D8: ${name}'s steps are the checkout, the validation and the not-built placeholder, nothing else`, () => {
-    assert.deepEqual(job(name).steps.map(withoutName), [D_CHECKOUT, VALIDATE_STEP, NOT_BUILT]);
-  });
-}
-
-test('D8: the placeholder has no env, uses, if or continue-on-error, and its run is an error line and exit 1', () => {
-  for (const name of ['deploy', 'rollback', 'operate']) {
-    const step = stepOf(name, 'not-built');
-    for (const key of ['env', 'uses', 'if', 'continue-on-error']) assert.ok(!Object.hasOwn(step, key), `${name}: ${key}`);
-    assert.deepEqual(runLines(step), ['echo "::error::The steps of this mode are not built yet."', 'exit 1', '']);
+// D8, as TASK-24.4 amends it: the deploy job's steps are S4's, and smoke never had a placeholder.
+// As TASK-24.5 amends it: the rollback job's steps are R4's, so only operate keeps the placeholder.
+// As TASK-24.8 amends it (L1): operate and its placeholder are removed, so no job keeps one.
+test('D8 (24.8): no job keeps the not-built placeholder, and no job is named operate', () => {
+  // Not vacuous before TASK-24.8: the logs job must exist.
+  job('logs');
+  const { text, W } = load();
+  assert.ok(!Object.hasOwn(W.jobs, 'operate'), 'a job is named operate');
+  for (const [name, J] of Object.entries(W.jobs)) {
+    for (const step of J.steps ?? []) assert.notEqual(step.id, 'not-built', `${name} keeps the not-built placeholder`);
   }
+  assert.ok(!text.includes('not built yet'), 'the text holds "not built yet"');
 });
 
 // D9
@@ -877,36 +1155,41 @@ test('D9: every expression sits in concurrency.group, a job output, or a step en
   }
 });
 
-test("D9: inputs. is read only in a job's if and in the INPUT_ env of each validation step", () => {
-  const holding = [];
-  walkPaths(load().W, (path, value) => {
-    if (typeof value === 'string' && value.includes('inputs.')) holding.push(path);
-  });
+// Amended by TASK-24.4 (S8): the eight env values of INPUT_AT read inputs. too, each exactly.
+// Amended by TASK-24.5 (R7): and the rollback summary's SUMMARY_ROLLED_BACK_FROM, the ninth.
+// Amended by TASK-24.8 (L4): and the logs step's LOGS_SINCE, the tenth.
+test("D9 (24.8): inputs. is read only in a job's if, in the INPUT_ env of each validation step, and in the ten env values of S8, R7 and L4", () => {
+  const holding = stringsHolding(load().W, 'inputs.');
   assert.deepEqual(
-    holding.filter((path) => !INPUTS_AT.test(path)),
+    Object.keys(holding).filter((path) => !INPUTS_AT.test(path) && !Object.hasOwn(INPUT_AT, path)),
     [],
   );
   for (const name of STEPPED) {
     for (const key of Object.keys(VALIDATE_STEP.env).filter((k) => k.startsWith('INPUT_'))) {
-      assert.ok(holding.includes(`jobs.${name}.steps.1.env.${key}`), `jobs.${name}.steps.1.env.${key} does not read inputs.`);
+      assert.ok(Object.hasOwn(holding, `jobs.${name}.steps.1.env.${key}`), `jobs.${name}.steps.1.env.${key} does not read inputs.`);
     }
+  }
+  for (const [path, value] of Object.entries(INPUT_AT)) {
+    assert.ok(Object.hasOwn(holding, path), `no inputs. at ${path}`);
+    assert.equal(holding[path], value, path);
   }
 });
 
-// D10
-test('D10: vars. appears exactly 5 times, always as vars.RELEASE_ACTORS', () => {
+// D10, as TASK-24.4 amends it: the smoke job's validation adds one. As TASK-24.6 amends it: the pause job's too.
+// As TASK-24.7 (V4) amends it: the restart job's too.
+test('D10 (24.7): vars. appears exactly 8 times, always as vars.RELEASE_ACTORS', () => {
   const { text } = load();
-  assert.equal((text.match(/vars\./g) ?? []).length, 5);
-  assert.deepEqual(text.match(/vars\.[A-Za-z0-9_]*/g), Array(5).fill('vars.RELEASE_ACTORS'));
+  assert.equal((text.match(/vars\./g) ?? []).length, 8);
+  assert.deepEqual(text.match(/vars\.[A-Za-z0-9_]*/g), Array(8).fill('vars.RELEASE_ACTORS'));
   for (const name of STEPPED) assert.equal(stepOf(name, 'validate').env.RELEASE_ACTORS, E('vars.RELEASE_ACTORS'));
 });
 
-// D11
-test('D11: no secrets. in the text and no secrets key at any depth, not even on the checks call', () => {
-  const { text, W } = load();
+// D11, as TASK-24.4 amends it: the text's secrets. are S7's.
+test('D11 (24.4): no secrets key at any depth, not even on the checks call; secrets. only where S7 says', () => {
+  const { W } = load();
   job('checks');
-  assert.doesNotMatch(text, /secrets\./);
   assert.deepEqual(pathsOfKey(W, 'secrets'), []);
+  assert.deepEqual(stringsHolding(W, 'secrets.'), SECRET_AT);
 });
 
 // D12
@@ -925,4 +1208,709 @@ test('D13: the file is one document without errors, and the workflows check pass
   assert.deepEqual(docs[0].errors, []);
   assert.ok(valuesOfKey(W, 'environment').length > 0, 'release.yml holds no environment key');
   assert.deepEqual(await checkWorkflows(join(repoRoot, '.github', 'workflows')), []);
+});
+
+// =================================================================================================
+// TASK-24.4: the deploy and smoke jobs (S1 to S11)
+// =================================================================================================
+
+const SMOKE_JOBS = ['deploy', 'smoke'];
+// TASK-24.5: the jobs that run the smoke step. SMOKE_JOBS stays for S1 and S4/S5.
+const SMOKED_JOBS = ['deploy', 'smoke', 'rollback'];
+const NEW_STEP_FORBIDDEN = ['if', 'continue-on-error', 'shell', 'working-directory', 'timeout-minutes', 'uses', 'with'];
+const DEPLOY_IDS = [undefined, 'validate', 'started', 'precheck', 'deploy', 'smoke', 'summary'];
+const SMOKE_IDS = [undefined, 'validate', 'started', 'precheck', 'smoke', 'summary'];
+const ROLLBACK_IDS = [undefined, 'validate', 'started', 'precheck', 'login', 'rollback', 'smoke', 'summary'];
+const STEP_KEYS = {
+  undefined: ['uses', 'with'],
+  validate: ['env', 'id', 'run'],
+  started: ['id', 'run'],
+  precheck: ['env', 'id', 'run'],
+  deploy: ['env', 'id', 'run'],
+  smoke: ['env', 'id', 'run'],
+  summary: ['env', 'id', 'run'],
+  login: ['env', 'id', 'run'],
+  rollback: ['env', 'id', 'run'],
+};
+
+// The step of `jobName` at `index`'s run node, as the yaml package parses it.
+const runNodeOf = (jobName, index) => {
+  const steps = parseDocument(load().text).getIn(['jobs', jobName, 'steps']);
+  assert.ok(steps, `${jobName} has no steps`);
+  const node = steps.items[index]?.get('run', true);
+  assert.ok(node, `${jobName}'s step ${index} has no run`);
+  return node;
+};
+const indexOfStep = (jobName, id) => job(jobName).steps.findIndex((s) => s.id === id);
+
+// S1
+test('S1: deploy and smoke first check out with full history and validate, set no permissions, and the job order is C5\'s', () => {
+  const { W } = load();
+  assert.deepEqual(Object.keys(W.jobs), JOBS);
+  for (const name of SMOKE_JOBS) {
+    const J = job(name);
+    assert.ok(!Object.hasOwn(J, 'permissions'), `${name} sets permissions`);
+    assert.deepEqual(withoutName(J.steps[0]), D_CHECKOUT, `${name} step 0`);
+    assert.deepEqual(withoutName(J.steps[1]), VALIDATE_STEP, `${name} step 1`);
+  }
+});
+
+// S2
+// Amended by TASK-24.5: rollback runs them too.
+// Amended by TASK-24.8 (L1): operate is removed, so its first assertion reads logs's if.
+test("S2 (24.8): logs does not run for smoke, and only deploy, smoke and rollback have started, precheck or smoke steps", () => {
+  const { W } = load();
+  job('smoke');
+  assert.ok(!job('logs').if.includes('smoke'), `logs's if holds smoke: ${job('logs').if}`);
+  for (const [name, J] of Object.entries(W.jobs)) {
+    if (SMOKED_JOBS.includes(name)) continue;
+    for (const step of J.steps ?? []) {
+      assert.ok(!['started', 'precheck', 'smoke'].includes(step.id), `${name} has a ${step.id} step`);
+    }
+  }
+});
+
+// S4 and S5
+for (const [name, ids, expected] of [
+  ['deploy', DEPLOY_IDS, [STARTED_STEP, PRECHECK_STEP, DEPLOY_STEP, SMOKE_STEP, DEPLOY_SUMMARY_STEP]],
+  ['smoke', SMOKE_IDS, [STARTED_STEP, PRECHECK_STEP, SMOKE_STEP, SMOKE_SUMMARY_STEP]],
+]) {
+  const clause = name === 'deploy' ? 'S4' : 'S5';
+
+  test(`${clause}: ${name}'s steps are ${ids.map(String).join(', ')}, in order`, () => {
+    assert.deepEqual(
+      job(name).steps.map((s) => s.id),
+      ids,
+    );
+  });
+
+  test(`${clause}: each of ${name}'s steps has only its allowed keys`, () => {
+    const steps = job(name).steps;
+    assert.equal(steps.length, ids.length);
+    steps.forEach((step, index) => assert.deepEqual(keysWithoutName(step), STEP_KEYS[String(ids[index])], `keys of step ${index}`));
+  });
+
+  test(`${clause}: each of ${name}'s steps after the validation, without its name, is exactly the contract's`, () => {
+    const steps = job(name).steps;
+    assert.equal(steps.length, ids.length);
+    assert.deepEqual(steps.slice(2).map(withoutName), expected);
+  });
+
+  test(`${clause}: ${name}'s precheck and summary runs are single-line plain scalars`, () => {
+    for (const [id, run] of [
+      ['precheck', `node ${DEPLOY_SCRIPT} smoke-precheck`],
+      ['summary', `node ${DEPLOY_SCRIPT} summary`],
+    ]) {
+      const node = runNodeOf(name, ids.indexOf(id));
+      assert.equal(node.type, 'PLAIN', `${id} run`);
+      assert.equal(node.value, run);
+    }
+  });
+
+  test(`${clause}: no step of ${name} after the validation has if, continue-on-error, shell, working-directory, timeout-minutes, uses or with`, () => {
+    const steps = job(name).steps;
+    assert.equal(steps.length, ids.length);
+    for (const step of steps.slice(2)) {
+      for (const key of NEW_STEP_FORBIDDEN) assert.ok(!Object.hasOwn(step, key), `${name} step ${step.id} has ${key}`);
+    }
+  });
+}
+
+test("S4: SUMMARY_MODE is the plain string deploy in deploy and smoke in smoke, not an expression", () => {
+  assert.equal(stepOf('deploy', 'summary').env?.SUMMARY_MODE, 'deploy');
+  assert.equal(stepOf('smoke', 'summary').env?.SUMMARY_MODE, 'smoke');
+});
+
+test("S5: smoke's started, precheck and smoke steps equal the deploy job's, and its summary reads no deploy output", () => {
+  for (const id of ['started', 'precheck', 'smoke']) {
+    assert.deepEqual(withoutName(stepOf('smoke', id)), withoutName(stepOf('deploy', id)), id);
+  }
+  assert.ok(!Object.hasOwn(stepOf('smoke', 'summary').env ?? {}, 'SUMMARY_DEPLOY_OUTPUT'));
+  assert.ok(!JSON.stringify(job('smoke')).includes('NORTHFLANK'), 'the smoke job names a Northflank secret');
+  assert.ok(!JSON.stringify(job('smoke')).includes('deploy-output'), 'the smoke job reads the deploy output');
+});
+
+// S6, as TASK-24.5 amends it: the three per-job tests cover rollback too.
+for (const name of SMOKED_JOBS) {
+  test(`S6: ${name}'s smoke step gives the smoke script exactly the six names, in order`, () => {
+    assert.deepEqual(Object.keys(stepOf(name, 'smoke').env ?? {}), SMOKE_ENV_NAMES);
+  });
+
+  test(`S6: ${name}'s smoke step runs node shared/scripts/smoke-live.mjs once, with no argument, stdout to smoke-output.txt`, () => {
+    const lines = runLines(stepOf(name, 'smoke'));
+    const nodeLines = lines.filter((line) => line.startsWith('node '));
+    assert.deepEqual(nodeLines, [SMOKE_NODE_LINE]);
+  });
+
+  test(`S6: ${name}'s summary reads the smoke output file and the smoke step's exit output`, () => {
+    const env = stepOf(name, 'summary').env ?? {};
+    assert.equal(env.SUMMARY_SMOKE_OUTPUT, '${{ runner.temp }}/smoke-output.txt');
+    assert.equal(env.SUMMARY_SMOKE_EXIT, E('steps.smoke.outputs.exit'));
+  });
+}
+
+test("S6: deploy's summary reads deploy-output.txt, the file its deploy step's tee writes", () => {
+  assert.equal(stepOf('deploy', 'summary').env?.SUMMARY_DEPLOY_OUTPUT, '${{ runner.temp }}/deploy-output.txt');
+  const teeLines = runLines(stepOf('deploy', 'deploy')).filter((line) => line.includes('tee '));
+  assert.deepEqual(teeLines, [`node ${DEPLOY_SCRIPT} deploy | tee "\${RUNNER_TEMP}/deploy-output.txt"`]);
+});
+
+test("S6: rollback's summary reads rollback-output.txt, the file its rollback step's tee writes", () => {
+  assert.equal(stepOf('rollback', 'summary').env?.SUMMARY_DEPLOY_OUTPUT, '${{ runner.temp }}/rollback-output.txt');
+  const teeLines = runLines(stepOf('rollback', 'rollback')).filter((line) => line.includes('tee '));
+  assert.deepEqual(teeLines, [`node ${DEPLOY_SCRIPT} rollback | tee "\${RUNNER_TEMP}/rollback-output.txt"`]);
+});
+
+test('S6: release.yml never sets SMOKE_ALLOW_LOOPBACK_HTTP', () => {
+  const { text } = load();
+  stepOf('smoke', 'smoke');
+  assert.ok(!text.includes('SMOKE_ALLOW_LOOPBACK_HTTP'));
+});
+
+// S7
+// Amended by TASK-24.5 (R7): the rollback job's seven join S7's ten.
+// Amended by TASK-24.6 (U4): the pause step's four join them.
+// Amended by TASK-24.7 (V4): the restart step's four join them.
+// Amended by TASK-24.8 (L4): the logs step's three join them.
+test('S7: the values that hold secrets. are exactly the 28 of S7, R7, U4, V4 and L4, each at its path', () => {
+  assert.equal(Object.keys(SECRET_AT).length, 28);
+  assert.deepEqual(stringsHolding(load().W, 'secrets.'), SECRET_AT);
+});
+
+test('S7: secrets. appears exactly 28 times in the text, naming the six secrets as S7, R7, U4, V4 and L4 count them', () => {
+  const { text } = load();
+  assert.equal((text.match(/secrets\./g) ?? []).length, 28);
+  const counts = {};
+  for (const match of text.matchAll(/secrets\.([A-Za-z0-9_]+)/g)) counts[match[1]] = (counts[match[1]] ?? 0) + 1;
+  assert.deepEqual(counts, {
+    SMOKE_MCP_TOKEN: 6,
+    SERVICE_PUBLIC_ORIGIN: 5,
+    NORTHFLANK_API_TOKEN: 5,
+    NORTHFLANK_PROJECT_ID: 5,
+    NORTHFLANK_SERVICE_ID: 5,
+    NORTHFLANK_JOB_ID: 2,
+  });
+});
+
+test('S7: every env key is a step\'s, and there is no secrets key at any depth', () => {
+  const { W } = load();
+  const envPaths = pathsOfKey(W, 'env');
+  assert.ok(envPaths.includes('jobs.deploy.steps.4.env'), 'no env on the deploy step');
+  for (const path of envPaths) assert.match(path, /^jobs\.[^.]+\.steps\.\d+\.env$/);
+  assert.deepEqual(pathsOfKey(W, 'secrets'), []);
+});
+
+// S9
+test('S9: the precheck has no if and comes before every step that calls Northflank or runs the smoke script', () => {
+  const deployAt = indexOfStep('deploy', 'precheck');
+  assert.notEqual(deployAt, -1, 'no precheck in deploy');
+  assert.ok(deployAt < indexOfStep('deploy', 'deploy'), 'deploy: precheck after the deploy step');
+  assert.ok(deployAt < indexOfStep('deploy', 'smoke'), 'deploy: precheck after the smoke step');
+  const smokeAt = indexOfStep('smoke', 'precheck');
+  assert.notEqual(smokeAt, -1, 'no precheck in smoke');
+  assert.ok(smokeAt < indexOfStep('smoke', 'smoke'), 'smoke: precheck after the smoke step');
+  // TASK-24.5: in rollback, the precheck (3) comes before the sign-in (4), the rollback step (5) and the smoke step (6).
+  const rollbackAt = indexOfStep('rollback', 'precheck');
+  assert.equal(rollbackAt, 3, 'rollback: the precheck is not step 3');
+  for (const [id, at] of [
+    ['login', 4],
+    ['rollback', 5],
+    ['smoke', 6],
+  ]) {
+    assert.equal(indexOfStep('rollback', id), at, `rollback: ${id} is not step ${at}`);
+    assert.ok(rollbackAt < indexOfStep('rollback', id), `rollback: precheck after the ${id} step`);
+  }
+  for (const name of SMOKED_JOBS) {
+    assert.ok(!Object.hasOwn(stepOf(name, 'precheck'), 'if'), `${name}'s precheck has an if`);
+  }
+});
+
+test('S9: no step before the precheck references secrets.', () => {
+  for (const name of SMOKED_JOBS) {
+    const at = indexOfStep(name, 'precheck');
+    assert.notEqual(at, -1, `no precheck in ${name}`);
+    for (const step of job(name).steps.slice(0, at)) {
+      assert.ok(!JSON.stringify(step).includes('secrets.'), `${name}: a step before the precheck references secrets.`);
+    }
+  }
+});
+
+// Amended by TASK-24.5: the rollback job's three are the literal full.
+test('S9: every SMOKE_CHECKS and SUMMARY_CHECKS is the checks input in deploy and smoke and full in rollback, and basic appears only as its first option', () => {
+  const { W } = load();
+  assert.deepEqual(valuesOfKey(W, 'SMOKE_CHECKS'), [...Array(4).fill(E('inputs.checks')), 'full', 'full']);
+  assert.deepEqual(valuesOfKey(W, 'SUMMARY_CHECKS'), [E('inputs.checks'), E('inputs.checks'), 'full']);
+  assert.deepEqual(Object.keys(stringsHolding(W, 'basic')), ['on.workflow_dispatch.inputs.checks.options.0']);
+});
+
+// S10, as TASK-24.5 amends it: rollback too.
+for (const name of SMOKED_JOBS) {
+  test(`S10: ${name}'s smoke step records the script's status and exits 0, so the summary runs after a failed smoke`, () => {
+    const lines = runLines(stepOf(name, 'smoke'));
+    assert.equal(lines[0], 'set +e');
+    const at = lines.indexOf(SMOKE_NODE_LINE);
+    assert.notEqual(at, -1, 'no smoke script line');
+    assert.equal(lines[at + 1], 'status="${PIPESTATUS[0]}"');
+    assert.ok(lines.indexOf('echo "exit=${status}" >> "${GITHUB_OUTPUT}"', at + 2) > at + 1, 'the exit output is not written after the status');
+    assert.equal(lines.filter((line) => line !== '').at(-1), 'exit 0');
+  });
+
+  test(`S10: ${name}'s summary is its last step and has no if`, () => {
+    const last = job(name).steps.at(-1);
+    assert.equal(last.id, 'summary');
+    assert.ok(!Object.hasOwn(last, 'if'), `${name}'s summary has an if`);
+  });
+}
+
+// S11
+// Amended by TASK-24.5 (R7): the rollback job adds a precheck, a rollback and a summary run, and a smoke step.
+// Amended by TASK-24.6 (U4): the pause job adds the pause run.
+// Amended by TASK-24.7 (V4): the restart job adds the restart run.
+// Amended by TASK-24.8 (L4): the logs job adds the logs run.
+test('S11: scripts/northflank-deploy.mjs is named 11 times, all in the precheck, deploy, rollback, pause, restart, logs and summary runs', () => {
+  const { text, W } = load();
+  assert.equal(countOf(text, DEPLOY_SCRIPT), 11);
+  const runs = valuesOfKey(W, 'run').filter((run) => String(run).includes(DEPLOY_SCRIPT));
+  assert.equal(runs.length, 11);
+  for (const run of runs) {
+    assert.ok(
+      [PRECHECK_STEP.run, DEPLOY_STEP.run, ROLLBACK_STEP.run, PAUSE_STEP.run, RESTART_STEP.run, LOGS_STEP.run, DEPLOY_SUMMARY_STEP.run].includes(run),
+      `unexpected run: ${run}`,
+    );
+  }
+  assert.equal(runs.filter((run) => run === PRECHECK_STEP.run).length, 3);
+  assert.equal(runs.filter((run) => run === DEPLOY_SUMMARY_STEP.run).length, 3);
+  assert.equal(runs.filter((run) => run === DEPLOY_STEP.run).length, 1);
+  assert.equal(runs.filter((run) => run === ROLLBACK_STEP.run).length, 1);
+  assert.equal(runs.filter((run) => run === PAUSE_STEP.run).length, 1);
+  assert.equal(runs.filter((run) => run === RESTART_STEP.run).length, 1);
+  assert.equal(runs.filter((run) => run === LOGS_STEP.run).length, 1);
+});
+
+test('S11: shared/scripts/smoke-live.mjs is named exactly 3 times, once in each smoke step', () => {
+  const { text } = load();
+  assert.equal(countOf(text, SMOKE_SCRIPT), 3);
+  for (const name of SMOKED_JOBS) assert.ok(stepOf(name, 'smoke').run.includes(SMOKE_SCRIPT), name);
+});
+
+// =================================================================================================
+// TASK-24.5: the rollback job (R1 to R8)
+// =================================================================================================
+
+const ROLLBACK_LOGIN_AT = 4;
+
+// R1 (the keys and permissions are D3's tests; steps 0 and 1 are D5's)
+test("R1: rollback runs only for a dispatched rollback, after validate", () => {
+  assert.equal(job('rollback').if, ROLLBACK_IF);
+  assert.equal(job('rollback').needs, 'validate');
+});
+
+// R2
+test('R2: rollback\'s step 0 is the checkout with the whole history (fetch-depth the number 0), nothing added', () => {
+  const step0 = job('rollback').steps[0];
+  assert.deepEqual(withoutName(step0), D_CHECKOUT);
+  assert.equal(step0.with['fetch-depth'], 0);
+  assert.equal(typeof step0.with['fetch-depth'], 'number');
+});
+
+// R4
+test("R4: rollback's steps are checkout, validate, started, precheck, login, rollback, smoke, summary, in order", () => {
+  assert.deepEqual(
+    job('rollback').steps.map((s) => s.id),
+    ROLLBACK_IDS,
+  );
+});
+
+test("R4: each of rollback's steps has only its allowed keys", () => {
+  const steps = job('rollback').steps;
+  assert.equal(steps.length, ROLLBACK_IDS.length);
+  steps.forEach((step, index) => assert.deepEqual(keysWithoutName(step), STEP_KEYS[String(ROLLBACK_IDS[index])], `keys of step ${index}`));
+});
+
+test("R4: each of rollback's steps after the validation, without its name, is exactly the contract's", () => {
+  const steps = job('rollback').steps;
+  assert.equal(steps.length, ROLLBACK_IDS.length);
+  assert.deepEqual(steps.slice(2).map(withoutName), [
+    STARTED_STEP,
+    ROLLBACK_PRECHECK_STEP,
+    withoutName(stepOf('build', 'login')),
+    ROLLBACK_STEP,
+    ROLLBACK_SMOKE_STEP,
+    ROLLBACK_SUMMARY_STEP,
+  ]);
+});
+
+test('R4: the rollback step has no NORTHFLANK_API_URL, DEPLOY_IMAGE or DEPLOY_DIGEST', () => {
+  const env = stepOf('rollback', 'rollback').env ?? {};
+  for (const name of ['NORTHFLANK_API_URL', 'DEPLOY_IMAGE', 'DEPLOY_DIGEST']) assert.ok(!Object.hasOwn(env, name), `the rollback step sets ${name}`);
+});
+
+test("R4: rollback's precheck and summary runs and its fixed checks and mode are plain scalars", () => {
+  const precheckAt = ROLLBACK_IDS.indexOf('precheck');
+  const smokeAt = ROLLBACK_IDS.indexOf('smoke');
+  const summaryAt = ROLLBACK_IDS.indexOf('summary');
+  for (const [at, run] of [
+    [precheckAt, `node ${DEPLOY_SCRIPT} smoke-precheck`],
+    [summaryAt, `node ${DEPLOY_SCRIPT} summary`],
+  ]) {
+    const node = runNodeOf('rollback', at);
+    assert.equal(node.type, 'PLAIN', `step ${at} run`);
+    assert.equal(node.value, run);
+  }
+  const steps = parseDocument(load().text).getIn(['jobs', 'rollback', 'steps']);
+  for (const [at, key, value] of [
+    [precheckAt, 'SMOKE_CHECKS', 'full'],
+    [smokeAt, 'SMOKE_CHECKS', 'full'],
+    [summaryAt, 'SUMMARY_CHECKS', 'full'],
+    [summaryAt, 'SUMMARY_MODE', 'rollback'],
+  ]) {
+    const node = steps.items[at]?.get('env', true)?.get(key, true);
+    assert.ok(node, `no ${key} in step ${at}`);
+    assert.equal(node.type, 'PLAIN', `step ${at} ${key}`);
+    assert.equal(node.value, value, `step ${at} ${key}`);
+  }
+});
+
+test('R4: no step of rollback after the validation has if, continue-on-error, shell, working-directory, timeout-minutes, uses or with', () => {
+  const steps = job('rollback').steps;
+  assert.equal(steps.length, ROLLBACK_IDS.length);
+  for (const step of steps.slice(2)) {
+    for (const key of NEW_STEP_FORBIDDEN) assert.ok(!Object.hasOwn(step, key), `rollback step ${step.id} has ${key}`);
+  }
+});
+
+// R5
+test("R5: rollback's login step, without its name, is the build jobs' login step", () => {
+  const login = withoutName(stepOf('rollback', 'login'));
+  assert.deepEqual(login, withoutName(stepOf('build', 'login')));
+  assert.deepEqual(login, withoutName(stepOf('push-build', 'login')));
+  assert.deepEqual(login, {
+    id: 'login',
+    env: { GH_TOKEN: E('github.token'), ACTOR: E('github.actor') },
+    run: 'set -euo pipefail\nprintf \'%s\' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin\n',
+  });
+});
+
+test("R5: rollback signs in after the precheck and before the rollback step", () => {
+  const at = indexOfStep('rollback', 'login');
+  assert.equal(at, ROLLBACK_LOGIN_AT);
+  assert.ok(at > indexOfStep('rollback', 'precheck'), 'the sign-in comes before the precheck');
+  assert.ok(at < indexOfStep('rollback', 'rollback'), 'the sign-in comes after the rollback step');
+  assert.notEqual(indexOfStep('rollback', 'precheck'), -1, 'no precheck');
+});
+
+test('R5: docker login appears 3 times, once in the login step of push-build, build and rollback', () => {
+  const { text, W } = load();
+  assert.equal(countOf(text, 'docker login'), 3);
+  const holding = Object.keys(stringsHolding(W, 'docker login')).sort();
+  const expected = ['push-build', 'build', 'rollback'].map((name) => `jobs.${name}.steps.${indexOfStep(name, 'login')}.run`).sort();
+  assert.deepEqual(holding, expected);
+});
+
+test("R5: the rollback step's env holds no ACTOR and no Docker config name", () => {
+  const env = stepOf('rollback', 'rollback').env ?? {};
+  assert.ok(!Object.hasOwn(env, 'ACTOR'), 'the rollback step has ACTOR');
+  for (const key of Object.keys(env)) assert.doesNotMatch(key, /DOCKER/i, `the rollback step sets ${key}`);
+});
+
+// R6
+test('R6: no run of rollback holds gh, crane, skopeo or manifest, and only the login step holds docker', () => {
+  const steps = job('rollback').steps;
+  const runs = steps.filter((step) => typeof step.run === 'string');
+  assert.ok(runs.length >= 6, 'rollback has fewer runs than R4 gives');
+  for (const step of runs) {
+    for (const word of ['gh ', 'crane', 'skopeo', 'manifest']) assert.ok(!step.run.includes(word), `rollback ${step.id} run holds ${word}`);
+    if (step.id !== 'login') assert.ok(!step.run.includes('docker'), `rollback ${step.id} run holds docker`);
+  }
+  assert.ok(stepOf('rollback', 'login').run.includes('docker login'), 'the login step does not sign in');
+});
+
+test('R6: rollback never reads needs.build, and reads the checks and persist_from inputs only in its validation', () => {
+  const J = job('rollback');
+  assert.ok(!JSON.stringify(J).includes('needs.build'), 'rollback reads needs.build');
+  // Not vacuous: the job holds R4's steps, among them the smoke and summary steps that could read them.
+  assert.deepEqual(
+    J.steps.map((s) => s.id),
+    ROLLBACK_IDS,
+  );
+  const rest = { ...J, steps: J.steps.filter((_, index) => index !== 1) };
+  const found = [];
+  walkPaths(rest, (path, value) => {
+    if (typeof value === 'string' && (value.includes('inputs.checks') || value.includes('inputs.persist_from'))) found.push(path);
+  });
+  assert.deepEqual(found, []);
+});
+
+test('R6: the rollback summary takes rolled_back_from from the input, through env only', () => {
+  assert.equal(stepOf('rollback', 'summary').env?.SUMMARY_ROLLED_BACK_FROM, E('inputs.rolled_back_from'));
+});
+
+// =================================================================================================
+// TASK-24.6: the pause job (U1 to U5)
+// =================================================================================================
+
+// U1 (the keys and limit are D3's tests; steps 0 and 1 are D5's; no permissions is D4's)
+test('U1: pause runs only for a dispatched pause, after validate', () => {
+  assert.equal(job('pause').if, PAUSE_IF);
+  assert.equal(job('pause').needs, 'validate');
+});
+
+test("U1: no job but pause has an if holding 'pause', so mode pause reaches exactly one job", () => {
+  const { W } = load();
+  job('pause');
+  const holding = Object.entries(W.jobs)
+    .filter(([, J]) => typeof J.if === 'string' && J.if.includes("'pause'"))
+    .map(([name]) => name);
+  assert.deepEqual(holding, ['pause']);
+});
+
+// U2
+test("U2: pause's steps are checkout, validate, pause, in order, each with only its allowed keys", () => {
+  const steps = job('pause').steps;
+  assert.deepEqual(
+    steps.map((s) => s.id),
+    PAUSE_IDS,
+  );
+  const expected = [
+    ['uses', 'with'],
+    ['env', 'id', 'run'],
+    ['env', 'id', 'run'],
+  ];
+  assert.equal(steps.length, expected.length);
+  steps.forEach((step, index) => assert.deepEqual(keysWithoutName(step), expected[index], `keys of step ${index}`));
+});
+
+test("U2: pause's step after the validation, without its name, is exactly the contract's pause step", () => {
+  const steps = job('pause').steps;
+  assert.equal(steps.length, 3);
+  assert.deepEqual(steps.slice(2).map(withoutName), [PAUSE_STEP]);
+});
+
+test('U2: the pause run is a single-line plain scalar, node scripts/northflank-deploy.mjs pause', () => {
+  const node = runNodeOf('pause', 2);
+  assert.equal(node.type, 'PLAIN');
+  assert.equal(node.value, `node ${DEPLOY_SCRIPT} pause`);
+});
+
+test('U2: the pause step has no if, continue-on-error, shell, working-directory, timeout-minutes, uses or with', () => {
+  const step = stepOf('pause', 'pause');
+  for (const key of NEW_STEP_FORBIDDEN) assert.ok(!Object.hasOwn(step, key), `the pause step has ${key}`);
+});
+
+// U3
+test('U3: pause has no started, precheck, smoke, summary or login step, and no smoke, summary, deploy or rollback env', () => {
+  const steps = job('pause').steps;
+  assert.ok(steps.some((s) => s.id === 'pause'), 'no pause step');
+  for (const step of steps) {
+    assert.ok(!['started', 'precheck', 'smoke', 'summary', 'login'].includes(step.id), `pause has a ${step.id} step`);
+    for (const key of Object.keys(step.env ?? {})) {
+      assert.doesNotMatch(key, /^(SMOKE_|SUMMARY_|DEPLOY_|ROLLBACK_)/, `pause step ${step.id} sets ${key}`);
+    }
+  }
+});
+
+test('U3: the pause job names no smoke script, step summary, run token, job ID, API URL or tee', () => {
+  const json = JSON.stringify(job('pause'));
+  assert.ok(json.includes('northflank-deploy.mjs pause'), 'the pause job does not run the pause');
+  for (const word of [SMOKE_SCRIPT, 'GITHUB_STEP_SUMMARY', 'github.token', 'NORTHFLANK_JOB_ID', 'NORTHFLANK_API_URL', 'tee ']) {
+    assert.ok(!json.includes(word), `the pause job holds ${word}`);
+  }
+});
+
+// U4 (the values and counts are S7's and D11's tests; the token key is C14e's)
+test('U4: under jobs.pause, secrets. is held exactly by the pause step\'s four env values', () => {
+  const holding = Object.keys(stringsHolding(load().W, 'secrets.')).filter((path) => path.startsWith('jobs.pause.'));
+  assert.deepEqual(
+    holding.sort(),
+    Object.keys(PAUSE_STEP.env)
+      .map((key) => `jobs.pause.steps.2.env.${key}`)
+      .sort(),
+  );
+});
+
+// U5
+test('U5: release.yml never sets SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP', () => {
+  const { text } = load();
+  stepOf('pause', 'pause');
+  assert.ok(!text.includes('SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP'));
+});
+
+// =================================================================================================
+// TASK-24.7: the restart job (V1 to V5)
+// =================================================================================================
+
+// V1 (the keys and limit are D3's tests; steps 0 and 1 are D5's; no permissions is D4's)
+test('V1: restart runs only for a dispatched restart, after validate', () => {
+  assert.equal(job('restart').if, RESTART_IF);
+  assert.equal(job('restart').needs, 'validate');
+});
+
+test("V1: no job but restart has an if holding 'restart', so mode restart reaches exactly one job", () => {
+  const { W } = load();
+  job('restart');
+  const holding = Object.entries(W.jobs)
+    .filter(([, J]) => typeof J.if === 'string' && J.if.includes("'restart'"))
+    .map(([name]) => name);
+  assert.deepEqual(holding, ['restart']);
+});
+
+// V2
+test("V2: restart's steps are checkout, validate, restart, in order, each with only its allowed keys", () => {
+  const steps = job('restart').steps;
+  assert.deepEqual(
+    steps.map((s) => s.id),
+    RESTART_IDS,
+  );
+  const expected = [
+    ['uses', 'with'],
+    ['env', 'id', 'run'],
+    ['env', 'id', 'run'],
+  ];
+  assert.equal(steps.length, expected.length);
+  steps.forEach((step, index) => assert.deepEqual(keysWithoutName(step), expected[index], `keys of step ${index}`));
+});
+
+test("V2: restart's step after the validation, without its name, is exactly the contract's restart step", () => {
+  const steps = job('restart').steps;
+  assert.equal(steps.length, 3);
+  assert.deepEqual(steps.slice(2).map(withoutName), [RESTART_STEP]);
+});
+
+test('V2: the restart run is a single-line plain scalar, node scripts/northflank-deploy.mjs restart', () => {
+  const node = runNodeOf('restart', 2);
+  assert.equal(node.type, 'PLAIN');
+  assert.equal(node.value, `node ${DEPLOY_SCRIPT} restart`);
+});
+
+test('V2: the restart step has no if, continue-on-error, shell, working-directory, timeout-minutes, uses or with', () => {
+  const step = stepOf('restart', 'restart');
+  for (const key of NEW_STEP_FORBIDDEN) assert.ok(!Object.hasOwn(step, key), `the restart step has ${key}`);
+});
+
+// V3 (and V2's what the steps do: no smoke, no summary)
+test('V3: restart has no started, precheck, smoke, summary or login step, and no smoke, summary, deploy or rollback env', () => {
+  const steps = job('restart').steps;
+  assert.ok(steps.some((s) => s.id === 'restart'), 'no restart step');
+  for (const step of steps) {
+    assert.ok(!['started', 'precheck', 'smoke', 'summary', 'login'].includes(step.id), `restart has a ${step.id} step`);
+    for (const key of Object.keys(step.env ?? {})) {
+      assert.doesNotMatch(key, /^(SMOKE_|SUMMARY_|DEPLOY_|ROLLBACK_)/, `restart step ${step.id} sets ${key}`);
+    }
+  }
+});
+
+test('V3: the restart job names no smoke script, step summary, run token, job ID, API URL or tee', () => {
+  const json = JSON.stringify(job('restart'));
+  assert.ok(json.includes('northflank-deploy.mjs restart'), 'the restart job does not run the restart');
+  for (const word of [SMOKE_SCRIPT, 'GITHUB_STEP_SUMMARY', 'github.token', 'NORTHFLANK_JOB_ID', 'NORTHFLANK_API_URL', 'tee ']) {
+    assert.ok(!json.includes(word), `the restart job holds ${word}`);
+  }
+});
+
+// V4 (the values and counts are S7's and D11's tests; the token key is C14e's)
+test("V4: under jobs.restart, secrets. is held exactly by the restart step's four env values", () => {
+  job('restart');
+  const holding = Object.keys(stringsHolding(load().W, 'secrets.')).filter((path) => path.startsWith('jobs.restart.'));
+  assert.deepEqual(
+    holding.sort(),
+    Object.keys(RESTART_STEP.env)
+      .map((key) => `jobs.restart.steps.2.env.${key}`)
+      .sort(),
+  );
+});
+
+// V5 is removed by TASK-24.8: operate is gone, and L1 holds its check for logs.
+
+// =================================================================================================
+// TASK-24.8: the logs job (L1 to L4)
+// =================================================================================================
+
+// L1 (the keys and limit are D3's tests; steps 0 and 1 are D5's; no permissions is D4's)
+test('L1: logs runs only for a dispatched logs, after validate', () => {
+  assert.equal(job('logs').if, LOGS_IF);
+  assert.equal(job('logs').needs, 'validate');
+});
+
+test("L1: no job but logs has an if holding 'logs', so mode logs reaches exactly one job", () => {
+  const { W } = load();
+  job('logs');
+  const holding = Object.entries(W.jobs)
+    .filter(([, J]) => typeof J.if === 'string' && J.if.includes("'logs'"))
+    .map(([name]) => name);
+  assert.deepEqual(holding, ['logs']);
+});
+
+// L2
+test("L2: logs's steps are checkout, validate, logs, in order, each with only its allowed keys", () => {
+  const steps = job('logs').steps;
+  assert.deepEqual(
+    steps.map((s) => s.id),
+    LOGS_IDS,
+  );
+  const expected = [
+    ['uses', 'with'],
+    ['env', 'id', 'run'],
+    ['env', 'id', 'run'],
+  ];
+  assert.equal(steps.length, expected.length);
+  steps.forEach((step, index) => assert.deepEqual(keysWithoutName(step), expected[index], `keys of step ${index}`));
+});
+
+test("L2: logs's step after the validation, without its name, is exactly the contract's logs step", () => {
+  const steps = job('logs').steps;
+  assert.equal(steps.length, 3);
+  assert.deepEqual(steps.slice(2).map(withoutName), [LOGS_STEP]);
+});
+
+test('L2: the logs run is a single-line plain scalar, node scripts/northflank-deploy.mjs logs', () => {
+  const node = runNodeOf('logs', 2);
+  assert.equal(node.type, 'PLAIN');
+  assert.equal(node.value, `node ${DEPLOY_SCRIPT} logs`);
+});
+
+test('L2: the logs step has no if, continue-on-error, shell, working-directory, timeout-minutes, uses or with', () => {
+  const step = stepOf('logs', 'logs');
+  for (const key of NEW_STEP_FORBIDDEN) assert.ok(!Object.hasOwn(step, key), `the logs step has ${key}`);
+});
+
+// L3 (and L2's what the steps do: no start-time step, no smoke, no separate summary step)
+test('L3: logs has no started, precheck, smoke, summary or login step, and no smoke, summary, deploy or rollback env', () => {
+  const steps = job('logs').steps;
+  assert.ok(steps.some((s) => s.id === 'logs'), 'no logs step');
+  for (const step of steps) {
+    assert.ok(!['started', 'precheck', 'smoke', 'summary', 'login'].includes(step.id), `logs has a ${step.id} step`);
+    for (const key of Object.keys(step.env ?? {})) {
+      assert.doesNotMatch(key, /^(SMOKE_|SUMMARY_|DEPLOY_|ROLLBACK_)/, `logs step ${step.id} sets ${key}`);
+    }
+  }
+});
+
+test('L3: the logs job names no smoke script, step summary, run token, job ID, API URL, public origin or tee', () => {
+  const json = JSON.stringify(job('logs'));
+  assert.ok(json.includes('northflank-deploy.mjs logs'), 'the logs job does not run the log watch');
+  for (const word of [SMOKE_SCRIPT, 'GITHUB_STEP_SUMMARY', 'github.token', 'NORTHFLANK_JOB_ID', 'NORTHFLANK_API_URL', 'SERVICE_PUBLIC_ORIGIN', 'tee ']) {
+    assert.ok(!json.includes(word), `the logs job holds ${word}`);
+  }
+});
+
+// L4 (the values and counts are S7's and D11's tests; INPUT_AT is D9's; the token key is C14e's)
+test("L4: under jobs.logs, secrets. is held exactly by the logs step's three Northflank values", () => {
+  job('logs');
+  const holding = Object.keys(stringsHolding(load().W, 'secrets.')).filter((path) => path.startsWith('jobs.logs.'));
+  assert.deepEqual(holding.sort(), [
+    'jobs.logs.steps.2.env.NORTHFLANK_API_TOKEN',
+    'jobs.logs.steps.2.env.NORTHFLANK_PROJECT_ID',
+    'jobs.logs.steps.2.env.NORTHFLANK_SERVICE_ID',
+  ]);
+});
+
+test("L4: under jobs.logs, inputs. is read only by its if, its validation's INPUT_ env and LOGS_SINCE; inputs.since appears 9 times in the text", () => {
+  const { text } = load();
+  const inputs = { if: LOGS_IF };
+  for (const [key, value] of Object.entries(VALIDATE_STEP.env)) {
+    if (key.startsWith('INPUT_')) inputs[`steps.1.env.${key}`] = value;
+  }
+  inputs['steps.2.env.LOGS_SINCE'] = E('inputs.since');
+  assert.deepEqual(stringsHolding(job('logs'), 'inputs.'), inputs);
+  assert.equal(countOf(text, 'inputs.since'), 9);
 });
