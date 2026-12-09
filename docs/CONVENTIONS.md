@@ -20,7 +20,7 @@ How this project does things that recur: where files live, how they are kept in 
 Run all three in a new checkout or worktree before the first build, test or commit, and the Docker and pnpm checks again at the start of each session that builds or tests: they depend on the machine's state that day. Each can be wrong without stopping the commands that follow.
 
 - **Commit identity.** The repository is public, so author and committer are the owner's GitHub noreply address, never a personal address. `git config user.email` must print an address ending in `@users.noreply.github.com`; the address `main` uses is `git log -1 --format=%ae origin/main`. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
-- **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers. If it does not answer within a few minutes, or the start is refused, stop and raise it one level up.
+- **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers. If it does not answer within a few minutes, or the start is refused, stop and raise it one level up. A Claude Code cloud session skips this check, as [In a cloud session](project/claude-code.md#in-a-cloud-session) says.
 - **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. Whoever briefs an Engineer or a Reviewer passes that form in the brief.
 
 ## A new worktree
@@ -122,6 +122,7 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 - The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
 - Codex loads the `.codex/` folder only when the project is trusted in Codex. Without it, spawn a general agent and pass the profile's body from `.claude/agents/<name>.md` as its brief.
 - A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `reviewer`, limits its writing in Codex by its instructions alone.
+- A profile that runs commands lists both `PowerShell` and `Bash` in its tools, because the owner's machine is Windows and a Claude Code cloud session is Linux.
 
 #### Roles and profiles
 
