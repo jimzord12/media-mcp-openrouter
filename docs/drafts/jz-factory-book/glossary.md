@@ -28,7 +28,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | `jzf` | The factory's command-line tool, used by people and agents |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts |
 | Event log | `.factory/events/<step-instance>.jsonl` in the product repo: the work records, the durable truth about the work (D30). What the machine did lives in HQ's SQLite on the Pi |
-| Release Batch (kept) | The set of Work Requests taken to a live version together. A Manager is started with one; the first Manager is started at Brief approval, with Planning and the first batch |
+| Release Batch (kept) | The part of the Approved Spec taken to a live version together. A Manager is started with one; the first Manager is started at Brief approval, with Planning and the first batch |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone |
 | Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push |
@@ -56,19 +56,18 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` does deterministically (checks, merge, cleanup, records) |
 | Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included |
 | Interview Round | One topic of the Discovery interview, committed when it ends, so a long interview can stop and resume |
-| Phase | One of the five big parts of the flow: Discovery, Planning, Delivery, Release, Feedback (chapter 11) |
+| Phase | One of the big parts of the flow: Discovery, Planning, Delivery, Release (chapter 11); Feedback is on the Later list |
 | Stage | A part of a Phase, made of Steps (chapters 15 and 16) |
 | Round | One pass of a repeating Stage or Step, such as a Review Round |
 | Task Way (kept) | How a Task is built. Version 1 has one: Contract First (D40); Test First and Build then Test are on the Later list |
-| Work Request (kept) | A request for new or changed behaviour, from the user's comments or a new idea; it goes through Discovery |
+| Work Request (kept) | A request for new or changed behaviour after a release; with the Feedback Phase, on the Later list (version 1 keeps demo comments as notes) |
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers |
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail |
 | Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination |
 | First sitting | The user's session in Discovery: Init, the interview, the brief, the setup list |
-| Detached mode | `jzf` outside the Pi, with no `/exchange` mailbox, as in a Claude Code cloud session (inside a container, `jzf` waits for HQ instead): it appends events and commits; HQ pulls them from Git |
+| Detached mode | On the Later list (D23, review R3-04): `jzf` outside the Pi, in a Claude Code cloud session, without HQ |
 | Pushover | The notification service that tells the user when they are needed, or a release is live |
 | Tailscale | The private network through which the user's phone reaches the Web App |
-| `jzf resume` | Run on the factory's machine: continues a Discovery begun in a cloud session |
 | Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion |
 | Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) |
 | Ambition | An Init answer (hobby, side project, business) that sets the interview's depth |
@@ -79,7 +78,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
 | Deploy Approval | In Strict mode, the user's yes before a production deploy |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
-| `jzf next` | Starts the next Release Batch: the next planned batch's Manager if one exists; otherwise the Interviewer for waiting Work Requests, then the Architect, then the new batch's Manager. Refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Run by the Release's last Step for a planned batch, or by the user's "Start next batch" button |
+| `jzf next` | Starts the next planned Release Batch's Manager, if one is planned. Refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Run by the Release's last Step |
 | Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything |
 | Engineer roles | Implementer, Tester, Referee, Edge-case Tester; the Reviewer supports them (chapter 13) |

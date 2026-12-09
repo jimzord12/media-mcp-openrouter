@@ -32,7 +32,7 @@ Without fixed constraints, every design question reopens every other one. These 
 
 ## Example
 
-The owner sets up a Pi 5 once, by the runbook of chapter 20: on the host Node, Git, the GitHub CLI (`gh`), Docker, Tailscale, the factory package with HQ, and HQ's Doppler token; then the worker image with Herdr and Claude Code (Codex joins after version 1). From then on, they start a project from their phone over SSH, hold the first sitting there or in a Claude Code cloud session, and watch everything else in the Web App.
+The owner sets up a Pi 5 once, by the runbook of chapter 20: on the host Node, Git, the GitHub CLI (`gh`), Docker, Tailscale, the factory package with HQ, and HQ's Doppler token; then the worker image with Herdr and Claude Code (Codex joins after version 1). From then on, they start a project from their phone over SSH, hold the first sitting there, and watch everything else in the Web App.
 
 ## For visuals
 
