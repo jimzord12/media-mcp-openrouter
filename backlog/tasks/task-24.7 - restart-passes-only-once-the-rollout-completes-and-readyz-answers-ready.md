@@ -4,7 +4,7 @@ title: restart passes only once the rollout completes and /readyz answers ready
 status: In Progress
 assignee: []
 created_date: '2026-12-09T13:01:16Z'
-updated_date: '2026-12-09T15:30:25Z'
+updated_date: '2026-12-09T15:42:14Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-24
@@ -441,4 +441,6 @@ Criterion 2 reworded from 'The operate job' to 'Its own job in release.yml' (the
 Task start: commit 8e9671ea0a3aed691ce26d4951d1107a7051f8a9, 2026-12-09T15:21:12Z. The Engineers' worktrees start here too.
 
 The proofs name tests/northflank-deploy-restart.test.mjs, the Task's own test file (the Manager's decision 56).
+
+Task Way: Contract First. Referee Rounds: 1 (green: northflank-deploy-restart 98/98, northflank-deploy 1382/1382, release-workflow 200/200, root npm test 1912/1912). Joined work: TASK-24.7-referee 9929c9e (tests a01918e, code 5293f1f).
 <!-- SECTION:NOTES:END -->

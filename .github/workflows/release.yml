@@ -18,8 +18,9 @@
 # checks and the summary. A rollback, on the tag of the version it goes back to, verifies that
 # version's image and deploys it by its digest, then runs the smoke checks and writes the run's
 # summary. A pause, on the failed version's tag, pauses the service and passes only once its
-# public health check stops answering. The steps that restart and read logs are not built yet:
-# that job stops with an error after its first steps.
+# public health check stops answering. A restart restarts the service and passes only once its
+# rollout is complete and its public readiness check answers ready. The steps that read logs are
+# not built yet: that job stops with an error after its first steps.
 #
 # The push chain references no secret. In a dispatched run, the Environment's secrets reach
 # only the steps that need them, through env. Neither chain calls a model provider or imports
@@ -651,11 +652,53 @@ jobs:
           SERVICE_PUBLIC_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
         run: node scripts/northflank-deploy.mjs pause
 
-  # Will restart or read the logs of the live service. Its steps are not built yet, so after its
-  # first steps it stops with an error.
+  # Restarts the live service, then passes only once its rollout is COMPLETED and its public
+  # readiness check answers ready, within 5 minutes. No smoke checks and no summary step: the
+  # spec gives none for a restart, and the step's log holds the script's lines. The Northflank
+  # token, the project and service IDs and the public origin reach only the restart step. 15
+  # minutes: about 2 for the first steps, at most about 1 for the read and the restart call, at
+  # most about 6 for the 5-minute poll and its last round, 6 to spare.
+  restart:
+    name: Restart
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'restart'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # The script's exit status is the step's: a restart whose rollout does not complete, or whose
+      # readiness check does not answer ready, within 5 minutes fails the job.
+      - name: Restart on Northflank
+        id: restart
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          SERVICE_PUBLIC_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+        run: node scripts/northflank-deploy.mjs restart
+
+  # Will read the logs of the live service. Its steps are not built yet, so after its first steps
+  # it stops with an error.
   operate:
     name: Operate
-    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'restart' || inputs.mode == 'logs')
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'logs'
     needs: validate
     runs-on: ubuntu-latest
     environment: production

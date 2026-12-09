@@ -430,6 +430,7 @@ test('C1: it uses no API added after Node 20.0', async () => {
 // Amended by TASK-24.4 (C31's change to C12): STEPS then ends with the two smoke precheck steps.
 // Amended by TASK-24.5 (C36's change to C12): STEPS then ends with the three registry steps and attestation.
 // Amended by TASK-24.6 (C47's change to C12): STEPS then ends with service-pause and pause.
+// Amended by TASK-24.7 (C57's change to C12, C66): STEPS then ends with the four restart steps.
 test('C3/C12/C19/C31/C36/C47: the constants, frozen where the contract says', async () => {
   const m = await load();
   assert.equal(m.DEFAULT_API_URL, 'https://api.northflank.com/v1');
@@ -469,6 +470,11 @@ test('C3/C12/C19/C31/C36/C47: the constants, frozen where the contract says', as
     // TASK-24.6 (C47's change to C12): the pause call and the /healthz checks.
     'service-pause',
     'pause',
+    // TASK-24.7 (C57's change to C12): the restart's state refusal, call, poll and rounds.
+    'service-state',
+    'service-restart',
+    'restart-poll',
+    'restart',
   ]);
   for (const name of ['RUN_STATUSES', 'DEPLOYMENT_STATUSES', 'STEPS']) assert.ok(Object.isFrozen(m[name]), `${name} is frozen`);
   for (const name of ['readConfig', 'readState', 'runMigration', 'deploy', 'smokePrecheck', 'main']) assert.equal(typeof m[name], 'function', name);
@@ -857,6 +863,8 @@ test('C2/C3: main resolves to 0 for the reference run', async () => {
 // Amended by TASK-24.5 (C36's change to C2, C45): rollback is now accepted, so only its near misses fail usage.
 // Amended by TASK-24.6 (C47's change to C2, C55): pause is now accepted, so only its near misses fail usage;
 // the later words are restart and logs.
+// Amended by TASK-24.7 (C57's change to C2, C66): restart is now accepted, and its tests are in
+// tests/northflank-deploy-restart.test.mjs; the one later word is logs.
 for (const argv of [
   [],
   ['deploy', 'deploy'],
@@ -873,7 +881,6 @@ for (const argv of [
   ['Pause'],
   ['pause '],
   ['PAUSE'],
-  ['restart'],
   ['logs'],
   ['smoke'],
   ['smoke-precheck', 'x'],
@@ -6331,7 +6338,8 @@ test('C55: main([pause]) resolves to 0 on the reference and 1 on a failure', asy
   assert.equal(await m.main(['pause'], pauseEnvWith({ SERVICE_PUBLIC_ORIGIN: UNSET }), makePauseDeps().deps), 1);
 });
 
-// main(['pause', 'x']), main(['restart']) and main(['logs']) failing usage are in C2's list above.
+// main(['pause', 'x']) and main(['logs']) failing usage are in C2's list above (TASK-24.7, C66: restart is
+// accepted now).
 
 // --- C47 / C1. pause reaches the outside only through deps ----------------------------------------------
 

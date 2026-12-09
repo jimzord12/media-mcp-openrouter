@@ -26,7 +26,12 @@
 // pause is checked from outside, by the public /healthz, never by a Northflank field: the mode
 // passes once two checks in a row, 5 s apart, are not answered 200, within 2 minutes of the pause
 // answer, and fails otherwise. From every answer it reads only the status.
-//   node scripts/northflank-deploy.mjs deploy          exits 0 when the mode passed, 1 on any
+// In mode restart it reads the service first and refuses unless its deployment is COMPLETED, then
+// restarts the service with one Northflank call. It passes once a poll, every 10 s, sees the
+// deployment COMPLETED with the image unchanged and the public /readyz then answers 200, within 5
+// minutes of the restart answer, and fails on FAILED, an unexpected answer or the limit. From the
+// restart and /readyz answers it reads only the status. No call is retried.
+//   node scripts/northflank-deploy.mjs deploy         exits 0 when the mode passed, 1 on any
 //                                                      failure
 //   node scripts/northflank-deploy.mjs summary         exits 0 when every fact was read and the
 //                                                      smoke checks passed, 1 otherwise
@@ -36,6 +41,8 @@
 //                                                      failure
 //   node scripts/northflank-deploy.mjs pause           exits 0 when /healthz stopped answering,
 //                                                      1 on any failure
+//   node scripts/northflank-deploy.mjs restart         exits 0 when the rollout completed and
+//                                                      /readyz answered ready, 1 on any failure
 // Mode deploy reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
 // NORTHFLANK_JOB_ID, DEPLOY_IMAGE, DEPLOY_DIGEST and NORTHFLANK_API_URL (optional).
 // Mode summary reads SUMMARY_MODE, SUMMARY_VERSION, SUMMARY_STARTED_AT, SUMMARY_ROLLED_BACK_FROM
@@ -48,6 +55,7 @@
 // Mode pause reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID, NORTHFLANK_SERVICE_ID,
 // SERVICE_PUBLIC_ORIGIN, NORTHFLANK_API_URL (optional) and, test-only,
 // SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP: only its value 1 admits an http origin on 127.0.0.1.
+// Mode restart reads the same names as mode pause, the test-only allowance included.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFile as fsAppendFile, readFile as fsReadFile } from 'node:fs/promises';
@@ -91,6 +99,10 @@ export const STEPS = Object.freeze([
   'attestation',
   'service-pause',
   'pause',
+  'service-state',
+  'service-restart',
+  'restart-poll',
+  'restart',
 ]);
 export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
 export const MAX_INPUT_CHARS = 1048576;
@@ -124,9 +136,12 @@ export const HEALTHZ_STOPPED_IN_A_ROW = 2;
 export const MAX_HEALTHZ_CHECKS = 25;
 // Test-only: only its exact value '1' admits a loopback http origin. release.yml never sets it.
 export const LOOPBACK_ALLOWANCE = 'SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP';
+export const RESTART_LIMIT_MS = 300000;
+export const MAX_RESTART_POLLS = 30;
+export const READYZ_PATH = '/readyz';
 
 const PREFIX = 'northflank-deploy: ';
-const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback', 'pause']);
+const MODES = Object.freeze(['deploy', 'summary', 'smoke-precheck', 'rollback', 'pause', 'restart']);
 const DEPS = Object.freeze(['fetch', 'now', 'sleep', 'out', 'err']);
 const TOKEN = /^[\x21-\x7e]{1,4096}$/;
 const ID = /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -353,9 +368,10 @@ export async function runMigration(config, deps) {
   }
 }
 
-// The resume or pause call: no body and no Content-Type, and its answer's body is never read,
-// whatever the status. Returns { ok: true, status } on 2xx or 409, else { ok: false, detail }.
-async function serviceAction(deps, config, url) {
+// The resume, pause or restart call: no body and no Content-Type, and its answer's body is never
+// read, whatever the status. Returns { ok: true, status } on 2xx, or on 409 when conflictPasses,
+// else { ok: false, detail }.
+async function serviceAction(deps, config, url, conflictPasses = true) {
   const headers = { Authorization: `Bearer ${config.token}`, Accept: 'application/json' };
   const init = { method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
   let status;
@@ -367,8 +383,9 @@ async function serviceAction(deps, config, url) {
     return { ok: false, detail: 'network' };
   }
   if (!Number.isInteger(status) || status < 100 || status > 599) return { ok: false, detail: 'network' };
-  // 409: the service was already in the state asked for; for a pause, /healthz decides.
-  if ((status >= 200 && status <= 299) || status === 409) return { ok: true, status };
+  // 409: the service was already in the state asked for; for a pause, /healthz decides. A restart
+  // is never already done, so it passes no 409.
+  if ((status >= 200 && status <= 299) || (status === 409 && conflictPasses)) return { ok: true, status };
   return { ok: false, detail: `HTTP ${status}` };
 }
 
@@ -430,6 +447,9 @@ const SUFFIXES = Object.freeze({
   rollout: '; service changed',
   'service-pause': '; service may have changed',
   pause: '; service may have changed',
+  'service-restart': '; service may have changed',
+  'restart-poll': '; service changed',
+  restart: '; service changed',
 });
 
 // The summary and precheck steps change no service, so their failure lines have no suffix.
@@ -1238,8 +1258,8 @@ export function readPauseConfig(env) {
   }
 }
 
-// One GET of /healthz (C51), with no header and no token. Only the answer's status is read: up
-// only on the number 200, down on anything else, a failure or a timeout included.
+// One GET of /healthz (C51), or of /readyz (C63), with no header and no token. Only the answer's
+// status is read: up only on the number 200, down on anything else, a failure or a timeout included.
 async function healthz(deps, url) {
   const init = { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(HEALTHZ_TIMEOUT_MS) };
   let status;
@@ -1314,8 +1334,120 @@ export async function pause(env, deps) {
   }
 }
 
+// --- Mode restart ---------------------------------------------------------------------------------
+
+// The image the service runs: C6's rule, with any lower-case owner, since restart has no DEPLOY_IMAGE.
+const IMAGE_PATH = /^ghcr\.io\/[a-z0-9][a-z0-9-]{0,38}\/media-mcp@sha256:[0-9a-f]{64}$/;
+
+// The service's imagePath and deployment status from a polled answer, or null when either is not
+// a string.
+function polledService(data) {
+  const imagePath = isObject(data.deployment) && isObject(data.deployment.external)
+    ? data.deployment.external.imagePath
+    : undefined;
+  const status = isObject(data.status) && isObject(data.status.deployment)
+    ? data.status.deployment.status
+    : undefined;
+  if (typeof imagePath !== 'string' || typeof status !== 'string') return null;
+  return { imagePath, status };
+}
+
+// The rounds after the restart answer (C61): every POLL_INTERVAL_MS, reads the service; fails when
+// its image changed; asks /readyz only in a round whose deployment is COMPLETED, and passes on its
+// first 200. Fails on FAILED, an unexpected status, or when RESTART_LIMIT_MS have passed since its
+// own start, measured by deps.now(), or after MAX_RESTART_POLLS rounds. No request is retried.
+export async function waitForRestart(config, imagePath, deps) {
+  try {
+    const t0 = readNow(deps);
+    const { apiUrl, projectId, serviceId } = config;
+    const serviceUrl = `${apiUrl}/projects/${projectId}/services/${serviceId}`;
+    const readyzUrl = config.origin + READYZ_PATH;
+    const sleep = deps.sleep;
+    let inProgressSeen = false;
+    for (let n = 1; n <= MAX_RESTART_POLLS; n += 1) {
+      await sleep(POLL_INTERVAL_MS);
+      const poll = await request(deps, config, 'GET', serviceUrl, [200]);
+      if (!poll.ok) return fail('restart-poll', poll.detail);
+      const service = polledService(poll.data);
+      if (service === null) return fail('restart-poll', 'body');
+      // Another change is under way: neither its COMPLETED nor /readyz proves this restart.
+      if (service.imagePath !== imagePath) return fail('restart-poll', 'image');
+      const status = service.status;
+      let elapsed = readNow(deps) - t0;
+      // An unexpected status string is never printed.
+      if (DEPLOYMENT_STATUSES.includes(status)) out(deps, `rollout: ${status}, ${Math.floor(elapsed / 1000)} s`);
+      if (status === 'FAILED') return fail('restart', 'FAILED');
+      if (!DEPLOYMENT_STATUSES.includes(status)) return fail('restart', 'status');
+      if (status === 'COMPLETED') {
+        // While the rollout is under way an old container may still answer ready, so /readyz is
+        // asked only here.
+        const answer = await healthz(deps, readyzUrl);
+        elapsed = readNow(deps) - t0;
+        out(deps, `readyz: ${answer.shown}, ${Math.floor(elapsed / 1000)} s`);
+        if (answer.up) {
+          out(deps, 'readyz ready');
+          return { ok: true, polls: n, inProgressSeen };
+        }
+      } else {
+        inProgressSeen = true;
+      }
+      if (elapsed >= RESTART_LIMIT_MS || n === MAX_RESTART_POLLS) return fail('restart', 'timeout');
+    }
+    return fail('restart', 'timeout');
+  } catch {
+    return fail('error');
+  }
+}
+
+// Mode restart (C59): config, the read of the service and the refusal unless its deployment is
+// COMPLETED, the restart call, then the rounds. No other Northflank call is made. Never rejects.
+export async function restart(env, deps) {
+  try {
+    if (!isObject(deps) || !DEPS.every((name) => typeof deps[name] === 'function')) {
+      return report(isObject(deps) ? deps : {}, fail('error'));
+    }
+
+    const read = readPauseConfig(env);
+    if (!read.ok) return report(deps, fail('config', read.name));
+    const config = read.config;
+
+    const { apiUrl, projectId, serviceId } = config;
+    const serviceUrl = `${apiUrl}/projects/${projectId}/services/${serviceId}`;
+    const service = await request(deps, config, 'GET', serviceUrl, [200]);
+    if (!service.ok) return report(deps, fail('read-service', service.detail));
+    const data = service.data;
+    const imagePath = isObject(data.deployment) && isObject(data.deployment.external)
+      ? data.deployment.external.imagePath
+      : undefined;
+    if (typeof imagePath !== 'string') return report(deps, fail('read-service', 'body'));
+    const status = isObject(data.status) && isObject(data.status.deployment)
+      ? data.status.deployment.status
+      : undefined;
+    if (!DEPLOYMENT_STATUSES.includes(status)) return report(deps, fail('read-service', 'body'));
+    if (!IMAGE_PATH.test(imagePath)) return report(deps, fail('read-service', 'image'));
+    out(deps, `read service: HTTP ${service.status}, deployment ${status}`);
+
+    // A rollout already under way, or a failed one, is not restarted.
+    if (status !== 'COMPLETED') return report(deps, fail('service-state', status));
+
+    const restarted = await serviceAction(deps, config, `${serviceUrl}/restart`, false);
+    if (!restarted.ok) return report(deps, fail('service-restart', restarted.detail));
+    out(deps, `service restart: HTTP ${restarted.status}`);
+
+    const ready = await waitForRestart(config, imagePath, deps);
+    if (!ready.ok) return report(deps, fail(ready.step, ready.detail));
+
+    // "no": the run never saw the restart's rollout, only a COMPLETED status.
+    out(deps, `rollout seen in progress: ${ready.inProgressSeen ? 'yes' : 'no'}`);
+    out(deps, 'restart passed');
+    return { ok: true, step: null, detail: null };
+  } catch {
+    return report(isObject(deps) ? deps : {}, fail('error'));
+  }
+}
+
 // The function of each mode.
-const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback, pause });
+const RUNS = Object.freeze({ deploy, summary, 'smoke-precheck': smokePrecheck, rollback, pause, restart });
 
 // Checks argv (exactly one accepted mode), then runs the mode. Resolves to the exit code.
 export async function main(argv, env, deps) {
