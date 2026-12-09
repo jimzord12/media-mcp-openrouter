@@ -3,9 +3,10 @@ id: TASK-44.2
 title: >-
   The Manager grants Rounds past the Review Round Limit while findings fall
   (TASK-30)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09T12:31:56Z'
+updated_date: '2026-12-09T12:56:12Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-44
