@@ -1,0 +1,25 @@
+---
+id: TASK-51.2
+title: >-
+  A workflow runs the link check on every pull request and push to main that
+  touches Markdown
+status: To Do
+assignee: []
+created_date: '2026-12-09T21:37:06Z'
+labels: []
+dependencies: []
+parent_task_id: TASK-51
+ordinal: 81000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Order TASK-37. Files: .github/workflows/docs.yml, tests/docs-workflow.test.mjs. Task Way: Test First. Way Signals: 1 no, no other part uses the workflow; 2 no; 3 no; 4 yes, the workflow's shape is checked by parsing it; 5 no.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 docs.yml runs on pull_request and on push to main, with paths covering **/*.md, scripts/check-links.mjs, its test file and the workflow itself, and its job runs node scripts/check-links.mjs and node --test tests/check-links.test.mjs on Node 26. Proof: tests/docs-workflow.test.mjs
+- [ ] #2 It follows the repository's workflow rules: actions pinned by commit SHA, permissions contents: read, checkout with persist-credentials: false, a timeout. Proof: tests/docs-workflow.test.mjs and the existing workflow tests in npm test
+<!-- AC:END -->
