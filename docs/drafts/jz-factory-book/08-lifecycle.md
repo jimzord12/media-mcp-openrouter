@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D3, D6, D23, D27, D30, D35, D40]
+decisions: [D3, D6, D27, D30, D35, D40]
 updated: 2026-12-09
 ---
 
@@ -20,12 +20,11 @@ flowchart LR
       I["Init"] --> V["Interview + completeness loop"] --> B["Product Brief, user's yes"] --> O["Owner Setup List, verified"]
     end
     subgraph Unattended["Unattended"]
-      P["Planning (spec, Release Batches, Milestone Map)"] --> M["Delivery, Milestone by Milestone"] --> R["Release"] --> F["Feedback"]
+      P["Planning (spec, Release Batches, Milestone Map)"] --> M["Delivery, Milestone by Milestone"] --> R["Release"]
       R -->|next Release Batch| M
     end
     B -->|"starts Planning at once"| P
     O -->|"needed before Delivery"| M
-    F -->|"Work Requests"| V
     M -. "Blocker Decision only" .-> U(("User"))
     M -. "Product Questions, answered later" .-> Q["Inbox in the Web App"]
     R --> Done["Deployed app + demo"]
@@ -64,9 +63,9 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 | Planning | Architect, Reviewers, Manager | The spec, from the brief and the golden path, reviewed. Cut into Release Batches; the first one is a **walking skeleton** that deploys end to end early. The Milestone Map | Approved spec, Release Batches, Milestone Map |
 | Delivery | Team leads, Engineers | Milestone by Milestone, Step by Step | Merged Milestones |
 | Release | A Team lead, the Manager | Deploys to the target set up in Discovery, runs the smoke checks | A live version |
-| Feedback | The user | Comments after the demo become Work Requests, which go back to Discovery | Work Requests |
+| Demo | The user | Comments after the demo are kept as notes the owner reads; version 1 has no Feedback Phase (cut in review Round 3) | Notes |
 
-**Discovery from a phone (D23).** The first sitting can run in a Claude Code cloud session in the Claude app (Claude only in version 1), so the user can think while walking. There, `jzf` runs **detached**: it appends events to the log and commits and pushes each Interview Round; HQ on the factory's machine pulls from Git every few minutes and catches up. This works because Git is the truth about the work (D3, D30). The Web App sees each Round when it is pushed, not live. Init always runs on the Pi first: it needs HQ, Docker and `gh`, and it creates the repository the cloud session opens. When the user picks Discovery from the phone, `jzf init` also prints the cloud environment's one-line setup script (it installs the factory package). The Interview Rounds and Brief Writing then run detached in the cloud. For the rest (Brief Review, Fixes and Approval, then Setup, which needs the project container's login and `jzf secret set`), the user runs `jzf resume` on the Pi, over SSH from the phone: it pulls the Rounds and asks HQ, which starts the Interviewer in the project container's discovery Tab, and from then on Discovery runs as usual. The user approves the brief in that pane, attached with `docker exec … herdr`. HQ starts no agent on its own initiative: it executes what `jzf` asks (D27).
+**The first sitting runs on the Pi, over SSH.** The owner, on a laptop or on the phone's terminal app, runs `jzf init` and is then attached to the project container's Herdr (`docker exec … herdr`), where the Interviewer runs the interview and the owner approves the brief. HQ starts no agent on its own initiative: it executes what `jzf` asks (D27). Holding the sitting in a Claude Code cloud session from the phone (D23) moved to Later on 9 December 2026 (review R3-04): it needed a second, detached mode of `jzf` and a hand-over to the Pi; the two version 1 apps already exist as ideas, so their sittings are short.
 
 **Planning does not wait for the setup.** The Architect starts when the brief is approved, while the user works through the Owner Setup List; Delivery starts only once `jzf setup verify` passes.
 
@@ -74,7 +73,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 Questions during the unattended part go one of two ways:
 
-- **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Strict mode it waits). The user answers later in the Web App's inbox; a changed answer becomes a Work Request for the next batch, like a demo comment. Example: "Does a cancelled class refund automatically?" Default: yes, logged.
+- **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Strict mode it waits). The user answers later in the Web App's inbox; a changed answer is kept as a note the owner reads (version 1 has no Feedback Phase). Example: "Does a cancelled class refund automatically?" Default: yes, logged.
 - **Blocker Decision:** the work cannot go on, or the choice is very hard to undo (an account, a payment, a secret, an irreversible data choice). Only these wait for the user.
 
 ## Why this and not something else

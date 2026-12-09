@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D7, D8, D11, D14, D23, D27, D30, D33, D34, D35, D40]
+decisions: [D7, D8, D11, D14, D27, D30, D33, D34, D35, D40]
 updated: 2026-12-09
 ---
 
@@ -22,10 +22,10 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 | Area | In |
 |---|---|
-| Init and the first sitting | Discovery's Init, Interview, Brief and Setup (chapter 16), with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List; Discovery can run in a Claude Code cloud session from a phone (D23: an exception the owner granted to the rule above, because the first sitting is where the owner's attention matters most) |
+| Init and the first sitting | Discovery's Init, Interview, Brief and Setup (chapter 16), with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List; the sitting is held on the Pi over SSH, from a laptop or the phone's terminal app |
 | Product | Greenfield only, hosted web apps on one golden path (chapter 10) |
 | Providers | One provider per slot (host, database, LLM through OpenRouter, and the like), with a hand-kept Provider Notes file each |
-| Flow | Discovery, Planning (Milestone Map included), Delivery, Release, Feedback (comments only); walking skeleton first; the Manager drives (D2) |
+| Flow | Discovery, Planning (Milestone Map included), Delivery, Release; version 1 ends at "deployed, smoke checks green", and demo comments are notes the owner reads; walking skeleton first; the Manager drives (D2) |
 | Agents | Every agent a Herdr pane inside a worker container, and HQ executes every start (D27): unattended agents running code from the internet cannot be let loose on the owner's machine; Claude Code as the only engine, behind an engine interface and the engines file |
 | State | Work records in Git as the truth about the work; runtime events in HQ's SQLite on the Pi, kept 30 days (D30, D40) |
 | Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds the factory's own secrets and Vercel each product's (D35, D40); the security baseline of chapter 20. Needed: without them no unattended run is safe, and products cannot get their secrets |
@@ -38,6 +38,9 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| **Feedback Phase** (cut in review Round 3, 9 December 2026, R3-05) | Version 1's finish line is "deployed"; iterating on a live app is version 1.1 | Demo comments and changed Product Question answers become Work Requests; "Start next batch" in Needs you; `jzf next` starts the Interviewer for a short Discovery, then the Architect amends the spec, then a new batch's Manager examines the change; an "Interviewer is waiting" notice with the attach command |
+| **Rollback** (cut in review Round 3, 9 December 2026, R3-11; back with real users) | With no users, rolling forward (a fix Milestone, then the Release again) costs nothing | Vercel instant rollback (it stops promoting new production deploys until undone), Neon point-in-time restore for damaged data, `jzf deploy rollback`, a Pre-launch check that every migration since the last tag only adds |
+| **Discovery from the phone in a Claude Code cloud session** (D23; cut in review Round 3, 9 December 2026, R3-04; the first item back if the phone terminal proves painful) | It needs a detached mode of `jzf` (building the context pack and applying the guards without HQ), `jzf resume` to hand over to the Pi, HQ pulling from Git, and a way to install the package in the cloud session; 3 to 5 days | The owner granted it as an exception on 9 December 2026 and accepted losing it the same day |
 | **Reflect** Phase before Release | The owner placed it in 1.1. It needs a working loop to reflect on, and is the biggest token cost | Fresh-context agents compare the user's wish, the plan and what was built; open the app and judge it like a user with an empty head; findings may send work back to Delivery or Planning. Inspired by the owner's habit: "open the front end and show me", with comments 90% of the time |
 | Third question mode: **Notify and wait** | Two modes are enough to learn from | Pushover notification, wait N minutes (for example 20), then take the default |
 | Reverting a default when a later answer differs | A later answer can be new work in version 1 | Automatic revert of the changes tied to the default |

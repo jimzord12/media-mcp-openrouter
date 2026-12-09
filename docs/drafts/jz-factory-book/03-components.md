@@ -2,7 +2,7 @@
 chapter: 3
 title: Components
 status: agreed in outline
-decisions: [D1, D2, D3, D23, D27, D30, D31, D32, D33, D37, D40]
+decisions: [D1, D2, D3, D27, D30, D31, D32, D33, D37, D40]
 updated: 2026-12-09
 ---
 
@@ -49,7 +49,7 @@ How they talk:
 - **HQ to Herdr:** `docker exec` into the container, running `herdr` commands and reading its events. HQ never shares one container's Herdr socket with another.
 - **HQ to the Web App:** a WebSocket stream of events.
 - **Steps to Git:** `jzf step finish` commits inside the container; HQ pushes it through the Git keeper (chapter 6).
-- **HQ from Git:** HQ rebuilds its cache of work records from Git (chapter 5), and pulls every few minutes to take in work records committed elsewhere, such as a Discovery run in a Claude Code cloud session (D23).
+- **HQ from Git:** HQ rebuilds its cache of work records from Git (chapter 5), and through the mirror (D38) whenever a container asks for `jzf sync`.
 
 **Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `jzf` (for example `jzf start milestone M2`, or `jzf start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps, a free login slot and the disk allow it), then creates the container or the pane. HQ makes no decision of its own; the one exception stays the user's "Start next batch" button, which HQ answers by running `jzf next`. Later, HQ itself may start each Step's agent.
 

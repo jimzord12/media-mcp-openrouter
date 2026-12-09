@@ -58,7 +58,7 @@ The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting
 | `jzf sync` | Every agent | The Git keeper fetches GitHub into the project's mirror |
 | `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
 | `jzf ci run`, `jzf ci wait` | Full Verification, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
-| `jzf deploy wait`, `jzf deploy rollback` | Release (Deploy, Log Watch, Rollback) | Watches Vercel's deploy and logs; rolls back on failure |
+| `jzf deploy wait` | Release (Deploy, Log Watch) | Watches Vercel's deploy and logs, and reports the result |
 | `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a product secret up in Vercel's API by name, never by value |
 | `jzf issue file` | Manager (Friction Triage, D16) | Searches and files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
 

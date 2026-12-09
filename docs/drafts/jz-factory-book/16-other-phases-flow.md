@@ -34,25 +34,21 @@ Interview Rounds make a long sitting safe: a crash loses one topic, and the user
 | **Spec** | 🧑 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🧑 Spec Review, per Round (a fresh Reviewer the Architect starts) → 🧑 Spec Fixes → 🧑 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
 | **Slicing** | 🧑 Release Batch and Milestone Map Writing (walking skeleton first) → 🧑 Map Review, per Round (a fresh Reviewer the Architect starts) → 🧑 Map Fixes → 🧑 Map Examination and approval (Manager; its brief holds the map rules: every spec section belongs to a Milestone, size limits) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
 
-New Work Requests come through Discovery (a short one, for the user's product view) and then enter these Stages as a change to the spec. `jzf next` runs that path: it starts the Interviewer when Work Requests wait, then the Architect, then the next batch's Manager, which examines and approves the changed spec and map.
+In version 1 Planning runs once per project; new work after a release (Feedback) is on the Later list.
 
 ### Release (Team lead running the Release; Manager)
 
 | Stage | Steps | Catches |
 |---|---|---|
 | **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) → 👤 Deploy Approval, **Strict mode only** | Configuration that works in previews and fails in production |
-| **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs) → ⚙️ Rollback, only if the smoke checks or the logs fail | A live version that does not work |
-| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager; a planned batch always runs first, and waiting Work Requests wait for the user's "Start next batch" button, since their Discovery needs the user) | |
+| **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
+| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned) | |
 
-Rollback is the golden path's standard, written once in the Provider Notes, not a plan per Release: migrations are forward-only and backward-compatible (Drizzle Kit writes no down migrations), so Vercel's instant rollback to the previous deploy is safe; for damaged data, Neon's point-in-time restore. A failed rollback is a Blocker Decision. After a successful rollback, the Release ends `failed`: `main` still holds the bad merge, and Vercel stops promoting new production deploys until the rollback is undone (written in the Vercel Provider Notes). The Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness, whose Pre-launch Check verifies that every migration since the last tag only adds (expand, then contract later).
+**Roll forward, not back.** When the smoke checks or the logs fail, the Release ends `failed`; the Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness. The two version 1 apps have no users yet, so a broken live version for a few hours costs nothing. Rollback (Vercel's instant rollback, Neon's point-in-time restore) is on the Later list, for apps with real users (cut in review Round 3, R3-11).
 
-### Feedback (version 1)
+### Feedback
 
-| Stage | Steps |
-|---|---|
-| **Comments** | 👤 The user leaves comments after the demo, in Needs you → ⚙️ they become Work Requests, which the next Discovery picks up; the user starts it with the "Start next batch" button in Needs you (it runs `jzf next`) |
-
-Monitoring, bug collection and self-maintenance come after version 1 (chapter 9).
+Not in version 1 (cut in review Round 3, R3-05): version 1 ends at a deployed app. Demo comments are notes the owner reads (`jzf report`). The Feedback Phase is on the Later list (chapter 9).
 
 ### Step counts
 
@@ -60,13 +56,13 @@ Monitoring, bug collection and self-maintenance come after version 1 (chapter 9)
 |---|---|---|
 | Planning Intake + Planning + Decomposition | about 24 | Discovery about 11, Planning about 8 plus review Rounds |
 | Release | 13 | about 10 |
-| Feedback | 10 | 2 |
+| Feedback | 10 | 0 (Later) |
 
 ## Why this and not something else
 
 - **No Brief Review**: the sitting ends sooner, but a misread brief costs a whole wrong spec. Running it during the Setup List makes it free in time.
 - **No Map Review, the Manager alone**: cheaper, but in the first factory the map's reviews found real problems (for example a Milestone that would outgrow the Task limit). Kept for version 1; D21's records decide later.
-- **A rollback plan per Release** (first factory): on one golden path the rollback is always the same, so it belongs in the Provider Notes.
+- **A rollback plan per Release** (first factory): on one golden path the rollback is always the same, so it belonged in the Provider Notes. Then, on 9 December 2026, rollback itself moved to Later: with no users, rolling forward is enough.
 - **Release notes as an agent Step**: they are copied from the records, so a machine Step writes them.
 
 ## Example

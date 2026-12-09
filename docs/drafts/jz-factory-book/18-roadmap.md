@@ -32,8 +32,8 @@ The owner's stated risk: projects left half finished, and too much put into vers
 | 3 | **Containers, dispatcher and Herdr adapter** (the worker image; a container per Release Batch and per Milestone, D27; `jzf start` through the mailbox; admission and caps; Herdr through `docker exec`; observed states, the watchdog and the clock; waking after a usage limit or a reboot) | The Manager asks for M1; HQ creates M1's container and starts the Team lead; the Team lead asks for an Implementer; HQ starts it in the same container; one is killed and resumed; a faked usage limit pauses and wakes them | M |
 | 4 | **Web App v1** (Pulse, Needs you, Run map; `jzf report` for decisions and costs; Pushover; Tailscale; D40) | Slices 2 and 3's runs, watched and answered from the owner's phone | M |
 | 5 | **Playbook and Delivery** (Delivery's roles, chapter 15's Steps, context packs, pinned skills, finding records) | One Milestone of a hand-written spec, built on the template by agents, with evidence and a merged pull request | L |
-| 6 | **Discovery and Planning** (Interviewer, Interview Rounds, Brief, Setup List and verify, Architect, spec and map with reviews; detached mode for cloud sessions) | From an idea, on the phone, to an approved Milestone Map | L |
-| 7 | **Release, Feedback and Friction Triage** | The template's app released through the Steps of chapter 16; a friction issue filed upstream | M |
+| 6 | **Discovery and Planning** (Interviewer, Interview Rounds, Brief, Setup List and verify, Architect, spec and map with reviews) | From an idea, over SSH from the phone, to an approved Milestone Map | L |
+| 7 | **Release and Friction Reports** | The template's app released through the Steps of chapter 16, rolling forward when the smoke check fails | M |
 | 8 | **Finish Line**, run by the factory | Finish Line live; friction fixed in the factory's repository | the test |
 | 9 | **CVgen Studio**, run by the factory | CVgen Studio live: **version 1 is done** | the test |
 

@@ -22,19 +22,16 @@ flowchart LR
     P -->|"Approved Spec + Milestone Map"| V["○ 3 Delivery, once per Milestone"]
     D -.->|"verified setup"| V
     V -->|"merged Milestones"| R["○ 4 Release"]
-    R -->|"live version"| F["5 Feedback"]
-    F -->|"Work Requests"| D
 ```
 
 ● the user is always needed. ○ only on some paths (a Blocker Decision; the second sitting during the walking skeleton's first Release).
 
 | Phase | Accepts | Produces | The user |
 |---|---|---|---|
-| 1 Discovery | An idea, or new Work Requests | A Product Brief with the user's yes; a verified Owner Setup List | The first sitting |
+| 1 Discovery | An idea | A Product Brief with the user's yes; a verified Owner Setup List | The first sitting |
 | 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the batch it starts (the first one at Brief approval; chapter 4) |
 | 3 Delivery | One Milestone | That Milestone merged, with its evidence | Only for a Blocker Decision |
 | 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker; and a Deploy Approval in Strict mode |
-| 5 Feedback | The live version, the user's comments after the demo | Work Requests | Gives comments when they like |
 
 ### What changes from the first factory
 
@@ -47,7 +44,7 @@ flowchart LR
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
 | Deploy Approval by the owner | A Team lead deploys; the user approves only in Strict mode | The user chose Autopilot or Strict at init |
-| Feedback from signal lists | Version 1: the user's comments after the demo. Monitoring comes later | Start simple |
+| Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes (cut in review Round 3, R3-05). Feedback, then monitoring, come later | Start simple |
 
 ### Friction: from a run to the factory's repository
 

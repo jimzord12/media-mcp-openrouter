@@ -23,7 +23,7 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | View | Answers | Shows | Writes |
 |---|---|---|---|
 | **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today | |
-| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; in Strict mode, Deploy Approvals; a box for demo comments and a "Start next batch" button | Answers, comments, "Start next batch" |
+| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; in Strict mode, Deploy Approvals; a box for demo comments, kept as notes | Answers, comments |
 | **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, its state, time, tokens, commit and findings, and the **last lines of its agent's pane** | |
 
 Pulse also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
@@ -49,7 +49,7 @@ Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 
 
 Through **Tailscale**: a private network between the user's phone and the Pi, free for personal use. Nothing is exposed to the internet. **HQ serves the Web App itself**: a static Next.js build (no server-side rendering), on the same address as its API, published to the tailnet with Tailscale Serve. Tailscale Serve strips any identity headers a request arrives with and adds its own (`Tailscale-User-Login`), so HQ checks in one middleware that the caller is the owner.
 
-The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments, "Start next batch") are real actions on the Pi, which is why only the owner's devices can reach it.
+The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments) are real actions on the Pi, which is why only the owner's devices can reach it.
 
 Weighed and set aside:
 

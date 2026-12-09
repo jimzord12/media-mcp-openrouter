@@ -46,7 +46,7 @@ flowchart LR
 
 **A dead machine or SD card.** The work is on GitHub to the last finished Step; the runtime history is lost. A fresh install restores HQ; the owner re-registers each project with `jzf adopt <repo>`, which rebuilds the work records from Git, logs each login slot in again, and enters HQ's Doppler token again. Uncommitted work in a container's workspace is lost; that loss is recorded, not hidden.
 
-**What the owner writes in the Web App.** Blocker answers, changed Product Question defaults, demo comments and "Start next batch" land in HQ's SQLite. They become work records when an agent consumes them: the Manager commits an answer as a decision on its next Step; the Interviewer commits demo comments as Work Requests when Discovery starts. A dead card loses those not yet consumed; the owner gives them again.
+**What the owner writes in the Web App.** Blocker answers, changed Product Question defaults and demo comments land in HQ's SQLite. A Blocker answer becomes a work record when the Manager commits it as a decision on its next Step. Changed defaults and demo comments are notes for the owner to read (version 1 has no Feedback Phase); `jzf report` lists them. A dead card loses those not yet consumed; the owner gives them again.
 
 ## Why this and not something else
 

@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D2, D4, D23, D27, D31, D34, D37, D40]
+decisions: [D2, D4, D27, D31, D34, D37, D40]
 updated: 2026-12-09
 ---
 
@@ -14,9 +14,9 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 ## How it works
 
-**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later Release Batch gets its own Manager, started by `jzf next`. In version 1 the Release's last Step runs it for a planned batch, and the user's "Start next batch" button in the Web App runs it for waiting Work Requests (chapter 16). `jzf next` starts the next planned batch's Manager if one exists; otherwise, on the user's button, it starts the Interviewer for the waiting Work Requests, then the Architect, then the new batch's Manager; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and one for the Release. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
+**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later planned Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Version 1 has no Feedback Phase (cut in review Round 3), so no new work enters a running project. The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and one for the Release. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
 
-**Every agent is a Herdr pane inside a container** (D4, D27; the one exception: Discovery's detached part, which runs in a Claude Code cloud session outside the Pi, D23), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
+**Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
 
 ```
 Container "<project>-plan"    (created by jzf init)        Herdr: Workspace "project"
@@ -46,7 +46,7 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 | A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
 | The Release's container | After Release Close |
 | A Release Batch's container | After Next Batch |
-| The project container (`<project>-plan`) | Stopped when Planning ends; started again by `jzf next` for waiting Work Requests |
+| The project container (`<project>-plan`) | Stopped when Planning ends |
 
 Each start and stop is a runtime event.
 
