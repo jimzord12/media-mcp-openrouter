@@ -40,7 +40,9 @@ Through **Tailscale**: a private network between the user's phone and the factor
 
 ### Mockup
 
-A private mockup of Pulse and Needs you (sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; the Blocker card is clickable in Play.
+A private mockup of Pulse, Needs you, Run map and Agents (sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; clickable in Play: the Blocker card, the Step beads (round = agent Step, square = machine Step) and each agent's Peek. The owner liked the look on 9 December 2026.
+
+The Agents view also shows the **usage window** of the engine's plan, because when it runs out HQ pauses every agent and wakes them at the reset (D17).
 
 ## Why this and not something else
 
