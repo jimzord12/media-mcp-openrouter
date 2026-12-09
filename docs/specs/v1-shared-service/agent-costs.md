@@ -35,7 +35,9 @@ Cost as the session's own record reports it (`cost_usd`), read by the Manager.
 |---|---|---|---|---|---|
 | S1 | Team lead | Milestone 1 (TASK-23), finished; its Engineers', Referees' and Reviewers' rows are in #75's description | Fable 5.2, then Opus 5.5 (switched by the owner); effort not set | $97.89, final | 8 Dec 2026, archived |
 | S2 | Research session | Plan-usage tooling, dropped by the owner | Opus 5.5, medium | about $3.00 | 8 Dec 2026, archived |
-| S3 | Machinery design session | Machinery improvements and the Harness, with the owner; outside this batch's work | Opus 5.5 | not read yet | started 8 Dec 2026 |
+| S3 | Machinery design session | Machinery improvements and the Harness, with the owner; outside this batch's work (its book merged to `main` as #78) | Opus 5.5 | $37.06 | 9 Dec 2026, finished |
+| S4 | Team lead | Repair of the Pit Stop after Milestone 1 (TASK-42 to 44, #79 to #81); its 121 agents, about 9.4M tokens, are in `repair-1/evidence-milestone-*.md` | Opus 5.5 | $59.47, final | 9 Dec 2026, archived |
+| S5 | Team lead | Milestone 2 (TASK-24) | Opus 5.5, medium | not read yet | started 9 Dec 2026 |
 
 ## The owner's readings
 
