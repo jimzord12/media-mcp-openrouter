@@ -3,6 +3,7 @@ chapter: 17
 title: The Web App
 status: proposed
 decisions: [D24]
+mockup: https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk
 updated: 2026-12-09
 ---
 
@@ -32,6 +33,14 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 ### Later (after the two apps)
 
 Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 3D, several projects at once, analytics dashboards.
+
+### Reaching it (D24)
+
+Through **Tailscale**: a private network between the user's phone and the factory's machine, free for personal use. Nothing is exposed to the internet. A public URL behind a login (Cloudflare Tunnel and Access) would put HQ on the internet; home Wi-Fi only would be useless on a walk.
+
+### Mockup
+
+A private mockup of Pulse and Needs you (sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; the Blocker card is clickable in Play.
 
 ## Why this and not something else
 
