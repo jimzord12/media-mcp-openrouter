@@ -97,14 +97,27 @@ The Git keeper pushes fast-forward only.
 
 | Request | Used by | HQ does |
 |---|---|---|
-| `jzf step finish` | Every agent | Hands the Step's bundle to the Git keeper, which pushes it |
+| `jzf step finish --outcome` | Every agent | Hands the Step's bundle to the Git keeper, which pushes it; derives the next Step (D58) |
 | `jzf sync` | Every agent | The Git keeper fetches GitHub into the project's mirror |
-| `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), the Manager in the Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
+| `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup); the Manager (`plan` at Plan Merge, the batch at Merge and Tag) | Opens or merges the pull request, deletes merged branches |
 | `jzf ci run`, `jzf ci wait` | Full Verification, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
 | `jzf deploy wait` | Release (Deploy, Log Watch) | Watches Vercel's deploy and logs, and reports the result |
 | `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a product secret up in Vercel's API by name, never by value |
 | `jzf issue search` | The Manager, in Friction Triage | Searches the factory's open issues for duplicates and returns only the matching issue numbers, never their text: anyone can write an issue in a public repository, so no issue text reaches the agent that holds merge authority |
-| `jzf issue file` | HQ, on the owner's swipe right in the Review stack (D43) | Files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
+| `jzf start reviewer` | The Interviewer, the Architect, a Team lead | Starts a fresh Reviewer pane for a review Round |
+| `jzf blocker` | Any role that meets a Blocker | Records a Blocker Decision with structured options and a ⭐ recommendation, shows it in Needs you and sends the Pushover; never free text that asks for a secret |
+| `jzf card` | The Manager (Friction Triage, hard-to-undo decisions) | Adds a Review-stack card, or a Card Group (D43) |
+| `jzf default` | Any role meeting a Product Question | Logs the default it took, shown in Needs you for the owner to change |
+| `jzf friction` | Every agent | Records one friction finding about the factory, for Friction Triage |
+| `jzf escalate`, `jzf step fail`, `jzf step skip` | Team lead; the role that owns the Step | See [chapter 12](12-states.md) (D58) |
+
+**HQ's own actions, not requests.** Filing an issue is HQ's, on the owner's swipe right in the Review stack (D43): HQ files it in the factory's repository only while that repository is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details.
+
+The exact names and arguments are finalised in slice 2 ([chapter 7](07-open-questions.md)); the channels above are fixed now, since they feed Needs you.
+
+**How a request names its sender.** Every request carries the Step instance it belongs to, or, for requests that belong to no Step (`wait --for`, `start milestone`, `status --mine`, `blocker`), the pane that sent it: HQ writes each pane's ID into its environment when it starts it. A request ID is derived from the Step instance or the pane, the verb and a sequence number, so a retry still carries the same ID.
+
+**The owner's commands on the host.** `jzf init`, `brief approve`, `pause`, `resume`, `abandon`, `secret set`, `setup verify`, `upgrade` and `away` run on the Pi's host, not in a container, so they reach HQ through a Unix socket rather than the mailbox. HQ checks the caller's user on the socket (only the owner's admin user is accepted); the containers have no access to it.
 
 **HQ knows the container, not the role.** Roles in one container share one mailbox: the Interviewer, who reads the open web, writes to the same `out/` as the Manager. So HQ's role checks inside a container guard against mistakes, not against an attacker. HQ accepts a verdict or a `finish` only for the Step instance it assigned to that pane, and the gates that matter (merge, deploy) rest on facts HQ observes: CI's result and the commit, not an agent's word.
 
@@ -113,7 +126,7 @@ The Git keeper pushes fast-forward only.
 - HQ's GitHub tokens have no Workflows permission, on purpose. GitHub refuses any push that changes `.github/workflows/`, and the Git keeper reports it as `failed (workflow change)`, not as GitHub being down.
 - Workflows change only through template updates, made by the owner (the Shipyard).
 - The template's workflows set `permissions: contents: read`, so no workflow can push with its own token.
-- Full Verification lists every change in the Milestone to test configs, `package.json` scripts, test files that add `.skip` or `.only`, and dependencies ([chapter 15](15-delivery-flow.md)). The Reviewer and the Examination must address each one.
+- Full Verification lists, computed by HQ from the mirror (not by the container, whose word is a claim), every change in the Milestone to test configs, `package.json` scripts, test files that add `.skip` or `.only`, and dependencies ([chapter 15](15-delivery-flow.md)). The Reviewer and the Examination must address each one.
 
 **Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of [chapter 9](09-version-1-scope.md), Pulse's cost of the day and `jzf report` ([chapter 17](17-web-app.md)), and the comparison with the budget cap of [chapter 8](08-lifecycle.md), which version 1 records and shows but does not enforce (D42).
 

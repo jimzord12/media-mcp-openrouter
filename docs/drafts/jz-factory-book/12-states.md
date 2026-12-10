@@ -39,10 +39,10 @@ stateDiagram-v2
 | pending | Its inputs do not exist yet | Review waits for Harden |
 | ready | It could start now | Task 3's Code Writing, once its tests exist |
 | running | An agent is on it | The Implementer is coding |
-| waiting | Paused for a named reason, with an expected end when known | `blocker` (the owner), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `owner (demo)` (Next Batch's wait after the walking skeleton, until +24 hours, D56), `external` (CI running), `external (push)` (finished, push pending) |
+| waiting | Paused for a named reason, with an expected end when known | `usage-limit` (until 14:05), `ci-limit`, `external` (CI running), `external (push)` (finished, push pending), and the owner's: `blocker`, `owner` (an answer in a sitting), `owner (login)`, `owner (credential)`, `owner (paused)`, `owner (stuck)`, `owner (demo)` (Next Batch's wait after the walking skeleton, until +24 hours, D56). [The full list](#waiting-reasons-and-failures) is below |
 | done | Finished; its commit is pushed | |
-| failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
-| skipped | Not needed on this path, with a reason | No contract for a trivial Task |
+| failed | Gave up after its attempts, or a check failed; needs a decision. Sub-reasons in [the full list](#waiting-reasons-and-failures) | The third Refereeing Round still red |
+| skipped | Not needed on this path, with a reason | Harden Fixes, when the Edge-case Search found nothing |
 
 **How a Step's outcome moves the run (D58).** Agents decide who works; HQ keeps the count.
 
@@ -131,6 +131,25 @@ Three cautions:
 - The limit screen may offer a menu; HQ prompts only once it sees the input box empty and the agent idle, so a wake prompt never picks a menu option. Spike S16 meets a real limit before slice 3 builds this.
 - Weekly limits mean waits of days, not hours. Pulse shows the reset day and time, and a wait longer than 24 hours sends a Pushover.
 - The plan's "extra usage" stays off ([chapter 20](20-pi-infrastructure.md)), so a limit stops the agents instead of billing the owner. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (weighed in D2).
+
+### Waiting reasons and failures
+
+| Kind | Reason | Means | Ends when |
+|---|---|---|---|
+| waiting | `usage-limit` | The subscription's limit is reached | The reset time; HQ wakes every agent |
+| waiting | `ci-limit` | CI's spending limit is reached (Pushover, needs you) | The owner raises it or the month turns |
+| waiting | `external` | CI or Vercel is running | Its result arrives |
+| waiting | `external (push)` | Finished, push pending (GitHub unreachable) | The push succeeds |
+| waiting | `blocker` | A Blocker Decision is open | The owner answers it |
+| waiting | `owner` | A Step waits for the owner's answer (Brief Approval, a sitting the owner left) | The owner answers or attaches |
+| waiting | `owner (login)` | A container's login has expired | The owner logs in again |
+| waiting | `owner (credential)` | A token HQ needs was refused or expired | The owner replaces it in Doppler |
+| waiting | `owner (paused)` | The owner paused the project, or `main` moved unexpectedly | `jzf resume` |
+| waiting | `owner (stuck)` | A stall from the stuck list (below) | The owner acts on the summary |
+| waiting | `owner (demo)` | Next Batch's wait after the walking skeleton (D56) | Looks good, Something's wrong, or 24 hours |
+| failed | (plain) | A loop reached its limit, or a role failed the Step | A decision on the ladder |
+| failed | `resource` | A second out-of-memory kill | A decision on the ladder |
+| failed | `workflow change` | GitHub refused a push that changes `.github/workflows/` (D48) | A decision: workflows change only through the template |
 
 **Still to prove** on the real machine, in [chapter 21](21-spikes.md): S7 (standing roles), S8 (Herdr resume), S16 (a real usage limit).
 
