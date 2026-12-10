@@ -48,7 +48,7 @@ The terms are grouped by where they are used. Each term appears once.
 
 | Term | Means |
 |---|---|
-| owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy, unless the project's decision rights give that yes in advance. |
+| owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy, except one the Manager approves on a Deploy Grant. |
 | Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts the other roles, examines what they produce, and decides. |
 | Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
 | Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. |
@@ -184,8 +184,9 @@ The terms are grouped by where they are used. Each term appears once.
 | Release | The fourth Phase: it makes one Release Batch live as one version. "A Release" is one run of it. |
 | Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the rollback plan. |
 | Release Candidate | What Release Readiness produces: the checked batch with its release notes and its rollback plan. |
-| Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes, or the Manager says yes itself when the project's decision rights give that yes in advance and the deploy is not dangerous. |
-| Approved Release | What Deploy Approval produces: the Release Candidate with the deploy's yes for its version, the owner's or the Manager's on a grant in advance, and its version tag. |
+| Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes, or the Manager says yes itself on a Deploy Grant when the deploy is not dangerous. |
+| Deploy Grant | A project's standing yes, given in advance, for every deploy the Manager judges not dangerous by Deploy Decision's danger tests. It is no yes for any one version: on it, the Manager gives each version's yes itself. The Project Choices say where a project records it and its limits. |
+| Approved Release | What Deploy Approval produces: the Release Candidate with the deploy's yes for its version, the owner's or the Manager's on a Deploy Grant, and its version tag. |
 | Deploy and Verify | The Stage of Release that merges the Batch Branch into the main branch, deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
 
 ## Feedback

@@ -39,6 +39,7 @@ Stated by the owner on 7 December 2026, as a working rule to try from then on. T
 - **The owner is asked only** about what is out of the Manager's control (an account, a payment, a secret, the owner's device), or what has a very big impact on the project and is very hard or expensive to reverse. "Hard or expensive to reverse" means roughly 5 or more hours of work by a frontier agent.
 - **A decision log.** The Manager writes down each decision it takes this way: what had to be decided, at which Phase, Stage or Step, what the options were, what it chose, and why. A Release Batch's log is `docs/specs/<batch>/manager-decisions.md` on its Batch Branch.
 - **Where the factory still names the owner** (for example the yes of Spec Approval, a Stack Choice, a Triage Card), [the decision rights](project/decision-rights.md#stricter-rules-still-apply) do not let this rule replace the factory's. Until the factory changes, the role asks in one line with its recommendation, and never asks what this rule gives the Manager.
+- **Deploys.** Stated by the owner on 7 December 2026: "the Manager is authorized to deploy without my permission. Only if it judges that something is dangerous should it bother me." The owner accepted one limit with it: anything a deploy needs that spends money or touches live users' data still goes to the owner. [The decision rights](project/decision-rights.md#pre-approved) record it as this project's Deploy Grant.
 
 ## Decisions the owner must take
 

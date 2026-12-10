@@ -48,7 +48,7 @@ The agents a Team lead starts with the Agent tool share the session's scratch fo
 
 ### What auto mode refuses
 
-The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead.
+The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead. It may also refuse merging a Batch Branch into `main`. That merge is then the owner's touch, asked as a request to do that one action, as [On GitHub](#on-github) says.
 
 ### The cloud environment
 
@@ -56,7 +56,7 @@ This project's cloud sessions run on the personal cloud environment named `media
 
 The environment's setup script runs before Claude starts, each time a session's machine is built, so a session on it starts with:
 
-- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell. A tool installed globally under Node 26 later needs its own link in `/root/.local/bin`.
+- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell. A tool installed globally under Node 26 later needs its own link in `/root/.local/bin`: the session that installs it makes the link for itself, and proposes the link for the setup script with `update_environment`, which the owner approves, so that later sessions have it.
 - The Backlog.md CLI, `backlog`.
 - The installed skills restored, and Claude Code's copy in `.claude/skills/` refreshed, as [CLAUDE.md](../../CLAUDE.md) says.
 - The commit identity set to the owner's noreply address in the checkout's local Git config.
@@ -92,7 +92,7 @@ A cloud session reaches GitHub through a proxy that allows only part of what the
 
 A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. The tag push of [Version Tagging](../../jz-software-factory/phases/release.md#version-tagging) is refused, so it is done on the owner's machine. The `workflow_dispatch` of [Deploy](../../jz-software-factory/phases/release.md#deploy) works from the cloud session.
 
-A yes given in advance, as [Deploy Decision](../../jz-software-factory/phases/release.md#deploy-decision) allows, moves the decision to the Manager, not the hands. A step of Release that the session cannot take stays the owner's touch, asked as a request to do that one action, not as a decision: the tag push above, and the merge of the Batch Branch into `main` when [the session's auto mode safety check](#what-auto-mode-refuses) refuses it.
+A Deploy Grant, as [Deploy Decision](../../jz-software-factory/phases/release.md#deploy-decision) allows, moves the decision to the Manager, not the hands. A step of Release that the session cannot take stays the owner's touch, asked as a request to do that one action, not as a decision: the tag push above, and a merge into `main` that [auto mode refuses](#what-auto-mode-refuses).
 
 ## Limits
 

@@ -25,6 +25,7 @@ What this project chooses within the JZ Software Factory.
 | Project Backlog | <the tool, and where its entries are kept> | Where the project's backlog lives: the entries of the Milestones and the Tasks, the Work Request Pool, the Idea Drafts and the Machinery Improvement Orders |
 | Machinery Friction Inbox | <a folder in the repository> | Where the Friction Reports and the Pit Stop log are kept |
 | Evaluation Cases Folder | <a folder in the repository> | Where the project's Evaluation Case files are kept |
+| Deploy Grant | <where the project records it, or "none"> | Whether the owner gives the deploy's yes in advance, and where that grant and its limits are recorded |
 
 ## What the Rigor Level means here
 

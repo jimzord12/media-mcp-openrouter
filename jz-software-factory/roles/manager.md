@@ -72,7 +72,7 @@ The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md)
 
 - Starts and briefs the Release Engineer once every Milestone of the Release Batch is through Delivery, its Pit Stop included, as [Release](../phases/release.md#release) says.
 - Examines the Release Candidate before the owner sees it, as [Release Readiness](../phases/release.md#release-candidate-examination) says.
-- Brings the Release Candidate to the owner and writes the owner's answer on it. When the project's decision rights give the deploy's yes in advance, it gives the yes itself instead, once it has judged the deploy not dangerous, and writes it with its reasons. Both as [Deploy Decision](../phases/release.md#deploy-decision) says.
+- Brings the Release Candidate to the owner and writes the owner's answer on it. On a Deploy Grant, it gives the yes itself instead, once it has judged the deploy not dangerous, and writes it with its reasons. Both as [Deploy Decision](../phases/release.md#deploy-decision) says.
 - Merges the Batch Branch into the main branch after the deploy's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
 - Sends [the closing report](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
 - Writes the Friction Report of Release after the merge, from what the Release Engineer told it, by [the rule on friction met in Release](../phases/release.md#release).
@@ -122,7 +122,7 @@ In the Pit Stop:
 In Release:
 
 - Whether the Release Candidate is ready for the owner.
-- When the project's decision rights give the deploy's yes in advance: whether the deploy is dangerous, and, when it is not, the yes itself, by [Deploy Decision](../phases/release.md#deploy-decision).
+- When the project has a Deploy Grant: whether the deploy is dangerous, and, when it is not, the yes itself, by [Deploy Decision](../phases/release.md#deploy-decision).
 - How a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).
 
 The Manager records each decision it takes on the owner's behalf with its reason, and lists it in the next milestone report, so that the owner can reverse it.
@@ -138,7 +138,7 @@ To the owner:
 - In Release: a Release that would ship a rolled-back version, for the owner to decide whether it waits.
 - In Release: a rollback, at once, and a rollback that itself failed, for the owner to decide what happens next.
 - The Triage Cards of each Pit Stop, for the owner's outcome on each.
-- The Release Candidate, for the deploy's yes, when the project's decision rights do not give that yes in advance, or when the deploy is dangerous or the Manager is unsure.
+- The Release Candidate, for the deploy's yes, when the project has no Deploy Grant, or when the deploy is dangerous, meets a limit of the grant, or the Manager is unsure.
 - An acceptance criterion that was merged without proof.
 - Its succession, when its context runs low, for the owner to approve, as [When its context runs low](#when-its-context-runs-low) says.
 
