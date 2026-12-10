@@ -8,6 +8,6 @@ starlight/public/mermaid.min.js
 starlight/public/*.quiz.json
 starlight/src/content/docs/
 src/quiz/
-public/diagrams/
-public/quiz/
+starlight/public/diagrams/
+starlight/public/quiz/
 diagram-trials/
