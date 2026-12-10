@@ -59,13 +59,31 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 |---|---|---|---|
 | Discovery: Init | `jzf init`, the owner | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the control container (`<project>-control`), which uses the control login slot the owner logged in at Pi setup (spike S1; D51). Refuses while another project is active | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
-| Discovery: Interview | The Interviewer, with the owner | About 15 questions, more for larger ambitions. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the owner accepts or rejects them in groups. **The golden path bounds the loop:** the Interviewer's pack lists the provider slots (a kind of service, such as host or database) the golden path supports (chapter 10); a feature that needs one it lacks (email, payments, file storage) goes to the brief's Out section as "needs provider slot X", where the owner sees it at Brief Approval, and if the core idea itself needs one, the Interviewer says so before the setup list | Answers, accepted features |
+| Discovery: Interview | The Interviewer, with the owner | About 15 questions, more for larger ambitions, with web research and the completeness loop, bounded by the golden path ([the interview](#the-interview), below) | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the owner | One page: who it is for, the features, what is out, the first release. **The owner's yes** (D6) | `product-brief.md` |
-| Discovery: Owner Setup List | The Interviewer, the owner | Everything only the owner can do, derived from the brief and the golden path: accounts, and the tokens the factory keeps in Doppler (the repository's fine-grained GitHub token, D39), payment methods, domains, the product's Vercel project. Product secrets go straight into that Vercel project, from Vercel's dashboard on the phone or with `jzf secret set` on the Pi's host over SSH (HQ sends it through its own Vercel token, never in a container), never chat or Git (D35, D40). `jzf setup verify` checks each item through HQ (an account answers, a secret exists by name in Vercel). It also tells the owner whether to **expect a second sitting** (below) | A verified setup |
+| Discovery: Owner Setup List | The Interviewer, the owner | Everything only the owner can do, verified by `jzf setup verify`; it also says whether to expect a second sitting ([the setup list](#the-setup-list), below) | A verified setup |
 | Planning | Architect, Reviewers, Manager | The spec, from the brief and the golden path, reviewed. Cut into Release Batches; the first one is a **walking skeleton** that deploys end to end early. The Milestone Map | Approved spec, Release Batches, Milestone Map |
 | Delivery | Team leads, Engineers | Milestone by Milestone, Step by Step | Merged Milestones |
 | Release | The Manager, with HQ and CI (D44) | Deploys to the target set up in Discovery, runs the smoke checks | A live version |
 | Demo | The owner | Comments after the demo are kept as notes the owner reads; version 1 has no Feedback Phase | Notes |
+
+### The interview
+
+- The Interviewer asks about 15 questions, more for larger ambitions, and fills a **Spec Readiness checklist**.
+- It **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together.
+- The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the owner accepts or rejects them in groups.
+- **The golden path bounds the loop.** The Interviewer's pack lists the provider slots (a kind of service, such as host or database) the golden path supports ([chapter 10](10-golden-path.md)).
+  - A feature that needs a slot the golden path lacks (email, payments, file storage) goes to the brief's Out section as "needs provider slot X", where the owner sees it at Brief Approval.
+  - If the core idea itself needs one, the Interviewer says so before the setup list.
+
+### The setup list
+
+- It lists everything only the owner can do, derived from the brief and the golden path: accounts, payment methods, domains, the product's Vercel project, and the tokens the factory keeps in Doppler (the repository's fine-grained GitHub token, D39).
+- Product secrets go straight into the product's Vercel project, never chat or Git: from Vercel's dashboard on the phone, or with `jzf secret set` on the Pi's host over SSH (HQ sends it through its own Vercel token, never through a container) (D35).
+- `jzf setup verify` checks each item through HQ: an account answers, a secret exists by name in Vercel.
+- It tells the owner whether to **expect a second sitting** (below).
+
+### Sittings and questions
 
 **The first sitting runs on the Pi, over SSH.** The owner, on a laptop or on the phone's terminal app, runs `jzf init` and is then attached to the control container's Herdr (`docker exec … herdr`), where the Interviewer runs the interview and the owner approves the brief. HQ starts no agent on its own initiative: it executes what `jzf` asks (D27). Holding the sitting in a Claude Code cloud session from the phone is on the Later list ([chapter 9](09-version-1-scope.md)): it needs a second, detached mode of `jzf` and a hand-over to the Pi, and the two version 1 apps already exist as ideas, so their sittings are short.
 
@@ -77,6 +95,8 @@ Questions during the unattended part go one of two ways:
 
 - **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Ask first mode it waits). The owner answers later in the Web App's Needs you; a changed answer is kept as a note the owner reads (version 1 has no Feedback Phase; whether an owner request can reach a running batch is open, chapter 7). Example: "Does a cancelled class refund automatically?" Default: yes, logged.
 - **Blocker Decision:** the work cannot go on, or the choice is very hard to undo (an account, a payment, a secret, an irreversible data choice). Only these wait for the owner.
+
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S1 (the login slots).
 
 ## Why this and not something else
 

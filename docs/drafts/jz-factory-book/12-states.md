@@ -83,7 +83,14 @@ Each choice is a decision work record.
 
 **Roll-up.** A Task, Stage, Milestone, Phase and the whole run take their state from their Steps: failed if any Step is failed and undecided; running if any is running; waiting if some wait and none run; done when all are done or skipped; otherwise pending or ready.
 
-**Events, not edits.** HQ never edits a state. `step.started` is kept in HQ's SQLite until the Step finishes, then committed in the finish commit with the rest, so a start costs no push. Each change is an event, and the state is what the events add up to. The events come in the two kinds of chapter 5 (D30). **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `jzf`). **Runtime events**, in HQ's SQLite: `step.ready`, `step.waiting` with its reason and expected end, `step.resumed`. Ready is also derived: a Step whose inputs exist is ready.
+**Events, not edits.**
+
+- HQ never edits a state. Each change is an event, and the state is what the events add up to.
+- The events come in the two kinds of [chapter 5](05-state-and-durability.md):
+  - **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `jzf`).
+  - **Runtime events**, in HQ's SQLite: `step.ready`, `step.waiting` with its reason and expected end, `step.resumed`.
+- `step.started` is kept in HQ's SQLite until the Step finishes, then committed in the finish commit with the rest, so a start costs no push.
+- Ready is also derived: a Step whose inputs exist is ready.
 
 **Guards.** HQ refuses a transition that does not fit: `jzf step start` only on a ready Step; `jzf step finish` only on a running one, with a commit on the branch HQ assigned to that container; HQ then pushes it (D32). `jzf start milestone` only once `jzf setup verify` has passed; a later pass is an event the Manager can wait for.
 
@@ -96,6 +103,8 @@ Three cautions:
 - The limit screen may offer a menu; HQ prompts only once it sees the input box empty and the agent idle, so a wake prompt never picks a menu option. Spike S16 meets a real limit before slice 3 builds this.
 - Weekly limits mean waits of days, not hours. Pulse shows the reset day and time, and a wait longer than 24 hours sends a Pushover.
 - The plan's "extra usage" stays off (chapter 20), so a limit stops the agents instead of billing the owner. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (weighed in D2).
+
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S7 (standing roles), S8 (Herdr resume), S16 (a real usage limit).
 
 ## Why this and not something else
 

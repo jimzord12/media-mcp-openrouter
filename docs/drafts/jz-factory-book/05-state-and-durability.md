@@ -50,6 +50,8 @@ flowchart LR
 
 **What the owner writes in the Web App.** Blocker answers, changed Product Question defaults and demo comments land in HQ's SQLite. A Blocker answer becomes a work record when the Manager commits it as a decision on its next Step. Changed defaults and demo comments are notes for the owner to read (version 1 has no Feedback Phase); `jzf report` lists them. A dead card loses those not yet consumed; the owner gives them again.
 
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S6 (power cut), S23 (durability).
+
 ## Why this and not something else
 
 | Option | Why not chosen |

@@ -39,9 +39,22 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
   → the Pi reboots; HQ comes back and shows the same state
 ```
 
-**Done when** the path runs twice in a row from the owner's phone on mobile data, the Git keeper pushes from a bundle with the agent holding no GitHub token, and it survives a reboot. It runs the spikes slice 0 owns ([chapter 21](21-spikes.md#slice-0-the-tracer-bullet)): the Pi's health after a power cut (S6), the image on ARM64 (S20), isolation (S3), the login in a container (S1), Herdr (S2), the phone (S5), no dialogs at start (S13), memory limits enforced (S17), revoking a login (S19), and a first look at a real usage limit (S16). It also tries the mailbox and the Git keeper in their simplest form. Nothing else: no CI run, no notification, no export, since none of them is a risk that could change the architecture. The other spikes (caches, CI, durability drills, load, operations) wait for the slices that need them.
+**Done when:**
 
-**Two budgets, whichever runs out first (D29):** about 20 hours of the owner's own time (the firewall test matrix, two image builds, a 48-hour login soak and the spikes; [chapter 18](18-roadmap.md)), and about one weekly allowance of the engine's plan in agent usage. Both are starting guesses, not measurements. A small table, one row per working session (date, the owner's hours, the share of the allowance used), tracks them. A calendar week would be a poor measure, because the owner's hours vary from week to week; and agent usage alone would miss the hands-on work (flashing the card, Tailscale on the phone, logging Claude Code in inside a container), which is where infrastructure eats evenings. When a budget runs out, the owner and the co-founder look at which gate failed and decide whether the design changes; the slice does not quietly grow.
+- the path runs twice in a row from the owner's phone on mobile data;
+- the Git keeper pushes from a bundle, with the agent holding no GitHub token;
+- it survives a reboot;
+- the spikes slice 0 owns have run ([chapter 21](21-spikes.md#slice-0-the-tracer-bullet)): the Pi after a power cut (S6), the image on ARM64 (S20), isolation (S3), the login in a container (S1), Herdr (S2), the phone (S5), no dialogs at start (S13), memory limits enforced (S17), revoking a login (S19), and a first look at a real usage limit (S16).
+
+It also tries the mailbox and the Git keeper in their simplest form. Nothing else: no CI run, no notification, no export, since none of them is a risk that could change the architecture. The other spikes (caches, CI, durability drills, load, operations) wait for the slices that need them.
+
+**Two budgets, whichever runs out first (D29):**
+
+- **About 20 hours of the owner's own time:** the firewall test matrix, two image builds, a 48-hour login soak and the spikes ([chapter 18](18-roadmap.md)).
+- **About one weekly allowance** of the engine's plan in agent usage.
+- Both are starting guesses, not measurements. A small table, one row per working session (date, the owner's hours, the share of the allowance used), tracks them.
+- Why two: a calendar week would be a poor measure, because the owner's hours vary; and agent usage alone would miss the hands-on work (flashing the card, Tailscale on the phone, logging Claude Code in inside a container), which is where infrastructure eats evenings.
+- When a budget runs out, the owner and the co-founder look at which spike failed and decide whether the design changes; the slice does not quietly grow.
 
 **Not thrown away.** The HQ stub, the worker image, the firewall rules and the Git keeper become the starting points of slices 2 and 3.
 

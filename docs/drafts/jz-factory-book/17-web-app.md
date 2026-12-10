@@ -88,6 +88,8 @@ Weighed and set aside:
 A private mockup of Pulse, Needs you, Run map and Agents (drawn before D40 cut the Agents view; sample data from a Finish Line run): https://claude.ai/artifact/VnPSt13GaMKs42rLnd74uk. Dark, mobile first, one colour per state; clickable in Play: the Blocker card, the Step beads (round = agent Step, square = machine Step) and each agent's Peek. The owner liked the look on 9 December 2026.
 
 
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S5 (the phone over Tailscale, cross-site requests).
+
 ## Why this and not something else
 
 - **A read-only board, answering in chat**: simpler, but the owner would need a second tool to answer a Blocker, and answers would not be events.

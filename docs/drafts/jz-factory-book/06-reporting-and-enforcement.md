@@ -34,7 +34,13 @@ Four sources feed HQ, near real time:
 | `jzf` calls, through the mailbox (D31) | Step started or finished, verdicts, decisions | Claimed |
 | The engine's usage record (Claude Code's session transcript), read by HQ through `docker exec` when the Step finishes, not by `jzf` | Tokens per Step, priced at the API-equivalent rate; written into `step.finished` | Observed |
 
-**The mailbox (D31, D47).** Each container has two folders shared with the Pi. It writes only to `/exchange/out`; `/exchange/in` is mounted read-only in the container, and only HQ writes there. `jzf` writes a request into `out/tmp/`, then renames it into `out/requests/`: a rename is atomic, so HQ never reads a half-written file. HQ finds it two ways: a scan of every folder when it starts (requests made while it was down), then a poll of every folder each second. A few folders polled each second cost nothing, and unlike a file watcher a poll cannot miss an event. Each request has an ID, derived from the Step instance, the verb and the attempt, so a retry after HQ was down carries the same ID; a request already handled gets its old reply again (idempotency), so a crash between acting and replying does no harm. HQ writes the reply into `in/`, a host folder the container cannot change, and `jzf` polls for it every 200 ms, for at most two minutes.
+**The mailbox (D31, D47).** Each container has two folders shared with the Pi: it writes only to `/exchange/out`; `/exchange/in` is mounted read-only in the container, and only HQ writes there. A request goes like this:
+
+1. `jzf` writes the request into `out/tmp/`, then renames it into `out/requests/`. A rename is atomic, so HQ never reads a half-written file.
+2. HQ finds it: by a scan of every folder when HQ starts (requests made while it was down), then by a poll of every folder each second. A few folders polled each second cost nothing, and unlike a file watcher a poll cannot miss an event.
+3. HQ acts on it. Each request has an ID derived from the Step instance, the verb and the attempt, so a retry after HQ was down carries the same ID. A request already handled gets its old reply again (idempotency: doing it twice has the effect of doing it once), so a crash between acting and replying does no harm.
+4. HQ writes the reply into `in/`, a host folder the container cannot change.
+5. `jzf` polls `in/` for the reply every 200 ms, for at most two minutes.
 
 **HQ treats the mailbox as hostile input.** HQ is root-equivalent through Docker, and the container controls everything in `out/`. So:
 
@@ -48,7 +54,14 @@ Four sources feed HQ, near real time:
 **The Git keeper (D32, D38, D40).** One trusted component does all of the factory's Git traffic with GitHub: a long-running trusted container from its own image, holding each product's bare **mirror** and HQ's GitHub tokens (read from Doppler on the host and handed over as files, not environment variables). No agent container holds a GitHub credential, so it does both directions for them:
 
 - **Code coming in.** Product repositories are private, so a container cannot fetch from GitHub by itself. The project's mirror is mounted read-only in every container of that project as the `origin` remote. When HQ creates a container, the container's start script clones from that read-only mirror into its workspace, before any agent runs; it needs no credential. The worker image's system Git config marks the mirror as a safe folder, since Git refuses a repository owned by another user. `jzf sync` asks the Git keeper to fetch GitHub into the mirror; the agent then runs `git fetch origin` against it. A new Milestone's container starts from the batch branch with every merged Milestone in it.
-- **Work going out: a bundle, not a mount (D47).** The workspace is agent-controlled: its `.git/config` could redirect a push or run a command even with hooks off, and its object store can point elsewhere. So nothing of it is mounted into the Git keeper. `jzf step finish` writes a `git bundle` of the Step's commit (from the branch's last pushed commit) into `out/`, size-capped. HQ copies it into the keeper's drop folder. The Git keeper makes a fresh repository with its own config (system and global config ignored, no credential helper), holding the branch from the mirror (the bundle's starting point), checks the bundle (`git bundle verify`), fetches the exact commit HQ names from it, checks that it fast-forwards the branch HQ assigned to that container, and pushes `<commit>:refs/heads/<branch>`. A bundle is pure data: no mounts, config, hooks or alternates (Git's pointer to another repository's objects) come with it. It costs a second or two per Step.
+- **Work going out: a bundle, not a mount (D47).** The workspace is agent-controlled: its `.git/config` could redirect a push or run a command even with hooks off, and its object store can point elsewhere. So nothing of it is mounted into the Git keeper. Instead:
+  1. `jzf step finish` writes a `git bundle` (one file holding the Step's commits since the branch's last pushed commit) into `out/`, size-capped.
+  2. HQ copies it into the keeper's drop folder.
+  3. The Git keeper makes a fresh repository with its own config (system and global config ignored, no credential helper), holding the branch from the mirror.
+  4. It checks the bundle (`git bundle verify`) and fetches from it the exact commit HQ names.
+  5. It checks that the commit fast-forwards the branch HQ assigned to that container, and pushes `<commit>:refs/heads/<branch>`.
+
+  A bundle is pure data: no mounts, config, hooks or alternates (Git's pointer to another repository's objects) come with it. It costs a second or two per Step.
 - **`main`.** Whether GitHub itself protects `main` depends on the owner's GitHub plan (chapter 7). Until that is decided, only HQ's branch assignment guards `main`, and the Git keeper pushes nothing to `main` except Merge and Tag's merge.
 
 **Branches (D38).**
@@ -87,6 +100,8 @@ The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting
 **Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, Pulse's cost of the day and `jzf report` (chapter 17), and the comparison with the budget cap of chapter 8, which version 1 records and shows but does not enforce (D42).
 
 An agent with a shell could still fake a `jzf` call; that is why every check that gates a merge runs on CI (chapter 15), from workflows agents cannot change (D48).
+
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S4 (pushing from a bundle), S14 (the mailbox under hostile input), S22 (CI).
 
 ## Why this and not something else
 

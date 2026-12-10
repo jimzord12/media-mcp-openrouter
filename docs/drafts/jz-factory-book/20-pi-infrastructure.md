@@ -46,7 +46,14 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **The `pnpm` store and the card.** pnpm saves space and writes by hard-linking from its store into `node_modules`, but a link cannot cross two mounts, so a store on a separate mount makes every install copy all of `node_modules` to the card. Spike S21 measures the bytes written per install and decides: the store and the workspace under one mount, or the copy accepted knowingly. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
 
-**Secrets (D35, narrowed by D40).** Two kinds, two homes. The factory's own (HQ's GitHub tokens, its Vercel token, Pushover's keys) sit in Doppler, in a `factory` project that only HQ reads, on the host, with a read-only token; HQ keeps them in memory for 24 hours, so a Doppler outage stops nothing. The Git keeper gets its GitHub tokens as files in memory (`tmpfs`), never on the card. Each product's (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) go straight into the product's Vercel project, from Vercel's dashboard on the phone or with `jzf secret set` on the host, which HQ sends through its own Vercel token, so no Vercel login is kept on the Pi. Agents never see a value: tests use fake providers, and `jzf setup verify` and the Pre-launch Check look for each secret by name, through Vercel's API (`jzf secret check`). No Doppler token and no product or deploy secret ever enters a worker container; GitHub tokens reach only the Git keeper (D32).
+**Secrets (D35, narrowed by D40).** Two kinds, two homes.
+
+- **The factory's own** (HQ's GitHub tokens, its Vercel token, Pushover's keys) sit in Doppler, in a `factory` project that only HQ reads, on the host, with a read-only token.
+  - HQ keeps them in memory for 24 hours, so a Doppler outage stops nothing.
+  - The Git keeper gets its GitHub tokens as files in memory (`tmpfs`), never on the card.
+- **Each product's** (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) go straight into the product's Vercel project: from Vercel's dashboard on the phone, or with `jzf secret set` on the host, which HQ sends through its own Vercel token. No Vercel login is kept on the Pi.
+- **Agents never see a value.** Tests use fake providers; `jzf setup verify` and the Pre-launch Check look for each secret by name, through Vercel's API (`jzf secret check`).
+- No Doppler token and no product or deploy secret ever enters a worker container; GitHub tokens reach only the Git keeper (D32).
 
 **HQ's own credentials (D39).** For GitHub, one fine-grained token (a GitHub token limited to named repositories and permissions) per product repository (contents, pull requests, actions; **not** workflows, D48), and one for the factory's repository (issues), each made by the owner on github.com when the repository is created and kept in Doppler's `factory` project. `jzf init` creates the repository with the owner's own `gh` login, made for that command and logged out after it, so no account-wide GitHub login stays on the card. For Vercel, one token, also in `factory`. A token that expires or is refused makes the affected Steps `waiting: owner (credential)`, with a Pushover saying which token to renew. A factory GitHub App, minting a short-lived token per request, is on the Later list.
 
@@ -75,6 +82,8 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 **A lost, stolen or dead card.** The card holds, unencrypted: Doppler's token for HQ (which unlocks every factory secret), the login slots, the Tailscale node key, the private mirrors and HQ's database. The runbook has a page for it: each credential, where to revoke it, in order (Doppler's token first, then the GitHub tokens it unlocks, the Vercel token, Pushover's keys, each Claude Code login, the Tailscale node). A dead card is physically destroyed, never returned or thrown away.
 
 **The gates.** The Pi research's gates (G0 to G11), the tests that must pass before a slice runs agents unattended, are spikes in [chapter 21](21-spikes.md), grouped by slice; each spike names its gate.
+
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S1, S3, S6, S13, S17, S19 to S21 (the Pi, its isolation and its image).
 
 ## Why this and not something else
 

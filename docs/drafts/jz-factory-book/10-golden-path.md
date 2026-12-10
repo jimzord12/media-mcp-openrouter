@@ -78,6 +78,8 @@ Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, a
 
 ## The two apps (D8)
 
+> 🏗️ This section belongs to the Shipyard: the two apps are how version 1 of the factory is tested and finished ([chapter 18](18-roadmap.md)).
+
 Read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
 
 ### Medium: CVgen Studio (from `cvgen`), hosted
@@ -97,6 +99,8 @@ Read on 8 December 2026 from the owner's repositories, for the idea only. Each i
 - **Size:** a little over a weekend; about a week of a senior engineer's work.
 - **Why it was chosen:** it exercises the whole golden path (database, service, sign-in, a third-party API, an LLM), is useful to the owner every week, and its story sells the factory: "the factory built the app that makes me finish projects".
 - **Replaced:** the Video Brief Planner (D9, 8 December 2026). The AI Video Maker turned out to be a playbook for agents, not an app with AI inside: a good idea, but not a test app.
+
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S9 (Neon through Vercel), S10 (GitHub App sign-in), S11 (Typst on Vercel), S12 (OpenRouter limits), S18 (PGlite).
 
 ## Why this and not something else
 

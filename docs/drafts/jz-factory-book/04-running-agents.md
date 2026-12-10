@@ -16,7 +16,15 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 ## How it works
 
-**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later planned Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Version 1 has no Feedback Phase, so no new work enters a running project. The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44). Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
+**Roles and who starts whom.**
+
+- `jzf init` starts the **Interviewer** for Discovery.
+- When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch** together. That Manager examines and approves the spec and the map, then runs the batch. (No batch exists until Planning's Slicing cuts them.)
+- Each later Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs. It refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count).
+- Version 1 has no Feedback Phase, so no new work enters a running project.
+- The Interviewer and the Architect start their own Reviewers.
+- The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44).
+- Each Team lead starts its **Engineers** (Implementer, Tester, Referee, Edge-case Tester) for each Task, and its Reviewers.
 
 **Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
 
@@ -85,6 +93,8 @@ reviewer:    { effort: high }
 ```
 
 `jzf doctor` checks that Claude Code is installed and each model name is valid. Resolving from a default to a Phase, a Stage and a role override, and a second engine, wait on the Later list.
+
+**Still to prove** on the real machine, in [chapter 21](21-spikes.md): S1 (logins), S13 (first start), S15 and S17 (memory), S19 (revoking a login).
 
 ## Why this and not something else
 
