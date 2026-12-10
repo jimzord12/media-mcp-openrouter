@@ -50,7 +50,7 @@ stateDiagram-v2
 
 **Waiting on the owner (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
 
-**A stuck run tells the owner (review R5-03).** Some runs stall without any single Step waiting on the owner. HQ treats each of these as `waiting: owner (stuck)`, with one Pushover and a summary it builds from its own records (what was tried, since when, the last error):
+**A stuck run tells the owner.** Some runs stall without any single Step waiting on the owner. HQ treats each of these as `waiting: owner (stuck)`, with one Pushover and a summary it builds from its own records (what was tried, since when, the last error):
 
 - HQ has refused every start for a host reason (disk, firewall, memory check) for more than 15 minutes;
 - the failure ladder has bounced the same Step between the Team lead and the Manager twice;
@@ -59,9 +59,9 @@ stateDiagram-v2
 
 HQ also removes stopped containers and unused images on its own, so a full disk is rarer.
 
-**Warnings before a known interruption (review R5-11).** HQ knows some interruptions in advance: each fine-grained token's expiry date, the plan's weekly reset. It warns 7 days before a token expires, through the same "needs you" Pushover. Before a trip, `jzf away --until <date>` (or "Before you go" on Needs you) lists what will expire or reset before that date, the open Blockers and whether a second sitting is predicted, and quiets the daily Blocker reminders until then.
+**Warnings before a known interruption.** HQ knows some interruptions in advance: each fine-grained token's expiry date, the plan's weekly reset. It warns 7 days before a token expires, through the same "needs you" Pushover. Before a trip, `jzf away --until <date>` (or "Before you go" on Needs you) lists what will expire or reset before that date, the open Blockers and whether a second sitting is predicted, and quiets the daily Blocker reminders until then.
 
-**The owner's controls: pause, resume, abandon (D50, review R5-01).** The owner can hold the factory at any time, from SSH or the Pulse view:
+**The owner's controls: pause, resume, abandon (D50).** The owner can hold the factory at any time, from SSH or the Pulse view:
 
 - **`jzf pause [project]`:** HQ refuses every new Step start, which waits as `waiting: owner (paused)`; running Steps finish their turn. `--now` stops them too: every Step is safe to run again. Typical use: keeping the rest of the week's allowance for the owner's own work.
 - **`jzf resume [project]`:** the same wake as after a usage limit; waiting Steps start again.
@@ -72,7 +72,7 @@ HQ also removes stopped containers and unused images on its own, so a full disk 
 
 1. A crash, reboot or out-of-memory kill reruns the Step, at most twice. An out-of-memory kill ends the Step's attempt whether or not the container exits. A second one makes it `failed (resource)`.
 2. The Team lead decides first: retry, cut the Task differently, or escalate.
-3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `jzf start architect --change <ref>` (review R5-13); the Architect amends the spec in the control container, and the Manager examines the change.
+3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `jzf start architect --change <ref>`; the Architect amends the spec in the control container, and the Manager examines the change.
 4. Only a choice that changes the product reaches the owner, as a Blocker. A spec change that touches the approved Product Brief is always such a choice.
 
 Bounces up and down this ladder are capped: the second bounce of the same Step makes the run stuck (above).
@@ -91,11 +91,11 @@ Each choice is a decision work record.
 
 **The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot.
 
-Three cautions (review R4-12):
+Three cautions:
 
 - The limit screen may offer a menu; HQ prompts only once it sees the input box empty and the agent idle, so a wake prompt never picks a menu option. Spike S16 meets a real limit before slice 3 builds this.
 - Weekly limits mean waits of days, not hours. Pulse shows the reset day and time, and a wait longer than 24 hours sends a Pushover.
-- The plan's "extra usage" stays off (chapter 20), so a limit stops the agents instead of billing the owner. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (D2's option B).
+- The plan's "extra usage" stays off (chapter 20), so a limit stops the agents instead of billing the owner. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (weighed in D2).
 
 ## Why this and not something else
 

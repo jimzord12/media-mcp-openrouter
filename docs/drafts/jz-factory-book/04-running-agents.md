@@ -16,7 +16,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 ## How it works
 
-**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later planned Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Version 1 has no Feedback Phase (cut in review Round 3), so no new work enters a running project. The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44). Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
+**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later planned Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Version 1 has no Feedback Phase, so no new work enters a running project. The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44). Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
 
 **Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
 
@@ -35,15 +35,15 @@ Two kinds of container (D44):
                             (Tasks run one after another, in one worktree)
 ```
 
-**One active project at a time (D51, review R5-08).** Version 1 runs one project at a time, so at most two containers are alive on the Pi: that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, chapter 12).
+**One active project at a time (D51).** Version 1 runs one project at a time, so at most two containers are alive on the Pi: that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, chapter 12).
 
 Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own login slot. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
 **How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
-**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision (chapter 7, review R4-11).
+**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision (chapter 7).
 
-**A slot holds the login and nothing else (D49, review R4-02).** Claude Code keeps more than the login in its config folder: settings whose hooks run shell commands, instructions loaded into every session, agents, commands, plugins and transcripts. A slot that carried them would let a package installed in one Milestone plant a hook that runs later in the control container, or read earlier transcripts. So:
+**A slot holds the login and nothing else (D49).** Claude Code keeps more than the login in its config folder: settings whose hooks run shell commands, instructions loaded into every session, agents, commands, plugins and transcripts. A slot that carried them would let a package installed in one Milestone plant a hook that runs later in the control container, or read earlier transcripts. So:
 
 - Each container's Claude Code config folder (`CLAUDE_CONFIG_DIR`) is a fresh folder in that container's workspace; only the credential file comes from the slot.
 - Before each mount, HQ deletes everything in the slot except the credential file, checking each entry without following links and refusing any link.
@@ -51,7 +51,7 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 - The permission mode and the Stop hook (chapter 6) sit in root-owned managed settings in the worker image, which no agent can edit.
 - How the owner revokes a stolen login, and how fast that takes effect, is spike S19; the answer goes into the card-loss runbook (chapter 5).
 
-**Unattended start (review R4-10).** Agents run without permission prompts: inside a container, the container is the boundary, not the prompt (chapter 20). The image pre-seeds Claude Code's first-run state (onboarding done, the workspace trusted, the permission mode acknowledged), so a fresh container starts with no dialog for the watchdog to type into. The exact settings, their paths and the first-run state are verified in spike S13 before slice 0 relies on them.
+**Unattended start.** Agents run without permission prompts: inside a container, the container is the boundary, not the prompt (chapter 20). The image pre-seeds Claude Code's first-run state (onboarding done, the workspace trusted, the permission mode acknowledged), so a fresh container starts with no dialog for the watchdog to type into. The exact settings, their paths and the first-run state are verified in spike S13 before slice 0 relies on them.
 
 **Lifecycle.** Nothing stays up longer than it is needed, on a Pi with 8 GB:
 
@@ -60,13 +60,13 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 | An Engineer's agent | Its last Step's `jzf step finish`, or the Team lead's `jzf stop` |
 | A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
 | The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the last Release Batch closes, or when the owner abandons the project (D50) |
-| Stopped containers and unused images | Removed by HQ on its own, so they do not fill the card (review R5-03) |
+| Stopped containers and unused images | Removed by HQ on its own, so they do not fill the card |
 
 Each start and stop is a runtime event.
 
 **Caps (D40).** Static, not dynamic: version 1 runs one Release Batch, one Milestone at a time and one or two Engineers (about four to five agents in all); more only after measuring. Before a start, HQ checks the cap, a free login slot, free disk, and that the memory limits and the firewall are in force (below); when any is short it **refuses**, with the reason, rather than queueing.
 
-**Memory (review R4-07, R4-08).** Each container has hard limits on memory, CPU and processes, sized to version 1's real load of one control and one work container, with a reserve for HQ, Docker and the Git keeper:
+**Memory.** Each container has hard limits on memory, CPU and processes, sized to version 1's real load of one control and one work container, with a reserve for HQ, Docker and the Git keeper:
 
 - The control container about 1.5 to 2 GiB; the work container about 4 GiB. These are starting points; spike S15 measures a standing Team lead over 8 hours and one Contract First Task's tools, and sets the numbers before slice 3.
 - One heavy command at a time per container (an install, a typecheck, a test run, a dev server), through a lock in the template's scripts.
@@ -90,7 +90,7 @@ reviewer:    { effort: high }
 
 - **Panes, not sub-agents.** Panes are visible to Herdr and HQ, can run any engine, and survive a client disconnect. Sub-agents were simpler to start, but are invisible and tied to their parent's engine. Engineers were first planned as sub-agents, then moved to panes on 8 December 2026 because a reliable live view matters most.
 - **A control container per project and a work container per Milestone (D27, narrowed by D44).** The first version of this chapter had one Herdr server on the host with a Workspace per Release Batch and a Tab per Milestone, and agents starting agents themselves. The layout survives inside the containers, so the owner still knows where to look; the boundary moved to Docker so that unattended agents cannot reach the Pi, other projects or each other's Milestones, and HQ can hold the caps.
-- **An engines file resolved by Phase, Stage and role, with dynamic admission by memory pressure and temperature** (9 December 2026, cut the same day in review Round 3, D40): built for several engines and loads that one Claude engine and one Milestone at a time never reach.
+- **An engines file resolved by Phase, Stage and role, with dynamic admission by memory pressure and temperature** (9 December 2026, cut the same day in design review 3, D40): built for several engines and loads that one Claude engine and one Milestone at a time never reach.
 - **No per-Step engine config.** Dozens of entries would sprawl, and mixing engines inside a Stage makes before-and-after comparisons noisy.
 - **Configuration file for engines.** An earlier preference (4 December 2026) was "instructions, not config files". For engines, the owner chose a config file: it is data that changes per project and per experiment.
 

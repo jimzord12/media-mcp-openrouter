@@ -30,11 +30,11 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 
 Pulse also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
 
-**Decisions and costs without a screen (D40).** `jzf report` prints, as plain text, the decision log (what, where, options, choice, why) and the findings and costs (findings per check with zero counts, D21; tokens and cost per role and Phase). The Web App serves the same text as a plain page, linked from Pulse, so the owner needs no SSH to read it (review R5-05). The Agents, Decisions and Findings-and-costs views are on the Later list.
+**Decisions and costs without a screen (D40).** `jzf report` prints, as plain text, the decision log (what, where, options, choice, why) and the findings and costs (findings per check with zero counts, D21; tokens and cost per role and Phase). The Web App serves the same text as a plain page, linked from Pulse, so the owner needs no SSH to read it. The Agents, Decisions and Findings-and-costs views are on the Later list.
 
-**Since you last looked (review R5-05).** After three days away, one word on Pulse does not say what happened. So Pulse opens with a card HQ builds from its records, with no tokens: Milestones merged, decisions the Manager took, defaults taken, failures and recoveries, the weekly allowance and cost used, what comes next, and an estimate of when the batch ends from the measured allowance per Milestone. "Last looked" is the owner's last visit. It is a card, not the cut Decisions view: it summarises and links to `jzf report`'s page.
+**Since you last looked.** After three days away, one word on Pulse does not say what happened. So Pulse opens with a card HQ builds from its records, with no tokens: Milestones merged, decisions the Manager took, defaults taken, failures and recoveries, the weekly allowance and cost used, what comes next, and an estimate of when the batch ends from the measured allowance per Milestone. "Last looked" is the owner's last visit. It is a card, not the cut Decisions view: it summarises and links to `jzf report`'s page.
 
-**When HQ itself is down (review R5-04).** Every notice comes from HQ, so a dead HQ is silent, and silence looks like progress. Pulse shows "updated hh:mm" and, when the live stream drops, says "HQ unreachable" instead of showing stale state as current. The dead-man check that alerts the owner is in chapter 20.
+**When HQ itself is down.** Every notice comes from HQ, so a dead HQ is silent, and silence looks like progress. Pulse shows "updated hh:mm" and, when the live stream drops, says "HQ unreachable" instead of showing stale state as current. The dead-man check that alerts the owner is in chapter 20.
 
 ### The Story (requirement; design open)
 
@@ -67,7 +67,7 @@ Through **Tailscale**: a private network between the owner's phone and the Pi, f
 
 The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments, swipes) are real actions on the Pi, which is why only the owner's devices can reach it.
 
-**Other web pages cannot act as the owner (review R4-05).** Tailscale Serve adds the identity header to every request from the owner's device, whichever page made it. So a web page the owner opens could, without more checks, send a request to HQ's address and swipe a card, or open the live stream and read it. HQ therefore:
+**Other web pages cannot act as the owner.** Tailscale Serve adds the identity header to every request from the owner's device, whichever page made it. So a web page the owner opens could, without more checks, send a request to HQ's address and swipe a card, or open the live stream and read it. HQ therefore:
 
 - requires the `Origin` header to equal the Web App's own address on every request that changes something and on every WebSocket connection;
 - accepts writes only as JSON with a custom header, which a browser will not send cross-site without asking HQ first;
@@ -75,7 +75,7 @@ The Web App is mostly for watching. Its few writes (answering a Blocker, changin
 
 Spike S5 tries a cross-site write and a cross-site WebSocket.
 
-**Text written by agents (review R4-21).** Blocker text, cards, pane tails and Pushover messages carry what an agent wrote, and an agent can be steered by text it read. So agent text is labelled as such and shown without live links; a Blocker offers structured options only and never asks for a secret or for a command to run; repair commands (such as a login line) are written by HQ alone.
+**Text written by agents.** Blocker text, cards, pane tails and Pushover messages carry what an agent wrote, and an agent can be steered by text it read. So agent text is labelled as such and shown without live links; a Blocker offers structured options only and never asks for a secret or for a command to run; repair commands (such as a login line) are written by HQ alone.
 
 Weighed and set aside:
 
@@ -91,7 +91,7 @@ A private mockup of Pulse, Needs you, Run map and Agents (drawn before D40 cut t
 ## Why this and not something else
 
 - **A read-only board, answering in chat**: simpler, but the owner would need a second tool to answer a Blocker, and answers would not be events.
-- **Six views in version 1** (Pulse, Needs you, Run map, Agents, Decisions, Findings and costs; 9 December 2026): cut to three the same day in review Round 3 (D40). Two were not drawn yet, check yield serves the lighter mode that is itself Later, and Peek duplicated attaching to Herdr.
+- **Six views in version 1** (Pulse, Needs you, Run map, Agents, Decisions, Findings and costs; 9 December 2026): cut to three the same day in design review 3 (D40). Two were not drawn yet, check yield serves the lighter mode that is itself Later, and Peek duplicated attaching to Herdr.
 - **The ultra-visual version first**: the owner's wish, but it would be designed before the data is proven, and redrawn.
 
 ## Example

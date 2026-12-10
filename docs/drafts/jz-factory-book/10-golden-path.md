@@ -57,17 +57,17 @@ flowchart LR
 | Lint and format | oxlint + Prettier | Owner's choice: fast linting, the formatter agents know best | Both | No |
 | CI | GitHub Actions | Already on GitHub | Both | No (GitHub) |
 
-Not in version 1: email, payments, file storage, background workers, realtime, the local target, desktop packaging, local models (such as Ollama). The Interviewer's pack carries this list, so a feature that needs a missing provider slot is named in the brief's Out section, not found as a Blocker deep in Delivery (chapter 8, review R5-09). A CV portrait is small, so it is stored in the database with a size cap rather than adding a storage slot.
+Not in version 1: email, payments, file storage, background workers, realtime, the local target, desktop packaging, local models (such as Ollama). The Interviewer's pack carries this list, so a feature that needs a missing provider slot is named in the brief's Out section, not found as a Blocker deep in Delivery (chapter 8). A CV portrait is small, so it is stored in the database with a size cap rather than adding a storage slot.
 
 Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, and what the walking skeleton must check.
 
-**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main`: `vercel.json` turns Git deployments off for `m/**` and `plan`, since an ignored-build step still records a canceled deployment per push, which counts against the Hobby plan's limits (to verify, review R4-23); CI runs only when asked (`workflow_dispatch`, which `jzf ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. These go into the Vercel, Neon and GitHub Provider Notes.
+**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main`: `vercel.json` turns Git deployments off for `m/**` and `plan`, since an ignored-build step still records a canceled deployment per push, which counts against the Hobby plan's limits (to verify); CI runs only when asked (`workflow_dispatch`, which `jzf ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. These go into the Vercel, Neon and GitHub Provider Notes.
 
 **Signing in during tests.** Sign-in is social only (D10), and no agent or CI job can pass a real GitHub or Google login. So the template compiles a test-only sign-in, with a fake provider API, into non-production builds only, for local runs, CI and Proof Walks. The production smoke checks the public pages, health with the database, and that the sign-in redirect starts with the right callback; the owner checks the real sign-in at the demo. A small addition to the template, accepted because no signed-in feature could be proven otherwise.
 
 **Databases in tests.** Neon serves only Vercel's deployments. Every test that needs a database, in the container and on CI, uses PGlite through Drizzle with the same migrations, so no database URL, which is a secret, ever enters a container (chapter 20). Spike S18 proves the template's Drizzle tests run on PGlite on ARM64 in slice 1.
 
-**Dependencies (review R4-04).** The template's pnpm settings run no dependency install scripts except a short allowed list, and, where the pnpm version supports it, refuse versions published in the last few days, the window in which most compromised packages are caught. Both to verify in slice 1. The template's workflows set `permissions: contents: read` (D48), and its tool settings cap memory (chapter 4).
+**Dependencies.** The template's pnpm settings run no dependency install scripts except a short allowed list, and, where the pnpm version supports it, refuse versions published in the last few days, the window in which most compromised packages are caught. Both to verify in slice 1. The template's workflows set `permissions: contents: read` (D48), and its tool settings cap memory (chapter 4).
 
 **Walking-skeleton risks**, to prove first in each app:
 

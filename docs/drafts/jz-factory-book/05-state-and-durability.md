@@ -42,7 +42,7 @@ flowchart LR
 
 **Runtime events stay on the Pi.** When HQ sees something happen, it changes the current state and adds the event in one local transaction, so both happen or neither does. Runtime history is diagnostics: the work, its tokens and its costs are already safe in Git as work records, and HQ rebuilds what is running from Docker and GitHub. So version 1 exports nothing (D40). Finishing a Step still needs GitHub: its push is part of `jzf step finish`, and while GitHub is down the Step waits (`waiting: external (push)`, chapter 12), with its work only on the card.
 
-**Limits: nothing grows forever.** Runtime events are deleted after 30 days. Heartbeats are not history and never reach the card: HQ keeps each agent's "last seen" in memory only (review R4-19); a heartbeat written to SQLite each second would wear the card for data that means nothing after a restart. Work records are tens per Milestone, in each product's repository, and need no limit.
+**Limits: nothing grows forever.** Runtime events are deleted after 30 days. Heartbeats are not history and never reach the card: HQ keeps each agent's "last seen" in memory only; a heartbeat written to SQLite each second would wear the card for data that means nothing after a restart. Work records are tens per Milestone, in each product's repository, and need no limit.
 
 **After a reboot.** Containers are not restarted by Docker on their own. HQ starts, rebuilds the work-record cache from Git, compares its runtime state with what Docker and GitHub report (reconciliation), recreates every container whose project, Release Batch, Milestone or Release is open, and restores the standing roles (chapter 3, D37). A Step that was running runs again from its last commit; the turn that was running is lost, so every Step must be safe to run again. There is no battery backup, so a power cut can also damage Docker's own files on the card; spike S6 pulls the plug mid-run and writes the recovery into the runbook.
 
@@ -55,10 +55,10 @@ flowchart LR
 | Option | Why not chosen |
 |---|---|
 | Git as the truth for everything (D3 as first written, 8 December 2026) | Runtime events come by the hundred an hour; Git would become a queue with hundreds of commits an hour. Kept for work records only |
-| SQLite as the authority for everything, with batched export (the Pi blueprint, §6.1) | One writer and the simplest scheduler, but a dead SD card would lose the work's record since the last export, and Discovery in a cloud session (D23) would need another way in |
+| SQLite as the authority for everything, with batched export (the Pi blueprint's event journal: every event written to SQLite on the Pi and exported to GitHub in batches) | One writer and the simplest scheduler, but a dead SD card would lose the work's record since the last export, and Discovery in a cloud session (D23) would need another way in |
 | Turso as the truth | A Step's Git commit and its database write would be two separate acts that can disagree after a crash; it also needs an account at init. Stays an optional switch |
 | **Split by kind** | Chosen on 9 December 2026 (D30): each kind gets the store that suits it; the work survives a dead card |
-| Split by kind, with the runtime events exported to a private ops log on GitHub through an outbox every 15 minutes (D30 as first written, 9 December 2026) | Cut the same day in review Round 3 (D40): it protected only diagnostics against a dead card, at the cost of an exporter, alarms and one more repository. On the Later list |
+| Split by kind, with the runtime events exported to a private ops log on GitHub through an outbox every 15 minutes (D30 as first written, 9 December 2026) | Cut the same day in design review 3 (D40): it protected only diagnostics against a dead card, at the cost of an exporter, alarms and one more repository. On the Later list |
 
 Private repositories (chapter 2) mean the event log can hold costs and decisions safely.
 

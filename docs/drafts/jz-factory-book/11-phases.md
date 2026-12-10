@@ -46,7 +46,7 @@ flowchart LR
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below), swiped by the owner (D43); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
 | Deploy Approval by the owner | The Manager's Release deploys without asking (D44); Deploy Approval in Ask first mode is on the Later list (D42) | Version 1 runs in Autopilot |
-| Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes (cut in review Round 3, R3-05). Feedback, then monitoring, come later | Start simple |
+| Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes. Feedback, then monitoring, come later | Start simple |
 
 ### Friction: from a run to the factory's repository
 

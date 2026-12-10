@@ -1,20 +1,14 @@
 # The JZ Factory Book
 
-A short book that explains the next JZ Software Factory: what it is, how it is built, and why each choice was made. It exists so that the owner, or anyone, can return after weeks away and get up to speed fast, and so that an agent can turn it into videos, HTML pages or slides.
+A short book that designs the next JZ Software Factory: an agent-driven factory, on a Raspberry Pi, that takes a product idea to a deployed app with the owner needed only for product decisions. It says what the factory is, how it is built, and why each choice was made, so that anyone can get up to speed after weeks away, and an agent can turn it into videos, HTML pages or slides.
 
-Started on 8 December 2026 in the Machinery design session. Not a rule: nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
+**State (10 December 2026):** the design of version 1 is complete. Decisions D1 to D52 are settled; **4 owner decisions are open** ([chapter 7](07-open-questions.md)). Next comes the bootstrap ([chapter 19](19-bootstrap.md)), then slice 0. Nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
 
-## Status on 10 December 2026, and how to resume
-
-**Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. On 9 December 2026 the owner's Docker-first Pi research was merged in: agents in containers with HQ as the trusted dispatcher, the truth split into work records and runtime events, the bootstrap and slice 0's tracer bullet (chapter 19), and the Pi infrastructure (chapter 20). On 10 December 2026: two kinds of container (D44), a spike register (chapter 21), the two worlds (D46), and review Round 4's security and feasibility fixes (D47 to D49), with chapter 18 re-sized in two budgets per slice; then review Round 5's gaps and enhancements: the owner's controls (D50), one active project (D51), upgrades at Milestone boundaries (D52), stuck-run alerts, a dead-man check, the Since you last looked card and a measurement record per batch. Decisions D1 to D52 are closed; four owner decisions from Rounds 4 and 5 are open in chapter 7; the session record is [factory-design-docker-first-2026-12-09.md](../factory-design-docker-first-2026-12-09.md).
-
-**Still open:** chapter 7. Next comes the bootstrap (chapter 19): name and create the factory's repository, migrate what was learned, set up the way of working and decompose slice 0; then slice 0.
-
-**To resume:** read chapters 1 to 3 (five minutes), then [decisions.md](decisions.md) and chapter 18. A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start the bootstrap of chapter 19, as my co-founder, strict about version 1's scope."
+**Where to start:** [chapter 1](01-vision.md), ending with "The factory in one picture" (five minutes), then [chapter 3](03-components.md). For the plan of work: [chapter 18](18-roadmap.md). A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start the bootstrap of chapter 19, as my co-founder, strict about version 1's scope."
 
 ## How to read it
 
-**Two worlds (D46).** 🏭 **The Factory Floor**: how the factory builds and maintains projects (HQ, the Phases, the Company Protocol of roles). 🏗️ **The Shipyard**: how the factory itself is built and maintained (the Pirates protocol, the roadmap, the bootstrap, the spikes). Every chapter says on its first line which world it belongs to.
+**Two worlds (D46).** 🏭 **The Factory Floor**: how the factory builds and maintains projects (HQ, the Phases, the Company Protocol of roles). 🏗️ **The Shipyard**: how the factory itself is built and maintained (the Pirates protocol, the roadmap, the bootstrap, the spikes). Every chapter says on its first line which world it belongs to. Chapter numbers follow the order the chapters were written, not the Parts: Part I is chapters 1 to 17 and 20, Part II is chapters 18, 19 and 21. Read Part I in the order listed.
 
 ### Part I: 🏭 The Factory Floor
 
@@ -35,7 +29,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [13. Roles](13-roles.md) | Who does what, and who talks to the owner? | Agreed |
 | [14. Know-how](14-know-how.md) | How does each agent get the right instructions, skills and guides? | Agreed |
 | [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Agreed |
-| [16. Stages and Steps of Discovery, Planning, Release and Feedback](16-other-phases-flow.md) | What happens in Discovery, Planning, Release and Feedback, Step by Step? | Agreed |
+| [16. Discovery, Planning and Release](16-other-phases-flow.md) | What happens in Discovery, Planning and Release, Step by Step? | Agreed |
 | [17. The Web App](17-web-app.md) | What does the owner see, and how do they reach it? | Agreed |
 | [20. The Pi infrastructure](20-pi-infrastructure.md) | Where does everything run, and what keeps unattended agents in their box? | Draft |
 
@@ -54,7 +48,7 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 
-Read chapters 1 to 3 for the gist (about five minutes). The rest when needed.
+Read chapter 1 (with its one-page primer) and chapter 3 for the gist, about ten minutes. The rest when needed.
 
 ## The shape of every chapter
 
@@ -74,3 +68,10 @@ Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `de
 - The history of the conversation stays in the dated design record, [machinery-and-harness-design-2026-12-08.md](../machinery-and-harness-design-2026-12-08.md). The book is the clean version.
 - Plain language. One idea per sentence. A diagram before a paragraph.
 - When the factory moves to its own repository, this folder moves with it.
+
+## History
+
+- Started on 8 December 2026 in the Machinery design session (the session that designed the first factory's successor; its record is [machinery-and-harness-design-2026-12-08.md](../machinery-and-harness-design-2026-12-08.md)).
+- 9 December 2026: the owner's Docker-first Pi research was merged in: agents in containers with HQ as the trusted dispatcher, the truth split into work records and runtime events, the bootstrap and slice 0's tracer bullet ([chapter 19](19-bootstrap.md)), and the Pi infrastructure ([chapter 20](20-pi-infrastructure.md)).
+- 10 December 2026: two kinds of container (D44), a spike register ([chapter 21](21-spikes.md)), the two worlds (D46); design review 4's security and feasibility fixes (D47 to D49) and the roadmap re-sized in two budgets per slice; design review 5's gaps and enhancements (D50 to D52); design review 6's readability pass.
+- The session record of 9 and 10 December is [factory-design-docker-first-2026-12-09.md](../factory-design-docker-first-2026-12-09.md).

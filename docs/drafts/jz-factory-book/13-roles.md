@@ -68,7 +68,7 @@ flowchart TB
 
 ## Why this and not something else
 
-- **Ten roles, the Scout among them, and an Implementer's tidy pass** (8 December 2026, cut on 9 December 2026 in review Round 3, D40).
+- **Ten roles, the Scout among them, and an Implementer's tidy pass** (8 December 2026, cut on 9 December 2026 in design review 3, D40).
 - **Keep all 13**: no change risk, but two roles whose main job is gone, and two more agents per run to brief.
 - **Merge the Tester, Referee and Edge-case Tester into one**: cheaper, but the blind Tester's value is that it never sees the code, and the Referee's is that it protects the Team lead's context.
 - **No Architect, the Manager plans**: the Manager would fill its context with the spec it then has to judge.

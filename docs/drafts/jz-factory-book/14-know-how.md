@@ -25,7 +25,7 @@ Four layers of know-how, from the most general to the most specific:
 | **Golden-path guides** | How we build on the golden path: the project template, conventions per provider slot (Next.js as BFF, Hono, Drizzle, Better Auth), and the **Provider Notes** (Vercel, Neon, Better Auth with Google and GitHub, GitHub App, OpenRouter) | The factory package | With each factory version, often from Friction Triage issues |
 | **Project context** | This product's Product Brief, spec, Milestone Map, decisions | The product repository, `.factory/` | During the run |
 
-**The context pack.** When an agent runs `jzf step start`, HQ returns one context pack for that Step: the role's file, the Step's instructions, at most one skill, the golden-path guides the Step needs, and the Step's inputs from the project. HQ reads those inputs from the trusted mirror, at the commit it names, never from a container's workspace, which an agent could point at a file of HQ's (chapter 6, review R4-01). The pack is the brief. It is the same for every engine, so a Step behaves the same on Claude Code and on Codex.
+**The context pack.** When an agent runs `jzf step start`, HQ returns one context pack for that Step: the role's file, the Step's instructions, at most one skill, the golden-path guides the Step needs, and the Step's inputs from the project. HQ reads those inputs from the trusted mirror, at the commit it names, never from a container's workspace, which an agent could point at a file of HQ's (chapter 6). The pack is the brief. It is the same for every engine, so a Step behaves the same on Claude Code and on Codex.
 
 **One Step, at most one skill.** Kept from the first factory's design: the Step's own instructions hold the order and the inputs; a skill only says how to do the work well. Swapping a skill changes one line of one Step.
 
@@ -33,7 +33,7 @@ Four layers of know-how, from the most general to the most specific:
 
 **Third-party skills.** The first factory used Addy Osmani's agent skills. The package ships pinned copies of the ones its Steps name (with their licences), so a run never fetches anything mid-way and a skill never changes under a running project.
 
-**Upgrading while a batch runs (D52, review R5-06).** One HQ on the host serves every project, and the owner improves the factory mid-run (slice 8's friction fixes depend on it). Without a rule, a fix to a Provider Notes file would silently change the next Step's pack, or never reach it, and no one could tell which. So:
+**Upgrading while a batch runs (D52).** One HQ on the host serves every project, and the owner improves the factory mid-run (slice 8's friction fixes depend on it). Without a rule, a fix to a Provider Notes file would silently change the next Step's pack, or never reach it, and no one could tell which. So:
 
 - Each Release Batch records its pins in `.factory/`: the factory package version, the worker image digest, the Claude Code version. Each Milestone's work records name the pins it ran with.
 - HQ keeps the Playbook, skills and guides of every pinned version, so a running batch keeps getting the packs it started with.
