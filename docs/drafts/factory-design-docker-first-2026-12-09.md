@@ -281,3 +281,30 @@ Each Round is a new Reviewer with no memory of this session, with a different le
   - Answering Interview Rounds from Needs you (R5-12) went to chapter 9's Later list, worth doing if the phone terminal proves painful.
   - Chapter 18: slice 3b grows by about 4 days (20–38 owner hours, 2–3 WA), slice 4 by 1 to 2 days (18–35, 1.5–3 WA); totals about 260–465 owner hours and 25–46 WA.
 - **Pending with the owner (chapter 7):** R4-11 (S1's fallback), R4-14 (who guards `main`), R5-02 (can an owner fix request reach a running batch; it partly reverses R3-05), R5-10 (slice 5's tuning runs building Finish Line).
+
+### Round 6: readability
+
+- **Result:** FINDINGS: 1 Critical, 15 Important, 4 Minor (R6-01 to R6-20). Lens: a newcomer reading cold, in the README's order. No broken links; the problem was the opposite: almost nothing was linked.
+- **Fixed by the session** (writing only; no design changed):
+  - **Correctness:** chapter 12's state table rendered broken (a paragraph inside it); contradictions with D44, D51 and chapter 15 fixed (a container per Release Batch, the login at Init, the Examination rerunning proofs, "two agent Steps", "five Phases"); the engine interface stated as in version 1; diagrams matched to the text (R6-02, R6-03, R6-17, R6-20).
+  - **A primer:** "The factory in one picture" at the end of chapter 1: owner and user, the first factory, the units, the nine roles with Phase and container, the machine; chapter 3 points to it (R6-01).
+  - **One name per thing:** "owner" for the person who runs the factory, "user" only for a product's users; the Step health flag "slow" (not "stuck"); "provider slot"; "Needs you"; "the keeper's drop folder"; the autonomy mode "Ask first" (was "Strict"); "the first factory"; "design review N" (R6-04).
+  - **Glossary:** grouped under seven headings, alphabetical within each, history removed, about 30 missing terms added; "Company Protocol" now used in chapter 13 (R6-05). Specialised terms glossed at first use; first-factory Step lists in Problem sections replaced by a count and one example (R6-16).
+  - **History out of the present tense:** review IDs and "cut in Round 3" removed from How it works and tables (kept in Why sections and decisions.md); option letters named in words; the blueprint's §6.1 written out (R6-06, R6-07).
+  - **README:** opens with what the book is, its state (D1 to D52 settled, 4 owner decisions open) and where to start; the dated status moved to a History section; the chapter-number order explained (R6-14).
+  - **Chapter 9's Later list:** grouped by area (Flow; Agents and engines; Discovery and the phone; Golden path and products; Infrastructure and secrets; Web App and notifications), ✂️ marking design review 3's cuts instead of a repeated sentence, and a separate "Designed, then set aside" list. Every row kept (43, plus a Spike Step row the book promised); both lists become `someday` tasks (R6-09).
+  - **Scannable reference chapters:** each owner decision in chapter 7 has its own section (why it matters, options with costs, deadline) and the rest is one table sorted by when; chapter 18's table is lean, with a section per slice; one ID per test: the blueprint's gates became spikes S20 to S24 or are named on their spike's row, chapter 20's gates table moved into chapter 21, and the register is sorted by slice (R6-10, R6-11, R6-12).
+  - **Walls into lists:** who starts whom, the mailbox, the bundle, the interview and setup list, events, where checks run, secrets, slice 0's done-when and budgets (R6-08).
+  - **The two worlds kept apart:** each 🏭 chapter gathers its spikes in one "Still to prove" line; chapter 10's two apps marked 🏗️; the README explains why chapter numbers do not follow the Parts (no renumbering) (R6-13).
+  - **Links:** the first "chapter N" in each section is a link (102 added); 271 links and anchors checked, none broken (R6-15). Front matter `decisions:` regenerated from each chapter's body (R6-18). Chapter 16 renamed "Discovery, Planning and Release"; 🤖 for agent Steps; chapter 17's Later section moved to the end and notifications given their own heading; chapter 20's opening paragraph moved under How it works (R6-19).
+- **Not fully applied:** R6-07's density rule (at most one decision ID per paragraph) was applied where IDs replaced reasoning, not by thinning every citation; and section anchors were added only where a link names a section, not across all 102 chapter links.
+
+### Review Rounds 4 to 6: summary
+
+| Round | Lens | Findings (Critical, Important, Minor) | Fixed by the session | To the owner |
+|---|---|---|---|---|
+| 4 | Security and feasibility | 2, 13, 9 | 22, plus chapter 18 re-sized (R3-01); D47 to D49 | R4-11, R4-14 |
+| 5 | Gaps and enhancements | 2, 8, 4 | 12; D50 to D52 | R5-02, R5-10 |
+| 6 | Readability | 1, 15, 4 | All 20 (two partly) | None |
+
+Four owner decisions are open in chapter 7.
