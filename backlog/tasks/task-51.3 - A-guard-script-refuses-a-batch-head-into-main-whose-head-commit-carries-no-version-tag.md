@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-10T18:32:05Z'
+updated_date: '2026-12-10T18:36:35Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -30,7 +30,7 @@ Order TASK-27. Files: scripts/guard-main.mjs, tests/guard-main.test.mjs. Task Wa
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Task Contract, TASK-51.3, approved by the Team lead
+Task Contract, TASK-51.3, approved by the Team lead (three clauses made exact after Blind Test Writing, in the readings the tests took)
 
 Files: `scripts/guard-main.mjs`, `tests/guard-main.test.mjs` (temporary Git repositories made by the tests in `mkdtemp` directories, removed afterwards). Shape of `scripts/check-links.mjs`: ESM, exports its functions, runs as a CLI only when invoked directly (`process.argv[1]` is this file). Only `node:` builtins; no new dependency.
 
@@ -41,19 +41,19 @@ Files: `scripts/guard-main.mjs`, `tests/guard-main.test.mjs` (temporary Git repo
 - **E3** `export function guardApplies(base: string, head: string): boolean`: C3.
 - **E4** `export function versionTagsOn(lsRemoteOutput: string, sha: string): string[]`: C5. Pure; no Git.
 - **E5** `export async function readRemoteTags(remote = 'origin', cwd = process.cwd()): Promise<string>`: C6. Resolves with the stdout of `git ls-remote --tags <remote>`; rejects with an `Error` on any Git failure.
-- **E6** `export async function guardMain(env: object, { remote = 'origin', readTags = readRemoteTags } = {}): Promise<{ code: 0 | 1, message: string }>`: C1 to C8. Never rejects: any failure becomes `code: 1` (C8). `readTags(remote)` is called at most once, and only in C4. `message` has no trailing newline and is one or two lines.
+- **E6** `export async function guardMain(env: object, { remote = 'origin', readTags = readRemoteTags } = {}): Promise<{ code: 0 | 1, message: string }>`: C1 to C8. Never rejects: any failure becomes `code: 1` (C8). `readTags(remote)` is called at most once, and only in C7. `message` has no trailing newline and is one or two lines.
 - **E7** CLI: `node scripts/guard-main.mjs [remote]`. `remote` defaults to `origin` and may be a remote name, URL or path to a repository (the tests pass the path of a local bare repository; the workflow passes nothing). It runs `guardMain(process.env, { remote })`, writes `message` plus `\n` to stdout when `code` is 0 and to stderr when it is 1, and sets `process.exitCode = code`. Its working directory is used for Git (the checkout, in CI).
 
 ## Clauses
 
 - **C1 Inputs.** The base is `GITHUB_BASE_REF`, the head branch `GITHUB_HEAD_REF`, the head commit `PR_HEAD_SHA` (E2). Each is read from `env` exactly as given (no trimming, no case change). An input that is absent, not a string, or `''` is missing. `GITHUB_SHA` is never read (under `pull_request` it is the merge commit).
-- **C2 Missing or malformed input refuses.** Checked first, before C3, for every pull request: when any input is missing, `code` 1 and `message` `guard-main: refused: missing <names> in the pull request's environment`, `<names>` the missing variables' names, comma-separated, in C1's order. When all are present but `PR_HEAD_SHA` does not match `/^[0-9a-f]{40}([0-9a-f]{24})?$/` (lower-case full SHA-1 or SHA-256), `code` 1 and `message` `guard-main: refused: PR_HEAD_SHA is not a full commit SHA`. `readTags` is not called.
+- **C2 Missing or malformed input refuses.** Checked first, before C3, for every pull request: when any input is missing, `code` 1 and `message` `guard-main: refused: missing <names> in the pull request's environment`, `<names>` the missing variables' names, joined by `, `, in C1's order. When all are present but `PR_HEAD_SHA` does not match `/^[0-9a-f]{40}([0-9a-f]{24})?$/` (lower-case full SHA-1 or SHA-256), `code` 1 and `message` `guard-main: refused: PR_HEAD_SHA is not a full commit SHA`. `readTags` is not called.
 - **C3 Which pull requests.** The guard applies only when base `=== 'main'` and head starts with `batch/` (case-sensitive; `batch/` alone counts; `Batch/x`, `main ` and `refs/heads/main` do not).
 - **C4 Not applied.** When C3 does not apply: `code` 0, `message` `guard-main: does not apply (base <base>, head <head>); allowed`. `readTags` is not called.
 - **C5 Tags on the head commit.** `versionTagsOn` reads `git ls-remote` output: lines `<sha>\t<ref>`, split on `\n` (a trailing `\r` is stripped); blank or malformed lines and refs not under `refs/tags/` are ignored. A line counts when its SHA equals `sha` exactly and its tag name (the ref without `refs/tags/` and without a trailing `^{}`) matches `VERSION_TAG`. So a lightweight tag (plain line) and an annotated tag (peeled `^{}` line) both count; an annotated tag's own object SHA on the plain line never equals a commit SHA. It returns the names in order of first appearance, without duplicates. `v1.2`, `v1.2.3-rc1`, `V1.2.3`, `release-1` never count; a version tag on another commit does not count.
-- **C6 Reading the tags.** `readRemoteTags` runs `git` through `execFile` (no shell) with the arguments `['ls-remote', '--tags', remote]`, in `cwd`, with `GIT_TERMINAL_PROMPT=0` added to the environment so it never waits for credentials. It works whatever the checkout's depth. A `remote` that is empty or starts with `-` rejects without running Git. A remote with no tags resolves with `''` (not an error). Git missing, a non-zero exit, or a signal rejects with an `Error` whose message is `could not read the tags of <remote>: <first line of Git's stderr, or the error's message>`.
+- **C6 Reading the tags.** `readRemoteTags` runs `git` through `execFile` (no shell) with the arguments `['ls-remote', '--tags', remote]`, in `cwd`, with `GIT_TERMINAL_PROMPT=0` added to the environment so it never waits for credentials. It works whatever the checkout's depth. A `remote` that is empty or starts with `-` rejects without running Git, with an `Error` whose message is `could not read the tags of <remote>: not a remote`. A remote with no tags resolves with `''` (not an error). Git missing, a non-zero exit, or a signal rejects with an `Error` whose message is `could not read the tags of <remote>: <first line of Git's stderr, or the error's message>`.
 - **C7 Applied.** When C3 applies, `guardMain` calls `readTags(remote)` once, then `versionTagsOn(output, sha)`:
-  - one or more tags: `code` 0, `message` `guard-main: <head> carries version tag <tags, comma-separated> on its head commit; allowed`.
+  - one or more tags: `code` 0, `message` `guard-main: <head> carries version tag <tags, joined by `, `> on its head commit; allowed`.
   - none: `code` 1, `message` two lines: `guard-main: refused: <head>: the Release's version tag is missing on its head commit <sha>.` then `Tag the commit the owner approved, as Version Tagging in jz-software-factory/phases/release.md says, then re-run this check.`
 - **C8 Failure to read is a refusal.** When `readTags` rejects or throws, `code` 1, `message` two lines: `guard-main: refused: <the error's message>` then `The check could not run; re-run it once the tags can be read.` Any other unexpected throw also gives `code` 1 with a `guard-main: refused:` message. Exit code 1, not a separate 2: the criteria define 1 as refused and already use it for a check that cannot run (criterion 4), the required check reads any non-zero alike, `release-validate.mjs` (the other guard) does the same, and the message's second line tells a reader the check did not run.
 - **C9 CLI arguments.** More than one argument, or one that starts with `-`: stderr `usage: node scripts/guard-main.mjs [remote]`, exit 1, no Git run.
