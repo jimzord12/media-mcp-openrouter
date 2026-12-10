@@ -59,3 +59,8 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **Nicer diagrams, as images from an open-source tool:** done with D2 (Terrastruct's diagram language, MPL-2.0), rendered at build time into a light and a dark SVG per diagram, in one shared palette (green trusted, amber untrusted, blue external, purple the owner). Tap to open full screen. Mermaid is gone.
 - **Starlight's left sidebar takes space:** a "Hide sidebars" button (bottom left, wide screens only) hides both sidebars and is remembered.
 - **mdBook dropped** (C3). Its private page stays until the owner deletes it.
+
+## The tool choice closed (10 December 2026)
+
+- The owner read about Starlight and closed C3 in its favour: Starlight is a documentation layer on top of Astro, like VitePress or Docusaurus; mdBook is a single, more opinionated and more stable tool with less freedom. The owner accepts the small risk of breaking changes in Starlight or Astro: an agent can read the release notes and fix them in minutes, and a move back to mdBook stays possible.
+- Sidebar control: the owner's tablet did not show the button, even after it moved into the top bar and the script got a content-hashed name. Suspected cause: the reader's app keeps old copies of pages. Fix tried: the whole book now sits in a folder named after its build (`b<hash>/`), linked from the front page, which shows the build name.

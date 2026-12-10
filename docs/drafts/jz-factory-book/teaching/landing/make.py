@@ -1,8 +1,10 @@
 # Writes the front page each build publishes. The page host wraps the front page in its own
 # light skeleton, so the generated front pages of mdBook and Starlight lose their dark theme;
-# this page carries its own light and dark colours. Usage: make.py <tool name> <out file>
+# this page carries its own light and dark colours. Usage: make.py <tool name> <out file> [build folder]
+# The book itself sits in a folder named after its build, so a reader's app can never serve a stale page.
 import sys
 tool, out = sys.argv[1], sys.argv[2]
+folder = (sys.argv[3].rstrip('/') + '/') if len(sys.argv) > 3 else ''
 page = """<title>Factory Book pilot</title>
 <style>
 :root{--bg:#f7f7f5;--card:#ffffff;--fg:#1d1d1b;--muted:#5d5d58;--line:#dcdcd6;--accent:#2f5fd0;--accent-fg:#ffffff;color-scheme:light}
@@ -26,7 +28,7 @@ a.link{color:var(--accent)}
 <h1>Learn the factory, one chapter at a time</h1>
 <p>This is the pilot: one chapter, "The entities", in the full teaching format.</p>
 <p>It also has three sample entity cards, the reference format for looking things up later.</p>
-<a class="go" href="02-entities/01-intro.html">Start: 2. The entities →</a>
+<a class="go" href="FOLDER02-entities/01-intro.html">Start: 2. The entities →</a>
 <div class="card">
 <h2>How to read it</h2>
 <ol>
@@ -39,12 +41,13 @@ a.link{color:var(--accent)}
 <div class="card">
 <h2>Entity cards (samples)</h2>
 <ol>
-<li><a class="link" href="catalogue/factory-hq.html">Factory HQ</a></li>
-<li><a class="link" href="catalogue/git-keeper.html">Git keeper</a></li>
-<li><a class="link" href="catalogue/mailbox.html">The mailbox</a></li>
+<li><a class="link" href="FOLDERcatalogue/factory-hq.html">Factory HQ</a></li>
+<li><a class="link" href="FOLDERcatalogue/git-keeper.html">Git keeper</a></li>
+<li><a class="link" href="FOLDERcatalogue/mailbox.html">The mailbox</a></li>
 </ol>
 </div>
+<p class="small">Build BUILD.</p>
 <p class="small">It teaches the book's decisions D1 to D64 and adds no new design. Nothing here is in force until written into the factory itself.</p>
 </main>
-""".replace("TOOLNAME", tool)
+""".replace("TOOLNAME", tool).replace("FOLDER", folder).replace("BUILD", folder.strip("/") or "local")
 open(out, "w").write(page)
