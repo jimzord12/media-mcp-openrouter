@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-10T18:39:15Z'
+updated_date: '2026-12-10T18:40:53Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -25,6 +25,53 @@ Order TASK-27. Files: .github/workflows/guard-main.yml, tests/guard-main-workflo
 - [ ] #2 Its one job has the fixed name 'Batch Branch carries a version tag', fetches the tags, and runs node scripts/guard-main.mjs. Proof: tests/guard-main-workflow.test.mjs
 - [ ] #3 It follows the repository's workflow rules: actions pinned by commit SHA, permissions contents: read, checkout with persist-credentials: false, a timeout. Proof: tests/guard-main-workflow.test.mjs and the existing workflow tests in npm test
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Task Contract, approved by the Team lead (A1 checked: the repository is public):
+
+Task Contract, TASK-51.4, draft
+
+Files: `.github/workflows/guard-main.yml`, `tests/guard-main-workflow.test.mjs`. Shape of `.github/workflows/docs.yml` and `agents.yml`; the test in the shape of `tests/docs-workflow.test.mjs` (parse with `yaml`'s `parseAllDocuments`, read the file in each test). No change to `scripts/guard-main.mjs` (TASK-51.3); no new dependency.
+
+## Interface
+
+- **I1 The check's name.** The workflow's one job has `name: Batch Branch carries a version tag`, exactly (case, spacing, no trailing text). The owner's ruleset requires the check by this name, so it is an interface: a test asserts the string literally.
+- **I2 The script's inputs.** The guard reads `GITHUB_BASE_REF`, `GITHUB_HEAD_REF` and `HEAD_SHA_VAR` (`'PR_HEAD_SHA'`, exported by `scripts/guard-main.mjs`). Actions sets the first two on a `pull_request` run; the workflow sets the third (W5). A test may import `HEAD_SHA_VAR` from the script and assert the env key equals it.
+
+## Clauses
+
+- **W1 One document.** The file is one YAML document, parses without errors, and is a mapping. Top-level `name: Guard main` (fixed here; the ruleset does not use it).
+- **W2 Triggers.** `on` is a mapping whose only key is `pull_request`. `on.pull_request.branches` deep-equals `['main']`. `on.pull_request.types` holds exactly `opened`, `synchronize`, `reopened`, `edited` (as a set; written in that order). `on.pull_request` has no `paths`, `paths-ignore` or `branches-ignore`, so every pull request into `main` reports the check. No `push`, `pull_request_target`, `workflow_dispatch` or `workflow_call`. (`edited` covers a pull request whose base is changed to `main`; it also re-runs on a title or body edit, which is harmless.)
+- **W3 Permissions.** Top-level `permissions` deep-equals `{ contents: read }`. The job has no `permissions` key.
+- **W4 The job.** `jobs` has exactly one job (id `guard`). It has `name` per I1, `runs-on: ubuntu-latest`, `timeout-minutes: 5` (a positive number of minutes, at most 10). It has no `if`, `needs`, `continue-on-error`, `strategy`, `environment` or `services`: a skipped or allowed-to-fail job would not hold the required check.
+- **W5 Steps, in this order, and no others.**
+  1. `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` with the comment `# v7.0.1`; `with` deep-equals `{ persist-credentials: false }`. No `fetch-depth` or `fetch-tags`: the guard reads tags with `git ls-remote --tags origin`, which does not depend on the checkout's depth or local tags. The checkout is needed for the script and for the `origin` remote it reads.
+  2. `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` with the comment `# v7.2.0`; `with` deep-equals `{ node-version: 26 }`. Kept rather than relying on the runner's preinstalled Node, whose version is not pinned: the guard runs on the same Node as the other workflows and `npm test`.
+  3. `run: node scripts/guard-main.mjs` exactly (trimmed; no arguments, so the remote is `origin`), with step `env` deep-equal to `{ PR_HEAD_SHA: '${{ github.event.pull_request.head.sha }}' }` (key per I2). `GITHUB_BASE_REF` and `GITHUB_HEAD_REF` are not set by the workflow: Actions sets them, and `GITHUB_*` names cannot be overridden. No `env` at workflow or job level.
+  The guard's own tests are not run here: `npm test` in `ci.yml` runs `tests/guard-main.test.mjs`, and a required check should fail only on the guard's decision or on its failure to run.
+- **W6 House rules.** Every `uses:` in the file is pinned by a full 40-hex commit SHA followed on the same line by a `# v<version>` comment. No `${{ secrets.` anywhere in the file. No top-level or job-level `concurrency`: the job takes seconds, and a cancelled run would show a cancelled required check on the head commit until the next run finishes. The file passes the existing workflow tests in `npm test` (`tests/check-workflows.test.mjs`'s `checkWorkflows` on `.github/workflows` returns `[]`; `tests/workflows-no-openrouter.test.mjs` finds no OpenRouter in it).
+- **W7 Header comment.** The file starts with a block of `#` comment lines before `name:`. Together they say, and a test checks each by substring (case-insensitive):
+  - what it refuses: a pull request from a `batch/` branch into `main` whose head commit carries no version tag (substrings `batch/`, `version tag`);
+  - why: a Batch Branch merged into `main` outside a Release (substrings `Batch Branch`, `Release`);
+  - that the owner's ruleset requires the job by its name, `Batch Branch carries a version tag`, so the name must not change (substrings `ruleset`, the exact job name);
+  - that a batch pull request opened before Version Tagging is re-run after the tag is pushed (substrings `Version Tagging`, `re-run`).
+
+## Stated assumptions (for the Team lead to check)
+
+- **A1** The repository is public, so `git ls-remote --tags origin` over HTTPS needs no token with `persist-credentials: false`. If it were private, the read fails and the guard refuses (fail closed, C8 of TASK-51.3), and the check would need a token.
+- **A2** On `pull_request` the run uses the pull request's own copy of the workflow and the script (Manager decision 64; `pull_request_target` could not be shown to satisfy a required check from the cloud session, see the Task's notes). A Batch Branch that edits them is judged by its own change; this contract does not close that.
+- **A3** A pull request from a fork gets the head branch name and head SHA from the event and reads tags from this repository's `origin`, which is what the guard needs.
+
+## Criteria to clauses
+
+| Criterion | Clauses | Proof |
+|---|---|---|
+| #1 runs on `pull_request` into `main` for opened, synchronize, reopened, edited; no paths filter | W1, W2 | `tests/guard-main-workflow.test.mjs` |
+| #2 one job named `Batch Branch carries a version tag`, reads the tags, runs `node scripts/guard-main.mjs` | I1, I2, W4, W5 (tags read by `git ls-remote` in the script, so no fetch step), W7 | `tests/guard-main-workflow.test.mjs` |
+| #3 actions pinned by SHA, `contents: read`, `persist-credentials: false`, a timeout | W3, W4 (timeout), W5.1, W6 | `tests/guard-main-workflow.test.mjs` and the existing workflow tests in `npm test` |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
