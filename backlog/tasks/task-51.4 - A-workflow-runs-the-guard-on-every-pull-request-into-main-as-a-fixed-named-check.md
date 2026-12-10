@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-10T19:03:58Z'
+updated_date: '2026-12-10T19:07:42Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -21,9 +21,9 @@ Order TASK-27. Files: .github/workflows/guard-main.yml, tests/guard-main-workflo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Its one job has the fixed name 'Batch Branch carries a version tag', fetches the tags, and runs node scripts/guard-main.mjs. Proof: tests/guard-main-workflow.test.mjs
-- [ ] #2 It follows the repository's workflow rules: actions pinned by commit SHA, permissions contents: read, checkout with persist-credentials: false, a timeout. Proof: tests/guard-main-workflow.test.mjs and the existing workflow tests in npm test
-- [ ] #3 guard-main.yml runs on pull_request_target into main (Manager decision 65) for opened, synchronize, reopened and edited, with no paths filter, so every pull request into main gets the check, judged by the base branch's copy of the guard. Proof: tests/guard-main-workflow.test.mjs
+- [ ] #1 guard-main.yml runs on pull_request_target into main (Manager decision 65) for opened, synchronize, reopened and edited, with no paths filter, so every pull request into main gets the check, judged by the base branch's copy of the guard. Proof: tests/guard-main-workflow.test.mjs
+- [ ] #2 Its one job has the fixed name 'Batch Branch carries a version tag', fetches the tags, and runs node scripts/guard-main.mjs. Proof: tests/guard-main-workflow.test.mjs
+- [ ] #3 It follows the repository's workflow rules: actions pinned by commit SHA, permissions contents: read, checkout with persist-credentials: false, a timeout. Proof: tests/guard-main-workflow.test.mjs and the existing workflow tests in npm test
 <!-- AC:END -->
 
 ## Implementation Plan
