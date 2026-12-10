@@ -189,7 +189,7 @@ What does not hold goes back to the Release Engineer, which fixes it and hands t
   - It needs a new paid resource, a secret or an account setting.
   - Its rollback plan cannot restore the last live version and its data.
 - **A dangerous deploy goes to the owner,** and so does one the Manager is unsure of. The owner then decides as if the project had no Deploy Grant.
-- **A Deploy Grant may set limits of its own.** A deploy that meets one goes to the owner too, as a dangerous one does. The danger tests are the floor: a grant may add to them, never take one away.
+- **A Deploy Grant may set limits of its own.** A deploy that meets one of them is dangerous too. The danger tests are the floor: a grant may add to them, never take one away.
 - **The Manager writes down why.** In the release notes it writes that it gave the yes on the Deploy Grant, naming where the project records it, and, against each danger test and each limit of the grant, why it does not apply. [Version Tagging](#version-tagging) and [Deploy and Verify](#deploy-and-verify) then go on from that yes as from the owner's, and the yes covers the rollback plan, as [Deploy Approval](#deploy-approval) says.
 
 A no goes back to Release Readiness with the owner's reason, which runs again from the first Step the reason changes. A reason that needs a change to the software goes through Delivery, as [the rule on product code](#release) says.

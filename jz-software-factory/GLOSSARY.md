@@ -185,7 +185,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the rollback plan. |
 | Release Candidate | What Release Readiness produces: the checked batch with its release notes and its rollback plan. |
 | Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes, or the Manager says yes itself on a Deploy Grant when the deploy is not dangerous. |
-| Deploy Grant | A project's standing yes, given in advance, for every deploy the Manager judges not dangerous by Deploy Decision's danger tests. It is no yes for any one version: on it, the Manager gives each version's yes itself. The Project Choices say where a project records it and its limits. |
+| Deploy Decision | The Step of Deploy Approval that gives one version the deploy's yes: the owner's, or the Manager's on a Deploy Grant when the deploy is not dangerous. |
+| Deploy Grant | A project's standing permission, given in advance, for the Manager to give the deploy's yes itself for every deploy it judges not dangerous by Deploy Decision's danger tests and the grant's own limits. The Project Choices say where a project records it and its limits. |
 | Approved Release | What Deploy Approval produces: the Release Candidate with the deploy's yes for its version, the owner's or the Manager's on a Deploy Grant, and its version tag. |
 | Deploy and Verify | The Stage of Release that merges the Batch Branch into the main branch, deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
 
