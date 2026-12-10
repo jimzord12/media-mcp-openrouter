@@ -4,12 +4,12 @@
   "type": "module",
   "scripts": {
     "prepare-content": "node scripts/prepare.mjs",
-    "build": "node scripts/prepare.mjs && astro build && node scripts/relativize.mjs"
+    "build": "node scripts/diagrams.mjs && node scripts/prepare.mjs && astro build && node scripts/relativize.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
+    "@terrastruct/d2": "^0.3.0",
     "astro": "^7.5.0",
-    "mermaid": "^10.9.1",
     "smol-toml": "^1.9.1"
   }
 }

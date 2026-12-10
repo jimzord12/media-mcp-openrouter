@@ -1,0 +1,14 @@
+direction: right
+owner: "Owner" { class: owner }
+host: "🏠 The host · trusted" {
+  class: trusted
+  jzf: "jzf" { class: node }
+  hq: "Factory HQ" { class: key }
+  web: "Web App" { class: node }
+  db: "HQ's database" { class: data }
+  jzf -> hq: host socket
+  web <-> hq: WebSocket
+  hq -- db
+}
+owner -> host.jzf: SSH
+owner -> host.web: "browser · Tailscale"

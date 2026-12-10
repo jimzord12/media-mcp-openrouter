@@ -1,0 +1,16 @@
+shape: sequence-diagram
+i: "Implementer\n(work container)" { class: untrusted }
+mb: "Mailbox" { class: node }
+hq: "Factory HQ" { class: trusted }
+k: "Git keeper" { class: trusted }
+gh: "GitHub" { class: external }
+w: "Web App" { class: node }
+i -> i: "hq step finish:\ncommit, write bundle"
+i -> mb: "request + bundle into out/"
+hq -> mb: "poll finds it (within 1 s)"
+hq -> hq: "check: right pane, right Step, running?"
+hq -> k: "bundle into the drop folder"
+k -> gh: "push the exact commit to m/2"
+hq -> hq: "record step.finished,\nderive the next Step"
+hq -> mb: "reply into in/:\nok, next is Refereeing"
+hq -> w: "live: Code Writing is done"

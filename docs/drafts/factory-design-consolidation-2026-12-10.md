@@ -30,7 +30,7 @@ One at a time, in the order needed.
 |---|---|---|
 | C1 | Which chapter is the pilot | **A, "The entities"**, by the owner |
 | C2 | How free-text quiz answers are checked by an AI | Asked |
-| C3 | mdBook or Starlight, after seeing the pilot in both | After the pilot |
+| C3 | mdBook or Starlight, after seeing the pilot in both | **Starlight**: the owner liked both, found Starlight more polished, and left the call to the session (ease of work, ecosystem, maturity), provided the sidebar can be hidden. The session chose Starlight: its quiz is ours to shape (instant feedback, the AI check), Astro's ecosystem is the larger, and a hide-sidebars button was added |
 
 ## Gaps and contradictions found (no new design; for the testing session or a slice)
 
@@ -50,3 +50,12 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - Published as two private pages for the owner to compare: mdBook with mdbook-quiz (https://claude.ai/artifact/UCchWR66oQT9NquR8jYdwN) and Astro Starlight with the book's own quiz component (https://claude.ai/artifact/GHzgtui3MuLxHwJxLcbWd6).
 - Differences seen so far: mdBook's search works and its quiz is the Brown book's (one question at a time, retry on wrong answers); Starlight's search is off on the private page (its index files are a type the page host does not serve), and its quiz is ours (all questions visible, an explanation after each, a "copy a check request for Claude" button on the free-text one).
 - The owner asked for a Pushover when done. This session has no Pushover keys, and the container's secret-saving form sends keys as a request header, while Pushover takes them in the request body; so the session sent a Claude app notification instead.
+
+## The owner's notes on the pilot (10 December 2026), and what changed
+
+- **Dark mode broke on both front pages:** the page host wraps the front page in a light skeleton. Fixed with a front page of our own that carries its own dark mode.
+- **Number every section and subsection:** done. Chapter sections 2.1 to 2.12, subsections 2.4.1 and so on; the entity cards E.1 to E.3 with E.1.1 and so on.
+- **One page per section** ("my brain just works that way"): done; chapter 2 is twelve pages, with Previous and Next.
+- **Nicer diagrams, as images from an open-source tool:** done with D2 (Terrastruct's diagram language, MPL-2.0), rendered at build time into a light and a dark SVG per diagram, in one shared palette (green trusted, amber untrusted, blue external, purple the owner). Tap to open full screen. Mermaid is gone.
+- **Starlight's left sidebar takes space:** a "Hide sidebars" button (bottom left, wide screens only) hides both sidebars and is remembered.
+- **mdBook dropped** (C3). Its private page stays until the owner deletes it.

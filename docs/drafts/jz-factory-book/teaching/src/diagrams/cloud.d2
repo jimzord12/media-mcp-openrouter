@@ -1,0 +1,15 @@
+direction: down
+phone: "Owner's phone" { class: owner }
+hq: "Factory HQ" { class: trusted }
+cloud: "☁️ The cloud · external" {
+  class: external
+  d: "Doppler\nthe factory's secrets" { class: node }
+  v: "Vercel + Neon\nthe products" { class: node }
+  p: "Pushover\nthe owner's phone" { class: node }
+  dm: "Dead-man check" { class: node }
+}
+phone -> hq: Tailscale
+hq -> cloud.d: read-only token
+hq -> cloud.v: Vercel token
+hq -> cloud.p: API keys
+hq -> cloud.dm: "ping every 5 min"

@@ -1,0 +1,11 @@
+direction: right
+gh: "GitHub\nthe product repository" { class: external }
+k: "🔐 Git keeper" { class: trusted }
+m: "Mirror\nbare copy" { class: data }
+c: "📦 Container workspace" { class: untrusted }
+hq: "Factory HQ" { class: trusted }
+gh <-> k: "fetch · push\n(keeper's token)"
+k -- m
+m -> c: "mounted read-only\nas origin"
+c -> hq: "bundle, through\nthe mailbox"
+hq -> k: "drop folder"

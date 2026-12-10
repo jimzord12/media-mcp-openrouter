@@ -11,4 +11,21 @@
 .jz-quiz .why { margin-top: .6rem; padding: .6rem .8rem; border-left: 4px solid var(--sl-color-accent); background: var(--sl-color-gray-6); border-radius: 0 8px 8px 0; }
 .jz-quiz textarea { width: 100%; min-height: 8rem; border-radius: 8px; padding: .6rem; font: inherit; background: var(--sl-color-gray-6); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
 .jz-quiz .score { font-size: 1.15rem; font-weight: 700; margin-top: 1rem; }
-pre.mermaid { background: transparent !important; border: 0 !important; text-align: center; }
+
+/* Diagrams: fit the column; tap to open full screen. */
+.jz-diagram { margin: 1.5rem 0; cursor: zoom-in; text-align: center; }
+.jz-diagram img { max-width: 100%; height: auto; margin-inline: auto; }
+.jz-diagram figcaption { font-size: .8rem; color: var(--sl-color-gray-3); margin-top: .3rem; }
+.jz-zoom { position: fixed; inset: 0; z-index: 2147483000; background: var(--sl-color-bg); overflow: auto; padding: 2.5rem 1rem 1rem; cursor: zoom-out; }
+.jz-zoom img { display: block; width: max(100%, 1100px); max-width: none; height: auto; margin: 0 auto; }
+.jz-zoom-hint { position: fixed; top: .6rem; right: 1rem; font-size: .85rem; padding: .25rem .6rem; border-radius: 8px; background: var(--sl-color-gray-6); color: var(--sl-color-text); }
+/* Focus mode: both sidebars hidden on wide screens. */
+.jz-focus-btn { position: fixed; left: 1rem; bottom: 1rem; z-index: 50; padding: .4rem .8rem; background: var(--sl-color-bg-nav) !important; border-radius: 8px; border: 1px solid var(--sl-color-gray-5); color: var(--sl-color-text); font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
+@media (max-width: 50rem) { .jz-focus-btn { display: none; } }
+@media (min-width: 50rem) {
+  html.jz-focus { --sl-sidebar-width: 0px; }
+  html.jz-focus .sidebar-pane { display: none !important; }
+  html.jz-focus .right-sidebar-container { display: none !important; }
+  html.jz-focus .main-pane { width: 100% !important; }
+  html.jz-focus .content-panel > .sl-container { max-width: 48rem; margin-inline: auto; }
+}

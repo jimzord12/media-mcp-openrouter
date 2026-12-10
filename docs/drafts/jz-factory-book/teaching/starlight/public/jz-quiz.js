@@ -62,8 +62,7 @@
   }
 
   async function mount(box) {
-    const base = document.querySelector('script[src$="jz-quiz.js"]').src.replace(/jz-quiz\.js$/, '');
-    const quiz = await (await fetch(base + box.dataset.src)).json();
+    const quiz = await (await fetch(new URL(box.dataset.src, location.href))).json();
     const graded = quiz.questions.filter((q) => q.type === 'MultipleChoice').length;
     let done = 0, right = 0;
     box.innerHTML = `<strong>Quiz</strong> · ${quiz.questions.length} questions`;
@@ -76,24 +75,42 @@
     box.appendChild(score); finish(null);
   }
 
+  // Focus mode: hides both sidebars on wide screens. Remembered per browser, when storage allows.
+  function focusButton() {
+    const KEY = 'jz-focus';
+    const root = document.documentElement;
+    const get = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+    const set = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} };
+    root.classList.toggle('jz-focus', get());
+    const b = document.createElement('button');
+    b.className = 'jz-focus-btn';
+    const label = () => { const on = root.classList.contains('jz-focus'); b.textContent = on ? '⇥ Show sidebars' : '⇤ Hide sidebars'; b.setAttribute('aria-pressed', on); };
+    b.onclick = () => { root.classList.toggle('jz-focus'); set(root.classList.contains('jz-focus')); label(); };
+    label();
+    document.body.appendChild(b);
+  }
+
+  // Tap a diagram to open it full screen, in an overlay on top of everything; tap again or press Escape to close.
+  function closeZoom() { document.querySelectorAll('.jz-zoom').forEach((z) => z.remove()); }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('.jz-zoom')) { closeZoom(); return; }
+    const f = e.target.closest && e.target.closest('.jz-diagram');
+    if (!f) return;
+    const img = [...f.querySelectorAll('img')].find((i) => i.offsetParent !== null) || f.querySelector('img');
+    const z = document.createElement('div'); z.className = 'jz-zoom'; z.setAttribute('role', 'dialog');
+    const big = img.cloneNode(); big.removeAttribute('class');
+    const hint = document.createElement('div'); hint.className = 'jz-zoom-hint'; hint.textContent = 'Tap to close';
+    z.appendChild(hint); z.appendChild(big); document.body.appendChild(z);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeZoom();
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('jz-diagram')) e.target.click();
+  });
+
   function run() {
     document.querySelectorAll('.jz-quiz').forEach(mount);
-    if (window.mermaid) {
-      const dark = document.documentElement.dataset.theme === 'dark';
-      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
-      mermaid.run({ querySelector: 'pre.mermaid' });
-    }
+    focusButton();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
 
-// Tap a diagram to open it full screen, scrollable; tap again to close.
-(function () {
-  var st = document.createElement('style');
-  st.textContent = '.mermaid{cursor:zoom-in}.mermaid.zoom{position:fixed;inset:0;z-index:9999;background:var(--bg,var(--sl-color-bg,#fff));overflow:auto;padding:16px;cursor:zoom-out;margin:0!important}.mermaid.zoom svg{max-width:none!important;width:max(100%,900px)!important;height:auto}';
-  document.head.appendChild(st);
-  document.addEventListener('click', function (e) {
-    var m = e.target.closest && e.target.closest('.mermaid');
-    if (m) m.classList.toggle('zoom');
-  });
-})();

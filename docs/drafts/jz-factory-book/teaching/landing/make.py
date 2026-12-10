@@ -26,11 +26,11 @@ a.link{color:var(--accent)}
 <h1>Learn the factory, one chapter at a time</h1>
 <p>This is the pilot: one chapter, "The entities", in the full teaching format.</p>
 <p>It also has three sample entity cards, the reference format for looking things up later.</p>
-<a class="go" href="02-entities.html">Start: 2. The entities →</a>
+<a class="go" href="02-entities/01-intro.html">Start: 2. The entities →</a>
 <div class="card">
 <h2>How to read it</h2>
 <ol>
-<li>Read the chapter slowly. Tap a diagram to open it full screen.</li>
+<li>Read the chapter slowly, one page per section. Tap a diagram to open it full screen.</li>
 <li>Take the quiz at its end.</li>
 <li>Open one or two entity cards.</li>
 <li>Tell the consolidation session what works and what doesn't.</li>

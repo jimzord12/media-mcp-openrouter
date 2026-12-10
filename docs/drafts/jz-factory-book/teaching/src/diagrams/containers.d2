@@ -1,0 +1,29 @@
+direction: down
+img: "Worker image · one, pinned" { class: file }
+ctl: "🧠 Control container · finish-line-control" {
+  class: untrusted
+  h: "Herdr" { class: node }
+  i: "Interviewer" { class: node }
+  a: "Architect" { class: node }
+  m: "Manager" { class: node }
+  h -> i
+  h -> a
+  h -> m
+}
+work: "🔨 Work container · finish-line-m2" {
+  class: untrusted
+  h: "Herdr" { class: node }
+  t: "Team lead" { class: node }
+  im: "Implementer" { class: node }
+  te: "Tester" { class: node }
+  r: "Referee" { class: node }
+  h -> t
+  h -> im
+  h -> te
+  h -> r
+}
+hq: "Factory HQ" { class: trusted }
+img -> ctl: starts from
+img -> work: starts from
+ctl -> hq: "/exchange mailbox"
+work -> hq: "/exchange mailbox"

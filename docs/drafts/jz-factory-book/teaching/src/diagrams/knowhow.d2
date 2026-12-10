@@ -1,0 +1,17 @@
+direction: right
+pkg: "📚 The factory package · one version" {
+  class: zone
+  pr: "Company Protocol\nwho is who" { class: file }
+  pb: "Playbook\nwhat happens, Step by Step" { class: file }
+  gp: "Golden path\ntemplate · guides · Provider Notes" { class: file }
+  sk: "Skills" { class: file }
+}
+proj: "The product's\n.factory/ and spec" { class: file }
+pack: "Context pack\nfor one Step" { class: key }
+agent: "The agent" { class: untrusted }
+pkg.pr -> pack
+pkg.pb -> pack
+pkg.gp -> pack
+pkg.sk -> pack
+proj -> pack
+pack -> agent: "HQ hands it over\nat hq step start"
