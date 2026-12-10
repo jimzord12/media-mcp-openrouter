@@ -13,7 +13,7 @@ Across the Release Batch the Manager keeps these, and nothing else:
 - Starting and briefing each role. A brief that has a role read a design record says how to read it, by [the rule in Milestone Briefing](../phases/delivery.md#milestone-briefing), whichever role it briefs.
 - Examining what each Phase produces.
 - Deciding on the owner's behalf.
-- Bringing the owner what only the owner decides, and recording the answer: the Triage Cards of each Pit Stop, and the Release Candidate.
+- Bringing the owner what only the owner decides, and recording the answer: the Triage Cards of each Pit Stop, and the Release Candidate when the deploy's yes is not the Manager's to give.
 - The Batch Branch: cutting it, marking the picked Work Requests, merging the main branch into it after another Release Batch's Release and telling its Team lead to take it in, and, after its own Release, telling the Manager of every other open Release Batch to do the same.
 - Settling, with the Manager of another Release Batch, what Milestones of the two batches share when they write one set of files, and telling that Manager when such a Milestone merges, as [Milestone Briefing](../phases/delivery.md#milestone-briefing) says.
 - Merging: each Milestone into the Batch Branch, the Batch Branch into the main branch, and the pull requests that hold only records.
@@ -72,8 +72,8 @@ The [Release Engineer](release-engineer.md) runs [Release](../phases/release.md)
 
 - Starts and briefs the Release Engineer once every Milestone of the Release Batch is through Delivery, its Pit Stop included, as [Release](../phases/release.md#release) says.
 - Examines the Release Candidate before the owner sees it, as [Release Readiness](../phases/release.md#release-candidate-examination) says.
-- Brings the Release Candidate to the owner and writes the owner's answer on it, as [Deploy Approval](../phases/release.md#deploy-decision) says.
-- Merges the Batch Branch into the main branch after the owner's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
+- Brings the Release Candidate to the owner and writes the owner's answer on it. When the project's decision rights give the deploy's yes in advance, it gives the yes itself instead, once it has judged the deploy not dangerous, and writes it with its reasons. Both as [Deploy Decision](../phases/release.md#deploy-decision) says.
+- Merges the Batch Branch into the main branch after the deploy's yes, and deletes the Batch Branch, as [Deploy and Verify](../phases/release.md#batch-branch-merge) says.
 - Sends [the closing report](../phases/release.md#release-reporting). The report names every other open Release Batch, and the Manager tells each one's Manager to merge the main branch in.
 - Writes the Friction Report of Release after the merge, from what the Release Engineer told it, by [the rule on friction met in Release](../phases/release.md#release).
 - As the Manager of an open Release Batch that is told of another batch's Release, merges the main branch into its own Batch Branch at once, by [the rule on the main branch](../phases/release.md#release).
@@ -122,6 +122,7 @@ In the Pit Stop:
 In Release:
 
 - Whether the Release Candidate is ready for the owner.
+- When the project's decision rights give the deploy's yes in advance: whether the deploy is dangerous, and, when it is not, the yes itself, by [Deploy Decision](../phases/release.md#deploy-decision).
 - How a fault that Release finds in the software is fixed, by [the rule on product code](../phases/release.md#release).
 
 The Manager records each decision it takes on the owner's behalf with its reason, and lists it in the next milestone report, so that the owner can reverse it.
@@ -137,10 +138,10 @@ To the owner:
 - In Release: a Release that would ship a rolled-back version, for the owner to decide whether it waits.
 - In Release: a rollback, at once, and a rollback that itself failed, for the owner to decide what happens next.
 - The Triage Cards of each Pit Stop, for the owner's outcome on each.
-- The Release Candidate, for the deploy's yes.
+- The Release Candidate, for the deploy's yes, when the project's decision rights do not give that yes in advance, or when the deploy is dangerous or the Manager is unsure.
 - An acceptance criterion that was merged without proof.
 - Its succession, when its context runs low, for the owner to approve, as [When its context runs low](#when-its-context-runs-low) says.
 
-Three of these reach the owner in a place of their own: the Triage Cards in Owner Decision, the Release Candidate in Deploy Approval, and the criterion merged without proof in the milestone report. Each of the others is an escalation.
+Three of these reach the owner in a place of their own: the Triage Cards in Owner Decision, the Release Candidate in Deploy Approval when it goes to the owner, and the criterion merged without proof in the milestone report. Each of the others is an escalation.
 
 To Planning: a Spec Correction, when a Team lead finds the spec wrong or missing a decision. The Manager starts the run of Planning for it. [Delivery](../phases/delivery.md) says what waits for it.

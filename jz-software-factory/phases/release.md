@@ -5,20 +5,20 @@
 | Purpose | Make one Release Batch live as one version, proven to work for real, or go back to the last live version |
 | Accepts | Every Milestone of the Release Batch, merged |
 | Produces | A live version, deployed and proven by a smoke Proof Walk |
-| Run by | The [Release Engineer](../roles/release-engineer.md). The [Manager](../roles/manager.md) runs the examination Step, the merge into the main branch and the reporting Step, and the owner gives the deploy's yes |
+| Run by | The [Release Engineer](../roles/release-engineer.md). The [Manager](../roles/manager.md) runs the examination Step, the merge into the main branch and the reporting Step. The owner gives the deploy's yes, or the Manager does on a grant in advance, as [Deploy Decision](#deploy-decision) says |
 | Contains | 1 Release Readiness, 2 Deploy Approval, 3 Deploy and Verify |
-| Done when | The live version is proven by its smoke Proof Walk and the closing report is sent. Or the rollback is done, a Bug Report is in the Work Request Pool, and the closing report is sent. The owner approves the deploy |
+| Done when | The live version is proven by its smoke Proof Walk and the closing report is sent. Or the rollback is done, a Bug Report is in the Work Request Pool, and the closing report is sent. The owner, or the Manager on a grant in advance, approves the deploy |
 | Skills | none: the Steps name their skills |
 
 Who runs it:
 
 - **The Manager starts and briefs the Release Engineer** once every Milestone of the Release Batch is through Delivery, its Pit Stop included. The reason for waiting for the last Pit Stop: what a Pit Stop changes is merged into the Batch Branch, and Release deletes that branch. The brief names the role and its file, [Release Engineer](../roles/release-engineer.md), the Release Batch, its Approved Spec and Milestone Map, and the Batch Branch.
-- **The Manager examines the Release Candidate and brings it to the owner.** The Release Engineer therefore need not be a session the owner talks to.
+- **The Manager examines the Release Candidate and brings it to the owner,** unless it gives the deploy's yes itself on a grant in advance, as [Deploy Decision](#deploy-decision) says. The Release Engineer therefore need not be a session the owner talks to.
 
 The Release Batch:
 
 - **One Release Batch is one Release.** An Urgent Bug Batch goes through the same three Stages.
-- **Release Readiness works on the Batch Branch, never on the main branch.** The Batch Branch is merged into the main branch only after the owner's yes, by the Manager, as the first Step of [Deploy and Verify](#deploy-and-verify). The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
+- **Release Readiness works on the Batch Branch, never on the main branch.** The Batch Branch is merged into the main branch only after the deploy's yes, the owner's or the Manager's on a grant in advance, by the Manager, as the first Step of [Deploy and Verify](#deploy-and-verify). The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery.
 - **"Released work only" is about the product's code and a batch's own files.** The records kept outside any Release Batch live on the main branch: the Work Request Pool, the signal lists, the Friction Reports written in Release and in Feedback, and the Handoff Note of a Manager that has no Batch Branch yet, as [the Manager's file](../roles/manager.md#when-its-context-runs-low) says. [Feedback](feedback.md#feedback) says where the Work Request Pool is kept. The reason: they belong to no batch, so no Batch Branch could carry them, and every role must find one pool.
   - **Who writes them.** Nothing reaches the main branch except through a pull request, records included. Such a record reaches it in a pull request that holds records only, opened by the role that writes the record, which reads it first by [Delivery's rule on publishing](delivery.md#delivery). Inside a Release Batch, the batch's Manager merges it: the marks below, a Work Request the batch sends to the Work Request Pool, and a Friction Report of Release. In Feedback, which has no Manager, the Product Analyst merges its own, after checking that the diff holds records only: no code and no Machinery. A diff that holds anything else is not merged as it is. The Product Analyst puts the records in a pull request that holds only them and merges that. It closes the first pull request without merging it, leaves the rest on its branch, and tells the owner, naming the branch. The rest waits there for the owner's decision. The reason: Feedback changes neither the software nor the Machinery, and its records must not wait for a change that is not its to make.
   - **Friction met in Release** becomes a Friction Report in the Machinery Friction Inbox on the main branch. The Release Engineer tells the Manager what it met, when it meets it, and writes it in no file of its own. The Manager writes the report after the [Batch Branch Merge](#batch-branch-merge), and [Release Reporting](#release-reporting) is not done before it is merged. The reason: the Batch Branch is gone by then, and the next Batch Branch, cut from the main branch, carries the report into its first Pit Stop.
@@ -29,7 +29,7 @@ The Release Batch:
 How the work is kept:
 
 - **The Release Engineer changes no product code.** What a check finds wrong in the software goes to the Manager, and a fix reaches the Batch Branch only through [Delivery](delivery.md). The Manager adds the fix to the Milestone Map as one more Milestone and is its approver, as it is for the Milestone Map of a batch of Bug Reports, and Delivery runs for it. A fault that shows the spec wrong, or missing a decision, is a Spec Correction instead, and takes [that path](planning.md#planning). Release Readiness then runs again from its first Step.
-- **Every Handover inside Release is written down.** [Release Candidate Cut](#release-candidate-cut) ends on one commit, and every check of Release runs on that commit's code. Each later Step of Release Readiness and Deploy Approval writes its record as a file on the Batch Branch, kept beside the Approved Spec's file, in a commit that changes only Release's own files: the checklist's results, the release notes, the rollback plan, the Manager's examination and the owner's yes. The Release Candidate is the Batch Branch with these files, and its last commit is the one that is tagged and deployed. None of these files holds a secret.
+- **Every Handover inside Release is written down.** [Release Candidate Cut](#release-candidate-cut) ends on one commit, and every check of Release runs on that commit's code. Each later Step of Release Readiness and Deploy Approval writes its record as a file on the Batch Branch, kept beside the Approved Spec's file, in a commit that changes only Release's own files: the checklist's results, the release notes, the rollback plan, the Manager's examination and the deploy's yes, the owner's or the Manager's on a grant in advance. The Release Candidate is the Batch Branch with these files, and its last commit is the one that is tagged and deployed. None of these files holds a secret.
 
 What Release leaves out:
 
@@ -41,13 +41,13 @@ A failed Release:
 
 ```mermaid
 flowchart LR
-    Readiness["○ 1 Release Readiness"] -->|"Release Candidate"| Approval["● 2 Deploy Approval"]
+    Readiness["○ 1 Release Readiness"] -->|"Release Candidate"| Approval["○ 2 Deploy Approval"]
     Approval -->|"Approved Release"| Deploy["○ 3 Deploy and Verify"]
 ```
 
 Legend: ● the owner is always needed in this Stage. ○ the owner is needed only on some paths. No dot: the owner takes no part.
 
-Release Readiness needs the owner when the new version needs a value only the owner can set, such as a secret, or when the Release would ship a version that was rolled back. Deploy and Verify needs the owner when a rollback itself fails.
+Release Readiness needs the owner when the new version needs a value only the owner can set, such as a secret, or when the Release would ship a version that was rolled back. Deploy Approval needs the owner unless the project's decision rights give the deploy's yes in advance and the Manager judges the deploy not dangerous, as [Deploy Decision](#deploy-decision) says. Deploy and Verify needs the owner when a rollback itself fails.
 
 ## Tunable values
 
@@ -112,7 +112,7 @@ The list:
 
 | Field | Value |
 |---|---|
-| Purpose | Tell the owner what this version changes for a user, before the owner decides on the deploy |
+| Purpose | Tell the owner what this version changes for a user, before the deploy's yes |
 | Accepts | The Batch Branch, cut, with the checklist's results |
 | Produces | The Batch Branch, cut, with the checklist's results and the release notes |
 | Run by | The Release Engineer |
@@ -158,15 +158,15 @@ What does not hold goes back to the Release Engineer, which fixes it and hands t
 
 | Field | Value |
 |---|---|
-| Purpose | Keep every deploy the owner's decision |
+| Purpose | Let no version go live without its own yes: the owner's, or the Manager's on a grant in advance |
 | Accepts | The Release Candidate, examined by the Manager |
 | Produces | The Approved Release |
-| Run by | The owner, then the Release Engineer |
+| Run by | The owner, or the Manager on a grant in advance, then the Release Engineer |
 | Contains | 1 Deploy Decision, 2 Version Tagging |
-| Done when | The owner's explicit yes is written on the Release Candidate, and its last commit carries the version tag the owner approved |
+| Done when | An explicit yes for this version, the owner's or the Manager's on a grant in advance, is written on the Release Candidate, and its last commit carries the version tag that yes approved |
 | Skills | none: the Steps name their skills |
 
-- **Each Release needs its own yes.** No role deploys on an earlier yes, or on a yes given for another version.
+- **Each Release needs its own yes.** No role deploys on an earlier yes, or on a yes given for another version. A grant in advance is no yes for any version: on it, the Manager gives each version's yes itself, as [Deploy Decision](#deploy-decision) says.
 - **The yes also covers the rollback plan.** The Release Engineer runs it without asking again.
 - **Another Release voids the Release Candidate.** If another Release Batch is released after Release Candidate Cut, the Release Candidate is no longer what was checked. The Manager merges the main branch into the Batch Branch, and Release Readiness and Deploy Approval run again from their first Steps.
 
@@ -176,11 +176,20 @@ What does not hold goes back to the Release Engineer, which fixes it and hands t
 |---|---|
 | Purpose | Get the one yes that lets this version go live |
 | Accepts | The Release Candidate, examined by the Manager |
-| Produces | The Release Candidate, with the owner's yes written on it |
-| Run by | The owner. The Manager brings the Release Candidate to the owner and writes the answer on it |
+| Produces | The Release Candidate, with the deploy's yes written on it |
+| Run by | The owner. The Manager brings the Release Candidate to the owner and writes the answer on it. On a grant in advance, the Manager, unless the deploy is dangerous |
 | Contains | none: a Step has no children |
-| Done when | The owner has read the release notes and the rollback plan and said an explicit yes, and the Manager has written the yes in the release notes |
-| Skills | none: the owner decides |
+| Done when | The owner has read the release notes and the rollback plan and said an explicit yes, and the Manager has written the yes in the release notes. Or, on a grant in advance, the Manager has judged the deploy not dangerous and written its yes, the grant and its reasons in the release notes |
+| Skills | none: the owner decides, or the Manager by the danger tests below |
+
+- **The yes is the owner's, unless the project's decision rights give it in advance.** Then the Manager gives the yes for this version itself, without asking the owner, once it has judged the deploy not dangerous. The reason: asking about a routine deploy costs the owner's attention and protects little, while a dangerous one still reaches the owner.
+- **A deploy is dangerous when it meets any of these danger tests:**
+  - It migrates or rewrites live users' data.
+  - It changes authentication, access checks or the identity boundary.
+  - It needs a new paid resource, a secret or an account setting.
+  - Its rollback plan cannot restore the last live version and its data.
+- **A dangerous deploy goes to the owner,** and so does one the Manager is unsure of. The owner then decides as if no grant were given.
+- **The Manager writes down why.** In the release notes it writes that it gave the yes, on which grant, naming where the project's decision rights record it, and, against each danger test, why it does not apply. [Version Tagging](#version-tagging) and [Deploy and Verify](#deploy-and-verify) then go on from that yes as from the owner's, and the yes covers the rollback plan, as [Deploy Approval](#deploy-approval) says.
 
 A no goes back to Release Readiness with the owner's reason, which runs again from the first Step the reason changes. A reason that needs a change to the software goes through Delivery, as [the rule on product code](#release) says.
 
@@ -188,12 +197,12 @@ A no goes back to Release Readiness with the owner's reason, which runs again fr
 
 | Field | Value |
 |---|---|
-| Purpose | Mark the exact commit the owner approved, so that it and nothing else is deployed |
-| Accepts | The Release Candidate, with the owner's yes written on it |
+| Purpose | Mark the exact commit the deploy's yes approved, so that it and nothing else is deployed |
+| Accepts | The Release Candidate, with the deploy's yes written on it |
 | Produces | The Approved Release |
 | Run by | The Release Engineer |
 | Contains | none: a Step has no children |
-| Done when | The Release Candidate's last commit carries the version tag the owner approved, no other commit carries it, and every commit since Release Candidate Cut changes only Release's own files |
+| Done when | The Release Candidate's last commit carries the version tag the deploy's yes approved, no other commit carries it, and every commit since Release Candidate Cut changes only Release's own files |
 | Skills | none: the Step is one tag |
 
 ## Deploy and Verify
@@ -280,7 +289,7 @@ A failing proof is a failure of the Release. The Release Engineer does not run S
 
 This Step runs only when Step 2, 3 or 4 listed a failure. When none did, Step 6 follows Step 4.
 
-- **The Release Engineer does not ask first.** The owner approved the rollback plan with the deploy, as [Deploy Approval](#deploy-approval) says.
+- **The Release Engineer does not ask first.** The deploy's yes, the owner's or the Manager's on a grant in advance, covered the rollback plan, as [Deploy Approval](#deploy-approval) says.
 - **The Bug Report reaches the Work Request Pool as any record does.** The Release Engineer opens a pull request that holds only the Bug Report's entry, and the Manager merges it, as [the rule on records](#release) says.
 - **The Bug Report has no Size Score yet.** It gets one when [Planning](planning.md#request-classification) classifies it, like any Work Request that has none. The reason: it is written during a rollback, before the fault is understood, and a score given then would be a guess.
 - **A rollback is told to the owner at once,** as an escalation, and not left for the closing report. The Release Engineer tells the Manager when it starts the rollback, and the Manager tells the owner.

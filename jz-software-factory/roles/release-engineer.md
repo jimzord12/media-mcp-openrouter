@@ -7,13 +7,13 @@ The Release Engineer is the role that runs the Release Phase. It takes over once
 | Stage of [Release](../phases/release.md) | The Release Engineer |
 |---|---|
 | [Release Readiness](../phases/release.md#release-readiness) | Pins the commit to release, runs the pre-launch checklist, writes the release notes and the rollback plan |
-| [Deploy Approval](../phases/release.md#deploy-approval) | Tags the commit the owner approved, once the Manager has written the owner's yes on the Release Candidate |
+| [Deploy Approval](../phases/release.md#deploy-approval) | Tags the commit the deploy's yes approved, once the Manager has written that yes on the Release Candidate: the owner's, or the Manager's own on a grant in advance |
 | [Deploy and Verify](../phases/release.md#deploy-and-verify) | Once the Manager has merged the Batch Branch into the main branch: deploys, runs the smoke Proof Walk, watches the logs, and rolls back on failure |
 
 - **[The Manager](manager.md) of the Release Batch starts it and briefs it,** as [Release](../phases/release.md) says. Like a [Team lead](team-lead.md), it gets what it knows from its brief and the repository: the Approved Spec, the Milestone Map and each Milestone's entry in the project's backlog.
 - **It changes no product code.** What it finds wrong in the software goes to the Manager, by [the rule on product code](../phases/release.md#release).
-- **It deploys only an Approved Release:** the tagged commit, with the owner's yes for this version written on it.
-- **It runs the rollback plan without asking.** The owner approved the plan with the deploy, as [Deploy Approval](../phases/release.md#deploy-approval) says.
+- **It deploys only an Approved Release:** the tagged commit, with the deploy's yes for this version written on it, the owner's or the Manager's on a grant in advance, as [Deploy Decision](../phases/release.md#deploy-decision) says.
+- **It runs the rollback plan without asking.** The deploy's yes covered the plan, as [Deploy Approval](../phases/release.md#deploy-approval) says.
 
 ## What it decides
 
