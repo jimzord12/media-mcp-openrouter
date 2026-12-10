@@ -142,6 +142,12 @@ prompt.response = "long"
 answer.answer = """
 Model answer: Worker containers are untrusted: agents in them install packages and run code from the internet, so anything inside could be malicious. A token inside a container could be stolen by any package and used to push anything, and Git hooks would not stop it. So the agent only asks: `hq step finish` commits in the container and writes the Step's commits as a bundle into the mailbox. HQ checks the request and hands the bundle to the Git keeper, the one trusted container that holds the tokens, which pushes the exact commit HQ names, fast-forward only.
 """
+reread = [
+  "2.3 Trust: the line that shapes everything",
+  "2.5.6 The mailbox",
+  "2.6.3 The Git keeper",
+  "2.9 One job, followed through the map",
+]
 context = """
 A good answer names: (1) containers are untrusted, because they run code from the internet; (2) a token there could be stolen and misused; (3) the agent asks HQ through the mailbox with a bundle; (4) the Git keeper, trusted and holding the tokens, pushes. See 2.6, the Git side.
 """
