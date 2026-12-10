@@ -28,6 +28,7 @@ Reusable blocks, used whenever they apply, in this order. Each is a pattern, not
   - `🧑‍💼 **Manager:**` (or the writing role's own name) with the role's next steps, one bullet each.
   - `🙋 **You 🚨:**` with the owner's steps, when the owner has a decision or an action: the attention mark goes between "You" and the colon. Each step is a bullet of its own, with a yellow circle at its start and one at its end: `- 🟡 approve the prompt 🟡`. Stated by the owner on 9 December 2026. When the owner has nothing to do, this line is always the same fixed text: `🙋 **You ✅:** 🎉 🟢 **Nothing for you to do right now.** 🟢`, with the check mark between "You" and the colon, where the attention mark goes when the owner has a step, and the words in bold between green circles. Markdown has no text colour that renders everywhere: LaTeX colour works in the Claude app but not in the Claude Code command line, so the owner chose the circles on 9 December 2026.
   - Another agent's next steps go under 🔄 Now, not here.
+  - A pull request, issue or GitHub page the owner must open is a link, its number as the link text: `[#86](https://github.com/<owner>/<repo>/pull/86)`. The same goes for a pull request named anywhere else in a reply. The reason: the owner clicks straight to it instead of searching. Stated by the owner on 10 December 2026.
   - When nothing at all needs doing: `✅ Nothing.`
 
 ## What reaches the owner
