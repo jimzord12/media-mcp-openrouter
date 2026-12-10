@@ -24,48 +24,141 @@ The owner's stated risk: projects left half finished, and too much put into vers
 - **The Later list stays closed** (chapter 9). A new idea during a slice goes there, not into the slice.
 - **The factory's repository is built the traditional way** (chapter 11): the owner with Claude Code, context files and skills. So building it needs the owner's attention; the factory's own savings start only when it runs.
 
-**The slices.** Each has two budgets (D29), sized after design review 4 (R3-01):
+**The slices.** Each has two budgets (D29):
 
 - **Owner hours:** the owner's hands-on attention, including sittings and reviewing what agents produced.
 - **Agent usage**, in **weekly allowances (WA):** one week of the owner's Claude plan. Assumed to be about one person driving Claude Code with Opus for a full-time week; not yet measured.
 
-| # | Slice: what it builds | Demo at the end ("done when") | Owner hours | Agent usage | Riskiest part |
+| # | Slice | Demo at the end ("done when") | Owner hours | Agent usage | Main spikes |
 |---|---|---|---|---|---|
-| 0 | **Tracer bullet through the Pi infrastructure** (chapter 19; D28): HQ stub, worker image, firewall, one login slot, a stub `jzf step finish` that hands a bundle to the Git keeper | From the phone, HQ starts a container whose Claude Code agent commits to a scratch repository; the Git keeper pushes it; the phone sees it; it survives a power cut | 16–28 (budget ~20) | 0.5–1 WA | Logins and first-run dialogs in a container (S1, S13); Herdr through `docker exec` (S2) |
-| 1 | **Golden-path template and `jzf init`** (environment check, Init Questions, repository from the template; PGlite tests, dependency settings, read-only workflows, D48) | One command creates a repository that deploys a "hello" app to Vercel with Neon: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in, CI green | 16–30 | 1–1.5 WA | Better Auth through Hono inside Next.js on Vercel (cookies and callbacks per preview and production); Neon per preview branch (S9); PGlite (S18) |
-| 2 | **Event log and HQ core**: event format; work records in Git and their cache; HQ's runtime SQLite (D30); the mailbox with `out/` and `in/`, read as hostile input (D31, D47); the Git keeper with mirrors, bundles and fast-forward pushes on `plan`, `batch/<name>` and `m/<id>` (D32, D38, D47); states and guards; Doppler for the factory's secrets (D35); batch pins recorded in `.factory/` (D52). Requests: `jzf step start`, `finish`, `wait`, `jzf sync`, `jzf finding`, `jzf status` | A hand-run, three-Step flow; `jzf status` shows the right state after killing HQ and restarting it; a request made while HQ is down is answered after the restart, once | 20–35 | 1.5–2.5 WA | `step finish` happening exactly once (commit, bundle, push, record, reply) across HQ crashes and GitHub outages; the mailbox under attack (S14) |
-| 3a | **Containers and the Herdr adapter**: the two kinds of container (D44); login slots holding the credential only, with managed settings (D49); admission with caps, one active project (D51), memory limits and firewall checks; HQ pruning stopped containers and old images; Herdr through `docker exec`; observed states and the watchdog. Requests: `jzf start milestone`, `jzf start engineer`, `jzf stop`, `jzf doctor` | The Manager asks for M1; HQ creates M1's work container and starts the Team lead; the Team lead asks for an Implementer; HQ starts it in the same container; a runaway test is killed for memory and the agent survives | 25–40 | 1.5–2.5 WA | Reading idle, blocked and dialog states from a terminal screen; memory caps that hold (S15, S17) |
-| 3b | **Keeping going without the owner (D37)**, after spike S7 decides standing roles or a fresh agent per Step (D41): HQ prompting a pane on an event; restoring standing roles after a reboot; the wake after a usage limit (D17); `waiting: owner` with Pushover; the failure ladder with its bounce cap; stuck-run alerts (about 1 day); the owner's controls, pause, resume, a quiet schedule and abandon (D50, about 1 to 2 days); token-expiry warnings and `jzf away` (half a day, R5-11); the dead-man check (an hour, R5-04); `jzf upgrade` (D52, about 1 day). Requests: `jzf wait --for`, `jzf status --mine`, `jzf start architect --change` | One agent is killed and resumed; the Pi is rebooted mid-Milestone and the Manager and Team lead carry on from their records; a real usage limit pauses and wakes them; the owner pauses from the phone and resumes; a firewall rule removed by hand produces one "stuck" Pushover | 20–38 (Round 5 added about 4 days) | 2–3 WA (S7 about 1) | A wake prompt landing in a dialog or a menu (S16); restoring a role that was mid-question |
-| 4 | **Web App v1** (Pulse, Needs you, Run map; Origin checks and agent text labelled, chapter 17; Tailscale; D40; the Since you last looked card, `jzf report` as a page, "HQ unreachable", Pause and Resume, about 1 to 2 days from design review 5). Request: `jzf report` | Slices 2 and 3's runs, watched, paused and answered from the owner's phone | 18–35 | 1.5–3 WA | The owner's taste iterations on a phone; live state across reconnects |
-| 5 | **Playbook and Delivery** (Delivery's roles, chapter 15's Steps with Contract First, context packs from the mirror, pinned skills, finding records, Full Verification's change list, D48). Requests: `jzf ci run`, `ci wait`, `jzf pr open`, `pr merge` | One Milestone of a hand-written spec, built on the template by agents, with evidence and a merged pull request | 50–90 | 4–8 WA | The Playbook converging unattended: each tuning run of a Milestone costs about 0.3–0.6 WA, and 8 to 15 runs are plausible |
-| 6 | **Discovery and Planning** (Interviewer, Interview Rounds bounded by the golden path's provider slots, Brief, Setup List and verify, Architect, spec and map with reviews). Requests: `jzf secret set`, `secret check`, `jzf setup verify` | From an idea, over SSH from the phone, to an approved Milestone Map | 30–55 | 2.5–4.5 WA | A spec good enough for unattended Delivery; every Discovery test costs the owner a real 30 to 60 minute sitting |
-| 7 | **Release and Friction Triage** (the Manager runs the Release, D44; the Review stack, D43). The batch's measurement record. Requests: `jzf deploy wait`, `jzf issue search`, `issue file`, `jzf next` | The template's app released through the Steps of chapter 16, rolling forward when the smoke check fails; a friction card swiped right in the Review stack and filed upstream | 15–25 | 1–2 WA | Reading Vercel's deploys and logs on Hobby within its short log retention; a production smoke check without the test sign-in |
-| 8 | **Finish Line**, run by the factory | Finish Line live; friction fixed in the factory's repository | 25–45 (2–3 of them sittings) | 3–6 WA (run 2–4, fixes 1–2) | The first real unattended run surfaces flow bugs together; S10 |
-| 9 | **CVgen Studio**, run by the factory | CVgen Studio live: **version 1 is done** | 25–45 | 6–12 WA (run 5–10, fixes 1–2) | Typst on Vercel Functions (S11) |
+| 0 | Tracer bullet through the Pi infrastructure | From the phone, HQ starts a container whose agent commits to a scratch repository; the Git keeper pushes it; it survives a power cut | 16–28 (budget ~20) | 0.5–1 WA | S1, S2, S13 |
+| 1 | Golden-path template and `jzf init` | One command creates a repository that deploys a "hello" app with sign-in to Vercel and Neon, CI green | 16–30 | 1–1.5 WA | S9, S18 |
+| 2 | Event log and HQ core | A hand-run three-Step flow survives HQ being killed and restarted | 20–35 | 1.5–2.5 WA | S14 |
+| 3a | Containers and the Herdr adapter | HQ starts M1's work container, its Team lead and an Implementer; a runaway test is killed for memory and the agent survives | 25–40 | 1.5–2.5 WA | S15, S17 |
+| 3b | Keeping going without the owner | Agents carry on after a kill, a reboot and a usage limit; the owner pauses and resumes from the phone | 20–38 | 2–3 WA | S7, S16 |
+| 4 | Web App v1 | Slices 2 and 3's runs, watched, paused and answered from the phone | 18–35 | 1.5–3 WA | S5 |
+| 5 | Playbook and Delivery | One Milestone of a hand-written spec, built by agents, with evidence and a merged pull request | 50–90 | 4–8 WA | |
+| 6 | Discovery and Planning | From an idea, over SSH from the phone, to an approved Milestone Map | 30–55 | 2.5–4.5 WA | |
+| 7 | Release and Friction Triage | The template's app released, rolling forward on a failed smoke check; a friction card swiped and filed | 15–25 | 1–2 WA | |
+| 8 | Finish Line, run by the factory | Finish Line live; friction fixed in the factory's repository | 25–45 | 3–6 WA | S10 |
+| 9 | CVgen Studio, run by the factory | CVgen Studio live: **version 1 is done** | 25–45 | 6–12 WA | S11 |
 | | **Total** | | **about 260–465** | **about 25–46 WA** | |
 
-"Slice 3" elsewhere in the book means both 3a and 3b. Slice 3b is the budgeted cost of keeping standing roles (D41).
+"Slice 3" elsewhere in the book means both 3a and 3b. Slice 3b is the cost of keeping standing roles (D41).
 
-**What binds is the subscription, not only the owner.** At about 10 owner hours a week, the owner's column is 26 to 47 weeks; the agent column, at one weekly allowance a week, is 25 to 46 weeks. Both say six to eleven months of calendar time. The subscription binds harder, because the owner's own Claude Code work on the factory draws on the same allowance, and the weekly limits stretch calendar time beyond agent time; with five Opus agents at once, a week's allowance may last a day or two of factory running. Ways to shorten it:
+**What binds is the subscription, not only the owner.**
+
+- At about 10 owner hours a week, the owner's column is 26 to 47 weeks.
+- At one weekly allowance a week, the agent column is 25 to 46 weeks.
+- Both say six to eleven months of calendar time.
+- The subscription binds harder: the owner's own Claude Code work on the factory draws on the same allowance, and the weekly limits stretch calendar time beyond agent time. With five Opus agents at once, a week's allowance may last a day or two of factory running.
+
+Ways to shorten it:
 
 - **Measure first.** Slice 5's first run gives a measured WA per Milestone; slices 8 and 9 are re-planned with it, not with these guesses.
-- **Cheaper models for some roles.** Sonnet for the Implementer, Tester and Referee, decided with slice 5's measurements (chapter 7).
+- **Cheaper models for some roles.** Sonnet for the Implementer, Tester and Referee, decided with slice 5's measurements ([chapter 7](07-open-questions.md)).
 - **A second subscription or a higher plan.** The owner's money choice, raised only if the measurements show the allowance, not the design, is what keeps version 1 waiting.
 
-The earlier sizes (S, M and L, about nine and a half weeks in all) were the design session's own guess before design review 3 counted the work; they are replaced by the two budgets above.
+### Slice 0: tracer bullet through the Pi infrastructure
 
-**Slice 1's scope, exactly.** `jzf init <name>` runs the Environment Check (Node, pnpm, Git, `gh`; the Docker, worker-image and HQ checks arrive with slice 3), asks the Init Questions (chapter 8; the name comes from the argument), writes `.factory/project.yaml`, and creates the private repository from the project template (which ships inside the factory package), cloned into `./<name>`. Init commits the template and `.factory/project.yaml` and pushes them; the Vercel project is linked afterwards, so nothing deploys yet. It does not create the control container (slice 3) and starts no Interviewer (slice 6): it ends by printing the template's setup checklist. In slice 1 the owner does that checklist by hand, once: link the repository to a Vercel project with `vercel link` (which does not deploy; importing it in Vercel's dashboard would start a first deploy that fails until the variables below are set), add Neon through Vercel's Marketplace (or a Neon account directly, if that route fails), register a GitHub OAuth client, and set the Better Auth secret and the other environment variables in Vercel. Slice 6 turns the same checklist into the Owner Setup List, with `jzf secret set` into the product's Vercel project (D35, D40), and `jzf setup verify`. After the checklist, the owner's next push to `main` (or a redeploy in Vercel) deploys through Vercel's own Git integration; the Release Steps (slice 7) come later. The template signs in with GitHub by default; Google is a setting.
+- Builds: an HQ stub, the worker image, the firewall, one login slot, a stub `jzf step finish` that hands a bundle to the Git keeper ([chapter 19](19-bootstrap.md)).
+- Riskiest part: logins and first-run dialogs in a container (S1, S13); Herdr through `docker exec` (S2).
 
-**Why slice 0 comes before slice 1 (D28):** the Docker-first design (D27) rests on gates no one has tested on the Pi (isolation, subscription login in a container, Herdr in containers, the phone reaching HQ). A failed gate changes the architecture; the template's risks do not. Slice 0 is the bootstrap's last step (chapter 19).
+### Slice 1: golden-path template and `jzf init`
+
+- Builds: the environment check, the Init Questions, the repository from the template; PGlite for tests, dependency settings, read-only workflows (D48).
+- The template: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in with GitHub (Google is a setting).
+- `jzf init <name>`, exactly:
+  1. Runs the Environment Check: Node, pnpm, Git, `gh` (the Docker, worker-image and HQ checks arrive with slice 3).
+  2. Asks the Init Questions ([chapter 8](08-lifecycle.md)); the name comes from the argument.
+  3. Writes `.factory/project.yaml`.
+  4. Creates the private repository from the project template (shipped inside the factory package), cloned into `./<name>`.
+  5. Commits the template and `.factory/project.yaml` and pushes them. Nothing deploys yet, because no Vercel project is linked.
+  6. Prints the template's setup checklist. It creates no control container (slice 3) and starts no Interviewer (slice 6).
+- The owner does the checklist by hand, once:
+  1. Link the repository to a Vercel project with `vercel link`, which does not deploy (importing it in Vercel's dashboard would start a first deploy that fails until the variables are set).
+  2. Add Neon through Vercel's Marketplace (or a Neon account directly, if that route fails).
+  3. Register a GitHub OAuth client.
+  4. Set the Better Auth secret and the other environment variables in Vercel.
+- The owner's next push to `main` then deploys through Vercel's own Git integration; the Release Steps come in slice 7.
+- Slice 6 turns the same checklist into the Owner Setup List, with `jzf secret set` and `jzf setup verify`.
+- Riskiest part: Better Auth through Hono inside Next.js on Vercel (cookies and callbacks per preview and production); Neon per preview branch (S9); PGlite (S18).
+
+### Slice 2: event log and HQ core
+
+- Builds:
+  - the event format; work records in Git and their cache; HQ's runtime SQLite (D30);
+  - the mailbox with `out/` and `in/`, read as hostile input (D31, D47);
+  - the Git keeper with mirrors, bundles and fast-forward pushes on `plan`, `batch/<name>` and `m/<id>` (D38, D47);
+  - states and guards; Doppler for the factory's secrets (D35); batch pins in `.factory/` (D52).
+- Requests: `jzf step start`, `finish`, `wait`, `jzf sync`, `jzf finding`, `jzf status`.
+- Demo detail: `jzf status` shows the right state after killing HQ and restarting it; a request made while HQ is down is answered after the restart, once.
+- Riskiest part: `step finish` happening exactly once (commit, bundle, push, record, reply) across HQ crashes and GitHub outages; the mailbox under attack (S14).
+
+### Slice 3a: containers and the Herdr adapter
+
+- Builds:
+  - the two kinds of container (D44);
+  - login slots holding the credential only, with managed settings (D49);
+  - admission with caps, one active project (D51), memory limits and firewall checks;
+  - HQ pruning stopped containers and old images;
+  - Herdr through `docker exec`; observed states and the watchdog.
+- Requests: `jzf start milestone`, `jzf start engineer`, `jzf stop`, `jzf doctor`.
+- Riskiest part: reading idle, blocked and dialog states from a terminal screen; memory caps that hold (S15, S17).
+
+### Slice 3b: keeping going without the owner (D37)
+
+- Starts after spike S7 decides standing roles or a fresh agent per Step (D41).
+- Builds:
+  - HQ prompting a pane on an event; restoring standing roles after a reboot;
+  - the wake after a usage limit (D17); `waiting: owner` with Pushover;
+  - the failure ladder with its bounce cap; stuck-run alerts (about 1 day);
+  - the owner's controls: pause, resume, a quiet schedule and abandon (D50, about 1 to 2 days);
+  - token-expiry warnings and `jzf away` (half a day); the dead-man check (an hour); `jzf upgrade` (D52, about 1 day).
+- Requests: `jzf wait --for`, `jzf status --mine`, `jzf start architect --change`.
+- Demo detail: the Pi is rebooted mid-Milestone and the Manager and Team lead carry on from their records; a real usage limit pauses and wakes them; a firewall rule removed by hand produces one "stuck" Pushover.
+- Riskiest part: a wake prompt landing in a dialog or a menu (S16); restoring a role that was mid-question. S7 itself costs about 1 WA.
+
+### Slice 4: Web App v1
+
+- Builds: Pulse, Needs you and Run map over Tailscale; Origin checks and agent text labelled ([chapter 17](17-web-app.md)); the Since you last looked card; `jzf report` as a page; "HQ unreachable"; Pause and Resume.
+- Request: `jzf report`.
+- Riskiest part: the owner's taste iterations on a phone; live state across reconnects.
+
+### Slice 5: Playbook and Delivery
+
+- Builds: Delivery's roles; [chapter 15](15-delivery-flow.md)'s Steps with Contract First; context packs from the mirror; pinned skills; finding records; Full Verification's change list (D48).
+- Requests: `jzf ci run`, `ci wait`, `jzf pr open`, `pr merge`.
+- Riskiest part: the Playbook converging unattended. Each tuning run of a Milestone costs about 0.3 to 0.6 WA, and 8 to 15 runs are plausible.
+
+### Slice 6: Discovery and Planning
+
+- Builds: the Interviewer, Interview Rounds bounded by the golden path's provider slots, the Brief, the Setup List and its verification, the Architect, the spec and the map with their reviews.
+- Requests: `jzf secret set`, `secret check`, `jzf setup verify`.
+- Riskiest part: a spec good enough for unattended Delivery; every Discovery test costs the owner a real 30 to 60 minute sitting.
+
+### Slice 7: Release and Friction Triage
+
+- Builds: the Manager's Release (D44); the Review stack (D43); the batch's measurement record.
+- Requests: `jzf deploy wait`, `jzf issue search`, `issue file`, `jzf next`.
+- Riskiest part: reading Vercel's deploys and logs on the Hobby plan within its short log retention; a production smoke check without the test sign-in.
+
+### Slices 8 and 9: the two apps
+
+- Slice 8, Finish Line: 2 to 3 of its owner hours are sittings, the rest fixing factory friction; agent usage is 2 to 4 WA for the run and 1 to 2 for fixes. Riskiest part: the first real unattended run surfaces flow bugs together; S10.
+- Slice 9, CVgen Studio: agent usage is 5 to 10 WA for the run and 1 to 2 for fixes. Riskiest part: Typst on Vercel Functions (S11).
+
+**Why slice 0 comes before slice 1 (D28):** the Docker-first design (D27) rests on spikes no one has run on the Pi (isolation, subscription login in a container, Herdr in containers, the phone reaching HQ). A failed spike changes the architecture; the template's risks do not. Slice 0 is the bootstrap's last step (chapter 19).
 
 **Why slice 1 next:** it holds the riskiest unknowns of the golden path (Next.js, Hono, Better Auth and cookies in one Vercel project; Typst later for CVgen), and it is useful at once without the rest: the owner can build with the template and Claude Code the old way.
 
 ## Why this and not something else
 
-- **Template first** (D25, until 9 December 2026): the golden path's unknowns were the riskiest part, until the Docker-first design (D27) brought gates that could change the architecture. Replaced by D28: slice 0 first.
+- **Template first** (D25, until 9 December 2026): the golden path's unknowns were the riskiest part, until the Docker-first design (D27) brought spikes that could change the architecture. Replaced by D28: slice 0 first.
 - **HQ core first** (foundation first): clean, but the first demo would be a terminal state dump, and the golden path's unknowns would surface only in slice 5.
 - **Web App first**: the most fun, but nothing to show in it yet.
 - **One big build, then the first run**: the half-finished pattern the roadmap exists to prevent.
+- **Sizes S, M and L** (about nine and a half weeks in all): the design session's first guess, before design review 3 counted the work. Replaced by the two budgets on 10 December 2026.
 
 ## Example
 

@@ -52,7 +52,7 @@ Read chapter 1 (with its one-page primer) and chapter 3 for the gist, about ten 
 
 ## The shape of every chapter
 
-Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapter 7, a list of open questions, is an exception: it is a single table. Chapters 1 and 10 add sections of their own (who it is for, the pitch and where it goes; the two apps) beside the five.
+Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapters 7 (open questions) and 21 (the spike register) are exceptions: they are reference lists. Chapters 1 and 10 add sections of their own (who it is for, the pitch and where it goes; the two apps) beside the five.
 
 1. **The problem**: what goes wrong without this.
 2. **How it works**: the design, with a diagram where it helps.
