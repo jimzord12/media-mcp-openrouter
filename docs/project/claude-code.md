@@ -54,7 +54,7 @@ The session's auto mode safety check may refuse a `curl` to an outside host. Suc
 
 This project's cloud sessions run on the personal cloud environment named `media-mcp-openrouter`, not on "Default". The Manager starts every session of this project on it: it finds the environment by name with the Claude Code Remote tool `list_environments` and gives its `environment_id` to `create_session`. The owner picks it for each new session the owner starts.
 
-The environment's setup script runs each time a session's machine is built. The Claude process may already be running then, so only the script's changes on disk reach it, such as files and links, not its changes to the environment. A session on the environment starts with:
+The environment's setup script runs each time a session's machine is built. The Claude process may already be running then, so only the script's changes on disk reach it, such as files and links, not the environment variables it sets, such as `PATH`. A session on the environment starts with:
 
 - Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell.
 - The Backlog.md CLI, `backlog`.

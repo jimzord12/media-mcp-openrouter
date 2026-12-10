@@ -30,6 +30,7 @@
 ## Left out on purpose
 
 - `docs/HANDOFF.md` and `docs/V1-SPEC.md` give unpinned `npx` forms (Form Check R1-8). Both are records, and the spec changes only by Spec Correction.
+- The guard's message to agents, `scripts/guard-main.mjs` and its test, still says "Tag the commit the owner approved", while Version Tagging now says "the commit the deploy's yes approved" (Repair Milestone 3, Form Check note R3-3). It is code and points to the right Step, so it waits for a later code change.
 
 ## How the work is proven
 

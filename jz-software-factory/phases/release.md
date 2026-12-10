@@ -309,7 +309,7 @@ This Step runs only when Step 2, 3 or 4 listed a failure. When none did, Step 6 
 
 The closing report says:
 
-- Whether the version is live or was rolled back, and its version tag.
+- Whether the version is live or was rolled back, its version tag, and whose yes it went live on: the owner's, or the Manager's on a Deploy Grant.
 - What the release notes hold, in brief.
 - The smoke Proof Walk's result.
 - After a rollback: the Bug Report, and that the main branch is ahead of the live version.
