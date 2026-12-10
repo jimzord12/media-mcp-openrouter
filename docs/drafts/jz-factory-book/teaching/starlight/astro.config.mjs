@@ -5,10 +5,11 @@ const base = (process.env.BOOK_BASE || '/').replace(/\/?$/, '/');
 
 export default defineConfig({
   base,
-  build: { format: 'file' },
+  build: { format: 'file', assets: 'assets' },
   integrations: [
     starlight({
       title: 'The JZ Factory Book (pilot)',
+      pagefind: false,
       head: [
         { tag: 'script', attrs: { src: base + 'mermaid.min.js', defer: true } },
         { tag: 'script', attrs: { src: base + 'jz-quiz.js', defer: true } },

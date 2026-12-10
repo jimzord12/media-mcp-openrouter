@@ -28,8 +28,8 @@ One at a time, in the order needed.
 
 | # | Decision | Status |
 |---|---|---|
-| C1 | Which chapter is the pilot | Asked |
-| C2 | How free-text quiz answers are checked by an AI | Next |
+| C1 | Which chapter is the pilot | **A, "The entities"**, by the owner |
+| C2 | How free-text quiz answers are checked by an AI | Asked |
 | C3 | mdBook or Starlight, after seeing the pilot in both | After the pilot |
 
 ## Gaps and contradictions found (no new design; for the testing session or a slice)
@@ -42,3 +42,11 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | G2 | Ch. 5, 6, 8, 12 | The kind and the committer of some records are not stated: `setup.verified`, Brief Approval ("an owner touch and a work record"). Work records are committed by agents through `hq`; the Git keeper commits only Records, pins and the Release Report. Who commits these two, and on which branch? | Slice 2 (event format) |
 | G3 | Ch. 16 Release Candidate | "HQ runs `hq ci run`": `hq` is the agents' CLI; a machine Step is HQ acting itself. Wording only | Interface catalogue wording |
 | G4 | Glossary "Workspace, Tab, Pane"; D4 | Inside containers the layout names Tabs and Panes only; whether each container's Herdr has one Workspace is not said | Slice 3a |
+
+## The pilot (10 December 2026)
+
+- Source: `jz-factory-book/teaching/src/` (Markdown, one quiz TOML in mdbook-quiz's format that both tools read). Build: `teaching/build.sh`.
+- Written: chapter "2. The entities" in the full format, and three sample entity cards (Factory HQ, the Git keeper, the mailbox).
+- Published as two private pages for the owner to compare: mdBook with mdbook-quiz (https://claude.ai/artifact/UCchWR66oQT9NquR8jYdwN) and Astro Starlight with the book's own quiz component (https://claude.ai/artifact/GHzgtui3MuLxHwJxLcbWd6).
+- Differences seen so far: mdBook's search works and its quiz is the Brown book's (one question at a time, retry on wrong answers); Starlight's search is off on the private page (its index files are a type the page host does not serve), and its quiz is ours (all questions visible, an explanation after each, a "copy a check request for Claude" button on the free-text one).
+- The owner asked for a Pushover when done. This session has no Pushover keys, and the container's secret-saving form sends keys as a request header, while Pushover takes them in the request body; so the session sent a Claude app notification instead.
