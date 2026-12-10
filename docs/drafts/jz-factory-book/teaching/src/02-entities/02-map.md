@@ -8,6 +8,8 @@ Start with the picture. Everything in this chapter is one box in it.
 
 Read it from the middle.
 
+This map shows the big pieces only. Each area's own page (2.4 to 2.8) zooms in, with its full diagram.
+
 - **Factory HQ** sits in the middle. Almost every line touches it.
 - The **worker containers** are where the AI agents live. They only ever talk to HQ.
 - The **Git keeper** is the only thing that talks Git with GitHub.
