@@ -101,7 +101,7 @@ The token is part of Init, not of the Owner Setup List: without it, no Interview
 - It lists everything only the owner can do, derived from the brief and the golden path: accounts, payment methods, domains, the product's Vercel project, and any further tokens the factory keeps in Doppler. The repository's own GitHub token is already in place from Init (above).
 - Product secrets go straight into the product's Vercel project, never chat or Git: from Vercel's dashboard on the phone, or with `jzf secret set` on the Pi's host over SSH (HQ sends it through its own Vercel token, never through a container) (D35).
 - `jzf setup verify` checks each item through HQ: an account answers, a secret exists by name in Vercel.
-- Setup Verify is HQ's machine Step, not an agent's. The owner starts it when done, from the phone (**Done, verify** in Needs you) or with `jzf setup verify` on the host. A pass records `setup.verified`, the event the Manager waits for before `jzf start milestone`; a miss lists the items still open in Needs you.
+- Setup Verify is HQ's machine Step, not an agent's. The owner starts it when done, from the phone (**Done, verify** in Needs you) or with `jzf setup verify` on the host. A pass records `setup.verified`, the event the Manager waits for before `hq start milestone`; a miss lists the items still open in Needs you.
 - The Interviewer's work ends with the Setup List Step, so it does not stand for days while the owner works through the list.
 - It tells the owner whether to **expect a second sitting** (below).
 

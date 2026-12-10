@@ -405,3 +405,15 @@ All fixed. New decisions from these Rounds: D58 and D59 (the session's designs),
 - **The owner's question:** how easy would it be to support other stacks later (Astro for static sites, SolidStart for interactive apps)?
 - **Chosen A by the owner:** one monorepo for the factory; a folder per golden path with its own version; projects pin their path; a command contract. More paths, other playbooks (the owner wants to experiment with them) and the factory on a rented x86-64 server (Hetzner, Contabo, Hostinger; the owner's addition) are on the Later list.
 - **Raised by the owner, to settle next:** a better name for "golden path" that says "template"; one CLI or two (owner and agents).
+
+### Golden path kept; protocol versus playbook; two CLIs (book D63, D64; 10 December 2026)
+
+- **"Golden path" kept.** The owner asked for a name with "template" in it, thinking "golden path" was invented on the spot. It is the industry term (from Spotify and platform engineering: the one opinionated, supported way), which agents know; the owner kept it.
+- **Protocol versus playbook, explained with a kitchen:** the protocol is the brigade (the head chef approves every dish, line cooks never approve their own), the playbook is the recipe book (burger: prep, grill, the chef checks, plate). A new cuisine is a new playbook with the same brigade; letting a cook approve their own dish is a protocol change.
+- **D64, the owner's idea:** the protocol is a folder too (`protocols/company/` beside `playbooks/default/`), so either can be swapped to experiment. A playbook names the protocol it runs on. HQ, not the files, enforces the safety guarantees, so no swapped protocol can remove them. Other protocols are on the Later list.
+- **D63, the owner's challenge, chosen B:** two CLIs over one codebase. `jzf` is the owner's, on the host through the host socket; `hq` is the agents', only in the worker image through the mailbox, with none of the owner's commands.
+- **The session's calls on which side a command belongs to:**
+  - `hq`: every Step verb, `wait --for`, the starts (`milestone`, `engineer`, `architect`, `reviewer`), `stop` (the Team lead stopping an Engineer), `status --mine`, `sync`, `pr`, `ci`, `deploy wait` and the Later `deploy rollback`, `secret check` (Pre-launch Check), `issue search`, `blocker`, `card`, `default`, `friction`, `escalate`, `finding`, and `next` (run by the Release's last Step, in the control container).
+  - `jzf`: `init`, `brief approve`, `pause`, `resume`, `abandon`, `secret set`, `setup verify`, `upgrade`, `away`, `report`, `status` (the owner's view), `doctor` (the machine check), `adopt`.
+  - Machine Steps are done by HQ, asked through `hq` or when their turn comes; chapter 15's "Who" column says HQ.
+  - Left as written: `jzf step checkpoint` in the "Designed, then set aside" lists, and the D23 and D31 rows, which describe the past.

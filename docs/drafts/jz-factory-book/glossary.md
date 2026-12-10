@@ -7,7 +7,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Term | Meaning | World |
 |---|---|---|
 | Co-founder | The stance the owner asked of the design agent: a partner who challenges ideas and says no to scope, not an assistant | 🏗️ |
-| Company Protocol | The factory's own roles on the Factory Floor, organised like a company: Interviewer, Architect, Manager, Team lead, Engineers ([chapter 13](13-roles.md)) | 🏭 |
+| Company Protocol | The factory's own roles on the Factory Floor, organised like a company: Interviewer, Architect, Manager, Team lead, Engineers, what each may do and the separations between them ([chapter 13](13-roles.md)). Its own folder, `protocols/company/` (D64). Against the Playbook: the brigade versus the recipe book | 🏭 |
 | Factory Floor | How the factory builds and maintains projects: HQ, the Phases, the Company Protocol, the products' runs | 🏭 |
 | First factory | The JZ Software Factory the owner runs today, inside the Media MCP repository (5 Phases, about 85 Steps, 13 roles); this book designs its successor | 🏭🏗️ |
 | Owner | The person who runs the factory: their Pi, their subscription, their product decisions. In version 1, the only person the factory serves | 🏭 |
@@ -19,7 +19,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 
 | Term | Meaning | World |
 |---|---|---|
-| Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` or HQ does deterministically (checks, merge, cleanup, records) | 🏭 |
+| Agent Step, Machine Step | A Step an agent does with a context pack; a Step HQ does deterministically, when an agent asks through `hq` or its turn comes (checks, merge, cleanup, records) | 🏭 |
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers | 🏭 |
 | Fix Milestone | A Milestone the Manager opens in the batch when its Release fails, or from an owner fix request in the latest released batch (D56); the Release then runs again (roll forward) | 🏭 |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead | 🏭 |
@@ -61,12 +61,12 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; recorded and shown beside the cost, not enforced in version 1 | 🏭 |
 | Completeness loop | The part of the interview where the agent proposes what else the chosen features need to work reliably | 🏭 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything | 🏭 |
-| Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs | 🏭 |
+| Context pack | What `hq step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs | 🏭 |
 | Decision log | The Manager's record of every decision it took, with its reason; part of the work records | 🏭 |
 | Deploy Approval | In Ask first mode, the owner's yes before a production deploy (after version 1) | 🏭 |
-| Escalation | A Team lead's request for the Manager's decision on a Step, through `jzf escalate`; the Manager waits for it ([chapter 12](12-states.md)) | 🏭 |
+| Escalation | A Team lead's request for the Manager's decision on a Step, through `hq escalate`; the Manager waits for it ([chapter 12](12-states.md)) | 🏭 |
 | Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination | 🏭 |
-| Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included | 🏭 |
+| Finding record | One finding a check or review records to HQ with `hq finding`; each check also closes with its count, zero included | 🏭 |
 | First sitting | The owner's session in Discovery: Init, the interview, the brief, the setup list | 🏭 |
 | Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends, into the friction inbox | 🏭 |
 | Friction Triage | The Manager's pass over the friction inbox at the end of each Release; its recommendations become Review-stack cards | 🏭 |
@@ -74,11 +74,11 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap ([chapter 8](08-lifecycle.md)) | 🏭 |
 | Interview Round | One topic of the Discovery interview, committed when it ends, so a long interview can stop and resume | 🏭 |
 | Measurement record | The work record the Release Report commits per batch: calendar time, allowance, cost, every owner touch and how long it took | 🏭 |
-| Next Batch Step | The Release's last Step: it runs `jzf next`, which starts the next planned batch's Manager | 🏭 |
+| Next Batch Step | The Release's last Step: it runs `hq next`, which starts the next planned batch's Manager | 🏭 |
 | Open Findings Decision | The deciding role's call when a review or examination loop reaches its Round limit with findings still open: the Interviewer for the Brief Review, the Architect for its own reviews (examined by the Manager), the Manager in Delivery and for Planning's examinations ([chapter 12](12-states.md#how-a-step-moves-on-d58)) | 🏭 |
-| Outcome | How a Step ended, named in `jzf step finish --outcome` (for example `green`, `red-tester`, `approve`, `reject <step>`); HQ derives the next Step from it ([chapter 12](12-states.md)) | 🏭 |
+| Outcome | How a Step ended, named in `hq step finish --outcome` (for example `green`, `red-tester`, `approve`, `reject <step>`); HQ derives the next Step from it ([chapter 12](12-states.md)) | 🏭 |
 | Owner Setup List | Everything only the owner can do (accounts, CLIs, logins, payment), gathered up front and verified | 🏭 |
-| Plan Merge | Planning's last Step: the Manager's `jzf pr merge` of `plan` into `main`, one of the two ways `main` moves (D53) | 🏭 |
+| Plan Merge | Planning's last Step: the Manager's `hq pr merge` of `plan` into `main`, one of the two ways `main` moves (D53) | 🏭 |
 | Pre-launch Check | The Manager's Release Step before the deploy: environment variables and secrets present by name, migrations, provider settings | 🏭 |
 | Product Brief | One page the owner approves at the end of the first sitting: who it is for, the features, what is out, the first release | 🏭 |
 | Project finished | The state HQ sets when Next Batch finds no planned batch: the control container stops, its login slot is freed, and another project may start ([chapter 16](16-other-phases-flow.md#when-the-project-is-finished)) | 🏭 |
@@ -87,7 +87,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Records | The machine Step at a Milestone's Close: HQ writes the Milestone report and results from its events, and the Git keeper commits them onto `batch/<name>` (D59) | 🏭 |
 | Refereeing | The Build Step where the Referee joins a Task's code and tests and runs them, Round by Round until green | 🏭 |
 | Reflect | (After version 1.) A Phase before Release that compares the owner's wish, the plan and what was built, with fresh eyes | 🏭 |
-| Resume pack | What `jzf status --mine` returns to a standing role after a restart: its open work, built from the work records, the context bank and the decision log | 🏭 |
+| Resume pack | What `hq status --mine` returns to a standing role after a restart: its open work, built from the work records, the context bank and the decision log | 🏭 |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit | 🏭 |
 | Roll forward | After a failed Release, fix it with a fix Milestone and release again, instead of rolling back | 🏭 |
 | Second sitting | A short session with the owner during the walking skeleton, for the blockers deploying surfaces | 🏭 |
@@ -123,22 +123,23 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Engine | An Agent Harness with a model and an effort, as set in `.factory/engines.yaml` | 🏭 |
 | Event log | `.factory/events/<step-instance>.jsonl` in the product repository: the work records, the durable truth about the work | 🏭 |
 | Factory HQ | Also called the dispatcher. The trusted service on the Pi's host, not an AI: it holds the run's state, controls Docker, enforces the limits and serves the Web App | 🏭 |
-| Git keeper | The one trusted container that talks Git with GitHub: it holds the mirrors and HQ's GitHub tokens, fetches for `jzf sync`, and pushes a finished Step's exact commit from its bundle | 🏭 |
+| Git keeper | The one trusted container that talks Git with GitHub: it holds the mirrors and HQ's GitHub tokens, fetches for `hq sync`, and pushes a finished Step's exact commit from its bundle | 🏭 |
 | Headless token | A long-lived Claude Code subscription token made with `claude setup-token`, for unattended use: two containers can read it at once with no refresh race. Kept in Doppler and handed to containers through memory only; spike S1 tests it beside the login slots (D54, [chapter 4](04-running-agents.md)) | 🏭 |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state | 🏭 |
 | Host socket | The Unix socket through which the owner's commands on the Pi's host (`jzf init`, `pause`, `brief approve` and others) reach HQ; HQ checks the caller's user, and no container can reach it ([chapter 6](06-reporting-and-enforcement.md)) | 🏭 |
-| `jzf` | The factory's command-line tool, used by the owner and by agents to ask HQ for things | 🏭 |
+| `hq` | The agents' command-line tool, installed only in the worker image: the Step verbs (`step start`, `finish`, `wait`, `fail`, `skip`), `wait --for`, the starts, `sync`, `pr`, `ci`, `deploy wait`, `secret check`, `blocker`, `card`, `default`, `friction`, `escalate`, `finding`, `next` and the rest of [chapter 6](06-reporting-and-enforcement.md)'s requests. It reaches HQ through the mailbox and contains none of the owner's commands (D63) | 🏭 |
+| `hq next` | Starts the next planned Release Batch's Manager; refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count) | 🏭 |
+| `jzf` | The owner's command-line tool, on the Pi's host only: `init`, `pause`, `resume`, `abandon`, `brief approve`, `secret set`, `setup verify`, `upgrade`, `away`, `report`, `status`, `doctor`, `adopt`. It reaches HQ through the host socket (D63) | 🏭 |
 | `jzf adopt <repo>` | Re-registers a project with a freshly installed HQ, rebuilding its records from Git ([chapter 5](05-state-and-durability.md)) | 🏭 |
 | `jzf away --until <date>` | Before a trip: lists what will expire or reset by then, and quiets the daily Blocker reminders ([chapter 12](12-states.md)) | 🏭 |
-| `jzf next` | Starts the next planned Release Batch's Manager; refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count) | 🏭 |
 | `jzf upgrade` | Installs a new factory version: pauses the run, lets running Steps finish, restarts HQ, reconciles and resumes ([chapter 14](14-know-how.md)) | 🏭 |
 | Login slot | A persistent volume holding one Claude Code login's credential file and nothing else, logged in once at Pi setup and tied to one kind of container; two for the whole Pi ([chapter 4](04-running-agents.md)) | 🏭 |
-| Mailbox | A container's `/exchange` folders: `out/`, where `jzf` writes requests to HQ, and `in/`, read-only in the container, where HQ writes replies | 🏭 |
+| Mailbox | A container's `/exchange` folders: `out/`, where `hq` writes requests to HQ, and `in/`, read-only in the container, where HQ writes replies | 🏭 |
 | Mirror | The Git keeper's trusted bare copy of a product repository, the read-only `origin` of every container of that project | 🏭 |
 | Pause, resume, abandon | The owner's controls ([chapter 12](12-states.md)): `jzf pause` stops new Step starts, `jzf resume` wakes them, a quiet schedule pauses at set times, `jzf abandon` stops a batch or project for good and frees its login slots, keeping every branch and record | 🏭 |
-| Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts | 🏭 |
+| Playbook | What the roles do, Step by Step: Phases, Stages, Steps, briefs, predefined options, prompts. Its own folder, `playbooks/default/`, naming the protocol it runs on (D64). Against the Company Protocol: the recipe book versus the brigade | 🏭 |
 | Runtime event | An event about what the machine is doing (containers, starts, limits, logins, CI runs), held in HQ's SQLite on the Pi for 30 days, never exported | 🏭 |
-| Silent | A health flag: Herdr shows the agent idle, but its Step never ran `jzf step finish` ([chapter 12](12-states.md)) | 🏭 |
+| Silent | A health flag: Herdr shows the agent idle, but its Step never ran `hq step finish` ([chapter 12](12-states.md)) | 🏭 |
 | Slow | A health flag: a Step running far past its usual time ([chapter 12](12-states.md)) | 🏭 |
 | Stop hook | A Claude Code hook that runs when an agent tries to end its turn; the factory's will not let it end while its Step is open | 🏭 |
 | Stuck | `waiting: owner (stuck)`: a run that stalls with no Step waiting on the owner (starts refused for a host reason, the same Task failing its Refereeing loop three times, a Release failing twice, nothing finished for hours); one Pushover with HQ's summary. Not the same as a slow Step | 🏭 |

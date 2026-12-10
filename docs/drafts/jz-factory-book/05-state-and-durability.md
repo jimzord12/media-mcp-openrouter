@@ -22,14 +22,14 @@ A long run on a small machine will meet reboots, crashes, usage-limit pauses, an
 |---|---|---|
 | What | What the work produced: a Step started or finished (with its tokens and cost), a review verdict, a decision, a finding | What the machine is doing: a container started or stopped, out of memory, a start asked for and allowed or refused, an agent blocked, a usage limit and the wake after it, a login expired, a CI run asked for and its result, HQ restarted and reconciled |
 | How often | Tens per Milestone | About a hundred an hour |
-| Who writes them | The agent, through `jzf` | HQ, as it sees Docker's event stream, Herdr's socket and GitHub's API |
+| Who writes them | The agent, through `hq` | HQ, as it sees Docker's event stream, Herdr's socket and GitHub's API |
 | Where the truth lives | `.factory/events/<step-instance>.jsonl` in the product's repository (one file per Step instance, so merges never conflict), **in the same commit as the Step's work** (D3) | HQ's SQLite database on the Pi |
 | How they reach GitHub | Pushed with the code, at once | They do not: they stay on the Pi |
 | If the SD card dies | Nothing lost | Lost; HQ rebuilds what is running from Docker and GitHub |
 
 ```mermaid
 flowchart LR
-    Agent["Agent: jzf step finish"] -->|one commit with the work| Prod[".factory/events/*.jsonl in the product repo: truth about the work"]
+    Agent["Agent: hq step finish"] -->|one commit with the work| Prod[".factory/events/*.jsonl in the product repo: truth about the work"]
     Seen["HQ sees Docker, Herdr, GitHub"] -->|one local transaction| DB["HQ's SQLite on the Pi: truth about what is running"]
     Prod -->|read on start and every few minutes| DB
     DB --> Web["Web App"]
@@ -40,7 +40,7 @@ flowchart LR
 
 **HQ's database.** One SQLite file (libSQL, so cloud sync stays possible) on the Pi. It holds the current state (each container, agent, lease (a time-limited claim on a Step), queue) and the history of runtime events. It also mirrors the work records from the product repositories for fast queries; for those it is a cache, rebuilt from Git when HQ starts. HQ is its only writer.
 
-**Runtime events stay on the Pi.** When HQ sees something happen, it changes the current state and adds the event in one local transaction, so both happen or neither does. Runtime history is diagnostics: the work, its tokens and its costs are already safe in Git as work records, and HQ rebuilds what is running from Docker and GitHub. So version 1 exports nothing (D40). Finishing a Step still needs GitHub: its push is part of `jzf step finish`, and while GitHub is down the Step waits (`waiting: external (push)`, [chapter 12](12-states.md)), with its work only on the card.
+**Runtime events stay on the Pi.** When HQ sees something happen, it changes the current state and adds the event in one local transaction, so both happen or neither does. Runtime history is diagnostics: the work, its tokens and its costs are already safe in Git as work records, and HQ rebuilds what is running from Docker and GitHub. So version 1 exports nothing (D40). Finishing a Step still needs GitHub: its push is part of `hq step finish`, and while GitHub is down the Step waits (`waiting: external (push)`, [chapter 12](12-states.md)), with its work only on the card.
 
 **Limits: nothing grows forever.** Runtime events are deleted after 30 days. Heartbeats are not history and never reach the card: HQ keeps each agent's "last seen" in memory only; a heartbeat written to SQLite each second would wear the card for data that means nothing after a restart. Work records are tens per Milestone, in each product's repository, and need no limit.
 

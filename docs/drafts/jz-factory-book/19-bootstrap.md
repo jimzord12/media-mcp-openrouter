@@ -32,7 +32,7 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
   → HQ starts one container (pinned image, non-root, internet only, no Docker socket)
   → Herdr inside it starts one Claude Code agent, logged in to the owner's subscription
   → the agent edits a README in a scratch repository and commits, inside the container
-  → its `jzf` drops the commit as a bundle in the `/exchange` mailbox; HQ has the
+  → its `hq` drops the commit as a bundle in the `/exchange` mailbox; HQ has the
     Git keeper push it (the agent holds no token, D47)
   → HQ records each event in SQLite
   → the phone, polling HQ, sees "done"

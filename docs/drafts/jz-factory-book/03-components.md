@@ -2,7 +2,7 @@
 chapter: 3
 title: Components
 status: agreed in outline
-decisions: [D1, D2, D4, D17, D27, D30, D31, D32, D37, D38, D40, D44, D47, D50, D52]
+decisions: [D1, D2, D4, D17, D27, D30, D31, D32, D37, D38, D40, D44, D47, D50, D52, D63]
 updated: 2026-12-10
 ---
 
@@ -27,8 +27,8 @@ flowchart TB
       HQ["Factory HQ (host, trusted, not AI): state, guards, API, Docker control"]
       HQ -->|starts, stops, docker exec herdr| C0["🧠 Control container (Herdr: Interviewer, Architect, Manager)"]
       HQ -->|starts, stops, docker exec herdr| C2["🔨 Work container: Milestone M1 (Herdr: Team lead, Engineers)"]
-      C0 -->|jzf via /exchange mailbox| HQ
-      C2 -->|jzf via /exchange mailbox| HQ
+      C0 -->|hq via /exchange mailbox| HQ
+      C2 -->|hq via /exchange mailbox| HQ
       HQ -->|per Step, per sync| Keeper["Git keeper (trusted container): mirrors + GitHub tokens"]
       HQ --> DB[("SQLite: runtime state")]
     end
@@ -39,26 +39,28 @@ flowchart TB
 | # | Component | Lives | Responsible for |
 |---|---|---|---|
 | 1 | Software Product | Its own Git repository | The product's code, plus a `.factory/` folder: the project's choices, the engine config, the work records |
-| 2 | Factory package (npm) | On the Pi, and in the worker image | The **Playbook** (roles, flow, predefined options, prompts), the project template, the `jzf` CLI, Factory HQ, the Web App |
+| 2 | Factory package (npm) | On the Pi, and in the worker image | The **Playbook** (the flow: Phases, Steps, briefs, prompts) and the **Company Protocol** (the roles and their separations), each its own folder (D64); the golden paths; the two CLIs, `jzf` for the owner and `hq` for agents (D63); Factory HQ; the Web App |
 | 3 | Factory HQ | A trusted service on the Pi's host (systemd), never in a container | The factory's state, transitions and data; guards; the live event stream; serves the Web App; **the only part that controls Docker**: it starts and stops containers and agents when an agent asks and the rules allow (D27); keeps runtime events (D30); moves code through the Git keeper (D32, D38) |
 | 4 | Worker containers | On the Pi, from one pinned image | Two kinds (D44): one 🧠 control container per project (`<project>-control`: the Interviewer, the Architect and each batch's Manager, who also runs the Release; they never run product code), and one 🔨 work container per Milestone (the Team lead and its Engineers, who install packages and run the code). Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only ([chapter 20](20-pi-infrastructure.md)) |
 | 5 | Harness | Herdr + Claude Code inside each worker container (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
-| 6 | Git keeper | A long-running trusted container on the Pi | Each product's mirror; fetching for `jzf sync`; pushing a finished Step's exact commit, taken from a bundle, never from a workspace, with tokens no agent can read (D32, D38, D40, D47) |
+| 6 | Git keeper | A long-running trusted container on the Pi | Each product's mirror; fetching for `hq sync`; pushing a finished Step's exact commit, taken from a bundle, never from a workspace, with tokens no agent can read (D32, D38, D40, D47) |
 | 7 | Web App | Served by HQ, opened in any browser over Tailscale | Showing everything at a glance, live |
 
 How they talk:
 
-- **Agents to HQ:** the `jzf` CLI, through a **mailbox folder** (D31). `jzf` writes a request file into its container's `/exchange/out` folder; HQ notices it, checks that this container may do this, acts, and writes a reply file into `/exchange/in`, which the container can only read (D47). HQ knows who asks from which folder the request is in, not from what the request says. No network path from a container to the Pi exists.
+- **Agents to HQ:** the `hq` CLI, installed only in the worker image, through a **mailbox folder** (D31). `hq` writes a request file into its container's `/exchange/out` folder; HQ notices it, checks that this container may do this, acts, and writes a reply file into `/exchange/in`, which the container can only read (D47). HQ knows who asks from which folder the request is in, not from what the request says. No network path from a container to the Pi exists.
+- **The owner to HQ:** the `jzf` CLI, on the Pi's host only, through HQ's host socket, which checks the caller's user ([chapter 6](06-reporting-and-enforcement.md)).
+- **Two CLIs, one codebase (D63).** `jzf` and `hq` are thin entry points over one shared library and its types. `hq` does not contain the owner's commands at all, so an agent never sees `pause` or `brief approve` in its help; HQ would refuse them anyway, by where the request comes from.
 - **HQ to Herdr:** `docker exec` into the container, running `herdr` commands and reading its events. HQ never shares one container's Herdr socket with another.
 - **HQ to the Web App:** a WebSocket stream of events.
-- **Steps to Git:** `jzf step finish` commits inside the container; HQ pushes it through the Git keeper ([chapter 6](06-reporting-and-enforcement.md)).
-- **HQ from Git:** HQ rebuilds its cache of work records from Git ([chapter 5](05-state-and-durability.md)), and through the mirror (D38) whenever a container asks for `jzf sync`.
+- **Steps to Git:** `hq step finish` commits inside the container; HQ pushes it through the Git keeper ([chapter 6](06-reporting-and-enforcement.md)).
+- **HQ from Git:** HQ rebuilds its cache of work records from Git ([chapter 5](05-state-and-durability.md)), and through the mirror (D38) whenever a container asks for `hq sync`.
 
-**Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `jzf` (for example `jzf start milestone M2`, or `jzf start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps, a free login slot and the disk allow it), then creates the container or the pane. HQ makes no decision of its own. Later, HQ itself may start each Step's agent. The owner's controls (pause, resume, abandon; D50, [chapter 12](12-states.md)) sit above all of this: while a project is paused, HQ refuses every start.
+**Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `hq` (for example `hq start milestone M2`, or `hq start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps, a free login slot and the disk allow it), then creates the container or the pane. HQ makes no decision of its own. Later, HQ itself may start each Step's agent. The owner's controls (pause, resume, abandon; D50, [chapter 12](12-states.md)) sit above all of this: while a project is paused, HQ refuses every start.
 
-**How a waiting agent learns something happened (D37).** The Manager sits in its own container while a Milestone builds for hours, and an agent cannot hold a command open that long. So an agent that must wait for an event (Task Cutting done, a pull request ready for Examination, a Blocker answered, a Milestone merged) runs `jzf wait --for <event>`, which registers its interest with HQ and returns at once, and ends its turn. When that event is recorded, HQ prompts the agent's pane with it through Herdr, as it does after a usage limit (D17). HQ prompts an agent that exists; it decides nothing.
+**How a waiting agent learns something happened (D37).** The Manager sits in its own container while a Milestone builds for hours, and an agent cannot hold a command open that long. So an agent that must wait for an event (Task Cutting done, a pull request ready for Examination, a Blocker answered, a Milestone merged) runs `hq wait --for <event>`, which registers its interest with HQ and returns at once, and ends its turn. When that event is recorded, HQ prompts the agent's pane with it through Herdr, as it does after a usage limit (D17). HQ prompts an agent that exists; it decides nothing.
 
-**After a reboot or a kill, HQ restores the standing roles (D37).** HQ recreates the control container of every project with an open Phase and the work container of every open Milestone, and restarts the roles that stand between Steps (the Manager, a Team lead, the Interviewer until its Setup List is done, the Architect while Planning is open) with one fixed prompt: run `jzf status --mine`. That returns the role's resume pack, built from the work records, the Context Bank and the decision log. Like the wake after a usage limit, this is a clock-like restore, not a decision. A role's first start uses the same prompt: on a first start, `jzf status --mine` returns the role's brief and its first ready Step.
+**After a reboot or a kill, HQ restores the standing roles (D37).** HQ recreates the control container of every project with an open Phase and the work container of every open Milestone, and restarts the roles that stand between Steps (the Manager, a Team lead, the Interviewer until its Setup List is done, the Architect while Planning is open) with one fixed prompt: run `hq status --mine`. That returns the role's resume pack, built from the work records, the Context Bank and the decision log. Like the wake after a usage limit, this is a clock-like restore, not a decision. A role's first start uses the same prompt: on a first start, `hq status --mine` returns the role's brief and its first ready Step.
 
 ## Why this and not something else
 
@@ -70,7 +72,7 @@ How they talk:
 
 ## Example
 
-The Implementer for Task 3 finishes, inside Milestone M1's container. It runs `jzf step finish`, which commits and drops a request and the Step's bundle in `/exchange/out`. HQ checks it, has the Git keeper push the commit, records the event, and replies "ok". Herdr reports the pane as idle, and the Web App shows Task 3 turning green within a few seconds.
+The Implementer for Task 3 finishes, inside Milestone M1's container. It runs `hq step finish`, which commits and drops a request and the Step's bundle in `/exchange/out`. HQ checks it, has the Git keeper push the commit, records the event, and replies "ok". Herdr reports the pane as idle, and the Web App shows Task 3 turning green within a few seconds.
 
 ## For visuals
 

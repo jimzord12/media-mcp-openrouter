@@ -20,7 +20,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 - `jzf init` starts the **Interviewer** for Discovery.
 - When the owner approves the Product Brief (`jzf brief approve`, or Needs you; [chapter 8](08-lifecycle.md#brief-approval)), HQ starts the **Architect** for Planning and the **Manager** of the first **Release Batch** together. That Manager examines and approves the spec and the map, then runs the batch. No batch exists until Planning's Slicing cuts them, so it works on `plan` in the Tab `manager-1`, and from Plan Merge on in the Tab named for its batch, on `batch/<name>`.
-- Each later Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs. It refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count).
+- Each later Release Batch gets its own Manager, started by `hq next`, which the Release's last Step runs. It refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count).
 - Version 1 has no Feedback Phase, so new work enters a running project only as an owner fix request (D56).
 - The Interviewer and the Architect start their own Reviewers.
 - The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44).
@@ -46,7 +46,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own login slot. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
-**How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
+**How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `hq start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `hq start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `hq wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
 **Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1, which also tests the fallback side by side (D54):
 
@@ -69,7 +69,7 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 
 | What | Stopped or removed when |
 |---|---|
-| An Engineer's agent | One pane per Task: stopped after its last Step for that Task (an Implementer has several), or by the Team lead's `jzf stop` |
+| An Engineer's agent | One pane per Task: stopped after its last Step for that Task (an Implementer has several), or by the Team lead's `hq stop` |
 | A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
 | The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the project is finished (Next Batch finds no planned batch, [chapter 16](16-other-phases-flow.md#when-the-project-is-finished)), or when the owner abandons it (D50) |
 | The Interviewer | After the Setup List Step; Setup Verify is HQ's ([chapter 8](08-lifecycle.md)) |
@@ -111,7 +111,7 @@ reviewer:    { effort: high }
 
 ## Example
 
-M2 is ready, but M1's container is still up and the cap is one Milestone at a time. `jzf start milestone M2` is refused with "cap: 1 Milestone running". The Manager waits for M1's Merge and Cleanup and asks again. After version 1, the engines file may let the Tester run on Codex while the Implementer runs on Claude Code, so the code and its blind tests do not share a blind spot.
+M2 is ready, but M1's container is still up and the cap is one Milestone at a time. `hq start milestone M2` is refused with "cap: 1 Milestone running". The Manager waits for M1's Merge and Cleanup and asks again. After version 1, the engines file may let the Tester run on Codex while the Implementer runs on Claude Code, so the code and its blind tests do not share a blind spot.
 
 ## For visuals
 

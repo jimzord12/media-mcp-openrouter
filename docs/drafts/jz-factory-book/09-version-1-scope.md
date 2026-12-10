@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56, D57, D62]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56, D57, D62, D64]
 updated: 2026-12-10
 ---
 
@@ -45,10 +45,11 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | Idea | Why it waits | What we know already |
 |---|---|---|
 | Other playbooks, to experiment with | One Playbook must work first | The Playbook is its own folder in the factory's repository, so a second one can sit beside it and a project can name which it runs |
-| **Feedback Phase** ✂️ | Version 1's finish line is "deployed"; iterating on a live app is version 1.1 | Demo comments and changed Product Question answers become Work Requests; "Start next batch" in Needs you; `jzf next` starts the Interviewer for a short Discovery, then the Architect amends the spec, then a new batch's Manager examines the change; an "Interviewer is waiting" notice with the attach command |
-| **Rollback** ✂️ (back with real users) | With no users, rolling forward (a fix Milestone, then the Release again) costs nothing | Vercel instant rollback (it stops promoting new production deploys until undone), Neon point-in-time restore for damaged data, `jzf deploy rollback`, a Pre-launch check that every migration since the last tag only adds |
+| Other protocols, to experiment with | One Company Protocol must work first | The protocol is its own folder beside the playbooks (D64); a playbook names the protocol it runs on; HQ, not the protocol, enforces the safety guarantees, so a swapped protocol cannot remove them |
+| **Feedback Phase** ✂️ | Version 1's finish line is "deployed"; iterating on a live app is version 1.1 | Demo comments and changed Product Question answers become Work Requests; "Start next batch" in Needs you; `hq next` starts the Interviewer for a short Discovery, then the Architect amends the spec, then a new batch's Manager examines the change; an "Interviewer is waiting" notice with the attach command |
+| **Rollback** ✂️ (back with real users) | With no users, rolling forward (a fix Milestone, then the Release again) costs nothing | Vercel instant rollback (it stops promoting new production deploys until undone), Neon point-in-time restore for damaged data, `hq deploy rollback`, a Pre-launch check that every migration since the last tag only adds |
 | **Reflect** Phase before Release | The owner placed it in 1.1. It needs a working loop to reflect on, and is the biggest token cost | Fresh-context agents compare the owner's wish, the plan and what was built; open the app and judge it like a user with an empty head; findings may send work back to Delivery or Planning. Inspired by the owner's habit: "open the front end and show me", with comments 90% of the time |
-| Ask first mode (Product Questions that wait, Deploy Approval) and the budget-cap guard ✂️ (D42) | The Init Questions are all still asked and given to every agent as context; only the machinery behind these two waits | Ask first: Product Questions wait for the owner, the owner approves each production deploy. The guard: `jzf step start` refuses new Steps at the cap, except the Manager's Blocker and decision Steps |
+| Ask first mode (Product Questions that wait, Deploy Approval) and the budget-cap guard ✂️ (D42) | The Init Questions are all still asked and given to every agent as context; only the machinery behind these two waits | Ask first: Product Questions wait for the owner, the owner approves each production deploy. The guard: `hq step start` refuses new Steps at the cap, except the Manager's Blocker and decision Steps |
 | Third question mode: **Notify and wait** | Two modes are enough to learn from | Pushover notification, wait N minutes (for example 20), then take the default |
 | Reverting a default when a later answer differs | In version 1 a later answer is a note, or an owner fix request (D56) | Automatic revert of the changes tied to the default |
 | The other two Task Ways: Test First alone, and Build then Test ✂️ | Version 1 runs Contract First on every Task, the strictest Way | The Team lead chose a Way per Task by risk, and Task Examination checked that the Way fit the risk |
@@ -74,7 +75,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
-| **Discovery from the phone in a Claude Code cloud session** ✂️ (D23; the first item back if the phone terminal proves painful) | It needs a detached mode of `jzf` (building the context pack and applying the guards without HQ), a hand-over command to the Pi, HQ pulling from Git, and a way to install the package in the cloud session; 3 to 5 days | The owner granted it as an exception on 9 December 2026 and accepted losing it the same day |
+| **Discovery from the phone in a Claude Code cloud session** ✂️ (D23; the first item back if the phone terminal proves painful) | It needs a detached mode of `hq` (building the context pack and applying the guards without HQ), a hand-over command to the Pi, HQ pulling from Git, and a way to install the package in the cloud session; 3 to 5 days | The owner granted it as an exception on 9 December 2026 and accepted losing it the same day |
 | Answering Interview Rounds from Needs you: a card per Round with structured options and a free-text box, so the sitting can happen on a walk without a terminal | Raised in design review 5; worth doing if the phone terminal proves painful (spike S5). It needs no detached mode and no cloud session | HQ already records owner answers and wakes agents (D37); about 2 to 3 days in slice 6 |
 | Discovery in the Claude chat app (not Claude Code), through HQ as a remote MCP connector or a manual hand-off | A cloud session already gives the phone experience; a remote connector would expose HQ to the internet | About 1 to 2 weeks for the connector, with OAuth |
 
@@ -99,7 +100,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | The ops log: runtime events exported to a private GitHub repository every 15 minutes, with alarms, daily summaries and a project registry ✂️ | It protected only diagnostics against a dead card | One local transaction per event, an exporter appending unsent rows to `ops/YYYY-MM.jsonl`, one commit per batch, unique IDs; alarms at 1 hour and 24 hours or 10,000 events; about 20 MB a year |
 | Cloud sync of the cache (Turso or another) | Nothing needs it yet | libSQL keeps the door open |
 | Dynamic admission: free memory, memory pressure and temperature, with a queue ✂️ | Static caps sized to fit 8 GB never reach those limits | The blueprint's thresholds: a reserve of 1.5 GiB, a warning near 75 °C, a pause near 80 °C |
-| GitHub Actions, notifications and event export in slice 0's tracer bullet ✂️ | None is a risk that could change the architecture | CI comes with slice 1 (the template's CI) and slice 5 (`jzf ci run`), notifications with slice 3b; event export is the ops-log row above |
+| GitHub Actions, notifications and event export in slice 0's tracer bullet ✂️ | None is a risk that could change the architecture | CI comes with slice 1 (the template's CI) and slice 5 (`hq ci run`), notifications with slice 3b; event export is the ops-log row above |
 
 #### Web App and notifications
 
@@ -121,7 +122,7 @@ Mechanisms replaced by simpler ones; kept here so they are not designed twice. E
 | A file watcher (`inotify`) and a 30-second sweep for the mailbox ✂️ | A one-second poll, which cannot miss an event | `inotify` works through native bind mounts; watchers can miss events, hence the sweep |
 | A pusher container started per push ✂️ | One Git keeper, with one credential path | A per-push pusher with a read-only workspace, a fresh repository and an exact commit (D32) |
 | `jzf step checkpoint` ✂️ | Small Steps, which need no mid-Step push | It pushed work mid-Step the same way as `finish` |
-| Engine hooks (each tool call) as a source for HQ ✂️ | Herdr, Docker, `jzf` and the transcript | Observed per tool call |
+| Engine hooks (each tool call) as a source for HQ ✂️ | Herdr, Docker, `hq` and the transcript | Observed per tool call |
 | The machine Cut Check and Map Check ✂️ | Their rules in the Examination briefs | The Task rules (count, criteria per Task, a proof per criterion) and the map rules (every spec section in a Milestone, size limits) |
 | The Implementer's Tidy Pass ✂️ | The Reviewer's check | It replaced the Polisher (D18); tidying catches few defects |
 | Stopping a container that waits on the owner for more than 12 hours ✂️ | Nothing: not needed at one Milestone at a time | It would be recreated on the answer by the standing-role restore (D37) |

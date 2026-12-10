@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57, D60, D61, D62]
+decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57, D60, D61, D62, D63, D64]
 updated: 2026-12-10
 ---
 
@@ -61,7 +61,21 @@ flowchart LR
 - **Each project records its golden path and version** in `.factory/project.yaml` (for example `golden_path: next-hono@1.2.0`), so a template update never changes an existing product silently.
 - **A command contract.** Every template provides the same named scripts (`check`, `test`, `test:e2e`, `build`), and the Playbook's Steps call those names, never a tool such as Vitest directly.
 
-The factory's repository is one monorepo (HQ, `jzf`, the Playbook, the Web App, the worker images, the golden paths), so agents find everything in one place. Each product is still its own repository.
+The factory's repository is one monorepo, so agents find everything in one place. Each product is still its own repository.
+
+```
+jz-factory/
+├── hq/                  ← Factory HQ
+├── cli/                 ← one shared library, two entry points: jzf (owner), hq (agents) (D63)
+├── protocols/company/   ← the Company Protocol: roles, what each may do, separations (D64)
+├── playbooks/default/   ← the Playbook: Phases, Steps, briefs, prompts; names its protocol (D64)
+├── web-app/
+├── images/              ← the worker images
+└── golden-paths/
+    └── next-hono/       ← template, Provider Notes, tests, CI, Release target; own version (D62)
+```
+
+**The protocol and the playbook are separate folders (D64),** so either can be swapped to experiment. The protocol is who is who and the rules between them (the blind Tester, the Manager examining the Team lead's work); the playbook is what they do, Step by Step. In a kitchen, the brigade versus the recipe book. A playbook names the protocol it runs on, so swapping one may need the other to match. The guarantees that keep the factory safe (only the Git keeper pushes, agents hold no secret, agents cannot change CI, the `main` guard) are enforced by HQ, not by these files, so no swapped protocol can remove them.
 
 **The locked stack.**
 
@@ -87,7 +101,7 @@ Not in version 1: email, payments, file storage, background workers, realtime, t
 
 Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, and what the walking skeleton must check.
 
-**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main`: `vercel.json` turns Git deployments off for `m/**` and `plan`, since an ignored-build step still records a canceled deployment per push, which counts against the Hobby plan's limits (to verify); CI runs only when asked (`workflow_dispatch`, which `jzf ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. The template's ignored-build step also skips a production build when a change to `main` touches only `.factory/` or docs, so the Plan Merge, which carries the spec and no code, deploys nothing. These go into the Vercel, Neon and GitHub Provider Notes.
+**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main`: `vercel.json` turns Git deployments off for `m/**` and `plan`, since an ignored-build step still records a canceled deployment per push, which counts against the Hobby plan's limits (to verify); CI runs only when asked (`workflow_dispatch`, which `hq ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. The template's ignored-build step also skips a production build when a change to `main` touches only `.factory/` or docs, so the Plan Merge, which carries the spec and no code, deploys nothing. These go into the Vercel, Neon and GitHub Provider Notes.
 
 **Signing in during tests.** Sign-in is social only (D10), and no agent or CI job can pass a real GitHub or Google login. So the template compiles a test-only sign-in, with a fake provider API, into non-production builds only, for local runs, CI and Proof Walks. The production smoke checks the public pages, health with the database, and that the sign-in redirect starts with the right callback; the owner checks the real sign-in at the demo. A small addition to the template, accepted because no signed-in feature could be proven otherwise.
 

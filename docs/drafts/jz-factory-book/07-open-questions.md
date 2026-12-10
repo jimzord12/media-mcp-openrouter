@@ -18,7 +18,7 @@ None open. The last four became D53 to D56, and the Golden Example D57 ([decisio
 
 ## Next: the testing design session
 
-The owner's call (10 December 2026): testing gets a design session of its own, the next one. Testing is the strongest tool for the Vision's autonomy: every check a machine makes is time the owner does not spend. The session works as the owner's co-founder and does not reopen D1 to D61; a change testing needs goes to the owner as a decision.
+The owner's call (10 December 2026): testing gets a design session of its own, the next one. Testing is the strongest tool for the Vision's autonomy: every check a machine makes is time the owner does not spend. The session works as the owner's co-founder and does not reopen D1 to D64; a change testing needs goes to the owner as a decision.
 
 **To settle:**
 
@@ -28,7 +28,7 @@ The owner's call (10 December 2026): testing gets a design session of its own, t
 - How the Golden Example is scored (D57, D61): its feature checklist and walkthroughs, and how one run is compared with the real app.
 - Whether an agent holding the real app can play the owner in its interview, so Discovery is tested without the owner's sittings.
 - Whether any test calls a real LLM, and with which key ([spike S12](21-spikes.md)). The owner prefers a real, cheap call to heavy mocking ([owner preferences](../../OWNER-PREFERENCES.md#testing-with-real-money)).
-- Whether its scope includes the factory's own code (HQ, `jzf`, the Git keeper): the book has no test strategy for it yet.
+- Whether its scope includes the factory's own code (HQ, `jzf`, `hq`, the Git keeper): the book has no test strategy for it yet.
 
 **Already decided** (do not reopen without the owner):
 
@@ -62,7 +62,7 @@ The owner's call (10 December 2026): testing gets a design session of its own, t
 |---|---|
 | Bootstrap step 1 | The factory's repository: its name, and creating it (the only item needed before the bootstrap, [chapter 19](19-bootstrap.md)) |
 | Bootstrap step 3 | The Pirates protocol in detail (First Mate, succession, Captains, Programs), learned from the owner's workspace and a First Mate, and how it is set up in the factory's repository |
-| Slice 2 | The `jzf` command names and arguments, and the event format, in detail; the channels themselves are fixed in [chapter 6](06-reporting-and-enforcement.md) |
+| Slice 2 | The `jzf` and `hq` command names and arguments, and the event format, in detail; the channels themselves are fixed in [chapter 6](06-reporting-and-enforcement.md) |
 | Before slice 3b | Standing roles or a fresh agent per Step (D41): spike S7 in [chapter 21](21-spikes.md) |
 | Slice 5 | Cheaper models for some roles: Sonnet for the Implementer, Tester and Referee would stretch the weekly allowance, the roadmap's binding constraint ([chapter 18](18-roadmap.md)). Decide with slice 5's measured usage per Milestone |
 | Slice 5 | The numbers in the Task rules and the map's size limits (in the Examination briefs) |

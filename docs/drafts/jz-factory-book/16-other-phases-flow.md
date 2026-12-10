@@ -34,7 +34,7 @@ Interview Rounds make a long sitting safe: a crash loses one topic, and the owne
 | Stage | Steps | Catches |
 |---|---|---|
 | **Spec** | 🤖 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🤖 Spec Review, per Round (a fresh Reviewer the Architect starts) → 🤖 Spec Fixes → 🤖 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
-| **Slicing** | 🤖 Release Batch and Milestone Map Writing (walking skeleton first) → 🤖 Map Review, per Round (a fresh Reviewer the Architect starts) → 🤖 Map Fixes → 🤖 Map Examination and approval (Manager; its brief holds the map rules: every spec section belongs to a Milestone, size limits) → 🤖 Plan Merge (Manager: `jzf pr merge` of `plan` into `main`; HQ then creates `batch/<name>` from `main`) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
+| **Slicing** | 🤖 Release Batch and Milestone Map Writing (walking skeleton first) → 🤖 Map Review, per Round (a fresh Reviewer the Architect starts) → 🤖 Map Fixes → 🤖 Map Examination and approval (Manager; its brief holds the map rules: every spec section belongs to a Milestone, size limits) → 🤖 Plan Merge (Manager: `hq pr merge` of `plan` into `main`; HQ then creates `batch/<name>` from `main`) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
 
 Each Planning review and examination loop ends by the rules of [chapter 12](12-states.md) (D58): the Rigor Round limit, then an Open Findings Decision; an examination rejects by naming the Step to rerun.
 
@@ -46,9 +46,9 @@ The Release has no Team lead and no work container: its agent Steps (Pre-launch 
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Readiness** | ⚙️ Release Candidate (every Milestone merged; HQ runs `jzf ci run` on the batch branch's head, and a red result creates a fix Milestone) → 🤖 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Ask first mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
+| **Readiness** | ⚙️ Release Candidate (every Milestone merged; HQ runs `hq ci run` on the batch branch's head, and a red result creates a fix Milestone) → 🤖 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Ask first mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🤖 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
-| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; with the batch's measurement record (below), the Git keeper commits it onto the next batch's branch ([chapter 6](06-reporting-and-enforcement.md)) → 🤖 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned; after the walking skeleton only, it first waits up to 24 hours for the owner's Looks good or Something's wrong, D56) | |
+| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; with the batch's measurement record (below), the Git keeper commits it onto the next batch's branch ([chapter 6](06-reporting-and-enforcement.md)) → 🤖 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `hq next` starts the next planned batch's Manager, if one is planned; after the walking skeleton only, it first waits up to 24 hours for the owner's Looks good or Something's wrong, D56) | |
 
 **The measurement record.** The Vision's measure is the owner's time, and runtime events are deleted after 30 days. So the Release Report commits, as a work record, one measurement per batch: calendar time, weekly allowance used, cost, and every owner touch (each Blocker, answer, swipe and setup item, with when it opened and when it was answered; each SSH attach and how long it lasted). The benchmark (the Golden Example and the two apps, [chapter 9](09-version-1-scope.md)) is built from these.
 
@@ -61,8 +61,8 @@ Not in version 1: version 1 ends at a deployed app. Demo comments are notes the 
 **Owner fix request (D56).** The one way back from the demo:
 
 - **Where:** a **Something's wrong** button in Needs you and on the "it's live" Pushover, with a text box.
-- **Who acts:** the Manager of the latest released batch waits for it (`jzf wait --for owner-request`) and turns it into a fix Milestone, the same path as roll forward:
-  - it writes the fix Milestone's entry in the Milestone Map, with its criteria (through `jzf start architect --change` if it touches the spec);
+- **Who acts:** the Manager of the latest released batch waits for it (`hq wait --for owner-request`) and turns it into a fix Milestone, the same path as roll forward:
+  - it writes the fix Milestone's entry in the Milestone Map, with its criteria (through `hq start architect --change` if it touches the spec);
   - the fix runs in that batch, and the Release runs again from Readiness;
   - Next Batch waits until that fix Release ends.
 - **When a Manager stops:** after its Next Batch Step, unless a fix is open; the next batch's Manager takes fix requests from then on.

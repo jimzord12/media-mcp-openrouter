@@ -27,9 +27,9 @@ stateDiagram-v2
     [*] --> pending
     pending --> ready: its inputs exist
     pending --> skipped: not needed on this path (reason)
-    ready --> running: jzf step start
-    running --> done: jzf step finish (commit pushed)
-    running --> waiting: jzf step wait (the owner), the engine's usage window, the owner, or an external system
+    ready --> running: hq step start
+    running --> done: hq step finish (commit pushed)
+    running --> waiting: hq step wait (the owner), the engine's usage window, the owner, or an external system
     waiting --> running: answered, window reset, or system back
     running --> failed: gave up, or a check failed
     running --> ready: crash, reboot or out of memory, run again from the last commit (attempt + 1, at most 2)
@@ -54,20 +54,20 @@ stateDiagram-v2
 
 Agents decide who works; HQ keeps the count.
 
-- **An outcome, not just "done".** `jzf step finish --outcome <value>` names how the Step ended. Each Step's allowed values are in its Playbook brief, for example:
+- **An outcome, not just "done".** `hq step finish --outcome <value>` names how the Step ended. Each Step's allowed values are in its Playbook brief, for example:
   - Refereeing: `green`, or `red-implementer` / `red-tester` (the side that must fix);
   - a review (Brief, Spec, Map or Milestone Review): `clean` or `findings`;
   - an examination (Task, Contract, Spec, Map, the final Examination): `approve` or `reject <step>`, naming the Step to run again;
   - Full Verification (HQ's own Step, from CI's result): `green` or `red`.
-- **HQ derives the next instance.** The Playbook is a graph of Steps with their inputs. When a Step finishes, HQ creates the next instance the graph and the outcome name (a Refereeing Fixes for the named side, then Refereeing Round n+1; a Review Fixes; a new Spec Review Round), and records `step.ready`. `jzf step finish` returns that next Step as "what comes next".
-- **Agents still start it (D2).** The Team lead, or the role the graph names, is prompted through its `jzf wait --for step.ready` and starts the agent; HQ starts no agent on its own.
+- **HQ derives the next instance.** The Playbook is a graph of Steps with their inputs. When a Step finishes, HQ creates the next instance the graph and the outcome name (a Refereeing Fixes for the named side, then Refereeing Round n+1; a Review Fixes; a new Spec Review Round), and records `step.ready`. `hq step finish` returns that next Step as "what comes next".
+- **Agents still start it (D2).** The Team lead, or the role the graph names, is prompted through its `hq wait --for step.ready` and starts the agent; HQ starts no agent on its own.
 - **HQ counts the loops.** Every repeating loop has a limit, and HQ, not an agent, marks the Step `failed` when the count reaches it:
   - Refereeing: 3 red Rounds.
   - Every review and examination loop (Brief, Spec and Map Review, Task, Contract, Spec, Map and the final Examination, a red Full Verification): the Round limit the Rigor answer set (1, 2 or 3, [chapter 8](08-lifecycle.md)).
   - At a review or examination limit, the deciding role takes an Open Findings Decision: the Interviewer for the Brief Review; the Architect for its own reviews, examined by the Manager; the Manager in Delivery and for Planning's examinations.
   - Examination rejections count only toward this Round limit, not toward the stuck rule.
-- **Escalating.** A Team lead that cannot decide runs `jzf escalate <step> --why <one line>`. HQ records it and prompts the Manager, who waits for escalations with `jzf wait --for escalation`. The Manager's answer is a decision work record and an outcome on the escalated Step.
-- **Failing or skipping by hand.** `jzf step fail <step> --why` and `jzf step skip <step> --why` are for the role that owns the Step; HQ records `step.failed` or `step.skipped` with the reason.
+- **Escalating.** A Team lead that cannot decide runs `hq escalate <step> --why <one line>`. HQ records it and prompts the Manager, who waits for escalations with `hq wait --for escalation`. The Manager's answer is a decision work record and an outcome on the escalated Step.
+- **Failing or skipping by hand.** `hq step fail <step> --why` and `hq step skip <step> --why` are for the role that owns the Step; HQ records `step.failed` or `step.skipped` with the reason.
 - **Reports between agents.** An Engineer's report to its Team lead is a file in the Step's own commit, under `.factory/reports/<step-instance>.md`, so the Team lead reads it from Git, not from a pane.
 
 ### When a Step fails
@@ -76,7 +76,7 @@ Agents decide who works; HQ keeps the count.
 
 1. **A crash, reboot or out-of-memory kill** reruns the Step, at most twice. An out-of-memory kill ends the Step's attempt whether or not the container exits. A second one makes it `failed (resource)`.
 2. **A Task's first loop failure:** the Team lead decides: one retry cycle for the Task, a different cut, or escalate.
-3. **Its second:** the Manager decides, without the Team lead deciding again: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `jzf start architect --change <ref>`; the Architect amends the spec in the control container, and the Manager examines the change.
+3. **Its second:** the Manager decides, without the Team lead deciding again: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `hq start architect --change <ref>`; the Architect amends the spec in the control container, and the Manager examines the change.
 4. **Its third, or the Manager's attempt failing again:** the run is stuck (below).
 5. **Only a choice that changes the product reaches the owner,** as a Blocker. A spec change that touches the approved Product Brief is always such a choice.
 
@@ -91,7 +91,7 @@ Each choice is a decision work record.
 
 HQ also removes stopped containers and unused images on its own, so a full disk is rarer.
 
-**Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **slow** when it runs far past its usual time. The watchdog acts on flags ([chapter 6](06-reporting-and-enforcement.md)); the Step keeps its state.
+**Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `hq step finish`, or **slow** when it runs far past its usual time. The watchdog acts on flags ([chapter 6](06-reporting-and-enforcement.md)); the Step keeps its state.
 
 ### Waiting
 
@@ -114,19 +114,19 @@ HQ also removes stopped containers and unused images on its own, so a full disk 
 | failed | `resource` | A second out-of-memory kill | A decision on the ladder |
 | failed | `workflow change` | GitHub refused a push that changes `.github/workflows/` (D48) | A decision: workflows change only through the template |
 
-**A push still pending.** A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper with backoff (from 30 seconds up to every 10 minutes), and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card. Its successors stay `pending`, since their context packs read from the mirror, which lacks that commit, so the Milestone waits for the push. Other outside requests during the outage (`pr merge`, `ci run`, `sync`) wait as `external` too.
+**A push still pending.** A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `hq step finish` returns "accepted, pending push", HQ retries the Git keeper with backoff (from 30 seconds up to every 10 minutes), and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card. Its successors stay `pending`, since their context packs read from the mirror, which lacks that commit, so the Milestone waits for the push. Other outside requests during the outage (`pr merge`, `ci run`, `sync`) wait as `external` too.
 
-**Waiting for the owner's answer.** A Step that needs the owner's answer (Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
+**Waiting for the owner's answer.** A Step that needs the owner's answer (Brief Approval, a Blocker) runs `hq step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
 
 **A live sitting is different.** In an Interview Round the owner types into the pane, so the answer never passes through HQ:
 
 - The Round is one running Step for the whole conversation.
 - While HQ sees the owner attached to that container's Herdr, the Stop hook lets each question end the agent's turn, and the watchdog leaves the pane alone.
-- When the owner detaches, or is quiet for 15 minutes, the Interviewer runs `jzf step wait owner`, and HQ sends the "Interviewer is waiting" Pushover; the owner's next attach is the answer that wakes it.
+- When the owner detaches, or is quiet for 15 minutes, the Interviewer runs `hq step wait owner`, and HQ sends the "Interviewer is waiting" Pushover; the owner's next attach is the answer that wakes it.
 
 **Conditions only the owner can fix (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
 
-**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot. Event prompts (`jzf wait --for`) that come due during a limit are queued per pane and delivered after the reset wake, idle standing roles included, so no prompt lands on a limit screen.
+**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot. Event prompts (`hq wait --for`) that come due during a limit are queued per pane and delivered after the reset wake, idle standing roles included, so no prompt lands on a limit screen.
 
 Three cautions:
 
@@ -141,7 +141,7 @@ Three cautions:
 The owner can hold the factory at any time, from SSH or the Pulse view:
 
 - **`jzf pause [project]`:** HQ refuses every new Step start, which waits as `waiting: owner (paused)`; running Steps finish their turn. `--now` stops them too: every Step is safe to run again. Typical use: keeping the rest of the week's allowance for the owner's own work.
-- **`jzf resume [project]`:** the same wake as after a usage limit. HQ records each start it refused while paused, with the pane that asked, and prompts those panes to ask again; if `--now` stopped the standing roles, resume runs their restore (`jzf status --mine`).
+- **`jzf resume [project]`:** the same wake as after a usage limit. HQ records each start it refused while paused, with the pane that asked, and prompts those panes to ask again; if `--now` stopped the standing roles, resume runs their restore (`hq status --mine`).
 - **A quiet schedule** (optional, in HQ's settings), for example "paused Saturday and Sunday", applied as a pause and a resume at set times.
 - **`jzf abandon <batch|project>`:** records the owner's decision, stops the batch's or project's containers, frees their login slots, and keeps every branch and record on GitHub. Abandoning the active project lets another start (D51).
 
@@ -151,21 +151,21 @@ The owner can hold the factory at any time, from SSH or the Pulse view:
 
 - HQ never edits a state. Each change is an event, and the state is what the events add up to.
 - The events come in the two kinds of [chapter 5](05-state-and-durability.md):
-  - **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `jzf`).
+  - **Work records**, committed with the work in the product's repository: `step.started`, `step.finished` with its commit, tokens and cost, `step.failed`, `step.skipped` (the last two by the role that decides them, through `hq`).
   - **Runtime events**, in HQ's SQLite: `step.ready`, `step.waiting` with its reason and expected end, `step.resumed`.
 - `step.started` is kept in HQ's SQLite until the Step finishes, then committed in the finish commit with the rest, so a start costs no push.
 - Ready is also derived: a Step whose inputs exist is ready.
 
 **Guards.** HQ refuses a transition that does not fit:
 
-- `jzf step start` only on a ready Step.
-- `jzf step finish` only on a running one, with a commit on the branch HQ assigned to that Tab (its worktree); HQ then pushes it (D32).
-- `jzf start milestone` only once `jzf setup verify` has passed; a later pass is an event the Manager can wait for.
+- `hq step start` only on a ready Step.
+- `hq step finish` only on a running one, with a commit on the branch HQ assigned to that Tab (its worktree); HQ then pushes it (D32).
+- `hq start milestone` only once `jzf setup verify` has passed; a later pass is an event the Manager can wait for.
 
 **After a crash or reboot.** HQ rebuilds the work records from Git, and reconciles its SQLite with what Docker and GitHub report ([chapter 5](05-state-and-durability.md)); any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
 
 - **The workspace survives a reboot.** A container's start script clones from the mirror only into an empty workspace; otherwise it fetches. Bundles not yet pushed stay in `out/` and are retried.
-- **A rerun starts clean.** `jzf step start` for attempt 2 or more resets that Tab's worktree to the Step's base commit, so half-done work from the crashed attempt is not committed.
+- **A rerun starts clean.** `hq step start` for attempt 2 or more resets that Tab's worktree to the Step's base commit, so half-done work from the crashed attempt is not committed.
 - **Engineers are not standing roles.** The Team lead's resume pack lists the Steps that are ready again, and the Team lead restarts their Engineers.
 
 **Still to prove** on the real machine, in [chapter 21](21-spikes.md): S7 (standing roles), S8 (Herdr resume), S16 (a real usage limit).

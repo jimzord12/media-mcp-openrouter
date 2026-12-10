@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57, D58, D59, D60, D61]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57, D58, D59, D60, D61, D63]
 updated: 2026-12-10
 ---
 
@@ -62,7 +62,7 @@ Ways to shorten it:
 
 ### Slice 0: tracer bullet through the Pi infrastructure
 
-- Builds: an HQ stub, the worker image, the firewall, two login slots (one per kind of container) and the headless-token path, for S1 (D54), a stub `jzf step finish` that hands a bundle to the Git keeper ([chapter 19](19-bootstrap.md)).
+- Builds: an HQ stub, the worker image, the firewall, two login slots (one per kind of container) and the headless-token path, for S1 (D54), a stub `hq step finish` that hands a bundle to the Git keeper ([chapter 19](19-bootstrap.md)).
 - Riskiest part: logins and first-run dialogs in a container (S1, S13); Herdr through `docker exec` (S2).
 
 ### Slice 1: golden-path template and `jzf init`
@@ -90,6 +90,7 @@ Ways to shorten it:
 
 - Builds:
   - the event format; work records in Git and their cache; HQ's runtime SQLite (D30);
+  - the two CLIs over one shared library (D63): `hq` for agents, through the mailbox, and `jzf` for the owner, through the host socket;
   - the mailbox with `out/` and `in/`, read as hostile input (D31, D47);
   - the Git keeper with mirrors, bundles and fast-forward pushes on `plan`, `batch/<name>` and `m/<id>` (D38, D47);
   - the `main` guard: no push to `main`, and a check of `main` after every push or merge (D53);
@@ -99,7 +100,7 @@ Ways to shorten it:
   - the host commands' Unix socket;
   - `jzf init` steps 3 to 5 ([chapter 8](08-lifecycle.md#what-jzf-init-does-in-order)): HQ's token for the repository, the mirror, the `main` guard's baseline.
   - D58 and D59 add about 2 to 3 days, inside the slice's ranges.
-- Requests: `jzf step start`, `finish --outcome`, `step fail`, `step skip`, `wait`, `jzf sync`, `jzf finding`, `jzf status`.
+- Requests: `hq step start`, `finish --outcome`, `step fail`, `step skip`, `wait`, `hq sync`, `hq finding`, `jzf status`.
 - Demo detail: `jzf status` shows the right state after killing HQ and restarting it; a request made while HQ is down is answered after the restart, once.
 - Riskiest part: `step finish` happening exactly once (commit, bundle, push, record, reply) across HQ crashes and GitHub outages; the mailbox under attack (S14).
 
@@ -111,7 +112,7 @@ Ways to shorten it:
   - admission with caps, one active project (D51), memory limits and firewall checks;
   - HQ pruning stopped containers and old images;
   - Herdr through `docker exec`; observed states and the watchdog.
-- Requests: `jzf start milestone`, `jzf start engineer`, `jzf stop`, `jzf doctor`.
+- Requests: `hq start milestone`, `hq start engineer`, `hq stop`, `jzf doctor`.
 - Riskiest part: reading idle, blocked and dialog states from a terminal screen; memory caps that hold (measured in slice 0 by S15 and S17).
 
 ### Slice 3b: keeping going without the owner (D37)
@@ -124,7 +125,7 @@ Ways to shorten it:
   - the owner's controls: pause, resume, a quiet schedule and abandon (D50, about 1 to 2 days);
   - token-expiry warnings and `jzf away` (half a day); the dead-man check (an hour); `jzf upgrade` (D52, about 1 day).
 - Also builds: escalation to the Manager; event prompts queued during a usage limit; resume prompting the panes whose starts were refused; a rerun resetting its worktree.
-- Requests: `jzf wait --for`, `jzf status --mine`, `jzf start architect --change`, `jzf escalate`.
+- Requests: `hq wait --for`, `hq status --mine`, `hq start architect --change`, `hq escalate`.
 - Demo detail: the Pi is rebooted mid-Milestone and the Manager and Team lead carry on from their records; a real usage limit pauses and wakes them; a firewall rule removed by hand produces one "stuck" Pushover.
 - Riskiest part: a wake prompt landing in a dialog or a menu (S16); restoring a role that was mid-question. S7 itself costs about 1 WA.
 
@@ -148,14 +149,14 @@ Ways to shorten it:
 - Tunes on: the Golden Example's spec, written from the real app.
 
 - Builds: Delivery's roles; [chapter 15](15-delivery-flow.md)'s Steps with Contract First; context packs from the mirror; pinned skills; finding records; Full Verification's change list (D48).
-- Requests: `jzf ci run`, `ci wait`, `jzf pr open`, `pr merge`.
+- Requests: `hq ci run`, `ci wait`, `hq pr open`, `pr merge`.
 - Riskiest part: the Playbook converging unattended. Each tuning run of a Milestone costs about 0.3 to 0.6 WA, and 8 to 15 runs are plausible.
 
 ### Slice 6: Discovery and Planning
 
 - Builds: the Interviewer, Interview Rounds bounded by the golden path's provider slots, the Brief, the Setup List and its verification, the Architect, the spec and the map with their reviews.
 - Also builds: Brief Approval reaching HQ; the live sitting's rule for the Stop hook; Setup Verify as HQ's Step.
-- Requests: `jzf brief approve`, `jzf start reviewer`, `jzf blocker`, `jzf default`, `jzf secret set`, `secret check`, `jzf setup verify`.
+- Requests: `jzf brief approve`, `hq start reviewer`, `hq blocker`, `hq default`, `jzf secret set`, `secret check`, `jzf setup verify`.
 - Riskiest part: a spec good enough for unattended Delivery; every Discovery test costs the owner a real 30 to 60 minute sitting.
 
 ### Slice 7: Release and Friction Triage
@@ -163,7 +164,7 @@ Ways to shorten it:
 - Runs: the Golden Example end to end, from `jzf init` and its vague idea to deployed, then scores it. Its rough edges are fixed here, so the two apps meet a smoother factory.
 - Builds: the Manager's Release (D44); the Review stack (D43); the batch's measurement record; the owner fix request and the walking skeleton's 24-hour wait (D56, about 1 to 2 days).
 - Also builds: the Release Candidate's CI run on the batch head; a finished project (its control container stopped, a `records` pull request); filing issues as HQ's own action.
-- Requests: `jzf deploy wait`, `jzf issue search`, `jzf card`, `jzf friction`, `jzf next`, `jzf wait --for owner-request`.
+- Requests: `hq deploy wait`, `hq issue search`, `hq card`, `hq friction`, `hq next`, `hq wait --for owner-request`.
 - Riskiest part: reading Vercel's deploys and logs on the Hobby plan within its short log retention; a production smoke check without the test sign-in.
 
 ### Slices 8 and 9: the two apps

@@ -21,7 +21,7 @@ The rule: **keep every Step that catches a defect; turn mechanical Steps into ma
 **Two kinds of Step:**
 
 - **Agent Step:** an agent does it, with a context pack ([chapter 14](14-know-how.md)).
-- **Machine Step:** `jzf` does it, deterministically, when an agent or HQ calls it: checks, merges, cleanup, records. It still has a state and an event, so the Web App shows it.
+- **Machine Step:** HQ does it, deterministically, when an agent asks through `hq` or its turn comes: checks, merges, cleanup, records. It still has a state and an event, so the Web App shows it.
 
 **Five Stages, not eight:**
 
@@ -32,7 +32,7 @@ flowchart LR
 
 | Stage | Steps | Kind | Run by | Catches |
 |---|---|---|---|---|
-| **Plan** | Start Check | Machine | `jzf` | Missing inputs, a dirty branch |
+| **Plan** | Start Check | Machine | HQ | Missing inputs, a dirty branch |
 | | Milestone Study | Agent | Team lead | Misreading the spec |
 | | Task Cutting | Agent | Team lead | A wrong cut |
 | | Task Examination | Agent | Manager | A cut that breaks the Task rules (count, criteria per Task, a proof named per criterion; the rules are in its brief), or follows them but is wrong in substance: two outcomes in one Task, a proof that cannot show its criterion, a gap in the Milestone |
@@ -47,10 +47,10 @@ flowchart LR
 | **Review**, per Round | Milestone Review | Agent | Reviewer (fresh) | What the builders cannot see |
 | | Review Fixes | Agent | Implementer | |
 | | Open Findings Decision *(only at the Round limit)* | Agent | Manager | |
-| **Close** | Full Verification (on CI, for the final commit; lists the Milestone's changes to tests' setup and dependencies, D48) | Machine | `jzf` | Anything red on the final commit; a test weakened to pass |
+| **Close** | Full Verification (on CI, for the final commit; lists the Milestone's changes to tests' setup and dependencies, D48) | Machine | HQ | Anything red on the final commit; a test weakened to pass |
 | | Evidence and Pull Request | Agent | Team lead | |
 | | Examination (diff, Full Verification's CI result for the same commit, decision) | Agent | Manager | Evidence that claims more than the diff holds |
-| | Merge and Cleanup (merge, remove the worktree and branch, verify) | Machine | `jzf` | Leftovers |
+| | Merge and Cleanup (merge, remove the worktree and branch, verify) | Machine | HQ | Leftovers |
 | | Records (the Milestone report, results) | Machine | HQ from its events; the Git keeper commits them onto `batch/<name>` ([chapter 6](06-reporting-and-enforcement.md)) | |
 
 **One Task Way in version 1: Contract First (D40).** Every Task runs Contract Writing, Contract Examination, Blind Test Writing, Code Writing, Refereeing: the strictest of the three Ways, so the Team lead chooses none. The vision puts autonomy and the owner's time far above tokens and unattended time ([chapter 1](01-vision.md)), so version 1 pays the extra Steps on every Task rather than risk a wrong interface found late. Test First alone and Build then Test are on the Later list. Tasks run one after another on the Milestone's branch, in one worktree: one subscription window is the real limit, so parallel Tasks would only reach it sooner.
@@ -58,7 +58,7 @@ flowchart LR
 **Where checks run (D40).**
 
 - Unit tests, lint, typecheck and Refereeing run in the Milestone's container. Their green is a claim.
-- CI runs only two things: Full Verification on the final commit (through `jzf ci run`, every browser test included) and the Release. A CI result is observed, not claimed, because agents cannot change the workflows that produce it (D48).
+- CI runs only two things: Full Verification on the final commit (through `hq ci run`, every browser test included) and the Release. A CI result is observed, not claimed, because agents cannot change the workflows that produce it (D48).
 - The Examination reads Full Verification's CI result for the same commit instead of rerunning the proofs.
 - CI runs the commit's own test configs and scripts, so Full Verification also lists every change the Milestone made to them, every `.skip` or `.only` added, and every new or changed dependency. The Reviewer and the Examination must address each line.
 - When CI's spending limit is reached, the Step waits on the owner ([chapter 12](12-states.md)).
@@ -72,7 +72,7 @@ flowchart LR
 
 About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead of about 33.
 
-**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination) records each finding to HQ as it finds it (`jzf finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
+**Every check records what it found (D21).** Each Step whose job is to check (Task Examination, Contract Examination, Refereeing, Edge-case Search, Milestone Review, the Examination) records each finding to HQ as it finds it (`hq finding`: the check, a severity, one line), and closes with its count, **zero included**. An unrecorded result is not the same as a clean one. Later analytics then show, per check, how often it finds something and what that costs in tokens, which is what a lighter mode needs to decide which checks to keep.
 
 ### What changed
 
@@ -81,7 +81,7 @@ About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead
 | Brief Stage (Start Check, Briefing) | Start Check becomes a machine Step; the Briefing becomes the Team lead's context pack | A handover, not a check |
 | Task Examination by the Manager | Kept, with the Task rules in its brief (D20; the machine Cut Check cut by D40) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
 | After-code Test Writing (Build then Test) | On the Later list with that Way (D40) | |
-| Task Check and Commit | Part of Refereeing's finish | `jzf step finish` commits ([chapter 6](06-reporting-and-enforcement.md)) |
+| Task Check and Commit | Part of Refereeing's finish | `hq step finish` commits ([chapter 6](06-reporting-and-enforcement.md)) |
 | Milestone Tidying by the Polisher | Cut (D18, D40) | Tidying catches few defects; the Reviewer still checks the result |
 | Reviewer Briefing | The Reviewer's context pack | A handover |
 | Prove and Examine Stages | Folded into Close | One end-of-Milestone Stage |

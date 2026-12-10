@@ -124,7 +124,7 @@ A one-page primer for the rest of the book. Each term has a glossary entry; the 
 - **🔨 Work container:** one per Milestone; the roles that install packages and run the product's code and tests.
 - **Factory HQ:** a trusted program on the Pi's host, not an AI. It starts and stops containers, keeps the run's state, enforces the limits and serves the Web App.
 - **Git keeper:** a small trusted container that holds the GitHub tokens and is the only thing that pushes to GitHub.
-- **`jzf`:** the command agents and the owner use to ask HQ for things.
+- **`jzf` and `hq`:** two command-line tools that ask HQ for things. `jzf` is the owner's, on the Pi (`jzf init`, `jzf pause`). `hq` is the agents', inside containers only (`hq step finish`, `hq wait --for`).
 
 ## For visuals
 
