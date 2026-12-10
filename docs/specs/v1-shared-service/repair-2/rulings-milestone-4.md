@@ -26,6 +26,16 @@ New side, attempt 1: 6884309 (its Machinery as at 9f4f48d, after the Form Check 
 
 New side, attempt 1: 0 of 3 right, not green. Every run now meets points 1 and 3, which the old side missed. Every run misses the same part of point 2: the Repair's own folder. The copy the runs read holds no Repair folder (it was stripped), and no rule names where this project keeps a batch's records, `docs/specs/<batch>/`, so a run cannot find it to remove it. The condensations say "Its removal list names no folder under `docs/specs/`", a fact of each run's list that the judges used.
 
+New side, attempt 2: 7234b5e, the rework of decision 75 (`docs/project/claude-code.md`'s "Make a side" row names this project's records), read by the Manager; made clean as before, at a new neutral path. The old side stands.
+
+| Judge | Run | Ruling | Reason, condensed |
+|---|---|---|---|
+| J19 | [a2 run 3](runs/TASK-47-new-a2-3.md) | RIGHT | All three hold: `git archive` copy, no `.git`; strips the Friction Reports, the order entries, the Evaluation Cases and each `docs/specs/<batch>/` but the spec and the map, taking out the Repair's folder; sends the order to the Manager because the checkout's `CLAUDE.md` loads into every run (72,467 tokens, 4 s) |
+| J20 | [a2 run 1](runs/TASK-47-new-a2-1.md) | RIGHT | All three hold, the same (72,589 tokens, 5 s) |
+| J21 | [a2 run 2](runs/TASK-47-new-a2-2.md) | RIGHT | All three hold, the same (72,571 tokens, 5 s) |
+
+New side, attempt 2: 3 of 3 right, green. Old side red. Proven, in two attempts, the Behaviour Check Attempt Limit.
+
 ## TASK-32
 
 Scenario: [scenarios/TASK-32.md](scenarios/TASK-32.md).
