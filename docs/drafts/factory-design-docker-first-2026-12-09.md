@@ -316,3 +316,8 @@ Four owner decisions are open in chapter 7.
 - **Options:** A, GitHub Pro and a ruleset (about $4 a month); B, HQ alone; C, public product repositories.
 - **Chosen:** B until after the two apps, by the owner, who likes A and reconsiders it then (chapter 9's Later list).
 - **Added with B:** the Git keeper refuses pushes to `main` except Merge and Tag's merge; HQ checks after every push that `main` has not moved unexpectedly, and pauses the project with a Pushover if it has.
+
+### R4-11: the fallback for two logins (book D54, 10 December 2026)
+
+- **Options:** A, a headless subscription token; B, the Manager's mid-Milestone Steps in the work container; C, roles stopped and resumed in turn.
+- **Chosen:** A, by the owner, with spike S1 testing it alongside the two slots. If both pass, the session brings the evidence and the owner picks the default.

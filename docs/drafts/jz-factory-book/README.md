@@ -2,7 +2,7 @@
 
 A short book that designs the next JZ Software Factory: an agent-driven factory, on a Raspberry Pi, that takes a product idea to a deployed app with the owner needed only for product decisions. It says what the factory is, how it is built, and why each choice was made, so that anyone can get up to speed after weeks away, and an agent can turn it into videos, HTML pages or slides.
 
-**State (10 December 2026):** the design of version 1 is complete. Decisions D1 to D53 are settled; **3 owner decisions are open** ([chapter 7](07-open-questions.md)). Next comes the bootstrap ([chapter 19](19-bootstrap.md)), then slice 0. Nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
+**State (10 December 2026):** the design of version 1 is complete. Decisions D1 to D54 are settled; **2 owner decisions are open** ([chapter 7](07-open-questions.md)). Next comes the bootstrap ([chapter 19](19-bootstrap.md)), then slice 0. Nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
 
 **Where to start:** [chapter 1](01-vision.md), ending with "The factory in one picture" (five minutes), then [chapter 3](03-components.md). For the plan of work: [chapter 18](18-roadmap.md). A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start the bootstrap of [chapter 19](19-bootstrap.md), as my co-founder, strict about version 1's scope."
 

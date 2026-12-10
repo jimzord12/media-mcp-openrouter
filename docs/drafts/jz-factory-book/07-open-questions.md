@@ -10,20 +10,11 @@ updated: 2026-12-10
 
 > 🏭🏗️ **Both worlds**: open questions of the Factory Floor and the Shipyard.
 
-Each moves into a chapter once decided. Three need the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
+Each moves into a chapter once decided. Two need the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
 
 ## Owner decisions
 
 The IDs (R4-11 and so on) are the design-review findings that raised them.
-
-### R4-11: what if two login slots cannot stay logged in?
-
-- **Why it matters:** if spike S1 fails, "one slot, one container at a time" does not work, because the Manager examines work while the Milestone's Team lead is live.
-- **Options:**
-  - (a) Claude Code's headless subscription token, documented for unattended use: read-only, no refresh race; but long-lived, so a stolen copy is worth more. To check against the plan's terms.
-  - (b) The Manager's mid-Milestone Steps (Task Examination, Examination, Open Findings Decision) run in the work container: one slot for both.
-  - (c) Standing roles are stopped and resumed from their resume packs, so only one container runs at a time. Slower.
-- **Deadline:** before slice 3; earlier if S1 fails in slice 0.
 
 ### R5-02: can anything the owner learns after Brief approval reach the run?
 

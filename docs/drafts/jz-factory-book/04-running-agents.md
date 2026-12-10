@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D4, D27, D34, D37, D40, D44, D49, D50, D51]
+decisions: [D4, D27, D34, D37, D40, D44, D49, D50, D51, D54]
 updated: 2026-12-10
 ---
 
@@ -47,7 +47,12 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 
 **How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
-**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision ([chapter 7](07-open-questions.md)).
+**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1, which also tests the fallback side by side (D54):
+
+- **The headless token.** `claude setup-token` makes a long-lived token meant for unattended use. Both containers read the same token, and nothing refreshes, so nothing races.
+- **Where it lives.** On a RAM-only disk (tmpfs) on the host, passed to the container at start, never written to the card or a slot.
+- **If stolen.** It works until revoked, so the card-loss runbook revokes it (spike S19).
+- **Which is the default.** If both pass S1, the owner chooses with the evidence.
 
 **A slot holds the login and nothing else (D49).** Claude Code keeps more than the login in its config folder: settings whose hooks run shell commands, instructions loaded into every session, agents, commands, plugins and transcripts. A slot that carried them would let a package installed in one Milestone plant a hook that runs later in the control container, or read earlier transcripts. So:
 
