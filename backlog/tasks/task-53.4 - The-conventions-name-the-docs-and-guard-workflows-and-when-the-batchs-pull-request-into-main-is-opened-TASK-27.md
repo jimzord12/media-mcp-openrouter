@@ -3,10 +3,10 @@ id: TASK-53.4
 title: >-
   The conventions name the docs and guard workflows, and when the batch's pull
   request into main is opened (TASK-27)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-10T20:39:02Z'
-updated_date: '2026-12-10T20:47:26Z'
+updated_date: '2026-12-10T21:21:17Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-53

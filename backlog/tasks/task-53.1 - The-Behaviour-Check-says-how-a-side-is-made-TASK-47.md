@@ -1,10 +1,10 @@
 ---
 id: TASK-53.1
 title: The Behaviour Check says how a side is made (TASK-47)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-10T20:39:01Z'
-updated_date: '2026-12-10T20:45:34Z'
+updated_date: '2026-12-10T21:21:16Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-53

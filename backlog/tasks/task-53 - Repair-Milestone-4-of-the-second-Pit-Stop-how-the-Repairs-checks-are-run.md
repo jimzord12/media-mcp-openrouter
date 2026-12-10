@@ -1,9 +1,10 @@
 ---
 id: TASK-53
 title: 'Repair Milestone 4 of the second Pit Stop: how the Repair''s checks are run'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T20:38:16Z'
+updated_date: '2026-12-10T21:21:18Z'
 labels: []
 dependencies: []
 ordinal: 88000

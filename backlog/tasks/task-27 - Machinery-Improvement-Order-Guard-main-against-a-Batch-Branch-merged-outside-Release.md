@@ -3,10 +3,10 @@ id: TASK-27
 title: >-
   Machinery Improvement Order: Guard main against a Batch Branch merged outside
   Release
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:43Z'
-updated_date: '2026-12-10T19:28:19Z'
+updated_date: '2026-12-10T21:21:19Z'
 labels:
   - machinery-improvement-order
 dependencies: []
@@ -22,5 +22,5 @@ Friction Report: [docs/machinery-friction-inbox/2026-12-07-batch-branch-merged-i
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Code part delivered by Repair Milestone 2 of the second Pit Stop (TASK-51, PR #87); the Machinery part is in Repair Milestone 4, which marks this order done.
+The guard and its workflow by Repair Milestone 2 (TASK-51, PR #87); its Machinery lines by Repair Milestone 4 (TASK-53.4, PR #89). The owner's ruleset is Proven by Observation; its Friction Report is Watching.
 <!-- SECTION:NOTES:END -->

@@ -3,10 +3,10 @@ id: TASK-53.3
 title: >-
   The link check runs before each Form Check pass and its result goes in the
   brief (TASK-37)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-10T20:39:02Z'
-updated_date: '2026-12-10T20:46:58Z'
+updated_date: '2026-12-10T21:21:17Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-53

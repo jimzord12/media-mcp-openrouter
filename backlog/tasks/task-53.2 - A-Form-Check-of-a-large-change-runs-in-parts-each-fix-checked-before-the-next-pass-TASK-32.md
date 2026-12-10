@@ -3,10 +3,10 @@ id: TASK-53.2
 title: >-
   A Form Check of a large change runs in parts, each fix checked before the next
   pass (TASK-32)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-10T20:39:01Z'
-updated_date: '2026-12-10T20:46:28Z'
+updated_date: '2026-12-10T21:21:17Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-53

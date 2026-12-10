@@ -1,6 +1,6 @@
 # A Batch Branch was merged into main while Planning ran
 
-- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-27
+- **State:** Watching: Repair Milestone 2 of the second Pit Stop (TASK-51, PR #87) added the guard and its workflow, and Repair Milestone 4 (TASK-53, PR #89) its lines in the conventions. The owner's ruleset that makes the check binding is Proven by Observation: it is created once a pull request into `main` after the Release shows the check on its head commit (Manager decision 65), and that pull request settles it
 - **Written by:** Manager, Planning of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Critical, Complexity Small, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 2 of 18; the Manager recommends Schedule
