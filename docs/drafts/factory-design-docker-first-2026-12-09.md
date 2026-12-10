@@ -417,3 +417,10 @@ All fixed. New decisions from these Rounds: D58 and D59 (the session's designs),
   - `jzf`: `init`, `brief approve`, `pause`, `resume`, `abandon`, `secret set`, `setup verify`, `upgrade`, `away`, `report`, `status` (the owner's view), `doctor` (the machine check), `adopt`.
   - Machine Steps are done by HQ, asked through `hq` or when their turn comes; chapter 15's "Who" column says HQ.
   - Left as written: `jzf step checkpoint` in the "Designed, then set aside" lists, and the D23 and D31 rows, which describe the past.
+
+## The next session: consolidation and learning first (the owner's call, 10 December 2026)
+
+- **The owner's idea:** a "deep breath" session before testing: read everything again, identify the entities, their responsibilities and how they communicate, restructure the book so it teaches the factory (not how to build it; the roadmap becomes its own Part), and let the owner learn it.
+- **Session's view, accepted (A):** agreed, and testing needs the entity model first. Outputs: entity and interface catalogues, key flows as sequence diagrams, the book in teaching order, one explainer page; exit when the owner explains the system in five minutes; no new design. Pushback accepted: no motion-graphics kit now (a project, not a pause; diagrams suit learning better); its research can run separately.
+- **The owner's format, accepted (A):** each chapter written like a book that teaches (intro, hint boxes, diagrams, summary, a quiz with clickable questions and an AI-checked free-text answer, sparing coding exercises). Markdown source as an interactive web book; mdBook with mdbook-quiz and Astro Starlight tried on a pilot chapter, the owner picks by seeing. Typst PDF edition on the Later list.
+- **Prompts:** [consolidation-session-prompt.md](consolidation-session-prompt.md) (next), then [testing-design-session-prompt.md](testing-design-session-prompt.md).

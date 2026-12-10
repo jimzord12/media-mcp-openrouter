@@ -106,6 +106,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| A PDF edition of the teaching book, in Typst | The teaching book is an interactive web book first, for its quizzes | Built from the same Markdown; for reading offline and printing |
 | The Agents, Decisions and Findings-and-costs views ✂️ | Three views are enough to watch and answer; `jzf report` covers the rest | Agents: role, model, state, Step, time, tokens, Peek (the last lines of its pane). Decisions: filter chips, one row per decision, a Change button. Findings and costs: run totals, cost by Phase and role, check yield (findings per check, D21). A fifth "More" tab on the phone |
 | A richer Web App: animations, diagrams, 3D | One clear board first | The book's "For visuals" hints |
 | More kinds of notification than "needs you" and "it's live" ✂️ | Two kinds cover what the owner must act on | Outbox alarms and per-event notices were in the first design |

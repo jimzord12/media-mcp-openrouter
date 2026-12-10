@@ -16,9 +16,13 @@ Each moves into a chapter once decided. None needs the owner's choice now; they 
 
 None open. The last four became D53 to D56, and the Golden Example D57 ([decisions](decisions.md)).
 
-## Next: the testing design session
+## Next: the consolidation and learning session
 
-The owner's call (10 December 2026): testing gets a design session of its own, the next one. Testing is the strongest tool for the Vision's autonomy: every check a machine makes is time the owner does not spend. The session works as the owner's co-founder and does not reopen D1 to D64; a change testing needs goes to the owner as a decision.
+The owner's call (10 December 2026): before testing, one session takes a deep breath and rewrites this book so it **teaches** the factory, and so the owner learns it. It produces an entity catalogue, an interface catalogue and the key flows as sequence diagrams; restructures the book in teaching order, with the roadmap as its own Part that links into it; writes each chapter like a book that teaches (an intro, hint boxes, diagrams, a summary, a quiz, and coding exercises where they fit), as an interactive web book from Markdown, starting with one pilot chapter; and ends when the owner can explain the system in five minutes. It adds no new design: gaps it finds go to the testing session or the slices. Its prompt: [`../consolidation-session-prompt.md`](../consolidation-session-prompt.md).
+
+## Then: the testing design session
+
+The owner's call (10 December 2026): testing gets a design session of its own, after the consolidation session. Testing is the strongest tool for the Vision's autonomy: every check a machine makes is time the owner does not spend. The session works as the owner's co-founder and does not reopen D1 to D64; a change testing needs goes to the owner as a decision.
 
 **To settle:**
 

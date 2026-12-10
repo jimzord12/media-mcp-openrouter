@@ -1,6 +1,6 @@
 # Prompt: the testing design session
 
-Written on 10 December 2026 by the Factory design session (Docker-first), at the owner's request. The owner passes it to the Manager, who starts the session. Run it after pull request #85 is merged into `main`.
+Written on 10 December 2026 by the Factory design session (Docker-first), at the owner's request. The owner passes it to the Manager, who starts the session. Run it after the consolidation session ([its prompt](consolidation-session-prompt.md)), on the rewritten book.
 
 ```
 You are a Factory design session of the JZ Software Factory, started by the Manager at
@@ -16,7 +16,8 @@ the owner does not spend. The book has bypassed testing so far.
 ## Read first, in this order
 1. docs/drafts/jz-factory-book/README.md, then chapter 1, ending with "The factory in one
    picture".
-2. Chapter 7, section "Next: the testing design session". This is your brief. It lists:
+2. Chapter 7, section "Then: the testing design session" (or where the consolidation
+   session moved it). This is your brief. It lists:
    - what to settle;
    - what is already decided (do not reopen);
    - the inputs;

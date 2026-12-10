@@ -141,7 +141,7 @@ Ways to shorten it:
 - Chosen by the owner: [ibuiltthis](https://github.com/kulkarniankita/ibuiltthis) (D61), a small Product Hunt-like site from a YouTube build, MIT.
 - Adapted the old way, with Claude Code (about 8 to 12 hours of agent work): forked into a private repository and moved onto the golden path (Next.js, Hono, Better Auth, Neon, Vercel).
 - Hidden from the factory: its repository is outside the factory's reach, and the vague idea names neither the app nor its source, so research is unlikely to find this repository; finding similar apps is expected and fine.
-- Scored by behaviour, not by code: a feature checklist and walkthroughs (for example "sign in with GitHub, submit a product, an admin approves it, vote") run against both apps. How to score a run, and whether an agent can play the owner in its interview, is for the testing design session ([chapter 7](07-open-questions.md#next-the-testing-design-session)).
+- Scored by behaviour, not by code: a feature checklist and walkthroughs (for example "sign in with GitHub, submit a product, an admin approves it, vote") run against both apps. How to score a run, and whether an agent can play the owner in its interview, is for the testing design session ([chapter 7](07-open-questions.md#then-the-testing-design-session)).
 - Rerun after Playbook changes, it is the factory's repeatable benchmark.
 
 ### Slice 5: Playbook and Delivery
