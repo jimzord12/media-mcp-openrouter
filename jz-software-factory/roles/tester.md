@@ -11,7 +11,7 @@ The Tester works in [Build](../phases/delivery.md#build), on a Task whose Task W
 - **It writes the tests from the same input as the Implementer:** the Task Contract in Contract First, the Task's criteria in Test First.
 - **It never sees the code the Implementer writes for the Task.** It works apart from the Implementer, as [Build](../phases/delivery.md#build) says, and does not look for the code elsewhere.
 - **It shows that each test fails** in its worktree, where the Task's code does not exist.
-- **It changes test files only.**
+- **It changes test files only,** support modules among them.
 - **After a Referee Verdict of Test Side** it reworks the test from the clause that its brief says the test misread.
 
 ## What it decides
