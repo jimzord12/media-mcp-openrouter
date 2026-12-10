@@ -5,6 +5,8 @@
 - Linking Node 26 into `/usr/local/bin` (TASK-46's report): `/usr/local/bin/node` links to `/opt/node22/bin/node`, and `/opt/node22/bin` comes before `/usr/local/bin` on the PATH, so it would not win. The setup script writes the PATH line as the first line of `~/.bashrc` instead.
 - A required check in the existing `main-and-batch` ruleset for TASK-27: its admin role bypasses "always", so the check would only warn. A separate ruleset with no bypass actor makes it binding (Manager decision 59).
 - A second attempt at TASK-45's Behaviour Check (Manager decision 62).
+- `pull_request` for the guard. The guard runs on `pull_request_target` instead (Manager decision 65): GitHub's "Troubleshooting required status checks" page lists it among the events whose checks count toward required status checks, and it runs the base branch's copy of the workflow and the script, so a Batch Branch cannot edit the guard that judges it. Under `pull_request`, a pull request's own copy would run.
+- A separate exit code for "the guard could not run": a required check reads any non-zero alike, so the guard refuses with 1 and says on its second line that the check did not run.
 
 ## Traps
 
@@ -17,6 +19,10 @@
   - A `ref` added by hand is kept by the restore.
 - **This session's Bash shell still finds Node 22.** Its shell snapshot was taken before the new setup script. Prefix each command that needs Node 26 with `export PATH="/opt/nvm/versions/node/v26.15.0/bin:$PATH"`. A root `npm test` on Node 22 fails 9 tests.
 - **`docker compose up -d postgres` needs the app's secrets.** It fails without them (Friction Report of 2026-12-09). Start PostgreSQL 18 with `docker run` instead.
+- **The guard needs its tag first.** A batch pull request into `main` opened before Version Tagging fails the guard until the check is re-run after the tag is pushed. Milestone 4's Machinery sentences put that in the Release steps (plan.md).
+- **The guard first runs after Release.** Under `pull_request_target`, only `main`'s copy of the workflow runs, so the guard first runs on a pull request into `main` once the batch is released. The owner creates the ruleset (a separate one, no bypass actor, requiring `Batch Branch carries a version tag`) only once such a pull request shows the check on its head commit; earlier, every pull request into `main` would wait for a check that never reports.
+- **`ci.yml` skips Markdown-only pull requests,** so the link check has a workflow of its own, `docs.yml`, filtered to Markdown and the check's files.
+- **The version tag pattern is in two places:** `scripts/release-validate.mjs` keeps it private, so `scripts/guard-main.mjs` repeats it, and a test pins that the two are the same.
 
 ## Left out on purpose
 
