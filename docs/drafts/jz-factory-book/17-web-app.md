@@ -23,7 +23,7 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | View | Answers | Shows | Writes |
 |---|---|---|---|
 | **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today | |
-| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; a box for demo comments, kept as notes | Answers, comments |
+| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; a box for demo comments, kept as notes; and the **Review stack** below | Answers, comments, swipes |
 | **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, its state, time, tokens, commit and findings, and the **last lines of its agent's pane** | |
 
 Pulse also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
@@ -44,6 +44,16 @@ How it is drawn and delivered is open (chapter 7), for a separate design session
 ### Later (after the two apps)
 
 Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 3D, several projects at once, analytics dashboards.
+
+### The Review stack (D43)
+
+The owner does not read long reports: at the current factory's Pit Stops the answer was "yes to all". So what the owner should see but need not answer now becomes a stack of cards, reviewed when the owner likes, by swiping.
+
+- **What goes in:** Friction Triage's recommendations (chapter 11), and decisions the Manager took alone that are hard to undo. Blocking, urgent questions stay Blocker Decisions, not cards.
+- **A card** is read in 20 to 30 seconds: its kind, project and when; the problem in one line; the ⭐ recommendation; two facts (impact, how easy to undo). A tap opens a details page with the options, the reason and the evidence.
+- **Swipe right** accepts (a friction card becomes an issue HQ files; a decision is confirmed). **Swipe left** rejects (a friction card is dropped with the reason; a rejected decision becomes a Blocker the Manager must revisit).
+- **Card Groups.** A big decision is split into a few cards under one group header, with its progress ("2 of 3"), so the mind gets a boundary: one group is one subject.
+- Every swipe is recorded like any owner answer (chapter 5).
 
 ### Reaching it (D24, D33)
 

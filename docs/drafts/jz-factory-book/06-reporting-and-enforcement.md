@@ -60,7 +60,7 @@ The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting
 | `jzf ci run`, `jzf ci wait` | Full Verification, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
 | `jzf deploy wait` | Release (Deploy, Log Watch) | Watches Vercel's deploy and logs, and reports the result |
 | `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a product secret up in Vercel's API by name, never by value |
-| `jzf issue file` | Manager (Friction Triage, D16) | Searches and files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
+| `jzf issue file` | HQ, on the owner's swipe right in the Review stack (D43) | Searches and files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
 
 **Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, Pulse's cost of the day and `jzf report` (chapter 17), and the comparison with the budget cap of chapter 8, which version 1 records and shows but does not enforce (D42).
 

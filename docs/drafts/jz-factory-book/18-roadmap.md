@@ -33,7 +33,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 | 4 | **Web App v1** (Pulse, Needs you, Run map; `jzf report` for decisions and costs; Pushover; Tailscale; D40) | Slices 2 and 3's runs, watched and answered from the owner's phone | M |
 | 5 | **Playbook and Delivery** (Delivery's roles, chapter 15's Steps, context packs, pinned skills, finding records) | One Milestone of a hand-written spec, built on the template by agents, with evidence and a merged pull request | L |
 | 6 | **Discovery and Planning** (Interviewer, Interview Rounds, Brief, Setup List and verify, Architect, spec and map with reviews) | From an idea, over SSH from the phone, to an approved Milestone Map | L |
-| 7 | **Release and Friction Triage** | The template's app released through the Steps of chapter 16, rolling forward when the smoke check fails; a friction issue filed upstream | M |
+| 7 | **Release and Friction Triage** | The template's app released through the Steps of chapter 16, rolling forward when the smoke check fails; a friction card swiped right in the Review stack and filed upstream | M |
 | 8 | **Finish Line**, run by the factory | Finish Line live; friction fixed in the factory's repository | the test |
 | 9 | **CVgen Studio**, run by the factory | CVgen Studio live: **version 1 is done** | the test |
 

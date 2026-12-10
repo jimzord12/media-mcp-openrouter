@@ -9,6 +9,8 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state |
 | Workspace, Tab, Pane | Herdr's three levels. Here they live inside worker containers: the project container holds the Discovery and Planning Tabs, a Release Batch's container the Manager's, a Milestone's container its Tab; one Pane per agent |
 | Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: the project container (`<project>-plan`, for Discovery and Planning), one per Release Batch, one per Milestone and one for the Release (D27) |
+| Review stack | Swipe cards in the Web App's Needs you for what the owner should see but need not answer now: friction recommendations and hard-to-undo Manager decisions; right accepts, left rejects; a tap opens details (D43) |
+| Card Group | A few Review-stack cards under one header, splitting one big decision so it reads as one subject (D43) |
 | Login slot | A persistent volume holding one Claude Code login, logged in once by the owner; HQ mounts a free one into each new container, never one into two live containers (chapter 4) |
 | Mirror | The Git keeper's trusted bare copy of a product repository, the read-only `origin` of every container of that project (D38) |
 | Mailbox | A container's `/exchange` folder, through which `jzf` sends requests to HQ and reads its replies (D31) |

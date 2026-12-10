@@ -42,7 +42,7 @@ flowchart LR
 | Spec Sign-off and Milestone Map Sign-off by the owner | Approved by the Manager after an agent review | The user approved the Product Brief; the rest is technical |
 | Decomposition, a Phase of its own | A Stage at the end of Planning | Without an owner gate, it is one more Stage, not a hand-over |
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
-| A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
+| A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below), swiped by the owner (D43); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
 | Deploy Approval by the owner | A Team lead deploys; Deploy Approval in Strict mode is on the Later list (D42) | Version 1 runs in Autopilot |
 | Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes (cut in review Round 3, R3-05). Feedback, then monitoring, come later | Start simple |
 
@@ -52,15 +52,16 @@ flowchart LR
 flowchart LR
     A["Every agent, when its job ends"] -->|"a Friction Report"| I["Friction inbox (in the run's records)"]
     I -->|"end of each Release"| T["Manager: Friction Triage"]
-    T -->|"forward"| G["GitHub issue in the factory's repository"]
-    T -->|"drop, with a reason"| L["Logged in the run's records"]
+    T -->|"recommend"| R["Review stack: a card for the owner"]
+    R -->|"swipe right"| G["GitHub issue in the factory's repository"]
+    R -->|"swipe left, or the Manager drops it"| L["Logged in the run's records, with a reason"]
     G --> F["The factory's maintainers fix it there"]
 ```
 
 - **Who writes:** every agent (Manager, Team leads, Engineers) writes its findings to the friction inbox when its job ends, as in the first factory.
 - **When it is triaged:** once, at the end of each Release, when every Milestone's friction is in. Never mid-run.
 - **Triage:** the Manager reads each report, checks it, merges duplicates, and searches the factory's open issues first (a match gets a comment, not a new issue).
-- **Forward or drop (D16):** the Manager files the issues itself; the Release report lists what was forwarded and what was dropped, one line each.
+- **Recommend, the owner swipes (D43):** the Manager turns each report it keeps into a card in the Web App's Review stack (chapter 17), with its recommendation. A swipe right makes HQ file the issue; a swipe left drops it with a reason. Nothing is filed without the owner's swipe. Until then, cards wait; nothing in a product run waits for them.
 - **Nothing private leaves the product:** an issue describes the factory's problem in general terms, with no product code, names, data or secrets. The product repository is private; the factory's may not be.
 - **How the factory itself is built:** not with the factory. Its repository is worked on the traditional way, with structure (D36): the owner with Claude Code, Backlog.md Milestones and Tasks, Agent Skills, and the owner's own delivery system (the Pirates protocol: a long-lived First Mate renewed by succession, Captains for bigger pieces of work called Programs). That avoids the factory repairing itself with itself.
 
