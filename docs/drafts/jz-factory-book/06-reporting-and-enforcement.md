@@ -2,7 +2,7 @@
 chapter: 6
 title: Reporting and enforcement
 status: agreed
-decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48, D53, D58]
+decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48, D53, D58, D59]
 updated: 2026-12-10
 ---
 
@@ -71,12 +71,27 @@ Four sources feed HQ, near real time:
 
 | Container | Commits on | Reaches the next level by |
 |---|---|---|
-| Control, in Discovery and Planning | `plan` | Planning's last Step: `jzf pr merge` into `main`; HQ then creates `batch/<name>` from `main` |
+| Control, in Discovery and Planning | `plan` | Planning's last Step: `jzf pr merge` into `main`; HQ then creates the first `batch/<name>` from `main` |
 | Control, for a Release Batch | `batch/<name>` (the Manager's records) | Holds the merged Milestones |
 | Milestone | `m/<id>`, one Task after another in one worktree (D40) | Merge and Cleanup merges `m/<id>` into `batch/<name>` by pull request |
-| Control, in the Release | `batch/<name>` | Merge and Tag merges it into `main` |
+| Control, in the Release | `batch/<name>` | Merge and Tag merges it into `main`; `jzf next` then has HQ create the next batch's branch from `main` |
 
-The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting: external (push)`; `jzf sync` and a rebase inside the container clear it.
+The Git keeper pushes fast-forward only.
+
+**Many agents, many branches, one container (D59).** The control container holds the Interviewer, the Architect, Reviewers and the Manager at once, and Milestone merges move `batch/<name>` under the Manager. So:
+
+- **A git worktree per Tab and branch.** Each Tab works in its own worktree (`plan`, `batch/<name>`, `m/<id>`), so one agent's half-written files never meet another's commit.
+- **`finish` stages only what the Step owns:** the outputs its brief declares and its own events file, never `git add -A`.
+- **`finish` catches up first.** Before it writes the bundle, `jzf step finish` runs `jzf sync` and rebases the Step's commits onto the branch's head. Event files never conflict, since each Step instance has its own. A push the keeper still rejects as not fast-forward comes back at once, inside the agent's turn, as "rebase needed"; the Step stays `running`.
+- **`waiting: external (push)` is only for GitHub being unreachable** ([chapter 12](12-states.md)).
+
+**Records the machine Steps write.** Some records have no agent to commit them: a Milestone's Records Step, the Release Report and its measurement record, a batch's pins. The Git keeper commits these itself, and only these:
+
+- only files under `.factory/`, never code, and never on `main`;
+- a Milestone's Records go onto `batch/<name>` right after Merge and Cleanup, so they reach `main` with the batch;
+- a batch's pins (D52) go onto its branch when HQ creates it;
+- the Release Report goes onto the next batch's branch when `jzf next` creates it; when the project is finished (no batch is planned), onto a short `records` branch that HQ merges into `main` by pull request, like every other change to `main`.
+
 
 **Other actions agents cannot do themselves.** No container holds a GitHub, Vercel or Doppler credential, so every outside action a Step needs is a `jzf` request through the mailbox, which HQ checks against the role and executes with a token from Doppler scoped to that action:
 

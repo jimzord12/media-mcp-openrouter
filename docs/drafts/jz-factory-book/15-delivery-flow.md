@@ -2,7 +2,7 @@
 chapter: 15
 title: Delivery's Stages and Steps
 status: agreed
-decisions: [D18, D20, D21, D40, D48, D58]
+decisions: [D18, D20, D21, D40, D48, D58, D59]
 updated: 2026-12-10
 ---
 
@@ -51,7 +51,7 @@ flowchart LR
 | | Evidence and Pull Request | Agent | Team lead | |
 | | Examination (diff, Full Verification's CI result for the same commit, decision) | Agent | Manager | Evidence that claims more than the diff holds |
 | | Merge and Cleanup (merge, remove the worktree and branch, verify) | Machine | `jzf` | Leftovers |
-| | Records (the Milestone report, results) | Machine | `jzf` from HQ's events | |
+| | Records (the Milestone report, results) | Machine | HQ from its events; the Git keeper commits them onto `batch/<name>` ([chapter 6](06-reporting-and-enforcement.md)) | |
 
 **One Task Way in version 1: Contract First (D40).** Every Task runs Contract Writing, Contract Examination, Blind Test Writing, Code Writing, Refereeing: the strictest of the three Ways, so the Team lead chooses none. The vision puts autonomy and the owner's time far above tokens and unattended time ([chapter 1](01-vision.md)), so version 1 pays the extra Steps on every Task rather than risk a wrong interface found late. Test First alone and Build then Test are on the Later list. Tasks run one after another on the Milestone's branch, in one worktree: one subscription window is the real limit, so parallel Tasks would only reach it sooner.
 

@@ -35,7 +35,7 @@ Four layers of know-how, from the most general to the most specific:
 
 **Upgrading while a batch runs (D52).** One HQ on the host serves every project, and the owner improves the factory mid-run (slice 8's friction fixes depend on it). Without a rule, a fix to a Provider Notes file would silently change the next Step's pack, or never reach it, and no one could tell which. So:
 
-- Each Release Batch records its pins in `.factory/`: the factory package version, the worker image digest, the Claude Code version. Each Milestone's work records name the pins it ran with.
+- Each Release Batch records its pins in `.factory/`, committed by the Git keeper when HQ creates the batch's branch: the factory package version, the worker image digest, the Claude Code version. Each Milestone's work records name the pins it ran with.
 - HQ keeps the Playbook, skills and guides of every pinned version, so a running batch keeps getting the packs it started with.
 - `jzf upgrade` installs a new version: it pauses the run (D50), lets running Steps finish, restarts HQ, reconciles, and resumes. The new Playbook applies from the next Milestone boundary; a Milestone never changes version mid-way. The worker image stays per batch ([chapter 20](20-pi-infrastructure.md)).
 - HQ's database and the event format migrate forward only; an older batch's records stay readable.
