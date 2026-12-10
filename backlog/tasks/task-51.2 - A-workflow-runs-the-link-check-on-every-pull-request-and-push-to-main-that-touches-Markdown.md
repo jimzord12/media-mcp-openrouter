@@ -3,10 +3,10 @@ id: TASK-51.2
 title: >-
   A workflow runs the link check on every pull request and push to main that
   touches Markdown
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T21:37:06Z'
-updated_date: '2026-12-10T18:29:31Z'
+updated_date: '2026-12-10T19:28:17Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51

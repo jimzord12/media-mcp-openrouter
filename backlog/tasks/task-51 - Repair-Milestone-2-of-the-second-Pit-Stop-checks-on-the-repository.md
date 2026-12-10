@@ -1,10 +1,10 @@
 ---
 id: TASK-51
 title: 'Repair Milestone 2 of the second Pit Stop: checks on the repository'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T21:37:05Z'
-updated_date: '2026-12-10T19:26:14Z'
+updated_date: '2026-12-10T19:28:19Z'
 labels: []
 dependencies: []
 ordinal: 79000
@@ -20,4 +20,6 @@ Repair of the Pit Stop after Milestone 2 of batch v1-shared-service; a Milestone
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidence: docs/specs/v1-shared-service/repair-2/evidence-milestone-2.md
+
+Result Recording: approved in Examine (Manager decision 66). TASK-37 and TASK-27 stay open until Repair Milestone 4 adds their Machinery lines.
 <!-- SECTION:NOTES:END -->

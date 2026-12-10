@@ -3,10 +3,10 @@ id: TASK-51.4
 title: >-
   A workflow runs the guard on every pull request into main as a fixed, named
   check
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-10T19:07:42Z'
+updated_date: '2026-12-10T19:28:18Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51

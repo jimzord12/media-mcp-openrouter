@@ -3,10 +3,10 @@ id: TASK-51.1
 title: >-
   A committed link check reports every broken relative link and heading anchor
   in the repository's Markdown
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T21:37:06Z'
-updated_date: '2026-12-10T18:25:50Z'
+updated_date: '2026-12-10T19:28:17Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51

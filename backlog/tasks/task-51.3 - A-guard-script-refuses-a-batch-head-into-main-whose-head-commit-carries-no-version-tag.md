@@ -3,10 +3,10 @@ id: TASK-51.3
 title: >-
   A guard script refuses a batch/ head into main whose head commit carries no
   version tag
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-10T19:10:50Z'
+updated_date: '2026-12-10T19:28:18Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
