@@ -41,6 +41,7 @@ Cost as the session's own record reports it (`cost_usd`), read by the Manager.
 | S6 | Factory design session (Docker-first) | The Docker-first final draft of the JZ Factory design book, with the owner; outside this batch's work (merged to `main` as #85) | Opus 5.5 | $80.33, final | 10 Dec 2026, archived |
 | S7 | Team lead | Repair of the Pit Stop after Milestone 2, Repair Milestones 1 and 2 (TASK-50, TASK-51; #84, #87); handed over by succession (decision 67). Its agents are in `repair-2/evidence-milestone-1.md` and `-2.md` | Opus 5.5, medium | $51.47, final | 10 Dec 2026, archived |
 | S8 | Team lead | Repair of the Pit Stop after Milestone 2, Repair Milestones 3 and 4 (TASK-52, TASK-53; #88, #89), and the Node 26 cause; handed over by succession (decision 75). Its agents are in `repair-2/evidence-milestone-3.md` and `-4.md` | Opus 5.5, medium | $48.99, final | 10 Dec 2026, archived |
+| S9 | Team lead | Repair of the Pit Stop after Milestone 2, Repair Milestones 5 and 6 (TASK-54, TASK-55; #90, #91), the Repair's end. Its agents are in `repair-2/evidence-milestone-5.md` and `-6.md`. The Repair's three Team leads together: $135.21 | Opus 5.5, medium | $34.75, final | 10 Dec 2026, archived |
 
 ## The owner's readings
 
