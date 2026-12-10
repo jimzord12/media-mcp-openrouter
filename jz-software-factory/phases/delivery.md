@@ -273,6 +273,10 @@ In Contract First and Test First, two Engineers work from the same input without
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
 
+Every Step that writes tests follows these rules on how the tests are laid out: [Blind Test Writing](#blind-test-writing), [After-code Test Writing](#after-code-test-writing), Harden's [Edge-case Search](#edge-case-search), and each fix that adds a test. The project's conventions say where its support modules live.
+
+- **A separable part's tests go in a test file of their own.** A Task that adds a separable part, such as a mode, a command or an endpoint, to code whose tests already exist puts that part's tests in a new test file, not appended to the existing one. This holds also when the Milestone Map names one test file for the code: the first part's tests go there, and each later part gets a file of its own. What the test files of one code share, such as fixtures, fakes, builders and constants, lives in a support module that they import. A test file never copies it or defines it again, and a helper that only one file uses is moved into the support module when a second file needs it. The reason: one file per part keeps each file within what an agent can read, and a shared name defined in two files breaks them both.
+
 Two records go into each Task's commit, for the Task's Evaluation Case, as [Factory evaluation](../factory-evaluation.md#what-is-captured) says:
 
 - **A Task's start is written down.** When the Team lead starts a Task's first Assignment, it writes in the Task's entry in the project's backlog the commit the Task starts from and the time. The Task's commit carries them. The reason: [Evaluation Case Recording](#evaluation-case-recording) needs both, and neither can be read back afterwards with certainty.
@@ -315,6 +319,8 @@ This is one Assignment. It writes the contract and no code.
 | Contains | none: a Step has no children |
 | Done when | Every clause of the contract has a test, and each test fails in the Tester's worktree, where the Task's code does not exist |
 | Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause and confirms that it fails for want of the code |
+
+The tests are laid out by [the rules of Build](#build) on test files.
 
 ### Code Writing
 
@@ -365,7 +371,7 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 | Done when | Every criterion that a test can check has a test, the tests pass, and the code is fixed wherever a test showed it wrong |
 | Skills | none: the tests are written from the Task's criteria |
 
-The Implementer may run this Step and Step 3b in one Assignment.
+The Implementer may run this Step and Step 3b in one Assignment. The tests are laid out by [the rules of Build](#build) on test files.
 
 ### Task Check and Commit
 
@@ -410,6 +416,8 @@ From this Stage on, the Engineers work on the Milestone's branch, one at a time.
 | Contains | none: a Step has no children |
 | Done when | Every edge case that the project's Rigor Level puts in scope has a test or is listed as failing, and every edge case left out on purpose is named with the reason |
 | Skills | none: the Step probes the code and writes the missing tests |
+
+The tests are laid out by [the rules of Build](#build) on test files.
 
 ### Proof Walk Run
 
