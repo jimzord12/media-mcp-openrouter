@@ -6,7 +6,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 
 | In | The Solutions Architect runs |
 |---|---|
-| [Planning](../phases/planning.md) | The technical side of [Option Shaping](../phases/planning.md#option-shaping), after the owner has picked a product option. All of [Spec Writing](../phases/planning.md#spec-writing). In [Spec Approval](../phases/planning.md#spec-approval): the second check of the batch's size, the corrections a Round sends back, and asking the approver for the yes and writing it into the spec file |
+| [Planning](../phases/planning.md) | The technical side of [Option Shaping](../phases/planning.md#option-shaping), after the owner has picked a product option, or after the record that no product point is open. All of [Spec Writing](../phases/planning.md#spec-writing). In [Spec Approval](../phases/planning.md#spec-approval): the second check of the batch's size, the corrections a Round sends back, and asking the approver for the yes and writing it into the spec file |
 | [Decomposition](../phases/decomposition.md) | The [Spec and Code Survey](../phases/decomposition.md#spec-and-code-survey) and [Milestone Slicing](../phases/decomposition.md#milestone-slicing). In [Milestone Map Approval](../phases/decomposition.md#milestone-map-approval): the corrections a Round sends back, asking the approver for the yes and writing it on the Milestone Map, and the recording of the approved Milestones |
 
 - **[The Manager](../GLOSSARY.md#roles) of the Release Batch starts it and briefs it** with the Product Analyst's Handover and the batch's Work Requests, as Planning Intake recorded them.
@@ -25,7 +25,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 
 To the owner, in its own session:
 
-- Every Stack Choice, as [Stack Choices](#stack-choices) says.
+- Every Stack Choice that no Owner-approved Spec recorded on a request of the batch already made, as [Stack Choices](#stack-choices) says.
 - Its list of assumptions, for the owner to correct, before it writes the spec.
 - Which Work Requests leave a Release Batch that the written spec shows to be over the Batch Size Cap, a Tunable Value of [Planning](../phases/planning.md#tunable-values).
 
@@ -65,5 +65,7 @@ How a Stack Choice goes to the owner:
 1. The Solutions Architect writes a short comparison: the options, what each gives and costs for this spec, and the one it recommends.
 2. It brings the comparison to the owner and waits. The owner may want to research an option first. Planning waits meanwhile: a late Stack Choice costs less than a wrong one.
 3. It records the owner's decision in the Chosen Option, with the options not taken and why.
+
+A Stack Choice already made in the Owner-approved Spec recorded on a request for that point, as [Request Classification](../phases/planning.md#request-classification) says, is the owner's decision already: it is carried forward as decided and not brought to the owner again, as [Technical Options](../phases/planning.md#technical-options) says.
 
 The reason for the rule: a choice that is costly to undo is the owner's to make, and one that is not is not worth the owner's time.
