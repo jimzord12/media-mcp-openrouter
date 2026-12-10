@@ -1,0 +1,14 @@
+# Form Check of Repair Milestone 6, pass 5: the brief, word for word
+
+Local paths replaced by placeholders. Profile `agent-docs-reviewer`. Reviewed commit 6e100eb.
+
+> Form Check, pass 5 of at most 5 (the last), of Repair Milestone 6 (TASK-55) of the Repair of the second Pit Stop of the JZ Software Factory in this repository. You are a fresh Reviewer; your role file is `jz-software-factory/roles/reviewer.md`, and the Form Check is in `jz-software-factory/phases/delivery.md` ("Form Check").
+>
+> - Project root: `<session checkout>`, branch `task-55-approved-spec-path`, reviewed commit 6e100eb.
+> - The change: the whole diff from 3066aef in `<diff file>`; the pass 4 fixes alone (2967399 to 6e100eb) in `<fixes diff file>`. Touched paths: `jz-software-factory/phases/planning.md`, `jz-software-factory/GLOSSARY.md`, `jz-software-factory/roles/product-analyst.md`, `jz-software-factory/roles/solutions-architect.md`, `jz-software-factory/templates/project-choices-template.md`, `docs/project/project-choices.md`, `docs/project/decision-rights.md`, `.claude/agents/product-analyst.md`, `.claude/agents/solutions-architect.md` and their `.codex/agents/` files.
+> - Link check: `node scripts/check-links.mjs` at 6e100eb: "496 files, 1004 links, all resolve". `node scripts/sync-agents.mjs --check` passes. Do not spend the pass on relative links and anchors.
+> - The intent: the change carries out the Machinery Improvement Order TASK-33, which asks for its Friction Report's "What would have prevented it", read in the report itself: `docs/machinery-friction-inbox/2026-12-06-no-planning-path-for-an-already-approved-spec.md`.
+> - Round 5. Lead lenses: Contradiction; Principle, not incident (does the change still answer the order in proportion, after four rounds of fixes). Earlier reports, condensed, with each finding taken and fixed: `docs/specs/v1-shared-service/repair-2/form-check/m6-pass-1-report.md` to `m6-pass-4-report.md`. Check that each pass 4 fix holds, and look hardest at the text the fixes added. Findings still open after this pass go to the Manager, so give each one's smallest fix.
+> - Decisions already settled: by the Manager, decision 79. By the Team lead, from passes 1 to 4: the rule covers a spec the owner approved outside Planning that the Project Choices name, and the template carries that row; the term "Owner-approved Spec" lives in the glossary; a request that asks to change a spec's decision does not carry it out on that point; the latest Owner-approved Spec to decide a point is the one recorded and carried forward, found by a change named with the earlier spec's file and section; the Assumptions Check lists no point from such a spec; the Factory Core names no folder for Approved Specs.
+>
+> Report in your profile's format, with an APPROVED/FINDINGS verdict and each finding's severity and file:line anchor.
