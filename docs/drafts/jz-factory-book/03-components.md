@@ -2,8 +2,8 @@
 chapter: 3
 title: Components
 status: agreed in outline
-decisions: [D1, D2, D3, D27, D30, D31, D32, D33, D37, D40]
-updated: 2026-12-09
+decisions: [D1, D2, D3, D27, D30, D31, D32, D33, D37, D40, D50, D52]
+updated: 2026-12-10
 ---
 
 # 3. Components
@@ -52,7 +52,7 @@ How they talk:
 - **Steps to Git:** `jzf step finish` commits inside the container; HQ pushes it through the Git keeper (chapter 6).
 - **HQ from Git:** HQ rebuilds its cache of work records from Git (chapter 5), and through the mirror (D38) whenever a container asks for `jzf sync`.
 
-**Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `jzf` (for example `jzf start milestone M2`, or `jzf start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps, a free login slot and the disk allow it), then creates the container or the pane. HQ makes no decision of its own. Later, HQ itself may start each Step's agent.
+**Who drives the flow (D2, D27): agents decide, HQ executes.** The Manager and the Team leads decide what to start and when. They ask through `jzf` (for example `jzf start milestone M2`, or `jzf start engineer implementer --task 3`), and HQ checks the request against the rules (the role may start this, the dependencies are met, the caps, a free login slot and the disk allow it), then creates the container or the pane. HQ makes no decision of its own. Later, HQ itself may start each Step's agent. The owner's controls (pause, resume, abandon; D50, chapter 12) sit above all of this: while a project is paused, HQ refuses every start.
 
 **How a waiting agent learns something happened (D37).** The Manager sits in its own container while a Milestone builds for hours, and an agent cannot hold a command open that long. So an agent that must wait for an event (Task Cutting done, a pull request ready for Examination, a Blocker answered, a Milestone merged) runs `jzf wait --for <event>`, which registers its interest with HQ and returns at once, and ends its turn. When that event is recorded, HQ prompts the agent's pane with it through Herdr, as it does after a usage limit (D17). HQ prompts an agent that exists; it decides nothing.
 
@@ -64,7 +64,7 @@ How they talk:
 - **An agent drives first (D2).** HQ driving the flow is more robust (it resumes by itself, the same input always gives the same next step), but it needs about one to two weeks of orchestration code. We start simple and move parts to HQ once they are proven.
 - **Containers with HQ as the only starter (D27, 9 December 2026).** The book first had one Herdr server on the host, every agent a pane in a Workspace per Release Batch, and agents starting agents directly (D4). Unattended agents with full access to the Pi, and nothing to hold a cap, were what the owner's Pi research rejected. A container per Release Batch and per Milestone isolates Milestones and projects, and an agent that can reach neither Docker nor another container's Herdr cannot start anything HQ did not allow. One container per project was weighed: simpler, but Milestones would share credentials and files.
 - **A mailbox, not an API (D31).** A socket file per container is faster but fails while HQ restarts; a firewall hole to HQ's API would let any code an agent runs reach HQ. Requests in a folder wait on disk for HQ.
-- **One package.** The Playbook, CLI, HQ and Web App version together, so a project pins one version.
+- **One package.** The Playbook, CLI, HQ and Web App version together, so a project pins one version; each batch records its pins, and upgrades apply at Milestone boundaries (D52, chapter 14).
 
 ## Example
 

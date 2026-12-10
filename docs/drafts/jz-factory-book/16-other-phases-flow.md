@@ -23,7 +23,7 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 | Stage | Steps | Catches |
 |---|---|---|
 | **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Docker, the worker image, HQ running, Doppler reachable) → 👤 Init Questions (`jzf init`: the six of chapter 8) → ⚙️ Repository from the project template, then the control container; 👤 the owner logs the engine in inside the container | A machine that cannot run the factory |
-| **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
+| **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered, including "every accepted feature fits a slot the golden path supports", review R5-09) | Gaps in what the user wants; features the idea needs but nobody named |
 | **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 🧑 Brief Fixes (Interviewer) → 👤 Brief Approval | A brief that misreads the interview |
 | **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
 
@@ -46,7 +46,9 @@ The Release has no Team lead and no work container: its two agent Steps (Pre-lau
 |---|---|---|
 | **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Strict mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
-| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned) | |
+| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; it also commits the batch's measurement record (below) → 🧑 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned) | |
+
+**The measurement record (review R5-07).** The Vision's measure is the owner's time, and runtime events are deleted after 30 days. So the Release Report commits, as a work record, one measurement per batch: calendar time, weekly allowance used, cost, and every owner touch (each Blocker, answer, swipe and setup item, with when it opened and when it was answered; each SSH attach and how long it lasted). The two apps' benchmark (chapter 9) is built from these.
 
 **Roll forward, not back.** When the smoke checks or the logs fail, the Release ends `failed`; the Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness. The two version 1 apps have no users yet, so a broken live version for a few hours costs nothing. Rollback (Vercel's instant rollback, Neon's point-in-time restore) is on the Later list, for apps with real users (cut in review Round 3, R3-11).
 
@@ -71,7 +73,7 @@ Not in version 1 (cut in review Round 3, R3-05): version 1 ends at a deployed ap
 
 ## Example
 
-Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address; only the user can change it in GitHub, so the Manager raises a Blocker Decision (the second sitting), the user fixes it, and Release goes on. Deploy, smoke checks and log watch pass; the user gets a Pushover "Finish Line is live" with three pictures. Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
+Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address; only the user can change it in GitHub, so the Manager raises a Blocker Decision (the second sitting), the user fixes it, and Release goes on. Deploy, smoke checks and log watch pass; the user gets a Pushover "Finish Line is live". Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
 
 ## For visuals
 

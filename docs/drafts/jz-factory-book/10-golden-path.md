@@ -57,7 +57,7 @@ flowchart LR
 | Lint and format | oxlint + Prettier | Owner's choice: fast linting, the formatter agents know best | Both | No |
 | CI | GitHub Actions | Already on GitHub | Both | No (GitHub) |
 
-Not in version 1: email, payments, file storage, background workers, realtime, the local target, desktop packaging, local models (such as Ollama). A CV portrait is small, so it is stored in the database with a size cap rather than adding a storage slot.
+Not in version 1: email, payments, file storage, background workers, realtime, the local target, desktop packaging, local models (such as Ollama). The Interviewer's pack carries this list, so a feature that needs a missing slot is named in the brief's Out section, not found as a Blocker deep in Delivery (chapter 8, review R5-09). A CV portrait is small, so it is stored in the database with a size cap rather than adding a storage slot.
 
 Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, and what the walking skeleton must check.
 

@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D2, D4, D27, D31, D34, D37, D40, D44, D49]
+decisions: [D2, D4, D27, D31, D34, D37, D40, D44, D49, D50, D51]
 updated: 2026-12-10
 ---
 
@@ -35,13 +35,13 @@ Two kinds of container (D44):
                             (Tasks run one after another, in one worktree)
 ```
 
-At most two containers per project are alive at once, so two login slots are enough.
+**One active project at a time (D51, review R5-08).** Version 1 runs one project at a time, so at most two containers are alive on the Pi: that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, chapter 12).
 
 Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own login slot. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
 **How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
-**Logins: two slots per project (D37, D44, D49).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision (chapter 7, review R4-11).
+**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision (chapter 7, review R4-11).
 
 **A slot holds the login and nothing else (D49, review R4-02).** Claude Code keeps more than the login in its config folder: settings whose hooks run shell commands, instructions loaded into every session, agents, commands, plugins and transcripts. A slot that carried them would let a package installed in one Milestone plant a hook that runs later in the control container, or read earlier transcripts. So:
 
@@ -59,7 +59,8 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 |---|---|
 | An Engineer's agent | Its last Step's `jzf step finish`, or the Team lead's `jzf stop` |
 | A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
-| The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the last Release Batch closes |
+| The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the last Release Batch closes, or when the owner abandons the project (D50) |
+| Stopped containers and unused images | Removed by HQ on its own, so they do not fill the card (review R5-03) |
 
 Each start and stop is a runtime event.
 

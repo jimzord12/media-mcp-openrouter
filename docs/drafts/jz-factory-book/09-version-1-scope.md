@@ -2,8 +2,8 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D7, D8, D11, D14, D27, D30, D33, D34, D35, D40]
-updated: 2026-12-09
+decisions: [D7, D8, D11, D14, D27, D30, D33, D34, D35, D40, D50, D51]
+updated: 2026-12-10
 ---
 
 # 9. Version 1 scope
@@ -32,9 +32,9 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | State | Work records in Git as the truth about the work; runtime events in HQ's SQLite on the Pi, kept 30 days (D30, D40) |
 | Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds the factory's own secrets and Vercel each product's (D35, D40); the security baseline of chapter 20. Needed: without them no unattended run is safe, and products cannot get their secrets |
 | Reporting | The four layers of chapter 6 (layer 3 is Claude Code's Stop hook) |
-| Questions | Product Questions and Blocker Decisions; **Autopilot** only (Product Questions take defaults; the user's Strict or Autopilot preference is recorded as context, D42); a Pushover notification for each Blocker Decision; a later answer becomes new work |
+| Questions | Product Questions and Blocker Decisions; **Autopilot** only (Product Questions take defaults; the user's Strict or Autopilot preference is recorded as context, D42); a Pushover notification for each Blocker Decision; a later answer is a note the owner reads (whether an owner request can reach a running batch is open, chapter 7, review R5-02) |
 | Web App | Three views: Pulse, Needs you, Run map (a Step shows its agent and the last lines of its pane); decisions and costs through `jzf report`. No 3D. Served by HQ over Tailscale (D33, D40) |
-| Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo |
+| Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the user's minutes, calendar time against the senior-developer estimate, and the user's comments after the demo. Each batch commits a measurement record at its Release Report (chapter 16, review R5-07), so the benchmark outlives the 30-day runtime history |
 
 ### Later: after 2 apps
 
@@ -42,10 +42,10 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 |---|---|---|
 | **Feedback Phase** (cut in review Round 3, 9 December 2026, R3-05) | Version 1's finish line is "deployed"; iterating on a live app is version 1.1 | Demo comments and changed Product Question answers become Work Requests; "Start next batch" in Needs you; `jzf next` starts the Interviewer for a short Discovery, then the Architect amends the spec, then a new batch's Manager examines the change; an "Interviewer is waiting" notice with the attach command |
 | **Rollback** (cut in review Round 3, 9 December 2026, R3-11; back with real users) | With no users, rolling forward (a fix Milestone, then the Release again) costs nothing | Vercel instant rollback (it stops promoting new production deploys until undone), Neon point-in-time restore for damaged data, `jzf deploy rollback`, a Pre-launch check that every migration since the last tag only adds |
-| **Discovery from the phone in a Claude Code cloud session** (D23; cut in review Round 3, 9 December 2026, R3-04; the first item back if the phone terminal proves painful) | It needs a detached mode of `jzf` (building the context pack and applying the guards without HQ), `jzf resume` to hand over to the Pi, HQ pulling from Git, and a way to install the package in the cloud session; 3 to 5 days | The owner granted it as an exception on 9 December 2026 and accepted losing it the same day |
+| **Discovery from the phone in a Claude Code cloud session** (D23; cut in review Round 3, 9 December 2026, R3-04; the first item back if the phone terminal proves painful) | It needs a detached mode of `jzf` (building the context pack and applying the guards without HQ), a hand-over command to the Pi (the name `jzf resume` now belongs to the owner's controls, D50), HQ pulling from Git, and a way to install the package in the cloud session; 3 to 5 days | The owner granted it as an exception on 9 December 2026 and accepted losing it the same day |
 | **Reflect** Phase before Release | The owner placed it in 1.1. It needs a working loop to reflect on, and is the biggest token cost | Fresh-context agents compare the user's wish, the plan and what was built; open the app and judge it like a user with an empty head; findings may send work back to Delivery or Planning. Inspired by the owner's habit: "open the front end and show me", with comments 90% of the time |
 | Third question mode: **Notify and wait** | Two modes are enough to learn from | Pushover notification, wait N minutes (for example 20), then take the default |
-| Reverting a default when a later answer differs | A later answer can be new work in version 1 | Automatic revert of the changes tied to the default |
+| Reverting a default when a later answer differs | In version 1 a later answer is a note (chapter 7, review R5-02) | Automatic revert of the changes tied to the default |
 | Codex as an engine | One engine halves what can go wrong; the engine interface is there | Codex hooks still to be checked |
 | Brownfield (the Survey part of Discovery) | Mapping foreign code is a project of its own | Chapter 8 keeps the Survey row |
 | Anthropic's API directly as the LLM provider | OpenRouter already reaches Anthropic's models with one key | The AI SDK makes it a setting |
@@ -81,6 +81,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Engine hooks (each tool call) as a source for HQ | Cut in review Round 3, 9 December 2026 (D40). Herdr, Docker, `jzf` and the transcript are enough | Observed per tool call |
 | Story entries as a product-flow work record | Cut in review Round 3, 9 December 2026 (D40). The Story's design is open; entries stay in the factory's own build | Chapter 17's Story section |
 | Release demo pictures | Cut in review Round 3, 9 December 2026 (D40). The owner checks the live app at the demo | Made from events and the Proof Walk |
+| Answering Interview Rounds from Needs you (a card per Round with structured options and a free-text box), so the sitting can happen on a walk without a terminal | Raised in review Round 5 (R5-12); worth doing if the phone terminal proves painful (spike S5). Not D23: it needs no detached mode and no cloud session | HQ already records owner answers and wakes agents (D37); about 2 to 3 days in slice 6 |
 | More kinds of notification than "needs you" and "it's live" | Cut in review Round 3, 9 December 2026 (D40). Two kinds cover what the owner must act on | Outbox alarms and per-event notices were in the first design |
 
 ## Why this and not something else

@@ -33,7 +33,7 @@ flowchart LR
 | 1 Discovery | An idea | A Product Brief with the user's yes; a verified Owner Setup List | The first sitting |
 | 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the batch it starts (the first one at Brief approval; chapter 4) |
 | 3 Delivery | One Milestone | That Milestone merged, with its evidence | Only for a Blocker Decision |
-| 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker; and a Deploy Approval in Strict mode |
+| 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker (Deploy Approval, Strict mode only, is on the Later list, D42) |
 
 ### What changes from the first factory
 
@@ -45,7 +45,7 @@ flowchart LR
 | Decomposition, a Phase of its own | A Stage at the end of Planning | Without an owner gate, it is one more Stage, not a hand-over |
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below), swiped by the owner (D43); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
-| Deploy Approval by the owner | A Team lead deploys; Deploy Approval in Strict mode is on the Later list (D42) | Version 1 runs in Autopilot |
+| Deploy Approval by the owner | The Manager's Release deploys without asking (D44); Deploy Approval in Strict mode is on the Later list (D42) | Version 1 runs in Autopilot |
 | Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes (cut in review Round 3, R3-05). Feedback, then monitoring, come later | Start simple |
 
 ### Friction: from a run to the factory's repository

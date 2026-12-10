@@ -15,7 +15,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: two kinds (D44): one control container per project (`<project>-control`: Interviewer, Architect, Manager) and one work container per Milestone (Team lead and Engineers) (D27) | 🏭 |
 | Review stack | Swipe cards in the Web App's Needs you for what the owner should see but need not answer now: friction recommendations and hard-to-undo Manager decisions; right accepts, left rejects; a tap opens details (D43) | 🏭 |
 | Card Group | A few Review-stack cards under one header, splitting one big decision so it reads as one subject (D43) | 🏭 |
-| Login slot | A persistent volume holding one Claude Code login's credential file and nothing else, logged in once by the owner and tied to one kind of container; HQ mounts a free one into each new container, never one into two live containers (chapter 4, D49) | 🏭 |
+| Login slot | A persistent volume holding one Claude Code login's credential file and nothing else, logged in once by the owner and tied to one kind of container; two for the whole Pi (D51); HQ mounts a free one into each new container, never one into two live containers (chapter 4, D49) | 🏭 |
 | Mirror | The Git keeper's trusted bare copy of a product repository, the read-only `origin` of every container of that project (D38) | 🏭 |
 | Mailbox | A container's `/exchange` folders: `out/`, where `jzf` writes requests to HQ, and `in/`, read-only in the container, where HQ writes replies (D31, D47) | 🏭 |
 | Bundle | A single file holding a Step's commit, made by `git bundle` in the container and passed through the mailbox; the Git keeper pushes from it, so no workspace is ever mounted outside its container (D47) | 🏭 |
@@ -40,7 +40,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead | 🏭 |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone | 🏭 |
 | Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push | 🏭 |
-| Manager, Team lead, Engineer (kept) | The three levels of agents in Delivery and Release, beside the Interviewer and the Architect. Engineers are the Implementer, Tester, Referee and the others | 🏭 |
+| Manager, Team lead, Engineer (kept) | The three levels of agents in Delivery (the Manager also runs the Release, D44), beside the Interviewer and the Architect. Engineers are the Implementer, Tester, Referee and the others | 🏭 |
 | Owner Setup List | Everything only the user can do (accounts, CLIs, logins, payment), gathered up front | 🏭 |
 | Blocker Decision | A decision only the user can take and without which the work cannot go on | 🏭 |
 | Golden path | The one predefined, proven set of technical options the factory uses for a kind of product | 🏭 |
@@ -52,7 +52,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Provider Notes | A file per supported provider (host, database, and so on): how it works, its settings, its quirks, kept so the next project meets no surprise | 🏭 |
 | Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces | 🏭 |
 | Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes | 🏭 |
-| Autopilot, Strict | The autonomy setting, asked at init; version 1 records it as context and always runs in Autopilot (D42). Autopilot: Product Questions take their default and the Team lead deploys without asking. Strict: Product Questions wait for the user, and each production deploy needs the user's Deploy Approval | 🏭 |
+| Autopilot, Strict | The autonomy setting, asked at init; version 1 records it as context and always runs in Autopilot (D42). Autopilot: Product Questions take their default and the Release deploys without asking. Strict: Product Questions wait for the user, and each production deploy needs the user's Deploy Approval | 🏭 |
 | Release target | Where an app runs once released. Version 1 has one: hosted (Vercel + Neon). Local comes later | 🏭 |
 | BFF | Backend for the frontend: Next.js renders pages and calls the service, with no business logic of its own | 🏭 |
 | Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends | 🏭 |
@@ -90,3 +90,10 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 | 🏭 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything | 🏭 |
 | Engineer roles | Implementer, Tester, Referee, Edge-case Tester; the Reviewer supports them (chapter 13) | 🏭 |
+| Pause, resume, abandon | The owner's controls (D50, chapter 12): `jzf pause` stops new Step starts (`waiting: owner (paused)`), `jzf resume` wakes them, a quiet schedule pauses at set times, `jzf abandon` stops a batch or project for good and frees its login slots, keeping every branch and record | 🏭 |
+| Active project | The one project version 1 runs at a time (D51); `jzf init` refuses while another is active, until it is finished or abandoned | 🏭 |
+| Stuck | `waiting: owner (stuck)`: a run that stalls with no Step waiting on the owner (starts refused for a host reason, the ladder bouncing, a Release failing twice, nothing finished for hours); one Pushover with HQ's summary (chapter 12) | 🏭 |
+| Since you last looked | The card at the top of Pulse that HQ builds from its records, with no tokens: what was merged, decided, defaulted, failed and spent since the owner's last visit, and what comes next (chapter 17) | 🏭 |
+| Dead-man check | An external heartbeat service HQ pings every 5 minutes; it alerts the owner after 30 minutes of silence, when HQ itself cannot (chapter 20) | 🏭 |
+| Measurement record | The work record the Release Report commits per batch: calendar time, allowance, cost, every owner touch and how long it took (chapter 16) | 🏭 |
+| Batch pins | The factory package version, worker image digest and Claude Code version a Release Batch records; upgrades apply at Milestone boundaries (D52, chapter 14) | 🏭 |

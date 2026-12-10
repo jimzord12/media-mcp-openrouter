@@ -263,3 +263,21 @@ Each Round is a new Reviewer with no memory of this session, with a different le
   - **Housekeeping:** decision notes that sat outside their table rows (D18, D30, D31, D32, D35) moved inside, so they render; the README's status brought up to date; chapter 4's leftover "a Team lead for the Release" removed.
 - **R3-01 applied:** chapter 18 re-sized with two budgets per slice, from the reviewer's sizing input. About 250 to 450 owner hours and about 24 to 45 weekly allowances: six to eleven months of calendar time. The subscription binds harder than the owner's hours. Slice 3 split into 3a (containers, Herdr) and 3b (D37's machinery). Slice 0's owner-hours budget raised from about 12 to about 20 (a dated note on D29).
 - **Brought to the owner:** R4-11 (if two logins fail: a headless login token, the Manager's mid-Milestone Steps in the work container, or roles stopped and resumed in turn) and R4-14 (protecting `main` on private repositories: GitHub Pro, HQ's guard only, or public product repositories). Both in chapter 7. Also there, not urgent: cheaper models for some roles, decided with slice 5's measurements.
+
+### Round 5: gaps and enhancements
+
+- **Result:** FINDINGS: 2 Critical, 8 Important, 4 Minor (R5-01 to R5-14). Lens: the owner's seat, judged against the Vision; the Reviewer walked a day of the owner's life with a run from idea to "deployed".
+- **Fixed by the session** (book D50 to D52):
+  - **The owner's controls (D50, R5-01):** `jzf pause|resume [project]`, a Pause button on Pulse, an optional quiet schedule, `jzf abandon <batch|project>`. The name `jzf resume` is reused (its D23 meaning is Later).
+  - **One active project, two slots for the whole Pi (D51, R5-08):** logged in once at Pi setup, not at each `jzf init`; init refuses while another project is active.
+  - **Upgrades mid-batch (D52, R5-06):** pins per batch in `.factory/`, HQ keeps each pinned Playbook, `jzf upgrade` pauses, restarts, reconciles and resumes; the new Playbook applies at the next Milestone boundary.
+  - **Silence is never progress:** stuck-run alerts as `waiting: owner (stuck)` with HQ's summary, a bounce cap on the ladder, automatic pruning of containers and images (R5-03); an external dead-man check with its ping address in Doppler, and "HQ unreachable" on Pulse (R5-04).
+  - **Comprehension:** a "Since you last looked" card on Pulse, built from records with no tokens, and `jzf report` as a page (R5-05).
+  - **Measuring the Vision:** a measurement record per batch, committed by the Release Report, with every owner touch and its time (R5-07).
+  - **The golden path bounds the interview:** unsupported slots go to the brief's Out section; a Readiness Check item (R5-09).
+  - **Warnings before a known interruption:** token expiry 7 days ahead, `jzf away --until` and "Before you go" (R5-11).
+  - **Spec changes mid-Delivery:** `jzf start architect --change`; a change touching the brief is a Blocker (R5-13).
+  - **Stale text** from before D40, D42 and D44 (a Team lead deploying, Deploy Approval in version 1, Release demo pictures, Managers for new Work Requests, per-Phase engines, `vercel env add`), fixed across the book (R5-14).
+  - Answering Interview Rounds from Needs you (R5-12) went to chapter 9's Later list, worth doing if the phone terminal proves painful.
+  - Chapter 18: slice 3b grows by about 4 days (20–38 owner hours, 2–3 WA), slice 4 by 1 to 2 days (18–35, 1.5–3 WA); totals about 260–465 owner hours and 25–46 WA.
+- **Pending with the owner (chapter 7):** R4-11 (S1's fallback), R4-14 (who guards `main`), R5-02 (can an owner fix request reach a running batch; it partly reverses R3-05), R5-10 (slice 5's tuning runs building Finish Line).

@@ -2,7 +2,7 @@
 chapter: 20
 title: The Pi infrastructure and its security
 status: draft
-decisions: [D27, D28, D31, D32, D33, D34, D35, D39, D40, D47, D48, D49]
+decisions: [D27, D28, D31, D32, D33, D34, D35, D39, D40, D47, D48, D49, D50, D51, D52]
 updated: 2026-12-10
 ---
 
@@ -60,13 +60,15 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **One engine in version 1 (D34).** The worker image holds Claude Code only; Codex joins after version 1, through the engines file, with its own login gate.
 
-**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container gets its own login slot from a small pool the owner logs in once at setup (chapter 4); containers never share one writable login, and a slot holds the credential only (D49). Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0. A plan's "extra usage", which bills beyond the plan's limits, is a billing fallback too: the owner turns it off at Pi setup, a runbook step (review R4-12).
+**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container gets one of two login slots, one per kind of container, that the owner logs in once at setup (chapter 4, D51); containers never share one writable login, and a slot holds the credential only (D49). Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0. A plan's "extra usage", which bills beyond the plan's limits, is a billing fallback too: the owner turns it off at Pi setup, a runbook step (review R4-12).
 
 **Heavy work off the Pi.** The Pi runs Git, installs, lint, typecheck and small tests. Production builds, browser end-to-end tests and anything heavy run on GitHub Actions, asked for by HQ for an exact commit, with a hard spending limit.
 
-**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. SSH carries the first sitting (`jzf init`, `jzf resume`, attaching to the control container's Herdr for the interview) and repairs; everything else happens in the Web App and through Pushover.
+**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. SSH carries the first sitting (`jzf init`, attaching to the control container's Herdr for the interview), the owner's controls (`jzf pause`, `jzf resume`, `jzf abandon`, `jzf away`, `jzf upgrade`) and repairs; everything else happens in the Web App and through Pushover.
 
-**Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with.
+**A dead-man check (review R5-04).** Every notice comes from HQ, so a Pi that does not come back after a power cut, or an HQ that keeps crashing, sends nothing. HQ pings an external heartbeat service (for example a free healthchecks-style service) every 5 minutes; after 30 minutes of silence the service alerts the owner by itself. Its ping address works like a secret, so it is kept in Doppler's `factory` project, not in the repository.
+
+**Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with. Upgrading the factory while a batch runs follows D52 (chapter 14): pins recorded per batch, `jzf upgrade` drains, restarts and reconciles.
 
 **HQ's own packages (review R4-24).** HQ runs with root-equivalent rights through Docker, so its own npm dependencies are few and pinned, and it is installed from its lockfile with install scripts off, or as a package built on CI.
 

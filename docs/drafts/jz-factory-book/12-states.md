@@ -2,8 +2,8 @@
 chapter: 12
 title: States
 status: agreed
-decisions: [D17, D30, D32, D37]
-updated: 2026-12-09
+decisions: [D17, D30, D32, D37, D50, D51]
+updated: 2026-12-10
 ---
 
 # 12. States
@@ -39,7 +39,7 @@ stateDiagram-v2
 | pending | Its inputs do not exist yet | Review waits for Harden |
 | ready | It could start now | Task 3's Code Writing, once its tests exist |
 | running | An agent is on it | The Implementer is coding |
-| waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `external` (CI running, a push pending) |
+| waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `external` (CI running, a push pending) |
 | done | Finished; its commit is pushed | |
 
 A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
@@ -50,12 +50,32 @@ A finished Step whose push has not gone through yet (GitHub down) is `waiting: e
 
 **Waiting on the owner (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
 
+**A stuck run tells the owner (review R5-03).** Some runs stall without any single Step waiting on the owner. HQ treats each of these as `waiting: owner (stuck)`, with one Pushover and a summary it builds from its own records (what was tried, since when, the last error):
+
+- HQ has refused every start for a host reason (disk, firewall, memory check) for more than 15 minutes;
+- the failure ladder has bounced the same Step between the Team lead and the Manager twice;
+- a Release has failed twice in the same batch;
+- no Step has finished for 6 hours with no known wait (usage limit, owner, external).
+
+HQ also removes stopped containers and unused images on its own, so a full disk is rarer.
+
+**Warnings before a known interruption (review R5-11).** HQ knows some interruptions in advance: each fine-grained token's expiry date, the plan's weekly reset. It warns 7 days before a token expires, through the same "needs you" Pushover. Before a trip, `jzf away --until <date>` (or "Before you go" on Needs you) lists what will expire or reset before that date, the open Blockers and whether a second sitting is predicted, and quiets the daily Blocker reminders until then.
+
+**The owner's controls: pause, resume, abandon (D50, review R5-01).** The owner can hold the factory at any time, from SSH or the Pulse view:
+
+- **`jzf pause [project]`:** HQ refuses every new Step start, which waits as `waiting: owner (paused)`; running Steps finish their turn. `--now` stops them too: every Step is safe to run again. Typical use: keeping the rest of the week's allowance for the owner's own work.
+- **`jzf resume [project]`:** the same wake as after a usage limit; waiting Steps start again.
+- **A quiet schedule** (optional, in HQ's settings), for example "paused Saturday and Sunday", applied as a pause and a resume at set times.
+- **`jzf abandon <batch|project>`:** records the owner's decision, stops the batch's or project's containers, frees their login slots, and keeps every branch and record on GitHub. Abandoning the active project lets another start (D51).
+
 **When a Step fails: the ladder.**
 
 1. A crash, reboot or out-of-memory kill reruns the Step, at most twice. An out-of-memory kill ends the Step's attempt whether or not the container exits. A second one makes it `failed (resource)`.
 2. The Team lead decides first: retry, cut the Task differently, or escalate.
-3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect.
-4. Only a choice that changes the product reaches the user, as a Blocker.
+3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `jzf start architect --change <ref>` (review R5-13); the Architect amends the spec in the control container, and the Manager examines the change.
+4. Only a choice that changes the product reaches the user, as a Blocker. A spec change that touches the approved Product Brief is always such a choice.
+
+Bounces up and down this ladder are capped: the second bounce of the same Step makes the run stuck (above).
 
 Each choice is a decision work record.
 

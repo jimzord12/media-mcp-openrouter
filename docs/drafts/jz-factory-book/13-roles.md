@@ -38,7 +38,7 @@ flowchart TB
 |---|---|---|---|
 | **Interviewer** | Discovery, once per project; started by `jzf init` | The interview, the completeness loop, web research, the Product Brief, the Owner Setup List | Yes: the first sitting |
 | **Architect** | Planning; started when the Product Brief is approved | The spec on the golden path, the Release Batches (walking skeleton first), the Milestone Map | No |
-| **Manager** | One Release Batch. The first batch's Manager is started at Brief approval and also examines and approves Planning's spec and map; a Manager started for new Work Requests approves the changed spec and map | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
+| **Manager** | One Release Batch. The first batch's Manager is started at Brief approval and also examines and approves Planning's spec and map; later batches' Managers are started by `jzf next` (new Work Requests come with Feedback, on the Later list) | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
 | **Team lead** | One Milestone | Cutting Tasks, starting Engineers with their context packs, the Milestone's evidence and pull request, its context bank | No |
 | **Implementer** | One Task | The contract and the code | No |
 | **Tester** | One Task | Tests written from the Task's criteria, without seeing the code | No |
@@ -73,7 +73,7 @@ flowchart TB
 
 ## Example
 
-Finish Line's run: one Interviewer (the sitting), one Architect (the spec, two Release Batches), one Manager per batch, a Team lead per Milestone with its Engineers per Task, a fresh Reviewer per Round, and a Team lead for each Release. The user hears only from the Interviewer, and once from the Manager, about a GitHub App setting.
+Finish Line's run: one Interviewer (the sitting), one Architect (the spec, two Release Batches), one Manager per batch, a Team lead per Milestone with its Engineers per Task, a fresh Reviewer per Round; the Manager runs each Release itself (D44). The user hears only from the Interviewer, and once from the Manager, about a GitHub App setting.
 
 ## For visuals
 
