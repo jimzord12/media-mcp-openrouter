@@ -61,9 +61,15 @@ stateDiagram-v2
 - **Failing or skipping by hand.** `jzf step fail <step> --why` and `jzf step skip <step> --why` are for the role that owns the Step; HQ records `step.failed` or `step.skipped` with the reason.
 - **Reports between agents.** An Engineer's report to its Team lead is a file in the Step's own commit, under `.factory/reports/<step-instance>.md`, so the Team lead reads it from Git, not from a pane.
 
-**A push still pending.** A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
+**A push still pending.** A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper with backoff (from 30 seconds up to every 10 minutes), and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card. Its successors stay `pending`, since their context packs read from the mirror, which lacks that commit, so the Milestone waits for the push. Other outside requests during the outage (`pr merge`, `ci run`, `sync`) wait as `external` too.
 
-**Waiting for the owner.** A Step that needs the owner's answer (an Interview Round, Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
+**Waiting for the owner.** A Step that needs the owner's answer (Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
+
+**A live sitting is different.** In an Interview Round the owner types into the pane, so the answer never passes through HQ:
+
+- The Round is one running Step for the whole conversation.
+- While HQ sees the owner attached to that container's Herdr, the Stop hook lets each question end the agent's turn, and the watchdog leaves the pane alone.
+- When the owner detaches, or is quiet for 15 minutes, the Interviewer runs `jzf step wait owner`, and HQ sends the "Interviewer is waiting" Pushover; the owner's next attach is the answer that wakes it.
 
 **Waiting on the owner (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
 
@@ -71,6 +77,7 @@ stateDiagram-v2
 
 - HQ has refused every start for a host reason (disk, firewall, memory check) for more than 15 minutes;
 - the failure ladder has bounced the same Step between the Team lead and the Manager twice;
+- the same Task has failed its loop twice (two full Refereeing or Review loops hit their limit);
 - a Release has failed twice in the same batch;
 - no Step has finished for 6 hours with no known wait (usage limit, owner, including the demo wait, external).
 
@@ -81,14 +88,14 @@ HQ also removes stopped containers and unused images on its own, so a full disk 
 **The owner's controls: pause, resume, abandon (D50).** The owner can hold the factory at any time, from SSH or the Pulse view:
 
 - **`jzf pause [project]`:** HQ refuses every new Step start, which waits as `waiting: owner (paused)`; running Steps finish their turn. `--now` stops them too: every Step is safe to run again. Typical use: keeping the rest of the week's allowance for the owner's own work.
-- **`jzf resume [project]`:** the same wake as after a usage limit; waiting Steps start again.
+- **`jzf resume [project]`:** the same wake as after a usage limit. HQ records each start it refused while paused, with the pane that asked, and prompts those panes to ask again; if `--now` stopped the standing roles, resume runs their restore (`jzf status --mine`).
 - **A quiet schedule** (optional, in HQ's settings), for example "paused Saturday and Sunday", applied as a pause and a resume at set times.
 - **`jzf abandon <batch|project>`:** records the owner's decision, stops the batch's or project's containers, frees their login slots, and keeps every branch and record on GitHub. Abandoning the active project lets another start (D51).
 
 **When a Step fails: the ladder.**
 
 1. A crash, reboot or out-of-memory kill reruns the Step, at most twice. An out-of-memory kill ends the Step's attempt whether or not the container exits. A second one makes it `failed (resource)`.
-2. The Team lead decides first: retry, cut the Task differently, or escalate.
+2. The Team lead decides first: one retry cycle for the Task, a different cut, or escalate. A second failure of the same Task goes to the Manager without the Team lead deciding again.
 3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `jzf start architect --change <ref>`; the Architect amends the spec in the control container, and the Manager examines the change.
 4. Only a choice that changes the product reaches the owner, as a Blocker. A spec change that touches the approved Product Brief is always such a choice.
 
@@ -113,7 +120,11 @@ Each choice is a decision work record.
 
 **After a crash or reboot.** HQ rebuilds the work records from Git, and reconciles its SQLite with what Docker and GitHub report ([chapter 5](05-state-and-durability.md)); any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
 
-**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot.
+- **The workspace survives a reboot.** A container's start script clones from the mirror only into an empty workspace; otherwise it fetches. Bundles not yet pushed stay in `out/` and are retried.
+- **A rerun starts clean.** `jzf step start` for attempt 2 or more resets that Tab's worktree to the Step's base commit, so half-done work from the crashed attempt is not committed.
+- **Engineers are not standing roles.** The Team lead's resume pack lists the Steps that are ready again, and the Team lead restarts their Engineers.
+
+**The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot. Event prompts (`jzf wait --for`) that come due during a limit are queued per pane and delivered after the reset wake, idle standing roles included, so no prompt lands on a limit screen.
 
 Three cautions:
 

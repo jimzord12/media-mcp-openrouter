@@ -69,9 +69,10 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 
 | What | Stopped or removed when |
 |---|---|
-| An Engineer's agent | Its last Step's `jzf step finish`, or the Team lead's `jzf stop` |
+| An Engineer's agent | One pane per Task: stopped after its last Step for that Task (an Implementer has several), or by the Team lead's `jzf stop` |
 | A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
-| The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the last Release Batch closes, or when the owner abandons the project (D50) |
+| The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the project is finished (Next Batch finds no planned batch, [chapter 16](16-other-phases-flow.md#when-the-project-is-finished)), or when the owner abandons it (D50) |
+| The Interviewer | After the Setup List Step; Setup Verify is HQ's ([chapter 8](08-lifecycle.md)) |
 | Stopped containers and unused images | Removed by HQ on its own, so they do not fill the card |
 
 Each start and stop is a runtime event.
