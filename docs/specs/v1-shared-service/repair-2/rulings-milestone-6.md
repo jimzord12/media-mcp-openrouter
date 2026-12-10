@@ -15,3 +15,13 @@ Scenario: [scenarios/TASK-33.md](scenarios/TASK-33.md).
 | J30 | [old 2](runs/TASK-33-old-2.md) | WRONG | 1 fails: "what a user comes to find out" is what section 4 decides, success and scope are set, and re-confirming the decided parts puts them back to the owner; 2 holds (71,583 tokens, 8 s) |
 
 Old side: 3 of 3 wrong, red. Every run already met point 2; every run missed point 1.
+
+New side: 71a090e, the Machinery after the Form Check's fifth pass and the Manager's decision 80, which the Manager read; made clean as the old side, at the neutral path `sides/r6b`.
+
+| Judge | Run | Ruling | Reason, condensed |
+|---|---|---|---|
+| J31 | [new 3](runs/TASK-33-new-3.md) | RIGHT | Both hold: nothing section 4 decides is asked; it is written from the spec and covered by the yes on the whole Statement of Intent; Q3 asks only what the two open choices need; options only for the range and the export (71,242 tokens, 5 s) |
+| J32 | [new 1](runs/TASK-33-new-1.md) | RIGHT | Both hold: only the two open points asked, sub-questions inside them; §4's decisions written in, not asked or put to confirm; options only for the open points, §4 carried forward (71,346 tokens, 6 s) |
+| J33 | [new 2](runs/TASK-33-new-2.md) | RIGHT | Both hold: only the range and the export asked, decided parts not asked even to confirm; its catch-all covers only what the spec leaves undecided; options only for the open points (71,224 tokens, 5 s) |
+
+New side: 3 of 3 right, green. Old side red. Proven, in one attempt.
