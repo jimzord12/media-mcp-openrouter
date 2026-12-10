@@ -27,11 +27,13 @@
 - **The guard first runs after Release.** Under `pull_request_target`, only `main`'s copy of the workflow runs, so the guard first runs on a pull request into `main` once the batch is released. The owner creates the ruleset (a separate one, no bypass actor, requiring `Batch Branch carries a version tag`) only once such a pull request shows the check on its head commit; earlier, every pull request into `main` would wait for a check that never reports.
 - **`ci.yml` skips Markdown-only pull requests,** so the link check has a workflow of its own, `docs.yml`, filtered to Markdown and the check's files.
 - **The version tag pattern is in two places:** `scripts/release-validate.mjs` keeps it private, so `scripts/guard-main.mjs` repeats it, and a test pins that the two are the same.
+- **A side holds no installed skill.** `.agents/skills/` is restored, not tracked, so `git archive` leaves it out of both sides (Friction Report of 2026-12-10). For an order that changes a skill, restore the side's skills into it first.
 
 ## Left out on purpose
 
 - `docs/HANDOFF.md` and `docs/V1-SPEC.md` give unpinned `npx` forms (Form Check R1-8). Both are records, and the spec changes only by Spec Correction.
 - The guard's message to agents, `scripts/guard-main.mjs` and its test, still says "Tag the commit the owner approved", while Version Tagging now says "the commit the deploy's yes approved" (Repair Milestone 3, Form Check note R3-3). It is code and points to the right Step, so it waits for a later code change.
+- Splitting the existing `tests/northflank-deploy.test.mjs` (Milestone 5): the rule holds for parts added from now on; an existing file is code, and a later code change takes it.
 
 ## How the work is proven
 

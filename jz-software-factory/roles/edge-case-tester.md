@@ -9,7 +9,7 @@ The Edge-case Tester is not the [Tester](tester.md), which writes a Task's tests
 The Edge-case Tester works in [Harden](../phases/delivery.md#harden), over all the finished Tasks of a Milestone. It sees the code.
 
 - **It looks for behaviour that no test pins.** It probes the edge cases and the failure paths that the Rigor Level in its brief puts in scope, and adds the missing tests.
-- **It lists what fails.** A case where the code is wrong goes in its report for the Team lead to have fixed. It does not fix product code: it changes test files and the Proof Walk only.
+- **It lists what fails.** A case where the code is wrong goes in its report for the Team lead to have fixed. It does not fix product code: it changes test files, support modules among them, and the Proof Walk only.
 - **It does the Proof Walk,** by [the rules of a Proof Walk](../phases/delivery.md#proof-walk-run). The reason it is this Engineer's job: the Engineer that built the work would walk the path it built.
 - **It runs a failed check again** after the fix, when the Team lead sends it back.
 

@@ -268,10 +268,16 @@ The Steps of this Stage are fixed. Each Task Way runs some of them, in the order
 In Contract First and Test First, two Engineers work from the same input without seeing each other's work, and the Referee joins what they made:
 
 - **The shared input** is the Task Contract in Contract First, and the Task's criteria in Test First. Where a rule of this Stage says "the Task Contract", read "the criteria" for a Task worked Test First.
+- **A contract that cites earlier clauses comes with them.** The Team lead gives every agent it briefs with such a contract, the Engineers and the Referee, the earlier clauses the contract cites, and not every earlier contract in full. The reason: the cited clauses are all of the history the work depends on, and a whole earlier contract costs a reader its length for clauses the Task does not touch.
 - **The Implementer never sees the tests. The Tester never sees the code the Implementer writes for the Task.** Each works in its own worktree, which starts from the Milestone's branch as it is when the Task starts.
 - **The reason:** tests written beside the code confirm the code. Tests written from the contract alone check the contract.
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
+
+Every Step that writes tests follows these rules on how the tests are laid out and which cases they pin: [Blind Test Writing](#blind-test-writing), [After-code Test Writing](#after-code-test-writing), Harden's [Edge-case Search](#edge-case-search), and each fix that adds a test. The project's conventions say where its support modules live.
+
+- **A separable part's tests go in a test file of their own.** A Task that adds a separable part, such as a mode, a command or an endpoint, to code whose tests already exist puts that part's tests in a new test file, not appended to the existing one. This holds also when the Milestone Map names one test file for the code: the first part's tests go there, and each later part gets a file of its own. What the test files of the same code share, such as fixtures, fakes, builders and constants, lives in a support module that they import. A test file never copies it or defines it again, and a helper that only one file uses is moved into the support module when a second file needs it. The reason: one file per part keeps each file within what an agent can read; a name defined again in a file where it is already defined or imported stops the whole file from parsing; and a copy drifts from its original.
+- **A shared helper's failure matrix is pinned once.** When several call sites share a helper, such as one request helper, the helper's failure matrix, for example a transport error, each status class and a malformed body, is pinned in full once: through the helper itself or through one call site. Each other call site gets one case for each distinct way it handles a failure, or a single failure case when it handles them all alike. It gets no cross product of inputs and no copy of the matrix. The reason: a matrix repeated at each call site multiplies the tests to read without pinning anything new, and one fault then fails hundreds of tests at once. A call site's own mishandling of one failure class is left to [Edge-case Search](#edge-case-search), which looks for behaviour no test pins.
 
 Two records go into each Task's commit, for the Task's Evaluation Case, as [Factory evaluation](../factory-evaluation.md#what-is-captured) says:
 
@@ -292,6 +298,9 @@ Two records go into each Task's commit, for the Task's Evaluation Case, as [Fact
 
 This is one Assignment. It writes the contract and no code.
 
+- **A clause asks for the cases whose outcome differs.** A contract's clauses name the inputs that lead to different outcomes, not every combination of inputs. A contract that uses a shared helper whose failure matrix is already pinned says so and cites the earlier clause that asked for that matrix, not the tests, which the Implementer who writes it does not see; for each of this Task's call sites it asks only for the failure cases that [the rules of Build](#build) give a call site of a helper already pinned. The reason: the tests follow the contract, so a contract that asks for a cross product gets one.
+- **A contract cites the earlier clauses it touches, and restates none it leaves.** The contract of a Task that extends a part an earlier Task built names, by reference, each earlier clause it changes or depends on: the ID of the latest Task whose contract wrote that clause out, so that a clause a later Task rewrote is cited in its current form, and the clause, which that Task's entry keeps as [the rules of Build](#build) say. A clause it changes is written out in its new form. A clause it leaves as it is, it does not restate. A clause cited only because the Task depends on it is context: it gets no new test, and the clauses the tests must cover are the ones this contract writes out, each changed earlier clause among them. The reason: a contract that restates every earlier one grows with each Task, and every Engineer who reads it pays for the whole history.
+
 ### Task Contract Examination
 
 | Field | Value |
@@ -301,8 +310,15 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task Contract, approved by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | Every criterion of the Task can be traced to a clause of the contract, every clause gives the names and shapes a caller will use, and the Team lead approves. A contract that does not hold goes back to Step 1 |
+| Done when | The contract passes the checks below, and the Team lead approves. A contract that does not hold goes back to Step 1 |
 | Skills | none: the Step is reading the contract against the criteria |
+
+The Team lead checks that:
+
+- every criterion of the Task can be traced to a clause of the contract;
+- every clause gives the names and shapes a caller will use;
+- no clause asks for a cross product of inputs, or for a shared helper's failure matrix already pinned, as [Task Contract Writing](#task-contract-writing) says;
+- the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is, as [Task Contract Writing](#task-contract-writing) says.
 
 ### Blind Test Writing
 
@@ -313,8 +329,10 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task's tests |
 | Run by | [Tester](../roles/tester.md) |
 | Contains | none: a Step has no children |
-| Done when | Every clause of the contract has a test, and each test fails in the Tester's worktree, where the Task's code does not exist |
-| Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause and confirms that it fails for want of the code |
+| Done when | Every clause the contract writes out has a test, a changed earlier clause among them, and each test fails in the Tester's worktree, where the Task's code does not exist. An earlier clause cited only as context gets no new test |
+| Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause the contract writes out and confirms that it fails for want of the code |
+
+The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Code Writing
 
@@ -365,7 +383,7 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 | Done when | Every criterion that a test can check has a test, the tests pass, and the code is fixed wherever a test showed it wrong |
 | Skills | none: the tests are written from the Task's criteria |
 
-The Implementer may run this Step and Step 3b in one Assignment.
+The Implementer may run this Step and Step 3b in one Assignment. The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Task Check and Commit
 
@@ -410,6 +428,8 @@ From this Stage on, the Engineers work on the Milestone's branch, one at a time.
 | Contains | none: a Step has no children |
 | Done when | Every edge case that the project's Rigor Level puts in scope has a test or is listed as failing, and every edge case left out on purpose is named with the reason |
 | Skills | none: the Step probes the code and writes the missing tests |
+
+The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Proof Walk Run
 
