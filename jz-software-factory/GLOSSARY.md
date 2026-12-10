@@ -99,7 +99,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Delta Spec | A spec that describes only a change to behaviour already shipped. |
 | Planning Intake | The Stage of Planning that names each input's kind and source, finds duplicates and chooses the Planning Path. |
 | Owner-approved Spec | An Approved Spec whose approver was the owner, or a spec the owner approved outside Planning that the project's Project Choices name under Specs Approved Outside Planning. |
-| Classified Planning Request | What Planning Intake produces: an input with its kind and its source recorded, with the spec and section it carries out when it carries out an Owner-approved Spec, and with the Planning Path of its Release Batch. |
+| Classified Planning Request | What Planning Intake produces: an input with its kind and its source recorded, with each Owner-approved Spec and section it carries out, and with the Planning Path of its Release Batch. |
 | Intent Interview | The Stage of Planning that finds what is really wanted, by asking the owner one question at a time. |
 | Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
 | Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one, or records that an Owner-approved Spec leaves no product point open. |

@@ -66,6 +66,6 @@ How a Stack Choice goes to the owner:
 2. It brings the comparison to the owner and waits. The owner may want to research an option first. Planning waits meanwhile: a late Stack Choice costs less than a wrong one.
 3. It records the owner's decision in the Chosen Option, with the options not taken and why.
 
-A Stack Choice already made in an Owner-approved Spec that a request carries out is the owner's decision already: it is carried forward as decided and not brought to the owner again, as [Technical Options](../phases/planning.md#technical-options) says.
+A Stack Choice already made in the Owner-approved Spec recorded on a request for that point, as [Request Classification](../phases/planning.md#request-classification) says, is the owner's decision already: it is carried forward as decided and not brought to the owner again, as [Technical Options](../phases/planning.md#technical-options) says.
 
 The reason for the rule: a choice that is costly to undo is the owner's to make, and one that is not is not worth the owner's time.

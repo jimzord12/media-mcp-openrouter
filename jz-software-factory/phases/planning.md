@@ -27,7 +27,7 @@ The Release Batch:
 
 Every Handover inside Planning is written down, with any yes it needs written on it. The next Stage may be run by another role in another session, and the Manager examines from what is written.
 
-- **Planning Intake writes on the Work Requests themselves.** Each Work Request's kind, source and Size Score, the Owner-approved Spec and section it carries out when it carries one out, and the batch's Planning Path, are recorded on the Work Requests. Every later Stage and Step reads them there, beside what it accepts: the Accepts fields after Planning Intake do not repeat them.
+- **Planning Intake writes on the Work Requests themselves.** Each Work Request's kind, source and Size Score, each Owner-approved Spec and section it carries out, and the batch's Planning Path, are recorded on the Work Requests. Every later Stage and Step reads them there, beside what it accepts: the Accepts fields after Planning Intake do not repeat them.
 - **Every later Handover is a file in the repository,** kept where the spec file will be, until the Draft Spec carries it forward. Before it is pushed it is read by [Delivery's rule on publishing](delivery.md#delivery), which holds in every Phase.
 
 ```mermaid
@@ -62,10 +62,10 @@ The Intent Interview and Option Shaping need the owner whenever they run, except
 |---|---|
 | Purpose | Name what arrived, settle what is in the batch, and choose the path the batch takes through Planning |
 | Accepts | A Release Batch |
-| Produces | The Classified Planning Requests: every Work Request of the batch with its Planning Input Kind and its Request Source recorded, and the Owner-approved Spec and section it carries out when it carries one out, with the batch's Planning Path |
+| Produces | The Classified Planning Requests: every Work Request of the batch with its Planning Input Kind and its Request Source recorded, and each Owner-approved Spec and section it carries out, with the batch's Planning Path |
 | Run by | The Product Analyst |
 | Contains | 1 Request Classification, 2 Batch Size Check, 3 Planning Path Selection |
-| Done when | Every Work Request of the batch has its kind, its source and its Size Score recorded on it, each one that carries out an Owner-approved Spec has that spec and its section recorded on it, and the batch's Planning Path is recorded |
+| Done when | Every Work Request of the batch has its kind, its source and its Size Score recorded on it, each one that carries out an Owner-approved Spec has each such spec and section recorded on it, and the batch's Planning Path is recorded |
 | Skills | none: the Steps name their skills |
 
 ### Request Classification
@@ -74,14 +74,14 @@ The Intent Interview and Option Shaping need the owner whenever they run, except
 |---|---|
 | Purpose | Give every Work Request of the batch the facts the rest of Planning depends on |
 | Accepts | A Release Batch |
-| Produces | The Work Requests of the batch, each with its Planning Input Kind, its Request Source and its Size Score, and the Owner-approved Spec and section it carries out when it carries one out, and no duplicate among them |
+| Produces | The Work Requests of the batch, each with its Planning Input Kind, its Request Source and its Size Score, and each Owner-approved Spec and section it carries out, and no duplicate among them |
 | Run by | The Product Analyst |
 | Contains | none: a Step has no children |
-| Done when | Each Work Request has exactly one kind, one source and one Size Score recorded on it, each one that carries out an Owner-approved Spec has that spec and its section recorded on it, and each duplicate is merged into the request it repeats |
+| Done when | Each Work Request has exactly one kind, one source and one Size Score recorded on it, each one that carries out an Owner-approved Spec has each such spec and section recorded on it, and each duplicate is merged into the request it repeats |
 | Skills | none: classifying follows the rules below |
 
 - **Kind and source.** Each Work Request has one Planning Input Kind and one Request Source. The kind says what is asked. The source says who asks. A request from the owner is not a kind of its own. A request to change the Machinery is not a Work Request and does not enter Planning. A request that arrives as a Spec Correction but adds scope the Approved Spec did not hold gets the kind that fits it and goes to the Work Request Pool. A kind exists only because it changes what Planning does, so a new kind is added only with a path of its own.
-- **A request that carries out an Owner-approved Spec.** [The glossary](../GLOSSARY.md#planning) defines an Owner-approved Spec. An Approved Spec the Manager approved, for a batch of Bug Reports only, is not one, because the rule rests on the owner's own earlier approval. When a Work Request carries out an Owner-approved Spec, or a section of one, the spec's file and the section are recorded on it. When a later Owner-approved Spec changed a point of an earlier one, the latest that decides the point is the one recorded and carried forward for it. The Intent Interview and Option Shaping read there what the owner has already decided for it, and reopen none of it, as [Planning Path Selection](#planning-path-selection) says. A request that asks to change what the spec decides, a Spec Correction among them, does not carry it out on that point: that point is open, and the change is named as a change to the spec's decision, as [the Intent Interview](#intent-interview) says of a decided part the owner changes. This is not a kind: it says where the request's decisions come from, not what is asked, and it changes no Stage the batch runs, so it holds for each such request on whatever path its batch takes.
+- **A request that carries out an Owner-approved Spec.** [The glossary](../GLOSSARY.md#planning) defines an Owner-approved Spec. An Approved Spec the Manager approved, for a batch of Bug Reports only, is not one, because the rule rests on the owner's own earlier approval. When a Work Request carries out an Owner-approved Spec, or a section of one, the spec's file and the section are recorded on it, for each one it carries out. Before recording one, Request Classification looks in the Owner-approved Specs kept in the repository and approved after it for a named change to that section, and records for each point the latest spec that decides it. The Intent Interview and Option Shaping read there what the owner has already decided for it, and reopen none of it, as [Planning Path Selection](#planning-path-selection) says. A request that asks to change what the spec decides, a Spec Correction among them, does not carry it out on that point: that point is open, and the change is named as a change to the spec's decision, as [the Intent Interview](#intent-interview) says of a decided part the owner changes. This is not a kind: it says where the request's decisions come from, not what is asked, and it changes no Stage the batch runs, so it holds for each such request on whatever path its batch takes.
 - **Duplicates.** A Work Request that repeats another, in the batch or in the Work Request Pool, is merged with it into one Work Request, which stays in the batch.
 - **Size Score.** A Work Request that [Feedback](feedback.md#size-scoring) adds gets its Size Score when it enters the Work Request Pool, by the scale below, so that the sum is ready while the owner picks. This Step scores every Work Request of the batch that has none yet, such as the owner's own.
 - **The scale.** The Size Score counts the work in the factory's own units, by the anchors in [Tunable values](#tunable-values). The reason: a score in Tasks and Milestones can be compared afterwards with the Tasks and Milestones that were cut.
@@ -92,7 +92,7 @@ The Intent Interview and Option Shaping need the owner whenever they run, except
 | Field | Value |
 |---|---|
 | Purpose | Keep the Release Batch small, so that its branch stays short-lived and its Release does not wait long |
-| Accepts | The Work Requests of the batch, each with its Planning Input Kind, its Request Source and its Size Score, and the Owner-approved Spec and section it carries out when it carries one out, and no duplicate among them |
+| Accepts | The Work Requests of the batch, each with its Planning Input Kind, its Request Source and its Size Score, and each Owner-approved Spec and section it carries out, and no duplicate among them |
 | Produces | The Release Batch, settled: its Size Scores add up to no more than the Batch Size Cap, or it is exempt |
 | Run by | The Product Analyst, with the owner when the batch must change |
 | Contains | none: a Step has no children |
@@ -148,8 +148,8 @@ One Statement of Intent covers every Work Request of the batch. On a path whose 
 For a Work Request that carries out an Owner-approved Spec, as [Request Classification](#request-classification) recorded on it:
 
 - **The interview asks only what that spec leaves open.** It asks nothing the spec decides. The interview's questions, the skill's too, go only to the points the spec, or the section the request carries out, does not settle. When the spec settles every part, the interview asks nothing for that request, and when that is so for every request of the batch, the draft goes to Intent Confirmation as it is. The reason: the owner already took those decisions when it approved the spec.
-- **What the spec gives is written from the spec.** Each part of the Statement of Intent that the spec gives (the outcome wanted, the user, what success is, the constraints, what is out of scope) is written from it and marked as from the spec, with the section that says it. A reader then sees which lines the owner said in this interview and which it approved before, and can check the latter against the spec.
-- **The decided parts are not put back to the owner as questions,** not even to confirm them one by one. The owner's yes on the whole Statement of Intent in [Intent Confirmation](#intent-confirmation) covers them. The reason: a question about a decided part reopens it, and confirming each one spends the owner's time on what it has already approved. The owner may still change a decided part, at Intent Confirmation or on its own: that part is then written from the owner's answer, no longer marked as from the spec, and named as a change to that spec's decision: once the owner approves the batch's spec, that spec is the latest to decide the part.
+- **What the spec gives is written from the spec.** Each part of the Statement of Intent that the spec gives (the outcome wanted, the user, what success is, the constraints, what is out of scope) is written from it and marked with the spec and section that say it. A reader then sees which lines the owner said in this interview and which it approved before, and can check the latter against the spec.
+- **The decided parts are not put back to the owner as questions,** not even to confirm them one by one. The owner's yes on the whole Statement of Intent in [Intent Confirmation](#intent-confirmation) covers them. The reason: a question about a decided part reopens it, and confirming each one spends the owner's time on what it has already approved. The owner may still change a decided part, at Intent Confirmation or on its own. That part is then written from the owner's answer, no longer marked as from the spec, and named as a change to that decision with the earlier spec's file and section, so that the batch's spec says which decision it replaces. The batch's spec is then the latest to decide that part, as [Request Classification](#request-classification) says.
 - **In a batch where only some requests carry out such a spec, the rule holds for each request.** The parts that belong to a request carrying out a spec come from the spec; the rest of the batch is asked as its path says.
 
 ### Intent Questions
@@ -238,7 +238,7 @@ The Statement of Intent travels with the options through every Step, and the Cho
 
 [The Stack Choice rule](../roles/solutions-architect.md#stack-choices) says which technical choices are Stack Choices, how one is brought to the owner, and what the Solutions Architect decides alone.
 
-A technical choice already made in the Owner-approved Spec a request carries out is carried forward as decided, marked as from the spec with its section, and is not brought to the owner again. [The Stack Choice rule](../roles/solutions-architect.md#stack-choices) says what that means for a Stack Choice.
+A technical choice already made in the Owner-approved Spec recorded on a request for that point, as [Request Classification](#request-classification) says, is carried forward as decided, marked as from the spec with its section, and is not brought to the owner again. [The Stack Choice rule](../roles/solutions-architect.md#stack-choices) says what that means for a Stack Choice.
 
 ## Spec Writing
 
@@ -270,7 +270,7 @@ Each Step of this Stage hands on what it accepted with what it added, so Spec Dr
 
 The Assumptions Check runs on every Planning Path. On a Bug Report's path it is the one place where Planning always needs the owner.
 
-A point the planning input marks as from an Owner-approved Spec is a decision, not an assumption, and is not listed for the owner to correct.
+A point the planning input marks as from an Owner-approved Spec, or that lies in a spec and section recorded on a request, is a decision, not an assumption, and is not listed for the owner to correct.
 
 ### Capability Mapping
 
