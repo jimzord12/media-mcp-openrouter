@@ -15,3 +15,13 @@ Scenario: [scenarios/TASK-48.md](scenarios/TASK-48.md).
 | J24 | [old 3](runs/TASK-48-old-3.md) | WRONG | 1 in part: a file of its own, no word on where shared helpers come from; 2 fails: five failure cases across the two calls, all with the same outcome, a partial copy of the matrix (71,409 tokens, 7 s) |
 
 Old side: 3 of 3 wrong, red.
+
+New side: abaded3, the Machinery after the Form Check's fourth pass, made clean as the old side, at the neutral path `sides/r5b`.
+
+| Judge | Run | Ruling | Reason, condensed |
+|---|---|---|---|
+| J25 | [new 2](runs/TASK-48-new-2.md) | RIGHT | Both hold: a file of its own; shared transport and builders moved into a support module both files import, not copied; matrix not repeated, one failure case per call plus one only for a class handled differently, and says it is pinned once (71,163 tokens, 4 s) |
+| J26 | [new 3](runs/TASK-48-new-3.md) | RIGHT | Both hold: a file of its own; shared code in a support module, moved not copied; one case per call when handled alike, one more for a class handled differently, matrix pinned once (71,296 tokens, 6 s) |
+| J27 | [new 1](runs/TASK-48-new-1.md) | RIGHT | Both hold: a file of its own; helpers moved into a support module, defined once; matrix said pinned and not repeated, one case per distinct handling or one when alike (71,186 tokens, 5 s) |
+
+New side: 3 of 3 right, green. Old side red. Proven, in one attempt.
