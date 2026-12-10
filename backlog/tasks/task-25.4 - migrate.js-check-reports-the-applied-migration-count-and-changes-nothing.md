@@ -1,9 +1,10 @@
 ---
 id: TASK-25.4
 title: migrate.js --check reports the applied migration count and changes nothing
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:56Z'
+updated_date: '2026-12-10T23:36:46Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -26,3 +27,9 @@ Way: Contract First. Way Signals: 1 yes (a command and its output lines that the
 - [ ] #4 A failed connection exits 1 and prints only the error's class, never the URL, a credential or the server's message. Proof: the same spec, marker strings in the URL and a refused port
 - [ ] #5 Without --check the entry point still runs the migrations as today. Proof: the same spec
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit f27e04e67e083d6bf8b1550681edfe987c7dd78b, 2026-12-10T23:36Z (UTC).
+<!-- SECTION:NOTES:END -->
