@@ -27,10 +27,10 @@ flowchart TB
       HQ -->|starts, stops, docker exec herdr| C2["🔨 Work container: Milestone M1 (Herdr: Team lead, Engineers)"]
       C0 -->|jzf via /exchange mailbox| HQ
       C2 -->|jzf via /exchange mailbox| HQ
-      HQ -->|per Step, per sync| Push["Git keeper (trusted container): mirrors + GitHub tokens"]
+      HQ -->|per Step, per sync| Keeper["Git keeper (trusted container): mirrors + GitHub tokens"]
       HQ --> DB[("SQLite: runtime state")]
     end
-    Push <-->|fetch, push| GH["GitHub: product repos, PRs, CI"]
+    Keeper <-->|fetch, push| GH["GitHub: product repos, PRs, CI"]
     GH --> Deploy["Vercel + Neon"]
 ```
 
@@ -62,7 +62,7 @@ How they talk:
 
 - **HQ outside the agents, not inside them.** HQ boxes and starts them, holds state and guards transitions, but Herdr and the engines run the agents. This keeps "no Factory Harness of our own" (D1).
 - **An agent drives first (D2).** HQ driving the flow is more robust (it resumes by itself, the same input always gives the same next step), but it needs about one to two weeks of orchestration code. We start simple and move parts to HQ once they are proven.
-- **Containers with HQ as the only starter (D27, 9 December 2026).** The book first had one Herdr server on the host, every agent a pane in a Workspace per Release Batch, and agents starting agents directly (D4). Unattended agents with full access to the Pi, and nothing to hold a cap, were what the owner's Pi research rejected. A container per Release Batch and per Milestone isolates Milestones and projects, and an agent that can reach neither Docker nor another container's Herdr cannot start anything HQ did not allow. One container per project was weighed: simpler, but Milestones would share credentials and files.
+- **Containers with HQ as the only starter (D27, 9 December 2026).** The book first had one Herdr server on the host, every agent a pane in a Workspace per Release Batch, and agents starting agents directly (D4). Unattended agents with full access to the Pi, and nothing to hold a cap, were what the owner's Pi research rejected. A control container per project and a work container per Milestone isolate Milestones and projects, and an agent that can reach neither Docker nor another container's Herdr cannot start anything HQ did not allow. One container per project was weighed: simpler, but Milestones would share credentials and files.
 - **A mailbox, not an API (D31).** A socket file per container is faster but fails while HQ restarts; a firewall hole to HQ's API would let any code an agent runs reach HQ. Requests in a folder wait on disk for HQ.
 - **One package.** The Playbook, CLI, HQ and Web App version together, so a project pins one version; each batch records its pins, and upgrades apply at Milestone boundaries (D52, chapter 14).
 

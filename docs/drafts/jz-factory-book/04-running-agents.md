@@ -89,7 +89,7 @@ reviewer:    { effort: high }
 ## Why this and not something else
 
 - **Panes, not sub-agents.** Panes are visible to Herdr and HQ, can run any engine, and survive a client disconnect. Sub-agents were simpler to start, but are invisible and tied to their parent's engine. Engineers were first planned as sub-agents, then moved to panes on 8 December 2026 because a reliable live view matters most.
-- **Containers per Release Batch and per Milestone (D27, 9 December 2026).** The first version of this chapter had one Herdr server on the host with a Workspace per Release Batch and a Tab per Milestone, and agents starting agents themselves. The layout survives inside the containers, so the owner still knows where to look; the boundary moved to Docker so that unattended agents cannot reach the Pi, other projects or each other's Milestones, and HQ can hold the caps.
+- **A control container per project and a work container per Milestone (D27, narrowed by D44).** The first version of this chapter had one Herdr server on the host with a Workspace per Release Batch and a Tab per Milestone, and agents starting agents themselves. The layout survives inside the containers, so the owner still knows where to look; the boundary moved to Docker so that unattended agents cannot reach the Pi, other projects or each other's Milestones, and HQ can hold the caps.
 - **An engines file resolved by Phase, Stage and role, with dynamic admission by memory pressure and temperature** (9 December 2026, cut the same day in review Round 3, D40): built for several engines and loads that one Claude engine and one Milestone at a time never reach.
 - **No per-Step engine config.** Dozens of entries would sprawl, and mixing engines inside a Stage makes before-and-after comparisons noisy.
 - **Configuration file for engines.** An earlier preference (4 December 2026) was "instructions, not config files". For engines, the owner chose a config file: it is data that changes per project and per experiment.
@@ -100,5 +100,5 @@ M2 is ready, but M1's container is still up and the cap is one Milestone at a ti
 
 ## For visuals
 
-- The Workspace, Tab and Pane tree as nested boxes, panes lighting up as agents work.
+- The container, Tab and Pane tree as nested boxes, panes lighting up as agents work.
 - A dial per role showing model and effort.

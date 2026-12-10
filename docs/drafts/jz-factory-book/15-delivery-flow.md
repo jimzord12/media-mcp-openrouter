@@ -81,7 +81,7 @@ About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead
 
 - **Three Task Ways, a machine Cut Check, a Tidy Pass, Scouts, Evaluation Cases, parallel Tasks on their own branches, and CI for every Refereeing Round** (9 December 2026, cut the same day in review Round 3, D40): each was more than one owner's two apps need. For the Ways, the owner kept the strictest rather than the simplest.
 - **Keep the 8 Stages**: no risk of losing a check, but about 33 ticks per Milestone, most of them handovers.
-- **Cut the Manager's Examination too**, trusting the Reviewer: cheaper, but the Examination is the only Step that reruns the proofs against the final diff.
+- **Cut the Manager's Examination too**, trusting the Reviewer: cheaper, but the Examination is the only Step that checks the evidence against the final diff and CI's result.
 - **Replace the Manager's Task Examination with the machine check alone** (proposed first, 8 December 2026): one agent Step cheaper per Milestone, but a cut that follows the rules and is wrong in substance would be caught later, at a higher cost. The owner kept it for version 1.
 
 ## Example

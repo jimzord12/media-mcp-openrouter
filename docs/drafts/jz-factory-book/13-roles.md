@@ -54,7 +54,7 @@ flowchart TB
 |---|---|---|
 | Product Analyst | **Interviewer** | Same job, focused on the first sitting |
 | Solutions Architect | **Architect** | No Stack Choices left to bring to the owner: the golden path decides |
-| Release Engineer | Gone: **the Manager runs the Release** (D44; first a Team lead, as a last, special Milestone, until 10 December 2026: with no Engineers to lead, the Release's two agent Steps went to the Manager) | On the golden path the deploy is scripted (Vercel); one fewer role and profile |
+| Release Engineer | Gone: **the Manager runs the Release** (D44; first a Team lead, as a last, special Milestone, until 10 December 2026: with no Engineers to lead, the Release's agent Steps went to the Manager) | On the golden path the deploy is scripted (Vercel); one fewer role and profile |
 | Polisher | Gone, and no tidy pass in its place (D40) | Tidying catches few defects; the Reviewer still checks the result |
 | Scout | Gone (D40) | Agents read the code themselves; a pane per question was more than version 1 needs |
 | Engineer (the shared base) | Kept as a concept: what every Engineer has in common | |

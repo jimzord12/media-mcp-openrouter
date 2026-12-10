@@ -28,7 +28,7 @@ flowchart LR
     B -->|"starts Planning at once"| P
     O -->|"needed before Delivery"| M
     M -. "Blocker Decision only" .-> U(("User"))
-    M -. "Product Questions, answered later" .-> Q["Inbox in the Web App"]
+    M -. "Product Questions, answered later" .-> Q["Needs you, in the Web App"]
     R --> Done["Deployed app + demo"]
 ```
 

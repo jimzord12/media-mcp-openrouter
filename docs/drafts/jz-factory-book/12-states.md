@@ -41,7 +41,6 @@ stateDiagram-v2
 | running | An agent is on it | The Implementer is coding |
 | waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `external` (CI running), `external (push)` (finished, push pending) |
 | done | Finished; its commit is pushed | |
-
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 

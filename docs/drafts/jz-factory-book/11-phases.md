@@ -79,4 +79,4 @@ Finish Line: Discovery is a sitting that ends with the brief and a verified setu
 
 ## For visuals
 
-- The five Phases as a loop, Discovery glowing (the user is there), a small ring on Release for the second sitting, the rest in the dark of "unattended".
+- The four Phases as a loop, Discovery glowing (the user is there), a small ring on Release for the second sitting, the rest in the dark of "unattended".
