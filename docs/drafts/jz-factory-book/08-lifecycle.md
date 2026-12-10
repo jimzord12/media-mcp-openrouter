@@ -57,15 +57,34 @@ The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are i
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the owner | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the control container (`<project>-control`), which uses the control login slot the owner logged in at Pi setup (spike S1; D51). Refuses while another project is active | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the owner | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the repository and its Git path, then asks HQ for the control container (`<project>-control`), which uses the control login slot the owner logged in at Pi setup (spike S1; D51). Refuses while another project is active. The order is in [what `jzf init` does](#what-jzf-init-does-in-order), below | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
 | Discovery: Interview | The Interviewer, with the owner | About 15 questions, more for larger ambitions, with web research and the completeness loop, bounded by the golden path ([the interview](#the-interview), below) | Answers, accepted features |
-| Discovery: Product Brief | The Interviewer, the owner | One page: who it is for, the features, what is out, the first release. **The owner's yes** (D6) | `product-brief.md` |
+| Discovery: Product Brief | The Interviewer, the owner | One page: who it is for, the features, what is out, the first release. **The owner's yes** (D6), given to HQ ([Brief Approval](#brief-approval), below) | `product-brief.md` |
 | Discovery: Owner Setup List | The Interviewer, the owner | Everything only the owner can do, verified by `jzf setup verify`; it also says whether to expect a second sitting ([the setup list](#the-setup-list), below) | A verified setup |
 | Planning | Architect, Reviewers, Manager | The spec, from the brief and the golden path, reviewed. Cut into Release Batches; the first one is a **walking skeleton** that deploys end to end early. The Milestone Map | Approved spec, Release Batches, Milestone Map |
 | Delivery | Team leads, Engineers | Milestone by Milestone, Step by Step | Merged Milestones |
 | Release | The Manager, with HQ and CI (D44) | Deploys to the target set up in Discovery, runs the smoke checks | A live version |
 | Demo | The owner | Comments are kept as notes; **Something's wrong** sends an owner fix request that the Manager turns into a fix Milestone (D56). After the walking skeleton only, the next batch waits up to 24 hours for Looks good or Something's wrong | Notes, fix requests |
+
+### What `jzf init` does, in order
+
+The interview's first commit needs the whole Git path, so `jzf init` builds it before any agent runs. It runs on the Pi's host, as the owner:
+
+1. **Environment Check** and the six Init Questions.
+2. **The repository.** `jzf init` creates the private repository with `gh`, pushes the project template to `main`, and creates the branch `plan` from it.
+3. **HQ's token for it.** `jzf init` stops and asks the owner to make the repository's fine-grained token (D39) and put it in Doppler, with the exact name and permissions to use. It waits until HQ can read the token and reach the repository with it.
+4. **The mirror.** HQ has the Git keeper clone the repository into the project's mirror.
+5. **The `main` guard's baseline.** HQ records the commit `main` points to, so the guard (D53, [chapter 6](06-reporting-and-enforcement.md)) knows where `main` should be.
+6. **The control container.** Only then does `jzf init` ask HQ for `<project>-control`. HQ creates it, its start script clones from the mirror, and HQ starts the Interviewer on `plan`.
+
+The token is part of Init, not of the Owner Setup List: without it, no Interview Round could be pushed.
+
+### Brief Approval
+
+- The owner's yes is an owner action that reaches HQ directly, not an agent's claim: `jzf brief approve` on the host (over SSH, in the sitting), or **Approve brief** in Needs you.
+- HQ records it as an owner touch and a work record, then starts the Architect and the first Manager as one transition.
+- The first Manager works on `plan` in its own Tab, `manager-1`, until Slicing names the batch; from Plan Merge on, its Tab is the batch's name and it commits on `batch/<name>`.
 
 ### The interview
 
@@ -78,9 +97,11 @@ The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are i
 
 ### The setup list
 
-- It lists everything only the owner can do, derived from the brief and the golden path: accounts, payment methods, domains, the product's Vercel project, and the tokens the factory keeps in Doppler (the repository's fine-grained GitHub token, D39).
+- It lists everything only the owner can do, derived from the brief and the golden path: accounts, payment methods, domains, the product's Vercel project, and any further tokens the factory keeps in Doppler. The repository's own GitHub token is already in place from Init (above).
 - Product secrets go straight into the product's Vercel project, never chat or Git: from Vercel's dashboard on the phone, or with `jzf secret set` on the Pi's host over SSH (HQ sends it through its own Vercel token, never through a container) (D35).
 - `jzf setup verify` checks each item through HQ: an account answers, a secret exists by name in Vercel.
+- Setup Verify is HQ's machine Step, not an agent's. The owner starts it when done, from the phone (**Done, verify** in Needs you) or with `jzf setup verify` on the host. A pass records `setup.verified`, the event the Manager waits for before `jzf start milestone`; a miss lists the items still open in Needs you.
+- The Interviewer's work ends with the Setup List Step, so it does not stand for days while the owner works through the list.
 - It tells the owner whether to **expect a second sitting** (below).
 
 ### Sittings and questions

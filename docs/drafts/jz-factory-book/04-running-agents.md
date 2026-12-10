@@ -19,7 +19,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 **Roles and who starts whom.**
 
 - `jzf init` starts the **Interviewer** for Discovery.
-- When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch** together. That Manager examines and approves the spec and the map, then runs the batch. (No batch exists until Planning's Slicing cuts them.)
+- When the owner approves the Product Brief (`jzf brief approve`, or Needs you; [chapter 8](08-lifecycle.md#brief-approval)), HQ starts the **Architect** for Planning and the **Manager** of the first **Release Batch** together. That Manager examines and approves the spec and the map, then runs the batch. No batch exists until Planning's Slicing cuts them, so it works on `plan` in the Tab `manager-1`, and from Plan Merge on in the Tab named for its batch, on `batch/<name>`.
 - Each later Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs. It refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count).
 - Version 1 has no Feedback Phase, so new work enters a running project only as an owner fix request (D56).
 - The Interviewer and the Architect start their own Reviewers.
@@ -33,7 +33,8 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
    The roles that read, plan and judge, and never run product code.
    Herdr: Tab "discovery" → Interviewer │ Reviewer
           Tab "planning"  → Architect │ Reviewer
-          Tab "<batch>"   → that batch's Manager (who also runs the Release)
+          Tab "<batch>"   → that batch's Manager (who also runs the Release;
+                            "manager-1" until Planning names the first batch)
 
 🔨 Work container "<project>-m<id>"         (one per Milestone, created on the Manager's request)
    The roles that install packages and run the product's code and tests.

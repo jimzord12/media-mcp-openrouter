@@ -44,6 +44,23 @@ stateDiagram-v2
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 
+**How a Step's outcome moves the run (D58).** Agents decide who works; HQ keeps the count.
+
+- **An outcome, not just "done".** `jzf step finish --outcome <value>` names how the Step ended. Each Step's allowed values are in its Playbook brief, for example:
+  - Refereeing: `green`, or `red-implementer` / `red-tester` (the side that must fix);
+  - a review (Brief, Spec, Map or Milestone Review): `clean` or `findings`;
+  - an examination (Task, Contract, Spec, Map, the final Examination): `approve` or `reject <step>`, naming the Step to run again;
+  - Full Verification (HQ's own Step, from CI's result): `green` or `red`.
+- **HQ derives the next instance.** The Playbook is a graph of Steps with their inputs. When a Step finishes, HQ creates the next instance the graph and the outcome name (a Refereeing Fixes for the named side, then Refereeing Round n+1; a Review Fixes; a new Spec Review Round), and records `step.ready`. `jzf step finish` returns that next Step as "what comes next".
+- **Agents still start it (D2).** The Team lead, or the role the graph names, is prompted through its `jzf wait --for step.ready` and starts the agent; HQ starts no agent on its own.
+- **HQ counts the loops.** Every repeating loop has a limit, and HQ, not an agent, marks the Step `failed` when the count reaches it:
+  - Refereeing: 3 red Rounds.
+  - Every review and examination loop (Brief, Spec and Map Review, Task, Contract, Spec, Map and the final Examination, a red Full Verification): the Round limit the Rigor answer set (1, 2 or 3, [chapter 8](08-lifecycle.md)).
+  - At the limit, the deciding role takes an Open Findings Decision (the Manager in Delivery, the Release and Planning's examinations; the Architect for its own reviews, examined by the Manager), and each rejection counts as one bounce for the stuck rule (below).
+- **Escalating.** A Team lead that cannot decide runs `jzf escalate <step> --why <one line>`. HQ records it and prompts the Manager, who waits for escalations with `jzf wait --for escalation`. The Manager's answer is a decision work record and an outcome on the escalated Step.
+- **Failing or skipping by hand.** `jzf step fail <step> --why` and `jzf step skip <step> --why` are for the role that owns the Step; HQ records `step.failed` or `step.skipped` with the reason.
+- **Reports between agents.** An Engineer's report to its Team lead is a file in the Step's own commit, under `.factory/reports/<step-instance>.md`, so the Team lead reads it from Git, not from a pane.
+
 **A push still pending.** A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
 
 **Waiting for the owner.** A Step that needs the owner's answer (an Interview Round, Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
