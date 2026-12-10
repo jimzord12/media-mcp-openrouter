@@ -1,0 +1,13 @@
+# Form Check of Repair Milestone 3, pass 1: the brief, word for word
+
+Local paths replaced by placeholders. Profile `agent-docs-reviewer`. Reviewed commit 2c7b1c1.
+
+> Form Check, pass 1 of at most 5, of Repair Milestone 3 (TASK-52) of the Repair of the second Pit Stop of the JZ Software Factory in this repository. You are a fresh Reviewer; your role file is `jz-software-factory/roles/reviewer.md`, and the Form Check is in `jz-software-factory/phases/delivery.md` ("Form Check").
+>
+> - Project root: `<session checkout>`, branch `task-52-deploy-yes-in-advance`, reviewed commit 2c7b1c1.
+> - The change: the diff in `<diff file>`. Touched paths: `jz-software-factory/phases/release.md` (Release's table and rules, Deploy Approval, Deploy Decision, Version Tagging, Rollback, Release Notes Writing's purpose), `jz-software-factory/roles/manager.md`, `jz-software-factory/roles/release-engineer.md`, `.claude/agents/release-engineer.md` and its generated `.codex/agents/release-engineer.toml`, `jz-software-factory/GLOSSARY.md`, `jz-software-factory/README.md`, `docs/project/decision-rights.md` (the owner's list, Pre-approved), `docs/project/claude-code.md` ("On GitHub", "The cloud environment").
+> - The intent: the change carries out these Machinery Improvement Orders. Each order asks for its Friction Report's "What would have prevented it", read in the report itself in `docs/machinery-friction-inbox/`: TASK-35 `2026-12-07-factory-release-keeps-every-deploy-for-the-owner.md` (its review findings belong in the change); TASK-46 `2026-12-09-setup-script-leaves-node-26-off-the-path.md` (reopened; read its "Seen again" line for the cause).
+> - Round 1. Lead lenses: Ownership and single source; Contradiction with the surrounding documents. No earlier rounds.
+> - Decisions already settled (by the Manager): the danger tests live once, in the factory's Deploy Decision, as a floor for any project; the project's decision rights record the owner's grant and point there. The owner's limit stands: anything that spends money or touches real users' data still goes to the owner. A grant in advance moves the decision, not the hands: steps a cloud session cannot take (the tag push; the Batch Branch merge into `main` under the safety check) stay the owner's touch, recorded in this project's mechanics, not the factory (decision 69). TASK-46's main fix is the environment's setup script, a setting outside the repository, already approved by the owner: it links node, npm, npx and backlog from Node 26 into `/root/.local/bin`, verified here; the repository change only records what a session gets and why.
+>
+> Report in your profile's format, with an APPROVED/FINDINGS verdict and each finding's severity and file:line anchor.
