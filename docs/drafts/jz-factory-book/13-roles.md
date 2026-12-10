@@ -2,8 +2,8 @@
 chapter: 13
 title: Roles
 status: agreed
-decisions: [D18, D40]
-updated: 2026-12-09
+decisions: [D40, D44]
+updated: 2026-12-10
 ---
 
 # 13. Roles
@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory has 13 roles. Several existed to put a decision in front of the owner (for example, choosing the stack) or to hand work across a Phase boundary that no longer exists. Each role costs an agent session, a profile to maintain, and briefs between agents, where meaning gets lost. The new Phases (chapter 11) and the golden path remove much of that work.
+The first factory has 13 roles. Several existed to put a decision in front of the owner (for example, choosing the stack) or to hand work across a Phase boundary that no longer exists. Each role costs an agent session, a profile to maintain, and briefs between agents, where meaning gets lost. The new Phases ([chapter 11](11-phases.md)) and the golden path remove much of that work.
 
 The test for every role: **does it catch defects, or protect the context of another role, enough to pay for itself?**
 
@@ -64,7 +64,7 @@ flowchart TB
 
 13 roles become 9.
 
-**Engines are set per role** (chapter 4, D40): for example a high effort for the Interviewer, Architect and Reviewer. The defaults live in the engines file, not here.
+**Engines are set per role** ([chapter 4](04-running-agents.md), D40): for example a high effort for the Interviewer, Architect and Reviewer. The defaults live in the engines file, not here.
 
 ## Why this and not something else
 

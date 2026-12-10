@@ -2,7 +2,7 @@
 chapter: 12
 title: States
 status: agreed
-decisions: [D17, D30, D32, D37, D50, D51]
+decisions: [D2, D17, D32, D37, D50, D51]
 updated: 2026-12-10
 ---
 
@@ -12,7 +12,7 @@ updated: 2026-12-10
 
 ## The problem
 
-The Web App, the watchdog and a restart after a crash all need one answer to "where is the run, exactly?". The first factory had no states: only files and an agent's word. With the Step as the tick (chapter 5), the state of a run is the state of its Steps.
+The Web App, the watchdog and a restart after a crash all need one answer to "where is the run, exactly?". The first factory had no states: only files and an agent's word. With the Step as the tick ([chapter 5](05-state-and-durability.md)), the state of a run is the state of its Steps.
 
 ## How it works
 
@@ -79,7 +79,7 @@ Bounces up and down this ladder are capped: the second bounce of the same Step m
 
 Each choice is a decision work record.
 
-**Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **slow** when it runs far past its usual time. The watchdog acts on flags (chapter 6); the Step keeps its state.
+**Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **slow** when it runs far past its usual time. The watchdog acts on flags ([chapter 6](06-reporting-and-enforcement.md)); the Step keeps its state.
 
 **Roll-up.** A Task, Stage, Milestone, Phase and the whole run take their state from their Steps: failed if any Step is failed and undecided; running if any is running; waiting if some wait and none run; done when all are done or skipped; otherwise pending or ready.
 
@@ -94,7 +94,7 @@ Each choice is a decision work record.
 
 **Guards.** HQ refuses a transition that does not fit: `jzf step start` only on a ready Step; `jzf step finish` only on a running one, with a commit on the branch HQ assigned to that container; HQ then pushes it (D32). `jzf start milestone` only once `jzf setup verify` has passed; a later pass is an event the Manager can wait for.
 
-**After a crash or reboot.** HQ rebuilds the work records from Git, and reconciles its SQLite with what Docker and GitHub report (chapter 5); any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
+**After a crash or reboot.** HQ rebuilds the work records from Git, and reconciles its SQLite with what Docker and GitHub report ([chapter 5](05-state-and-durability.md)); any Step still running with no finish goes back to ready with its attempt number raised, and runs again from its last commit. So every Step must be safe to run again.
 
 **The usage window.** All agents usually share one subscription, so they hit its limit together, the Manager included. No agent can wake the others. HQ, which uses no model, sees the limit message through each container's Herdr, marks the Steps `waiting: usage-limit` until the reset time, and at that time prompts each agent to continue (D17). The same after a reboot.
 
@@ -102,7 +102,7 @@ Three cautions:
 
 - The limit screen may offer a menu; HQ prompts only once it sees the input box empty and the agent idle, so a wake prompt never picks a menu option. Spike S16 meets a real limit before slice 3 builds this.
 - Weekly limits mean waits of days, not hours. Pulse shows the reset day and time, and a wait longer than 24 hours sends a Pushover.
-- The plan's "extra usage" stays off (chapter 20), so a limit stops the agents instead of billing the owner. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (weighed in D2).
+- The plan's "extra usage" stays off ([chapter 20](20-pi-infrastructure.md)), so a limit stops the agents instead of billing the owner. HQ only keeps time and prompts; it takes no decisions. It is the first, small piece of HQ driving the flow (weighed in D2).
 
 **Still to prove** on the real machine, in [chapter 21](21-spikes.md): S7 (standing roles), S8 (Herdr resume), S16 (a real usage limit).
 

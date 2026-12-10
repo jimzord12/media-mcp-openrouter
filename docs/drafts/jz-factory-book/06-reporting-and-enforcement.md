@@ -2,7 +2,7 @@
 chapter: 6
 title: Reporting and enforcement
 status: agreed
-decisions: [D5, D31, D32, D38, D40, D47, D48]
+decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48]
 updated: 2026-12-10
 ---
 
@@ -48,8 +48,8 @@ Four sources feed HQ, near real time:
 - A request has a size cap, and each poll reads a capped number of files per container.
 - A request ID matches `[A-Za-z0-9-]{1,64}`; any other is refused. HQ never builds a path from request content.
 - Every request is checked against its schema before anything else; HQ never echoes raw request content back.
-- HQ never reads a workspace path for its own work: a context pack's project inputs (chapter 14) come from the trusted mirror, at the commit HQ names (`git cat-file`).
-- Spike S14 (chapter 21) attacks the mailbox before slice 2 relies on it.
+- HQ never reads a workspace path for its own work: a context pack's project inputs ([chapter 14](14-know-how.md)) come from the trusted mirror, at the commit HQ names (`git cat-file`).
+- Spike S14 ([chapter 21](21-spikes.md)) attacks the mailbox before slice 2 relies on it.
 
 **The Git keeper (D32, D38, D40).** One trusted component does all of the factory's Git traffic with GitHub: a long-running trusted container from its own image, holding each product's bare **mirror** and HQ's GitHub tokens (read from Doppler on the host and handed over as files, not environment variables). No agent container holds a GitHub credential, so it does both directions for them:
 
@@ -62,7 +62,7 @@ Four sources feed HQ, near real time:
   5. It checks that the commit fast-forwards the branch HQ assigned to that container, and pushes `<commit>:refs/heads/<branch>`.
 
   A bundle is pure data: no mounts, config, hooks or alternates (Git's pointer to another repository's objects) come with it. It costs a second or two per Step.
-- **`main`.** Whether GitHub itself protects `main` depends on the owner's GitHub plan (chapter 7). Until that is decided, only HQ's branch assignment guards `main`, and the Git keeper pushes nothing to `main` except Merge and Tag's merge.
+- **`main`.** Whether GitHub itself protects `main` depends on the owner's GitHub plan ([chapter 7](07-open-questions.md)). Until that is decided, only HQ's branch assignment guards `main`, and the Git keeper pushes nothing to `main` except Merge and Tag's merge.
 
 **Branches (D38).**
 
@@ -95,9 +95,9 @@ The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting
 - HQ's GitHub tokens have no Workflows permission, on purpose. GitHub refuses any push that changes `.github/workflows/`, and the Git keeper reports it as `failed (workflow change)`, not as GitHub being down.
 - Workflows change only through template updates, made by the owner (the Shipyard).
 - The template's workflows set `permissions: contents: read`, so no workflow can push with its own token.
-- Full Verification lists every change in the Milestone to test configs, `package.json` scripts, test files that add `.skip` or `.only`, and dependencies (chapter 15). The Reviewer and the Examination must address each one.
+- Full Verification lists every change in the Milestone to test configs, `package.json` scripts, test files that add `.skip` or `.only`, and dependencies ([chapter 15](15-delivery-flow.md)). The Reviewer and the Examination must address each one.
 
-**Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, Pulse's cost of the day and `jzf report` (chapter 17), and the comparison with the budget cap of chapter 8, which version 1 records and shows but does not enforce (D42).
+**Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of [chapter 9](09-version-1-scope.md), Pulse's cost of the day and `jzf report` ([chapter 17](17-web-app.md)), and the comparison with the budget cap of [chapter 8](08-lifecycle.md), which version 1 records and shows but does not enforce (D42).
 
 An agent with a shell could still fake a `jzf` call; that is why every check that gates a merge runs on CI (chapter 15), from workflows agents cannot change (D48).
 

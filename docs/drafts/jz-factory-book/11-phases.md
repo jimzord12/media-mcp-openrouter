@@ -2,8 +2,8 @@
 chapter: 11
 title: Phases
 status: agreed
-decisions: [D15, D16, D36]
-updated: 2026-12-09
+decisions: [D20, D36, D42, D43, D44, D46]
+updated: 2026-12-10
 ---
 
 # 11. Phases
@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at about ten kinds of them, from every stack choice to each deploy. The new lifecycle (chapter 8) puts the owner's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
+The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at about ten kinds of them, from every stack choice to each deploy. The new lifecycle ([chapter 8](08-lifecycle.md)) puts the owner's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
 
 The test for every Phase, Stage and Step: **does it fit the lifecycle, and does it catch defects or only coordinate?** A gate that needs the owner outside the sittings must justify itself.
 
@@ -31,7 +31,7 @@ flowchart LR
 | Phase | Accepts | Produces | The owner |
 |---|---|---|---|
 | 1 Discovery | An idea | A Product Brief with the owner's yes; a verified Owner Setup List | The first sitting |
-| 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the batch it starts (the first one at Brief approval; chapter 4) |
+| 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the batch it starts (the first one at Brief approval; [chapter 4](04-running-agents.md)) |
 | 3 Delivery | One Milestone | That Milestone merged, with its evidence | Only for a Blocker Decision |
 | 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker (Deploy Approval, Ask first mode only, is on the Later list, D42) |
 
@@ -43,7 +43,7 @@ flowchart LR
 | Technical Options and Stack Choices with the owner | Gone: the golden path decides | Agents no longer choose the stack |
 | Spec Sign-off and Milestone Map Sign-off by the owner | Approved by the Manager after an agent review | The owner approved the Product Brief; the rest is technical |
 | Decomposition, a Phase of its own | A Stage at the end of Planning | Without an owner gate, it is one more Stage, not a hand-over |
-| Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
+| Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close ([chapter 15](15-delivery-flow.md), D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below), swiped by the owner (D43); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
 | Deploy Approval by the owner | The Manager's Release deploys without asking (D44); Deploy Approval in Ask first mode is on the Later list (D42) | Version 1 runs in Autopilot |
 | Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes. Feedback, then monitoring, come later | Start simple |
@@ -62,8 +62,8 @@ flowchart LR
 
 - **Who writes:** every agent (Manager, Team leads, Engineers) writes its findings to the friction inbox when its job ends, as in the first factory.
 - **When it is triaged:** once, at the end of each Release, when every Milestone's friction is in. Never mid-run.
-- **Triage:** the Manager reads each report, checks it, merges duplicates, and asks HQ to search the factory's open issues first (`jzf issue search`, which returns only the numbers of matching issues, never their text, chapter 6); a match gets a comment, not a new issue.
-- **Recommend, the owner swipes (D43):** the Manager turns each report it keeps into a card in the Web App's Review stack (chapter 17), with its recommendation. A swipe right makes HQ file the issue; a swipe left drops it with a reason. Nothing is filed without the owner's swipe. Until then, cards wait; nothing in a product run waits for them.
+- **Triage:** the Manager reads each report, checks it, merges duplicates, and asks HQ to search the factory's open issues first (`jzf issue search`, which returns only the numbers of matching issues, never their text, [chapter 6](06-reporting-and-enforcement.md)); a match gets a comment, not a new issue.
+- **Recommend, the owner swipes (D43):** the Manager turns each report it keeps into a card in the Web App's Review stack ([chapter 17](17-web-app.md)), with its recommendation. A swipe right makes HQ file the issue; a swipe left drops it with a reason. Nothing is filed without the owner's swipe. Until then, cards wait; nothing in a product run waits for them.
 - **Nothing private leaves the product:** an issue describes the factory's problem in general terms, with no product code, names, data or secrets. The product repository is private; the factory's may not be.
 - **How the factory itself is built (🏗️ the Shipyard, D46):** not with the factory. Its repository is worked on the traditional way, with structure (D36): the owner with Claude Code, Backlog.md Milestones and Tasks, Agent Skills, and the owner's own delivery system (the Pirates protocol: a long-lived First Mate renewed by succession, Captains for bigger pieces of work called Programs). That avoids the factory repairing itself with itself.
 

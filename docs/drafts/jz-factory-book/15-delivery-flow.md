@@ -2,8 +2,8 @@
 chapter: 15
 title: Delivery's Stages and Steps
 status: agreed
-decisions: [D20, D21, D40]
-updated: 2026-12-09
+decisions: [D18, D20, D21, D40, D48]
+updated: 2026-12-10
 ---
 
 # 15. Delivery's Stages and Steps
@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory's Milestone Flow has 8 Stages and about 33 Steps. With the Step as the tick (chapter 5), every Step is a commit, an agent start and a brief. Many Steps only pass work between roles (for example, briefing a Reviewer), or do something a program does better (for example, verifying the cleanup).
+The first factory's Milestone Flow has 8 Stages and about 33 Steps. With the Step as the tick ([chapter 5](05-state-and-durability.md)), every Step is a commit, an agent start and a brief. Many Steps only pass work between roles (for example, briefing a Reviewer), or do something a program does better (for example, verifying the cleanup).
 
 The rule: **keep every Step that catches a defect; turn mechanical Steps into machine Steps; fold handovers into the context pack.**
 
@@ -20,7 +20,7 @@ The rule: **keep every Step that catches a defect; turn mechanical Steps into ma
 
 **Two kinds of Step:**
 
-- **Agent Step:** an agent does it, with a context pack (chapter 14).
+- **Agent Step:** an agent does it, with a context pack ([chapter 14](14-know-how.md)).
 - **Machine Step:** `jzf` does it, deterministically, when an agent or HQ calls it: checks, merges, cleanup, records. It still has a state and an event, so the Web App shows it.
 
 **Five Stages, not eight:**
@@ -53,7 +53,7 @@ flowchart LR
 | | Merge and Cleanup (merge, remove the worktree and branch, verify) | Machine | `jzf` | Leftovers |
 | | Records (the Milestone report, results) | Machine | `jzf` from HQ's events | |
 
-**One Task Way in version 1: Contract First (D40).** Every Task runs Contract Writing, Contract Examination, Blind Test Writing, Code Writing, Refereeing: the strictest of the three Ways, so the Team lead chooses none. The vision puts autonomy and the owner's time far above tokens and unattended time (chapter 1), so version 1 pays the extra Steps on every Task rather than risk a wrong interface found late. Test First alone and Build then Test are on the Later list. Tasks run one after another on the Milestone's branch, in one worktree: one subscription window is the real limit, so parallel Tasks would only reach it sooner.
+**One Task Way in version 1: Contract First (D40).** Every Task runs Contract Writing, Contract Examination, Blind Test Writing, Code Writing, Refereeing: the strictest of the three Ways, so the Team lead chooses none. The vision puts autonomy and the owner's time far above tokens and unattended time ([chapter 1](01-vision.md)), so version 1 pays the extra Steps on every Task rather than risk a wrong interface found late. Test First alone and Build then Test are on the Later list. Tasks run one after another on the Milestone's branch, in one worktree: one subscription window is the real limit, so parallel Tasks would only reach it sooner.
 
 **Where checks run (D40).**
 
@@ -63,7 +63,7 @@ flowchart LR
 - CI runs the commit's own test configs and scripts, so Full Verification also lists every change the Milestone made to them, every `.skip` or `.only` added, and every new or changed dependency. The Reviewer and the Examination must address each line.
 - When CI's spending limit is reached, the Step waits on the owner ([chapter 12](12-states.md)).
 
-**The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, chapter 8); findings still open then go to the Manager's Open Findings Decision.
+**The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, [chapter 8](08-lifecycle.md)); findings still open then go to the Manager's Open Findings Decision.
 
 About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead of about 33.
 
@@ -76,7 +76,7 @@ About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead
 | Brief Stage (Start Check, Briefing) | Start Check becomes a machine Step; the Briefing becomes the Team lead's context pack | A handover, not a check |
 | Task Examination by the Manager | Kept, with the Task rules in its brief (D20; the machine Cut Check cut by D40) | Version 1 is meant to run mostly unattended, so a check that catches a wrong cut before anything is built stays. Its findings records will show whether it pays |
 | After-code Test Writing (Build then Test) | On the Later list with that Way (D40) | |
-| Task Check and Commit | Part of Refereeing's finish | `jzf step finish` commits (chapter 6) |
+| Task Check and Commit | Part of Refereeing's finish | `jzf step finish` commits ([chapter 6](06-reporting-and-enforcement.md)) |
 | Milestone Tidying by the Polisher | Cut (D18, D40) | Tidying catches few defects; the Reviewer still checks the result |
 | Reviewer Briefing | The Reviewer's context pack | A handover |
 | Prove and Examine Stages | Folded into Close | One end-of-Milestone Stage |

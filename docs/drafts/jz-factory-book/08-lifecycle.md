@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D3, D6, D27, D30, D35, D40, D51]
+decisions: [D6, D27, D35, D39, D42, D44, D51]
 updated: 2026-12-10
 ---
 
@@ -41,7 +41,7 @@ flowchart LR
 | Rigor | light, standard, strict | The Review Round limit: 1, 2 or 3 |
 | Technical level | none, some, developer | How the Interviewer words its questions, and whether it shows technical choices |
 | Autonomy | Autopilot, Ask first | Recorded as the owner's preference and given to every agent as context. Version 1 always runs in Autopilot; Ask first's waiting Product Questions and Deploy Approval are on the Later list (D42) |
-| Budget cap | US dollars per Release Batch | Recorded as the owner's preference and shown beside the recorded cost (chapter 6). In version 1 no guard enforces it; the guard is on the Later list (D42) |
+| Budget cap | US dollars per Release Batch | Recorded as the owner's preference and shown beside the recorded cost ([chapter 6](06-reporting-and-enforcement.md)). In version 1 no guard enforces it; the guard is on the Later list (D42) |
 
 ```yaml
 # .factory/project.yaml (sketch)
@@ -53,7 +53,7 @@ autonomy: autopilot
 budget_cap_usd: 150
 ```
 
-The Phases are those of chapter 11; their Stages and Steps are in chapters 15 and 16.
+The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are in chapters 15 and 16.
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
@@ -93,7 +93,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 Questions during the unattended part go one of two ways:
 
-- **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Ask first mode it waits). The owner answers later in the Web App's Needs you; a changed answer is kept as a note the owner reads (version 1 has no Feedback Phase; whether an owner request can reach a running batch is open, chapter 7). Example: "Does a cancelled class refund automatically?" Default: yes, logged.
+- **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Ask first mode it waits). The owner answers later in the Web App's Needs you; a changed answer is kept as a note the owner reads (version 1 has no Feedback Phase; whether an owner request can reach a running batch is open, [chapter 7](07-open-questions.md)). Example: "Does a cancelled class refund automatically?" Default: yes, logged.
 - **Blocker Decision:** the work cannot go on, or the choice is very hard to undo (an account, a payment, a secret, an irreversible data choice). Only these wait for the owner.
 
 **Still to prove** on the real machine, in [chapter 21](21-spikes.md): S1 (the login slots).

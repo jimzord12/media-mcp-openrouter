@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D2, D4, D27, D31, D34, D37, D40, D44, D49, D50, D51]
+decisions: [D4, D27, D34, D37, D40, D44, D49, D50, D51]
 updated: 2026-12-10
 ---
 
@@ -26,9 +26,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 - The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44).
 - Each Team lead starts its **Engineers** (Implementer, Tester, Referee, Edge-case Tester) for each Task, and its Reviewers.
 
-**Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
-
-Two kinds of container (D44):
+**Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory, in two kinds of container (D44):
 
 ```
 🧠 Control container "<project>-control"   (created by jzf init; one per project)
@@ -43,23 +41,23 @@ Two kinds of container (D44):
                             (Tasks run one after another, in one worktree)
 ```
 
-**One active project at a time (D51).** Version 1 runs one project at a time, so at most two containers are alive on the Pi: that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, chapter 12).
+**One active project at a time (D51).** Version 1 runs one project at a time, so at most two containers are alive on the Pi: that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, [chapter 12](12-states.md)).
 
 Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own login slot. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
 **How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
-**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision (chapter 7).
+**Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision ([chapter 7](07-open-questions.md)).
 
 **A slot holds the login and nothing else (D49).** Claude Code keeps more than the login in its config folder: settings whose hooks run shell commands, instructions loaded into every session, agents, commands, plugins and transcripts. A slot that carried them would let a package installed in one Milestone plant a hook that runs later in the control container, or read earlier transcripts. So:
 
 - Each container's Claude Code config folder (`CLAUDE_CONFIG_DIR`) is a fresh folder in that container's workspace; only the credential file comes from the slot.
 - Before each mount, HQ deletes everything in the slot except the credential file, checking each entry without following links and refusing any link.
-- Transcripts stay in the container's workspace, deleted with it; HQ reads each Step's usage there (chapter 6).
+- Transcripts stay in the container's workspace, deleted with it; HQ reads each Step's usage there ([chapter 6](06-reporting-and-enforcement.md)).
 - The permission mode and the Stop hook (chapter 6) sit in root-owned managed settings in the worker image, which no agent can edit.
-- How the owner revokes a stolen login, and how fast that takes effect, is spike S19; the answer goes into the card-loss runbook (chapter 5).
+- How the owner revokes a stolen login, and how fast that takes effect, is spike S19; the answer goes into the card-loss runbook ([chapter 5](05-state-and-durability.md)).
 
-**Unattended start.** Agents run without permission prompts: inside a container, the container is the boundary, not the prompt (chapter 20). The image pre-seeds Claude Code's first-run state (onboarding done, the workspace trusted, the permission mode acknowledged), so a fresh container starts with no dialog for the watchdog to type into. The exact settings, their paths and the first-run state are verified in spike S13 before slice 0 relies on them.
+**Unattended start.** Agents run without permission prompts: inside a container, the container is the boundary, not the prompt ([chapter 20](20-pi-infrastructure.md)). The image pre-seeds Claude Code's first-run state (onboarding done, the workspace trusted, the permission mode acknowledged), so a fresh container starts with no dialog for the watchdog to type into. The exact settings, their paths and the first-run state are verified in spike S13 before slice 0 relies on them.
 
 **Lifecycle.** Nothing stays up longer than it is needed, on a Pi with 8 GB:
 

@@ -13,7 +13,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Owner | The person who runs the factory: their Pi, their subscription, their product decisions. In version 1, the only person the factory serves | 🏭 |
 | Pit Stop | The first factory's pause point where the owner reviews the friction report; the owner answered "yes to all", which led to the Review stack | 🏭 |
 | Shipyard | How the factory itself is built and maintained: the Pirates protocol, the roadmap, the bootstrap, the spikes | 🏗️ |
-| User | Someone who uses a product the factory built, such as a person signing in to Finish Line. In chapter 1's Vision, anyone the factory could serve | 🏭 |
+| User | Someone who uses a product the factory built, such as a person signing in to Finish Line. In [chapter 1](01-vision.md)'s Vision, anyone the factory could serve | 🏭 |
 
 ## Units of work
 

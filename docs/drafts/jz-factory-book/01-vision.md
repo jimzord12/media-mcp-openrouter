@@ -3,7 +3,7 @@ chapter: 1
 title: Vision
 status: agreed
 decisions: []
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # 1. Vision
@@ -36,7 +36,7 @@ flowchart LR
 ```
 
 1. The user has an idea (greenfield: a new project) or an existing project (brownfield: existing code), and installs the package, globally or in the repo.
-2. `init` checks that Claude Code (Codex after version 1) is installed, asks six Init Questions (for example rigor, the user's technical level, the budget; chapter 8 lists all six), and starts an interactive agent session.
+2. `init` checks that Claude Code (Codex after version 1) is installed, asks six Init Questions (for example rigor, the user's technical level, the budget; [chapter 8](08-lifecycle.md) lists all six), and starts an interactive agent session.
 3. The agent loads the factory's context and interviews the user until it understands the project. About 15 questions; more for a larger ambition.
 4. It lists, up front, everything only the user can do: create an account on a service, install and log in to a CLI, add a payment method.
 5. Then it works through to the end. It stops only for a Blocker Decision.
@@ -81,7 +81,7 @@ The owner's picture of how the factory evolves (8 December 2026):
 - A **lighter mode** for small projects, with less ceremony, fewer roles and less reviewing. A factory that works on complex projects will work on small ones; the real test is making it light without losing quality.
 - In the end, **the initialization agent configures the factory** for each project.
 
-None of this is in version 1 (chapter 9).
+None of this is in version 1 ([chapter 9](09-version-1-scope.md)).
 
 ## The factory in one picture
 

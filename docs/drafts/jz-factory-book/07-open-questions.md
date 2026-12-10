@@ -2,7 +2,7 @@
 chapter: 7
 title: Open questions
 status: open
-decisions: []
+decisions: [D7, D41, D48]
 updated: 2026-12-10
 ---
 

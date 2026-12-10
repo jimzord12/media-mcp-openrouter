@@ -4,7 +4,7 @@ A short book that designs the next JZ Software Factory: an agent-driven factory,
 
 **State (10 December 2026):** the design of version 1 is complete. Decisions D1 to D52 are settled; **4 owner decisions are open** ([chapter 7](07-open-questions.md)). Next comes the bootstrap ([chapter 19](19-bootstrap.md)), then slice 0. Nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
 
-**Where to start:** [chapter 1](01-vision.md), ending with "The factory in one picture" (five minutes), then [chapter 3](03-components.md). For the plan of work: [chapter 18](18-roadmap.md). A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start the bootstrap of chapter 19, as my co-founder, strict about version 1's scope."
+**Where to start:** [chapter 1](01-vision.md), ending with "The factory in one picture" (five minutes), then [chapter 3](03-components.md). For the plan of work: [chapter 18](18-roadmap.md). A fresh session can start from this prompt: "Read `docs/drafts/jz-factory-book/` (start with README.md), then help me start the bootstrap of [chapter 19](19-bootstrap.md), as my co-founder, strict about version 1's scope."
 
 ## How to read it
 
@@ -48,7 +48,7 @@ A short book that designs the next JZ Software Factory: an agent-driven factory,
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 
-Read chapter 1 (with its one-page primer) and chapter 3 for the gist, about ten minutes. The rest when needed.
+Read [chapter 1](01-vision.md) (with its one-page primer) and [chapter 3](03-components.md) for the gist, about ten minutes. The rest when needed.
 
 ## The shape of every chapter
 

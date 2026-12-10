@@ -2,8 +2,8 @@
 chapter: 19
 title: "Bootstrap: from this repository to slice 1"
 status: draft
-decisions: [D27, D28, D29, D36, D40]
-updated: 2026-12-09
+decisions: [D25, D27, D28, D29, D36, D40, D47]
+updated: 2026-12-10
 ---
 
 # 19. Bootstrap: from this repository to slice 1
@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The factory's design, and the lessons of running the first factory, live in the Media MCP repository: this book, the friction inbox, a Release Batch's Manager decisions and agent costs. A new repository that starts empty would lose them. And the Docker-first design (D27) rests on four assumptions no one has tested on the Pi: that containers are isolated, that Claude Code stays logged in to the owner's subscription inside a container, that Herdr works inside containers, and that the phone reaches HQ over Tailscale. If one fails, the architecture changes. Finding that out after weeks of building HQ would be the half-finished pattern chapter 18 exists to prevent.
+The factory's design, and the lessons of running the first factory, live in the Media MCP repository: this book, the friction inbox, a Release Batch's Manager decisions and agent costs. A new repository that starts empty would lose them. And the Docker-first design (D27) rests on four assumptions no one has tested on the Pi: that containers are isolated, that Claude Code stays logged in to the owner's subscription inside a container, that Herdr works inside containers, and that the phone reaches HQ over Tailscale. If one fails, the architecture changes. Finding that out after weeks of building HQ would be the half-finished pattern [chapter 18](18-roadmap.md) exists to prevent.
 
 ## How it works
 
@@ -20,9 +20,9 @@ Four steps, in order:
 
 | # | Step | Done when |
 |---|---|---|
-| 1 | **Create the factory's repository** (its name is chapter 7's last item before building) | The repository exists, private, with this book as its first docs |
+| 1 | **Create the factory's repository** (its name is [chapter 7](07-open-questions.md)'s last item before building) | The repository exists, private, with this book as its first docs |
 | 2 | **Migrate what was learned** | The book, the Pi infrastructure blueprint, the machinery friction inbox, and the lessons distilled from the Media MCP batches (Manager decisions, agent costs, the cloud-session notes) are in the new repository. Lessons are distilled into one file, not copied raw. If the repository may go public, host-specific values (the tailnet name, the home network's ranges in the firewall rules, hostnames) stay in `.local/` or a private ops note, and the Pirates protocol goes in as notes in the owner's words, not as copies of company material |
-| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): plain Backlog.md, Addy Osmani's Agent Skills and Claude Code, with the owner's Pirates protocol adopted only as it already runs, with no design work; an agent may read the owner's recent projects for inspiration. **Budget: 4 owner hours** (D40). The roadmap (chapter 18) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done. Every item on chapter 9's Later list becomes a backlog task tagged `someday`, so nothing cut is forgotten |
+| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): plain Backlog.md, Addy Osmani's Agent Skills and Claude Code, with the owner's Pirates protocol adopted only as it already runs, with no design work; an agent may read the owner's recent projects for inspiration. **Budget: 4 owner hours** (D40). The roadmap ([chapter 18](18-roadmap.md)) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done. Every item on [chapter 9](09-version-1-scope.md)'s Later list becomes a backlog task tagged `someday`, so nothing cut is forgotten |
 | 4 | **Slice 0: the tracer bullet** (D28) | The thin path below runs end to end |
 
 **The tracer bullet.** One thin path through the whole Pi infrastructure, with no factory logic:
@@ -62,14 +62,14 @@ It also tries the mailbox and the Git keeper in their simplest form. Nothing els
 
 - **The first factory builds the new one** (the option not chosen in D36). Proven, but heavy: in Release Batch `v1-shared-service` a Milestone cost about $100 and one repair of the factory itself took 121 agents; agents outrunning the owner is the risk the Story exists for; and slice 0 is mostly hands-on work no agent can do. A hybrid (by hand to slice 3, then the first factory) stays open, to decide with evidence.
 
-- **Template first (slice 1 before the infrastructure).** Chapter 18 put the golden-path template first (D25) as the riskiest part. That was before the Docker-first design. The template does not touch the Pi, and its risk does not change the architecture; a failed subscription-login gate does. Changed on 9 December 2026 (D28).
+- **Template first (slice 1 before the infrastructure).** [Chapter 18](18-roadmap.md) put the golden-path template first (D25) as the riskiest part. That was before the Docker-first design. The template does not touch the Pi, and its risk does not change the architecture; a failed subscription-login gate does. Changed on 9 December 2026 (D28).
 - **The blueprint's full stages 0 to 6 first.** Every gate before any factory code: thorough, but weeks of infrastructure with nothing to show.
 - **A smaller slice 0 budget.** Slice 0 first had 12 owner hours; design review 4 judged that optimistic and it became about 20 (D29).
 - **A fresh repository with only the book.** Simpler, but the friction inbox and the batch records are the only real evidence of how the factory behaves.
 
 ## Example
 
-Day 3 of slice 0. The container starts and Herdr runs, but Claude Code asks to log in again after each container restart. Spike S1 is failing. The owner takes chapter 7's open decision on S1's fallback with the evidence in hand (a long-lived headless login token, the Manager's mid-Milestone Steps run in the work container, or stopping and resuming standing roles), and the choice is recorded before any of HQ's scheduler is written on the wrong assumption.
+Day 3 of slice 0. The container starts and Herdr runs, but Claude Code asks to log in again after each container restart. Spike S1 is failing. The owner takes [chapter 7](07-open-questions.md)'s open decision on S1's fallback with the evidence in hand (a long-lived headless login token, the Manager's mid-Milestone Steps run in the work container, or stopping and resuming standing roles), and the choice is recorded before any of HQ's scheduler is written on the wrong assumption.
 
 ## For visuals
 

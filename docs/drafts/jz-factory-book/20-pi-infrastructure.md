@@ -2,7 +2,7 @@
 chapter: 20
 title: The Pi infrastructure and its security
 status: draft
-decisions: [D27, D28, D31, D32, D33, D34, D35, D39, D40, D47, D48, D49, D50, D51, D52]
+decisions: [D32, D34, D35, D39, D40, D47, D48, D49, D51, D52]
 updated: 2026-12-10
 ---
 
@@ -10,13 +10,13 @@ updated: 2026-12-10
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-The full research, with its runbook, commands and sources, is the owner's [Pi infrastructure blueprint](sources/pi-infrastructure-blueprint-2026-12-09.md). This chapter keeps what the factory's design depends on.
-
 ## The problem
 
 The factory runs unattended agents that install packages and run code from the internet, on a small box in the owner's home, around the clock. Without a boundary, one bad package or one confused agent could reach the Pi itself, the home network, other projects or the owner's credentials. And a Pi has real limits: 8 GB of memory, a microSD card, heat.
 
 ## How it works
+
+The full research, with its runbook, commands and sources, is the owner's [Pi infrastructure blueprint](sources/pi-infrastructure-blueprint-2026-12-09.md). This chapter keeps what the factory's design depends on.
 
 **The machine.** A Raspberry Pi 5 with 8 GB, Raspberry Pi OS Lite 64-bit, wired Ethernet, the existing 256 GB microSD card, active cooling. No new hardware until results show the need (an SSD first). Set up by hand from a written runbook; no infrastructure-as-code tools.
 
@@ -29,7 +29,7 @@ The factory runs unattended agents that install packages and run code from the i
 | The Git keeper | The product mirrors, fetch and push with the GitHub tokens; it takes finished work as bundles, never mounts a workspace (D47) | Trusted |
 | The cloud | GitHub (code, CI), Doppler (the factory's secrets), Pushover, Vercel and Neon (the products) | External |
 
-**The worker boundary.** Every worker container: runs as a non-root user; has no Docker socket, no privileged mode, no host network; has all Linux capabilities dropped; has limits on memory, CPU and processes (chapter 4). Its only host folders:
+**The worker boundary.** Every worker container: runs as a non-root user; has no Docker socket, no privileged mode, no host network; has all Linux capabilities dropped; has limits on memory, CPU and processes ([chapter 4](04-running-agents.md)). Its only host folders:
 
 | Folder | Access |
 |---|---|
@@ -60,7 +60,7 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 **Code agents write still runs with the products' secrets.** Agents never see a value, but the code they write runs in Vercel's builds and functions, which hold those values. So:
 
 - The template refuses dependency install scripts except a short allowed list, and waits a few days before using a newly published version, where the pnpm version allows it (to verify in slice 1).
-- The Reviewer and the Examination see every new or changed dependency, listed by Full Verification (chapter 15).
+- The Reviewer and the Examination see every new or changed dependency, listed by Full Verification ([chapter 15](15-delivery-flow.md)).
 - Preview deployments get their own keys, separate from Production's; product variables are marked Sensitive in Vercel.
 - Each OpenRouter key has a credit limit of its own.
 - During version 1, the owner installs Finish Line's GitHub App only on repositories that hold nothing sensitive.
@@ -75,7 +75,7 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **A dead-man check.** Every notice comes from HQ, so a Pi that does not come back after a power cut, or an HQ that keeps crashing, sends nothing. HQ pings an external heartbeat service (for example a free healthchecks-style service) every 5 minutes; after 30 minutes of silence the service alerts the owner by itself. Its ping address works like a secret, so it is kept in Doppler's `factory` project, not in the repository.
 
-**Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with. Upgrading the factory while a batch runs follows D52 (chapter 14): pins recorded per batch, `jzf upgrade` drains, restarts and reconciles.
+**Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with. Upgrading the factory while a batch runs follows D52 ([chapter 14](14-know-how.md)): pins recorded per batch, `jzf upgrade` drains, restarts and reconciles.
 
 **HQ's own packages.** HQ runs with root-equivalent rights through Docker, so its own npm dependencies are few and pinned, and it is installed from its lockfile with install scripts off, or as a package built on CI.
 

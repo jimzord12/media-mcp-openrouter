@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D25, D28, D29, D37, D38, D40, D41, D44, D47, D48, D49, D50, D51, D52]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52]
 updated: 2026-12-10
 ---
 
@@ -21,8 +21,8 @@ The owner's stated risk: projects left half finished, and too much put into vers
 - **Every slice ends with a demo** the owner can run or see, and is useful even if the next slice never happens.
 - **One slice at a time** (the same rule as Finish Line: one active project).
 - **Riskiest first:** what might not work at all is tried before what surely works.
-- **The Later list stays closed** (chapter 9). A new idea during a slice goes there, not into the slice.
-- **The factory's repository is built the traditional way** (chapter 11): the owner with Claude Code, context files and skills. So building it needs the owner's attention; the factory's own savings start only when it runs.
+- **The Later list stays closed** ([chapter 9](09-version-1-scope.md)). A new idea during a slice goes there, not into the slice.
+- **The factory's repository is built the traditional way** ([chapter 11](11-phases.md)): the owner with Claude Code, context files and skills. So building it needs the owner's attention; the factory's own savings start only when it runs.
 
 **The slices.** Each has two budgets (D29):
 
@@ -148,7 +148,7 @@ Ways to shorten it:
 - Slice 8, Finish Line: 2 to 3 of its owner hours are sittings, the rest fixing factory friction; agent usage is 2 to 4 WA for the run and 1 to 2 for fixes. Riskiest part: the first real unattended run surfaces flow bugs together; S10.
 - Slice 9, CVgen Studio: agent usage is 5 to 10 WA for the run and 1 to 2 for fixes. Riskiest part: Typst on Vercel Functions (S11).
 
-**Why slice 0 comes before slice 1 (D28):** the Docker-first design (D27) rests on spikes no one has run on the Pi (isolation, subscription login in a container, Herdr in containers, the phone reaching HQ). A failed spike changes the architecture; the template's risks do not. Slice 0 is the bootstrap's last step (chapter 19).
+**Why slice 0 comes before slice 1 (D28):** the Docker-first design (D27) rests on spikes no one has run on the Pi (isolation, subscription login in a container, Herdr in containers, the phone reaching HQ). A failed spike changes the architecture; the template's risks do not. Slice 0 is the bootstrap's last step ([chapter 19](19-bootstrap.md)).
 
 **Why slice 1 next:** it holds the riskiest unknowns of the golden path (Next.js, Hono, Better Auth and cookies in one Vercel project; Typst later for CVgen), and it is useful at once without the rest: the owner can build with the template and Claude Code the old way.
 

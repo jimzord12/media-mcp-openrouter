@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D7, D8, D11, D14, D27, D30, D33, D34, D35, D40, D50, D51]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45]
 updated: 2026-12-10
 ---
 
@@ -24,14 +24,14 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 | Area | In |
 |---|---|
-| Init and the first sitting | Discovery's Init, Interview, Brief and Setup (chapter 16), with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List; the sitting is held on the Pi over SSH, from a laptop or the phone's terminal app |
-| Product | Greenfield only, hosted web apps on one golden path (chapter 10) |
+| Init and the first sitting | Discovery's Init, Interview, Brief and Setup ([chapter 16](16-other-phases-flow.md)), with web research in the interview, the completeness loop, the Product Brief, the Owner Setup List; the sitting is held on the Pi over SSH, from a laptop or the phone's terminal app |
+| Product | Greenfield only, hosted web apps on one golden path ([chapter 10](10-golden-path.md)) |
 | Providers | One provider per slot (host, database, LLM through OpenRouter, and the like), with a hand-kept Provider Notes file each |
 | Flow | Discovery, Planning (Milestone Map included), Delivery, Release; version 1 ends at "deployed, smoke checks green", and demo comments are notes the owner reads; walking skeleton first; the Manager drives (D2) |
 | Agents | Every agent a Herdr pane inside a worker container, and HQ executes every start (D27): unattended agents running code from the internet cannot be let loose on the owner's machine; Claude Code as the only engine, behind an engine interface and the engines file |
 | State | Work records in Git as the truth about the work; runtime events in HQ's SQLite on the Pi, kept 30 days (D30, D40) |
-| Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds the factory's own secrets and Vercel each product's (D35, D40); the security baseline of chapter 20. Needed: without them no unattended run is safe, and products cannot get their secrets |
-| Reporting | The four layers of chapter 6 (layer 3 is Claude Code's Stop hook) |
+| Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds the factory's own secrets and Vercel each product's (D35, D40); the security baseline of [chapter 20](20-pi-infrastructure.md). Needed: without them no unattended run is safe, and products cannot get their secrets |
+| Reporting | The four layers of [chapter 6](06-reporting-and-enforcement.md) (layer 3 is Claude Code's Stop hook) |
 | Questions | Product Questions and Blocker Decisions; **Autopilot** only (Product Questions take defaults; the owner's Ask first or Autopilot preference is recorded as context, D42); a Pushover notification for each Blocker Decision; a later answer is a note the owner reads (whether an owner request can reach a running batch is an open owner decision, [chapter 7](07-open-questions.md)) |
 | Web App | Three views: Pulse, Needs you, Run map (a Step shows its agent and the last lines of its pane); decisions and costs through `jzf report`. No 3D. Served by HQ over Tailscale (D33, D40) |
 | Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the owner's minutes, calendar time against the senior-developer estimate, and the owner's comments after the demo. Each batch commits a measurement record at its Release Report ([chapter 16](16-other-phases-flow.md)), so the benchmark outlives the 30-day runtime history |
@@ -56,7 +56,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | The Scout role ✂️ | Agents read the code themselves | Read-only answers to one question, a cheaper model |
 | Evaluation Cases ✂️ | Linking findings across checks is analytics | A finding a check missed and a later one caught, kept to improve the checks |
 | A Spike Step in the product flow | Products already get the walking skeleton, which flushes out the same unknowns | Weighed in D45 |
-| Brownfield (the Survey part of Discovery) | Mapping foreign code is a project of its own | Chapter 8 keeps the Survey row |
+| Brownfield (the Survey part of Discovery) | Mapping foreign code is a project of its own | [Chapter 8](08-lifecycle.md) keeps the Survey row |
 | HQ drives the flow (weighed in D2) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
 | Lighter mode for small projects; a modular factory the init agent configures | The owner's long-term picture ([chapter 1](01-vision.md)); needs the rigid version working and measured first | |
 
@@ -65,7 +65,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | Idea | Why it waits | What we know already |
 |---|---|---|
 | Codex as an engine | One engine halves what can go wrong; version 1 already has the engine interface and a flat engines file | Codex hooks still to be checked |
-| A layered engines file: a default, then Phase, Stage and role overrides ✂️ | One engine needs one setting per role, which the flat file gives | The sketch in chapter 4's first version, with Codex for the Tester or the Review Stage |
+| A layered engines file: a default, then Phase, Stage and role overrides ✂️ | One engine needs one setting per role, which the flat file gives | The sketch in [chapter 4](04-running-agents.md)'s first version, with Codex for the Tester or the Review Stage |
 | Self-improvement: recording provider quirks and friction automatically | Needs runs to learn from | A standard record format for provider and friction notes; version 1 keeps them by hand |
 
 #### Discovery and the phone
@@ -104,7 +104,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | A richer Web App: animations, diagrams, 3D | One clear board first | The book's "For visuals" hints |
 | More kinds of notification than "needs you" and "it's live" ✂️ | Two kinds cover what the owner must act on | Outbox alarms and per-event notices were in the first design |
 | Release demo pictures ✂️ | The owner checks the live app at the demo | Made from events and the Proof Walk |
-| Story entries as a product-flow work record ✂️ | The Story's design is open; entries stay in the factory's own build | Chapter 17's Story section |
+| Story entries as a product-flow work record ✂️ | The Story's design is open; entries stay in the factory's own build | [Chapter 17](17-web-app.md)'s Story section |
 | Metrics, analytics, monitoring beyond the two apps' numbers | Start simple | |
 
 ### Designed, then set aside
