@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D6, D27, D35, D39, D42, D44, D51, D56]
+decisions: [D6, D27, D35, D39, D42, D44, D51, D53, D56]
 updated: 2026-12-10
 ---
 
@@ -57,7 +57,7 @@ The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are i
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the owner | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the repository and its Git path, then asks HQ for the control container (`<project>-control`), which uses the control login slot the owner logged in at Pi setup (spike S1; D51). Refuses while another project is active. The order is in [what `jzf init` does](#what-jzf-init-does-in-order), below | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the owner | Checks the machine, asks the six questions, builds the Git path, then starts the control container ([in order](#what-jzf-init-does-in-order), below). Refuses while another project is active (D51) | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
 | Discovery: Interview | The Interviewer, with the owner | About 15 questions, more for larger ambitions, with web research and the completeness loop, bounded by the golden path ([the interview](#the-interview), below) | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the owner | One page: who it is for, the features, what is out, the first release. **The owner's yes** (D6), given to HQ ([Brief Approval](#brief-approval), below) | `product-brief.md` |
@@ -71,12 +71,12 @@ The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are i
 
 The interview's first commit needs the whole Git path, so `jzf init` builds it before any agent runs. It runs on the Pi's host, as the owner:
 
-1. **Environment Check** and the six Init Questions.
+1. **Environment Check** (Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, HQ running, Doppler reachable; Codex after version 1) and the six Init Questions.
 2. **The repository.** `jzf init` creates the private repository with `gh`, pushes the project template to `main`, and creates the branch `plan` from it.
 3. **HQ's token for it.** `jzf init` stops and asks the owner to make the repository's fine-grained token (D39) and put it in Doppler, with the exact name and permissions to use. It waits until HQ can read the token and reach the repository with it.
 4. **The mirror.** HQ has the Git keeper clone the repository into the project's mirror.
 5. **The `main` guard's baseline.** HQ records the commit `main` points to, so the guard (D53, [chapter 6](06-reporting-and-enforcement.md)) knows where `main` should be.
-6. **The control container.** Only then does `jzf init` ask HQ for `<project>-control`. HQ creates it, its start script clones from the mirror, and HQ starts the Interviewer on `plan`.
+6. **The control container.** Only then does `jzf init` ask HQ for `<project>-control`. HQ creates it, on the control login slot the owner logged in once at Pi setup (spike S1, D51); its start script clones from the mirror, and HQ starts the Interviewer on `plan`.
 
 The token is part of Init, not of the Owner Setup List: without it, no Interview Round could be pushed.
 

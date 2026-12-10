@@ -1,5 +1,7 @@
 # Study: three repositories for the golden path and the Golden Example
 
+**Outcome:** D60 (the template is a fork of blur-stack, kept as one package) and D61 (ibuiltthis is the Golden Example), both chosen by the owner on 10 December 2026. The sections below are the study as written before those choices.
+
 Written on 10 December 2026 by the Factory design session, at the owner's request. The owner found three public repositories. This note says what each one is, how it fits the JZ Factory book's golden path ([chapter 10](jz-factory-book/10-golden-path.md)) and the Golden Example (D57), and what to take from it. Each was read from a shallow clone on that date.
 
 ## Summary

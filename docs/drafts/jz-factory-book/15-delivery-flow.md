@@ -2,7 +2,7 @@
 chapter: 15
 title: Delivery's Stages and Steps
 status: agreed
-decisions: [D18, D20, D21, D40, D48, D58, D59]
+decisions: [D18, D20, D21, D40, D48, D58]
 updated: 2026-12-10
 ---
 

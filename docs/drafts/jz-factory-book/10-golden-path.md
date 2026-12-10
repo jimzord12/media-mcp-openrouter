@@ -42,6 +42,19 @@ flowchart LR
 - The boundary: only the service touches the database and external APIs, and only the service holds business rules.
 - Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `app/api/[[...route]]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service keeps its own folder and its own entry point, so moving it to its own host later is possible, though it costs a small refactor (D60). To prove in the walking skeleton.
 
+**The template is a fork of blur-stack (D60).**
+
+- **What:** the template is a fork of [blur-stack](https://github.com/blurridge/blur-stack), an open-source Next.js 16 starter with Hono mounted in Next.js, OpenAPI routes, a typed `hono/client`, Better Auth inside Hono, Drizzle, Pino and shadcn/ui. MIT, stated in its README; the notice and a credit to the author stay in the template.
+- **Why:** it already solves the hardest wiring of the golden path, Hono inside Next.js with Better Auth's routes and cookies on one domain, in working code.
+- **What slice 1 changes:**
+  - Sign-in: remove passwords, usernames, organisations and its role-based access control; add GitHub social sign-in (D10).
+  - Tests: add Vitest, Playwright, PGlite and the test-only sign-in (the template ships none).
+  - Database: Neon, with migrations in the Vercel build; remove the leftover Supabase folder.
+  - CI and deploy: read-only workflows (D48), `vercel.json`, the ignored-build step.
+  - Lint: oxlint and Prettier instead of ESLint; add the database lint rule above.
+  - Folders: move its API from `src/lib/rpc/` to `src/server/`.
+- The study behind this choice: [the repository study](../golden-path-repo-study-2026-12-10.md).
+
 **The locked stack.**
 
 | Slot | Choice | Why | Used by | Needs an account |
@@ -83,26 +96,13 @@ Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, a
 
 ## The three apps (D8, D57)
 
-> 🏗️ This section belongs to the Shipyard: the two apps are how version 1 of the factory is tested and finished ([chapter 18](18-roadmap.md)).
+> 🏗️ This section belongs to the Shipyard: the three apps are how version 1 of the factory is tuned, tested and finished ([chapter 18](18-roadmap.md)).
 
-The two apps below were read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
-
-### The template's source: blur-stack (D60)
-
-- **What:** the template is a fork of [blur-stack](https://github.com/blurridge/blur-stack), an open-source Next.js 16 starter with Hono mounted in Next.js, OpenAPI routes, a typed `hono/client`, Better Auth inside Hono, Drizzle, Pino and shadcn/ui. MIT, stated in its README; the notice and a credit to the author stay in the template.
-- **Why:** it already solves the hardest wiring of the golden path, Hono inside Next.js with Better Auth's routes and cookies on one domain, in working code.
-- **What slice 1 changes:**
-  - Sign-in: remove passwords, usernames, organisations and its role-based access control; add GitHub social sign-in (D10).
-  - Tests: add Vitest, Playwright, PGlite and the test-only sign-in (the template ships none).
-  - Database: Neon, with migrations in the Vercel build; remove the leftover Supabase folder.
-  - CI and deploy: read-only workflows (D48), `vercel.json`, the ignored-build step.
-  - Lint: oxlint and Prettier instead of ESLint; add the database lint rule above.
-  - Folders: move its API from `src/lib/rpc/` to `src/server/`.
-- The study behind this choice: [the repository study](../golden-path-repo-study-2026-12-10.md).
+Version 1 builds three apps: the Golden Example, which tunes the factory, then the two apps that test it. The two were read on 8 December 2026 from the owner's repositories, for the idea only, and are rebuilt from scratch as greenfield web apps.
 
 ### Tuning: the Golden Example (D57)
 
-- **What:** an existing open-source full-stack app, adapted to the golden path, and kept hidden from the factory. The owner chose [ibuiltthis](https://github.com/kulkarniankita/ibuiltthis) (D61): a small Product Hunt-like site where makers submit what they built, an admin approves it, and people vote and browse. MIT, about 2,250 lines, built along a YouTube tutorial.
+- **What:** an existing open-source full-stack app, adapted to the golden path, and kept hidden from the factory. The owner chose [ibuiltthis](https://github.com/kulkarniankita/ibuiltthis) (D61): a small Product Hunt-like site where makers submit what they built, an admin approves it, and people vote and browse. MIT, about 2,250 lines, built along a YouTube tutorial. Chosen for its size (close to Finish Line's) and its checkable features: sign-in, an admin role, moderation states, votes.
 - **Its adaptation:** forked privately with its licence notice; Clerk replaced by Better Auth with GitHub sign-in; its server actions moved into the Hono service, called through the typed client; deployed; then its feature checklist and walkthroughs written.
 - **Why:** a known answer. The factory builds it from a vague idea, and the result is compared with the real app.
 - **When:** slices 5 to 7 tune on it, before the two apps below ([chapter 18](18-roadmap.md#the-golden-example-d57)).

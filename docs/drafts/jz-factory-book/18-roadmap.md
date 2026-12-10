@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57, D60, D61]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57, D58, D59, D60, D61]
 updated: 2026-12-10
 ---
 
@@ -32,7 +32,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 | # | Slice | Demo at the end ("done when") | Owner hours | Agent usage | Main spikes |
 |---|---|---|---|---|---|
 | 0 | Tracer bullet through the Pi infrastructure | From the phone, HQ starts a container whose agent commits to a scratch repository; the Git keeper pushes it; it survives a power cut | 16–28 (budget ~20) | 0.5–1 WA | S1–S6, S13, S15–S17, S19, S20 |
-| 1 | Golden-path template and `jzf init` | One command creates a repository that deploys a "hello" app with sign-in to Vercel and Neon, CI green | 16–30 | 1–1.5 WA | S9, S18 |
+| 1 | Golden-path template and `jzf init` | One command creates a repository that deploys a "hello" app with sign-in to Vercel and Neon, CI green | 20–34 | 1–2 WA | S9, S18 |
 | 2 | Event log and HQ core | A hand-run three-Step flow survives HQ being killed and restarted | 20–35 | 1.5–2.5 WA | S14, S23 |
 | 3a | Containers and the Herdr adapter | HQ starts M1's work container, its Team lead and an Implementer; a runaway test is killed for memory and the agent survives | 25–40 | 1.5–2.5 WA | S21 |
 | 3b | Keeping going without the owner | Agents carry on after a kill, a reboot and a usage limit; the owner pauses and resumes from the phone | 20–38 | 2–3 WA | S7 (before it), S8 |
@@ -43,14 +43,14 @@ The owner's stated risk: projects left half finished, and too much put into vers
 | 7 | Release and Friction Triage | The Golden Example run end to end and released, rolling forward on a failed smoke check, then scored; a friction card swiped and filed | 20–35 | 3–6 WA | |
 | 8 | Finish Line, run by the factory | Finish Line live; friction fixed in the factory's repository | 25–45 | 3–6 WA | S10, S12 |
 | 9 | CVgen Studio, run by the factory | CVgen Studio live: **version 1 is done** | 25–45 | 6–12 WA | S11, S12 |
-| | **Total** | | **about 273–491** | **about 27–51 WA** | |
+| | **Total** | | **about 277–495** | **about 27–52 WA** | |
 
 "Slice 3" elsewhere in the book means both 3a and 3b. Slice 3b is the cost of keeping standing roles (D41).
 
 **What binds is the subscription, not only the owner.**
 
-- At about 10 owner hours a week, the owner's column is 27 to 49 weeks.
-- At one weekly allowance a week, the agent column is 27 to 51 weeks.
+- At about 10 owner hours a week, the owner's column is 28 to 50 weeks.
+- At one weekly allowance a week, the agent column is 27 to 52 weeks.
 - Both say six to twelve months of calendar time.
 - The subscription binds harder: the owner's own Claude Code work on the factory draws on the same allowance, and the weekly limits stretch calendar time beyond agent time. With five Opus agents at once, a week's allowance may last a day or two of factory running.
 
@@ -67,14 +67,14 @@ Ways to shorten it:
 
 ### Slice 1: golden-path template and `jzf init`
 
-- Builds: the environment check, the Init Questions, `jzf init`'s ordered Git path (repository, `plan`, HQ's token, mirror, the `main` guard's baseline; [chapter 8](08-lifecycle.md#what-jzf-init-does-in-order)); PGlite for tests, dependency settings, read-only workflows (D48), the ignored-build step for docs-only changes.
-- The template: a fork of blur-stack (D60), one package: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in with GitHub (Google is a setting). The fork brings the Hono, Next.js and Better Auth wiring working; slice 1 changes sign-in, adds the tests, CI, Neon and `vercel.json` ([chapter 10](10-golden-path.md#the-templates-source-blur-stack-d60)).
+- Builds: the environment check, the Init Questions, and `jzf init`'s first half: the repository and its `plan` branch, pushed with the owner's `gh` login. HQ's token, the mirror and the `main` guard's baseline join `jzf init` in slice 2, with the Git keeper ([chapter 8](08-lifecycle.md#what-jzf-init-does-in-order), steps 3 to 5); the control container joins in slice 3a. Also: PGlite for tests, dependency settings, read-only workflows (D48), the ignored-build step for docs-only changes.
+- The template: a fork of blur-stack (D60), one package: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in with GitHub (Google is a setting). The fork brings the Hono, Next.js and Better Auth wiring working; slice 1 changes sign-in, adds the tests, CI, Neon and `vercel.json` ([chapter 10](10-golden-path.md#how-it-works)).
 - `jzf init <name>`, exactly:
   1. Runs the Environment Check: Node, pnpm, Git, `gh` (the Docker, worker-image and HQ checks arrive with slice 3).
   2. Asks the Init Questions ([chapter 8](08-lifecycle.md)); the name comes from the argument.
   3. Writes `.factory/project.yaml`.
   4. Creates the private repository from the project template (shipped inside the factory package), cloned into `./<name>`.
-  5. Commits the template and `.factory/project.yaml` and pushes them. Nothing deploys yet, because no Vercel project is linked.
+  5. Commits the template and `.factory/project.yaml`, pushes them to `main`, and creates `plan`. Nothing deploys yet, because no Vercel project is linked.
   6. Prints the template's setup checklist. It creates no control container (slice 3) and starts no Interviewer (slice 6).
 - The owner does the checklist by hand, once:
   1. Link the repository to a Vercel project with `vercel link`, which does not deploy (importing it in Vercel's dashboard would start a first deploy that fails until the variables are set).
@@ -83,6 +83,7 @@ Ways to shorten it:
   4. Set the Better Auth secret and the other environment variables in Vercel.
 - The owner's next push to `main` then deploys through Vercel's own Git integration; the Release Steps come in slice 7.
 - Slice 6 turns the same checklist into the Owner Setup List, with `jzf secret set` and `jzf setup verify`.
+- Budget: widened from 16–30 owner hours and 1–1.5 WA when the template became a fork of blur-stack (D60). The fork saves the Hono, Next.js and Better Auth wiring, but slice 1 now also removes its organisations, role-based access control and passwords, and adds the whole test setup, which the fork lacks.
 - Riskiest part: Better Auth's callbacks per preview and production on Vercel (the fork already has the cookies on one domain working locally); Neon per preview branch (S9); PGlite (S18).
 
 ### Slice 2: event log and HQ core
@@ -95,7 +96,8 @@ Ways to shorten it:
   - states and guards, with one list of waiting reasons; Doppler for the factory's secrets (D35); batch pins in `.factory/` (D52);
   - Step outcomes and the Playbook graph in HQ, with its loop counters (D58);
   - a worktree per Tab, `finish` staging only its outputs and rebasing before it bundles, and the keeper's record-only commits (D59);
-  - the host commands' Unix socket.
+  - the host commands' Unix socket;
+  - `jzf init` steps 3 to 5 ([chapter 8](08-lifecycle.md#what-jzf-init-does-in-order)): HQ's token for the repository, the mirror, the `main` guard's baseline.
   - D58 and D59 add about 2 to 3 days, inside the slice's ranges.
 - Requests: `jzf step start`, `finish --outcome`, `step fail`, `step skip`, `wait`, `jzf sync`, `jzf finding`, `jzf status`.
 - Demo detail: `jzf status` shows the right state after killing HQ and restarting it; a request made while HQ is down is answered after the restart, once.
@@ -134,11 +136,11 @@ Ways to shorten it:
 
 ### The Golden Example (D57)
 
-- What: a third app that tunes the factory before the two exams. A known app, so every run has an answer to compare against.
+- What: a third app that tunes the factory before the two apps that test version 1. A known app, so every run has an answer to compare against.
 - Chosen by the owner: [ibuiltthis](https://github.com/kulkarniankita/ibuiltthis) (D61), a small Product Hunt-like site from a YouTube build, MIT.
 - Adapted the old way, with Claude Code (about 8 to 12 hours of agent work): forked into a private repository and moved onto the golden path (Next.js, Hono, Better Auth, Neon, Vercel).
-- Hidden from the factory: its repository is outside the factory's reach, and the vague idea names neither the app nor its source, so the Interviewer's web research cannot copy it.
-- Scored by behaviour, not by code: a feature checklist and walkthroughs (for example "sign up, create an item, share it") run against both apps. How to score a run, and whether an agent can play the owner in its interview, is for the testing design session ([chapter 7](07-open-questions.md)).
+- Hidden from the factory: its repository is outside the factory's reach, and the vague idea names neither the app nor its source, so research is unlikely to find this repository; finding similar apps is expected and fine.
+- Scored by behaviour, not by code: a feature checklist and walkthroughs (for example "sign in with GitHub, submit a product, an admin approves it, vote") run against both apps. How to score a run, and whether an agent can play the owner in its interview, is for the testing design session ([chapter 7](07-open-questions.md#next-the-testing-design-session)).
 - Rerun after Playbook changes, it is the factory's repeatable benchmark.
 
 ### Slice 5: Playbook and Delivery

@@ -2,7 +2,7 @@
 chapter: 16
 title: Discovery, Planning and Release
 status: agreed
-decisions: [D16, D21, D42, D43, D44, D53, D56, D59]
+decisions: [D16, D21, D42, D43, D44, D51, D56, D58]
 updated: 2026-12-10
 ---
 
@@ -22,7 +22,7 @@ Delivery was slimmed in [chapter 15](15-delivery-flow.md). The other Phases need
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Docker, the worker image, HQ running, Doppler reachable) → 👤 Init Questions (`jzf init`: the six of [chapter 8](08-lifecycle.md)) → ⚙️ Repository from the project template, `plan`, HQ's token for it (👤 the owner puts it in Doppler), the mirror and the `main` guard's baseline, then the control container (it uses the Pi's control login slot, logged in once at Pi setup; the order is in [chapter 8](08-lifecycle.md#what-jzf-init-does-in-order)) | A machine that cannot run the factory |
+| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check → 👤 Init Questions → ⚙️ the Git path (👤 the owner puts the repository's token in Doppler) → ⚙️ the control container. Checks the machine, asks the six questions, builds the Git path, then starts the control container ([in order](08-lifecycle.md#what-jzf-init-does-in-order)) | A machine that cannot run the factory |
 | **Interview** | 🤖👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered, including "every accepted feature fits a provider slot the golden path supports") | Gaps in what the owner wants; features the idea needs but nobody named |
 | **Brief** | 🤖 Product Brief Writing → 🤖 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 🤖 Brief Fixes (Interviewer) → 👤 Brief Approval (`jzf brief approve` or Needs you; HQ then starts the Architect and the Manager) | A brief that misreads the interview |
 | **Setup** | 🤖 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the owner does it → ⚙️ Setup Verify (HQ's Step, started by the owner: **Done, verify** in Needs you or `jzf setup verify`; a pass records `setup.verified`). The Interviewer stops after the Setup List | A missing account, login or secret, found now instead of mid-run |
