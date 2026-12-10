@@ -239,3 +239,11 @@ Each Round is a new Reviewer with no memory of this session, with a different le
 ### Motion-graphics research prompt
 
 - The owner's content aims (live-feeling architecture diagrams, flows, pipelines, code snippets) and seven repositories to inspect are in [story-motion-graphics-research-prompt.md](story-motion-graphics-research-prompt.md). The owner's private source list is not in the repository.
+
+## Review Rounds 4 to 6 (the owner's request, 10 December 2026)
+
+- **The owner's ask:** run reviews to find issues, gaps and enhancement opportunities; start with 3 iterations.
+- **Plan:** one fresh Reviewer per Round, one at a time, fixes between Rounds:
+  - **Round 4:** security and feasibility, plus per-slice sizing input for R3-01 (chapter 18).
+  - **Round 5:** gaps and enhancement opportunities: does the book deliver the vision (autonomy, the owner's time, comprehension)?
+  - **Round 6:** readability, as a newcomer reading the book cold.
