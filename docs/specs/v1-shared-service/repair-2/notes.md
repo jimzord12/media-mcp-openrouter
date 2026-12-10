@@ -19,7 +19,7 @@
   - A `ref` added by hand is kept by the restore.
 - **This session's Bash shell still finds Node 22.** Its shell snapshot was taken before the new setup script. Prefix each command that needs Node 26 with `export PATH="/opt/nvm/versions/node/v26.15.0/bin:$PATH"`. A root `npm test` on Node 22 fails 9 tests.
 - **`docker compose up -d postgres` needs the app's secrets.** It fails without them (Friction Report of 2026-12-09). Start PostgreSQL 18 with `docker run` instead.
-- **The guard needs its tag first.** A batch pull request into `main` opened before Version Tagging fails the guard until the check is re-run after the tag is pushed. The Release steps say so (Milestone 4's Machinery sentences).
+- **The guard needs its tag first.** A batch pull request into `main` opened before Version Tagging fails the guard until the check is re-run after the tag is pushed. Milestone 4's Machinery sentences put that in the Release steps (plan.md).
 - **The guard first runs after Release.** Under `pull_request_target`, only `main`'s copy of the workflow runs, so the guard first runs on a pull request into `main` once the batch is released. The owner creates the ruleset (a separate one, no bypass actor, requiring `Batch Branch carries a version tag`) only once such a pull request shows the check on its head commit; earlier, every pull request into `main` would wait for a check that never reports.
 - **`ci.yml` skips Markdown-only pull requests,** so the link check has a workflow of its own, `docs.yml`, filtered to Markdown and the check's files.
 - **The version tag pattern is in two places:** `scripts/release-validate.mjs` keeps it private, so `scripts/guard-main.mjs` repeats it, and a test pins that the two are the same.
