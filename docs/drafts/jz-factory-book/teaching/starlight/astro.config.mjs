@@ -1,5 +1,13 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+// Our script and style go out under a name that changes with their content, so a reader's
+// browser or app never keeps running an old copy (public/jz-quiz.js is copied there by scripts/fingerprint.mjs).
+const hashOf = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+const JS = `jz-quiz.${hashOf('public/jz-quiz.js')}.js`;
+const CSS = `jz-quiz.${hashOf('public/jz-quiz.css')}.css`;
 
 const base = (process.env.BOOK_BASE || '/').replace(/\/?$/, '/');
 
@@ -11,8 +19,8 @@ export default defineConfig({
       title: 'The JZ Factory Book (pilot)',
       pagefind: false,
       head: [
-        { tag: 'script', attrs: { src: base + 'jz-quiz.js', defer: true } },
-        { tag: 'link', attrs: { rel: 'stylesheet', href: base + 'jz-quiz.css' } },
+        { tag: 'script', attrs: { src: base + JS, defer: true } },
+        { tag: 'link', attrs: { rel: 'stylesheet', href: base + CSS } },
       ],
       sidebar: [
         { label: 'About this pilot', slug: 'index' },

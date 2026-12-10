@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "prepare-content": "node scripts/prepare.mjs",
-    "build": "node scripts/diagrams.mjs && node scripts/prepare.mjs && astro build && node scripts/relativize.mjs"
+    "build": "node scripts/diagrams.mjs && node scripts/prepare.mjs && astro build && node scripts/fingerprint.mjs && node scripts/relativize.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
