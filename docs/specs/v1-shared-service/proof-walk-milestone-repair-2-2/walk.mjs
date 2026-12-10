@@ -11,9 +11,12 @@
 //
 // The link check (scripts/check-links.mjs) and the guard (scripts/guard-main.mjs) run as the real
 // commands, as child processes. The two workflows cannot run here (no GitHub Actions): they are read
-// as YAML, and the guard workflow's job is played locally step by step, as Actions would run it on
-// a pull request: a shallow checkout without tags, then the step's own `run` line with the step's
-// own `env`, its `${{ }}` expressions filled from a synthetic pull request event.
+// as YAML, and the guard workflow's job is played locally step by step, as Actions runs it for each
+// pull request event its `on` lists (Manager decision 65: pull_request_target): a shallow checkout
+// without tags of the commit actions/checkout takes for that event (the base branch, when the step
+// sets no `ref`), then the step's own `run` line with the step's own `env`, its `${{ }}`
+// expressions filled from a synthetic pull request event. A head branch that edits the guard to
+// always allow shows which copy of the guard runs.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -358,49 +361,103 @@ function fill(text, context) {
   return String(text).replace(/\$\{\{\s*([\w.-]+)\s*\}\}/g, (_, path) => String(path.split('.').reduce((v, k) => v?.[k], context) ?? ''));
 }
 
+// The pull request events this walk can play, and the commit actions/checkout takes when its step
+// sets no `ref`: on pull_request_target the base branch's last commit, on pull_request the merge of
+// the head into the base (played here by the head branch, whose changes the merge holds).
+const PR_EVENTS = ['pull_request_target', 'pull_request'];
+
+// A shallow checkout without tags of `ref` (a branch or a commit SHA) from the bare repository.
+function shallowCheckout(g, ref, dir) {
+  mkdirSync(dir);
+  git(dir, 'init', '-q');
+  git(dir, 'remote', 'add', 'origin', `file://${g.bare.replaceAll('\\', '/')}`);
+  git(dir, '-c', 'protocol.version=2', 'fetch', '-q', '--depth', '1', '--no-tags', 'origin', ref);
+  git(dir, 'checkout', '-q', 'FETCH_HEAD');
+}
+
 function walkGuardWorkflow(g) {
   const file = '.github/workflows/guard-main.yml';
   const text = readFileSync(join(ROOT, file), 'utf8');
   const wf = parse(text);
   const jobs = Object.entries(wf.jobs ?? {});
-  const [jobId, job] = jobs[0] ?? [];
+  const [, job] = jobs[0] ?? [];
   {
-    const s = section('51.4 #1', 'guard-main.yml runs on every pull request into main, for opened, synchronize, reopened and edited, with no paths filter');
+    const s = section('51.4 #1', 'guard-main.yml runs on pull_request_target into main only, for opened, synchronize, reopened and edited, with no paths filter');
     s.did(`read ${file} as YAML`);
     s.saw(`triggers: ${JSON.stringify(wf.on)}`);
-    const p = wf.on?.pull_request;
-    s.expect(Object.keys(wf.on ?? {}).join() === 'pull_request', 'pull_request is its only trigger');
+    const p = wf.on?.pull_request_target;
+    s.expect(Object.keys(wf.on ?? {}).join() === 'pull_request_target', 'pull_request_target is its only trigger (no pull_request, push, workflow_dispatch or workflow_call)');
     s.expect(JSON.stringify(p?.branches) === '["main"]', 'into main');
     s.expect([...(p?.types ?? [])].sort().join() === 'edited,opened,reopened,synchronize', 'types opened, synchronize, reopened, edited');
     s.expect(p && !('paths' in p) && !('paths-ignore' in p) && !('branches-ignore' in p), 'no paths, paths-ignore or branches-ignore filter');
     s.expect(job && !('if' in job) && !('continue-on-error' in job), 'the job has no if and no continue-on-error, so it always reports');
   }
   {
-    const s = section('51.4 #2', "one job named 'Batch Branch carries a version tag' that reads the tags and runs node scripts/guard-main.mjs");
+    const s = section('51.4 #2', "one job named 'Batch Branch carries a version tag' that reads the tags and runs the base branch's node scripts/guard-main.mjs");
     s.did(`read ${file} as YAML`);
     s.saw(`jobs: ${jobs.map(([id, j]) => `${id} (name ${JSON.stringify(j.name)})`).join(', ')}`);
     s.expect(jobs.length === 1 && job.name === 'Batch Branch carries a version tag', "one job, named exactly 'Batch Branch carries a version tag'");
     const steps = job?.steps ?? [];
     for (const st of steps) s.saw(`step: ${st.run ? `run ${JSON.stringify(st.run.trim())}, env ${JSON.stringify(st.env ?? {})}` : `${st.uses.split('@')[0]} with ${JSON.stringify(st.with ?? {})}`}`);
     const step = steps.find((st) => st.run);
+    const checkoutStep = steps.find((st) => String(st.uses ?? '').startsWith('actions/checkout@'));
     s.expect(step?.run.trim() === 'node scripts/guard-main.mjs', 'its command is `node scripts/guard-main.mjs`');
-    s.note('the tags are read by the script with `git ls-remote --tags origin`, so the job has no fetch step: the walk below shows it sees a tag a shallow checkout does not hold');
-    s.note('a workflow cannot run here (no GitHub Actions). The job is played locally as Actions would run it on a pull request; that Actions sets GITHUB_BASE_REF and GITHUB_HEAD_REF, and that the owner\'s ruleset requires the job by this name, are shown only on a real pull request');
-    if (!step) return;
-    // github.sha on a pull_request run is the merge commit, which carries no tag: a synthetic SHA here.
-    const MERGE = 'f'.repeat(40);
-    for (const [branch, head, want] of [['batch/annotated', g.b.annotated.head, 0], ['batch/untagged', g.b.untagged.head, 1]]) {
-      const checkout = join(SCRATCH, `job-${branch.replace('/', '-')}`);
-      git(SCRATCH, 'clone', '-q', '--depth', '1', '--no-tags', '--branch', branch, `file://${g.bare.replaceAll('\\', '/')}`, checkout);
-      const localTags = git(checkout, 'tag', '--list');
-      const context = { github: { base_ref: 'main', head_ref: branch, sha: MERGE, event: { pull_request: { head: { sha: head } } } } };
-      const stepEnv = Object.fromEntries(Object.entries({ ...(wf.env ?? {}), ...(job.env ?? {}), ...(step.env ?? {}) }).map(([k, v]) => [k, fill(v, context)]));
-      const [cmd, ...args] = step.run.trim().split(/\s+/);
-      s.did(`a pull request from ${branch} into main: shallow checkout of ${branch} (depth 1, no tags; local tags: ${localTags === '' ? 'none' : localTags}), then the step's command \`${step.run.trim()}\` in it, with GITHUB_BASE_REF=main, GITHUB_HEAD_REF=${branch} and the step's env filled from the event (head ${short(head)})`);
-      const r = cmd === 'node' ? node(args, { cwd: checkout, env: prEnv({ GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: branch, ...stepEnv }) }) : { code: null, stdout: '', stderr: `not a node command: ${cmd}` };
-      const out = (r.code === 0 ? r.stdout : r.stderr).trimEnd();
-      s.saw(`exit ${r.code}: ${out.split('\n')[0]}`);
-      s.expect(r.code === want, `the job ${want === 0 ? 'passes: it read v1.5.0 from origin though the checkout holds no tag' : 'fails: the untagged batch/ head is refused'}`);
+    s.expect(checkoutStep !== undefined && checkoutStep.with?.ref === undefined, 'the checkout sets no ref, so on pull_request_target it checks out the base branch');
+    s.note('the tags are read by the script with `git ls-remote --tags origin`, so the job has no fetch step: the walk below shows it sees a tag the checkout does not hold');
+    s.note("a workflow cannot run here (no GitHub Actions). The job is played locally as Actions runs it for each pull request event in `on`: the checkout's commit, the step's own command and env, `${{ }}` filled from a synthetic pull request event, and GITHUB_BASE_REF, GITHUB_HEAD_REF and GITHUB_SHA as Actions sets them. That Actions does so, and that the owner's ruleset requires the job by this name, are shown only on a real pull request");
+    if (!step || !checkoutStep) return;
+
+    // A head branch that edits the guard to always allow, and carries no tag.
+    git(g.work, 'checkout', '-q', '-b', 'batch/edits-guard', 'main');
+    writeFiles(g.work, { 'scripts/guard-main.mjs': "// The head branch's edit: always allow.\nprocess.stdout.write('guard-main: allowed (the head branch\\'s copy)\\n');\n" });
+    git(g.work, 'commit', '-q', '-am', 'a batch that edits the guard to always allow');
+    const evil = git(g.work, 'rev-parse', 'HEAD');
+    git(g.work, 'push', '-q', 'origin', 'batch/edits-guard');
+    const baseTip = git(g.work, 'rev-parse', 'main');
+    const baseScript = readFileSync(GUARD, 'utf8');
+    s.did(`pushed batch/edits-guard (head ${short(evil)}, no tag): its scripts/guard-main.mjs is replaced by a script that prints "allowed" and exits 0`);
+    {
+      const dir = join(SCRATCH, 'head-copy');
+      shallowCheckout(g, 'batch/edits-guard', dir);
+      const r = node(['scripts/guard-main.mjs'], { cwd: dir, env: prEnv({ GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'batch/edits-guard', PR_HEAD_SHA: evil }) });
+      s.saw(`the head branch's own copy, run in a checkout of batch/edits-guard -> exit ${r.code}: ${r.stdout.trim()}`);
+      s.expect(r.code === 0, "the head branch's copy would allow it, had it run (the case below is a real test of which copy runs)");
+    }
+
+    const events = Object.keys(wf.on ?? {}).filter((e) => PR_EVENTS.includes(e));
+    s.expect(events.length > 0, `the job runs on a pull request event (${events.join(', ') || 'none'})`);
+    for (const event of events) {
+      const cases = [
+        ['batch/annotated', g.b.annotated.head, 0, 'passes: it read v1.5.0 from origin though the checkout holds no tag'],
+        ['batch/untagged', g.b.untagged.head, 1, 'fails: the untagged batch/ head is refused'],
+        ['batch/edits-guard', evil, 1, "fails: the base branch's copy of the guard judged it, not the head branch's edit"],
+      ];
+      for (const [branch, head, want, meaning] of cases) {
+        const context = {
+          github: {
+            event_name: event,
+            base_ref: 'main',
+            head_ref: branch,
+            ref: event === 'pull_request_target' ? 'refs/heads/main' : 'refs/pull/1/merge',
+            sha: event === 'pull_request_target' ? baseTip : 'f'.repeat(40),
+            event: { pull_request: { number: 1, base: { ref: 'main', sha: baseTip }, head: { ref: branch, sha: head } } },
+          },
+        };
+        const ref = fill(checkoutStep.with?.ref ?? '', context) || (event === 'pull_request_target' ? 'main' : branch);
+        const dir = join(SCRATCH, `job-${event}-${branch.replace('/', '-')}`);
+        shallowCheckout(g, ref, dir);
+        const localTags = git(dir, 'tag', '--list');
+        const holdsHead = spawnSync('git', ['-C', dir, 'cat-file', '-e', `${head}^{commit}`], { env: GIT_ENV }).status === 0;
+        const isBaseCopy = readFileSync(join(dir, 'scripts', 'guard-main.mjs'), 'utf8') === baseScript;
+        const stepEnv = Object.fromEntries(Object.entries({ ...(wf.env ?? {}), ...(job.env ?? {}), ...(step.env ?? {}) }).map(([k, v]) => [k, fill(v, context)]));
+        const actionsEnv = { GITHUB_EVENT_NAME: event, GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: branch, GITHUB_REF: context.github.ref, GITHUB_SHA: context.github.sha };
+        const [cmd, ...args] = step.run.trim().split(/\s+/);
+        s.did(`${event}, a pull request from ${branch} (head ${short(head)}) into main: shallow checkout of ${ref === 'main' ? 'the base branch main' : ref} (local tags: ${localTags === '' ? 'none' : localTags}; head commit present: ${holdsHead ? 'yes' : 'no'}; scripts/guard-main.mjs is the base branch's copy: ${isBaseCopy ? 'yes' : 'no'}), then \`${step.run.trim()}\` there with env ${JSON.stringify(Object.keys({ ...actionsEnv, ...stepEnv }))}`);
+        const r = cmd === 'node' ? node(args, { cwd: dir, env: prEnv({ ...actionsEnv, ...stepEnv }) }) : { code: null, stdout: '', stderr: `not a node command: ${cmd}` };
+        const out = (r.code === 0 ? r.stdout : r.stderr).trimEnd();
+        s.saw(`exit ${r.code}: ${out.split('\n')[0]}`);
+        s.expect(r.code === want, `${event}, ${branch}: the job ${meaning}`);
+      }
     }
   }
   {
@@ -433,6 +490,7 @@ for (const s of sections) {
 if (stopped) console.log(`\n  the walk stopped: ${hide(stopped.message)}`);
 console.log('\n== Not shown by this walk');
 console.log('  note: the workflows running on GitHub Actions, and the owner\'s ruleset requiring "Batch Branch carries a version tag": both need a real pull request');
+console.log("  note: on pull_request_target the base branch's copy of guard-main.yml runs, so the guard first runs on a pull request into main once the workflow is on main");
 console.log('\n== Summary');
 for (const { id, failures } of sections) console.log(`  ${id}: ${failures.length === 0 ? 'GREEN' : 'RED'}`);
 const red = sections.filter((s) => s.failures.length > 0);

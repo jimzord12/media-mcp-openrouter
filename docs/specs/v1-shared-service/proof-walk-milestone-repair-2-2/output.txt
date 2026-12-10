@@ -162,17 +162,17 @@ Proof Walk, Repair Milestone 2 of the second Pit Stop (TASK-51, checks on the re
   ok    batch/light, tagged, remote an option-like "--upload-pack=x": exit 1, saying "usage: node scripts/guard-main.mjs [remote]"
   51.3 #4: GREEN
 
-== 51.4 #1: guard-main.yml runs on every pull request into main, for opened, synchronize, reopened and edited, with no paths filter
+== 51.4 #1: guard-main.yml runs on pull_request_target into main only, for opened, synchronize, reopened and edited, with no paths filter
   did:  read .github/workflows/guard-main.yml as YAML
-  saw:  triggers: {"pull_request":{"branches":["main"],"types":["opened","synchronize","reopened","edited"]}}
-  ok    pull_request is its only trigger
+  saw:  triggers: {"pull_request_target":{"branches":["main"],"types":["opened","synchronize","reopened","edited"]}}
+  ok    pull_request_target is its only trigger (no pull_request, push, workflow_dispatch or workflow_call)
   ok    into main
   ok    types opened, synchronize, reopened, edited
   ok    no paths, paths-ignore or branches-ignore filter
   ok    the job has no if and no continue-on-error, so it always reports
   51.4 #1: GREEN
 
-== 51.4 #2: one job named 'Batch Branch carries a version tag' that reads the tags and runs node scripts/guard-main.mjs
+== 51.4 #2: one job named 'Batch Branch carries a version tag' that reads the tags and runs the base branch's node scripts/guard-main.mjs
   did:  read .github/workflows/guard-main.yml as YAML
   saw:  jobs: guard (name "Batch Branch carries a version tag")
   ok    one job, named exactly 'Batch Branch carries a version tag'
@@ -180,14 +180,22 @@ Proof Walk, Repair Milestone 2 of the second Pit Stop (TASK-51, checks on the re
   saw:  step: actions/setup-node with {"node-version":26}
   saw:  step: run "node scripts/guard-main.mjs", env {"PR_HEAD_SHA":"${{ github.event.pull_request.head.sha }}"}
   ok    its command is `node scripts/guard-main.mjs`
-  note: the tags are read by the script with `git ls-remote --tags origin`, so the job has no fetch step: the walk below shows it sees a tag a shallow checkout does not hold
-  note: a workflow cannot run here (no GitHub Actions). The job is played locally as Actions would run it on a pull request; that Actions sets GITHUB_BASE_REF and GITHUB_HEAD_REF, and that the owner's ruleset requires the job by this name, are shown only on a real pull request
-  did:  a pull request from batch/annotated into main: shallow checkout of batch/annotated (depth 1, no tags; local tags: none), then the step's command `node scripts/guard-main.mjs` in it, with GITHUB_BASE_REF=main, GITHUB_HEAD_REF=batch/annotated and the step's env filled from the event (head e48b4ab)
+  ok    the checkout sets no ref, so on pull_request_target it checks out the base branch
+  note: the tags are read by the script with `git ls-remote --tags origin`, so the job has no fetch step: the walk below shows it sees a tag the checkout does not hold
+  note: a workflow cannot run here (no GitHub Actions). The job is played locally as Actions runs it for each pull request event in `on`: the checkout's commit, the step's own command and env, `${{ }}` filled from a synthetic pull request event, and GITHUB_BASE_REF, GITHUB_HEAD_REF and GITHUB_SHA as Actions sets them. That Actions does so, and that the owner's ruleset requires the job by this name, are shown only on a real pull request
+  did:  pushed batch/edits-guard (head d7ba2b3, no tag): its scripts/guard-main.mjs is replaced by a script that prints "allowed" and exits 0
+  saw:  the head branch's own copy, run in a checkout of batch/edits-guard -> exit 0: guard-main: allowed (the head branch's copy)
+  ok    the head branch's copy would allow it, had it run (the case below is a real test of which copy runs)
+  ok    the job runs on a pull request event (pull_request_target)
+  did:  pull_request_target, a pull request from batch/annotated (head e48b4ab) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
   saw:  exit 0: guard-main: batch/annotated carries version tag v1.5.0 on its head commit; allowed
-  ok    the job passes: it read v1.5.0 from origin though the checkout holds no tag
-  did:  a pull request from batch/untagged into main: shallow checkout of batch/untagged (depth 1, no tags; local tags: none), then the step's command `node scripts/guard-main.mjs` in it, with GITHUB_BASE_REF=main, GITHUB_HEAD_REF=batch/untagged and the step's env filled from the event (head 8f0f283)
+  ok    pull_request_target, batch/annotated: the job passes: it read v1.5.0 from origin though the checkout holds no tag
+  did:  pull_request_target, a pull request from batch/untagged (head 8f0f283) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
   saw:  exit 1: guard-main: refused: batch/untagged: the Release's version tag is missing on its head commit 8f0f283e441519391b32ae2af16b06cc5b1d2bb0.
-  ok    the job fails: the untagged batch/ head is refused
+  ok    pull_request_target, batch/untagged: the job fails: the untagged batch/ head is refused
+  did:  pull_request_target, a pull request from batch/edits-guard (head d7ba2b3) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
+  saw:  exit 1: guard-main: refused: batch/edits-guard: the Release's version tag is missing on its head commit d7ba2b395c4100c075cadf9a097ddc636497283e.
+  ok    pull_request_target, batch/edits-guard: the job fails: the base branch's copy of the guard judged it, not the head branch's edit
   51.4 #2: GREEN
 
 == 51.4 #3: guard-main.yml follows the repository's workflow rules
@@ -206,6 +214,7 @@ Proof Walk, Repair Milestone 2 of the second Pit Stop (TASK-51, checks on the re
 
 == Not shown by this walk
   note: the workflows running on GitHub Actions, and the owner's ruleset requiring "Batch Branch carries a version tag": both need a real pull request
+  note: on pull_request_target the base branch's copy of guard-main.yml runs, so the guard first runs on a pull request into main once the workflow is on main
 
 == Summary
   51.1 #1: GREEN
