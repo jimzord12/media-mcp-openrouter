@@ -378,3 +378,24 @@ Four owner decisions are open in chapter 7.
 - **The owner's confusion, cleared:** two repositories, two jobs. blur-stack is the template every product starts from; ibuiltthis is the answer key, hidden from the factory. A "package" is a folder with its own `package.json`.
 - **D60, chosen A by the owner:** fork blur-stack and keep one package; D13's workspaces are revised, its rule (only the service touches the database) becomes a lint rule. The session's pushback on "minor changes": sign-in, tests, CI and deploy are real work; the fork is still worth it for the wiring.
 - **D61, chosen A by the owner:** ibuiltthis is the Golden Example.
+
+### Round 9: final cold read
+
+- **Result:** FINDINGS: 0 Critical, 8 Important, 11 Minor (R9-01 to R9-19). Verdict on handoff: not ready until R9-01 to R9-04 were fixed.
+- **Fixed by the session:**
+  - **Handoff (R9-01, R9-02):** chapter 7 has "Next: the testing design session" with what to settle, what is already decided (not to reopen without the owner), its inputs and where its outputs land, including whether the factory's own code is in scope and that ibuiltthis is public. The README points the next session there, with a starter prompt.
+  - **LLM calls in tests (R9-03):** spike S12 and chapter 20 make it the testing session's call, noting the owner's preference for a real cheap call over heavy mocking.
+  - **One escalation order (R9-04):** a Task's first loop failure, the Team lead; second, the Manager; third, or the Manager's attempt failing, stuck. Examination rejections count only toward the Rigor Round limit. Chapters 12 and 15 and the glossary agree.
+  - **Chapters 12 and 6 restructured (R9-05, R9-08):** chapter 12 opens with a one-line summary, then The states, How a Step moves on, When a Step fails, Waiting (the reasons table first), the owner's controls, and crashes, records and guards. Chapter 6 splits into how HQ hears from agents, how code moves, requests agents send HQ (with `jzf finding` added), and what agents cannot change.
+  - **Slice 1 (R9-06, R9-11):** builds the first half of `jzf init`; slice 2 adds HQ's token, the mirror and the `main` guard's baseline. Slice 1 widened to 20 to 34 owner hours and 1 to 2 WA for the fork's removals and the whole test setup; totals now about 277 to 495 owner hours and 27 to 52 WA, still six to twelve months.
+  - **Smaller:** the template block moved into chapter 10's How it works; the Golden Example's "hidden" claim softened; D58 and D59 labelled as the session's designs; D53's row rewritten to the current rule; glossary entries corrected and Step instance, Plan Merge and Records added; front matter matched to the bodies; dates of 10 December corrected; S1 gets a "both fail" path; the request ID defined once; Init rows in chapters 8 and 16 shortened to point at the ordered list.
+
+### Review Rounds 7 to 9: summary
+
+| Round | Lens | Critical | Important | Minor |
+|---|---|---|---|---|
+| 7 | Deep consistency | 0 | 8 | 12 |
+| 8 | End-to-end trace | 3 | 15 | 12 |
+| 9 | Final cold read, from the owner's seat | 0 | 8 | 11 |
+
+All fixed. New decisions from these Rounds: D58 and D59 (the session's designs), and the owner's D60 and D61.
