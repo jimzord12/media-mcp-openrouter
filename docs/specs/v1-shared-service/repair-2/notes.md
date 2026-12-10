@@ -7,6 +7,8 @@
 - A second attempt at TASK-45's Behaviour Check (Manager decision 62).
 - `pull_request` for the guard. The guard runs on `pull_request_target` instead (Manager decision 65): GitHub's "Troubleshooting required status checks" page lists it among the events whose checks count toward required status checks, and it runs the base branch's copy of the workflow and the script, so a Batch Branch cannot edit the guard that judges it. Under `pull_request`, a pull request's own copy would run.
 - A separate exit code for "the guard could not run": a required check reads any non-zero alike, so the guard refuses with 1 and says on its second line that the check did not run.
+- Recording the deploy's yes in advance in the decision rights alone (TASK-35, the branch `lists/manager-deploys`): Release says each Release needs its own yes and keeps every deploy the owner's, and the decision rights loosen no stricter factory rule. Release itself now allows a grant in advance.
+- Defining "dangerous" by what the owner wants protected (the same branch): too loose to judge. The danger tests name what the deploy changes, and live once, in Release's Deploy Decision; the decision rights point to them.
 
 ## Traps
 
