@@ -273,9 +273,10 @@ In Contract First and Test First, two Engineers work from the same input without
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
 
-Every Step that writes tests follows these rules on how the tests are laid out: [Blind Test Writing](#blind-test-writing), [After-code Test Writing](#after-code-test-writing), Harden's [Edge-case Search](#edge-case-search), and each fix that adds a test. The project's conventions say where its support modules live.
+Every Step that writes tests follows these rules on how the tests are laid out and which cases they pin: [Blind Test Writing](#blind-test-writing), [After-code Test Writing](#after-code-test-writing), Harden's [Edge-case Search](#edge-case-search), and each fix that adds a test. The project's conventions say where its support modules live.
 
 - **A separable part's tests go in a test file of their own.** A Task that adds a separable part, such as a mode, a command or an endpoint, to code whose tests already exist puts that part's tests in a new test file, not appended to the existing one. This holds also when the Milestone Map names one test file for the code: the first part's tests go there, and each later part gets a file of its own. What the test files of one code share, such as fixtures, fakes, builders and constants, lives in a support module that they import. A test file never copies it or defines it again, and a helper that only one file uses is moved into the support module when a second file needs it. The reason: one file per part keeps each file within what an agent can read, and a shared name defined in two files breaks them both.
+- **A shared helper's failure matrix is pinned once.** When several call sites share a helper, such as one request helper, the helper's failure matrix, for example a transport error, each status class and a malformed body, is pinned in full once: through the helper itself or through one call site. Each other call site gets one case for each failure class it handles differently from the others, or a single failure case when it handles them all alike. It gets no cross product of inputs and no copy of the matrix. The reason: a matrix repeated at each call site multiplies the tests to read without pinning anything new, and one fault then fails hundreds of tests at once.
 
 Two records go into each Task's commit, for the Task's Evaluation Case, as [Factory evaluation](../factory-evaluation.md#what-is-captured) says:
 
@@ -295,6 +296,8 @@ Two records go into each Task's commit, for the Task's Evaluation Case, as [Fact
 | Skills | none: the contract is written from the Task's criteria and the spec |
 
 This is one Assignment. It writes the contract and no code.
+
+- **A clause asks for the cases whose outcome differs.** A contract's clauses name the inputs that lead to different outcomes, not every combination of inputs. A contract that uses a shared helper whose failure matrix is already pinned says so and cites where it is pinned, and asks only for the cases this Task handles differently, as [the rules of Build](#build) say. The reason: the tests follow the contract, so a contract that asks for a cross product gets one.
 
 ### Task Contract Examination
 
@@ -320,7 +323,7 @@ This is one Assignment. It writes the contract and no code.
 | Done when | Every clause of the contract has a test, and each test fails in the Tester's worktree, where the Task's code does not exist |
 | Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause and confirms that it fails for want of the code |
 
-The tests are laid out by [the rules of Build](#build) on test files.
+The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Code Writing
 
@@ -371,7 +374,7 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 | Done when | Every criterion that a test can check has a test, the tests pass, and the code is fixed wherever a test showed it wrong |
 | Skills | none: the tests are written from the Task's criteria |
 
-The Implementer may run this Step and Step 3b in one Assignment. The tests are laid out by [the rules of Build](#build) on test files.
+The Implementer may run this Step and Step 3b in one Assignment. The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Task Check and Commit
 
@@ -417,7 +420,7 @@ From this Stage on, the Engineers work on the Milestone's branch, one at a time.
 | Done when | Every edge case that the project's Rigor Level puts in scope has a test or is listed as failing, and every edge case left out on purpose is named with the reason |
 | Skills | none: the Step probes the code and writes the missing tests |
 
-The tests are laid out by [the rules of Build](#build) on test files.
+The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Proof Walk Run
 
