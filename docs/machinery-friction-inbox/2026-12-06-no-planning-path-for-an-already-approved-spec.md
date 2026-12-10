@@ -1,6 +1,6 @@
 # No Planning Path for work whose spec the owner already approved
 
-- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-33
+- **State:** Closed, fixed by Repair Milestone 6 of the second Pit Stop (TASK-55, PR #91): its Behaviour Check proved the change
 - **Written by:** Manager, from the Product Analyst's report, Planning of batch v1-shared-service, 2026-12-06
 - **Ratings (Pit Stop after Milestone 1):** Impact Major, Complexity Medium, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 8 of 18; the Manager recommends Schedule
