@@ -321,3 +321,8 @@ Four owner decisions are open in chapter 7.
 
 - **Options:** A, a headless subscription token; B, the Manager's mid-Milestone Steps in the work container; C, roles stopped and resumed in turn.
 - **Chosen:** A, by the owner, with spike S1 testing it alongside the two slots. If both pass, the session brings the evidence and the owner picks the default.
+
+### Automatic Claude pull-request reviews (the owner's idea; book D55, 10 December 2026)
+
+- **Options:** A, the Shipyard now and the Factory Floor later; B, both now; C, neither.
+- **Chosen:** A, by the owner. The Claude Code Action reviews the owner's own pull requests into the factory's repository from bootstrap step 3; strangers' pull requests never trigger it. On the Floor the flow already reviews every change, so it goes to the Later list.

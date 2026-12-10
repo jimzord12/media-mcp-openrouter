@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55]
 updated: 2026-12-10
 ---
 
@@ -64,6 +64,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| Automatic Claude pull-request review on product repositories (each batch's pull request into `main`) | The in-flow Reviewer, Task Examination, the Examination and Full Verification already review every change; a second review on GitHub would spend allowance, the binding limit, and put a token in GitHub secrets. With no branch protection (D53) it could only advise | The Claude Code Action already reviews the factory's own pull requests (D55); reconsider if the in-flow Reviewer misses things in the two apps |
 | Codex as an engine | One engine halves what can go wrong; version 1 already has the engine interface and a flat engines file | Codex hooks still to be checked |
 | A layered engines file: a default, then Phase, Stage and role overrides ✂️ | One engine needs one setting per role, which the flat file gives | The sketch in [chapter 4](04-running-agents.md)'s first version, with Codex for the Tester or the Review Stage |
 | Self-improvement: recording provider quirks and friction automatically | Needs runs to learn from | A standard record format for provider and friction notes; version 1 keeps them by hand |

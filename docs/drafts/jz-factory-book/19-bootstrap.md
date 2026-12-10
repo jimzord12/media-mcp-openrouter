@@ -2,7 +2,7 @@
 chapter: 19
 title: "Bootstrap: from this repository to slice 1"
 status: draft
-decisions: [D25, D27, D28, D29, D36, D40, D47]
+decisions: [D25, D27, D28, D29, D36, D40, D47, D55]
 updated: 2026-12-10
 ---
 
@@ -22,7 +22,7 @@ Four steps, in order:
 |---|---|---|
 | 1 | **Create the factory's repository** (its name is [chapter 7](07-open-questions.md)'s last item before building) | The repository exists, private, with this book as its first docs |
 | 2 | **Migrate what was learned** | The book, the Pi infrastructure blueprint, the machinery friction inbox, and the lessons distilled from the Media MCP batches (Manager decisions, agent costs, the cloud-session notes) are in the new repository. Lessons are distilled into one file, not copied raw. If the repository may go public, host-specific values (the tailnet name, the home network's ranges in the firewall rules, hostnames) stay in `.local/` or a private ops note, and the Pirates protocol goes in as notes in the owner's words, not as copies of company material |
-| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): plain Backlog.md, Addy Osmani's Agent Skills and Claude Code, with the owner's Pirates protocol adopted only as it already runs, with no design work; an agent may read the owner's recent projects for inspiration. **Budget: 4 owner hours** (D40). The roadmap ([chapter 18](18-roadmap.md)) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done. Every item on [chapter 9](09-version-1-scope.md)'s Later list becomes a backlog task tagged `someday`, so nothing cut is forgotten |
+| 3 | **Set up the way of working, review the plan, decompose it** | The factory's repository is built the traditional way, with structure (D36): plain Backlog.md, Addy Osmani's Agent Skills and Claude Code, with the owner's Pirates protocol adopted only as it already runs, with no design work; an agent may read the owner's recent projects for inspiration. **Budget: 4 owner hours** (D40). The roadmap ([chapter 18](18-roadmap.md)) is checked against the migrated lessons, and slice 0 is broken into Milestones and Tasks in Backlog.md, each Task with 3 to 5 acceptance criteria and a story entry when done. Every item on [chapter 9](09-version-1-scope.md)'s Later list becomes a backlog task tagged `someday`, so nothing cut is forgotten. **Automatic pull-request review (D55):** the Claude Code Action reviews every pull request into the factory's repository, so code the owner's sessions write gets an independent second reader. It runs only on the owner's own pull requests (never one from a fork or a stranger, which would spend the owner's allowance and reach the token), and its token is a repository secret (setup to verify when installed) |
 | 4 | **Slice 0: the tracer bullet** (D28) | The thin path below runs end to end |
 
 **The tracer bullet.** One thin path through the whole Pi infrastructure, with no factory logic:
