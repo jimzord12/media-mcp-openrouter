@@ -1,0 +1,39 @@
+direction: down
+owner: "Owner\nphone or laptop" { class: owner }
+pi: "🍓 The Raspberry Pi" {
+  class: zone
+  host: "🏠 The host · trusted" {
+    class: trusted
+    jzf: "jzf\nthe owner's CLI" { class: node }
+    hq: "Factory HQ" { class: key }
+    db: "HQ's database" { class: data }
+    web: "Web App\nserved by HQ" { class: node }
+    hq -- db
+  }
+  keeper: "🔐 Git keeper + mirrors\ntrusted container" { class: trusted }
+  boxes: "📦 Worker containers · untrusted" {
+    class: untrusted
+    ctl: "🧠 Control container\nInterviewer · Architect · Manager" { class: node }
+    work: "🔨 Work container\nTeam lead · Engineers" { class: node }
+  }
+}
+cloud: "☁️ The cloud · external" {
+  class: external
+  gh: "GitHub\nrepos · pull requests · CI" { class: node }
+  dop: "Doppler\nfactory secrets" { class: node }
+  ver: "Vercel + Neon\nthe products, live" { class: node }
+  push: "Pushover" { class: node }
+  dms: "Dead-man check" { class: node }
+}
+owner -> pi.host.jzf: SSH
+owner -> pi.host.web: Tailscale
+pi.host.jzf -> pi.host.hq: host socket
+pi.boxes.ctl -> pi.host.hq: "hq · mailbox"
+pi.boxes.work -> pi.host.hq: "hq · mailbox"
+pi.host.hq -> pi.boxes: "start · stop · prompt" { style.stroke-dash: 3 }
+pi.host.hq -> pi.keeper: bundles
+pi.keeper <-> cloud.gh: "fetch · push"
+pi.host.hq -> cloud.dop
+pi.host.hq -> cloud.push
+pi.host.hq -> cloud.dms
+cloud.gh -> cloud.ver: deploys main

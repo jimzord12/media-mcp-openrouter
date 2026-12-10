@@ -46,3 +46,8 @@
   html.jz-sb-hidden .main-pane { width: 100% !important; }
   html.jz-sb-hidden .content-panel > .sl-container { max-width: 48rem; margin-inline: auto; }
 }
+.jz-quiz .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.jz-quiz .row button { margin-top: .5rem; }
+.jz-quiz button[hidden] { display: none; }
+.jz-quiz button:disabled { opacity: .7; cursor: progress; }
+.jz-quiz .why.claude { white-space: pre-wrap; border-left-color: #b48cff; }

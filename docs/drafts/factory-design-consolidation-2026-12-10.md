@@ -29,7 +29,7 @@ One at a time, in the order needed.
 | # | Decision | Status |
 |---|---|---|
 | C1 | Which chapter is the pilot | **A, "The entities"**, by the owner |
-| C2 | How free-text quiz answers are checked by an AI | Asked |
+| C2 | How free-text quiz answers are checked by an AI | **A**, by the owner: a "Check with Claude" button on the private page, through the page runtime's `sample` capability on the owner's own plan (no key anywhere); the model answer shows after. Off claude.ai, the page falls back to the model answer and a "copy a check request" button |
 | C3 | mdBook or Starlight, after seeing the pilot in both | **Starlight**: the owner liked both, found Starlight more polished, and left the call to the session (ease of work, ecosystem, maturity), provided the sidebar can be hidden. The session chose Starlight: its quiz is ours to shape (instant feedback, the AI check), Astro's ecosystem is the larger, and a hide-sidebars button was added |
 
 ## Gaps and contradictions found (no new design; for the testing session or a slice)
@@ -64,3 +64,5 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 
 - The owner read about Starlight and closed C3 in its favour: Starlight is a documentation layer on top of Astro, like VitePress or Docusaurus; mdBook is a single, more opinionated and more stable tool with less freedom. The owner accepts the small risk of breaking changes in Starlight or Astro: an agent can read the release notes and fix them in minutes, and a move back to mdBook stays possible.
 - Sidebar control: the owner's tablet did not show the button, even after it moved into the top bar and the script got a content-hashed name. Suspected cause: the reader's app keeps old copies of pages. Fix tried: the whole book now sits in a folder named after its build (`b<hash>/`), linked from the front page, which shows the build name.
+
+- The diagram research agent (one sub-agent, to find a smoother diagram look than D2) was stopped before it reported; not restarted unless the owner asks.

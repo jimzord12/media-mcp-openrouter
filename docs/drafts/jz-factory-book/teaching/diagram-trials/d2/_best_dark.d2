@@ -1,0 +1,16 @@
+# "Best D2" palette (dark): ELK layout, labels top-left inside zones, soft shadows, neutral edges, no bold zone titles.
+vars: { d2-config: { theme-overrides: { N7: "#17181c" } ; dark-theme-overrides: { N7: "#17181c" } } }
+classes: {
+  trusted: { label.near: top-left; style: { fill: "#11261a"; stroke: "#4cc27d"; font-color: "#bff0d2"; stroke-width: 2; border-radius: 14; font-size: 18 } }
+  untrusted: { label.near: top-left; style: { fill: "#2a2010"; stroke: "#e0a330"; font-color: "#f6dcaa"; stroke-width: 2; border-radius: 14; font-size: 18 } }
+  external: { label.near: top-left; style: { fill: "#111d38"; stroke: "#6f9cff"; font-color: "#cddcff"; stroke-width: 2; border-radius: 14; font-size: 18 } }
+  owner: { shape: person; style: { fill: "#2a1d40"; stroke: "#b48cff"; font-color: "#e6d9ff"; stroke-width: 2 } }
+  zone: { label.near: top-left; style: { fill: "#1c1e24"; stroke: "#5b5f6a"; font-color: "#c9ccd4"; stroke-dash: 4; border-radius: 16; font-size: 18 } }
+  node: { style: { fill: "#22252c"; stroke: "#4a4f5c"; font-color: "#eceef3"; border-radius: 10; shadow: true; font-size: 17; bold: false } }
+  key: { style: { fill: "#22252c"; stroke: "#4cc27d"; font-color: "#eceef3"; stroke-width: 3; border-radius: 10; shadow: true; font-size: 18; bold: true } }
+  data: { shape: cylinder; style: { fill: "#22252c"; stroke: "#4a4f5c"; font-color: "#eceef3"; font-size: 17; bold: false } }
+  file: { shape: page; style: { fill: "#22252c"; stroke: "#4a4f5c"; font-color: "#eceef3"; font-size: 17 } }
+}
+(** -> **)[*]: { style: { stroke: "#9aa3b5"; font-color: "#c4cad6"; stroke-width: 2; font-size: 15; italic: false } }
+(** <-> **)[*]: { style: { stroke: "#9aa3b5"; font-color: "#c4cad6"; stroke-width: 2; font-size: 15; italic: false } }
+(** -- **)[*]: { style: { stroke: "#9aa3b5"; stroke-width: 2 } }
