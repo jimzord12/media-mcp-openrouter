@@ -1,9 +1,10 @@
 ---
 id: TASK-25
 title: 'Milestone 3 of v1-shared-service: Live service'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
+updated_date: '2026-12-10T23:09:02Z'
 labels: []
 dependencies:
   - TASK-23

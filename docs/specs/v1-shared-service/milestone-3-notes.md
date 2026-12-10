@@ -1,0 +1,38 @@
+# Milestone Notes: Milestone 3, Live service (TASK-25)
+
+Kept by the Team lead. They hold only the options that were rejected and why, the traps, what was left out on purpose, and how to prove the work. The status is in TASK-25 and its Tasks in the project's backlog.
+
+## Options rejected
+
+| Option | Why it was rejected |
+|---|---|
+| Reporting `upload_storage` from the config (settings present or not) | The smoke spec injects an object-store test double that must report `"s3"` (L5, O4). The answer is read from the store the service actually built, so the report cannot disagree with where uploads go |
+| Passing `ssl` beside a `connectionString` that still holds `sslmode` | node-postgres lets the parsed URL's `ssl*` parameters override the explicit `ssl` option. The spec strips them from the URL instead |
+
+## Traps
+
+- **`NODE_ENV` defaults to `production`** in `config.ts`. Every test that loads a config without setting it meets the new TLS rule and the storage refusal (`tests/unit/config.spec.ts`, `tests/unit/provider.spec.ts`, `tests/integration/service.spec.ts`). Set `NODE_ENV=test` there, or the opt-outs where the test is about production.
+- **`compose.yaml` runs the image with `NODE_ENV=production`** (the Dockerfile sets it). Its `migrate` and `app` services need `DATABASE_ALLOW_PLAINTEXT=true`, and `app` needs `UPLOAD_STORAGE_ALLOW_MEMORY=true`, or the Compose smoke test stops starting (L1's last part).
+- **A Dockerfile `FROM` that names an earlier stage is not an image** (`FROM base AS build`). The pin check passes it. The base image is pinned by its multi-arch index digest, which `docker buildx imagetools inspect node:26-bookworm-slim` prints.
+- **The smoke script runs on the runner's own Node, with built-ins only and no API newer than Node 20** (TASK-24.4's S6). Its output format and exit codes are TASK-24.3's C26. `release.yml` passes no argument and exactly six env names.
+- **The integration project runs files one at a time** (`fileParallelism: false`), against one shared database. The smoke spec starts the app in the test process on a free loopback port.
+- **The runbook holds no identifier, address or secret.** The names it copies come from `release.yml` verbatim: `NORTHFLANK_API_TOKEN`, `NORTHFLANK_PROJECT_ID`, `NORTHFLANK_SERVICE_ID`, `NORTHFLANK_JOB_ID`, `SERVICE_PUBLIC_ORIGIN`, `SMOKE_MCP_TOKEN`, `RELEASE_ACTORS`, the dispatch inputs, and `rollback`'s verification command. The service's image is named `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>` exactly, or the deploy script's first read refuses it.
+- **Docker in this cloud session:** the daemon is started by hand, and the `postgres:18` pull worked on 10 December 2026. The service image is not built here and the Compose smoke test is not run here.
+- **The pinned skills restore changes one line of `skills-lock.json`.** Revert it: `git checkout skills-lock.json`.
+
+## Left out on purpose
+
+- **L6, L7, L8 and L10's live parts:** Release's.
+- **Building the image and running the Compose smoke test in this session:** the image is checked by the Release workflow's `Build image` job after the merge into the Batch Branch; the Compose smoke test runs on the owner's machine, through the Manager.
+
+## How to prove the work
+
+| Criterion | Proof |
+|---|---|
+| L1 | Unit tests of both config loaders and of the pool options builder; `pnpm run smoke:compose` on the owner's machine |
+| L2 | The pin check in `pnpm run lint`, each case on a fixture; the `Build image` job after the merge |
+| L3 | Integration test of `/readyz` |
+| L4 | Unit tests of the config, the store selection and the startup refusal; integration test of `get_service_info` |
+| L5 | `shared/tests/integration/smoke-live.spec.ts`: the clean run, and one broken case per check |
+| L9 | Integration tests of `migrate.js --check` |
+| L6, L7, L8, L10 | Listed as not proven in Delivery; Release proves them |
