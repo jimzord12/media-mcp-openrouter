@@ -18,7 +18,7 @@ updated: 2026-12-10
 
 **The apps come first (D8).** Version 1's two apps are chosen, then the golden path supports exactly the provider slots they need. A provider slot neither app needs waits until after version 1.
 
-**One Release target: hosted (D14).** Both apps deploy to Vercel with Neon (D26). A local, personal target (clone, Docker, run) was in for a few hours on 8 December 2026 and moved to Later: two harder hosted apps prove more of what the factory is for, which is real projects that can earn income; a local app can be a third app whenever wanted.
+**One Release target: hosted (D14).** Both apps deploy to Vercel with Neon (D26). A local, personal target (clone, Docker, run) was in for a few hours on 8 December 2026 and moved to Later: two harder hosted apps prove more of what the factory is for, which is real projects that can earn income; a local app can be another app whenever wanted.
 
 **The shape of every app (D13).** The owner prefers that Next.js is only the backend for the frontend (BFF) and the real logic lives in a separate service:
 
@@ -53,7 +53,7 @@ flowchart LR
 | LLM | The Vercel AI SDK, with **OpenRouter** as version 1's one provider | One key reaches paid models (Anthropic's among them) and free ones; swapping the provider later changes no app code. Anthropic's API directly is on the Later list. A user's own subscription cannot serve a hosted app | Finish Line (one button) | Yes |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
 | GitHub data | A GitHub App, read-only (Metadata, Contents, Issues), through Octokit's App helpers | Fine-grained: the user picks the repositories; short-lived installation tokens; no write access | Finish Line | A GitHub App registration |
-| Tests | Vitest + Playwright; PGlite (Postgres in WebAssembly) through Drizzle for tests that need a database | Unit and end-to-end; PGlite needs no server and no secret, so tests run in the container and on CI with no database URL (review R4-13; spike S18) | Both | No |
+| Tests | Vitest + Playwright; PGlite (Postgres in WebAssembly) through Drizzle for tests that need a database | Unit and end-to-end; PGlite needs no server and no secret, so tests run in the container and on CI with no database URL (spike S18) | Both | No |
 | Lint and format | oxlint + Prettier | Owner's choice: fast linting, the formatter agents know best | Both | No |
 | CI | GitHub Actions | Already on GitHub | Both | No (GitHub) |
 
@@ -76,11 +76,11 @@ Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, a
 - Typst on Vercel Functions: a native or WebAssembly compiler must run inside the function's size and time limits.
 - GitHub App: the private key as a Vercel environment secret (D35, D40), the install and uninstall flow, tokens refreshed.
 
-## The two apps (D8)
+## The three apps (D8, D57)
 
 > 🏗️ This section belongs to the Shipyard: the two apps are how version 1 of the factory is tested and finished ([chapter 18](18-roadmap.md)).
 
-Read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
+The two apps below were read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
 
 ### Tuning: the Golden Example (D57)
 

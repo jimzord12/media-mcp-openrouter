@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D56, D57]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57]
 updated: 2026-12-10
 ---
 
@@ -19,7 +19,7 @@ The owner's stated risk: projects left half finished, and too much put into vers
 **The rules of the roadmap:**
 
 - **Every slice ends with a demo** the owner can run or see, and is useful even if the next slice never happens.
-- **One slice at a time** (the same rule as Finish Line: one active project).
+- **One slice at a time** (the same rule as Finish Line: one active project). The one exception is the Golden Example, prepared by hand outside the factory alongside slices 2 to 4.
 - **Riskiest first:** what might not work at all is tried before what surely works.
 - **The Later list stays closed** ([chapter 9](09-version-1-scope.md)). A new idea during a slice goes there, not into the slice.
 - **The factory's repository is built the traditional way** ([chapter 11](11-phases.md)): the owner with Claude Code, context files and skills. So building it needs the owner's attention; the factory's own savings start only when it runs.
@@ -31,27 +31,27 @@ The owner's stated risk: projects left half finished, and too much put into vers
 
 | # | Slice | Demo at the end ("done when") | Owner hours | Agent usage | Main spikes |
 |---|---|---|---|---|---|
-| 0 | Tracer bullet through the Pi infrastructure | From the phone, HQ starts a container whose agent commits to a scratch repository; the Git keeper pushes it; it survives a power cut | 16–28 (budget ~20) | 0.5–1 WA | S1, S2, S13 |
+| 0 | Tracer bullet through the Pi infrastructure | From the phone, HQ starts a container whose agent commits to a scratch repository; the Git keeper pushes it; it survives a power cut | 16–28 (budget ~20) | 0.5–1 WA | S1–S6, S13, S15–S17, S19, S20 |
 | 1 | Golden-path template and `jzf init` | One command creates a repository that deploys a "hello" app with sign-in to Vercel and Neon, CI green | 16–30 | 1–1.5 WA | S9, S18 |
-| 2 | Event log and HQ core | A hand-run three-Step flow survives HQ being killed and restarted | 20–35 | 1.5–2.5 WA | S14 |
-| 3a | Containers and the Herdr adapter | HQ starts M1's work container, its Team lead and an Implementer; a runaway test is killed for memory and the agent survives | 25–40 | 1.5–2.5 WA | S15, S17 |
-| 3b | Keeping going without the owner | Agents carry on after a kill, a reboot and a usage limit; the owner pauses and resumes from the phone | 20–38 | 2–3 WA | S7, S16 |
-| 4 | Web App v1 | Slices 2 and 3's runs, watched, paused and answered from the phone | 18–35 | 1.5–3 WA | S5 |
+| 2 | Event log and HQ core | A hand-run three-Step flow survives HQ being killed and restarted | 20–35 | 1.5–2.5 WA | S14, S23 |
+| 3a | Containers and the Herdr adapter | HQ starts M1's work container, its Team lead and an Implementer; a runaway test is killed for memory and the agent survives | 25–40 | 1.5–2.5 WA | S21 |
+| 3b | Keeping going without the owner | Agents carry on after a kill, a reboot and a usage limit; the owner pauses and resumes from the phone | 20–38 | 2–3 WA | S7 (before it), S8 |
+| 4 | Web App v1 | Slices 2 and 3's runs, watched, paused and answered from the phone | 18–35 | 1.5–3 WA | |
 | GE | **The Golden Example ready** (D57; any time after slice 1, alongside slices 2 to 4) | An existing open-source full-stack app, forked privately and adapted to the golden path, deployed; its feature checklist and walkthroughs written; its spec and its vague idea written | 8–15 | 0.5–1 WA | |
-| 5 | Playbook and Delivery | One Milestone of the Golden Example's spec, built by agents, with evidence and a merged pull request, and scored against the real app | 50–90 | 4–8 WA | |
+| 5 | Playbook and Delivery | One Milestone of the Golden Example's spec, built by agents, with evidence and a merged pull request, and scored against the real app | 50–90 | 4–8 WA | S22 |
 | 6 | Discovery and Planning | From the Golden Example's vague idea, over SSH from the phone, to an approved Milestone Map, scored against the real app | 30–55 | 2.5–4.5 WA | |
 | 7 | Release and Friction Triage | The Golden Example run end to end and released, rolling forward on a failed smoke check, then scored; a friction card swiped and filed | 20–35 | 3–6 WA | |
-| 8 | Finish Line, run by the factory | Finish Line live; friction fixed in the factory's repository | 25–45 | 3–6 WA | S10 |
-| 9 | CVgen Studio, run by the factory | CVgen Studio live: **version 1 is done** | 25–45 | 6–12 WA | S11 |
-| | **Total** | | **about 275–490** | **about 28–50 WA** | |
+| 8 | Finish Line, run by the factory | Finish Line live; friction fixed in the factory's repository | 25–45 | 3–6 WA | S10, S12 |
+| 9 | CVgen Studio, run by the factory | CVgen Studio live: **version 1 is done** | 25–45 | 6–12 WA | S11, S12 |
+| | **Total** | | **about 273–491** | **about 27–51 WA** | |
 
 "Slice 3" elsewhere in the book means both 3a and 3b. Slice 3b is the cost of keeping standing roles (D41).
 
 **What binds is the subscription, not only the owner.**
 
-- At about 10 owner hours a week, the owner's column is 26 to 47 weeks.
-- At one weekly allowance a week, the agent column is 25 to 46 weeks.
-- Both say six to eleven months of calendar time.
+- At about 10 owner hours a week, the owner's column is 27 to 49 weeks.
+- At one weekly allowance a week, the agent column is 27 to 51 weeks.
+- Both say six to twelve months of calendar time.
 - The subscription binds harder: the owner's own Claude Code work on the factory draws on the same allowance, and the weekly limits stretch calendar time beyond agent time. With five Opus agents at once, a week's allowance may last a day or two of factory running.
 
 Ways to shorten it:
@@ -62,7 +62,7 @@ Ways to shorten it:
 
 ### Slice 0: tracer bullet through the Pi infrastructure
 
-- Builds: an HQ stub, the worker image, the firewall, one login slot, a stub `jzf step finish` that hands a bundle to the Git keeper ([chapter 19](19-bootstrap.md)).
+- Builds: an HQ stub, the worker image, the firewall, two login slots (one per kind of container) and the headless-token path, for S1 (D54), a stub `jzf step finish` that hands a bundle to the Git keeper ([chapter 19](19-bootstrap.md)).
 - Riskiest part: logins and first-run dialogs in a container (S1, S13); Herdr through `docker exec` (S2).
 
 ### Slice 1: golden-path template and `jzf init`
@@ -91,6 +91,7 @@ Ways to shorten it:
   - the event format; work records in Git and their cache; HQ's runtime SQLite (D30);
   - the mailbox with `out/` and `in/`, read as hostile input (D31, D47);
   - the Git keeper with mirrors, bundles and fast-forward pushes on `plan`, `batch/<name>` and `m/<id>` (D38, D47);
+  - the `main` guard: no push to `main`, and a check of `main` after every push or merge (D53);
   - states and guards; Doppler for the factory's secrets (D35); batch pins in `.factory/` (D52).
 - Requests: `jzf step start`, `finish`, `wait`, `jzf sync`, `jzf finding`, `jzf status`.
 - Demo detail: `jzf status` shows the right state after killing HQ and restarting it; a request made while HQ is down is answered after the restart, once.
@@ -105,11 +106,11 @@ Ways to shorten it:
   - HQ pruning stopped containers and old images;
   - Herdr through `docker exec`; observed states and the watchdog.
 - Requests: `jzf start milestone`, `jzf start engineer`, `jzf stop`, `jzf doctor`.
-- Riskiest part: reading idle, blocked and dialog states from a terminal screen; memory caps that hold (S15, S17).
+- Riskiest part: reading idle, blocked and dialog states from a terminal screen; memory caps that hold (measured in slice 0 by S15 and S17).
 
 ### Slice 3b: keeping going without the owner (D37)
 
-- Starts after spike S7 decides standing roles or a fresh agent per Step (D41).
+- Starts after spike S7, run before slice 3b, decides standing roles or a fresh agent per Step (D41).
 - Builds:
   - HQ prompting a pane on an event; restoring standing roles after a reboot;
   - the wake after a usage limit (D17); `waiting: owner` with Pushover;
@@ -158,7 +159,7 @@ Ways to shorten it:
 
 ### Slices 8 and 9: the two apps
 
-- Slice 8, Finish Line: 2 to 3 of its owner hours are sittings, the rest fixing factory friction; agent usage is 2 to 4 WA for the run and 1 to 2 for fixes. Riskiest part: the first real unattended run surfaces flow bugs together; S10.
+- Slice 8, Finish Line: 2 to 3 of its owner hours are sittings, the rest fixing factory friction; agent usage is 2 to 4 WA for the run and 1 to 2 for fixes. Riskiest part: the first run on an unknown app surfaces flow bugs the Golden Example did not; S10.
 - Slice 9, CVgen Studio: agent usage is 5 to 10 WA for the run and 1 to 2 for fixes. Riskiest part: Typst on Vercel Functions (S11).
 
 **Why slice 0 comes before slice 1 (D28):** the Docker-first design (D27) rests on spikes no one has run on the Pi (isolation, subscription login in a container, Herdr in containers, the phone reaching HQ). A failed spike changes the architecture; the template's risks do not. Slice 0 is the bootstrap's last step ([chapter 19](19-bootstrap.md)).

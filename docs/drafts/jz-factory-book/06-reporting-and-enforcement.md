@@ -63,8 +63,9 @@ Four sources feed HQ, near real time:
 
   A bundle is pure data: no mounts, config, hooks or alternates (Git's pointer to another repository's objects) come with it. It costs a second or two per Step.
 - **`main`.** In version 1, HQ alone guards `main` (D53); GitHub's own branch protection waits until after the two apps.
-  - The Git keeper refuses any push to `main`, except Merge and Tag's merge.
-  - After every push, HQ checks that `main` points where its records say. If `main` moved any other way, HQ pauses the project (`waiting: owner (stuck)`) and sends a Pushover.
+  - The Git keeper refuses every push to `main`.
+  - `main` moves only through HQ's `jzf pr merge`: at Planning's end (`plan`, Plan Merge) and at the Release's Merge and Tag (`batch/<name>`).
+  - After every push or merge, HQ checks that `main` points where its records say. If `main` moved any other way, HQ pauses the project (`waiting: owner (paused)`) and sends a Pushover naming the cause: "`main` moved unexpectedly".
 
 **Branches (D38).**
 

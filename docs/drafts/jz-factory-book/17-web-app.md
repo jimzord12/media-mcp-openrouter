@@ -81,7 +81,7 @@ Weighed and set aside:
 
 ### Notifications (D40)
 
-Two kinds of Pushover. **Needs you**, always with the repair: a Blocker (again after 12 hours, then daily while open), anything waiting on the owner (a login expired, the CI budget reached, a credential refused, with the exact command), a stuck run with HQ's summary, a token expiring within 7 days ([chapter 12](12-states.md)), and "the Interviewer is waiting" with the attach command. **It's live**, when a Release is deployed. The same items appear on Needs you.
+Two kinds of Pushover. **Needs you**, always with the repair: a Blocker (again after 12 hours, then daily while open), anything waiting on the owner (a login expired, the CI budget reached, a credential refused, with the exact command), a stuck run with HQ's summary, a token expiring within 7 days ([chapter 12](12-states.md)), and "the Interviewer is waiting" with the attach command. **It's live**, when a Release is deployed, with Looks good and Something's wrong buttons (an owner fix request, D56). The same items appear on Needs you.
 
 ### Mockup
 

@@ -2,7 +2,7 @@
 chapter: 16
 title: Discovery, Planning and Release
 status: agreed
-decisions: [D16, D21, D42, D43, D44, D56]
+decisions: [D16, D21, D42, D43, D44, D53, D56]
 updated: 2026-12-10
 ---
 
@@ -34,7 +34,7 @@ Interview Rounds make a long sitting safe: a crash loses one topic, and the owne
 | Stage | Steps | Catches |
 |---|---|---|
 | **Spec** | 🤖 Spec Writing (product and technical, on the golden path; assumptions recorded, not asked) → 🤖 Spec Review, per Round (a fresh Reviewer the Architect starts) → 🤖 Spec Fixes → 🤖 Spec Examination and approval (Manager) | A wrong, incomplete or untestable spec |
-| **Slicing** | 🤖 Release Batch and Milestone Map Writing (walking skeleton first) → 🤖 Map Review, per Round (a fresh Reviewer the Architect starts) → 🤖 Map Fixes → 🤖 Map Examination and approval (Manager; its brief holds the map rules: every spec section belongs to a Milestone, size limits) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
+| **Slicing** | 🤖 Release Batch and Milestone Map Writing (walking skeleton first) → 🤖 Map Review, per Round (a fresh Reviewer the Architect starts) → 🤖 Map Fixes → 🤖 Map Examination and approval (Manager; its brief holds the map rules: every spec section belongs to a Milestone, size limits) → 🤖 Plan Merge (Manager: `jzf pr merge` of `plan` into `main`; HQ then creates `batch/<name>` from `main`) | A wrong order, a Milestone too big, a spec section no Milestone delivers |
 
 In version 1 Planning runs once per project; new work after a release (Feedback) is on the Later list.
 
@@ -48,7 +48,7 @@ The Release has no Team lead and no work container: its agent Steps (Pre-launch 
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🤖 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
 | **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; it also commits the batch's measurement record (below) → 🤖 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned; after the walking skeleton only, it first waits up to 24 hours for the owner's Looks good or Something's wrong, D56) | |
 
-**The measurement record.** The Vision's measure is the owner's time, and runtime events are deleted after 30 days. So the Release Report commits, as a work record, one measurement per batch: calendar time, weekly allowance used, cost, and every owner touch (each Blocker, answer, swipe and setup item, with when it opened and when it was answered; each SSH attach and how long it lasted). The two apps' benchmark ([chapter 9](09-version-1-scope.md)) is built from these.
+**The measurement record.** The Vision's measure is the owner's time, and runtime events are deleted after 30 days. So the Release Report commits, as a work record, one measurement per batch: calendar time, weekly allowance used, cost, and every owner touch (each Blocker, answer, swipe and setup item, with when it opened and when it was answered; each SSH attach and how long it lasted). The benchmark (the Golden Example and the two apps, [chapter 9](09-version-1-scope.md)) is built from these.
 
 **Roll forward, not back.** When the smoke checks or the logs fail, the Release ends `failed`; the Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness. The two version 1 apps have no users yet, so a broken live version for a few hours costs nothing. Rollback (Vercel's instant rollback, Neon's point-in-time restore) is on the Later list, for apps with real users.
 

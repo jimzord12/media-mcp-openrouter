@@ -2,7 +2,7 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D4, D27, D34, D37, D40, D44, D49, D50, D51, D54]
+decisions: [D4, D27, D34, D37, D40, D44, D49, D50, D51, D54, D56]
 updated: 2026-12-10
 ---
 
@@ -21,7 +21,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 - `jzf init` starts the **Interviewer** for Discovery.
 - When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch** together. That Manager examines and approves the spec and the map, then runs the batch. (No batch exists until Planning's Slicing cuts them.)
 - Each later Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs. It refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count).
-- Version 1 has no Feedback Phase, so no new work enters a running project.
+- Version 1 has no Feedback Phase, so new work enters a running project only as an owner fix request (D56).
 - The Interviewer and the Architect start their own Reviewers.
 - The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44).
 - Each Team lead starts its **Engineers** (Implementer, Tester, Referee, Edge-case Tester) for each Task, and its Reviewers.
@@ -41,7 +41,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
                             (Tasks run one after another, in one worktree)
 ```
 
-**One active project at a time (D51).** Version 1 runs one project at a time, so at most two containers are alive on the Pi: that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, [chapter 12](12-states.md)).
+**One active project at a time (D51).** Version 1 runs one project at a time, so at most two worker containers are alive on the Pi (beside the Git keeper): that project's control container and one work container. `jzf init` refuses while another project is active, and says which one; pausing it does not free it, abandoning it does (`jzf abandon`, [chapter 12](12-states.md)).
 
 Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own login slot. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
@@ -50,7 +50,7 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 **Logins: two slots for the whole Pi (D37, D44, D49, D51).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup, not at each `jzf init`. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1, which also tests the fallback side by side (D54):
 
 - **The headless token.** `claude setup-token` makes a long-lived token meant for unattended use. Both containers read the same token, and nothing refreshes, so nothing races.
-- **Where it lives.** On a RAM-only disk (tmpfs) on the host, passed to the container at start, never written to the card or a slot.
+- **Where it lives.** In Doppler's `factory` project. At start, HQ writes it to a RAM-only disk (tmpfs) on the host and passes it to the container, like the Git keeper's GitHub tokens; it is never written to the card or a slot, and after a reboot HQ fetches it again before restoring any role.
 - **If stolen.** It works until revoked, so the card-loss runbook revokes it (spike S19).
 - **Which is the default.** If both pass S1, the owner chooses with the evidence.
 
@@ -60,7 +60,7 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 - Before each mount, HQ deletes everything in the slot except the credential file, checking each entry without following links and refusing any link.
 - Transcripts stay in the container's workspace, deleted with it; HQ reads each Step's usage there ([chapter 6](06-reporting-and-enforcement.md)).
 - The permission mode and the Stop hook (chapter 6) sit in root-owned managed settings in the worker image, which no agent can edit.
-- How the owner revokes a stolen login, and how fast that takes effect, is spike S19; the answer goes into the card-loss runbook ([chapter 5](05-state-and-durability.md)).
+- How the owner revokes a stolen login, and how fast that takes effect, is spike S19; the answer goes into the card-loss runbook ([chapter 20](20-pi-infrastructure.md)).
 
 **Unattended start.** Agents run without permission prompts: inside a container, the container is the boundary, not the prompt ([chapter 20](20-pi-infrastructure.md)). The image pre-seeds Claude Code's first-run state (onboarding done, the workspace trusted, the permission mode acknowledged), so a fresh container starts with no dialog for the watchdog to type into. The exact settings, their paths and the first-run state are verified in spike S13 before slice 0 relies on them.
 

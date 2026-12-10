@@ -2,7 +2,7 @@
 chapter: 11
 title: Phases
 status: agreed
-decisions: [D20, D36, D42, D43, D44, D46]
+decisions: [D20, D36, D42, D43, D44, D46, D56]
 updated: 2026-12-10
 ---
 
@@ -26,7 +26,7 @@ flowchart LR
     V -->|"merged Milestones"| R["○ 4 Release"]
 ```
 
-● the owner is always needed. ○ only on some paths (a Blocker Decision; the second sitting during the walking skeleton's first Release).
+● the owner is always needed. ○ only on some paths (a Blocker Decision; the second sitting during the walking skeleton's first Release; the demo, with Looks good or Something's wrong, which after the walking skeleton holds the next batch up to 24 hours, D56).
 
 | Phase | Accepts | Produces | The owner |
 |---|---|---|---|
@@ -46,7 +46,7 @@ flowchart LR
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close ([chapter 15](15-delivery-flow.md), D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below), swiped by the owner (D43); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
 | Deploy Approval by the owner | The Manager's Release deploys without asking (D44); Deploy Approval in Ask first mode is on the Later list (D42) | Version 1 runs in Autopilot |
-| Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes. Feedback, then monitoring, come later | Start simple |
+| Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes. An owner fix request (Something's wrong) becomes a fix Milestone (D56). Feedback, then monitoring, come later | Start simple |
 
 ### Friction: from a run to the factory's repository
 

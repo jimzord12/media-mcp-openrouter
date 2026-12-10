@@ -55,7 +55,7 @@ Spikes are grouped by the slice that runs them, so each slice's list is in one p
 
 | # | Spike, and how it is tested | Pass when | If it fails | Holds up |
 |---|---|---|---|---|
-| S7 | **Standing roles or a fresh agent per Step (D41)** *(slice before 3)*. Test: Both models on one small scenario. Edges: a question escalated twice; a reboot mid-question; two questions at once; a usage limit while a Team lead waits; a role's log past a context window | One model handles every edge with less machinery | Keep the standing roles (the default) | D2, D37 |
+| S7 | **Standing roles or a fresh agent per Step (D41)** *(before slice 3b)*. Test: Both models on one small scenario. Edges: a question escalated twice; a reboot mid-question; two questions at once; a usage limit while a Team lead waits; a role's log past a context window | One model handles every edge with less machinery | Keep the standing roles (the default) | D2, D37 |
 | S8 | **Herdr's own resume after a reboot**. Test: Reboot with agents live | Sessions come back, or `jzf status --mine` restores them | Rely on the restore prompt only | D37's restore |
 | S21 | **Independent clones per container and a warm `pnpm` cache work; bytes written to the card per install are measured** *(the blueprint's G6)*. Test: A work container installs the template twice | The second install is fast; the bytes written are recorded | Put the store and the workspace under one mount, or accept copying knowingly | Card wear, install time |
 

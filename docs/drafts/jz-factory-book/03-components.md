@@ -70,7 +70,7 @@ How they talk:
 
 ## Example
 
-The Implementer for Task 3 finishes, inside Milestone M1's container. It runs `jzf step finish`, which commits and drops a request in `/exchange`. HQ checks it, has the Git keeper push the commit, records the event, and replies "ok". Herdr reports the pane as idle, and the Web App shows Task 3 turning green within a few seconds.
+The Implementer for Task 3 finishes, inside Milestone M1's container. It runs `jzf step finish`, which commits and drops a request and the Step's bundle in `/exchange/out`. HQ checks it, has the Git keeper push the commit, records the event, and replies "ok". Herdr reports the pane as idle, and the Web App shows Task 3 turning green within a few seconds.
 
 ## For visuals
 

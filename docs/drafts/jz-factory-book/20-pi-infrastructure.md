@@ -2,7 +2,7 @@
 chapter: 20
 title: The Pi infrastructure and its security
 status: draft
-decisions: [D32, D34, D35, D39, D40, D47, D48, D49, D51, D52]
+decisions: [D32, D34, D35, D39, D40, D47, D48, D49, D51, D52, D54]
 updated: 2026-12-10
 ---
 
@@ -48,9 +48,9 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **Secrets (D35, narrowed by D40).** Two kinds, two homes.
 
-- **The factory's own** (HQ's GitHub tokens, its Vercel token, Pushover's keys) sit in Doppler, in a `factory` project that only HQ reads, on the host, with a read-only token.
+- **The factory's own** (HQ's GitHub tokens, its Vercel token, Pushover's keys, the dead-man check's ping address, and the headless Claude Code token if S1 chooses it, D54) sit in Doppler, in a `factory` project that only HQ reads, on the host, with a read-only token.
   - HQ keeps them in memory for 24 hours, so a Doppler outage stops nothing.
-  - The Git keeper gets its GitHub tokens as files in memory (`tmpfs`), never on the card.
+  - The Git keeper gets its GitHub tokens, and worker containers the headless token, as files in memory (`tmpfs`), never on the card.
 - **Each product's** (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) go straight into the product's Vercel project: from Vercel's dashboard on the phone, or with `jzf secret set` on the host, which HQ sends through its own Vercel token. No Vercel login is kept on the Pi.
 - **Agents never see a value.** Tests use fake providers; `jzf setup verify` and the Pre-launch Check look for each secret by name, through Vercel's API (`jzf secret check`).
 - No Doppler token and no product or deploy secret ever enters a worker container; GitHub tokens reach only the Git keeper (D32).
@@ -79,7 +79,7 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **HQ's own packages.** HQ runs with root-equivalent rights through Docker, so its own npm dependencies are few and pinned, and it is installed from its lockfile with install scripts off, or as a package built on CI.
 
-**A lost, stolen or dead card.** The card holds, unencrypted: Doppler's token for HQ (which unlocks every factory secret), the login slots, the Tailscale node key, the private mirrors and HQ's database. The runbook has a page for it: each credential, where to revoke it, in order (Doppler's token first, then the GitHub tokens it unlocks, the Vercel token, Pushover's keys, each Claude Code login, the Tailscale node). A dead card is physically destroyed, never returned or thrown away.
+**A lost, stolen or dead card.** The card holds, unencrypted: Doppler's token for HQ (which unlocks every factory secret), the login slots, the Tailscale node key, the private mirrors and HQ's database. The runbook has a page for it: each credential, where to revoke it, in order (Doppler's token first, then the GitHub tokens it unlocks, the Vercel token, Pushover's keys, each Claude Code login and the headless token, the Tailscale node). A dead card is physically destroyed, never returned or thrown away.
 
 **The gates.** The Pi research's gates (G0 to G11), the tests that must pass before a slice runs agents unattended, are spikes in [chapter 21](21-spikes.md), grouped by slice; each spike names its gate.
 

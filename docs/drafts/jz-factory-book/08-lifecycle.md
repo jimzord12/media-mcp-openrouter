@@ -109,7 +109,7 @@ Questions during the unattended part go one of two ways:
 
 ## Example
 
-A weekend project, a habit tracker. Init takes 3 minutes. The interview asks 9 questions and the completeness loop adds account deletion and data export; the owner drops export. The brief is one page; yes. The setup list asks for a Vercel account, Neon through Vercel and a GitHub OAuth client; `jzf setup verify` confirms each. The owner leaves. Three days later the app is live, with two logged Product Questions in the inbox and no Blocker Decisions.
+A weekend project, a habit tracker. Init takes 3 minutes. The interview asks 9 questions and the completeness loop adds account deletion and data export; the owner drops export. The brief is one page; yes. The setup list asks for a Vercel account, Neon through Vercel and a GitHub OAuth client; `jzf setup verify` confirms each. The owner leaves. Three days later the app is live, with two logged Product Questions in Needs you and no Blocker Decisions.
 
 ## For visuals
 

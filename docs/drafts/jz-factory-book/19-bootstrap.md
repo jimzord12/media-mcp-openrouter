@@ -2,7 +2,7 @@
 chapter: 19
 title: "Bootstrap: from this repository to slice 1"
 status: draft
-decisions: [D25, D27, D28, D29, D36, D40, D47, D55]
+decisions: [D25, D27, D28, D29, D36, D40, D47, D54, D55]
 updated: 2026-12-10
 ---
 
@@ -44,7 +44,7 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
 - the path runs twice in a row from the owner's phone on mobile data;
 - the Git keeper pushes from a bundle, with the agent holding no GitHub token;
 - it survives a reboot;
-- the spikes slice 0 owns have run ([chapter 21](21-spikes.md#slice-0-the-tracer-bullet)): the Pi after a power cut (S6), the image on ARM64 (S20), isolation (S3), the login in a container (S1), Herdr (S2), the phone (S5), no dialogs at start (S13), memory limits enforced (S17), revoking a login (S19), and a first look at a real usage limit (S16).
+- the spikes slice 0 owns have run ([chapter 21](21-spikes.md#slice-0-the-tracer-bullet)): the Pi after a power cut (S6), the image on ARM64 (S20), isolation (S3), the login in a container (S1), the Git keeper pushing from a bundle (S4), memory over hours (S15), Herdr (S2), the phone (S5), no dialogs at start (S13), memory limits enforced (S17), revoking a login (S19), and a first look at a real usage limit (S16).
 
 It also tries the mailbox and the Git keeper in their simplest form. Nothing else: no CI run, no notification, no export, since none of them is a risk that could change the architecture. The other spikes (caches, CI, durability drills, load, operations) wait for the slices that need them.
 
@@ -69,7 +69,7 @@ It also tries the mailbox and the Git keeper in their simplest form. Nothing els
 
 ## Example
 
-Day 3 of slice 0. The container starts and Herdr runs, but Claude Code asks to log in again after each container restart. Spike S1 is failing. The owner takes [chapter 7](07-open-questions.md)'s open decision on S1's fallback with the evidence in hand (a long-lived headless login token, the Manager's mid-Milestone Steps run in the work container, or stopping and resuming standing roles), and the choice is recorded before any of HQ's scheduler is written on the wrong assumption.
+Day 3 of slice 0. The container starts and Herdr runs, but Claude Code asks to log in again after each container restart. Spike S1's slot run is failing, but the headless-token run beside it passes, so the factory uses the token (D54). The result is recorded in [chapter 21](21-spikes.md) before any of HQ's scheduler is written on the wrong assumption.
 
 ## For visuals
 

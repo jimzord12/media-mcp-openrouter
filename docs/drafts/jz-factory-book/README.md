@@ -52,7 +52,7 @@ Read [chapter 1](01-vision.md) (with its one-page primer) and [chapter 3](03-com
 
 ## The shape of every chapter
 
-Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapters 7 (open questions) and 21 (the spike register) are exceptions: they are reference lists. Chapters 1 and 10 add sections of their own (who it is for, the pitch and where it goes; the two apps) beside the five.
+Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `decisions`, `updated`), then the five sections below. Chapter 7 (open questions) is an exception: it is a reference list. Chapters 1 and 10 add sections of their own (who it is for, the pitch and where it goes; the two apps) beside the five.
 
 1. **The problem**: what goes wrong without this.
 2. **How it works**: the design, with a diagram where it helps.
@@ -73,5 +73,5 @@ Each chapter starts with a front-matter block (`chapter`, `title`, `status`, `de
 
 - Started on 8 December 2026 in the Machinery design session (the session that designed the first factory's successor; its record is [machinery-and-harness-design-2026-12-08.md](../machinery-and-harness-design-2026-12-08.md)).
 - 9 December 2026: the owner's Docker-first Pi research was merged in: agents in containers with HQ as the trusted dispatcher, the truth split into work records and runtime events, the bootstrap and slice 0's tracer bullet ([chapter 19](19-bootstrap.md)), and the Pi infrastructure ([chapter 20](20-pi-infrastructure.md)).
-- 10 December 2026: two kinds of container (D44), a spike register ([chapter 21](21-spikes.md)), the two worlds (D46); design review 4's security and feasibility fixes (D47 to D49) and the roadmap re-sized in two budgets per slice; design review 5's gaps and enhancements (D50 to D52); design review 6's readability pass.
+- 10 December 2026: two kinds of container (D44), a spike register ([chapter 21](21-spikes.md)), the two worlds (D46); design review 4's security and feasibility fixes (D47 to D49) and the roadmap re-sized in two budgets per slice; design review 5's gaps and enhancements (D50 to D52); design review 6's readability pass; the owner's last open decisions (D53 to D56) and the Golden Example (D57); design review 7's deep consistency pass.
 - The session record of 9 and 10 December is [factory-design-docker-first-2026-12-09.md](../factory-design-docker-first-2026-12-09.md).

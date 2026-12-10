@@ -21,7 +21,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 |---|---|---|
 | Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` or HQ does deterministically (checks, merge, cleanup, records) | 🏭 |
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers | 🏭 |
-| Fix Milestone | A Milestone the Manager opens in the same batch when a Release fails; the Release then runs again (roll forward) | 🏭 |
+| Fix Milestone | A Milestone the Manager opens in the same batch when a Release fails, or in the current or next batch from an owner fix request (D56); after a failed Release, the Release then runs again (roll forward) | 🏭 |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead | 🏭 |
 | Phase | One of the four big parts of a project's flow: Discovery, Planning, Delivery, Release ([chapter 11](11-phases.md)) | 🏭 |
 | Release Batch (kept) | The part of the Approved Spec taken to a live version together. A Manager is started with each; the first at Brief approval, with Planning | 🏭 |
@@ -117,6 +117,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Event log | `.factory/events/<step-instance>.jsonl` in the product repository: the work records, the durable truth about the work | 🏭 |
 | Factory HQ | Also called the dispatcher. The trusted service on the Pi's host, not an AI: it holds the run's state, controls Docker, enforces the limits and serves the Web App | 🏭 |
 | Git keeper | The one trusted container that talks Git with GitHub: it holds the mirrors and HQ's GitHub tokens, fetches for `jzf sync`, and pushes a finished Step's exact commit from its bundle | 🏭 |
+| Headless token | A long-lived Claude Code subscription token made with `claude setup-token`, for unattended use: two containers can read it at once with no refresh race. Kept in Doppler and handed to containers through memory only; spike S1 tests it beside the login slots (D54, [chapter 4](04-running-agents.md)) | 🏭 |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state | 🏭 |
 | `jzf` | The factory's command-line tool, used by the owner and by agents to ask HQ for things | 🏭 |
 | `jzf adopt <repo>` | Re-registers a project with a freshly installed HQ, rebuilding its records from Git ([chapter 5](05-state-and-durability.md)) | 🏭 |
@@ -129,6 +130,8 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Pause, resume, abandon | The owner's controls ([chapter 12](12-states.md)): `jzf pause` stops new Step starts, `jzf resume` wakes them, a quiet schedule pauses at set times, `jzf abandon` stops a batch or project for good and frees its login slots, keeping every branch and record | 🏭 |
 | Playbook | The factory's methodology inside the package: roles, flow, predefined options, prompts | 🏭 |
 | Runtime event | An event about what the machine is doing (containers, starts, limits, logins, CI runs), held in HQ's SQLite on the Pi for 30 days, never exported | 🏭 |
+| Silent | A health flag: Herdr shows the agent idle, but its Step never ran `jzf step finish` ([chapter 12](12-states.md)) | 🏭 |
+| Slow | A health flag: a Step running far past its usual time ([chapter 12](12-states.md)) | 🏭 |
 | Stop hook | A Claude Code hook that runs when an agent tries to end its turn; the factory's will not let it end while its Step is open | 🏭 |
 | Stuck | `waiting: owner (stuck)`: a run that stalls with no Step waiting on the owner (starts refused for a host reason, the failure ladder bouncing, a Release failing twice, nothing finished for hours); one Pushover with HQ's summary. Not the same as a slow Step | 🏭 |
 | Tailnet | The owner's private Tailscale network: the Pi and the owner's devices | 🏭 |
@@ -138,7 +141,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Work record | An event about what the work produced (a Step started or finished, with its tokens and cost; a verdict, a decision, a finding), committed with the Step's work in the product's repository | 🏭 |
 | Worker container | A Docker container on the Pi, from the pinned worker image, with its own Herdr, clone, login slot and mailbox. Two kinds: one 🧠 control container per project (Interviewer, Architect, Manager) and one 🔨 work container per Milestone (Team lead and Engineers) | 🏭 |
 | Worker image | The one pinned Docker image every worker container starts from: Herdr, Claude Code, Node, pnpm, Git and the factory package | 🏭 |
-| Workspace, Tab, Pane | Herdr's three levels. Inside a worker container, a Tab per Phase or Milestone and one Pane per agent | 🏭 |
+| Workspace, Tab, Pane | Herdr's three levels. Inside a worker container, a Tab per Phase, Release Batch (the Manager's) or Milestone, and one Pane per agent | 🏭 |
 
 ## The Web App and notifications
 
@@ -146,6 +149,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 |---|---|---|
 | Card Group | A few Review-stack cards under one header, splitting one big decision so it reads as one subject | 🏭 |
 | Needs you | The Web App's view of everything waiting on the owner: Blockers, Product Questions answered by default, setup items, Before you go, the Review stack | 🏭 |
+| Owner fix request | The owner's **Something's wrong** (or **Looks good**) on Needs you or the It's-live Pushover. The Manager turns it into a fix Milestone, or a Blocker if it changes the product; after the walking skeleton, the next batch waits up to 24 hours for it (D56, [chapter 16](16-other-phases-flow.md)) | 🏭 |
 | Pulse | The Web App's first view: the run's state in one word and colour, the current Phase, progress per batch, cost, and the Since you last looked card | 🏭 |
 | Pushover | The notification service that tells the owner when they are needed, or a release is live | 🏭 |
 | Review stack | Swipe cards in Needs you for what the owner should see but need not answer now: friction recommendations and hard-to-undo Manager decisions; right accepts, left rejects; a tap opens details | 🏭 |
@@ -159,9 +163,9 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 
 | Term | Meaning | World |
 |---|---|---|
-| Golden Example | A known, existing open-source app, adapted to the golden path and hidden from the factory. The factory builds it from a vague idea, and the result is scored against the real app: the tuning target of slices 5 to 7 and the repeatable benchmark ([chapter 18](18-roadmap.md#the-golden-example-d57)) | 🏗️ |
 | Blueprint | The owner's Raspberry Pi infrastructure research, merged into this book on 9 December 2026 ([sources/](sources/pi-infrastructure-blueprint-2026-12-09.md)) | 🏗️ |
 | Gate | A spike from the Pi research that must pass before the slice depending on it runs agents unattended; listed in the spike register ([chapter 21](21-spikes.md)) | 🏗️ |
+| Golden Example | A known, existing open-source app, adapted to the golden path and hidden from the factory. The factory builds it from a vague idea, and the result is scored against the real app: the tuning target of slices 5 to 7 and the repeatable benchmark ([chapter 18](18-roadmap.md#the-golden-example-d57)) | 🏗️ |
 | Pirates protocol | The owner's own delivery system, used to build the factory's repository: a First Mate (the default agent the owner talks to, renewed by a successor after 3 to 5 compactions) starts Captains (isolated agents in Herdr Tabs), each running a Program (work bigger than a session, with its own Backlog.md, state and decisions) | 🏗️ |
 | Slice | One step of the build roadmap ([chapter 18](18-roadmap.md)), slices 0 to 9, each ending with a demo | 🏗️ |
 | Spike | A small, bounded experiment that answers one unknown only the real machine can; listed in the spike register ([chapter 21](21-spikes.md)) | 🏗️ |

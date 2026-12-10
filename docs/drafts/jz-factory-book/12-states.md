@@ -2,7 +2,7 @@
 chapter: 12
 title: States
 status: agreed
-decisions: [D2, D17, D32, D37, D50, D51]
+decisions: [D2, D17, D32, D37, D50, D51, D56]
 updated: 2026-12-10
 ---
 
@@ -39,7 +39,7 @@ stateDiagram-v2
 | pending | Its inputs do not exist yet | Review waits for Harden |
 | ready | It could start now | Task 3's Code Writing, once its tests exist |
 | running | An agent is on it | The Implementer is coding |
-| waiting | Paused for a named reason, with an expected end when known | `blocker` (the owner), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `external` (CI running), `external (push)` (finished, push pending) |
+| waiting | Paused for a named reason, with an expected end when known | `blocker` (the owner), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `owner (demo)` (Next Batch's wait after the walking skeleton, until +24 hours, D56), `external` (CI running), `external (push)` (finished, push pending) |
 | done | Finished; its commit is pushed | |
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
@@ -55,7 +55,7 @@ stateDiagram-v2
 - HQ has refused every start for a host reason (disk, firewall, memory check) for more than 15 minutes;
 - the failure ladder has bounced the same Step between the Team lead and the Manager twice;
 - a Release has failed twice in the same batch;
-- no Step has finished for 6 hours with no known wait (usage limit, owner, external).
+- no Step has finished for 6 hours with no known wait (usage limit, owner, including the demo wait, external).
 
 HQ also removes stopped containers and unused images on its own, so a full disk is rarer.
 

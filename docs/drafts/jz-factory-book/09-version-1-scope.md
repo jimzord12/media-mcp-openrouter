@@ -83,7 +83,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 |---|---|---|
 | Anthropic's API directly as the LLM provider | OpenRouter already reaches Anthropic's models with one key | The AI SDK makes it a setting |
 | Several providers per provider slot; more kinds of product (games, APIs) | Each one multiplies testing | Start from Provider Notes |
-| The local target: personal apps run from a clone with Docker, using the user's own AI subscription | Two hosted apps prove more of what the factory is for (D14); it can come as a third app at any time | The app runs on the host and Docker runs services, so the user's own `claude` or `codex` login is used as-is (D11) |
+| The local target: personal apps run from a clone with Docker, using the user's own AI subscription | Two hosted apps prove more of what the factory is for (D14); it can come as another app at any time | The app runs on the host and Docker runs services, so the user's own `claude` or `codex` login is used as-is (D11) |
 | Public product repositories | Private is simpler for the event log | |
 
 #### Infrastructure and secrets
@@ -96,7 +96,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | The ops log: runtime events exported to a private GitHub repository every 15 minutes, with alarms, daily summaries and a project registry ✂️ | It protected only diagnostics against a dead card | One local transaction per event, an exporter appending unsent rows to `ops/YYYY-MM.jsonl`, one commit per batch, unique IDs; alarms at 1 hour and 24 hours or 10,000 events; about 20 MB a year |
 | Cloud sync of the cache (Turso or another) | Nothing needs it yet | libSQL keeps the door open |
 | Dynamic admission: free memory, memory pressure and temperature, with a queue ✂️ | Static caps sized to fit 8 GB never reach those limits | The blueprint's thresholds: a reserve of 1.5 GiB, a warning near 75 °C, a pause near 80 °C |
-| GitHub Actions, notifications and event export in slice 0's tracer bullet ✂️ | None is a risk that could change the architecture | They come with slices 2, 4 and 5 |
+| GitHub Actions, notifications and event export in slice 0's tracer bullet ✂️ | None is a risk that could change the architecture | CI comes with slice 1 (the template's CI) and slice 5 (`jzf ci run`), notifications with slice 3b; event export is the ops-log row below |
 
 #### Web App and notifications
 
