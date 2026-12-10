@@ -1,10 +1,10 @@
 ---
 id: TASK-25.4
 title: migrate.js --check reports the applied migration count and changes nothing
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:56Z'
-updated_date: '2026-12-10T23:41:01Z'
+updated_date: '2026-12-10T23:51:18Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -21,11 +21,11 @@ Way: Contract First. Way Signals: 1 yes (a command and its output lines that the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 --check on an empty database prints connected and 0 applied, and exits 0. Proof: shared/tests/integration/migrate-check.spec.ts
-- [ ] #2 --check on a database with pending migrations applies none: the schema and the migrations table are unchanged, inside a read-only transaction. Proof: the same spec
-- [ ] #3 --check uses the same pool options as the service (Task 3). Proof: the same spec, a production run against the plaintext test server fails on TLS
-- [ ] #4 A failed connection exits 1 and prints only the error's class, never the URL, a credential or the server's message. Proof: the same spec, marker strings in the URL and a refused port
-- [ ] #5 Without --check the entry point still runs the migrations as today. Proof: the same spec
+- [x] #1 --check on an empty database prints connected and 0 applied, and exits 0. Proof: shared/tests/integration/migrate-check.spec.ts
+- [x] #2 --check on a database with pending migrations applies none: the schema and the migrations table are unchanged, inside a read-only transaction. Proof: the same spec
+- [x] #3 --check uses the same pool options as the service (Task 3). Proof: the same spec, a production run against the plaintext test server fails on TLS
+- [x] #4 A failed connection exits 1 and prints only the error's class, never the URL, a credential or the server's message. Proof: the same spec, marker strings in the URL and a refused port
+- [x] #5 Without --check the entry point still runs the migrations as today. Proof: the same spec
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -139,4 +139,6 @@ The same Run with the refused URL of C3(a) exits 1 and stdout has a JSON line wi
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit f27e04e67e083d6bf8b1550681edfe987c7dd78b, 2026-12-10T23:36Z (UTC).
+
+Referee Rounds: 1 (green, joined at 4fc6125; integration twice, no scratch database left). Tests shown failing at f27e04e: the unit file on the missing module, 12 of 14 integration tests; the 2 C5 tests pin today's path. Team lead's C6 clarifications (string codes on any link; AggregateError entries one level deep) given to both sides.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: 'Milestone 3 of v1-shared-service: Live service'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-10T23:36:43Z'
+updated_date: '2026-12-10T23:51:18Z'
 labels: []
 dependencies:
   - TASK-23
@@ -58,4 +58,10 @@ TASK-25.2: Contract First, 1 Referee Round.
 - Implementer, TASK-25.3 code: 48649 tokens, 16 tool calls, 119 s.
 - Referee, TASK-25.3 Round 1: 24478 tokens, 6 tool calls, 41 s.
 TASK-25.3: Contract First, 1 Referee Round.
+
+- Implementer, TASK-25.4 contract: 72095 tokens, 17 tool calls, 218 s.
+- Tester, TASK-25.4: 72979 tokens, 23 tool calls, 362 s.
+- Implementer, TASK-25.4 code: 45277 tokens, 17 tool calls, 121 s.
+- Referee, TASK-25.4 Round 1: 26413 tokens, 8 tool calls, 62 s.
+TASK-25.4: Contract First, 1 Referee Round.
 <!-- SECTION:NOTES:END -->

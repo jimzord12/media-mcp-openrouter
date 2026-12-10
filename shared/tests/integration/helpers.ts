@@ -16,7 +16,12 @@ async function admin(statement: string): Promise<void> {
   }
 }
 
-export async function createTestDatabase(): Promise<{ handle: DatabaseHandle; drop: () => Promise<void> }> {
+export async function createTestDatabase(): Promise<{
+  handle: DatabaseHandle;
+  /** The scratch database's URL, on the same server and credentials as TEST_DATABASE_URL. */
+  url: string;
+  drop: () => Promise<void>;
+}> {
   const name = `media_test_${randomBytes(6).toString('hex')}`;
   await admin(`create database ${name}`);
   const url = new URL(adminUrl);
@@ -30,6 +35,7 @@ export async function createTestDatabase(): Promise<{ handle: DatabaseHandle; dr
   });
   return {
     handle,
+    url: url.toString(),
     // An arrow function, so callers can destructure it safely.
     drop: async () => {
       await handle.close();

@@ -84,7 +84,10 @@ export async function expectedMigrationCount(): Promise<number> {
   return journalSchema.parse(JSON.parse(journal)).entries.length;
 }
 
-export async function appliedMigrationCount(db: Database): Promise<number> {
+/** A transaction opened with `Database.transaction`. */
+export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+export async function appliedMigrationCount(db: Database | DatabaseTransaction): Promise<number> {
   const exists = await db.execute<{ present: boolean }>(
     sql`select to_regclass(${`${migrationsSchema}.${migrationsTable}`}) is not null as present`,
   );
