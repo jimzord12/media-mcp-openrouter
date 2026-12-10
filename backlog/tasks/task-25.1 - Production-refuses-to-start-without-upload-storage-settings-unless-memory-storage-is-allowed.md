@@ -3,10 +3,10 @@ id: TASK-25.1
 title: >-
   Production refuses to start without upload storage settings unless memory
   storage is allowed
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:54Z'
-updated_date: '2026-12-10T23:12:02Z'
+updated_date: '2026-12-10T23:18:36Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -23,11 +23,11 @@ Way: Contract First. Way Signals: 1 yes (new env name UPLOAD_STORAGE_ALLOW_MEMOR
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 loadConfig builds uploadStorage whenever S3_BUCKET or S3_ENDPOINT is set, in fixture mode as in OpenRouter mode, with the same validation. Proof: shared/tests/unit/config-storage.spec.ts
-- [ ] #2 With NODE_ENV=production and no storage settings, loadConfig throws config_invalid naming UPLOAD_STORAGE (no value echoed), in either provider mode, unless UPLOAD_STORAGE_ALLOW_MEMORY=true. Proof: the same spec
-- [ ] #3 UPLOAD_STORAGE_ALLOW_MEMORY accepts only true or false (unset = false); outside production no storage settings is allowed as today. Proof: the same spec
-- [ ] #4 compose.yaml sets UPLOAD_STORAGE_ALLOW_MEMORY=true on the app service only. Proof: the same spec reads compose.yaml; pnpm run smoke:compose on the owner's machine
-- [ ] #5 Every existing shared test stays green. Proof: pnpm test and pnpm run test:integration
+- [x] #1 loadConfig builds uploadStorage whenever S3_BUCKET or S3_ENDPOINT is set, in fixture mode as in OpenRouter mode, with the same validation. Proof: shared/tests/unit/config-storage.spec.ts
+- [x] #2 With NODE_ENV=production and no storage settings, loadConfig throws config_invalid naming UPLOAD_STORAGE (no value echoed), in either provider mode, unless UPLOAD_STORAGE_ALLOW_MEMORY=true. Proof: the same spec
+- [x] #3 UPLOAD_STORAGE_ALLOW_MEMORY accepts only true or false (unset = false); outside production no storage settings is allowed as today. Proof: the same spec
+- [x] #4 compose.yaml sets UPLOAD_STORAGE_ALLOW_MEMORY=true on the app service only. Proof: the same spec reads compose.yaml; pnpm run smoke:compose on the owner's machine
+- [x] #5 Every existing shared test stays green. Proof: pnpm test and pnpm run test:integration
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -98,4 +98,6 @@ Context, not a clause: `createUploadObjectStore` still returns the in-memory sto
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit bc7a57c59448e085621cf08fe3587c9bb9136fc3, 2026-12-10T23:09Z (UTC).
+
+Referee Rounds: 1 (green, joined at 424d07f on TASK-25.1-referee). Tests shown failing at bc7a57c: 29 of 42 new tests failed for want of the code; the 13 passing keep today's behaviour. Criterion 4's Compose smoke part runs at Milestone level on the owner's machine.
 <!-- SECTION:NOTES:END -->

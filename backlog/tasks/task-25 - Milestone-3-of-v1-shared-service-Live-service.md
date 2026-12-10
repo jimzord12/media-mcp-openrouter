@@ -4,7 +4,7 @@ title: 'Milestone 3 of v1-shared-service: Live service'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-10T23:09:02Z'
+updated_date: '2026-12-10T23:18:36Z'
 labels: []
 dependencies:
   - TASK-23
@@ -35,3 +35,15 @@ Milestone 3 of 3 of Release Batch v1-shared-service (DRAFT-12, TASK-15), from th
 - [ ] #9 L9 (spec §6): migrate.js --check connects with the production TLS options, reports the applied count (0 on an empty database), changes nothing, and prints no URL or server message on failure
 - [ ] #10 L10 (spec §6, R): the live connection is verified before the yes. Delivery: L9 and the runbook's connection-check row; listed as not proven in Delivery. Release (open): Pre-launch item 3
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidence so far.
+Cost lines (model opus, money not reported):
+- Implementer, TASK-25.1 contract: 48302 tokens, 9 tool calls, 85 s.
+- Tester, TASK-25.1 (two runs, the first stopped on a missing contract): 67800 tokens, 23 tool calls, 161 s.
+- Implementer, TASK-25.1 code: 33303 tokens, 11 tool calls, 81 s.
+- Referee, TASK-25.1 Round 1: 24026 tokens, 5 tool calls, 38 s.
+TASK-25.1: Contract First, 1 Referee Round.
+<!-- SECTION:NOTES:END -->

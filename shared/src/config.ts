@@ -62,6 +62,11 @@ const serviceVariables = {
     .min(1)
     .max(Number.MAX_SAFE_INTEGER)
     .default(defaultUploadTempByteLimit),
+  // Lets production run without object storage, for the local stack only. Unset or empty means false.
+  UPLOAD_STORAGE_ALLOW_MEMORY: z
+    .enum(['', 'true', 'false'])
+    .optional()
+    .transform((value) => value === 'true'),
   // Unset or empty means no default. Production defaults are the owner's choice.
   VIDEO_DEFAULT_MODEL_TEXT: optionalModelId(),
   VIDEO_DEFAULT_MODEL_IMAGE: optionalModelId(),
@@ -216,6 +221,7 @@ const serviceSchema = z
     uploadUnclaimedTtlMs: value.UPLOAD_UNCLAIMED_TTL_SECONDS * 1000,
     uploadCleanupIntervalMs: value.UPLOAD_CLEANUP_INTERVAL_SECONDS * 1000,
     uploadTempByteLimit: value.UPLOAD_TEMP_BYTE_LIMIT,
+    uploadStorageAllowMemory: value.UPLOAD_STORAGE_ALLOW_MEMORY,
     videoDefaultModels: Object.freeze({
       text: value.VIDEO_DEFAULT_MODEL_TEXT,
       image: value.VIDEO_DEFAULT_MODEL_IMAGE,
@@ -229,7 +235,9 @@ export type MigrationConfig = Readonly<z.output<typeof migrationSchema>>;
 
 export type UploadStorageConfig = Readonly<z.output<typeof uploadStorageSchema>>;
 
-export type Config = Readonly<z.output<typeof serviceSchema> & { uploadStorage: UploadStorageConfig | null }>;
+export type Config = Readonly<
+  Omit<z.output<typeof serviceSchema>, 'uploadStorageAllowMemory'> & { uploadStorage: UploadStorageConfig | null }
+>;
 
 type Env = Record<string, string | undefined>;
 
@@ -246,11 +254,12 @@ export function loadMigrationConfig(env: Env = process.env): MigrationConfig {
 }
 
 export function loadConfig(env: Env = process.env): Config {
-  const config = parse(serviceSchema, env);
-  // Only service-specific S3 settings opt in. Fixture mode leaves cloud credentials unused.
-  const uploadStorage =
-    config.mediaProvider === 'openrouter' && (env.S3_BUCKET || env.S3_ENDPOINT)
-      ? parse(uploadStorageSchema, env)
-      : null;
+  const { uploadStorageAllowMemory, ...config } = parse(serviceSchema, env);
+  // Only service-specific S3 settings opt in, in either provider mode. Ambient AWS variables alone are ignored.
+  const uploadStorage = env.S3_BUCKET || env.S3_ENDPOINT ? parse(uploadStorageSchema, env) : null;
+  // In production, uploads held in memory are lost on restart and not shared, so storage is required unless allowed.
+  if (uploadStorage === null && config.nodeEnv === 'production' && !uploadStorageAllowMemory) {
+    throw new AppError('config_invalid', 'Invalid configuration (UPLOAD_STORAGE: required)', { status: 500 });
+  }
   return Object.freeze({ ...config, uploadStorage });
 }

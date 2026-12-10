@@ -13,6 +13,7 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 ## Traps
 
 - **`NODE_ENV` defaults to `production`** in `config.ts`. Every test that loads a config without setting it meets the new TLS rule and the storage refusal (`tests/unit/config.spec.ts`, `tests/unit/provider.spec.ts`, `tests/integration/service.spec.ts`). Set `NODE_ENV=test` there, or the opt-outs where the test is about production.
+- **Local `pnpm run dev` meets the production rule too.** With no `NODE_ENV` in `.env`, it runs as production and now refuses to start without S3 settings (and, after TASK-25.3, without TLS). Set `NODE_ENV=development` in `.env`.
 - **`compose.yaml` runs the image with `NODE_ENV=production`** (the Dockerfile sets it). Its `migrate` and `app` services need `DATABASE_ALLOW_PLAINTEXT=true`, and `app` needs `UPLOAD_STORAGE_ALLOW_MEMORY=true`, or the Compose smoke test stops starting (L1's last part).
 - **A Dockerfile `FROM` that names an earlier stage is not an image** (`FROM base AS build`). The pin check passes it. The base image is pinned by its multi-arch index digest, which `docker buildx imagetools inspect node:26-bookworm-slim` prints.
 - **The smoke script runs on the runner's own Node, with built-ins only and no API newer than Node 20** (TASK-24.4's S6). Its output format and exit codes are TASK-24.3's C26. `release.yml` passes no argument and exactly six env names.
