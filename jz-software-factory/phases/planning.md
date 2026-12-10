@@ -238,7 +238,7 @@ The Statement of Intent travels with the options through every Step, and the Cho
 
 [The Stack Choice rule](../roles/solutions-architect.md#stack-choices) says which technical choices are Stack Choices, how one is brought to the owner, and what the Solutions Architect decides alone.
 
-A technical choice already made in the Owner-approved Spec recorded on a request for that point, as [Request Classification](#request-classification) says, is carried forward as decided, marked as from the spec with its section, and is not brought to the owner again. [The Stack Choice rule](../roles/solutions-architect.md#stack-choices) says what that means for a Stack Choice.
+A technical choice already made in the Owner-approved Spec recorded on a request for that point, as [Request Classification](#request-classification) says, is carried forward as decided, marked as from the spec with its section, and is not brought to the owner again. The owner may still change one; the change is named as [the Intent Interview](#intent-interview) says of a decided part. [The Stack Choice rule](../roles/solutions-architect.md#stack-choices) says what that means for a Stack Choice.
 
 ## Spec Writing
 
@@ -270,7 +270,7 @@ Each Step of this Stage hands on what it accepted with what it added, so Spec Dr
 
 The Assumptions Check runs on every Planning Path. On a Bug Report's path it is the one place where Planning always needs the owner.
 
-A point the planning input marks as from an Owner-approved Spec, or that lies in a spec and section recorded on a request, is a decision, not an assumption, and is not listed for the owner to correct.
+A point the planning input marks as from an Owner-approved Spec, or that a spec and section recorded on a request decides, is a decision, not an assumption, and is not listed for the owner to correct.
 
 ### Capability Mapping
 
