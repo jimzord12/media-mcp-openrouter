@@ -3,10 +3,10 @@ id: TASK-51.1
 title: >-
   A committed link check reports every broken relative link and heading anchor
   in the repository's Markdown
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T21:37:06Z'
-updated_date: '2026-12-09T21:44:39Z'
+updated_date: '2026-12-10T18:25:39Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -74,4 +74,6 @@ Files: `scripts/check-links.mjs`, `tests/check-links.test.mjs` (fixtures made by
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 21f9f75, 2026-12-09T21:38Z.
+
+Referee Rounds: 1 (green). Joined work: TASK-51.1-referee d1193c6 (code 35500e3, tests 190880c). Task check: node --test tests/check-links.test.mjs 30/30; npm test 2047/2047; node scripts/check-links.mjs: 394 files, 871 links, all resolve.
 <!-- SECTION:NOTES:END -->
