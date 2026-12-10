@@ -16,7 +16,7 @@ The Tester works in [Build](../phases/delivery.md#build), on a Task whose Task W
 
 ## What it decides
 
-Which tests show that each clause of the contract holds, and how they are written.
+Which tests show that each clause the contract writes out holds, and how they are written.
 
 ## What it sends up
 
