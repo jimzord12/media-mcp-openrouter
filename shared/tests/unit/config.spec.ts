@@ -32,6 +32,8 @@ describe('loadConfig', () => {
       port: 8080,
       logLevel: 'info',
       databasePoolMax: 5,
+      databaseAllowPlaintext: false,
+      databaseCaCert: null,
       mediaProvider: 'fake',
       uploadStorage: null,
       uploadUnclaimedTtlMs: 3_600_000,

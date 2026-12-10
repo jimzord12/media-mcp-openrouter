@@ -5,7 +5,8 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { z } from 'zod';
-import type { Config } from '../config.ts';
+import type { MigrationConfig } from '../config.ts';
+import { AppError } from '../errors.ts';
 import * as schema from './schema.ts';
 
 export type Database = NodePgDatabase<typeof schema>;
@@ -22,13 +23,52 @@ export const migrationsFolder = path.resolve(import.meta.dirname, '../../migrati
 const migrationsSchema = 'drizzle';
 const migrationsTable = '__drizzle_migrations';
 
-export function connectDatabase(config: Pick<Config, 'databaseUrl' | 'databasePoolMax'>): DatabaseHandle {
-  const pool = new pg.Pool({
-    connectionString: config.databaseUrl,
-    max: config.databasePoolMax,
-    connectionTimeoutMillis: 5000,
-    idleTimeoutMillis: 30000,
-  });
+export type DatabaseConnectionConfig = Pick<
+  MigrationConfig,
+  'nodeEnv' | 'databaseUrl' | 'databasePoolMax' | 'databaseAllowPlaintext' | 'databaseCaCert'
+>;
+
+/** A query parameter pg reads to set up or negotiate TLS. Any other `ssl*` name is removed too. */
+function isTlsParameter(name: string): boolean {
+  const lower = name.toLowerCase();
+  return lower.startsWith('ssl') || lower === 'uselibpqcompat';
+}
+
+/** The URL with every TLS parameter removed. Every other part is kept as written. */
+function withoutTlsParameters(url: string): string {
+  const hashIndex = url.indexOf('#');
+  const end = hashIndex === -1 ? url.length : hashIndex;
+  const queryIndex = url.indexOf('?');
+  if (queryIndex === -1 || queryIndex > end) return url;
+  const parameters = [...new URLSearchParams(url.slice(queryIndex + 1, end))];
+  const kept = parameters.filter(([name]) => !isTlsParameter(name));
+  if (kept.length === parameters.length) return url;
+  const query = kept.length === 0 ? '' : `?${new URLSearchParams(kept).toString()}`;
+  return `${url.slice(0, queryIndex)}${query}${url.slice(end)}`;
+}
+
+/**
+ * In production, unless plaintext is allowed, the connection must verify the server's certificate.
+ * pg lets TLS parameters in the URL override the `ssl` option, so they are removed.
+ */
+export function databasePoolOptions(config: DatabaseConnectionConfig): pg.PoolConfig {
+  const options = { max: config.databasePoolMax, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000 };
+  if (config.nodeEnv !== 'production' || config.databaseAllowPlaintext) {
+    return { connectionString: config.databaseUrl, ...options };
+  }
+  // `new URL` would carry the input, password included, on its error.
+  if (!URL.canParse(config.databaseUrl)) {
+    throw new AppError('config_invalid', 'Invalid configuration (DATABASE_URL: invalid_url)', { status: 500 });
+  }
+  const ssl =
+    config.databaseCaCert === null
+      ? { rejectUnauthorized: true }
+      : { rejectUnauthorized: true, ca: config.databaseCaCert };
+  return { connectionString: withoutTlsParameters(config.databaseUrl), ssl, ...options };
+}
+
+export function connectDatabase(config: DatabaseConnectionConfig): DatabaseHandle {
+  const pool = new pg.Pool(databasePoolOptions(config));
   return { db: drizzle(pool, { schema }), pool, close: () => pool.end() };
 }
 

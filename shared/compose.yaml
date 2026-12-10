@@ -7,6 +7,7 @@ x-app: &app
   image: media-mcp-shared:local
   environment: &app-env
     DATABASE_URL: postgres://media:media-local-dev@postgres:5432/media
+    DATABASE_ALLOW_PLAINTEXT: "true"
     MEDIA_PROVIDER: fake
     LOG_LEVEL: ${LOG_LEVEL:-info}
 

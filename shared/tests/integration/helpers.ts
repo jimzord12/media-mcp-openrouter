@@ -21,7 +21,13 @@ export async function createTestDatabase(): Promise<{ handle: DatabaseHandle; dr
   await admin(`create database ${name}`);
   const url = new URL(adminUrl);
   url.pathname = `/${name}`;
-  const handle = connectDatabase({ databaseUrl: url.toString(), databasePoolMax: 4 });
+  const handle = connectDatabase({
+    nodeEnv: 'test',
+    databaseUrl: url.toString(),
+    databasePoolMax: 4,
+    databaseAllowPlaintext: false,
+    databaseCaCert: null,
+  });
   return {
     handle,
     // An arrow function, so callers can destructure it safely.

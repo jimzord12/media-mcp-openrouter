@@ -1,10 +1,10 @@
 ---
 id: TASK-25.3
 title: Production database connections always use verified TLS
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:55Z'
-updated_date: '2026-12-10T23:29:38Z'
+updated_date: '2026-12-10T23:36:42Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -21,11 +21,11 @@ Way: Contract First. Way Signals: 1 yes (new env names DATABASE_CA_CERT and DATA
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In production the pool options builder returns a connectionString with every ssl* query parameter removed (sslmode=disable, sslrootcert and the rest) and ssl { rejectUnauthorized: true }, plus ca when DATABASE_CA_CERT is set. Proof: shared/tests/unit/database-tls.spec.ts
-- [ ] #2 Only DATABASE_ALLOW_PLAINTEXT=true turns the rule off; outside production the URL is used as it is. Proof: the same spec
-- [ ] #3 Both loadConfig and loadMigrationConfig carry the TLS settings, and connectDatabase builds its pool from the builder. Proof: the same spec, both loaders and a captured pg.Pool config
-- [ ] #4 compose.yaml sets DATABASE_ALLOW_PLAINTEXT=true on the migrate and app services. Proof: the same spec reads compose.yaml; pnpm run smoke:compose on the owner's machine
-- [ ] #5 No config error echoes the URL or the CA. Proof: the same spec, marker strings in both values
+- [x] #1 In production the pool options builder returns a connectionString with every ssl* query parameter removed (sslmode=disable, sslrootcert and the rest) and ssl { rejectUnauthorized: true }, plus ca when DATABASE_CA_CERT is set. Proof: shared/tests/unit/database-tls.spec.ts
+- [x] #2 Only DATABASE_ALLOW_PLAINTEXT=true turns the rule off; outside production the URL is used as it is. Proof: the same spec
+- [x] #3 Both loadConfig and loadMigrationConfig carry the TLS settings, and connectDatabase builds its pool from the builder. Proof: the same spec, both loaders and a captured pg.Pool config
+- [x] #4 compose.yaml sets DATABASE_ALLOW_PLAINTEXT=true on the migrate and app services. Proof: the same spec reads compose.yaml; pnpm run smoke:compose on the owner's machine
+- [x] #5 No config error echoes the URL or the CA. Proof: the same spec, marker strings in both values
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -160,4 +160,6 @@ This holds when:
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit b305c982a9b6aef55a0152a447f0e02c7b0bf4cc, 2026-12-10T23:26Z (UTC).
+
+Referee Rounds: 1 (green, joined at c312960). Tests shown failing at b305c98: 74 of 76 new tests and config.spec's defaults test failed for want of the code; 2 'as today' guards passed. Criterion 4's Compose smoke part runs at Milestone level on the owner's machine.
 <!-- SECTION:NOTES:END -->
