@@ -47,7 +47,7 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
 
 ## Why this and not something else
 
-- **The current JZ Software Factory builds the new one** (D36's option B). Proven, but heavy: in Release Batch `v1-shared-service` a Milestone cost about $100 and the Pit Stop's Repair 121 agents; agents outrunning the owner is the risk the Story exists for; and slice 0 is mostly hands-on work no agent can do. A hybrid (by hand to slice 3, then the first factory) stays open, to decide with evidence.
+- **The first factory builds the new one** (D36's option B). Proven, but heavy: in Release Batch `v1-shared-service` a Milestone cost about $100 and one repair of the factory itself took 121 agents; agents outrunning the owner is the risk the Story exists for; and slice 0 is mostly hands-on work no agent can do. A hybrid (by hand to slice 3, then the first factory) stays open, to decide with evidence.
 
 - **Template first (slice 1 before the infrastructure).** Chapter 18 put the golden-path template first (D25) as the riskiest part. That was before the Docker-first design. The template does not touch the Pi, and its risk does not change the architecture; a failed subscription-login gate does. Changed on 9 December 2026 (D28).
 - **The blueprint's full stages 0 to 6 first.** Every gate before any factory code: thorough, but weeks of infrastructure with nothing to show.

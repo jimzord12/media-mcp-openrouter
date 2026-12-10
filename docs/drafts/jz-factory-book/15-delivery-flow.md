@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory's Milestone Flow has 8 Stages and about 33 Steps. With the Step as the tick (chapter 5), every Step is a commit, an agent start and a brief. Many Steps only pass work between roles (Reviewer Briefing, Result Recording), or do something a program does better (Cleanup Verification, Evaluation Case Recording, which "starts no agent and runs nothing again").
+The first factory's Milestone Flow has 8 Stages and about 33 Steps. With the Step as the tick (chapter 5), every Step is a commit, an agent start and a brief. Many Steps only pass work between roles (for example, briefing a Reviewer), or do something a program does better (for example, verifying the cleanup).
 
 The rule: **keep every Step that catches a defect; turn mechanical Steps into machine Steps; fold handovers into the context pack.**
 

@@ -35,7 +35,7 @@ flowchart LR
     F -. "only a Blocker Decision" .-> U["The user"]
 ```
 
-1. The user has an idea (greenfield) or an existing project (brownfield), and installs the package, globally or in the repo.
+1. The user has an idea (greenfield: a new project) or an existing project (brownfield: existing code), and installs the package, globally or in the repo.
 2. `init` checks that Claude Code (Codex after version 1) is installed, asks six Init Questions (for example rigor, the user's technical level, the budget; chapter 8 lists all six), and starts an interactive agent session.
 3. The agent loads the factory's context and interviews the user until it understands the project. About 15 questions; more for a larger ambition.
 4. It lists, up front, everything only the user can do: create an account on a service, install and log in to a CLI, add a payment method.
@@ -44,7 +44,7 @@ flowchart LR
 ## Why this and not something else
 
 - **More tokens, less attention** is the core trade. A user who would rather spend money than hours is the buyer.
-- **Predefined options over free choice.** Every option the factory supports lowers the chance of one-shotting a project. A narrow, proven path is the main lever.
+- **Predefined options over free choice.** Every option the factory supports lowers the chance of one-shotting a project (building it right in one unattended run). A narrow, proven path is the main lever.
 - **Product decisions only.** Technical decisions are where a non-expert user is weakest and where agents need the most guidance; fixing them in advance removes most questions.
 
 ## Example

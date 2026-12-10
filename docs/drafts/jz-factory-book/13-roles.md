@@ -12,11 +12,13 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory has 13 roles. Several existed to put a decision in front of the owner (Stack Choices, the Product Options) or to hand work across a Phase boundary that no longer exists. Each role costs an agent session, a profile to maintain, and briefs between agents, where meaning gets lost. The new Phases (chapter 11) and the golden path remove much of that work.
+The first factory has 13 roles. Several existed to put a decision in front of the owner (for example, choosing the stack) or to hand work across a Phase boundary that no longer exists. Each role costs an agent session, a profile to maintain, and briefs between agents, where meaning gets lost. The new Phases (chapter 11) and the golden path remove much of that work.
 
 The test for every role: **does it catch defects, or protect the context of another role, enough to pay for itself?**
 
 ## How it works
+
+The factory's roles, organised like a company, are its **Company Protocol**: an Interviewer and an Architect up front, a Manager per Release Batch, a Team lead per Milestone, and Engineers per Task.
 
 ```mermaid
 flowchart TB

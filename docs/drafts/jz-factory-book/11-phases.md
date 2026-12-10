@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at many of them: picking a batch, the Intent Interview, Product Option Choice, every Stack Choice, the Assumptions Check, Spec Sign-off, Milestone Map Sign-off, each Triage Card, each deploy. The new lifecycle (chapter 8) puts the owner's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
+The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at about ten kinds of them, from every stack choice to each deploy. The new lifecycle (chapter 8) puts the owner's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
 
 The test for every Phase, Stage and Step: **does it fit the lifecycle, and does it catch defects or only coordinate?** A gate that needs the owner outside the sittings must justify itself.
 

@@ -12,7 +12,7 @@ updated: 2026-12-10
 
 ## The problem
 
-The promise is "product decisions only". In the first factory the owner was asked many times across two days: a Batch Size Check, a Stack Choice, 17 assumptions, eight Spec Review Rounds' worth of waiting, and each deploy. Most of those were small. The lifecycle has to gather everything that needs the owner into the first sitting, and let the rest run unattended.
+The promise is "product decisions only". In the first factory the owner was asked many times across two days: for example 17 assumptions to confirm, eight Spec Review Rounds' worth of waiting, and each deploy. Most of those were small. The lifecycle has to gather everything that needs the owner into the first sitting, and let the rest run unattended.
 
 ## How it works
 

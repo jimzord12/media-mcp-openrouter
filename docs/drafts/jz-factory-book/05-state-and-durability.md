@@ -38,7 +38,7 @@ flowchart LR
 
 **The tick is a Step.** When a Step completes, its work and its work record are committed and pushed together. A Step that produces no file (a review verdict, a decision) still commits its record.
 
-**HQ's database.** One SQLite file (libSQL, so cloud sync stays possible) on the Pi. It holds the current state (each container, agent, lease, queue) and the history of runtime events. It also mirrors the work records from the product repositories for fast queries; for those it is a cache, rebuilt from Git when HQ starts. HQ is its only writer.
+**HQ's database.** One SQLite file (libSQL, so cloud sync stays possible) on the Pi. It holds the current state (each container, agent, lease (a time-limited claim on a Step), queue) and the history of runtime events. It also mirrors the work records from the product repositories for fast queries; for those it is a cache, rebuilt from Git when HQ starts. HQ is its only writer.
 
 **Runtime events stay on the Pi.** When HQ sees something happen, it changes the current state and adds the event in one local transaction, so both happen or neither does. Runtime history is diagnostics: the work, its tokens and its costs are already safe in Git as work records, and HQ rebuilds what is running from Docker and GitHub. So version 1 exports nothing (D40). Finishing a Step still needs GitHub: its push is part of `jzf step finish`, and while GitHub is down the Step waits (`waiting: external (push)`, chapter 12), with its work only on the card.
 
