@@ -38,13 +38,13 @@ Proof Walk, Repair Milestone 2 of the second Pit Stop (TASK-51, checks on the re
   saw:    check-links: 2 broken links of 2 in 2 files
   ok    the two tracked .md files are checked, at any depth and with a space in the name; the .txt and the untracked file are not
   did:  ran `node <root>/scripts/check-links.mjs` with no argument, from inside the scratch repository
-  saw:  exit 0, stdout "check-links: 394 files, 871 links, all resolve"; `git ls-files -- '*.md'` in this repository lists 394 files
+  saw:  exit 0, stdout "check-links: 399 files, 876 links, all resolve"; `git ls-files -- '*.md'` in this repository lists 399 files
   ok    with no argument it checks the repository above its scripts folder, not the current directory
   51.1 #4: GREEN
 
 == 51.1 #5: run on this repository it exits 0
   did:  ran `node scripts/check-links.mjs` at the root of this repository
-  saw:  exit 0, stdout "check-links: 394 files, 871 links, all resolve"
+  saw:  exit 0, stdout "check-links: 399 files, 876 links, all resolve"
   ok    exit 0, every link resolves
   51.1 #5: GREEN
 
