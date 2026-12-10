@@ -25,7 +25,7 @@ stateDiagram-v2
     pending --> skipped: not needed on this path (reason)
     ready --> running: jzf step start
     running --> done: jzf step finish (commit pushed)
-    running --> waiting: jzf step wait (the user), the engine's usage window, the owner, or an external system
+    running --> waiting: jzf step wait (the owner), the engine's usage window, the owner, or an external system
     waiting --> running: answered, window reset, or system back
     running --> failed: gave up, or a check failed
     running --> ready: crash, reboot or out of memory, run again from the last commit (attempt + 1, at most 2)
@@ -39,14 +39,14 @@ stateDiagram-v2
 | pending | Its inputs do not exist yet | Review waits for Harden |
 | ready | It could start now | Task 3's Code Writing, once its tests exist |
 | running | An agent is on it | The Implementer is coding |
-| waiting | Paused for a named reason, with an expected end when known | `blocker` (the user), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `external` (CI running), `external (push)` (finished, push pending) |
+| waiting | Paused for a named reason, with an expected end when known | `blocker` (the owner), `usage-limit` (until 14:05), `owner (login)` (something only the owner can fix), `owner (paused)` (the owner held the run), `owner (stuck)`, `external` (CI running), `external (push)` (finished, push pending) |
 | done | Finished; its commit is pushed | |
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 
 **A push still pending.** A finished Step whose push has not gone through yet (GitHub down) is `waiting: external (push)`: `jzf step finish` returns "accepted, pending push", HQ retries the Git keeper, and the Step becomes done when the push succeeds. Until then its work exists only on the Pi's card.
 
-**Waiting for the user.** A Step that needs the user's answer (an Interview Round, Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
+**Waiting for the owner.** A Step that needs the owner's answer (an Interview Round, Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
 
 **Waiting on the owner (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
 
@@ -73,13 +73,13 @@ HQ also removes stopped containers and unused images on its own, so a full disk 
 1. A crash, reboot or out-of-memory kill reruns the Step, at most twice. An out-of-memory kill ends the Step's attempt whether or not the container exits. A second one makes it `failed (resource)`.
 2. The Team lead decides first: retry, cut the Task differently, or escalate.
 3. The Manager decides next: a new attempt, split the Milestone, or send it back to Planning as a spec change through the Architect. Planning is closed by then, so the Manager asks HQ for the Architect with `jzf start architect --change <ref>` (review R5-13); the Architect amends the spec in the control container, and the Manager examines the change.
-4. Only a choice that changes the product reaches the user, as a Blocker. A spec change that touches the approved Product Brief is always such a choice.
+4. Only a choice that changes the product reaches the owner, as a Blocker. A spec change that touches the approved Product Brief is always such a choice.
 
 Bounces up and down this ladder are capped: the second bounce of the same Step makes the run stuck (above).
 
 Each choice is a decision work record.
 
-**Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **stuck** when it runs far past its usual time. The watchdog acts on flags (chapter 6); the Step keeps its state.
+**Health is not a state.** HQ also flags a running Step as **silent** when Herdr shows its agent idle with no `jzf step finish`, or **slow** when it runs far past its usual time. The watchdog acts on flags (chapter 6); the Step keeps its state.
 
 **Roll-up.** A Task, Stage, Milestone, Phase and the whole run take their state from their Steps: failed if any Step is failed and undecided; running if any is running; waiting if some wait and none run; done when all are done or skipped; otherwise pending or ready.
 
@@ -100,7 +100,7 @@ Three cautions (review R4-12):
 ## Why this and not something else
 
 - **Agents report their own state only**: no one notices a silent or crashed agent, and nothing resumes after a usage window.
-- **A paused agent is just "running"**: the Web App could not tell the user "waiting for you" from "working", or show when a usage window ends.
+- **A paused agent is just "running"**: the Web App could not tell the owner "waiting for you" from "working", or show when a usage window ends.
 
 ## Example
 

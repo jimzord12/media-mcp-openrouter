@@ -27,16 +27,16 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [5. State and durability](05-state-and-durability.md) | Where does the truth live, and what survives a crash? | Agreed |
 | [6. Reporting and enforcement](06-reporting-and-enforcement.md) | How do we know what agents are doing, without trusting them? | Agreed |
 | [7. Open questions](07-open-questions.md) | What is not decided yet? | Open |
-| [8. Lifecycle](08-lifecycle.md) | What happens from `jzf init` to a deployed app, and when is the user needed? | Agreed |
+| [8. Lifecycle](08-lifecycle.md) | What happens from `jzf init` to a deployed app, and when is the owner needed? | Agreed |
 | [9. Version 1 scope](09-version-1-scope.md) | What is in version 1, what waits, and when version 1 is done? | Agreed |
-| [10. Golden path](10-golden-path.md) | Which stack and which single provider per slot version 1 ships with? | Agreed |
-| [11. Phases](11-phases.md) | What are the Phases, and where is the user needed? | Agreed |
+| [10. Golden path](10-golden-path.md) | Which stack and which single provider per provider slot version 1 ships with? | Agreed |
+| [11. Phases](11-phases.md) | What are the Phases, and where is the owner needed? | Agreed |
 | [12. States](12-states.md) | What state can a Step be in, and what happens after a crash or a usage limit? | Agreed |
-| [13. Roles](13-roles.md) | Who does what, and who talks to the user? | Agreed |
+| [13. Roles](13-roles.md) | Who does what, and who talks to the owner? | Agreed |
 | [14. Know-how](14-know-how.md) | How does each agent get the right instructions, skills and guides? | Agreed |
 | [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Agreed |
 | [16. Stages and Steps of Discovery, Planning, Release and Feedback](16-other-phases-flow.md) | What happens in Discovery, Planning, Release and Feedback, Step by Step? | Agreed |
-| [17. The Web App](17-web-app.md) | What does the user see, and how do they reach it? | Agreed |
+| [17. The Web App](17-web-app.md) | What does the owner see, and how do they reach it? | Agreed |
 | [20. The Pi infrastructure](20-pi-infrastructure.md) | Where does everything run, and what keeps unattended agents in their box? | Draft |
 
 ### Part II: 🏗️ The Shipyard

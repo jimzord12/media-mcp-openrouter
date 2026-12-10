@@ -41,23 +41,23 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone | 🏭 |
 | Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push | 🏭 |
 | Manager, Team lead, Engineer (kept) | The three levels of agents in Delivery (the Manager also runs the Release, D44), beside the Interviewer and the Architect. Engineers are the Implementer, Tester, Referee and the others | 🏭 |
-| Owner Setup List | Everything only the user can do (accounts, CLIs, logins, payment), gathered up front | 🏭 |
-| Blocker Decision | A decision only the user can take and without which the work cannot go on | 🏭 |
+| Owner Setup List | Everything only the owner can do (accounts, CLIs, logins, payment), gathered up front | 🏭 |
+| Blocker Decision | A decision only the owner can take and without which the work cannot go on | 🏭 |
 | Golden path | The one predefined, proven set of technical options the factory uses for a kind of product | 🏭 |
 | Spec Readiness checklist | The items the Discovery Interview must fill before work starts; replaces an agent's "I'm confident" | 🏭 |
 | Completeness loop | The part of the interview where the agent proposes what else the chosen features need to work reliably | 🏭 |
-| Product Brief | One page the user approves at the end of the first sitting: who it is for, the features, what is out, the first release | 🏭 |
-| Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the user answers later | 🏭 |
+| Product Brief | One page the owner approves at the end of the first sitting: who it is for, the features, what is out, the first release | 🏭 |
+| Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the owner answers later | 🏭 |
 | Walking skeleton | The first Release Batch: the thinnest version that deploys end to end | 🏭 |
 | Provider Notes | A file per supported provider (host, database, and so on): how it works, its settings, its quirks, kept so the next project meets no surprise | 🏭 |
-| Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces | 🏭 |
-| Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes | 🏭 |
-| Autopilot, Strict | The autonomy setting, asked at init; version 1 records it as context and always runs in Autopilot (D42). Autopilot: Product Questions take their default and the Release deploys without asking. Strict: Product Questions wait for the user, and each production deploy needs the user's Deploy Approval | 🏭 |
+| Second sitting | A short session with the owner during the walking skeleton, for the blockers deploying surfaces | 🏭 |
+| Reflect | (After version 1.) A Phase before Release that compares the owner's wish, the plan and what was built, with fresh eyes | 🏭 |
+| Autopilot, Ask first | The autonomy setting, asked at init; version 1 records it as context and always runs in Autopilot (D42). Autopilot: Product Questions take their default and the Release deploys without asking. Ask first: Product Questions wait for the owner, and each production deploy needs the owner's Deploy Approval | 🏭 |
 | Release target | Where an app runs once released. Version 1 has one: hosted (Vercel + Neon). Local comes later | 🏭 |
 | BFF | Backend for the frontend: Next.js renders pages and calls the service, with no business logic of its own | 🏭 |
 | Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends | 🏭 |
 | Friction Triage | The Manager's pass over the friction inbox at the end of each Release: forward to the factory's repository as GitHub issues, or drop with a reason | 🏭 |
-| Interviewer | The role that runs Discovery with the user (was the Product Analyst) | 🏭 |
+| Interviewer | The role that runs Discovery with the owner (was the Product Analyst) | 🏭 |
 | Architect | The role that writes the spec on the golden path and the Milestone Map (was the Solutions Architect) | 🏭 |
 | Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs | 🏭 |
 | Project template | The golden path's starting repository, shipped in the package; `jzf init` creates each product's repository from it | 🏭 |
@@ -72,19 +72,19 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers | 🏭 |
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail | 🏭 |
 | Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination | 🏭 |
-| First sitting | The user's session in Discovery: Init, the interview, the brief, the setup list | 🏭 |
+| First sitting | The owner's session in Discovery: Init, the interview, the brief, the setup list | 🏭 |
 | Detached mode | On the Later list (D23, review R3-04): `jzf` outside the Pi, in a Claude Code cloud session, without HQ | 🏭 |
-| Pushover | The notification service that tells the user when they are needed, or a release is live | 🏭 |
-| Tailscale | The private network through which the user's phone reaches the Web App | 🏭 |
+| Pushover | The notification service that tells the owner when they are needed, or a release is live | 🏭 |
+| Tailscale | The private network through which the owner's phone reaches the Web App | 🏭 |
 | Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion | 🏭 |
 | Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) | 🏭 |
 | Ambition | An Init answer (hobby, side project, business) that sets the interview's depth | 🏭 |
 | Technical level | An Init answer (none, some, developer) that sets how the Interviewer words things | 🏭 |
 | Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; recorded and shown beside the cost; its guard is on the Later list (D42) | 🏭 |
 | Watchdog | HQ's check for silent or stuck agents: it prompts once, then marks the agent red (chapter 6) | 🏭 |
-| Golden-path guides | The template, conventions per slot and Provider Notes the factory package ships (chapter 14) | 🏭 |
+| Golden-path guides | The template, conventions per provider slot and Provider Notes the factory package ships (chapter 14) | 🏭 |
 | Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release | 🏭 |
-| Deploy Approval | In Strict mode, the user's yes before a production deploy (Later, D42) | 🏭 |
+| Deploy Approval | In Ask first mode, the owner's yes before a production deploy (Later, D42) | 🏭 |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit | 🏭 |
 | `jzf next` | Starts the next planned Release Batch's Manager, if one is planned. Refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Run by the Release's last Step | 🏭 |
 | Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 | 🏭 |

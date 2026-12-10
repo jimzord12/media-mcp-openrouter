@@ -12,11 +12,11 @@ updated: 2026-12-09
 
 ## The problem
 
-"Predefined options" is the factory's main lever: agents are most reliable on a stack they know well and the factory has seen before. But every slot the golden path supports must be built, documented in Provider Notes, and tested. A slot no version 1 app uses is waste.
+"Predefined options" is the factory's main lever: agents are most reliable on a stack they know well and the factory has seen before. But every provider slot (a kind of service: host, database, sign-in, LLM) the golden path supports must be built, documented in Provider Notes, and tested. A provider slot no version 1 app uses is waste.
 
 ## How it works
 
-**The apps come first (D8).** Version 1's two apps are chosen, then the golden path supports exactly the slots they need. A slot neither app needs waits until after version 1.
+**The apps come first (D8).** Version 1's two apps are chosen, then the golden path supports exactly the provider slots they need. A provider slot neither app needs waits until after version 1.
 
 **One Release target: hosted (D14).** Both apps deploy to Vercel with Neon (D26). A local, personal target (clone, Docker, run) was in for a few hours on 8 December 2026 and moved to Later: two harder hosted apps prove more of what the factory is for, which is real projects that can earn income; a local app can be a third app whenever wanted.
 
@@ -48,7 +48,7 @@ flowchart LR
 | Validation | Zod | One schema for forms, API and environment | Both | No |
 | Database | PostgreSQL on Neon | Serverless Postgres with branches per preview. To check: adding Neon through Vercel's Marketplace may remove one account | Both | Yes (unless through Vercel) |
 | ORM | Drizzle | Typed SQL, plain migrations | Both | No |
-| Auth | Better Auth, social sign-in only, inside the service (D10) | Lives in the app's own database, no extra vendor; no email slot, no domain, no passwords. The provider is a setting: Google for CVgen Studio, GitHub for Finish Line, GitHub in the project template | Both | An OAuth client per provider (for GitHub, the GitHub App's own client ID and secret, when the app has one) |
+| Auth | Better Auth, social sign-in only, inside the service (D10) | Lives in the app's own database, no extra vendor; no email provider slot, no domain, no passwords. The provider is a setting: Google for CVgen Studio, GitHub for Finish Line, GitHub in the project template | Both | An OAuth client per provider (for GitHub, the GitHub App's own client ID and secret, when the app has one) |
 | Hosting | Vercel (D26) | First-class Next.js (Vercel makes it); previews per pull request. Hobby plan for the test apps while they earn nothing; Pro (about $20 a month) once an app earns money | Both | Yes |
 | LLM | The Vercel AI SDK, with **OpenRouter** as version 1's one provider | One key reaches paid models (Anthropic's among them) and free ones; swapping the provider later changes no app code. Anthropic's API directly is on the Later list. A user's own subscription cannot serve a hosted app | Finish Line (one button) | Yes |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
@@ -57,7 +57,7 @@ flowchart LR
 | Lint and format | oxlint + Prettier | Owner's choice: fast linting, the formatter agents know best | Both | No |
 | CI | GitHub Actions | Already on GitHub | Both | No (GitHub) |
 
-Not in version 1: email, payments, file storage, background workers, realtime, the local target, desktop packaging, local models (such as Ollama). The Interviewer's pack carries this list, so a feature that needs a missing slot is named in the brief's Out section, not found as a Blocker deep in Delivery (chapter 8, review R5-09). A CV portrait is small, so it is stored in the database with a size cap rather than adding a storage slot.
+Not in version 1: email, payments, file storage, background workers, realtime, the local target, desktop packaging, local models (such as Ollama). The Interviewer's pack carries this list, so a feature that needs a missing provider slot is named in the brief's Out section, not found as a Blocker deep in Delivery (chapter 8, review R5-09). A CV portrait is small, so it is stored in the database with a size cap rather than adding a storage slot.
 
 Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, and what the walking skeleton must check.
 

@@ -20,8 +20,8 @@ The test for every role: **does it catch defects, or protect the context of anot
 
 ```mermaid
 flowchart TB
-    U(("User")) --- I["Interviewer (Discovery)"]
-    U -. "Blockers, inbox" .- M["Manager (one Release Batch)"]
+    U(("Owner")) --- I["Interviewer (Discovery)"]
+    U -. "Blockers, Needs you" .- M["Manager (one Release Batch)"]
     I -->|"Product Brief"| A["Architect (Planning)"]
     A -->|"Spec + Milestone Map"| M
     M --> T["Team lead (one Milestone)"]
@@ -34,11 +34,11 @@ flowchart TB
     A --> Rv
 ```
 
-| Role | Runs | Owns | Talks to the user |
+| Role | Runs | Owns | Talks to the owner |
 |---|---|---|---|
 | **Interviewer** | Discovery, once per project; started by `jzf init` | The interview, the completeness loop, web research, the Product Brief, the Owner Setup List | Yes: the first sitting |
 | **Architect** | Planning; started when the Product Brief is approved | The spec on the golden path, the Release Batches (walking skeleton first), the Milestone Map | No |
-| **Manager** | One Release Batch. The first batch's Manager is started at Brief approval and also examines and approves Planning's spec and map; later batches' Managers are started by `jzf next` (new Work Requests come with Feedback, on the Later list) | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and the inbox |
+| **Manager** | One Release Batch. The first batch's Manager is started at Brief approval and also examines and approves Planning's spec and map; later batches' Managers are started by `jzf next` (new Work Requests come with Feedback, on the Later list) | Starting Team leads, approving the spec and the map, decisions up to Blockers, the decision log, Friction Triage | Blocker Decisions (the second sitting among them) and Needs you |
 | **Team lead** | One Milestone | Cutting Tasks, starting Engineers with their context packs, the Milestone's evidence and pull request, its context bank | No |
 | **Implementer** | One Task | The contract and the code | No |
 | **Tester** | One Task | Tests written from the Task's criteria, without seeing the code | No |
@@ -46,7 +46,7 @@ flowchart TB
 | **Edge-case Tester** | One Milestone | Edge cases, mutation checks, the Proof Walk | No |
 | **Reviewer** | One Round; started by the Interviewer, the Architect or a Team lead | An independent review of the Product Brief, the spec, the map or a Milestone | No |
 
-**Two roles talk to the user, and only two:** the Interviewer in the first sitting, the Manager for Blocker Decisions (the second sitting included) and the inbox. Everyone else is unattended.
+**Two roles talk to the owner, and only two:** the Interviewer in the first sitting, the Manager for Blocker Decisions (the second sitting included) and Needs you. Everyone else is unattended.
 
 ### What changes from the first factory
 
@@ -73,8 +73,8 @@ flowchart TB
 
 ## Example
 
-Finish Line's run: one Interviewer (the sitting), one Architect (the spec, two Release Batches), one Manager per batch, a Team lead per Milestone with its Engineers per Task, a fresh Reviewer per Round; the Manager runs each Release itself (D44). The user hears only from the Interviewer, and once from the Manager, about a GitHub App setting.
+Finish Line's run: one Interviewer (the sitting), one Architect (the spec, two Release Batches), one Manager per batch, a Team lead per Milestone with its Engineers per Task, a fresh Reviewer per Round; the Manager runs each Release itself (D44). The owner hears only from the Interviewer, and once from the Manager, about a GitHub App setting.
 
 ## For visuals
 
-- An org chart that lights up as roles become active; the two that talk to the user wear a speech-bubble badge.
+- An org chart that lights up as roles become active; the two that talk to the owner wear a speech-bubble badge.

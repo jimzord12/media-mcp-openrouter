@@ -16,6 +16,8 @@ The first version of the factory was only instructions that agents read. It had 
 
 ## How it works
 
+New to the terms (Phase, Milestone, Manager, Team lead, Git keeper)? Read [the factory in one picture](01-vision.md#the-factory-in-one-picture) first; every term is also in the [glossary](glossary.md).
+
 ```mermaid
 flowchart TB
     Owner["Owner: phone or browser"] -->|Tailscale| Web["Web App"]

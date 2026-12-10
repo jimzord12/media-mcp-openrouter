@@ -12,7 +12,7 @@ updated: 2026-12-10
 
 ## The problem
 
-The user is not at a monitor; they are walking, or doing something else. They need to know in seconds: is the run moving, does it need me, what did it cost, and is it on track. Version 1 has one rule from chapter 9: **one clear live board, no 3D yet**. The ultra-visual version (animations, diagrams, 3D) comes after the two apps, built on the same data.
+The owner is not at a monitor; they are walking, or doing something else. They need to know in seconds: is the run moving, does it need me, what did it cost, and is it on track. Version 1 has one rule from chapter 9: **one clear live board, no 3D yet**. The ultra-visual version (animations, diagrams, 3D) comes after the two apps, built on the same data.
 
 ## How it works
 
@@ -25,7 +25,7 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | View | Answers | Shows | Writes |
 |---|---|---|---|
 | **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today; the **Since you last looked** card (below); "updated hh:mm" | **Pause** and **Resume** (D50) |
-| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the user may change; Owner Setup items; a box for demo comments, kept as notes; **Before you go** (chapter 12); and the **Review stack** below | Answers, comments, swipes |
+| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the owner may change; Owner Setup items; a box for demo comments, kept as notes; **Before you go** (chapter 12); and the **Review stack** below | Answers, comments, swipes |
 | **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, its state, time, tokens, commit and findings, and the **last lines of its agent's pane** | |
 
 Pulse also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).
@@ -53,7 +53,7 @@ Animated flows, a timeline replay of a run, diagrams of the Phases lighting up, 
 
 ### The Review stack (D43)
 
-The owner does not read long reports: at the current factory's Pit Stops the answer was "yes to all". So what the owner should see but need not answer now becomes a stack of cards, reviewed when the owner likes, by swiping.
+The owner does not read long reports: at the first factory's Pit Stops (its pause points for the owner) the answer was "yes to all". So what the owner should see but need not answer now becomes a stack of cards, reviewed when the owner likes, by swiping.
 
 - **What goes in:** Friction Triage's recommendations (chapter 11), and decisions the Manager took alone that are hard to undo. Blocking, urgent questions stay Blocker Decisions, not cards.
 - **A card** is read in 20 to 30 seconds: its kind, project and when; the problem in one line; the ⭐ recommendation; two facts (impact, how easy to undo). A tap opens a details page with the options, the reason and the evidence.
@@ -63,7 +63,7 @@ The owner does not read long reports: at the current factory's Pit Stops the ans
 
 ### Reaching it (D24, D33)
 
-Through **Tailscale**: a private network between the user's phone and the Pi, free for personal use. Nothing is exposed to the internet. **HQ serves the Web App itself**: a static Next.js build (no server-side rendering), on the same address as its API, published to the tailnet with Tailscale Serve. Tailscale Serve strips any identity headers a request arrives with and adds its own (`Tailscale-User-Login`), so HQ checks in one middleware that the caller is the owner.
+Through **Tailscale**: a private network between the owner's phone and the Pi, free for personal use. Nothing is exposed to the internet. **HQ serves the Web App itself**: a static Next.js build (no server-side rendering), on the same address as its API, published to the tailnet with Tailscale Serve. Tailscale Serve strips any identity headers a request arrives with and adds its own (`Tailscale-User-Login`), so HQ checks in one middleware that the caller is the owner.
 
 The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments, swipes) are real actions on the Pi, which is why only the owner's devices can reach it.
 
@@ -90,7 +90,7 @@ A private mockup of Pulse, Needs you, Run map and Agents (drawn before D40 cut t
 
 ## Why this and not something else
 
-- **A read-only board, answering in chat**: simpler, but the user would need a second tool to answer a Blocker, and answers would not be events.
+- **A read-only board, answering in chat**: simpler, but the owner would need a second tool to answer a Blocker, and answers would not be events.
 - **Six views in version 1** (Pulse, Needs you, Run map, Agents, Decisions, Findings and costs; 9 December 2026): cut to three the same day in review Round 3 (D40). Two were not drawn yet, check yield serves the lighter mode that is itself Later, and Peek duplicated attaching to Herdr.
 - **The ultra-visual version first**: the owner's wish, but it would be designed before the data is proven, and redrawn.
 
@@ -98,7 +98,7 @@ A private mockup of Pulse, Needs you, Run map and Agents (drawn before D40 cut t
 
 **Two kinds of Pushover (D40).** **Needs you**, always with the repair: a Blocker (again after 12 hours, then daily while open), anything waiting on the owner (a login expired, the CI budget reached, a credential refused, with the exact command), a stuck run with HQ's summary, a token expiring within 7 days (chapter 12), and "the Interviewer is waiting" with the attach command. **It's live**, when a Release is deployed. The same items appear on Needs you.
 
-On a walk, a Pushover arrives: "Finish Line needs you: 1 decision". The user opens Pulse (amber: waiting for you), taps Needs you, reads the Blocker (the GitHub App needs a production callback URL the agent cannot set), sets it in GitHub, taps "Done". The run continues; Pulse turns blue.
+On a walk, a Pushover arrives: "Finish Line needs you: 1 decision". The owner opens Pulse (amber: waiting for you), taps Needs you, reads the Blocker (the GitHub App needs a production callback URL the agent cannot set), sets it in GitHub, taps "Done". The run continues; Pulse turns blue.
 
 ## For visuals
 

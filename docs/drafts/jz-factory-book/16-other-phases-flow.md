@@ -16,18 +16,18 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 
 ## How it works
 
-🧑 agent Step · ⚙️ machine Step · 👤 the user
+🧑 agent Step · ⚙️ machine Step · 👤 the owner
 
 ### Discovery (the first sitting; Interviewer)
 
 | Stage | Steps | Catches |
 |---|---|---|
 | **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Docker, the worker image, HQ running, Doppler reachable) → 👤 Init Questions (`jzf init`: the six of chapter 8) → ⚙️ Repository from the project template, then the control container (it uses the Pi's control login slot, logged in once at Pi setup) | A machine that cannot run the factory |
-| **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered, including "every accepted feature fits a slot the golden path supports", review R5-09) | Gaps in what the user wants; features the idea needs but nobody named |
+| **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered, including "every accepted feature fits a provider slot the golden path supports", review R5-09) | Gaps in what the owner wants; features the idea needs but nobody named |
 | **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 🧑 Brief Fixes (Interviewer) → 👤 Brief Approval | A brief that misreads the interview |
-| **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
+| **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the owner does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
 
-Interview Rounds make a long sitting safe: a crash loses one topic, and the user can stop and resume later.
+Interview Rounds make a long sitting safe: a crash loses one topic, and the owner can stop and resume later.
 
 ### Planning (unattended; Architect, Reviewer, Manager)
 
@@ -44,7 +44,7 @@ The Release has no Team lead and no work container: its agent Steps (Pre-launch 
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Strict mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
+| **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Ask first mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
 | **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; it also commits the batch's measurement record (below) → 🧑 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned) | |
 
@@ -73,8 +73,8 @@ Not in version 1 (cut in review Round 3, R3-05): version 1 ends at a deployed ap
 
 ## Example
 
-Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address; only the user can change it in GitHub, so the Manager raises a Blocker Decision (the second sitting), the user fixes it, and Release goes on. Deploy, smoke checks and log watch pass; the user gets a Pushover "Finish Line is live". Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
+Finish Line's first Release (the walking skeleton): the Pre-launch Check finds the GitHub App's callback URL still points at a preview address; only the owner can change it in GitHub, so the Manager raises a Blocker Decision (the second sitting), the owner fixes it, and Release goes on. Deploy, smoke checks and log watch pass; the owner gets a Pushover "Finish Line is live". Friction Triage forwards one issue to the factory's repository: "the GitHub App Provider Notes do not mention the production callback URL".
 
 ## For visuals
 
-- Each Phase as a short track of beads (agent Steps as figures, machine Steps as gears, user Steps as a person), the Discovery track glowing because the user is there.
+- Each Phase as a short track of beads (agent Steps as figures, machine Steps as gears, owner Steps as a person), the Discovery track glowing because the owner is there.

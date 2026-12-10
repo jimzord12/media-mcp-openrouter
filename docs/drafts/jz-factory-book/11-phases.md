@@ -12,9 +12,9 @@ updated: 2026-12-09
 
 ## The problem
 
-The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at many of them: picking a batch, the Intent Interview, Product Option Choice, every Stack Choice, the Assumptions Check, Spec Sign-off, Milestone Map Sign-off, each Triage Card, each deploy. The new lifecycle (chapter 8) puts the user's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
+The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at many of them: picking a batch, the Intent Interview, Product Option Choice, every Stack Choice, the Assumptions Check, Spec Sign-off, Milestone Map Sign-off, each Triage Card, each deploy. The new lifecycle (chapter 8) puts the owner's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
 
-The test for every Phase, Stage and Step: **does it fit the lifecycle, and does it catch defects or only coordinate?** A gate that needs the user outside the sittings must justify itself.
+The test for every Phase, Stage and Step: **does it fit the lifecycle, and does it catch defects or only coordinate?** A gate that needs the owner outside the sittings must justify itself.
 
 ## How it works
 
@@ -26,14 +26,14 @@ flowchart LR
     V -->|"merged Milestones"| R["○ 4 Release"]
 ```
 
-● the user is always needed. ○ only on some paths (a Blocker Decision; the second sitting during the walking skeleton's first Release).
+● the owner is always needed. ○ only on some paths (a Blocker Decision; the second sitting during the walking skeleton's first Release).
 
-| Phase | Accepts | Produces | The user |
+| Phase | Accepts | Produces | The owner |
 |---|---|---|---|
-| 1 Discovery | An idea | A Product Brief with the user's yes; a verified Owner Setup List | The first sitting |
+| 1 Discovery | An idea | A Product Brief with the owner's yes; a verified Owner Setup List | The first sitting |
 | 2 Planning | The Product Brief (new or changed) | An Approved Spec on the golden path, cut into Release Batches (walking skeleton first), each with its Milestone Map | No one: reviewed by agents, approved by the Manager of the batch it starts (the first one at Brief approval; chapter 4) |
 | 3 Delivery | One Milestone | That Milestone merged, with its evidence | Only for a Blocker Decision |
-| 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker (Deploy Approval, Strict mode only, is on the Later list, D42) |
+| 4 Release | A Release Batch, every Milestone merged | A live version, proven by smoke checks | The second sitting (through Blocker Decisions from the Manager), once, for the walking skeleton; otherwise only for a Blocker (Deploy Approval, Ask first mode only, is on the Later list, D42) |
 
 ### What changes from the first factory
 
@@ -41,11 +41,11 @@ flowchart LR
 |---|---|---|
 | Planning Intake, Intent Interview, Product Options with the owner | **Discovery**, in the first sitting | One sitting instead of many touches |
 | Technical Options and Stack Choices with the owner | Gone: the golden path decides | Agents no longer choose the stack |
-| Spec Sign-off and Milestone Map Sign-off by the owner | Approved by the Manager after an agent review | The user approved the Product Brief; the rest is technical |
+| Spec Sign-off and Milestone Map Sign-off by the owner | Approved by the Manager after an agent review | The owner approved the Product Brief; the rest is technical |
 | Decomposition, a Phase of its own | A Stage at the end of Planning | Without an owner gate, it is one more Stage, not a hand-over |
 | Delivery's 8 Stages (Brief, Research, Build, Harden, Review, Prove, Examine, Close) | Five Stages: Plan, Build, Harden, Review, Close (chapter 15, D20) | The Steps that catch defects stay; the ones that only coordinate became machine Steps or context packs |
 | A Pit Stop and Repair after every Milestone, inside the product's run | **Friction Triage at the end of each Release** (below), swiped by the owner (D43); repairs happen in the factory's own repository | A product run never pauses to repair the factory; the factory is a shared package |
-| Deploy Approval by the owner | The Manager's Release deploys without asking (D44); Deploy Approval in Strict mode is on the Later list (D42) | Version 1 runs in Autopilot |
+| Deploy Approval by the owner | The Manager's Release deploys without asking (D44); Deploy Approval in Ask first mode is on the Later list (D42) | Version 1 runs in Autopilot |
 | Feedback from signal lists | Version 1 has no Feedback Phase: it ends at a deployed app, and demo comments are notes (cut in review Round 3, R3-05). Feedback, then monitoring, come later | Start simple |
 
 ### Friction: from a run to the factory's repository
@@ -69,14 +69,14 @@ flowchart LR
 
 ## Why this and not something else
 
-- **Keep the old five Phases and only remove the owner gates**: less change, but Decomposition stays a separate hand-over with nothing to hand over to, and Planning would keep Stages (Option Shaping, Stack Choice) whose only job was to ask the owner.
+- **Keep the first factory's five Phases and only remove the owner gates**: less change, but Decomposition stays a separate hand-over with nothing to hand over to, and Planning would keep Stages (Option Shaping, Stack Choice) whose only job was to ask the owner.
 - **Friction Triage at the start of a Release** instead: the Release's own friction would then wait a whole batch.
 - **Repair inside the run** made sense when one project and its factory lived in the same repository. With the factory as a package, fixing it mid-run would change the tool for every project.
 
 ## Example
 
-Finish Line: Discovery is a sitting that ends with the brief and a verified setup (GitHub, a GitHub App, Vercel, Neon, an LLM key). Planning writes the spec and cuts two Release Batches: a walking skeleton (sign in with GitHub, list repositories, deployed) and the rest. Delivery runs the skeleton's Milestones; in Release, the Pre-launch Check finds that the GitHub App still sends users to a preview address. Only the user can change that in GitHub, so the Manager raises a Blocker Decision: the second sitting, ten minutes. Everything after that runs without the user.
+Finish Line: Discovery is a sitting that ends with the brief and a verified setup (GitHub, a GitHub App, Vercel, Neon, an LLM key). Planning writes the spec and cuts two Release Batches: a walking skeleton (sign in with GitHub, list repositories, deployed) and the rest. Delivery runs the skeleton's Milestones; in Release, the Pre-launch Check finds that the GitHub App still sends users to a preview address. Only the owner can change that in GitHub, so the Manager raises a Blocker Decision: the second sitting, ten minutes. Everything after that runs without the owner.
 
 ## For visuals
 
-- The four Phases as a loop, Discovery glowing (the user is there), a small ring on Release for the second sitting, the rest in the dark of "unattended".
+- The four Phases as a loop, Discovery glowing (the owner is there), a small ring on Release for the second sitting, the rest in the dark of "unattended".

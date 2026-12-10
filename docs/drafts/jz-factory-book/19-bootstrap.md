@@ -12,7 +12,7 @@ updated: 2026-12-09
 
 ## The problem
 
-The factory's design, and the lessons of running the current factory, live in the Media MCP repository: this book, the friction inbox, a Release Batch's Manager decisions and agent costs. A new repository that starts empty would lose them. And the Docker-first design (D27) rests on four assumptions no one has tested on the Pi: that containers are isolated, that Claude Code stays logged in to the owner's subscription inside a container, that Herdr works inside containers, and that the phone reaches HQ over Tailscale. If one fails, the architecture changes. Finding that out after weeks of building HQ would be the half-finished pattern chapter 18 exists to prevent.
+The factory's design, and the lessons of running the first factory, live in the Media MCP repository: this book, the friction inbox, a Release Batch's Manager decisions and agent costs. A new repository that starts empty would lose them. And the Docker-first design (D27) rests on four assumptions no one has tested on the Pi: that containers are isolated, that Claude Code stays logged in to the owner's subscription inside a container, that Herdr works inside containers, and that the phone reaches HQ over Tailscale. If one fails, the architecture changes. Finding that out after weeks of building HQ would be the half-finished pattern chapter 18 exists to prevent.
 
 ## How it works
 
@@ -47,7 +47,7 @@ phone (Tailscale) → HQ stub on the Pi: one "Start" button
 
 ## Why this and not something else
 
-- **The current JZ Software Factory builds the new one** (D36's option B). Proven, but heavy: in Release Batch `v1-shared-service` a Milestone cost about $100 and the Pit Stop's Repair 121 agents; agents outrunning the owner is the risk the Story exists for; and slice 0 is mostly hands-on work no agent can do. A hybrid (by hand to slice 3, then the current factory) stays open, to decide with evidence.
+- **The current JZ Software Factory builds the new one** (D36's option B). Proven, but heavy: in Release Batch `v1-shared-service` a Milestone cost about $100 and the Pit Stop's Repair 121 agents; agents outrunning the owner is the risk the Story exists for; and slice 0 is mostly hands-on work no agent can do. A hybrid (by hand to slice 3, then the first factory) stays open, to decide with evidence.
 
 - **Template first (slice 1 before the infrastructure).** Chapter 18 put the golden-path template first (D25) as the riskiest part. That was before the Docker-first design. The template does not touch the Pi, and its risk does not change the architecture; a failed subscription-login gate does. Changed on 9 December 2026 (D28).
 - **The blueprint's full stages 0 to 6 first.** Every gate before any factory code: thorough, but weeks of infrastructure with nothing to show.

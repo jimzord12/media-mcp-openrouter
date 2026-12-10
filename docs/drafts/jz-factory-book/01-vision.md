@@ -49,7 +49,7 @@ flowchart LR
 
 ## Example
 
-*(After version 1: payments are not on version 1's golden path.)* A founder says: "I want a booking platform for small yoga studios." The interview finds the users, the core flows, payments and the scale. The Owner Setup List asks for a Stripe account, a hosting account and a domain. Then the factory builds, tests and deploys it. The founder is asked one more thing in the whole run, a Blocker Decision: connecting the studio's payment account, which only they can do. A product choice (does a cancelled class refund automatically?) was answered by default and waits in the inbox, should they want to change it.
+*(After version 1: payments are not on version 1's golden path.)* A founder says: "I want a booking platform for small yoga studios." The interview finds the users, the core flows, payments and the scale. The Owner Setup List asks for a Stripe account, a hosting account and a domain. Then the factory builds, tests and deploys it. The founder is asked one more thing in the whole run, a Blocker Decision: connecting the studio's payment account, which only they can do. A product choice (does a cancelled class refund automatically?) was answered by default and waits in Needs you (the Web App's list of what needs the owner), should they want to change it.
 
 ## Who it is for, and the target
 
@@ -82,6 +82,49 @@ The owner's picture of how the factory evolves (8 December 2026):
 - In the end, **the initialization agent configures the factory** for each project.
 
 None of this is in version 1 (chapter 9).
+
+## The factory in one picture
+
+A one-page primer for the rest of the book. Each term has a glossary entry; the chapter named after it explains it in full.
+
+**Owner and user.**
+
+- The **owner** is the person who runs the factory: their Pi, their subscription, their product decisions. In version 1 there is one owner, and the rest of the book says "the owner".
+- A **user** is someone who uses a product the factory built, for example a person signing in to Finish Line.
+- In the Vision above, "the user" means anyone the factory could serve; in version 1 that is the owner.
+
+**The first factory.** The JZ Software Factory the owner runs today, inside the Media MCP repository: 5 Phases, about 85 Steps, 13 roles. This book designs its successor and often compares the two.
+
+**The units, from big to small.**
+
+- **Phase:** one of the four big parts of a project's flow: Discovery, Planning, Delivery, Release ([chapter 11](11-phases.md)).
+- **Stage:** a part of a Phase, made of Steps.
+- **Step:** the smallest unit of work, and the factory's tick: each finished Step is one commit and push.
+- **Release Batch:** the part of the spec taken live together; Planning cuts the spec into batches, the walking skeleton first.
+- **Milestone:** a slice of a Release Batch with one branch and one pull request.
+- **Task:** a piece of a Milestone that one Engineer builds and proves alone.
+
+**The roles** ([chapter 13](13-roles.md)). Two kinds of Docker container hold them ([chapter 4](04-running-agents.md)):
+
+| Role | Phase | Container |
+|---|---|---|
+| Interviewer | Discovery: interviews the owner, writes the Product Brief | 🧠 control |
+| Architect | Planning: writes the spec, cuts the Release Batches and Milestones | 🧠 control |
+| Manager | One Release Batch: starts Team leads, decides, runs the Release | 🧠 control |
+| Reviewer | Any: one fresh, independent review | Where the role that started it runs |
+| Team lead | Delivery: one Milestone, from Tasks to pull request | 🔨 work |
+| Implementer | Delivery: one Task's contract and code | 🔨 work |
+| Tester | Delivery: one Task's tests, without seeing the code | 🔨 work |
+| Referee | Delivery: joins code and tests, says whose side a failure is on | 🔨 work |
+| Edge-case Tester | Delivery: edge cases and the Proof Walk for a Milestone | 🔨 work |
+
+**The machine** ([chapter 3](03-components.md)).
+
+- **🧠 Control container:** one per project; the roles that read, plan and judge, and never run product code.
+- **🔨 Work container:** one per Milestone; the roles that install packages and run the product's code and tests.
+- **Factory HQ:** a trusted program on the Pi's host, not an AI. It starts and stops containers, keeps the run's state, enforces the limits and serves the Web App.
+- **Git keeper:** a small trusted container that holds the GitHub tokens and is the only thing that pushes to GitHub.
+- **`jzf`:** the command agents and the owner use to ask HQ for things.
 
 ## For visuals
 
