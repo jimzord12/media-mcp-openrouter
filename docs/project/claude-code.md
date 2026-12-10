@@ -92,6 +92,8 @@ A cloud session reaches GitHub through a proxy that allows only part of what the
 
 A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. The tag push of [Version Tagging](../../jz-software-factory/phases/release.md#version-tagging) is refused, so it is done on the owner's machine. The `workflow_dispatch` of [Deploy](../../jz-software-factory/phases/release.md#deploy) works from the cloud session.
 
+A yes given in advance, as [Deploy Decision](../../jz-software-factory/phases/release.md#deploy-decision) allows, moves the decision to the Manager, not the hands. A step of Release that the session cannot take stays the owner's touch, asked as a request to do that one action, not as a decision: the tag push above, and the merge of the Batch Branch into `main` when [the session's auto mode safety check](#what-auto-mode-refuses) refuses it.
+
 ## Limits
 
 - **Three levels:** the Manager, the Team lead and the agents a Team lead starts, as [the Team lead's file](../../jz-software-factory/roles/team-lead.md#the-agents-it-starts) says.
