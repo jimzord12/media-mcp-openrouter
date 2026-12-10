@@ -1,9 +1,10 @@
 ---
 id: TASK-25.5
 title: The lint check refuses an unpinned base image in the Dockerfile
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:56Z'
+updated_date: '2026-12-10T23:51:22Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -25,3 +26,9 @@ Way: Contract First. Way Signals: 1 yes (the check's module is called by lint.mj
 - [ ] #3 The check passes a FROM that names an earlier stage (FROM base AS build), with or without --platform. Proof: the same spec
 - [ ] #4 pnpm run lint fails when shared/Dockerfile breaks the rule, naming the line. Proof: the same spec runs the check on the real file and on a broken copy
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 5c8cbae51689180a65fc73a7b1c61052cb23e987, 2026-12-10T23:51Z (UTC).
+<!-- SECTION:NOTES:END -->
