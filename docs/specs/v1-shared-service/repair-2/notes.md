@@ -9,6 +9,7 @@
 - A separate exit code for "the guard could not run": a required check reads any non-zero alike, so the guard refuses with 1 and says on its second line that the check did not run.
 - Recording the deploy's yes in advance in the decision rights alone (TASK-35, the branch `lists/manager-deploys`): Release says each Release needs its own yes and keeps every deploy the owner's, and the decision rights loosen no stricter factory rule. Release itself now allows a grant in advance.
 - Defining "dangerous" by what the owner wants protected (the same branch): too loose to judge. The danger tests name what the deploy changes, and live once, in Release's Deploy Decision; the decision rights point to them.
+- A new Planning Input Kind for a request that carries out an approved spec (TASK-33): a kind says what is asked, and a kind exists only with a path of its own; a mixed batch would lose it under the strictest-path rule. A rule on every path instead (decision 79).
 
 ## Traps
 
@@ -28,6 +29,7 @@
 - **`ci.yml` skips Markdown-only pull requests,** so the link check has a workflow of its own, `docs.yml`, filtered to Markdown and the check's files.
 - **The version tag pattern is in two places:** `scripts/release-validate.mjs` keeps it private, so `scripts/guard-main.mjs` repeats it, and a test pins that the two are the same.
 - **A side holds no installed skill.** `.agents/skills/` is restored, not tracked, so `git archive` leaves it out of both sides (Friction Report of 2026-12-10). For an order that changes a skill, restore the side's skills into it first.
+- **"Approved Spec" is a product of Planning.** A spec the owner approved outside it, such as `docs/V1-SPEC.md`, is not one: TASK-33's first wording missed the very case that raised it (Form Check R1-1). The term Owner-approved Spec and the Project Choices row cover it.
 
 ## Left out on purpose
 
