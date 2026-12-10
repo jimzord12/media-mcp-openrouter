@@ -2,8 +2,8 @@
 chapter: 6
 title: Reporting and enforcement
 status: agreed
-decisions: [D5, D31, D32, D38, D40]
-updated: 2026-12-09
+decisions: [D5, D31, D32, D38, D40, D47, D48]
+updated: 2026-12-10
 ---
 
 # 6. Reporting and enforcement
@@ -34,12 +34,22 @@ Four sources feed HQ, near real time:
 | `jzf` calls, through the mailbox (D31) | Step started or finished, verdicts, decisions | Claimed |
 | The engine's usage record (Claude Code's session transcript), read by HQ through `docker exec` when the Step finishes, not by `jzf` | Tokens per Step, priced at the API-equivalent rate; written into `step.finished` | Observed |
 
-**The mailbox (D31).** Each container's `/exchange` folder is shared with the Pi. `jzf` writes a request into `exchange/tmp/`, then renames it into `exchange/requests/`: a rename is atomic, so HQ never reads a half-written file. HQ finds it two ways: a scan of every folder when it starts (requests made while it was down), then a poll of every folder each second. A few folders polled each second cost nothing, and unlike a file watcher a poll cannot miss an event. Each request has an ID; a request already handled gets its old reply again (idempotency), so a crash between acting and replying does no harm. HQ writes the reply the same way, and `jzf` polls for it every 200 ms, for at most two minutes.
+**The mailbox (D31, D47).** Each container has two folders shared with the Pi. It writes only to `/exchange/out`; `/exchange/in` is mounted read-only in the container, and only HQ writes there. `jzf` writes a request into `out/tmp/`, then renames it into `out/requests/`: a rename is atomic, so HQ never reads a half-written file. HQ finds it two ways: a scan of every folder when it starts (requests made while it was down), then a poll of every folder each second. A few folders polled each second cost nothing, and unlike a file watcher a poll cannot miss an event. Each request has an ID, derived from the Step instance, the verb and the attempt, so a retry after HQ was down carries the same ID; a request already handled gets its old reply again (idempotency), so a crash between acting and replying does no harm. HQ writes the reply into `in/`, a host folder the container cannot change, and `jzf` polls for it every 200 ms, for at most two minutes.
+
+**HQ treats the mailbox as hostile input (review R4-01).** HQ is root-equivalent through Docker, and the container controls everything in `out/`. So:
+
+- HQ opens each request without following links and without blocking (`O_NOFOLLOW`, `O_NONBLOCK`), and accepts regular files only; a link, a pipe or a folder is deleted and recorded.
+- A request has a size cap, and each poll reads a capped number of files per container.
+- A request ID matches `[A-Za-z0-9-]{1,64}`; any other is refused. HQ never builds a path from request content.
+- Every request is checked against its schema before anything else; HQ never echoes raw request content back.
+- HQ never reads a workspace path for its own work: a context pack's project inputs (chapter 14) come from the trusted mirror, at the commit HQ names (`git cat-file`).
+- Spike S14 (chapter 21) attacks the mailbox before slice 2 relies on it.
 
 **The Git keeper (D32, D38, D40).** One trusted component does all of the factory's Git traffic with GitHub: a long-running trusted container from its own image, holding each product's bare **mirror** and HQ's GitHub tokens (read from Doppler on the host and handed over as files, not environment variables). No agent container holds a GitHub credential, so it does both directions for them:
 
-- **Code coming in.** Product repositories are private, so a container cannot clone or fetch by itself. When HQ creates a container, the Git keeper clones from the mirror into the run's workspace, before any agent runs there. The mirror is mounted read-only in every container of that project as the `origin` remote. `jzf sync` asks the Git keeper to fetch GitHub into the mirror; the agent then runs `git fetch origin` against it. A new Milestone's container starts from the batch branch with every merged Milestone in it.
-- **Work going out.** The Step's workspace is mounted read-only into the Git keeper. It is agent-controlled, and its `.git/config` could redirect a push or run a command even with hooks off, so the Git keeper never runs Git in it: it fetches only the exact commit HQ names into a fresh repository with its own config (system and global config ignored, no credential helper), and pushes `<commit>:refs/heads/<branch>` to the repository's URL, the branch being the one HQ assigned to that container. `main` is protected on GitHub. It costs a second or two per Step.
+- **Code coming in.** Product repositories are private, so a container cannot fetch from GitHub by itself. The project's mirror is mounted read-only in every container of that project as the `origin` remote. When HQ creates a container, the container's start script clones from that read-only mirror into its workspace, before any agent runs; it needs no credential. The worker image's system Git config marks the mirror as a safe folder, since Git refuses a repository owned by another user. `jzf sync` asks the Git keeper to fetch GitHub into the mirror; the agent then runs `git fetch origin` against it. A new Milestone's container starts from the batch branch with every merged Milestone in it.
+- **Work going out: a bundle, not a mount (D47).** The workspace is agent-controlled: its `.git/config` could redirect a push or run a command even with hooks off, and its object store can point elsewhere. So nothing of it is mounted into the Git keeper. `jzf step finish` writes a `git bundle` of the Step's commit (from the branch's last pushed commit) into `out/`, size-capped. HQ copies it into the Git keeper's inbox. The Git keeper makes a fresh repository with its own config (system and global config ignored, no credential helper), holding the branch from the mirror (the bundle's starting point), checks the bundle (`git bundle verify`), fetches the exact commit HQ names from it, checks that it fast-forwards the branch HQ assigned to that container, and pushes `<commit>:refs/heads/<branch>`. A bundle is pure data: no mounts, config, hooks or alternates come with it. It costs a second or two per Step.
+- **`main`.** Whether GitHub itself protects `main` depends on the owner's GitHub plan (chapter 7, review R4-14). Until that is decided, only HQ's branch assignment guards `main`, and the Git keeper pushes nothing to `main` except Merge and Tag's merge.
 
 **Branches (D38).**
 
@@ -56,21 +66,32 @@ The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting
 
 | Request | Used by | HQ does |
 |---|---|---|
-| `jzf step finish` | Every agent | Push through the Git keeper |
+| `jzf step finish` | Every agent | Hands the Step's bundle to the Git keeper, which pushes it |
 | `jzf sync` | Every agent | The Git keeper fetches GitHub into the project's mirror |
 | `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), the Manager in the Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
 | `jzf ci run`, `jzf ci wait` | Full Verification, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
 | `jzf deploy wait` | Release (Deploy, Log Watch) | Watches Vercel's deploy and logs, and reports the result |
 | `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a product secret up in Vercel's API by name, never by value |
-| `jzf issue file` | HQ, on the owner's swipe right in the Review stack (D43) | Searches and files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
+| `jzf issue search` | The Manager, in Friction Triage | Searches the factory's open issues for duplicates and returns only the matching issue numbers, never their text: anyone can write an issue in a public repository, so no issue text reaches the agent that holds merge authority |
+| `jzf issue file` | HQ, on the owner's swipe right in the Review stack (D43) | Files issues in the factory's repository, only while it is private; while it is public, HQ holds each issue for the owner's tap in the Web App, since a prompt injection could make the Manager leak product details |
+
+**HQ knows the container, not the role (review R4-15).** Roles in one container share one mailbox: the Interviewer, who reads the open web, writes to the same `out/` as the Manager. So HQ's role checks inside a container guard against mistakes, not against an attacker. HQ accepts a verdict or a `finish` only for the Step instance it assigned to that pane, and the gates that matter (merge, deploy) rest on facts HQ observes: CI's result and the commit, not an agent's word.
+
+**Agents cannot change CI (D48, review R4-03).** A CI run executes the workflow file and the `package.json` scripts and test configs of the commit it runs, so an agent stuck on a red test could make CI green by weakening them. So:
+
+- HQ's GitHub tokens have no Workflows permission, on purpose. GitHub refuses any push that changes `.github/workflows/`, and the Git keeper reports it as `failed (workflow change)`, not as GitHub being down.
+- Workflows change only through template updates, made by the owner (the Shipyard).
+- The template's workflows set `permissions: contents: read`, so no workflow can push with its own token.
+- Full Verification lists every change in the Milestone to test configs, `package.json` scripts, test files that add `.skip` or `.only`, and dependencies (chapter 15). The Reviewer and the Examination must address each one.
 
 **Cost.** A subscription has no bill per Step, so the factory prices each Step's tokens at the API rate. That number feeds the measurements of chapter 9, Pulse's cost of the day and `jzf report` (chapter 17), and the comparison with the budget cap of chapter 8, which version 1 records and shows but does not enforce (D42).
 
-An agent with a shell could still fake a `jzf` call; that is why every check that gates a merge runs on CI (chapter 15).
+An agent with a shell could still fake a `jzf` call; that is why every check that gates a merge runs on CI (chapter 15), from workflows agents cannot change (D48).
 
 ## Why this and not something else
 
 - **A file watcher plus a 30-second sweep for the mailbox, a pusher container started per push, a separate mirror on the host, engine hooks as a fifth source, and `jzf step checkpoint`** (9 December 2026, cut the same day in review Round 3, D40): more parts than one owner and one Milestone at a time need. A poll cannot miss an event; one Git keeper has one credential path instead of two; a Step is small enough not to need a mid-Step push.
+- **The Step's workspace mounted read-only into the Git keeper** (D32, until 10 December 2026, review R4-09): Docker cannot add a mount to a running container, so a long-running keeper would need every project's workspaces mounted at once; Git also refuses repositories owned by another user, and a workspace's object store can point elsewhere. A bundle through the mailbox has none of these problems (D47).
 - **Instructions alone** were the first version's approach; they depend on the agent remembering.
 - **A token inside each agent container** (D32's option B) is simpler, but any package an agent installs could steal it and push, and Git hooks are skipped with `--no-verify`. **HQ pushing from the host on the shared workspace** (option C) would let an agent-controlled `.git` folder run code on the Pi as HQ.
 - **Plain commits allowed, checked afterwards** (D5's option B) gives agents more freedom but finds drift only after it happens. Making `jzf step finish` the only commit path prevents it.

@@ -61,7 +61,17 @@ The owner does not read long reports: at the current factory's Pit Stops the ans
 
 Through **Tailscale**: a private network between the user's phone and the Pi, free for personal use. Nothing is exposed to the internet. **HQ serves the Web App itself**: a static Next.js build (no server-side rendering), on the same address as its API, published to the tailnet with Tailscale Serve. Tailscale Serve strips any identity headers a request arrives with and adds its own (`Tailscale-User-Login`), so HQ checks in one middleware that the caller is the owner.
 
-The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments) are real actions on the Pi, which is why only the owner's devices can reach it.
+The Web App is mostly for watching. Its few writes (answering a Blocker, changing a Product Question's default, demo comments, swipes) are real actions on the Pi, which is why only the owner's devices can reach it.
+
+**Other web pages cannot act as the owner (review R4-05).** Tailscale Serve adds the identity header to every request from the owner's device, whichever page made it. So a web page the owner opens could, without more checks, send a request to HQ's address and swipe a card, or open the live stream and read it. HQ therefore:
+
+- requires the `Origin` header to equal the Web App's own address on every request that changes something and on every WebSocket connection;
+- accepts writes only as JSON with a custom header, which a browser will not send cross-site without asking HQ first;
+- changes nothing on a GET.
+
+Spike S5 tries a cross-site write and a cross-site WebSocket.
+
+**Text written by agents (review R4-21).** Blocker text, cards, pane tails and Pushover messages carry what an agent wrote, and an agent can be steered by text it read. So agent text is labelled as such and shown without live links; a Blocker offers structured options only and never asks for a secret or for a command to run; repair commands (such as a login line) are written by HQ alone.
 
 Weighed and set aside:
 

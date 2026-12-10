@@ -2,8 +2,8 @@
 chapter: 4
 title: Running agents
 status: agreed
-decisions: [D2, D4, D27, D31, D34, D37, D40]
-updated: 2026-12-09
+decisions: [D2, D4, D27, D31, D34, D37, D40, D44, D49]
+updated: 2026-12-10
 ---
 
 # 4. Running agents
@@ -16,7 +16,7 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 ## How it works
 
-**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later planned Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Version 1 has no Feedback Phase (cut in review Round 3), so no new work enters a running project. The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and one for the Release. Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
+**Roles and who starts whom.** `jzf init` starts the **Interviewer** for Discovery. When the Product Brief is approved, `jzf` starts the **Architect** for Planning and the **Manager** of the first **Release Batch**, which examines and approves the spec and the map, then runs that batch. That first Manager is started with Planning and Release Batch 1 together; no batch exists until Planning's Slicing. Each later planned Release Batch gets its own Manager, started by `jzf next`, which the Release's last Step runs; it refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Version 1 has no Feedback Phase (cut in review Round 3), so no new work enters a running project. The Interviewer and the Architect start their own Reviewers. The Manager starts a **Team lead** for each Milestone, and runs the Release itself (D44). Each Team lead starts its **Engineers** (Implementer, Tester, Referee, and the others) for each Task.
 
 **Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
 
@@ -37,11 +37,21 @@ Two kinds of container (D44):
 
 At most two containers per project are alive at once, so two login slots are enough.
 
-Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own provider login. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
+Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own login slot. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
 **How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
-**Logins: two slots per project (D37, D44).** Containers never share one writable login. The owner logs Claude Code in once into each of a few **login slots** (persistent volumes; two in version 1, one for the control container and one for the work container), at Pi setup. HQ mounts a free slot into each container it creates and never mounts one slot into two live containers; admission counts free slots. If gate G4 shows that several slots cannot stay logged in, version 1 runs with one slot, used by one container at a time.
+**Logins: two slots per project (D37, D44, D49).** Containers never share one writable login. The owner logs Claude Code in once into each of two **login slots** (persistent volumes) at Pi setup. Each slot is tied for good to one kind of container: one serves only the control container, the other only work containers. HQ never mounts one slot into two live containers; admission counts free slots. Whether this holds up unattended is spike S1; what the factory does if it fails is an owner decision (chapter 7, review R4-11).
+
+**A slot holds the login and nothing else (D49, review R4-02).** Claude Code keeps more than the login in its config folder: settings whose hooks run shell commands, instructions loaded into every session, agents, commands, plugins and transcripts. A slot that carried them would let a package installed in one Milestone plant a hook that runs later in the control container, or read earlier transcripts. So:
+
+- Each container's Claude Code config folder (`CLAUDE_CONFIG_DIR`) is a fresh folder in that container's workspace; only the credential file comes from the slot.
+- Before each mount, HQ deletes everything in the slot except the credential file, checking each entry without following links and refusing any link.
+- Transcripts stay in the container's workspace, deleted with it; HQ reads each Step's usage there (chapter 6).
+- The permission mode and the Stop hook (chapter 6) sit in root-owned managed settings in the worker image, which no agent can edit.
+- How the owner revokes a stolen login, and how fast that takes effect, is spike S19; the answer goes into the card-loss runbook (chapter 5).
+
+**Unattended start (review R4-10).** Agents run without permission prompts: inside a container, the container is the boundary, not the prompt (chapter 20). The image pre-seeds Claude Code's first-run state (onboarding done, the workspace trusted, the permission mode acknowledged), so a fresh container starts with no dialog for the watchdog to type into. The exact settings, their paths and the first-run state are verified in spike S13 before slice 0 relies on them.
 
 **Lifecycle.** Nothing stays up longer than it is needed, on a Pi with 8 GB:
 
@@ -53,7 +63,15 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 
 Each start and stop is a runtime event.
 
-**Caps (D40).** Static, not dynamic: version 1 runs one Release Batch, one Milestone at a time and one or two Engineers (about four to five agents in all); more only after measuring. Each container has hard limits on memory, CPU and processes, sized so that their sum fits in the Pi's 8 GB with a reserve, so one runaway cannot starve the Pi. Before a start, HQ checks the cap, a free login slot and free disk; when any is short it **refuses**, with the reason, rather than queueing.
+**Caps (D40).** Static, not dynamic: version 1 runs one Release Batch, one Milestone at a time and one or two Engineers (about four to five agents in all); more only after measuring. Before a start, HQ checks the cap, a free login slot, free disk, and that the memory limits and the firewall are in force (below); when any is short it **refuses**, with the reason, rather than queueing.
+
+**Memory (review R4-07, R4-08).** Each container has hard limits on memory, CPU and processes, sized to version 1's real load of one control and one work container, with a reserve for HQ, Docker and the Git keeper:
+
+- The control container about 1.5 to 2 GiB; the work container about 4 GiB. These are starting points; spike S15 measures a standing Team lead over 8 hours and one Contract First Task's tools, and sets the numbers before slice 3.
+- One heavy command at a time per container (an install, a typecheck, a test run, a dev server), through a lock in the template's scripts.
+- The template caps tool memory: Vitest with at most 2 workers, the TypeScript compiler with a heap limit.
+- Tool commands raise their own out-of-memory score to the maximum, which any process may do, so the kernel kills the test run, not the agent.
+- Raspberry Pi OS may ship with the kernel's memory controller off, in which case Docker drops the limits with only a warning. The runbook checks it, spike S17 proves a container over its limit is killed, and HQ refuses every start until that check passes.
 
 **Engines are configured, not assigned (D40).** A flat file in `.factory/` gives each role its model and effort, with a default. In version 1 every role runs Claude Code (D34):
 

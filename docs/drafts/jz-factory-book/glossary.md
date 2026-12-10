@@ -15,16 +15,18 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Worker container | A Docker container on the Pi, from one pinned image, with its own Herdr, clone, login and `/exchange` mailbox: two kinds (D44): one control container per project (`<project>-control`: Interviewer, Architect, Manager) and one work container per Milestone (Team lead and Engineers) (D27) | 🏭 |
 | Review stack | Swipe cards in the Web App's Needs you for what the owner should see but need not answer now: friction recommendations and hard-to-undo Manager decisions; right accepts, left rejects; a tap opens details (D43) | 🏭 |
 | Card Group | A few Review-stack cards under one header, splitting one big decision so it reads as one subject (D43) | 🏭 |
-| Login slot | A persistent volume holding one Claude Code login, logged in once by the owner; HQ mounts a free one into each new container, never one into two live containers (chapter 4) | 🏭 |
+| Login slot | A persistent volume holding one Claude Code login's credential file and nothing else, logged in once by the owner and tied to one kind of container; HQ mounts a free one into each new container, never one into two live containers (chapter 4, D49) | 🏭 |
 | Mirror | The Git keeper's trusted bare copy of a product repository, the read-only `origin` of every container of that project (D38) | 🏭 |
-| Mailbox | A container's `/exchange` folder, through which `jzf` sends requests to HQ and reads its replies (D31) | 🏭 |
-| Git keeper | The one trusted container that does the factory's Git traffic with GitHub: it holds the mirrors and HQ's GitHub tokens, clones into new containers, fetches for `jzf sync`, and pushes a finished Step's exact commit (D32, D38, D40). Replaced the per-push pusher container | 🏭 |
+| Mailbox | A container's `/exchange` folders: `out/`, where `jzf` writes requests to HQ, and `in/`, read-only in the container, where HQ writes replies (D31, D47) | 🏭 |
+| Bundle | A single file holding a Step's commit, made by `git bundle` in the container and passed through the mailbox; the Git keeper pushes from it, so no workspace is ever mounted outside its container (D47) | 🏭 |
+| Git keeper | The one trusted container that does the factory's Git traffic with GitHub: it holds the mirrors and HQ's GitHub tokens, fetches for `jzf sync`, and pushes a finished Step's exact commit from its bundle (D32, D38, D40, D47). Replaced the per-push pusher container | 🏭 |
 | Factory HQ | Also called the dispatcher. The trusted service on the Pi's host that holds the factory's state, transitions and data, controls Docker (starting containers and agents when asked and allowed), pushes Steps, and serves the Web App | 🏭 |
 | Work record | An event about what the work produced (a Step started or finished, with its tokens and cost; a verdict, a decision, a finding), committed with the Step's work in the product's repository (D30) | 🏭 |
 | Runtime event | An event about what the machine is doing (containers, starts, limits, logins, CI runs), held in HQ's SQLite on the Pi for 30 days, never exported (D30, D40) | 🏭 |
 | Story entry | A few lines written when a Task or slice of the factory's own build finishes: what was done, why, and how it connects; the raw material of the Story (chapter 17). Not part of the product flow in version 1 | 🏭🏗️ |
 | Tracer bullet | Slice 0: one thin path through the whole Pi infrastructure, with no factory logic, to test the gates that could change the architecture (D28, chapter 19) | 🏗️ |
 | Slice | One step of the build roadmap (chapter 18), slices 0 to 9, each ending with a demo | 🏗️ |
+| Weekly allowance (WA) | One week of the owner's Claude plan in agent usage; the unit of a slice's agent budget (D29, chapter 18) | 🏗️ |
 | Gate | A test from the Pi research (G0 to G11) that must pass before the slice depending on it runs agents unattended (chapter 20) | 🏗️ |
 | Admission | HQ's check before starting a container or an agent: static caps, a free login slot, enough disk; it refuses rather than queues (chapter 4, D40) | 🏭 |
 | Doppler | The cloud vault holding the factory's own secrets, read by HQ only; each product's secrets live in its Vercel project (D35, D40) | 🏭 |

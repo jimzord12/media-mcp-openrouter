@@ -4,9 +4,9 @@ A short book that explains the next JZ Software Factory: what it is, how it is b
 
 Started on 8 December 2026 in the Machinery design session. Not a rule: nothing here is in force until it is written into the factory itself (see [the drafts README](../README.md)).
 
-## Status on 9 December 2026, and how to resume
+## Status on 10 December 2026, and how to resume
 
-**Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. On 9 December 2026 the owner's Docker-first Pi research was merged in: agents in containers with HQ as the trusted dispatcher, the truth split into work records and runtime events, the bootstrap and slice 0's tracer bullet (chapter 19), and the Pi infrastructure (chapter 20). Decisions D1 to D40, all closed (some Round 3 findings still with the owner); the session record is [factory-design-docker-first-2026-12-09.md](../factory-design-docker-first-2026-12-09.md).
+**Done:** the whole design of version 1, in outline: vision, constraints, components, agents, state, reporting, lifecycle, scope, golden path, the two test apps, Phases, states, roles, know-how, every Phase's Stages and Steps, the Web App (with a mockup), and the build roadmap. On 9 December 2026 the owner's Docker-first Pi research was merged in: agents in containers with HQ as the trusted dispatcher, the truth split into work records and runtime events, the bootstrap and slice 0's tracer bullet (chapter 19), and the Pi infrastructure (chapter 20). On 10 December 2026: two kinds of container (D44), a spike register (chapter 21), the two worlds (D46), and review Round 4's security and feasibility fixes (D47 to D49), with chapter 18 re-sized in two budgets per slice. Decisions D1 to D49 are closed; two owner decisions from Round 4 are open in chapter 7; the session record is [factory-design-docker-first-2026-12-09.md](../factory-design-docker-first-2026-12-09.md).
 
 **Still open:** chapter 7. Next comes the bootstrap (chapter 19): name and create the factory's repository, migrate what was learned, set up the way of working and decompose slice 0; then slice 0.
 

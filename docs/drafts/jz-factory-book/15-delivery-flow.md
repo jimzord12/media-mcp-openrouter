@@ -47,7 +47,7 @@ flowchart LR
 | **Review**, per Round | Milestone Review | Agent | Reviewer (fresh) | What the builders cannot see |
 | | Review Fixes | Agent | Implementer | |
 | | Open Findings Decision *(only at the Round limit)* | Agent | Manager | |
-| **Close** | Full Verification (on CI, for the final commit) | Machine | `jzf` | Anything red on the final commit |
+| **Close** | Full Verification (on CI, for the final commit; lists the Milestone's changes to tests' setup and dependencies, D48) | Machine | `jzf` | Anything red on the final commit; a test weakened to pass |
 | | Evidence and Pull Request | Agent | Team lead | |
 | | Examination (diff, Full Verification's CI result for the same commit, decision) | Agent | Manager | Evidence that claims more than the diff holds |
 | | Merge and Cleanup (merge, remove the worktree and branch, verify) | Machine | `jzf` | Leftovers |
@@ -55,7 +55,7 @@ flowchart LR
 
 **One Task Way in version 1: Contract First (D40).** Every Task runs Contract Writing, Contract Examination, Blind Test Writing, Code Writing, Refereeing: the strictest of the three Ways, so the Team lead chooses none. The vision puts autonomy and the owner's time far above tokens and unattended time (chapter 1), so version 1 pays the extra Steps on every Task rather than risk a wrong interface found late. Test First alone and Build then Test are on the Later list. Tasks run one after another on the Milestone's branch, in one worktree: one subscription window is the real limit, so parallel Tasks would only reach it sooner.
 
-**Where checks run (D40).** Unit tests, lint, typecheck and Refereeing run in the Milestone's container: Refereeing's green is a claim, which Full Verification checks one Stage later. CI gates only Full Verification on the final commit (through `jzf ci run`, every browser test included, chapter 20) and the Release; the Examination reads Full Verification's CI result for the same commit instead of rerunning proofs. A result from inside a container is a claim; a CI result is observed. When CI's spending limit is reached, the Step waits on the owner (chapter 12).
+**Where checks run (D40).** Unit tests, lint, typecheck and Refereeing run in the Milestone's container: Refereeing's green is a claim, which Full Verification checks one Stage later. CI gates only Full Verification on the final commit (through `jzf ci run`, every browser test included, chapter 20) and the Release; the Examination reads Full Verification's CI result for the same commit instead of rerunning proofs. A result from inside a container is a claim; a CI result is observed, because agents cannot change the workflows that produce it (D48). But CI runs the commit's own test configs and scripts, so Full Verification also lists every change the Milestone made to them, every `.skip` or `.only` added, and every new or changed dependency; the Reviewer and the Examination must address each line (review R4-03, R4-04). When CI's spending limit is reached, the Step waits on the owner (chapter 12).
 
 **The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, chapter 8); findings still open then go to the Manager's Open Findings Decision.
 

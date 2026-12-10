@@ -53,7 +53,7 @@ flowchart LR
 | LLM | The Vercel AI SDK, with **OpenRouter** as version 1's one provider | One key reaches paid models (Anthropic's among them) and free ones; swapping the provider later changes no app code. Anthropic's API directly is on the Later list. A user's own subscription cannot serve a hosted app | Finish Line (one button) | Yes |
 | PDF rendering | Typst, compiled on the server | The CV library is Typst | CVgen Studio | No |
 | GitHub data | A GitHub App, read-only (Metadata, Contents, Issues), through Octokit's App helpers | Fine-grained: the user picks the repositories; short-lived installation tokens; no write access | Finish Line | A GitHub App registration |
-| Tests | Vitest + Playwright | Unit and end-to-end | Both | No |
+| Tests | Vitest + Playwright; PGlite (Postgres in WebAssembly) through Drizzle for tests that need a database | Unit and end-to-end; PGlite needs no server and no secret, so tests run in the container and on CI with no database URL (review R4-13; spike S18) | Both | No |
 | Lint and format | oxlint + Prettier | Owner's choice: fast linting, the formatter agents know best | Both | No |
 | CI | GitHub Actions | Already on GitHub | Both | No (GitHub) |
 
@@ -61,9 +61,13 @@ Not in version 1: email, payments, file storage, background workers, realtime, t
 
 Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, and what the walking skeleton must check.
 
-**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main` (an ignored-build step); CI runs only when asked (`workflow_dispatch`, which `jzf ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. These go into the Vercel, Neon and GitHub Provider Notes.
+**Triggers the template sets, so agents' pushes cost nothing.** A Milestone pushes about two dozen times. Vercel builds previews only for the Release Batch branch's pull requests and for `main`: `vercel.json` turns Git deployments off for `m/**` and `plan`, since an ignored-build step still records a canceled deployment per push, which counts against the Hobby plan's limits (to verify, review R4-23); CI runs only when asked (`workflow_dispatch`, which `jzf ci run` uses) and on pull requests; a Neon preview branch is deleted with its preview. These go into the Vercel, Neon and GitHub Provider Notes.
 
 **Signing in during tests.** Sign-in is social only (D10), and no agent or CI job can pass a real GitHub or Google login. So the template compiles a test-only sign-in, with a fake provider API, into non-production builds only, for local runs, CI and Proof Walks. The production smoke checks the public pages, health with the database, and that the sign-in redirect starts with the right callback; the owner checks the real sign-in at the demo. A small addition to the template, accepted because no signed-in feature could be proven otherwise.
+
+**Databases in tests.** Neon serves only Vercel's deployments. Every test that needs a database, in the container and on CI, uses PGlite through Drizzle with the same migrations, so no database URL, which is a secret, ever enters a container (chapter 20). Spike S18 proves the template's Drizzle tests run on PGlite on ARM64 in slice 1.
+
+**Dependencies (review R4-04).** The template's pnpm settings run no dependency install scripts except a short allowed list, and, where the pnpm version supports it, refuse versions published in the last few days, the window in which most compromised packages are caught. Both to verify in slice 1. The template's workflows set `permissions: contents: read` (D48), and its tool settings cap memory (chapter 4).
 
 **Walking-skeleton risks**, to prove first in each app:
 

@@ -41,12 +41,12 @@ flowchart TB
 | 3 | Factory HQ | A trusted service on the Pi's host (systemd), never in a container | The factory's state, transitions and data; guards; the live event stream; serves the Web App; **the only part that controls Docker**: it starts and stops containers and agents when an agent asks and the rules allow (D27); keeps runtime events (D30); moves code through the Git keeper (D32, D38) |
 | 4 | Worker containers | On the Pi, from one pinned image | Two kinds (D44): one 🧠 control container per project (`<project>-control`: the Interviewer, the Architect and each batch's Manager, who also runs the Release; they never run product code), and one 🔨 work container per Milestone (the Team lead and its Engineers, who install packages and run the code). Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only (chapter 20) |
 | 5 | Harness | Herdr + Claude Code inside each worker container (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
-| 6 | Git keeper | A long-running trusted container on the Pi | Each product's mirror; cloning into new containers, fetching for `jzf sync`, pushing a finished Step's exact commit, with tokens no agent can read (D32, D38, D40) |
+| 6 | Git keeper | A long-running trusted container on the Pi | Each product's mirror; fetching for `jzf sync`; pushing a finished Step's exact commit, taken from a bundle, never from a workspace, with tokens no agent can read (D32, D38, D40, D47) |
 | 7 | Web App | Served by HQ, opened in any browser over Tailscale | Showing everything at a glance, live |
 
 How they talk:
 
-- **Agents to HQ:** the `jzf` CLI, through a **mailbox folder** (D31). `jzf` writes a request file into its container's `/exchange` folder; HQ notices it, checks that this container may do this, acts, and writes a reply file. HQ knows who asks from which folder the request is in, not from what the request says. No network path from a container to the Pi exists.
+- **Agents to HQ:** the `jzf` CLI, through a **mailbox folder** (D31). `jzf` writes a request file into its container's `/exchange/out` folder; HQ notices it, checks that this container may do this, acts, and writes a reply file into `/exchange/in`, which the container can only read (D47). HQ knows who asks from which folder the request is in, not from what the request says. No network path from a container to the Pi exists.
 - **HQ to Herdr:** `docker exec` into the container, running `herdr` commands and reading its events. HQ never shares one container's Herdr socket with another.
 - **HQ to the Web App:** a WebSocket stream of events.
 - **Steps to Git:** `jzf step finish` commits inside the container; HQ pushes it through the Git keeper (chapter 6).
