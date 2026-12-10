@@ -24,6 +24,8 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 ## Left out on purpose
 
+- **The migration run's own failure line** (`migration failed`, without `--check`) still logs the error through pino's serializer, which can print the host and port, or a server message naming the database or user. TASK-25.4 keeps that path as it is (its criterion 5); only `--check` prints a fixed error class. Raised for the Review and the Manager.
+
 - **L6, L7, L8 and L10's live parts:** Release's.
 - **Building the image and running the Compose smoke test in this session:** the image is checked by the Release workflow's `Build image` job after the merge into the Batch Branch; the Compose smoke test runs on the owner's machine, through the Manager.
 
