@@ -66,3 +66,11 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - Sidebar control: the owner's tablet did not show the button, even after it moved into the top bar and the script got a content-hashed name. Suspected cause: the reader's app keeps old copies of pages. Fix tried: the whole book now sits in a folder named after its build (`b<hash>/`), linked from the front page, which shows the build name.
 
 - The diagram research agent (one sub-agent, to find a smoother diagram look than D2) was stopped before it reported; not restarted unless the owner asks.
+
+## Diagram research (10 December 2026)
+
+- One research agent compared seven ways to draw our diagrams, with our trust diagram and map rendered in each, light and dark. Comparison page (private): https://claude.ai/artifact/47pkhd4xje2zgKbENMQMPc
+- Its scores for look (1 to 5): our D2 sources laid out by ELK (the Eclipse Layout Kernel, elkjs) and drawn by a small SVG drawer of our own 4.5; D2 with ELK, tuned 3.5; D2 with TALA 3.5; LikeC4 3.5; D2 sketch 3; Mermaid neo 3; Excalidraw 3; beautiful-mermaid 2; Mermaid hand-drawn 1.5.
+- Its recommendation: keep the `.d2` sources and the build step; replace only the renderer. About half a day to make the drawer production-ready, plus about a day for every diagram, sequence diagrams included.
+- Its finding: the full map is too small on a phone with every tool (text about 7 px); it needs tap-to-zoom (which the book has) or splitting into smaller diagrams.
+- The trial files stay out of the repository (about 13 MB of renders); an earlier, interrupted run's files had been swept into a commit by accident and are now untracked.
