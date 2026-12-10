@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57]
+decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57, D60, D61]
 updated: 2026-12-10
 ---
 
@@ -28,14 +28,19 @@ flowchart LR
     Web -->|"typed client (hono/client)"| API["Hono service: logic, auth, data"]
     API --> DB[("Postgres")]
     API --> Ext["External APIs (GitHub, LLM)"]
-    Shared["packages/shared: Zod schemas, types"] -.-> Web
+    Shared["src/shared: Zod schemas, types"] -.-> Web
     Shared -.-> API
 ```
 
-- One repository, pnpm workspaces: `apps/web` (Next.js), `apps/api` (Hono), `packages/shared` (Zod schemas and types), `packages/db` (Drizzle schema, used by the service only).
+- One repository and **one package** (one `package.json`, D60), with the parts as folders:
+  - `src/app/`: Next.js pages and the BFF.
+  - `src/server/`: the Hono service, its routes, auth and business rules.
+  - `src/db/`: the Drizzle schema and client, used by the service only.
+  - `src/shared/`: Zod schemas and types for both sides.
+- **The wall is a lint rule:** files outside `src/server/` and `src/db/` may not import `src/db/` or a server-only module. CI fails on a violation.
 - Migrations: Drizzle Kit's migrations run in the Vercel build command, against the deploy's Neon database (a Neon branch for a preview), so every deploy, slice 1's included, has its tables. Forward-only ([chapter 16](16-other-phases-flow.md)).
 - The boundary: only the service touches the database and external APIs, and only the service holds business rules.
-- Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `app/api/[[...route]]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service stays a separate workspace package, so it can move to its own host later without a rewrite. To prove in the walking skeleton.
+- Both deploy as one Vercel project: the Hono service is mounted inside Next.js at `app/api/[[...route]]` through Hono's Vercel adapter, so there is one deploy and sign-in cookies need no cross-domain setup. The service keeps its own folder and its own entry point, so moving it to its own host later is possible, though it costs a small refactor (D60). To prove in the walking skeleton.
 
 **The locked stack.**
 
@@ -82,9 +87,23 @@ Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, a
 
 The two apps below were read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
 
+### The template's source: blur-stack (D60)
+
+- **What:** the template is a fork of [blur-stack](https://github.com/blurridge/blur-stack), an open-source Next.js 16 starter with Hono mounted in Next.js, OpenAPI routes, a typed `hono/client`, Better Auth inside Hono, Drizzle, Pino and shadcn/ui. MIT, stated in its README; the notice and a credit to the author stay in the template.
+- **Why:** it already solves the hardest wiring of the golden path, Hono inside Next.js with Better Auth's routes and cookies on one domain, in working code.
+- **What slice 1 changes:**
+  - Sign-in: remove passwords, usernames, organisations and its role-based access control; add GitHub social sign-in (D10).
+  - Tests: add Vitest, Playwright, PGlite and the test-only sign-in (the template ships none).
+  - Database: Neon, with migrations in the Vercel build; remove the leftover Supabase folder.
+  - CI and deploy: read-only workflows (D48), `vercel.json`, the ignored-build step.
+  - Lint: oxlint and Prettier instead of ESLint; add the database lint rule above.
+  - Folders: move its API from `src/lib/rpc/` to `src/server/`.
+- The study behind this choice: [the repository study](../golden-path-repo-study-2026-12-10.md).
+
 ### Tuning: the Golden Example (D57)
 
-- **What:** an existing open-source full-stack app the owner picks, adapted to the golden path, and kept hidden from the factory.
+- **What:** an existing open-source full-stack app, adapted to the golden path, and kept hidden from the factory. The owner chose [ibuiltthis](https://github.com/kulkarniankita/ibuiltthis) (D61): a small Product Hunt-like site where makers submit what they built, an admin approves it, and people vote and browse. MIT, about 2,250 lines, built along a YouTube tutorial.
+- **Its adaptation:** forked privately with its licence notice; Clerk replaced by Better Auth with GitHub sign-in; its server actions moved into the Hono service, called through the typed client; deployed; then its feature checklist and walkthroughs written.
 - **Why:** a known answer. The factory builds it from a vague idea, and the result is compared with the real app.
 - **When:** slices 5 to 7 tune on it, before the two apps below ([chapter 18](18-roadmap.md#the-golden-example-d57)).
 

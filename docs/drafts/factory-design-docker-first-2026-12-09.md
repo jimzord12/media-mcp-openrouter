@@ -371,3 +371,10 @@ Four owner decisions are open in chapter 7.
   - R8-04: Records are not moved before Merge and Cleanup; instead the Git keeper commits them onto `batch/<name>` after the merge, the same record-only path that carries pins and the Release Report, so one mechanism covers all three.
   - R8-03: the Engineer's report lives in the Step's own commit (`.factory/reports/`), so the Team lead reads it from Git, matching "HQ never reads a workspace path".
   - Chapter 18: the new mechanisms land in slices 1, 2, 3b, 4, 6 and 7; D58 and D59 add about 2 to 3 days to slice 2, absorbed in its ranges, so the totals are unchanged.
+
+## The template and the Golden Example (the owner's finds, 11 December 2026)
+
+- **The study:** the owner found three repositories; the session studied them in [golden-path-repo-study-2026-12-10.md](golden-path-repo-study-2026-12-10.md). blur-stack is the closest starter to the golden path; aureo is a source of patterns (feature folders, one agent-instruction file, read-only CI); ibuiltthis fits the Golden Example.
+- **The owner's confusion, cleared:** two repositories, two jobs. blur-stack is the template every product starts from; ibuiltthis is the answer key, hidden from the factory. A "package" is a folder with its own `package.json`.
+- **D60, chosen A by the owner:** fork blur-stack and keep one package; D13's workspaces are revised, its rule (only the service touches the database) becomes a lint rule. The session's pushback on "minor changes": sign-in, tests, CI and deploy are real work; the fork is still worth it for the wiring.
+- **D61, chosen A by the owner:** ibuiltthis is the Golden Example.

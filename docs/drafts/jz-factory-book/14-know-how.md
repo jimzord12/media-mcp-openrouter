@@ -2,7 +2,7 @@
 chapter: 14
 title: "Know-how: Playbook, skills, golden-path guides"
 status: agreed
-decisions: [D50, D52]
+decisions: [D50, D52, D60]
 updated: 2026-12-10
 ---
 
@@ -29,7 +29,7 @@ Four layers of know-how, from the most general to the most specific:
 
 **One Step, at most one skill.** Kept from the first factory's design: the Step's own instructions hold the order and the inputs; a skill only says how to do the work well. Swapping a skill changes one line of one Step.
 
-**The project template.** `jzf init` creates the repository from the golden path's template: the workspace layout (`apps/web`, `apps/api`, `packages/shared`, `packages/db`), the lint, format, test and CI setup, and a health check end to end. The walking skeleton starts from a running app, not an empty folder.
+**The project template.** `jzf init` creates the repository from the golden path's template: one package with the folders `src/app`, `src/server`, `src/db` and `src/shared` (D60), forked from blur-stack, the lint, format, test and CI setup, and a health check end to end. The walking skeleton starts from a running app, not an empty folder.
 
 **Third-party skills.** The first factory used Addy Osmani's agent skills. The package ships pinned copies of the ones its Steps name (with their licences), so a run never fetches anything mid-way and a skill never changes under a running project.
 

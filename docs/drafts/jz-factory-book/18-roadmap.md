@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D53, D54, D56, D57, D60, D61]
 updated: 2026-12-10
 ---
 
@@ -68,7 +68,7 @@ Ways to shorten it:
 ### Slice 1: golden-path template and `jzf init`
 
 - Builds: the environment check, the Init Questions, `jzf init`'s ordered Git path (repository, `plan`, HQ's token, mirror, the `main` guard's baseline; [chapter 8](08-lifecycle.md#what-jzf-init-does-in-order)); PGlite for tests, dependency settings, read-only workflows (D48), the ignored-build step for docs-only changes.
-- The template: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in with GitHub (Google is a setting).
+- The template: a fork of blur-stack (D60), one package: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in with GitHub (Google is a setting). The fork brings the Hono, Next.js and Better Auth wiring working; slice 1 changes sign-in, adds the tests, CI, Neon and `vercel.json` ([chapter 10](10-golden-path.md#the-templates-source-blur-stack-d60)).
 - `jzf init <name>`, exactly:
   1. Runs the Environment Check: Node, pnpm, Git, `gh` (the Docker, worker-image and HQ checks arrive with slice 3).
   2. Asks the Init Questions ([chapter 8](08-lifecycle.md)); the name comes from the argument.
@@ -83,7 +83,7 @@ Ways to shorten it:
   4. Set the Better Auth secret and the other environment variables in Vercel.
 - The owner's next push to `main` then deploys through Vercel's own Git integration; the Release Steps come in slice 7.
 - Slice 6 turns the same checklist into the Owner Setup List, with `jzf secret set` and `jzf setup verify`.
-- Riskiest part: Better Auth through Hono inside Next.js on Vercel (cookies and callbacks per preview and production); Neon per preview branch (S9); PGlite (S18).
+- Riskiest part: Better Auth's callbacks per preview and production on Vercel (the fork already has the cookies on one domain working locally); Neon per preview branch (S9); PGlite (S18).
 
 ### Slice 2: event log and HQ core
 
@@ -135,7 +135,7 @@ Ways to shorten it:
 ### The Golden Example (D57)
 
 - What: a third app that tunes the factory before the two exams. A known app, so every run has an answer to compare against.
-- Found by the owner: a fairly recent open-source full-stack app (from a YouTube build, for example) the owner would like to have, with a permissive licence, recorded.
+- Chosen by the owner: [ibuiltthis](https://github.com/kulkarniankita/ibuiltthis) (D61), a small Product Hunt-like site from a YouTube build, MIT.
 - Adapted the old way, with Claude Code (about 8 to 12 hours of agent work): forked into a private repository and moved onto the golden path (Next.js, Hono, Better Auth, Neon, Vercel).
 - Hidden from the factory: its repository is outside the factory's reach, and the vague idea names neither the app nor its source, so the Interviewer's web research cannot copy it.
 - Scored by behaviour, not by code: a feature checklist and walkthroughs (for example "sign up, create an item, share it") run against both apps. How to score a run, and whether an agent can play the owner in its interview, is for the testing design session ([chapter 7](07-open-questions.md)).
