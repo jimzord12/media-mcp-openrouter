@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-10T20:39:02Z'
+updated_date: '2026-12-10T20:46:58Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-53
@@ -20,5 +21,5 @@ Order TASK-37, its Machinery part (the script and docs.yml came in TASK-51). Fil
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 docs/CONVENTIONS.md's Reviewing a change to agent docs says the Team lead runs node scripts/check-links.mjs before each Form Check pass, fixes a broken link before the pass starts, and puts the result in the pass's brief. Proof: the place in CONVENTIONS.md
+- [x] #1 docs/CONVENTIONS.md's Reviewing a change to agent docs says the Team lead runs node scripts/check-links.mjs before each Form Check pass, fixes a broken link before the pass starts, and puts the result in the pass's brief. Proof: the place in CONVENTIONS.md
 <!-- AC:END -->
