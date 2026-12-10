@@ -4,7 +4,7 @@ title: The lint check refuses an unpinned base image in the Dockerfile
 status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:56Z'
-updated_date: '2026-12-10T23:54:14Z'
+updated_date: '2026-12-10T23:54:23Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -31,6 +31,7 @@ Way: Contract First. Way Signals: 1 yes (the check's module is called by lint.mj
 
 <!-- SECTION:PLAN:BEGIN -->
 # Task Contract: TASK-25.5, the lint check refuses an unpinned base image in the Dockerfile
+Approved by the Team lead on 2026-12-10.
 
 Spec: docs/specs/v1-shared-service/spec.md 4.2 "Deployment hardening", row "Pinned base images"; criterion L2 (section 6).
 Earlier clauses cited: none. This Task touches no part an earlier Task's contract wrote.
