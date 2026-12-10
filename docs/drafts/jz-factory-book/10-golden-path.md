@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48]
+decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57]
 updated: 2026-12-10
 ---
 
@@ -81,6 +81,12 @@ Each provider gets a **Provider Notes** file: setup, settings, limits, quirks, a
 > 🏗️ This section belongs to the Shipyard: the two apps are how version 1 of the factory is tested and finished ([chapter 18](18-roadmap.md)).
 
 Read on 8 December 2026 from the owner's repositories, for the idea only. Each is rebuilt from scratch as a greenfield web app.
+
+### Tuning: the Golden Example (D57)
+
+- **What:** an existing open-source full-stack app the owner picks, adapted to the golden path, and kept hidden from the factory.
+- **Why:** a known answer. The factory builds it from a vague idea, and the result is compared with the real app.
+- **When:** slices 5 to 7 tune on it, before the two apps below ([chapter 18](18-roadmap.md#the-golden-example-d57)).
 
 ### Medium: CVgen Studio (from `cvgen`), hosted
 

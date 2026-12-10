@@ -159,6 +159,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 
 | Term | Meaning | World |
 |---|---|---|
+| Golden Example | A known, existing open-source app, adapted to the golden path and hidden from the factory. The factory builds it from a vague idea, and the result is scored against the real app: the tuning target of slices 5 to 7 and the repeatable benchmark ([chapter 18](18-roadmap.md#the-golden-example-d57)) | 🏗️ |
 | Blueprint | The owner's Raspberry Pi infrastructure research, merged into this book on 9 December 2026 ([sources/](sources/pi-infrastructure-blueprint-2026-12-09.md)) | 🏗️ |
 | Gate | A spike from the Pi research that must pass before the slice depending on it runs agents unattended; listed in the spike register ([chapter 21](21-spikes.md)) | 🏗️ |
 | Pirates protocol | The owner's own delivery system, used to build the factory's repository: a First Mate (the default agent the owner talks to, renewed by a successor after 3 to 5 compactions) starts Captains (isolated agents in Herdr Tabs), each running a Program (work bigger than a session, with its own Backlog.md, state and decisions) | 🏗️ |

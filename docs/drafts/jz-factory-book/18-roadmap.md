@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D56]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D56, D57]
 updated: 2026-12-10
 ---
 
@@ -37,12 +37,13 @@ The owner's stated risk: projects left half finished, and too much put into vers
 | 3a | Containers and the Herdr adapter | HQ starts M1's work container, its Team lead and an Implementer; a runaway test is killed for memory and the agent survives | 25–40 | 1.5–2.5 WA | S15, S17 |
 | 3b | Keeping going without the owner | Agents carry on after a kill, a reboot and a usage limit; the owner pauses and resumes from the phone | 20–38 | 2–3 WA | S7, S16 |
 | 4 | Web App v1 | Slices 2 and 3's runs, watched, paused and answered from the phone | 18–35 | 1.5–3 WA | S5 |
-| 5 | Playbook and Delivery | One Milestone of a hand-written spec, built by agents, with evidence and a merged pull request | 50–90 | 4–8 WA | |
-| 6 | Discovery and Planning | From an idea, over SSH from the phone, to an approved Milestone Map | 30–55 | 2.5–4.5 WA | |
-| 7 | Release and Friction Triage | The template's app released, rolling forward on a failed smoke check; a friction card swiped and filed | 15–25 | 1–2 WA | |
+| GE | **The Golden Example ready** (D57; any time after slice 1, alongside slices 2 to 4) | An existing open-source full-stack app, forked privately and adapted to the golden path, deployed; its feature checklist and walkthroughs written; its spec and its vague idea written | 8–15 | 0.5–1 WA | |
+| 5 | Playbook and Delivery | One Milestone of the Golden Example's spec, built by agents, with evidence and a merged pull request, and scored against the real app | 50–90 | 4–8 WA | |
+| 6 | Discovery and Planning | From the Golden Example's vague idea, over SSH from the phone, to an approved Milestone Map, scored against the real app | 30–55 | 2.5–4.5 WA | |
+| 7 | Release and Friction Triage | The Golden Example run end to end and released, rolling forward on a failed smoke check, then scored; a friction card swiped and filed | 20–35 | 3–6 WA | |
 | 8 | Finish Line, run by the factory | Finish Line live; friction fixed in the factory's repository | 25–45 | 3–6 WA | S10 |
 | 9 | CVgen Studio, run by the factory | CVgen Studio live: **version 1 is done** | 25–45 | 6–12 WA | S11 |
-| | **Total** | | **about 260–465** | **about 25–46 WA** | |
+| | **Total** | | **about 275–490** | **about 28–50 WA** | |
 
 "Slice 3" elsewhere in the book means both 3a and 3b. Slice 3b is the cost of keeping standing roles (D41).
 
@@ -125,7 +126,18 @@ Ways to shorten it:
 - Request: `jzf report`.
 - Riskiest part: the owner's taste iterations on a phone; live state across reconnects.
 
+### The Golden Example (D57)
+
+- What: a third app that tunes the factory before the two exams. A known app, so every run has an answer to compare against.
+- Found by the owner: a fairly recent open-source full-stack app (from a YouTube build, for example) the owner would like to have, with a permissive licence, recorded.
+- Adapted the old way, with Claude Code (about 8 to 12 hours of agent work): forked into a private repository and moved onto the golden path (Next.js, Hono, Better Auth, Neon, Vercel).
+- Hidden from the factory: its repository is outside the factory's reach, and the vague idea names neither the app nor its source, so the Interviewer's web research cannot copy it.
+- Scored by behaviour, not by code: a feature checklist and walkthroughs (for example "sign up, create an item, share it") run against both apps. How to score a run, and whether an agent can play the owner in its interview, is for the testing design session ([chapter 7](07-open-questions.md)).
+- Rerun after Playbook changes, it is the factory's repeatable benchmark.
+
 ### Slice 5: Playbook and Delivery
+
+- Tunes on: the Golden Example's spec, written from the real app.
 
 - Builds: Delivery's roles; [chapter 15](15-delivery-flow.md)'s Steps with Contract First; context packs from the mirror; pinned skills; finding records; Full Verification's change list (D48).
 - Requests: `jzf ci run`, `ci wait`, `jzf pr open`, `pr merge`.
@@ -139,6 +151,7 @@ Ways to shorten it:
 
 ### Slice 7: Release and Friction Triage
 
+- Runs: the Golden Example end to end, from `jzf init` and its vague idea to deployed, then scores it. Its rough edges are fixed here, so the two apps meet a smoother factory.
 - Builds: the Manager's Release (D44); the Review stack (D43); the batch's measurement record; the owner fix request and the walking skeleton's 24-hour wait (D56, about 1 to 2 days).
 - Requests: `jzf deploy wait`, `jzf issue search`, `issue file`, `jzf next`, `jzf wait --for owner-request`.
 - Riskiest part: reading Vercel's deploys and logs on the Hobby plan within its short log retention; a production smoke check without the test sign-in.
@@ -166,4 +179,4 @@ End of slice 1: on the Pi, `jzf init demo` asks the Init Questions (the name com
 
 ## For visuals
 
-- Eleven stepping stones (slices 0 to 9, with 3 split in two) across a river to an island labelled "two apps live", each stone with its demo written on it.
+- Twelve stepping stones (slices 0 to 9, with 3 split in two, and the Golden Example) across a river to an island labelled "two apps live", each stone with its demo written on it.

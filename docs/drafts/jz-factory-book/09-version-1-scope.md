@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56, D57]
 updated: 2026-12-10
 ---
 
@@ -18,7 +18,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 
 **The rule.** A feature is in version 1 only if the factory cannot take an app from init to deployed without it. Everything else waits until version 1 has been **built and tested on at least 2 apps**. Good ideas are not lost: they go to the Later list below, with what we already know about them.
 
-**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to running**, unattended after the sittings: one small (about a week of a senior developer) and one medium (about a month). Both are hosted (D14): "running" means deployed, with the smoke checks green. The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more.
+**The finish line (D7).** Version 1 is done when the factory has taken **two greenfield web apps from `jzf init` to running**, unattended after the sittings: one small (about a week of a senior developer) and one medium (about a month). Both are hosted (D14): "running" means deployed, with the smoke checks green. The two apps are chosen before the golden path (D8), so the golden path supports exactly what they need and nothing more. Before them, a third app, the **Golden Example** (D57), is run end to end and scored against the real thing; it tunes the factory, so the two apps test a smoother one. Version 1 is three apps built.
 
 ### In version 1
 
@@ -34,7 +34,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | Reporting | The four layers of [chapter 6](06-reporting-and-enforcement.md) (layer 3 is Claude Code's Stop hook) |
 | Questions | Product Questions and Blocker Decisions; **Autopilot** only (Product Questions take defaults; the owner's Ask first or Autopilot preference is recorded as context, D42); a Pushover notification for each Blocker Decision; a later answer is a note the owner reads, unless the owner sends it as a fix request (D56) |
 | Web App | Three views: Pulse, Needs you, Run map (a Step shows its agent and the last lines of its pane); decisions and costs through `jzf report`. No 3D. Served by HQ over Tailscale (D33, D40) |
-| Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the owner's minutes, calendar time against the senior-developer estimate, and the owner's comments after the demo. Each batch commits a measurement record at its Release Report ([chapter 16](16-other-phases-flow.md)), so the benchmark outlives the 30-day runtime history |
+| Measuring | Every check records its findings (D21). The Golden Example is the repeatable benchmark, rerun after Playbook changes and scored against the real app (D57). The two apps are the benchmark too: tokens, cost, the owner's minutes, calendar time against the senior-developer estimate, and the owner's comments after the demo. Each batch commits a measurement record at its Release Report ([chapter 16](16-other-phases-flow.md)), so the benchmark outlives the 30-day runtime history |
 
 ### Later: after 2 apps
 

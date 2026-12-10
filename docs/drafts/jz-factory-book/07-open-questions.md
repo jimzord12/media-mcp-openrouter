@@ -2,7 +2,7 @@
 chapter: 7
 title: Open questions
 status: open
-decisions: [D7, D41, D48, D56]
+decisions: [D7, D41, D48, D56, D57]
 updated: 2026-12-10
 ---
 
@@ -10,27 +10,17 @@ updated: 2026-12-10
 
 > 🏭🏗️ **Both worlds**: open questions of the Factory Floor and the Shipyard.
 
-Each moves into a chapter once decided. One needs the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
+Each moves into a chapter once decided. None needs the owner's choice now; they are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
 
 ## Owner decisions
 
 The IDs (R4-11 and so on) are the design-review findings that raised them.
 
-### R5-10: should slice 5's tuning runs build a real product?
-
-- **Why it matters:** slice 5 tunes the Playbook on 8 to 15 Milestone runs of a throwaway hand-written spec; the first live product comes only at slice 8, months away. That is the owner's own pattern for leaving projects half finished.
-- **Options:**
-  - (a) Keep the throwaway spec.
-  - (b) Make slice 5's spec Finish Line's, so tuning builds real Milestones, deployed by hand until slice 7; slice 8 then reruns Finish Line from `jzf init`, as D7 requires.
-  - (c) (b), but slice 8 runs a third small app instead, keeping D7's "from `jzf init`" clean.
-- **Cost:** no extra agent usage; about 3 to 6 owner hours to write the spec. It turns on how D7 is read.
-- **Deadline:** before slice 5.
-
 ## Other open questions, by when they are due
 
 | When | Question |
 |---|---|
-| Next design session | **Testing strategy**, a design session of its own (the owner's call, 10 December 2026). Testing is the strongest tool for the Vision's autonomy: every check a machine can make is time the owner does not spend. To settle: what each kind of test proves (unit, contract, integration, end-to-end, the Proof Walk, the smoke check), which run where (container, CI, production), what replaces the owner's eyes at the demo (for example a real sign-in by a test account in production), and so whether D56's wait after the walking skeleton can shrink or go |
+| Next design session | **Testing strategy**, a design session of its own (the owner's call, 10 December 2026). Testing is the strongest tool for the Vision's autonomy: every check a machine can make is time the owner does not spend. To settle: what each kind of test proves (unit, contract, integration, end-to-end, the Proof Walk, the smoke check), which run where (container, CI, production), what replaces the owner's eyes at the demo (for example a real sign-in by a test account in production), and so whether D56's wait after the walking skeleton can shrink or go. Also the Golden Example's scoring (D57): the feature checklist and walkthroughs, how a run is scored, and whether an agent holding the real app can play the owner in its interview, so Discovery is tested without the owner's sittings |
 | Bootstrap step 1 | The factory's repository: its name, and creating it (the only item needed before the bootstrap, [chapter 19](19-bootstrap.md)) |
 | Bootstrap step 3 | The Pirates protocol in detail (First Mate, succession, Captains, Programs), learned from the owner's workspace and a First Mate, and how it is set up in the factory's repository |
 | Slice 2 | The `jzf` command list and the event format, in detail |

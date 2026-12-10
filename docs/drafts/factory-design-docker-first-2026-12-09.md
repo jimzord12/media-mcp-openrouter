@@ -338,3 +338,10 @@ Four owner decisions are open in chapter 7.
 1. The session opens a pull request from `drafts/jz-factory-book-docker-first` into `main`.
 2. The Manager merges it, on the owner's own confirmation to the Manager (this session does not merge into `main`).
 3. The session gives the owner a detailed prompt to pass to the Manager, who starts a new Factory design session focused on testing.
+
+### R5-10: the Golden Example (book D57, 10 December 2026)
+
+- **The owner's question first:** what is slice 8 for? Answer: slice 5 is the tuning loop (on a hand-written spec), slice 8 is the first full real run (Finish Line from `jzf init`, the exam of D7).
+- **The owner's idea, adopted:** a known reference app, the **Golden Example**, added before the two apps (not replacing them). The owner finds a fairly recent open-source full-stack app (for example from a YouTube build); it is forked privately and adapted to the golden path (the owner estimates 8 to 12 hours of agent work). The factory builds it from a vague idea, and the result is scored against the real app. Version 1 becomes three apps built; about 1 to 3 more calendar weeks, which the owner judged worthwhile.
+- **Session's additions:** a permissive licence, recorded; the reference hidden from the factory (outside its reach, the vague idea names neither the app nor its source, so web research cannot copy it); scoring by behaviour (a feature checklist and walkthroughs), not code. The biggest gain the session sees: an agent holding the real app could play the owner in the interview, so Discovery can be tested without the owner's sittings. Scoring and that simulated owner go to the testing design session.
+- **Roadmap:** a "GE" row (any time after slice 1); slices 5 to 7 tune on it, slice 7 runs it end to end. Totals about 275 to 490 owner hours and 28 to 50 WA.
