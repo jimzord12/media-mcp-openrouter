@@ -1,6 +1,6 @@
 # The environment's setup script leaves Node 26 off the PATH of the Bash tool
 
-- **State:** Open again, by the Manager's decision 68: Repair Milestone 1 (TASK-50, PR #84) put the PATH line first in `~/.bashrc`, and the next fresh session still found Node 22. Repair Milestone 3 (TASK-52.3) takes it again
+- **State:** Watching: Repair Milestone 3 of the second Pit Stop (TASK-52, PR #88) linked Node 26 into `/root/.local/bin` through the setup script, on the owner's approval, and the mechanics say why; Proven by Observation, so `node --version` in a plain Bash call of the next fresh session settles it at the next Pit Stop. It was Open again before that, by the Manager's decision 68, after Repair Milestone 1's `~/.bashrc` line did not reach the Bash tool
 - **Seen again:** 10 December 2026, Team lead of the Repair, the first fresh session after PR #84: `node --version` in a plain Bash call printed v22.23.5, though `~/.bashrc`'s first line held the Node 26 PATH. The Bash tool's shell snapshot ends with `export PATH=` and the Claude process's own PATH, written over what `~/.bashrc` set, and that process starts before the setup script runs
 - **Written by:** Manager, Inbox Reading of the Pit Stop after Milestone 2 of batch v1-shared-service, 2026-12-09, from the "Seen again" line of [the report on an unprepared cloud checkout](2026-12-06-cloud-session-checkout-not-set-up.md)
 - **Ratings (Pit Stop after Milestone 2):** Impact Major, Complexity Small, Risk Low. Skips: 0

@@ -3,10 +3,10 @@ id: TASK-46
 title: >-
   Machinery Improvement Order: Put Node 26 on the PATH every shell of a cloud
   session finds
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09T20:55:11Z'
-updated_date: '2026-12-10T20:10:13Z'
+updated_date: '2026-12-10T20:37:42Z'
 labels:
   - machinery-improvement-order
 dependencies: []
@@ -22,5 +22,5 @@ Friction Report: [docs/machinery-friction-inbox/2026-12-09-setup-script-leaves-n
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Reopened by Manager decision 70 (10 December 2026): the first fresh session after PR #84 still found Node 22. TASK-52.3 carries its fix; its Result Recording closes this order, and the Friction Report goes back to Watching on the next fresh session's node --version.
+Done again by Repair Milestone 3 of the second Pit Stop (TASK-52.3, PR #88): the setup script links Node 26 into /root/.local/bin. Proven by Observation; its Friction Report is Watching until the next fresh session's node --version.
 <!-- SECTION:NOTES:END -->

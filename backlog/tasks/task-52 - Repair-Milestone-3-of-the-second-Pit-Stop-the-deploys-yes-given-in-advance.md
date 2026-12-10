@@ -1,9 +1,10 @@
 ---
 id: TASK-52
 title: 'Repair Milestone 3 of the second Pit Stop: the deploy''s yes given in advance'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T19:28:53Z'
+updated_date: '2026-12-10T20:37:44Z'
 labels: []
 dependencies: []
 ordinal: 84000

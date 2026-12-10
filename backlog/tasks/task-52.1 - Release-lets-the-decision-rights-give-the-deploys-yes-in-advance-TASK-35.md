@@ -1,10 +1,10 @@
 ---
 id: TASK-52.1
 title: Release lets the decision rights give the deploy's yes in advance (TASK-35)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-10T19:31:08Z'
-updated_date: '2026-12-10T20:26:26Z'
+updated_date: '2026-12-10T20:37:43Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-52
