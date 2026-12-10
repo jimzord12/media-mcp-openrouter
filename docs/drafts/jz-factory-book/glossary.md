@@ -56,12 +56,14 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Ambition | An Init answer (hobby, side project, business) that sets the interview's depth | 🏭 |
 | Autopilot, Ask first | The autonomy setting, asked at init. Autopilot: Product Questions take their default and the Release deploys without asking. Ask first: Product Questions wait for the owner, and each production deploy needs the owner's Deploy Approval. Version 1 records the answer and always runs in Autopilot | 🏭 |
 | Blocker Decision | A decision only the owner can take and without which the work cannot go on | 🏭 |
+| Brief Approval | The owner's yes to the Product Brief, given to HQ (`jzf brief approve` or Needs you); HQ then starts the Architect and the first Manager ([chapter 8](08-lifecycle.md#brief-approval)) | 🏭 |
 | Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; recorded and shown beside the cost, not enforced in version 1 | 🏭 |
 | Completeness loop | The part of the interview where the agent proposes what else the chosen features need to work reliably | 🏭 |
 | Context bank (kept) | What the Team lead keeps about its Milestone, so Engineers get context packs without rereading everything | 🏭 |
 | Context pack | What `jzf step start` returns: the role's file, the Step's instructions, at most one skill, the golden-path guides it needs, and its inputs | 🏭 |
 | Decision log | The Manager's record of every decision it took, with its reason; part of the work records | 🏭 |
 | Deploy Approval | In Ask first mode, the owner's yes before a production deploy (after version 1) | 🏭 |
+| Escalation | A Team lead's request for the Manager's decision on a Step, through `jzf escalate`; the Manager waits for it ([chapter 12](12-states.md)) | 🏭 |
 | Examination | A role's check of another's work before it goes on: the Manager's Spec, Map and Task Examinations and its final Examination of a Milestone's evidence and diff; the Team lead's Contract Examination | 🏭 |
 | Finding record | One finding a check or review records to HQ with `jzf finding`; each check also closes with its count, zero included | 🏭 |
 | First sitting | The owner's session in Discovery: Init, the interview, the brief, the setup list | 🏭 |
@@ -73,6 +75,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Measurement record | The work record the Release Report commits per batch: calendar time, allowance, cost, every owner touch and how long it took | 🏭 |
 | Next Batch Step | The Release's last Step: it runs `jzf next`, which starts the next planned batch's Manager | 🏭 |
 | Open Findings Decision | The Manager's call when a Milestone's review reaches its Round limit with findings still open | 🏭 |
+| Outcome | How a Step ended, named in `jzf step finish --outcome` (for example `green`, `red-tester`, `approve`, `reject <step>`); HQ derives the next Step from it ([chapter 12](12-states.md)) | 🏭 |
 | Owner Setup List | Everything only the owner can do (accounts, CLIs, logins, payment), gathered up front and verified | 🏭 |
 | Pre-launch Check | The Manager's Release Step before the deploy: environment variables and secrets present by name, migrations, provider settings | 🏭 |
 | Product Brief | One page the owner approves at the end of the first sitting: who it is for, the features, what is out, the first release | 🏭 |

@@ -2,7 +2,7 @@
 chapter: 12
 title: States
 status: agreed
-decisions: [D2, D17, D32, D37, D50, D51, D56]
+decisions: [D2, D17, D32, D37, D50, D51, D56, D58]
 updated: 2026-12-10
 ---
 

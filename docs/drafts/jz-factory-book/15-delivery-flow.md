@@ -2,7 +2,7 @@
 chapter: 15
 title: Delivery's Stages and Steps
 status: agreed
-decisions: [D18, D20, D21, D40, D48]
+decisions: [D18, D20, D21, D40, D48, D58]
 updated: 2026-12-10
 ---
 
@@ -40,7 +40,7 @@ flowchart LR
 | | Contract Examination | Agent | Team lead | A contract that misses the criteria |
 | | Blind Test Writing | Agent | Tester | Tests shaped by the code |
 | | Code Writing | Agent | Implementer | |
-| | Refereeing, per Round (runs everything in the container, commits the Task when green) | Agent | Referee | Failures, and whose side each is on |
+| | Refereeing, per Round (runs everything in the container; its outcome is `green` or the side that must fix) | Agent | Referee | Failures, and whose side each is on |
 | | Refereeing Fixes *(after a red Round)* | Agent | Implementer or Tester, the side named | |
 | **Harden** | Edge-case Search and Proof Walk | Agent | Edge-case Tester | Untested behaviour; a proof that cannot fail |
 | | Harden Fixes | Agent | Implementer | |
@@ -63,7 +63,12 @@ flowchart LR
 - CI runs the commit's own test configs and scripts, so Full Verification also lists every change the Milestone made to them, every `.skip` or `.only` added, and every new or changed dependency. The Reviewer and the Examination must address each line.
 - When CI's spending limit is reached, the Step waits on the owner ([chapter 12](12-states.md)).
 
-**The two loops.** Refereeing repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs; after 3 red Rounds the Step is `failed` and the Team lead or the Manager decides. Review repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, [chapter 8](08-lifecycle.md)); findings still open then go to the Manager's Open Findings Decision.
+**The loops.** Each Step ends with an outcome, and HQ derives the next Step and counts the Rounds ([how a Step's outcome moves the run](12-states.md), D58):
+
+- **Refereeing** repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs. At the third red Round HQ marks the Step `failed`; the Team lead gets one retry cycle for the Task, then the Manager decides.
+- **Review** repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, [chapter 8](08-lifecycle.md)); findings still open then go to the Manager's Open Findings Decision.
+- **Examinations reject by naming the Step to rerun** (Task Cutting, Contract Writing, Review Fixes); the same Round limit applies, and each rejection counts toward the stuck rule.
+- **A red Full Verification** creates a Review Fixes instance with CI's failures as its findings, then Full Verification runs again, within the same limit.
 
 About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead of about 33.
 

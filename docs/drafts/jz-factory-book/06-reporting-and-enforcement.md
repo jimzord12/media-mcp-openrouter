@@ -2,7 +2,7 @@
 chapter: 6
 title: Reporting and enforcement
 status: agreed
-decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48, D53]
+decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48, D53, D58]
 updated: 2026-12-10
 ---
 
@@ -20,7 +20,7 @@ Four layers, from soft to hard:
 
 | # | Layer | How | Works on |
 |---|---|---|---|
-| 1 | **Need** | `jzf step start` returns the Step's brief; `jzf step finish` returns what comes next. An agent that skips them has no work | Any engine |
+| 1 | **Need** | `jzf step start` returns the Step's brief; `jzf step finish --outcome` returns what comes next, which HQ derives from the Playbook ([chapter 12](12-states.md), D58). An agent that skips them has no work | Any engine |
 | 2 | **One commit path** (D5, D32) | `jzf step finish` writes the work record and commits in the container, then asks HQ, which pushes through the Git keeper. **No agent container holds a push credential**, so no other path reaches GitHub; Git hooks refuse other commits on factory branches | Any engine |
 | 3 | **Engine gate** | A Claude Code Stop hook will not let the agent end its turn while its Step is open, and names the command to run, with a retry cap | Claude Code; Codex to be checked |
 | 4 | **Watchdog** | HQ sees in Herdr that a pane went idle with no `finish`, prompts that agent once, then marks it red in the Web App | Any engine |
