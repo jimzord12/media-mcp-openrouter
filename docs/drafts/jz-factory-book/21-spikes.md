@@ -72,7 +72,7 @@ Spikes are grouped by the slice that runs them, so each slice's list is in one p
 |---|---|---|---|---|
 | S10 | **A GitHub App's client ID and secret serve Better Auth's "Sign in with GitHub"**. Test: The walking skeleton signs in | Sign-in works with the App's credentials | A separate OAuth app | Finish Line ([chapter 10](10-golden-path.md)) |
 | S11 | **Typst compiles inside a Vercel Function** *(slice 9)*. Test: The walking skeleton renders one CV | It fits the function's size and time limits | Render on a separate small service | CVgen Studio (chapter 10) |
-| S12 | **OpenRouter's free-model limits are enough for the apps' tests**. Test: A day of the test suite | No limit hit | A paid test key with a hard cap | The products' AI features |
+| S12 | **If the testing design session keeps real LLM calls in tests ([chapter 7](07-open-questions.md#next-the-testing-design-session)): OpenRouter's free-model limits are enough for them**. They run only on CI, with a capped test key, never in a container. Test: A day of the test suite | No limit hit | A paid test key with a hard cap | The products' AI features |
 
 Products have their own spikes too: the **walking skeleton** (chapter 10) proves each app's riskiest parts first. This chapter links to it; it does not copy it.
 

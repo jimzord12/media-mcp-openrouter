@@ -21,13 +21,14 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 |---|---|---|
 | Agent Step, Machine Step | A Step an agent does with a context pack; a Step `jzf` or HQ does deterministically (checks, merge, cleanup, records) | 🏭 |
 | Approved Spec, Milestone Map (kept) | Planning's outputs: the spec the Manager approved, and the Milestones in order with the spec sections each delivers | 🏭 |
-| Fix Milestone | A Milestone the Manager opens in the same batch when a Release fails, or in the current or next batch from an owner fix request (D56); after a failed Release, the Release then runs again (roll forward) | 🏭 |
+| Fix Milestone | A Milestone the Manager opens in the batch when its Release fails, or from an owner fix request in the latest released batch (D56); the Release then runs again (roll forward) | 🏭 |
 | Milestone (kept) | A slice of a Release Batch with one branch and one pull request, owned by a Team lead | 🏭 |
 | Phase | One of the four big parts of a project's flow: Discovery, Planning, Delivery, Release ([chapter 11](11-phases.md)) | 🏭 |
 | Release Batch (kept) | The part of the Approved Spec taken to a live version together. A Manager is started with each; the first at Brief approval, with Planning | 🏭 |
 | Round | One pass of a repeating Stage or Step, such as a Review Round or a Refereeing Round | 🏭 |
 | Stage | A part of a Phase, made of Steps ([chapters 15](15-delivery-flow.md) and [16](16-other-phases-flow.md)) | 🏭 |
 | Step (kept) | The smallest unit of the flow, and the factory's tick: each finished Step is one commit and push | 🏭 |
+| Step instance | One run of a Step: its name, where it sits (Phase, Stage, Milestone, Task) and its attempt number; a repeating Step makes a new instance each time | 🏭 |
 | Task (kept) | A piece of a Milestone that one Engineer finishes and proves alone | 🏭 |
 | Task rules | The limits a Task cut must meet: how many Tasks, the criteria per Task, a proof named for each criterion | 🏭 |
 | Task Way (kept) | How a Task is built. Version 1 has one: Contract First (the contract first, then tests and code written against it) | 🏭 |
@@ -74,14 +75,16 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Interview Round | One topic of the Discovery interview, committed when it ends, so a long interview can stop and resume | 🏭 |
 | Measurement record | The work record the Release Report commits per batch: calendar time, allowance, cost, every owner touch and how long it took | 🏭 |
 | Next Batch Step | The Release's last Step: it runs `jzf next`, which starts the next planned batch's Manager | 🏭 |
-| Open Findings Decision | The Manager's call when a Milestone's review reaches its Round limit with findings still open | 🏭 |
+| Open Findings Decision | The deciding role's call when a review or examination loop reaches its Round limit with findings still open: the Interviewer for the Brief Review, the Architect for its own reviews (examined by the Manager), the Manager in Delivery and for Planning's examinations ([chapter 12](12-states.md#how-a-step-moves-on-d58)) | 🏭 |
 | Outcome | How a Step ended, named in `jzf step finish --outcome` (for example `green`, `red-tester`, `approve`, `reject <step>`); HQ derives the next Step from it ([chapter 12](12-states.md)) | 🏭 |
 | Owner Setup List | Everything only the owner can do (accounts, CLIs, logins, payment), gathered up front and verified | 🏭 |
+| Plan Merge | Planning's last Step: the Manager's `jzf pr merge` of `plan` into `main`, one of the two ways `main` moves (D53) | 🏭 |
 | Pre-launch Check | The Manager's Release Step before the deploy: environment variables and secrets present by name, migrations, provider settings | 🏭 |
-| Project finished | The state HQ sets when Next Batch finds no planned batch: the control container stops, its login slot is freed, and another project may start ([chapter 16](16-other-phases-flow.md#when-the-project-is-finished)) | 🏭 |
 | Product Brief | One page the owner approves at the end of the first sitting: who it is for, the features, what is out, the first release | 🏭 |
+| Project finished | The state HQ sets when Next Batch finds no planned batch: the control container stops, its login slot is freed, and another project may start ([chapter 16](16-other-phases-flow.md#when-the-project-is-finished)) | 🏭 |
 | Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the owner can change it later | 🏭 |
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail | 🏭 |
+| Records | The machine Step at a Milestone's Close: HQ writes the Milestone report and results from its events, and the Git keeper commits them onto `batch/<name>` (D59) | 🏭 |
 | Refereeing | The Build Step where the Referee joins a Task's code and tests and runs them, Round by Round until green | 🏭 |
 | Reflect | (After version 1.) A Phase before Release that compares the owner's wish, the plan and what was built, with fresh eyes | 🏭 |
 | Resume pack | What `jzf status --mine` returns to a standing role after a restart: its open work, built from the work records, the context bank and the decision log | 🏭 |
@@ -138,15 +141,15 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Silent | A health flag: Herdr shows the agent idle, but its Step never ran `jzf step finish` ([chapter 12](12-states.md)) | 🏭 |
 | Slow | A health flag: a Step running far past its usual time ([chapter 12](12-states.md)) | 🏭 |
 | Stop hook | A Claude Code hook that runs when an agent tries to end its turn; the factory's will not let it end while its Step is open | 🏭 |
-| Stuck | `waiting: owner (stuck)`: a run that stalls with no Step waiting on the owner (starts refused for a host reason, the failure ladder bouncing, a Release failing twice, nothing finished for hours); one Pushover with HQ's summary. Not the same as a slow Step | 🏭 |
+| Stuck | `waiting: owner (stuck)`: a run that stalls with no Step waiting on the owner (starts refused for a host reason, the same Task failing its Refereeing loop three times, a Release failing twice, nothing finished for hours); one Pushover with HQ's summary. Not the same as a slow Step | 🏭 |
 | Tailnet | The owner's private Tailscale network: the Pi and the owner's devices | 🏭 |
 | Tailscale | The private network through which the owner's phone reaches the Web App | 🏭 |
 | Tailscale Serve | Tailscale's way of publishing HQ on the tailnet with HTTPS, adding the caller's identity header | 🏭 |
 | Watchdog | HQ's check for silent or slow agents: it prompts once, then marks the agent red ([chapter 6](06-reporting-and-enforcement.md)) | 🏭 |
 | Work record | An event about what the work produced (a Step started or finished, with its tokens and cost; a verdict, a decision, a finding), committed with the Step's work in the product's repository | 🏭 |
 | Worker container | A Docker container on the Pi, from the pinned worker image, with its own Herdr, clone, login slot and mailbox. Two kinds: one 🧠 control container per project (Interviewer, Architect, Manager) and one 🔨 work container per Milestone (Team lead and Engineers) | 🏭 |
-| Worktree per Tab | Each Herdr Tab works in its own git worktree for its branch, so agents in one container never commit each other's files (D59) | 🏭 |
 | Worker image | The one pinned Docker image every worker container starts from: Herdr, Claude Code, Node, pnpm, Git and the factory package | 🏭 |
+| Worktree per Tab | Each Herdr Tab works in its own git worktree for its branch, so agents in one container never commit each other's files (D59) | 🏭 |
 | Workspace, Tab, Pane | Herdr's three levels. Inside a worker container, a Tab per Phase, Release Batch (the Manager's) or Milestone, and one Pane per agent | 🏭 |
 
 ## The Web App and notifications
@@ -155,7 +158,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 |---|---|---|
 | Card Group | A few Review-stack cards under one header, splitting one big decision so it reads as one subject | 🏭 |
 | Needs you | The Web App's view of everything waiting on the owner: Blockers, Product Questions answered by default, setup items, Before you go, the Review stack | 🏭 |
-| Owner fix request | The owner's **Something's wrong** (or **Looks good**) on Needs you or the It's-live Pushover. The Manager turns it into a fix Milestone, or a Blocker if it changes the product; after the walking skeleton, the next batch waits up to 24 hours for it (D56, [chapter 16](16-other-phases-flow.md)) | 🏭 |
+| Owner fix request | The owner's **Something's wrong** on Needs you or the It's-live Pushover. The Manager turns it into a fix Milestone, or a Blocker if it changes the product; after the walking skeleton, the next batch waits up to 24 hours for it (D56, [chapter 16](16-other-phases-flow.md)) | 🏭 |
 | Pulse | The Web App's first view: the run's state in one word and colour, the current Phase, progress per batch, cost, and the Since you last looked card | 🏭 |
 | Pushover | The notification service that tells the owner when they are needed, or a release is live | 🏭 |
 | Review stack | Swipe cards in Needs you for what the owner should see but need not answer now: friction recommendations and hard-to-undo Manager decisions; right accepts, left rejects; a tap opens details | 🏭 |

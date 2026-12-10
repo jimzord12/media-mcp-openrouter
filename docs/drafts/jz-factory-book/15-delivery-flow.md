@@ -63,11 +63,11 @@ flowchart LR
 - CI runs the commit's own test configs and scripts, so Full Verification also lists every change the Milestone made to them, every `.skip` or `.only` added, and every new or changed dependency. The Reviewer and the Examination must address each line.
 - When CI's spending limit is reached, the Step waits on the owner ([chapter 12](12-states.md)).
 
-**The loops.** Each Step ends with an outcome, and HQ derives the next Step and counts the Rounds ([how a Step's outcome moves the run](12-states.md), D58):
+**The loops.** Each Step ends with an outcome, and HQ derives the next Step and counts the Rounds ([how a Step moves on](12-states.md#how-a-step-moves-on-d58), D58):
 
-- **Refereeing** repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs. At the third red Round HQ marks the Step `failed`; the Team lead gets one retry cycle for the Task, then the Manager decides.
+- **Refereeing** repeats: when it is red, the side it names fixes (the Implementer the code, the Tester the tests), and a new Refereeing Round runs. At the third red Round HQ marks the Step `failed`. The Task's first loop failure: the Team lead gets one retry cycle. Its second: the Manager decides. Its third, or the Manager's attempt failing again: the run is stuck ([the ladder](12-states.md#when-a-step-fails)).
 - **Review** repeats until a Round has no Required finding, up to the Round limit the Rigor answer set (1, 2 or 3, [chapter 8](08-lifecycle.md)); findings still open then go to the Manager's Open Findings Decision.
-- **Examinations reject by naming the Step to rerun** (Task Cutting, Contract Writing, Review Fixes); the same Round limit applies, and each rejection counts toward the stuck rule.
+- **Examinations reject by naming the Step to rerun** (Task Cutting, Contract Writing, Review Fixes); the same Round limit applies. Examination rejections count only toward that limit, not toward the stuck rule.
 - **A red Full Verification** creates a Review Fixes instance with CI's failures as its findings, then Full Verification runs again, within the same limit.
 
 About 13 Steps per Milestone (2 per extra Review Round) plus 5 per Task, instead of about 33.

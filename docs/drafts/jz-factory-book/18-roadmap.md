@@ -118,7 +118,7 @@ Ways to shorten it:
 - Builds:
   - HQ prompting a pane on an event; restoring standing roles after a reboot;
   - the wake after a usage limit (D17); `waiting: owner` with Pushover;
-  - the failure ladder with its bounce cap; stuck-run alerts (about 1 day);
+  - the failure ladder with its escalation order (Team lead, Manager, then stuck); stuck-run alerts (about 1 day);
   - the owner's controls: pause, resume, a quiet schedule and abandon (D50, about 1 to 2 days);
   - token-expiry warnings and `jzf away` (half a day); the dead-man check (an hour); `jzf upgrade` (D52, about 1 day).
 - Also builds: escalation to the Manager; event prompts queued during a usage limit; resume prompting the panes whose starts were refused; a rerun resetting its worktree.
