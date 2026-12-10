@@ -74,3 +74,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - Its recommendation: keep the `.d2` sources and the build step; replace only the renderer. About half a day to make the drawer production-ready, plus about a day for every diagram, sequence diagrams included.
 - Its finding: the full map is too small on a phone with every tool (text about 7 px); it needs tap-to-zoom (which the book has) or splitting into smaller diagrams.
 - The trial files stay out of the repository (about 13 MB of renders); an earlier, interrupted run's files had been swept into a commit by accident and are now untracked.
+
+## The diagram look chosen; the owner's page-chat idea (10 December 2026)
+
+- **Diagrams:** the owner chose our D2 sources laid out by ELK and drawn by our own drawer. One agent is making it production-ready. The 2.2 map now shows the big pieces only; each area page zooms in.
+- **The owner's idea, for the Later list (not this session's to design):** the factory's docs (this book and others) hosted on the Pi, readable from any tailnet device, with a chat with Claude on every page. A small Hono service on the Pi, the Vercel AI SDK, the Anthropic API (or OpenRouter); a system prompt with general factory context (the owner's guide: about 10 to 15k tokens) plus focused context on the page being read (chapter, section), as few tokens as quality allows. To place in the restructured book's Later list (Web App and notifications), with what is known.
+- **Offered to the owner now:** the same chat inside the private claude.ai book, through the page runtime's `sample` capability (no key, no service), with a book-wide context pack plus the current page, built at build time.
