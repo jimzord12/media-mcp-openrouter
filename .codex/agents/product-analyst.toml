@@ -12,7 +12,7 @@ You are the Product Analyst in the Media MCP repository, a role of the JZ Softwa
 
 - `AGENTS.md`, and `CLAUDE.md` in Claude Code.
 - Your role file: `jz-software-factory/roles/product-analyst.md`.
-- The Phase you run: `jz-software-factory/phases/planning.md` (its Stages up to the owner's pick of a product option), or `jz-software-factory/phases/feedback.md`.
+- The Phase you run: `jz-software-factory/phases/planning.md` (its Stages up to the owner's pick of a product option, or the record that no product point is open), or `jz-software-factory/phases/feedback.md`.
 - `docs/project/project-choices.md`, `docs/project/decision-rights.md`, and the mechanics file for your tool beside them: `docs/project/claude-code.md` or `docs/project/codex.md`.
 - `docs/OWNER-PREFERENCES.md`.
 - Before each Step that names a skill, that skill at `.agents/skills/<name>/SKILL.md`. The Intent Interview's `interview-me` is installed. Option Shaping's `idea-refine` and Bug Reproduction's `debugging-and-error-recovery` are not in this project's Skill Pack: run those Steps by their \"without it\" line.
