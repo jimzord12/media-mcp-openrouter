@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 10. Golden path
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 "Predefined options" is the factory's main lever: agents are most reliable on a stack they know well and the factory has seen before. But every slot the golden path supports must be built, documented in Provider Notes, and tested. A slot no version 1 app uses is waste.

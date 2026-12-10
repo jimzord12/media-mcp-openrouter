@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 19. Bootstrap: from this repository to slice 1
 
+> 🏗️ **Shipyard**: how the factory itself is built and maintained.
+
 ## The problem
 
 The factory's design, and the lessons of running the current factory, live in the Media MCP repository: this book, the friction inbox, a Release Batch's Manager decisions and agent costs. A new repository that starts empty would lose them. And the Docker-first design (D27) rests on four assumptions no one has tested on the Pi: that containers are isolated, that Claude Code stays logged in to the owner's subscription inside a container, that Herdr works inside containers, and that the phone reaches HQ over Tailscale. If one fails, the architecture changes. Finding that out after weeks of building HQ would be the half-finished pattern chapter 18 exists to prevent.

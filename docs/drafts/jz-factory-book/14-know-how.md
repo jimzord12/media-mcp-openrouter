@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 14. Know-how: Playbook, skills, golden-path guides
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 An agent does good work only with the right know-how in its context, and not much else. The first factory relied on each engine finding its instructions and skills by itself (`.claude/skills/`, `.agents/skills/`, agent profiles), which differs between Claude Code and Codex and broke in cloud sessions (profiles with the wrong shell, skills missing). With swappable engines (chapter 4), the factory cannot depend on how each engine discovers things.

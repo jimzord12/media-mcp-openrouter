@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 15. Delivery's Stages and Steps
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The first factory's Milestone Flow has 8 Stages and about 33 Steps. With the Step as the tick (chapter 5), every Step is a commit, an agent start and a brief. Many Steps only pass work between roles (Reviewer Briefing, Result Recording), or do something a program does better (Cleanup Verification, Evaluation Case Recording, which "starts no agent and runs nothing again").

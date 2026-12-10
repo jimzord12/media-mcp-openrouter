@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 16. Stages and Steps of Discovery, Planning, Release and Feedback
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 Delivery was slimmed in chapter 15. The other Phases need the same pass, with the same rules: keep every Step that catches a defect; make mechanical Steps machine Steps; fold handovers into context packs; record every check's findings (D21). And one more rule for version 1, the owner's: a check is not skipped to save tokens; the findings records will show later which checks pay.
@@ -20,7 +22,7 @@ Delivery was slimmed in chapter 15. The other Phases need the same pass, with th
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Docker, the worker image, HQ running, Doppler reachable) → 👤 Init Questions (`jzf init`: the six of chapter 8) → ⚙️ Repository from the project template, then the project container; 👤 the owner logs the engine in inside the container | A machine that cannot run the factory |
+| **Init** *(its events go into the repository's first commit, since the repository does not exist before)* | ⚙️ Environment Check (Node, pnpm, Git, `gh`, Docker, the worker image, HQ running, Doppler reachable) → 👤 Init Questions (`jzf init`: the six of chapter 8) → ⚙️ Repository from the project template, then the control container; 👤 the owner logs the engine in inside the container | A machine that cannot run the factory |
 | **Interview** | 🧑👤 Interview Round, repeated (one topic per Round, with web research and the completeness loop; each Round commits its notes) → ⚙️ Readiness Check (every item of the Spec Readiness checklist answered) | Gaps in what the user wants; features the idea needs but nobody named |
 | **Brief** | 🧑 Product Brief Writing → 🧑 Brief Review (a fresh Reviewer the Interviewer starts), run while the Interviewer drafts the Owner Setup List from the draft brief, so it adds no waiting → 🧑 Brief Fixes (Interviewer) → 👤 Brief Approval | A brief that misreads the interview |
 | **Setup** | 🧑 Owner Setup List, finished from the approved brief, the golden path and the Provider Notes (it says whether to expect a second sitting) → 👤 the user does it → ⚙️ Setup Verify (`jzf setup verify`) | A missing account, login or secret, found now instead of mid-run |
@@ -36,7 +38,9 @@ Interview Rounds make a long sitting safe: a crash loses one topic, and the user
 
 In version 1 Planning runs once per project; new work after a release (Feedback) is on the Later list.
 
-### Release (Team lead running the Release; Manager)
+### Release (the Manager, with HQ and CI; D44)
+
+The Release has no Team lead and no work container: its two agent Steps (Pre-launch Check, Log Watch) are the Manager's, in the control container; HQ runs the machine Steps, and the Smoke Proof Walk runs on CI.
 
 | Stage | Steps | Catches |
 |---|---|---|

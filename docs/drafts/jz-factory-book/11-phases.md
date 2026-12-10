@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 11. Phases
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The first factory has 5 Phases, about 20 Stages and about 85 Steps, and names the owner at many of them: picking a batch, the Intent Interview, Product Option Choice, every Stack Choice, the Assumptions Check, Spec Sign-off, Milestone Map Sign-off, each Triage Card, each deploy. The new lifecycle (chapter 8) puts the user's attention into a first sitting, a short second sitting during the walking skeleton, and rare Blocker Decisions. The Phases must fit that, and the tick is a Step, so every Step must earn its place.
@@ -63,7 +65,7 @@ flowchart LR
 - **Triage:** the Manager reads each report, checks it, merges duplicates, and searches the factory's open issues first (a match gets a comment, not a new issue).
 - **Recommend, the owner swipes (D43):** the Manager turns each report it keeps into a card in the Web App's Review stack (chapter 17), with its recommendation. A swipe right makes HQ file the issue; a swipe left drops it with a reason. Nothing is filed without the owner's swipe. Until then, cards wait; nothing in a product run waits for them.
 - **Nothing private leaves the product:** an issue describes the factory's problem in general terms, with no product code, names, data or secrets. The product repository is private; the factory's may not be.
-- **How the factory itself is built:** not with the factory. Its repository is worked on the traditional way, with structure (D36): the owner with Claude Code, Backlog.md Milestones and Tasks, Agent Skills, and the owner's own delivery system (the Pirates protocol: a long-lived First Mate renewed by succession, Captains for bigger pieces of work called Programs). That avoids the factory repairing itself with itself.
+- **How the factory itself is built (🏗️ the Shipyard, D46):** not with the factory. Its repository is worked on the traditional way, with structure (D36): the owner with Claude Code, Backlog.md Milestones and Tasks, Agent Skills, and the owner's own delivery system (the Pirates protocol: a long-lived First Mate renewed by succession, Captains for bigger pieces of work called Programs). That avoids the factory repairing itself with itself.
 
 ## Why this and not something else
 

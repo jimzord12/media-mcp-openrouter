@@ -14,6 +14,10 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 
 ## How to read it
 
+**Two worlds (D46).** 🏭 **The Factory Floor**: how the factory builds and maintains projects (HQ, the Phases, the Company Protocol of roles). 🏗️ **The Shipyard**: how the factory itself is built and maintained (the Pirates protocol, the roadmap, the bootstrap, the spikes). Every chapter says on its first line which world it belongs to.
+
+### Part I: 🏭 The Factory Floor
+
 | Chapter | Answers | Status |
 |---|---|---|
 | [1. Vision](01-vision.md) | What are we building, for whom, and what is the trade? | Agreed |
@@ -33,9 +37,20 @@ Started on 8 December 2026 in the Machinery design session. Not a rule: nothing 
 | [15. Delivery's Stages and Steps](15-delivery-flow.md) | What happens inside one Milestone, Step by Step? | Agreed |
 | [16. Stages and Steps of Discovery, Planning, Release and Feedback](16-other-phases-flow.md) | What happens in Discovery, Planning, Release and Feedback, Step by Step? | Agreed |
 | [17. The Web App](17-web-app.md) | What does the user see, and how do they reach it? | Agreed |
+| [20. The Pi infrastructure](20-pi-infrastructure.md) | Where does everything run, and what keeps unattended agents in their box? | Draft |
+
+### Part II: 🏗️ The Shipyard
+
+| Chapter | Answers | Status |
+|---|---|---|
 | [18. Build roadmap](18-roadmap.md) | In what order is version 1 built, so that every step is usable? | Agreed |
 | [19. Bootstrap](19-bootstrap.md) | How do we get from this repository to slice 1, and what does the tracer bullet prove? | Draft |
-| [20. The Pi infrastructure](20-pi-infrastructure.md) | Where does everything run, and what keeps unattended agents in their box? | Draft |
+| [21. Spikes](21-spikes.md) | What is still assumed, what does each assumption hold up, and what if it fails? | Draft |
+
+### For both
+
+| Chapter | Answers | Status |
+|---|---|---|
 | [Decisions](decisions.md) | Every decision, in one table | Living |
 | [Glossary](glossary.md) | Every term, defined once | Living |
 

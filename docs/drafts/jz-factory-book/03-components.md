@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 3. Components
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The first version of the factory was only instructions that agents read. It had no state anyone could query, no live view, and no reliable record of what happened. The parts need clear jobs and clear lines between them.
@@ -21,10 +23,9 @@ flowchart TB
     Web <-->|WebSocket| HQ
     subgraph Pi["The Pi 5 (always on)"]
       HQ["Factory HQ (host, trusted, not AI): state, guards, API, Docker control"]
-      HQ -->|starts, stops, docker exec herdr| C0["Project container <project>-plan (Herdr: Interviewer, Architect)"]
-      HQ -->|starts, stops, docker exec herdr| C1["Container: Release Batch (Herdr: Manager)"]
-      HQ -->|starts, stops, docker exec herdr| C2["Container: Milestone M1 (Herdr: Team lead, Engineers)"]
-      C1 -->|jzf via /exchange mailbox| HQ
+      HQ -->|starts, stops, docker exec herdr| C0["🧠 Control container (Herdr: Interviewer, Architect, Manager)"]
+      HQ -->|starts, stops, docker exec herdr| C2["🔨 Work container: Milestone M1 (Herdr: Team lead, Engineers)"]
+      C0 -->|jzf via /exchange mailbox| HQ
       C2 -->|jzf via /exchange mailbox| HQ
       HQ -->|per Step, per sync| Push["Git keeper (trusted container): mirrors + GitHub tokens"]
       HQ --> DB[("SQLite: runtime state")]
@@ -38,7 +39,7 @@ flowchart TB
 | 1 | Software Product | Its own Git repository | The product's code, plus a `.factory/` folder: the project's choices, the engine config, the work records |
 | 2 | Factory package (npm) | On the Pi, and in the worker image | The **Playbook** (roles, flow, predefined options, prompts), the project template, the `jzf` CLI, Factory HQ, the Web App |
 | 3 | Factory HQ | A trusted service on the Pi's host (systemd), never in a container | The factory's state, transitions and data; guards; the live event stream; serves the Web App; **the only part that controls Docker**: it starts and stops containers and agents when an agent asks and the rules allow (D27); keeps runtime events (D30); moves code through the Git keeper (D32, D38) |
-| 4 | Worker containers | On the Pi, from one pinned image | The project container (`<project>-plan`, for Discovery and Planning), one per Release Batch (the Manager), one per Milestone (the Team lead and its Engineers) and one for the Release. Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only (chapter 20) |
+| 4 | Worker containers | On the Pi, from one pinned image | Two kinds (D44): one 🧠 control container per project (`<project>-control`: the Interviewer, the Architect and each batch's Manager, who also runs the Release; they never run product code), and one 🔨 work container per Milestone (the Team lead and its Engineers, who install packages and run the code). Each has its own Herdr server, its own clone of the repository and its own `/exchange` folder; non-root, no Docker socket, internet only (chapter 20) |
 | 5 | Harness | Herdr + Claude Code inside each worker container (Codex after version 1) | Running and keeping agent sessions alive; reporting each agent's state |
 | 6 | Git keeper | A long-running trusted container on the Pi | Each product's mirror; cloning into new containers, fetching for `jzf sync`, pushing a finished Step's exact commit, with tokens no agent can read (D32, D38, D40) |
 | 7 | Web App | Served by HQ, opened in any browser over Tailscale | Showing everything at a glance, live |
@@ -55,7 +56,7 @@ How they talk:
 
 **How a waiting agent learns something happened (D37).** The Manager sits in its own container while a Milestone builds for hours, and an agent cannot hold a command open that long. So an agent that must wait for an event (Task Cutting done, a pull request ready for Examination, a Blocker answered, a Milestone merged) runs `jzf wait --for <event>`, which registers its interest with HQ and returns at once, and ends its turn. When that event is recorded, HQ prompts the agent's pane with it through Herdr, as it does after a usage limit (D17). HQ prompts an agent that exists; it decides nothing.
 
-**After a reboot or a kill, HQ restores the standing roles (D37).** HQ recreates every container whose project, Release Batch, Milestone or Release is open, and restarts the roles that stand between Steps (the Manager, a Team lead, the Interviewer or the Architect while their Phase is open) with one fixed prompt: run `jzf status --mine`. That returns the role's resume pack, built from the work records, the Context Bank and the decision log. Like the wake after a usage limit, this is a clock-like restore, not a decision.
+**After a reboot or a kill, HQ restores the standing roles (D37).** HQ recreates the control container of every project with an open Phase and the work container of every open Milestone, and restarts the roles that stand between Steps (the Manager, a Team lead, the Interviewer or the Architect while their Phase is open) with one fixed prompt: run `jzf status --mine`. That returns the role's resume pack, built from the work records, the Context Bank and the decision log. Like the wake after a usage limit, this is a clock-like restore, not a decision.
 
 ## Why this and not something else
 

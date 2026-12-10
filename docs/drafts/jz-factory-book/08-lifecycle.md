@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 8. Lifecycle, from init to a deployed app
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The promise is "product decisions only". In the first factory the owner was asked many times across two days: a Batch Size Check, a Stack Choice, 17 assumptions, eight Spec Review Rounds' worth of waiting, and each deploy. Most of those were small. The lifecycle has to gather everything that needs the user into the first sitting, and let the rest run unattended.
@@ -55,7 +57,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 
 | Phase and part | Who | What happens | Produces |
 |---|---|---|---|
-| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the project container (`<project>-plan`), where the owner logs Claude Code in once (gate G4) | `.factory/project.yaml` |
+| Discovery: Init | `jzf init`, the user | Checks Node, pnpm, Git, GitHub CLI, Docker, the pinned worker image, that HQ is running and that HQ can reach Doppler (from slice 3; Codex after version 1). Asks the six Init Questions above. Creates the private repository from the project template, then asks HQ for the control container (`<project>-control`), where the owner logs Claude Code in once (gate G4) | `.factory/project.yaml` |
 | Discovery: Survey | An agent | After version 1, brownfield only: reads the existing code and maps it to the golden path | A short codebase survey |
 | Discovery: Interview | The Interviewer, with the user | About 15 questions, more for larger ambitions. Fills a **Spec Readiness checklist**. The agent **researches on the web** as it goes, to check that requirements and assumptions make sense and that the services and concepts fit together. The **completeness loop** runs here: the agent proposes the features the idea needs and "what else must be true" (for example: account deletion, rate limits, what happens to a job after a restart), and the user accepts or rejects them in groups | Answers, accepted features |
 | Discovery: Product Brief | The Interviewer, the user | One page: who it is for, the features, what is out, the first release. **The user's yes** (D6) | `product-brief.md` |
@@ -65,7 +67,7 @@ The Phases are those of chapter 11; their Stages and Steps are in chapters 15 an
 | Release | A Team lead, the Manager | Deploys to the target set up in Discovery, runs the smoke checks | A live version |
 | Demo | The user | Comments after the demo are kept as notes the owner reads; version 1 has no Feedback Phase (cut in review Round 3) | Notes |
 
-**The first sitting runs on the Pi, over SSH.** The owner, on a laptop or on the phone's terminal app, runs `jzf init` and is then attached to the project container's Herdr (`docker exec … herdr`), where the Interviewer runs the interview and the owner approves the brief. HQ starts no agent on its own initiative: it executes what `jzf` asks (D27). Holding the sitting in a Claude Code cloud session from the phone (D23) moved to Later on 9 December 2026 (review R3-04): it needed a second, detached mode of `jzf` and a hand-over to the Pi; the two version 1 apps already exist as ideas, so their sittings are short.
+**The first sitting runs on the Pi, over SSH.** The owner, on a laptop or on the phone's terminal app, runs `jzf init` and is then attached to the control container's Herdr (`docker exec … herdr`), where the Interviewer runs the interview and the owner approves the brief. HQ starts no agent on its own initiative: it executes what `jzf` asks (D27). Holding the sitting in a Claude Code cloud session from the phone (D23) moved to Later on 9 December 2026 (review R3-04): it needed a second, detached mode of `jzf` and a hand-over to the Pi; the two version 1 apps already exist as ideas, so their sittings are short.
 
 **Planning does not wait for the setup.** The Architect starts when the brief is approved, while the user works through the Owner Setup List; Delivery starts only once `jzf setup verify` passes.
 

@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 2. Constraints
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 Without fixed constraints, every design question reopens every other one. These are decided from the start.

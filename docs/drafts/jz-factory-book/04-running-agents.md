@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 4. Running agents
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 Agents must be visible, swappable and restartable. Agents hidden inside other agents (sub-agents) cannot be seen by Herdr, cannot run on a different engine from their parent, and vanish from any live view.
@@ -18,25 +20,28 @@ Agents must be visible, swappable and restartable. Agents hidden inside other ag
 
 **Every agent is a Herdr pane inside a container** (D4, D27), never a sub-agent. The container is the physical boundary; inside it, Herdr's layout mirrors the factory:
 
-```
-Container "<project>-plan"    (created by jzf init)        Herdr: Workspace "project"
- ├─ Tab "discovery"   → Panes: Interviewer │ Reviewer
- └─ Tab "planning"    → Panes: Architect │ Reviewer
+Two kinds of container (D44):
 
-Container "<project>-<batch>" (one per Release Batch)      Herdr: Workspace "<batch>"
- └─ Tab "manager"     → Pane: the batch's Manager
-                        (the first batch is "<project>-batch-1" until Slicing names it)
-
-Container "<project>-<batch>-m1" (one per Milestone, and one for the Release)
- └─ Tab "M1 <name>"   → Panes: Team lead │ Implementer │ Tester │ Referee …
-                        (Tasks run one after another, in one worktree)
 ```
+🧠 Control container "<project>-control"   (created by jzf init; one per project)
+   The roles that read, plan and judge, and never run product code.
+   Herdr: Tab "discovery" → Interviewer │ Reviewer
+          Tab "planning"  → Architect │ Reviewer
+          Tab "<batch>"   → that batch's Manager (who also runs the Release)
+
+🔨 Work container "<project>-m<id>"         (one per Milestone, created on the Manager's request)
+   The roles that install packages and run the product's code and tests.
+   Herdr: Tab "M1 <name>" → Team lead │ Implementer │ Tester │ Referee …
+                            (Tasks run one after another, in one worktree)
+```
+
+At most two containers per project are alive at once, so two login slots are enough.
 
 Each container has its own Herdr server, its own clone of the repository, its own `/exchange` mailbox and its own provider login. Agents in one container share files, processes and credentials: they are one trust domain, so no deploy secret ever enters a container.
 
-**How an agent is started.** Every start goes through HQ (D27). The Manager runs `jzf start milestone M1`; HQ checks the rules, creates M1's container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
+**How an agent is started.** Every start goes through HQ (D27). The Manager, in the control container, runs `jzf start milestone M1`; HQ checks the rules, creates M1's work container from the pinned image, and starts the Team lead in it. The Team lead runs `jzf start engineer implementer --task 3`; HQ runs `herdr agent start` in that same container, so it counts every agent. The Team lead waits with `jzf wait` and reads the Engineer's report from a file the Engineer writes, not from the pane's text. The owner attaches to any container's Herdr with `docker exec -it <container> herdr`, for an interview or in an emergency.
 
-**Logins: a few slots, reused (D37).** Containers never share one writable login. The owner logs Claude Code in once into each of a few **login slots** (persistent volumes; about three in version 1, as many as the containers that may run at once), at Pi setup. HQ mounts a free slot into each container it creates and never mounts one slot into two live containers; admission counts free slots. If gate G4 shows that several slots cannot stay logged in, version 1 runs with one slot, used by one container at a time.
+**Logins: two slots per project (D37, D44).** Containers never share one writable login. The owner logs Claude Code in once into each of a few **login slots** (persistent volumes; two in version 1, one for the control container and one for the work container), at Pi setup. HQ mounts a free slot into each container it creates and never mounts one slot into two live containers; admission counts free slots. If gate G4 shows that several slots cannot stay logged in, version 1 runs with one slot, used by one container at a time.
 
 **Lifecycle.** Nothing stays up longer than it is needed, on a Pi with 8 GB:
 
@@ -44,9 +49,7 @@ Each container has its own Herdr server, its own clone of the repository, its ow
 |---|---|
 | An Engineer's agent | Its last Step's `jzf step finish`, or the Team lead's `jzf stop` |
 | A Milestone's container | Stopped after Merge and Cleanup; its workspace deleted once Records are pushed, after a short retention |
-| The Release's container | After Release Close |
-| A Release Batch's container | After Next Batch |
-| The project container (`<project>-plan`) | Stopped when Planning ends |
+| The control container (`<project>-control`) | Stays while the project has an open Phase; stopped when the last Release Batch closes |
 
 Each start and stop is a runtime event.
 

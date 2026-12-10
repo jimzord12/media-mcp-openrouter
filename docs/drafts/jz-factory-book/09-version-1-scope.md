@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 9. Version 1 scope
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The owner's own words, 8 December 2026: a habit of leaving projects half finished, and of putting too much into version 1. Each extra feature delays the first working run, and a project that never runs end to end never teaches us anything. The co-founder's job here is to say no, kindly and firmly.

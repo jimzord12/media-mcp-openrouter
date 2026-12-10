@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 12. States
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The Web App, the watchdog and a restart after a crash all need one answer to "where is the run, exactly?". The first factory had no states: only files and an agent's word. With the Step as the tick (chapter 5), the state of a run is the state of its Steps.

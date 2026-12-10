@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 20. The Pi infrastructure and its security
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 The full research, with its runbook, commands and sources, is the owner's [Pi infrastructure blueprint](sources/pi-infrastructure-blueprint-2026-12-09.md). This chapter keeps what the factory's design depends on.
 
 ## The problem
@@ -37,7 +39,7 @@ The factory runs unattended agents that install packages and run code from the i
 
 **Heavy work off the Pi.** The Pi runs Git, installs, lint, typecheck and small tests. Production builds, browser end-to-end tests and anything heavy run on GitHub Actions, asked for by HQ for an exact commit, with a hard spending limit.
 
-**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. SSH carries the first sitting (`jzf init`, `jzf resume`, attaching to the project container's Herdr for the interview) and repairs; everything else happens in the Web App and through Pushover.
+**Owner access.** Tailscale between the owner's devices and the Pi; nothing exposed to the internet, no router changes. SSH by key only, no root login. SSH carries the first sitting (`jzf init`, `jzf resume`, attaching to the control container's Herdr for the interview) and repairs; everything else happens in the Web App and through Pushover.
 
 **Updates.** Security patches install themselves, with no automatic reboot. Docker, Tailscale, the worker image, Claude Code and Herdr are pinned and upgraded on purpose; a Release Batch keeps the image it started with.
 

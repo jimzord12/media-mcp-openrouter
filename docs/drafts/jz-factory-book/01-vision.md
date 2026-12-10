@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 1. Vision
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 Building a real application with AI coding agents today still needs a senior developer's attention, for weeks. The agents write code fast, but a person has to choose the stack, plan the work, check every result, catch what was forgotten, and keep the whole thing on track. Attention, not tokens, is the scarce resource.

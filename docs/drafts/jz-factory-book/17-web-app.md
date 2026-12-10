@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 17. The Web App
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 The user is not at a monitor; they are walking, or doing something else. They need to know in seconds: is the run moving, does it need me, what did it cost, and is it on track. Version 1 has one rule from chapter 9: **one clear live board, no 3D yet**. The ultra-visual version (animations, diagrams, 3D) comes after the two apps, built on the same data.

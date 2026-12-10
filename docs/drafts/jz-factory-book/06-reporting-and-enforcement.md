@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 6. Reporting and enforcement
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 A live view and a reliable record need every agent to tell HQ when a Step starts and ends. An instruction to "report" is easy to forget, and an agent's word is a claim, not proof.
@@ -43,10 +45,10 @@ Four sources feed HQ, near real time:
 
 | Container | Commits on | Reaches the next level by |
 |---|---|---|
-| Project (`<project>-plan`) | `plan` | Planning's last Step: `jzf pr merge` into `main`; HQ then creates `batch/<name>` from `main` |
-| Release Batch | `batch/<name>` (the Manager's records) | Holds the merged Milestones |
+| Control, in Discovery and Planning | `plan` | Planning's last Step: `jzf pr merge` into `main`; HQ then creates `batch/<name>` from `main` |
+| Control, for a Release Batch | `batch/<name>` (the Manager's records) | Holds the merged Milestones |
 | Milestone | `m/<id>`, one Task after another in one worktree (D40) | Merge and Cleanup merges `m/<id>` into `batch/<name>` by pull request |
-| Release | `batch/<name>` | Merge and Tag merges it into `main` |
+| Control, in the Release | `batch/<name>` | Merge and Tag merges it into `main` |
 
 The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting: external (push)`; `jzf sync` and a rebase inside the container clear it.
 
@@ -56,7 +58,7 @@ The Git keeper pushes fast-forward only. A rejected push makes the Step `waiting
 |---|---|---|
 | `jzf step finish` | Every agent | Push through the Git keeper |
 | `jzf sync` | Every agent | The Git keeper fetches GitHub into the project's mirror |
-| `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
+| `jzf pr open`, `jzf pr merge` | Team lead (Evidence and Pull Request; Merge and Cleanup), the Manager in the Release (Merge and Tag) | Opens or merges the pull request, deletes merged branches |
 | `jzf ci run`, `jzf ci wait` | Full Verification, Release | Asks GitHub Actions for a run on an exact commit, reports its result |
 | `jzf deploy wait` | Release (Deploy, Log Watch) | Watches Vercel's deploy and logs, and reports the result |
 | `jzf secret check <name>` | Setup Verify, Pre-launch Check | Looks a product secret up in Vercel's API by name, never by value |

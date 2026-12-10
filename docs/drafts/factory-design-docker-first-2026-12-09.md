@@ -224,3 +224,18 @@ Each Round is a new Reviewer with no memory of this session, with a different le
 
 - **Idea:** the Story (S8) told as short motion-graphics videos, built from a small kit Claude can drive, so every explanation looks and moves the same way.
 - **Session's view:** a strong fit for the comprehension goal, and more tokens per explanation; it belongs to the separate Story design session, after Media MCP, starting with web research. The session gave the owner a research prompt.
+
+### Two kinds of container; the Manager runs the Release (review R3-07; book D44, 10 December 2026)
+
+- **The owner's path:** could not picture it; asked whether it changes the company protocol (no: it is the Factory Floor's boxes, not the Shipyard's way of working); a before/after diagram and a day-by-day flow made it click. The owner then noticed that a Release Team lead has nobody to lead.
+- **Chosen:** A for both. One 🧠 control container per project (Interviewer, Architect, Manager: read, plan, judge, never run product code) and one 🔨 work container per Milestone (Team lead, Engineers). The Manager runs the Release from the control container; HQ runs its machine Steps; the smoke test runs on CI. At most two login slots.
+- **Clarified:** the Manager and Team lead do not drive Herdr themselves; they ask HQ through `jzf`, and HQ drives Herdr in the box.
+
+### Spikes get a register (book D45) and the two worlds get names (book D46)
+
+- **Spikes:** chapter 21, one row per unknown only the real machine can answer: what it holds up, the test, pass criterion, the fallback, the slice, the status. Chapter 7's "facts to verify" moved there. Products keep the walking skeleton. (The owner raised it; option A taken as the session's recommendation once R3-02 became a spike, and not objected to.)
+- **Two worlds, chosen A by the owner:** 🏭 the Factory Floor (how the factory builds projects; its roles named the **Company Protocol**) and 🏗️ the Shipyard (how the factory itself is built; the **Pirates protocol**). Two Parts in the README, a banner on every chapter, a World column in the glossary. The owner: "by changing the names now everything is clear".
+
+### Motion-graphics research prompt
+
+- The owner's content aims (live-feeling architecture diagrams, flows, pipelines, code snippets) and seven repositories to inspect are in [story-motion-graphics-research-prompt.md](story-motion-graphics-research-prompt.md). The owner's private source list is not in the repository.

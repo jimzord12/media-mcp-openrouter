@@ -8,6 +8,8 @@ updated: 2026-12-09
 
 # 5. State and durability
 
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
 ## The problem
 
 A long run on a small machine will meet reboots, crashes, usage-limit pauses, and one day a dead machine. On a Raspberry Pi the part most likely to die is the microSD card it boots from. The factory must lose as little as possible and resume by itself. It also has two very different kinds of facts to keep: what the work produced, and what the machine is doing right now. One store cannot serve both well.
