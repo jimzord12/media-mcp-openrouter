@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-09T20:55:11Z'
-updated_date: '2026-12-09T21:35:49Z'
+updated_date: '2026-12-10T20:37:42Z'
 labels:
   - machinery-improvement-order
 dependencies: []
@@ -22,5 +22,5 @@ Friction Report: [docs/machinery-friction-inbox/2026-12-09-setup-script-leaves-n
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Done by TASK-50 (PR #84): setup script replaced on the owner's approval; Proven by Observation; Friction Report Watching.
+Done again by Repair Milestone 3 of the second Pit Stop (TASK-52.3, PR #88): the setup script links Node 26 into /root/.local/bin. Proven by Observation; its Friction Report is Watching until the next fresh session's node --version.
 <!-- SECTION:NOTES:END -->

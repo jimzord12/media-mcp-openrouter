@@ -12,6 +12,7 @@ What this project chooses within the JZ Software Factory.
 | Project Backlog | Backlog.md, with its entries in `backlog/`, read and changed through the `backlog` CLI. Its kinds of entry are told apart by labels, as [the conventions](../CONVENTIONS.md#kinds-of-entry-in-the-backlog) say | Where the project's backlog lives: the entries of the Milestones and the Tasks, the Work Request Pool, the Idea Drafts and the Machinery Improvement Orders |
 | Machinery Friction Inbox | [`docs/machinery-friction-inbox/`](../machinery-friction-inbox/README.md) | Where the Friction Reports and the Pit Stop log are kept |
 | Evaluation Cases Folder | [`docs/evaluation-cases/`](../evaluation-cases/README.md) | Where the project's Evaluation Case files are kept |
+| Deploy Grant | [The decision rights](decision-rights.md#pre-approved), "Pre-approved", the bullet on the deploy's yes | Whether the owner lets the Manager give the deploy's yes itself, and where that grant and its limits are recorded |
 
 ## What the Rigor Level means here
 
@@ -31,3 +32,4 @@ When an edge is left uncovered on purpose, say so in the report instead of spend
 - **Project Backlog:** the tool the agents already use.
 - **Machinery Friction Inbox:** under `docs/`, named after what it holds.
 - **Evaluation Cases Folder:** under `docs/`, named after what it holds.
+- **Deploy Grant:** the owner wants to be asked about a deploy only when it is dangerous, or when it spends money or touches live users' data. The decision rights record the grant beside the other things the owner has pre-approved.

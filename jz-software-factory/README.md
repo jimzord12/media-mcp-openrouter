@@ -34,7 +34,7 @@ The factory is a loop of five Phases. Each Phase hands exactly one thing to the 
 flowchart LR
     Planning["● 1 Planning"] -->|"Approved Spec"| Decomposition["○ 2 Decomposition"]
     Decomposition -->|"Milestone Map"| Delivery["○ 3 Delivery, once per Milestone"]
-    Delivery -->|"merged Milestones"| Release["● 4 Release"]
+    Delivery -->|"merged Milestones"| Release["○ 4 Release"]
     Release -->|"live version"| Feedback["5 Feedback"]
     Feedback -->|"Work Requests, from which the owner picks a Release Batch"| Planning
 ```
@@ -69,7 +69,7 @@ Legend: ● the owner is always needed in this Phase. ○ the owner is needed on
 | What is read before anything is pushed or attached to a pull request, binary files included | [phases/delivery.md](phases/delivery.md#delivery) |
 | What follows each Milestone: the Pit Stop, the Impact scale, the states of a Friction Report, the Triage Cards and the owner's four outcomes | [phases/delivery.md](phases/delivery.md#agent-quick-triage) |
 | How the Machinery is changed and proven: Repair, the Form Check and the Behaviour Check | [phases/delivery.md](phases/delivery.md#repair) |
-| How a Release Batch becomes a live version: the Release Candidate, the owner's Deploy Approval, the merge into the main branch, the rollback, and what every other open Release Batch does after a Release | [phases/release.md](phases/release.md) |
+| How a Release Batch becomes a live version: the Release Candidate, Deploy Approval by the owner or on a Deploy Grant, the merge into the main branch, the rollback, and what every other open Release Batch does after a Release | [phases/release.md](phases/release.md) |
 | How real use becomes Work Requests: the signal list, Signal Triage, a Blocker, and the Size Score a Work Request gets when it enters the Work Request Pool | [phases/feedback.md](phases/feedback.md) |
 | How real work is kept to measure changes to the factory: what an Evaluation Case is and where it lives, the Evaluation Benchmark, and what is not decided yet | [factory-evaluation.md](factory-evaluation.md) |
 | The form for one Evaluation Case's file | [templates/evaluation-case-template.md](templates/evaluation-case-template.md) |

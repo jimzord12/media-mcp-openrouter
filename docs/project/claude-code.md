@@ -48,15 +48,15 @@ The agents a Team lead starts with the Agent tool share the session's scratch fo
 
 ### What auto mode refuses
 
-The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead.
+The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead. It may also refuse merging a Batch Branch into `main`. That merge is then the owner's touch, as [On GitHub](#on-github) says.
 
 ### The cloud environment
 
 This project's cloud sessions run on the personal cloud environment named `media-mcp-openrouter`, not on "Default". The Manager starts every session of this project on it: it finds the environment by name with the Claude Code Remote tool `list_environments` and gives its `environment_id` to `create_session`. The owner picks it for each new session the owner starts.
 
-The environment's setup script runs before Claude starts, each time a session's machine is built, so a session on it starts with:
+The environment's setup script runs each time a session's machine is built. The Claude process may already be running then, so only the script's changes on disk reach it, such as files and links, not the environment variables it sets, such as `PATH`. A session on the environment starts with:
 
-- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included: the script writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell.
+- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell.
 - The Backlog.md CLI, `backlog`.
 - The installed skills restored, and Claude Code's copy in `.claude/skills/` refreshed, as [CLAUDE.md](../../CLAUDE.md) says.
 - The commit identity set to the owner's noreply address in the checkout's local Git config.
@@ -68,6 +68,7 @@ Still done by hand:
 - [The local setup checks](../CONVENTIONS.md#local-setup-checks) still run, except the Docker check, as above. The commit identity check runs before the first commit. The script only makes it pass.
 - The pnpm check fails there, so pnpm runs in the `npx --yes pnpm@<version>` form it gives, `pnpm install --frozen-lockfile` in `shared/` included.
 - A worktree made in the session is set up as [A new worktree](../CONVENTIONS.md#a-new-worktree) says. The script sets up only the session's checkout.
+- A tool a session installs globally under Node 26 needs its own link in `/root/.local/bin`. The session makes the link for itself, and proposes it for the setup script, as the paragraph below says, so that later sessions have it.
 
 The setup script is a setting of the environment, not a file in the repository. It is changed in the Claude app, under Settings, Environments, or proposed from a session with the Claude Code Remote tool `update_environment`, which the owner approves.
 
@@ -91,6 +92,8 @@ A cloud session reaches GitHub through a proxy that allows only part of what the
 - **Not yet tried from a cloud session:** re-running a run's failed jobs, `gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/rerun-failed-jobs`.
 
 A step that is refused or not yet tried goes to the Manager, which takes it to the owner or to a session on the owner's machine. The tag push of [Version Tagging](../../jz-software-factory/phases/release.md#version-tagging) is refused, so it is done on the owner's machine. The `workflow_dispatch` of [Deploy](../../jz-software-factory/phases/release.md#deploy) works from the cloud session.
+
+A Deploy Grant, as [Deploy Decision](../../jz-software-factory/phases/release.md#deploy-decision) allows, moves the decision to the Manager, not the hands. A step of Release that the session cannot take stays the owner's touch, asked as a request to do that one action, not as a decision: the tag push above, and a merge into `main` that [auto mode refuses](#what-auto-mode-refuses).
 
 ## Limits
 
