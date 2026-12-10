@@ -75,18 +75,40 @@
     box.appendChild(score); finish(null);
   }
 
-  // Focus mode: hides both sidebars on wide screens. Remembered per browser, when storage allows.
+  // Sidebar modes on wide screens, cycled by one button and remembered when storage allows:
+  // full (Starlight's own), numbers (a narrow rail with the section numbers only), hidden (both sidebars gone).
   function focusButton() {
-    const KEY = 'jz-focus';
+    const KEY = 'jz-sidebar';
+    const MODES = ['full', 'numbers', 'hidden'];
+    const NEXT_LABEL = { full: '⇤ Numbers only', numbers: '⇤ Hide sidebars', hidden: '⇥ Show sidebars' };
     const root = document.documentElement;
-    const get = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
-    const set = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} };
-    root.classList.toggle('jz-focus', get());
+    const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    const set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+    // Split each sidebar label into its number ("2.4", "E.1") and the rest, so the rail can show the number alone.
+    document.querySelectorAll('.sidebar-content a, .sidebar-content summary .group-label span').forEach((el) => {
+      if (el.dataset.jzSplit) return;
+      const text = el.textContent.trim();
+      el.title = text;
+      const m = text.match(/^([0-9]+(?:\.[0-9]+)*\.?|[A-Z](?:\.[0-9]+)+)\s+(.*)$/);
+      const target = el.tagName === 'A' ? el : el;
+      const num = m ? m[1] : (/catalogue/i.test(text) ? 'E' : 'ℹ︎');
+      const rest = m ? m[2] : text;
+      target.textContent = '';
+      const a = document.createElement('span'); a.className = 'jz-num'; a.textContent = num;
+      const b = document.createElement('span'); b.className = 'jz-rest'; b.textContent = (m ? ' ' : '') + rest;
+      if (!m) a.classList.add('jz-only-rail');
+      target.append(a, b);
+      el.dataset.jzSplit = '1';
+    });
+    let mode = MODES.includes(get()) ? get() : 'full';
     const b = document.createElement('button');
     b.className = 'jz-focus-btn';
-    const label = () => { const on = root.classList.contains('jz-focus'); b.textContent = on ? '⇥ Show sidebars' : '⇤ Hide sidebars'; b.setAttribute('aria-pressed', on); };
-    b.onclick = () => { root.classList.toggle('jz-focus'); set(root.classList.contains('jz-focus')); label(); };
-    label();
+    const apply = () => {
+      MODES.forEach((m) => root.classList.toggle('jz-sb-' + m, m === mode));
+      b.textContent = NEXT_LABEL[mode];
+    };
+    b.onclick = () => { mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length]; set(mode); apply(); };
+    apply();
     document.body.appendChild(b);
   }
 

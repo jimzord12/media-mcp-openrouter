@@ -20,12 +20,29 @@
 .jz-zoom img { display: block; width: max(100%, 1100px); max-width: none; height: auto; margin: 0 auto; }
 .jz-zoom-hint { position: fixed; top: .6rem; right: 1rem; font-size: .85rem; padding: .25rem .6rem; border-radius: 8px; background: var(--sl-color-gray-6); color: var(--sl-color-text); }
 /* Focus mode: both sidebars hidden on wide screens. */
-.jz-focus-btn { position: fixed; left: 1rem; bottom: 1rem; z-index: 50; padding: .4rem .8rem; background: var(--sl-color-bg-nav) !important; border-radius: 8px; border: 1px solid var(--sl-color-gray-5); color: var(--sl-color-text); font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
+.jz-focus-btn { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; padding: .4rem .8rem; background: var(--sl-color-bg-nav) !important; border-radius: 8px; border: 1px solid var(--sl-color-gray-5); color: var(--sl-color-text); font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
 @media (max-width: 50rem) { .jz-focus-btn { display: none; } }
+/* Sidebar labels are split into a number and the rest; the rail-only marker shows only in the numbers mode. */
+.jz-only-rail { display: none; }
 @media (min-width: 50rem) {
-  html.jz-focus { --sl-sidebar-width: 0px; }
-  html.jz-focus .sidebar-pane { display: none !important; }
-  html.jz-focus .right-sidebar-container { display: none !important; }
-  html.jz-focus .main-pane { width: 100% !important; }
-  html.jz-focus .content-panel > .sl-container { max-width: 48rem; margin-inline: auto; }
+  /* Numbers only: a narrow rail. */
+  html.jz-sb-numbers { --sl-sidebar-width: 5.5rem; }
+  html.jz-sb-numbers .right-sidebar-container { --sl-sidebar-width: 18.75rem; width: 18.75rem !important; flex-shrink: 0; }
+  html.jz-sb-numbers .right-sidebar { width: 18.75rem !important; }
+  html.jz-sb-numbers .sidebar-content { padding-inline: .4rem !important; }
+  html.jz-sb-numbers .sidebar-content .jz-num { white-space: nowrap; }
+  html.jz-sb-numbers .sidebar-content .jz-rest { display: none; }
+  html.jz-sb-numbers .sidebar-content .jz-only-rail { display: inline; }
+  html.jz-sb-numbers .sidebar-content summary svg,
+  html.jz-sb-numbers .sidebar-content .mobile-preferences { display: none; }
+  html.jz-sb-numbers .sidebar-content a,
+  html.jz-sb-numbers .sidebar-content summary { padding-inline: .3rem !important; justify-content: center; text-align: center; }
+  html.jz-sb-numbers .sidebar-content ul ul { border-inline-start: 0 !important; margin-inline-start: 0 !important; padding-inline-start: 0 !important; }
+  html.jz-sb-numbers .sidebar-pane { overflow-x: hidden; }
+  /* Hidden: both sidebars gone, the text centred. */
+  html.jz-sb-hidden { --sl-sidebar-width: 0rem; }
+  html.jz-sb-hidden .sidebar-pane { display: none !important; }
+  html.jz-sb-hidden .right-sidebar-container { display: none !important; }
+  html.jz-sb-hidden .main-pane { width: 100% !important; }
+  html.jz-sb-hidden .content-panel > .sl-container { max-width: 48rem; margin-inline: auto; }
 }
