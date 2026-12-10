@@ -308,3 +308,11 @@ Each Round is a new Reviewer with no memory of this session, with a different le
 | 6 | Readability | 1, 15, 4 | All 20 (two partly) | None |
 
 Four owner decisions are open in chapter 7.
+
+## The owner's decisions on Rounds 4 and 5 (one at a time)
+
+### R4-14: who guards `main` (book D53, 10 December 2026)
+
+- **Options:** A, GitHub Pro and a ruleset (about $4 a month); B, HQ alone; C, public product repositories.
+- **Chosen:** B until after the two apps, by the owner, who likes A and reconsiders it then (chapter 9's Later list).
+- **Added with B:** the Git keeper refuses pushes to `main` except Merge and Tag's merge; HQ checks after every push that `main` has not moved unexpectedly, and pauses the project with a Pushover if it has.

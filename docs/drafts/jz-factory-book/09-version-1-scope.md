@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53]
 updated: 2026-12-10
 ---
 
@@ -89,6 +89,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| GitHub Pro and a ruleset on each product's `main` | Until after the two apps, HQ alone guards `main` (D53) | About $4 a month; GitHub then refuses any push to `main` that is not a pull request, a second lock independent of HQ; private repositories on Free cannot protect branches (to verify) |
 | A factory GitHub App for HQ's GitHub access | One fine-grained token per repository is enough for two apps (D39) | Tokens per request, one repository and one permission at a time; no manual token per project; an App cannot create a repository in a personal account, so `jzf init` keeps the owner's `gh` login |
 | A Doppler project per product, synced to Vercel by Doppler's integration ✂️ | Product secrets straight into Vercel are enough for two apps | One vault, rotation from Doppler's web app, secrets surviving a dead card; needs a Doppler token able to create projects and the sync on the free plan (unverified) |
 | The ops log: runtime events exported to a private GitHub repository every 15 minutes, with alarms, daily summaries and a project registry ✂️ | It protected only diagnostics against a dead card | One local transaction per event, an exporter appending unsent rows to `ops/YYYY-MM.jsonl`, one commit per batch, unique IDs; alarms at 1 hour and 24 hours or 10,000 events; about 20 MB a year |

@@ -10,20 +10,11 @@ updated: 2026-12-10
 
 > 🏭🏗️ **Both worlds**: open questions of the Factory Floor and the Shipyard.
 
-Each moves into a chapter once decided. Four need the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
+Each moves into a chapter once decided. Three need the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
 
 ## Owner decisions
 
 The IDs (R4-11 and so on) are the design-review findings that raised them.
-
-### R4-14: who guards `main` on private product repositories?
-
-- **Why it matters:** on GitHub Free, private repositories cannot protect branches (to verify). A bug in HQ could then push straight to `main`, and Vercel would deploy it to production.
-- **Options:**
-  - (a) GitHub Pro and a ruleset on `main`: GitHub itself refuses the push. About $4 a month.
-  - (b) Only HQ's branch assignment guards `main`, with agents unable to change CI (D48). Free; one HQ bug can reach production.
-  - (c) Public product repositories, which Free can protect. Free; the products' code is public.
-- **Deadline:** before slice 1.
 
 ### R4-11: what if two login slots cannot stay logged in?
 

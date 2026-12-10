@@ -2,7 +2,7 @@
 chapter: 6
 title: Reporting and enforcement
 status: agreed
-decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48]
+decisions: [D5, D31, D32, D38, D40, D42, D43, D47, D48, D53]
 updated: 2026-12-10
 ---
 
@@ -62,7 +62,9 @@ Four sources feed HQ, near real time:
   5. It checks that the commit fast-forwards the branch HQ assigned to that container, and pushes `<commit>:refs/heads/<branch>`.
 
   A bundle is pure data: no mounts, config, hooks or alternates (Git's pointer to another repository's objects) come with it. It costs a second or two per Step.
-- **`main`.** Whether GitHub itself protects `main` depends on the owner's GitHub plan ([chapter 7](07-open-questions.md)). Until that is decided, only HQ's branch assignment guards `main`, and the Git keeper pushes nothing to `main` except Merge and Tag's merge.
+- **`main`.** In version 1, HQ alone guards `main` (D53); GitHub's own branch protection waits until after the two apps.
+  - The Git keeper refuses any push to `main`, except Merge and Tag's merge.
+  - After every push, HQ checks that `main` points where its records say. If `main` moved any other way, HQ pauses the project (`waiting: owner (stuck)`) and sends a Pushover.
 
 **Branches (D38).**
 
