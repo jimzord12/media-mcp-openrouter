@@ -25,7 +25,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 
 To the owner, in its own session:
 
-- Every Stack Choice, as [Stack Choices](#stack-choices) says.
+- Every Stack Choice not already decided in an Owner-approved Spec, as [Stack Choices](#stack-choices) says.
 - Its list of assumptions, for the owner to correct, before it writes the spec.
 - Which Work Requests leave a Release Batch that the written spec shows to be over the Batch Size Cap, a Tunable Value of [Planning](../phases/planning.md#tunable-values).
 
@@ -65,5 +65,7 @@ How a Stack Choice goes to the owner:
 1. The Solutions Architect writes a short comparison: the options, what each gives and costs for this spec, and the one it recommends.
 2. It brings the comparison to the owner and waits. The owner may want to research an option first. Planning waits meanwhile: a late Stack Choice costs less than a wrong one.
 3. It records the owner's decision in the Chosen Option, with the options not taken and why.
+
+A Stack Choice already made in an Owner-approved Spec that a request carries out is the owner's decision already: it is carried forward as decided and not brought to the owner again, as [Technical Options](../phases/planning.md#technical-options) says.
 
 The reason for the rule: a choice that is costly to undo is the owner's to make, and one that is not is not worth the owner's time.

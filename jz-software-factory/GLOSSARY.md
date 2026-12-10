@@ -98,11 +98,12 @@ The terms are grouped by where they are used. Each term appears once.
 | Planning Path | The Stages of Planning that one Planning Input Kind runs, and the kind of spec they end in. |
 | Delta Spec | A spec that describes only a change to behaviour already shipped. |
 | Planning Intake | The Stage of Planning that names each input's kind and source, finds duplicates and chooses the Planning Path. |
-| Classified Planning Request | What Planning Intake produces: an input with its kind and its source recorded, with the spec and section it carries out when it carries out a spec the owner approved, and with the Planning Path of its Release Batch. |
+| Owner-approved Spec | An Approved Spec whose approver was the owner, or a spec the owner approved outside Planning that the project's Project Choices name under Specs Approved Outside Planning. |
+| Classified Planning Request | What Planning Intake produces: an input with its kind and its source recorded, with the spec and section it carries out when it carries out an Owner-approved Spec, and with the Planning Path of its Release Batch. |
 | Intent Interview | The Stage of Planning that finds what is really wanted, by asking the owner one question at a time. |
 | Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
-| Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one. |
-| Chosen Option | What Option Shaping produces: the option the owner picked, with the Statement of Intent it answers, the rejected ones and why, and the technical choices made for it. |
+| Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one, or records that an Owner-approved Spec leaves no product point open. |
+| Chosen Option | What Option Shaping produces: the option the owner picked, with the Statement of Intent it answers, the rejected ones and why, and the technical choices made for it. When an Owner-approved Spec leaves no product point open, the record of that stands for the pick. |
 | Stack Choice | A technical choice big enough that the owner decides it. |
 | Library Choice | A technical choice that is not a Stack Choice. |
 | Spec Writing | The Stage of Planning that checks the assumptions, then writes the spec or the Delta Spec. |

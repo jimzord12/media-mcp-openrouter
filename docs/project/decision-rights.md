@@ -22,7 +22,7 @@ For a decision that neither list below names, ask what happens if it proves wron
 - Lose or expose data that the piece of work did not create.
 - Be seen outside this checkout and the pull-request flow.
 - Touch a secret, an account, a sign-in or production.
-- Change the scope of an Approved Spec, or of [the V1 specification](../V1-SPEC.md) the owner approved, or a decision recorded in either.
+- Change the scope of an Approved Spec, or of a spec [the Project Choices](project-choices.md) name under Specs Approved Outside Planning, such as [the V1 specification](../V1-SPEC.md), or a decision recorded in one.
 - Stay wrong after a follow-up change, because it is hard or impossible to undo.
 
 When none applies, the role the factory gives the decision to decides it, as its role file says, and carries on. When it is unclear whether one applies, ask one level up.
@@ -51,8 +51,8 @@ These always go to the owner first:
 - Secrets, accounts, sign-ins, and anything that needs the owner's device.
 - Destructive or irreversible actions that "Pre-approved" does not name, such as deleting data or rewriting published history.
 - What the factory gives the owner: picking each Release Batch, the yes of [Spec Approval](../../jz-software-factory/phases/planning.md#spec-approval) and [Milestone Map Approval](../../jz-software-factory/phases/decomposition.md#milestone-map-approval) where the owner is the approver, each Triage Card's outcome in [Owner Decision](../../jz-software-factory/phases/delivery.md#owner-decision), and the yes of [Deploy Decision](../../jz-software-factory/phases/release.md#deploy-decision) for a deploy the Deploy Grant leaves to the owner.
-- **Every Stack Choice:** a technical choice in one of the categories that [Stack Choices](../../jz-software-factory/roles/solutions-architect.md#stack-choices) lists, or one whose later replacement would touch a large part of the code. The Solutions Architect brings it to the owner with a short comparison, as that section says. Outside Planning, whichever role meets one sends it up, one level at a time, to the Manager, which takes it to the owner. Every other technical choice is a Library Choice. The reason: a choice that is costly to undo is the owner's to make.
-- A change to the scope of an Approved Spec, or of [the V1 specification](../V1-SPEC.md) the owner approved, or to a decision recorded in either.
+- **Every Stack Choice:** a technical choice in one of the categories that [Stack Choices](../../jz-software-factory/roles/solutions-architect.md#stack-choices) lists, or one whose later replacement would touch a large part of the code. The Solutions Architect brings it to the owner with a short comparison, or carries it forward when an Owner-approved Spec already made it, as that section says. Outside Planning, whichever role meets one sends it up, one level at a time, to the Manager, which takes it to the owner. Every other technical choice is a Library Choice. The reason: a choice that is costly to undo is the owner's to make.
+- A change to the scope of an Approved Spec, or of a spec [the Project Choices](project-choices.md) name under Specs Approved Outside Planning, such as [the V1 specification](../V1-SPEC.md), or to a decision recorded in one.
 - A change to the Machinery: the factory's files, this file, the agent instruction files, the agent profiles and the skills. The owner decides it on a Triage Card in [Owner Decision](../../jz-software-factory/phases/delivery.md#owner-decision), except as "How the lists change" and the factory's rule on friction allow.
 
 ## Pre-approved
