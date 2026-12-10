@@ -40,7 +40,7 @@ In version 1 Planning runs once per project; new work after a release (Feedback)
 
 | Stage | Steps | Catches |
 |---|---|---|
-| **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) → 👤 Deploy Approval, **Strict mode only** | Configuration that works in previews and fails in production |
+| **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🧑 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Strict mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🧑 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
 | **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live" → 🧑 Friction Triage (Manager, D16) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned) | |
 

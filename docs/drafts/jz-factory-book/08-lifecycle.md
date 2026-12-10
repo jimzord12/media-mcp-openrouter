@@ -30,7 +30,7 @@ flowchart LR
     R --> Done["Deployed app + demo"]
 ```
 
-**The six Init Questions** (version 1; greenfield is the only answer, so it is not asked):
+**The six Init Questions** (version 1; greenfield is the only answer, so it is not asked). All six are asked: knowing the person is what lets agents decide as that person would. In version 1, two answers are context only, not switches (D42):
 
 | Question | Values | Effect in version 1 |
 |---|---|---|
@@ -38,8 +38,8 @@ flowchart LR
 | Ambition | hobby, side project, business | The interview's depth: about 8, 15 or 25 questions |
 | Rigor | light, standard, strict | The Review Round limit: 1, 2 or 3 |
 | Technical level | none, some, developer | How the Interviewer words its questions, and whether it shows technical choices |
-| Autonomy | Autopilot, Strict | Product Questions and Deploy Approval (glossary) |
-| Budget cap | US dollars per Release Batch | When the recorded cost (chapter 6) reaches it, `jzf step start` refuses new Steps and the Manager brings it to the user as a Blocker Decision |
+| Autonomy | Autopilot, Strict | Recorded as the user's preference and given to every agent as context. Version 1 always runs in Autopilot; Strict's waiting Product Questions and Deploy Approval are on the Later list (D42) |
+| Budget cap | US dollars per Release Batch | Recorded as the user's preference and shown beside the recorded cost (chapter 6). In version 1 no guard enforces it; the guard is on the Later list (D42) |
 
 ```yaml
 # .factory/project.yaml (sketch)

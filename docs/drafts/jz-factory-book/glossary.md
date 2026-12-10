@@ -44,7 +44,7 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Provider Notes | A file per supported provider (host, database, and so on): how it works, its settings, its quirks, kept so the next project meets no surprise |
 | Second sitting | A short session with the user during the walking skeleton, for the blockers deploying surfaces |
 | Reflect | (After version 1.) A Phase before Release that compares the user's wish, the plan and what was built, with fresh eyes |
-| Autopilot, Strict | The autonomy setting, chosen at init. Autopilot: Product Questions take their default and the Team lead deploys without asking. Strict: Product Questions wait for the user, and each production deploy needs the user's Deploy Approval |
+| Autopilot, Strict | The autonomy setting, asked at init; version 1 records it as context and always runs in Autopilot (D42). Autopilot: Product Questions take their default and the Team lead deploys without asking. Strict: Product Questions wait for the user, and each production deploy needs the user's Deploy Approval |
 | Release target | Where an app runs once released. Version 1 has one: hosted (Vercel + Neon). Local comes later |
 | BFF | Backend for the frontend: Next.js renders pages and calls the service, with no business logic of its own |
 | Friction Report (kept) | One finding about the factory itself, written by any agent when its job ends |
@@ -72,11 +72,11 @@ Each term once. Terms from the first factory that keep their meaning are marked 
 | Init Questions | The six questions `jzf init` asks: name, ambition, rigor, technical level, autonomy, budget cap (chapter 8) |
 | Ambition | An Init answer (hobby, side project, business) that sets the interview's depth |
 | Technical level | An Init answer (none, some, developer) that sets how the Interviewer words things |
-| Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; reaching it stops new Steps until the user decides |
+| Budget cap | An Init answer: US dollars per Release Batch, at API-equivalent prices; recorded and shown beside the cost; its guard is on the Later list (D42) |
 | Watchdog | HQ's check for silent or stuck agents: it prompts once, then marks the agent red (chapter 6) |
 | Golden-path guides | The template, conventions per slot and Provider Notes the factory package ships (chapter 14) |
 | Batch's branch | The branch a Release Batch's Milestones merge into; it merges into `main` at Release |
-| Deploy Approval | In Strict mode, the user's yes before a production deploy |
+| Deploy Approval | In Strict mode, the user's yes before a production deploy (Later, D42) |
 | Rigor | An Init answer (light, standard, strict) that sets the Review Round limit |
 | `jzf next` | Starts the next planned Release Batch's Manager, if one is planned. Refuses while another batch still has Steps open (the calling batch's own Next Batch Step does not count). Run by the Release's last Step |
 | Inbox | The Web App's Needs you view (chapter 17); not the friction inbox of chapter 11 |

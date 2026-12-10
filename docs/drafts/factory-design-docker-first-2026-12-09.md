@@ -208,3 +208,8 @@ Each Round is a new Reviewer with no memory of this session, with a different le
 - **Accepted:** R3-05 (Feedback leaves version 1; it ends at "deployed"; demo comments are notes), R3-11 (roll forward; rollback waits for real users), R3-04 (Discovery from the phone in a cloud session leaves version 1; the sitting is held over SSH; the owner accepted the price). Each is on chapter 9's Later list.
 - **R3-02 kept (book D41):** the standing Manager and Team leads stay. The owner's argument: escalation (an Engineer asks its Team lead, who may ask the Manager) needs routing machinery in a per-Step model too, so the saving is unproven. A comparison spike before slice 3 decides with evidence (chapter 7 lists its edge cases); slice 3 budgets 1 to 1.5 weeks for D37.
 - **Pending:** R3-10 (Init Questions: the owner argues that context about the person is a core philosophy, and the saving is a few hours), R3-07 (control container; the owner asked how login slots work), R3-12 (Friction Triage by hand).
+
+### R3-10: all six Init Questions stay (book D42, 10 December 2026)
+
+- **The owner's challenge:** cutting from 6 questions to 2 saves a few hours at most, and context about the person is the project's core philosophy.
+- **The session agreed:** the Reviewer mixed asking (cheap context) with modes (code paths). All six are asked and given to every agent as context; only Strict mode's machinery (waiting Product Questions, Deploy Approval) and the budget-cap guard go to Later. Version 1 runs in Autopilot and records costs.

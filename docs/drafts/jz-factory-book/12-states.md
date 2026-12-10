@@ -44,7 +44,7 @@ A finished Step whose push has not gone through yet (GitHub down) is `waiting: e
 | failed | Gave up after its attempts, or a check failed; needs a decision | The third Refereeing Round still red |
 | skipped | Not needed on this path, with a reason | No contract for a trivial Task |
 
-**Waiting for the user.** A Step that needs the user's answer (an Interview Round, Brief Approval, a Strict-mode Product Question, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
+**Waiting for the user.** A Step that needs the user's answer (an Interview Round, Brief Approval, a Blocker) runs `jzf step wait <reason>` before ending its turn. The Stop hook and the watchdog leave a waiting Step alone; HQ prompts the agent when the answer arrives (D37).
 
 **Waiting on the owner (D37).** Some conditions only the owner can fix and only HQ sees: a login expired in a container, the CI spending limit reached, a credential refused. HQ marks the affected Steps `waiting: owner (<reason>)` and sends a Pushover at once, once per incident, with the exact repair (for example the `docker exec … claude /login` line). An open Blocker is re-notified after 12 hours, then daily.
 
