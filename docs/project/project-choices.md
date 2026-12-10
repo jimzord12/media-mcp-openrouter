@@ -13,7 +13,7 @@ What this project chooses within the JZ Software Factory.
 | Machinery Friction Inbox | [`docs/machinery-friction-inbox/`](../machinery-friction-inbox/README.md) | Where the Friction Reports and the Pit Stop log are kept |
 | Evaluation Cases Folder | [`docs/evaluation-cases/`](../evaluation-cases/README.md) | Where the project's Evaluation Case files are kept |
 | Deploy Grant | [The decision rights](decision-rights.md#pre-approved), "Pre-approved", the bullet on the deploy's yes | Whether the owner lets the Manager give the deploy's yes itself, and where that grant and its limits are recorded |
-| Specs Approved Outside Planning | [`docs/V1-SPEC.md`](../V1-SPEC.md), the V1 specification the owner approved | The specs that Planning treats as owner-approved beside the Approved Specs the owner approved: a Work Request that carries one out reopens nothing it decides, as [Request Classification](../../jz-software-factory/phases/planning.md#request-classification) says |
+| Specs Approved Outside Planning | [`docs/V1-SPEC.md`](../V1-SPEC.md), the V1 specification the owner approved | The specs that are Owner-approved Specs beside the Approved Specs the owner approved: a Work Request that carries one out reopens nothing it decides, as [Request Classification](../../jz-software-factory/phases/planning.md#request-classification) says |
 
 ## What the Rigor Level means here
 
@@ -34,4 +34,4 @@ When an edge is left uncovered on purpose, say so in the report instead of spend
 - **Machinery Friction Inbox:** under `docs/`, named after what it holds.
 - **Evaluation Cases Folder:** under `docs/`, named after what it holds.
 - **Deploy Grant:** the owner wants to be asked about a deploy only when it is dangerous, or when it spends money or touches live users' data. The decision rights record the grant beside the other things the owner has pre-approved.
-- **Specs Approved Outside Planning:** the owner approved the V1 specification outside Planning, so it is not an Approved Spec, but its decisions are the owner's all the same. The decision rights already treat a change to it like a change to an Approved Spec.
+- **Specs Approved Outside Planning:** the owner approved the V1 specification outside Planning, so it is not an Approved Spec, but its decisions are the owner's all the same, so asking them again spends the owner's time.

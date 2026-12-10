@@ -25,7 +25,7 @@ The Solutions Architect is the role that shapes how it will be built. It runs th
 
 To the owner, in its own session:
 
-- Every Stack Choice not already decided in an Owner-approved Spec, as [Stack Choices](#stack-choices) says.
+- Every Stack Choice that no Owner-approved Spec a request of the batch carries out already made, as [Stack Choices](#stack-choices) says.
 - Its list of assumptions, for the owner to correct, before it writes the spec.
 - Which Work Requests leave a Release Batch that the written spec shows to be over the Batch Size Cap, a Tunable Value of [Planning](../phases/planning.md#tunable-values).
 
