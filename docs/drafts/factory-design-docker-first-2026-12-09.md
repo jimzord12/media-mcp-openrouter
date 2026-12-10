@@ -219,3 +219,8 @@ Each Round is a new Reviewer with no memory of this session, with a different le
 - **The owner's evidence:** at the current factory's Pit Stops the owner never reads the friction report and answers "yes to all"; so "the owner reads reports" (the Reviewer's cut) would not work, and silent filing (D16) hides decisions.
 - **The owner's idea, adopted:** a Review stack in the Web App: friction recommendations and hard-to-undo Manager decisions as swipe cards (right accepts, left rejects), each read in 20 to 30 seconds, a tap for details; Card Groups split a big decision into one bounded subject. Nothing is filed without a swipe right.
 - **Session's notes:** it brings back part of the cut Decisions view, as a filtered stack rather than a history browser; the four-line card is what keeps "yes to all" honest. About 1 to 2 days.
+
+### The Story as motion graphics (owner's idea, 10 December 2026)
+
+- **Idea:** the Story (S8) told as short motion-graphics videos, built from a small kit Claude can drive, so every explanation looks and moves the same way.
+- **Session's view:** a strong fit for the comprehension goal, and more tokens per explanation; it belongs to the separate Story design session, after Media MCP, starting with web research. The session gave the owner a research prompt.
