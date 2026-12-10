@@ -78,6 +78,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Outcome | How a Step ended, named in `jzf step finish --outcome` (for example `green`, `red-tester`, `approve`, `reject <step>`); HQ derives the next Step from it ([chapter 12](12-states.md)) | 🏭 |
 | Owner Setup List | Everything only the owner can do (accounts, CLIs, logins, payment), gathered up front and verified | 🏭 |
 | Pre-launch Check | The Manager's Release Step before the deploy: environment variables and secrets present by name, migrations, provider settings | 🏭 |
+| Project finished | The state HQ sets when Next Batch finds no planned batch: the control container stops, its login slot is freed, and another project may start ([chapter 16](16-other-phases-flow.md#when-the-project-is-finished)) | 🏭 |
 | Product Brief | One page the owner approves at the end of the first sitting: who it is for, the features, what is out, the first release | 🏭 |
 | Product Question | A product choice met during unattended work; the agent picks a default, logs it, and goes on; the owner can change it later | 🏭 |
 | Proof Walk (kept) | A script that uses the real feature once per acceptance criterion, shown able to fail | 🏭 |
@@ -122,6 +123,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Git keeper | The one trusted container that talks Git with GitHub: it holds the mirrors and HQ's GitHub tokens, fetches for `jzf sync`, and pushes a finished Step's exact commit from its bundle | 🏭 |
 | Headless token | A long-lived Claude Code subscription token made with `claude setup-token`, for unattended use: two containers can read it at once with no refresh race. Kept in Doppler and handed to containers through memory only; spike S1 tests it beside the login slots (D54, [chapter 4](04-running-agents.md)) | 🏭 |
 | Herdr | The terminal workspace manager that runs and keeps agent sessions alive, and reports their state | 🏭 |
+| Host socket | The Unix socket through which the owner's commands on the Pi's host (`jzf init`, `pause`, `brief approve` and others) reach HQ; HQ checks the caller's user, and no container can reach it ([chapter 6](06-reporting-and-enforcement.md)) | 🏭 |
 | `jzf` | The factory's command-line tool, used by the owner and by agents to ask HQ for things | 🏭 |
 | `jzf adopt <repo>` | Re-registers a project with a freshly installed HQ, rebuilding its records from Git ([chapter 5](05-state-and-durability.md)) | 🏭 |
 | `jzf away --until <date>` | Before a trip: lists what will expire or reset by then, and quiets the daily Blocker reminders ([chapter 12](12-states.md)) | 🏭 |
@@ -142,6 +144,7 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Tailscale Serve | Tailscale's way of publishing HQ on the tailnet with HTTPS, adding the caller's identity header | 🏭 |
 | Watchdog | HQ's check for silent or slow agents: it prompts once, then marks the agent red ([chapter 6](06-reporting-and-enforcement.md)) | 🏭 |
 | Work record | An event about what the work produced (a Step started or finished, with its tokens and cost; a verdict, a decision, a finding), committed with the Step's work in the product's repository | 🏭 |
+| Worktree per Tab | Each Herdr Tab works in its own git worktree for its branch, so agents in one container never commit each other's files (D59) | 🏭 |
 | Worker container | A Docker container on the Pi, from the pinned worker image, with its own Herdr, clone, login slot and mailbox. Two kinds: one 🧠 control container per project (Interviewer, Architect, Manager) and one 🔨 work container per Milestone (Team lead and Engineers) | 🏭 |
 | Worker image | The one pinned Docker image every worker container starts from: Herdr, Claude Code, Node, pnpm, Git and the factory package | 🏭 |
 | Workspace, Tab, Pane | Herdr's three levels. Inside a worker container, a Tab per Phase, Release Batch (the Manager's) or Milestone, and one Pane per agent | 🏭 |

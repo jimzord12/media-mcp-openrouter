@@ -67,7 +67,7 @@ Ways to shorten it:
 
 ### Slice 1: golden-path template and `jzf init`
 
-- Builds: the environment check, the Init Questions, the repository from the template; PGlite for tests, dependency settings, read-only workflows (D48).
+- Builds: the environment check, the Init Questions, `jzf init`'s ordered Git path (repository, `plan`, HQ's token, mirror, the `main` guard's baseline; [chapter 8](08-lifecycle.md#what-jzf-init-does-in-order)); PGlite for tests, dependency settings, read-only workflows (D48), the ignored-build step for docs-only changes.
 - The template: Next.js as BFF, a Hono service mounted at `/api`, Drizzle, Better Auth sign-in with GitHub (Google is a setting).
 - `jzf init <name>`, exactly:
   1. Runs the Environment Check: Node, pnpm, Git, `gh` (the Docker, worker-image and HQ checks arrive with slice 3).
@@ -92,8 +92,12 @@ Ways to shorten it:
   - the mailbox with `out/` and `in/`, read as hostile input (D31, D47);
   - the Git keeper with mirrors, bundles and fast-forward pushes on `plan`, `batch/<name>` and `m/<id>` (D38, D47);
   - the `main` guard: no push to `main`, and a check of `main` after every push or merge (D53);
-  - states and guards; Doppler for the factory's secrets (D35); batch pins in `.factory/` (D52).
-- Requests: `jzf step start`, `finish`, `wait`, `jzf sync`, `jzf finding`, `jzf status`.
+  - states and guards, with one list of waiting reasons; Doppler for the factory's secrets (D35); batch pins in `.factory/` (D52);
+  - Step outcomes and the Playbook graph in HQ, with its loop counters (D58);
+  - a worktree per Tab, `finish` staging only its outputs and rebasing before it bundles, and the keeper's record-only commits (D59);
+  - the host commands' Unix socket.
+  - D58 and D59 add about 2 to 3 days, inside the slice's ranges.
+- Requests: `jzf step start`, `finish --outcome`, `step fail`, `step skip`, `wait`, `jzf sync`, `jzf finding`, `jzf status`.
 - Demo detail: `jzf status` shows the right state after killing HQ and restarting it; a request made while HQ is down is answered after the restart, once.
 - Riskiest part: `step finish` happening exactly once (commit, bundle, push, record, reply) across HQ crashes and GitHub outages; the mailbox under attack (S14).
 
@@ -117,13 +121,14 @@ Ways to shorten it:
   - the failure ladder with its bounce cap; stuck-run alerts (about 1 day);
   - the owner's controls: pause, resume, a quiet schedule and abandon (D50, about 1 to 2 days);
   - token-expiry warnings and `jzf away` (half a day); the dead-man check (an hour); `jzf upgrade` (D52, about 1 day).
-- Requests: `jzf wait --for`, `jzf status --mine`, `jzf start architect --change`.
+- Also builds: escalation to the Manager; event prompts queued during a usage limit; resume prompting the panes whose starts were refused; a rerun resetting its worktree.
+- Requests: `jzf wait --for`, `jzf status --mine`, `jzf start architect --change`, `jzf escalate`.
 - Demo detail: the Pi is rebooted mid-Milestone and the Manager and Team lead carry on from their records; a real usage limit pauses and wakes them; a firewall rule removed by hand produces one "stuck" Pushover.
 - Riskiest part: a wake prompt landing in a dialog or a menu (S16); restoring a role that was mid-question. S7 itself costs about 1 WA.
 
 ### Slice 4: Web App v1
 
-- Builds: Pulse, Needs you and Run map over Tailscale; Origin checks and agent text labelled ([chapter 17](17-web-app.md)); the Since you last looked card; `jzf report` as a page; "HQ unreachable"; Pause and Resume.
+- Builds: Pulse, Needs you and Run map over Tailscale; Origin checks and agent text labelled ([chapter 17](17-web-app.md)); the Since you last looked card; `jzf report` as a page; "HQ unreachable"; Pause and Resume; Approve brief and Done, verify in Needs you.
 - Request: `jzf report`.
 - Riskiest part: the owner's taste iterations on a phone; live state across reconnects.
 
@@ -147,14 +152,16 @@ Ways to shorten it:
 ### Slice 6: Discovery and Planning
 
 - Builds: the Interviewer, Interview Rounds bounded by the golden path's provider slots, the Brief, the Setup List and its verification, the Architect, the spec and the map with their reviews.
-- Requests: `jzf secret set`, `secret check`, `jzf setup verify`.
+- Also builds: Brief Approval reaching HQ; the live sitting's rule for the Stop hook; Setup Verify as HQ's Step.
+- Requests: `jzf brief approve`, `jzf start reviewer`, `jzf blocker`, `jzf default`, `jzf secret set`, `secret check`, `jzf setup verify`.
 - Riskiest part: a spec good enough for unattended Delivery; every Discovery test costs the owner a real 30 to 60 minute sitting.
 
 ### Slice 7: Release and Friction Triage
 
 - Runs: the Golden Example end to end, from `jzf init` and its vague idea to deployed, then scores it. Its rough edges are fixed here, so the two apps meet a smoother factory.
 - Builds: the Manager's Release (D44); the Review stack (D43); the batch's measurement record; the owner fix request and the walking skeleton's 24-hour wait (D56, about 1 to 2 days).
-- Requests: `jzf deploy wait`, `jzf issue search`, `issue file`, `jzf next`, `jzf wait --for owner-request`.
+- Also builds: the Release Candidate's CI run on the batch head; a finished project (its control container stopped, a `records` pull request); filing issues as HQ's own action.
+- Requests: `jzf deploy wait`, `jzf issue search`, `jzf card`, `jzf friction`, `jzf next`, `jzf wait --for owner-request`.
 - Riskiest part: reading Vercel's deploys and logs on the Hobby plan within its short log retention; a production smoke check without the test sign-in.
 
 ### Slices 8 and 9: the two apps
