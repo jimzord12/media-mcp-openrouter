@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { parseAllDocuments } from 'yaml';
 
 // Tests for TASK-51.4: .github/workflows/guard-main.yml runs scripts/guard-main.mjs on every pull
-// request into main, as one job whose name the owner's ruleset requires. Clauses I1, I2, W1-W7 of
-// the Task Contract. The file is read in each test, so each test fails on its own while it is missing.
+// request into main, on pull_request_target (Manager decision 65), as one job whose name the owner's
+// ruleset requires. Clauses I1, I2, W1-W7 of the Task Contract. The file is read in each test, so
+// each test fails on its own while it is missing.
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const workflowsDir = join(repoRoot, '.github', 'workflows');
@@ -61,37 +62,41 @@ test('W1: guard-main.yml is one YAML document, a mapping, named Guard main', () 
 });
 
 // W2
-test('W2: on has pull_request as its only trigger', () => {
+test('W2: on has pull_request_target as its only trigger', () => {
   const W = load();
   assert.ok(W.on && typeof W.on === 'object' && !Array.isArray(W.on), 'on is a mapping');
-  assert.deepEqual(Object.keys(W.on), ['pull_request']);
+  assert.deepEqual(Object.keys(W.on), ['pull_request_target']);
 });
 
-test('W2: pull_request targets main only', () => {
-  const pr = load().on?.pull_request;
-  assert.ok(pr && typeof pr === 'object', 'pull_request has settings');
+test('W2: pull_request_target targets main only', () => {
+  const pr = load().on?.pull_request_target;
+  assert.ok(pr && typeof pr === 'object', 'pull_request_target has settings');
   assert.deepEqual(pr.branches, ['main']);
 });
 
-test('W2: pull_request types are exactly opened, synchronize, reopened, edited', () => {
-  const types = load().on?.pull_request?.types;
-  assert.ok(Array.isArray(types), 'pull_request has a types list');
+test('W2: pull_request_target types are exactly opened, synchronize, reopened, edited', () => {
+  const types = load().on?.pull_request_target?.types;
+  assert.ok(Array.isArray(types), 'pull_request_target has a types list');
   assert.equal(types.length, 4, 'four types, none repeated');
   assert.deepEqual([...types].sort(), ['edited', 'opened', 'reopened', 'synchronize']);
 });
 
-test('W2: pull_request has no paths, paths-ignore or branches-ignore filter', () => {
-  const pr = load().on?.pull_request;
-  assert.ok(pr && typeof pr === 'object', 'pull_request has settings');
+test('W2: pull_request_target types are written in the order opened, synchronize, reopened, edited', () => {
+  assert.deepEqual(load().on?.pull_request_target?.types, ['opened', 'synchronize', 'reopened', 'edited']);
+});
+
+test('W2: pull_request_target has no paths, paths-ignore or branches-ignore filter', () => {
+  const pr = load().on?.pull_request_target;
+  assert.ok(pr && typeof pr === 'object', 'pull_request_target has settings');
   for (const key of ['paths', 'paths-ignore', 'branches-ignore']) {
-    assert.ok(!Object.hasOwn(pr, key), `pull_request has no ${key}`);
+    assert.ok(!Object.hasOwn(pr, key), `pull_request_target has no ${key}`);
   }
 });
 
-test('W2: no push, pull_request_target, workflow_dispatch or workflow_call trigger', () => {
+test('W2: no pull_request, push, workflow_dispatch or workflow_call trigger', () => {
   const on = load().on;
   assert.ok(on && typeof on === 'object', 'on is a mapping');
-  for (const key of ['push', 'pull_request_target', 'workflow_dispatch', 'workflow_call']) {
+  for (const key of ['pull_request', 'push', 'workflow_dispatch', 'workflow_call']) {
     assert.ok(!Object.hasOwn(on, key), `on has no ${key}`);
   }
 });
@@ -135,9 +140,10 @@ test('W5: the job has exactly three steps: checkout, setup-node, the guard', () 
   assert.equal(steps[2].run.trim(), GUARD);
 });
 
-test('W5.1: checkout sets only persist-credentials: false (no fetch-depth, no fetch-tags)', () => {
+test('W5.1/A2: checkout sets only persist-credentials: false (no ref, fetch-depth or fetch-tags)', () => {
   const step = stepsOf(theJob(load()))[0];
   assert.equal(step?.uses, CHECKOUT);
+  assert.ok(step.with && !Object.hasOwn(step.with, 'ref'), 'checkout has no ref, so the base branch is checked out');
   assert.deepEqual(step.with, { 'persist-credentials': false });
 });
 
@@ -153,6 +159,19 @@ test('W5.3/I2: the guard step sets the head SHA variable the script reads, and n
   const { HEAD_SHA_VAR } = await import(new URL('../scripts/guard-main.mjs', import.meta.url).href);
   assert.equal(HEAD_SHA_VAR, 'PR_HEAD_SHA');
   assert.deepEqual(step.env, { [HEAD_SHA_VAR]: '${{ github.event.pull_request.head.sha }}' });
+});
+
+test('W5.3/I2: the file never uses GITHUB_SHA or github.sha, and sets no GITHUB_* variable', () => {
+  const t = text();
+  assert.ok(!t.includes('GITHUB_SHA'), 'no GITHUB_SHA');
+  assert.ok(!/\bgithub\.sha\b/.test(t), 'no github.sha expression');
+  const W = load();
+  const envs = [W.env, theJob(W).env, ...stepsOf(theJob(W)).map((step) => step.env)];
+  for (const env of envs) {
+    for (const key of Object.keys(env ?? {})) {
+      assert.ok(!/^GITHUB_/.test(key), `the workflow sets no ${key}`);
+    }
+  }
 });
 
 test('W5.3: no env at workflow or job level', () => {
@@ -227,6 +246,10 @@ const W7_PARTS = [
   ['why', ['Batch Branch', 'Release']],
   ['that the ruleset requires the job by its name', ['ruleset', JOB_NAME]],
   ['that a batch pull request is re-run after Version Tagging', ['Version Tagging', 're-run']],
+  [
+    "that it runs on pull_request_target, so the base branch's copy of the guard judges the pull request",
+    ['pull_request_target', 'base branch'],
+  ],
 ];
 
 for (const [what, substrings] of W7_PARTS) {
