@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-09T21:38:16Z'
+updated_date: '2026-12-10T18:30:20Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -30,4 +30,6 @@ Order TASK-27. Files: .github/workflows/guard-main.yml, tests/guard-main-workflo
 
 <!-- SECTION:NOTES:BEGIN -->
 Manager decision 64: try pull_request_target (runs the base branch's copy; tags read by git ls-remote --tags or the API against the head SHA, peeled tags included; contents: read). Keep it only if its check reports on the PR's head commit and can satisfy a required status check, shown from GitHub's documentation or a scratch run; otherwise keep pull_request and say why in the Milestone Notes.
+
+Decision 64 tried: docs.github.com is not reachable from the cloud session (host not allowed), and a scratch run needs a real pull request into main, so neither shows that a pull_request_target check reports on the PR's head commit and satisfies a required status check. Kept pull_request; the Milestone Notes say why. The guard reads tags with git ls-remote, which works under either trigger.
 <!-- SECTION:NOTES:END -->

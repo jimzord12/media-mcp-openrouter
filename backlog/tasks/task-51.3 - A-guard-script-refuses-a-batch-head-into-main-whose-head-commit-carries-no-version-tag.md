@@ -3,9 +3,10 @@ id: TASK-51.3
 title: >-
   A guard script refuses a batch/ head into main whose head commit carries no
   version tag
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
+updated_date: '2026-12-10T18:30:20Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -25,3 +26,9 @@ Order TASK-27. Files: scripts/guard-main.mjs, tests/guard-main.test.mjs. Task Wa
 - [ ] #3 For any other head branch, or any base but main, it exits 0. Proof: tests/guard-main.test.mjs
 - [ ] #4 It reads the base, the head branch and the head commit from the pull request's GitHub Actions environment, and refuses (exit 1) when one is missing. Proof: tests/guard-main.test.mjs
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit b40dfd2, 2026-12-10T18:30Z.
+<!-- SECTION:NOTES:END -->
