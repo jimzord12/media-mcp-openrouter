@@ -2,7 +2,7 @@
 chapter: 7
 title: Open questions
 status: open
-decisions: [D7, D41, D48]
+decisions: [D7, D41, D48, D56]
 updated: 2026-12-10
 ---
 
@@ -10,21 +10,11 @@ updated: 2026-12-10
 
 > 🏭🏗️ **Both worlds**: open questions of the Factory Floor and the Shipyard.
 
-Each moves into a chapter once decided. Two need the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
+Each moves into a chapter once decided. One needs the owner's choice; the rest are worked out when their slice comes. Everything else that waits is on the Later list in [chapter 9](09-version-1-scope.md).
 
 ## Owner decisions
 
 The IDs (R4-11 and so on) are the design-review findings that raised them.
-
-### R5-02: can anything the owner learns after Brief approval reach the run?
-
-- **Why it matters:** today a changed Product Question answer and a demo comment are only notes, and the next batch starts right after Friction Triage. But the demo is the only check of the real production sign-in ([chapter 10](10-golden-path.md)), so a defect found there is expected and has no way back.
-- **Options:**
-  - (a) Keep it as is: notes only. Free.
-  - (b) An **owner fix request**: "Something's wrong" in Needs you and on the "it's live" notice. The standing Manager waits for it (`jzf wait --for owner-request`) and turns it into a fix Milestone in the current or next batch, like a roll forward; it raises a Blocker only if the request changes the product. About 1 to 2 days in slice 7; no Interviewer, no spec amendment.
-  - (c) (b), plus, after the walking skeleton only, the next batch waits up to 24 hours for "Looks good" or "Something's wrong".
-- **Note:** (b) and (c) partly reverse a cut the owner accepted (the Feedback Phase moved to Later).
-- **Deadline:** before slice 7.
 
 ### R5-10: should slice 5's tuning runs build a real product?
 
@@ -40,6 +30,7 @@ The IDs (R4-11 and so on) are the design-review findings that raised them.
 
 | When | Question |
 |---|---|
+| Next design session | **Testing strategy**, a design session of its own (the owner's call, 10 December 2026). Testing is the strongest tool for the Vision's autonomy: every check a machine can make is time the owner does not spend. To settle: what each kind of test proves (unit, contract, integration, end-to-end, the Proof Walk, the smoke check), which run where (container, CI, production), what replaces the owner's eyes at the demo (for example a real sign-in by a test account in production), and so whether D56's wait after the walking skeleton can shrink or go |
 | Bootstrap step 1 | The factory's repository: its name, and creating it (the only item needed before the bootstrap, [chapter 19](19-bootstrap.md)) |
 | Bootstrap step 3 | The Pirates protocol in detail (First Mate, succession, Captains, Programs), learned from the owner's workspace and a First Mate, and how it is set up in the factory's repository |
 | Slice 2 | The `jzf` command list and the event format, in detail |

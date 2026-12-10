@@ -2,7 +2,7 @@
 chapter: 16
 title: Discovery, Planning and Release
 status: agreed
-decisions: [D16, D21, D42, D43, D44]
+decisions: [D16, D21, D42, D43, D44, D56]
 updated: 2026-12-10
 ---
 
@@ -46,7 +46,7 @@ The Release has no Team lead and no work container: its agent Steps (Pre-launch 
 |---|---|---|
 | **Readiness** | ⚙️ Release Candidate (every Milestone merged, checks green) → 🤖 Pre-launch Check (environment variables and secrets present by name, migrations, provider settings from the Provider Notes) (👤 Deploy Approval, Ask first mode only, is on the Later list, D42) | Configuration that works in previews and fails in production |
 | **Deploy** | ⚙️ Merge and Tag (the batch's branch, holding every merged Milestone, into `main`; the tag marks the release) → ⚙️ Deploy (Vercel's Git integration deploys `main`, running the migrations in its build; this Step waits for that deploy and records it) → ⚙️ Smoke Proof Walk on the live version → 🤖 Log Watch (a short watch of the live logs); if either fails, the Release fails and the Manager opens a fix Milestone (roll forward) | A live version that does not work |
-| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; it also commits the batch's measurement record (below) → 🤖 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned) | |
+| **Close** | ⚙️ Release Report (from events and the Proof Walk), with a Pushover "it's live"; it also commits the batch's measurement record (below) → 🤖 Friction Triage (Manager, D16, D43: recommendations become Review-stack cards) → ⚙️ Next Batch (run when the Manager finishes Friction Triage; `jzf next` starts the next planned batch's Manager, if one is planned; after the walking skeleton only, it first waits up to 24 hours for the owner's Looks good or Something's wrong, D56) | |
 
 **The measurement record.** The Vision's measure is the owner's time, and runtime events are deleted after 30 days. So the Release Report commits, as a work record, one measurement per batch: calendar time, weekly allowance used, cost, and every owner touch (each Blocker, answer, swipe and setup item, with when it opened and when it was answered; each SSH attach and how long it lasted). The two apps' benchmark ([chapter 9](09-version-1-scope.md)) is built from these.
 
@@ -54,7 +54,14 @@ The Release has no Team lead and no work container: its agent Steps (Pre-launch 
 
 ### Feedback
 
-Not in version 1: version 1 ends at a deployed app. Demo comments are notes the owner reads (`jzf report`). The Feedback Phase is on the Later list ([chapter 9](09-version-1-scope.md)).
+Not in version 1: version 1 ends at a deployed app. Demo comments are notes the owner reads (`jzf report`).
+
+**Owner fix request (D56).** The one way back from the demo:
+
+- **Where:** a **Something's wrong** button in Needs you and on the "it's live" Pushover, with a text box.
+- **Who acts:** the standing Manager waits for it (`jzf wait --for owner-request`) and turns it into a fix Milestone in the current or next batch, the same path as roll forward.
+- **When it is bigger:** if the request changes the product, the Manager raises a Blocker instead.
+- **After the walking skeleton only:** Next Batch waits up to 24 hours for Looks good or Something's wrong, then goes ahead. The demo is the only check of the real production sign-in ([chapter 10](10-golden-path.md)), and every later batch builds on that base. The Feedback Phase is on the Later list ([chapter 9](09-version-1-scope.md)).
 
 ### Step counts
 

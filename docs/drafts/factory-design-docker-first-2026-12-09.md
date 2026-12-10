@@ -326,3 +326,15 @@ Four owner decisions are open in chapter 7.
 
 - **Options:** A, the Shipyard now and the Factory Floor later; B, both now; C, neither.
 - **Chosen:** A, by the owner. The Claude Code Action reviews the owner's own pull requests into the factory's repository from bootstrap step 3; strangers' pull requests never trigger it. On the Floor the flow already reviews every change, so it goes to the Later list.
+
+### R5-02: the owner fix request (book D56, 10 December 2026)
+
+- **Options:** A, notes only; B, an owner fix request; C, B plus a 24-hour wait after the walking skeleton.
+- **Chosen:** C, by the owner.
+- **The owner's wider point:** this is really about testing, the strongest tool for the Vision's autonomy, and the book has bypassed it so far. Testing gets a design session of its own (chapter 7), which may shrink D56's wait.
+
+## The plan for the end of this session (the owner's instruction, 10 December 2026)
+
+1. The session opens a pull request from `drafts/jz-factory-book-docker-first` into `main`.
+2. The Manager merges it, on the owner's own confirmation to the Manager (this session does not merge into `main`).
+3. The session gives the owner a detailed prompt to pass to the Manager, who starts a new Factory design session focused on testing.

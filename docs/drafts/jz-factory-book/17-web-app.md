@@ -2,7 +2,7 @@
 chapter: 17
 title: The Web App
 status: agreed
-decisions: [D17, D21, D24, D33, D40, D43, D50]
+decisions: [D17, D21, D24, D33, D40, D43, D50, D56]
 updated: 2026-12-10
 ---
 
@@ -25,7 +25,7 @@ The Web App is served by HQ and reads only HQ's API: the state built from events
 | View | Answers | Shows | Writes |
 |---|---|---|---|
 | **Pulse** (home) | Is it moving? Does it need me? | The run's state in one word and colour (running, waiting for you, usage limit until 15:00, failed); the current Phase and Stage; a progress bar per Release Batch; the "Needs you" count; tokens and cost today; the **Since you last looked** card (below); "updated hh:mm" | **Pause** and **Resume** (D50) |
-| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the owner may change; Owner Setup items; a box for demo comments, kept as notes; **Before you go** ([chapter 12](12-states.md)); and the **Review stack** below | Answers, comments, swipes |
+| **Needs you** | What must I do? | Blocker Decisions, with options and the ⭐ recommendation; Product Questions answered by default, which the owner may change; Owner Setup items; a box for demo comments, kept as notes, and **Something's wrong** / **Looks good** (an owner fix request, D56); **Before you go** ([chapter 12](12-states.md)); and the **Review stack** below | Answers, comments, swipes |
 | **Run map** | Where exactly is it? | Release Batch → Milestones → Tasks → Steps as bead tracks, coloured by state; tap a Step for its agent, its state, time, tokens, commit and findings, and the **last lines of its agent's pane** | |
 
 Pulse also shows the **usage window** of the engine's plan, because when it runs out the agents stop; HQ marks their Steps waiting and wakes them at the reset (D17).

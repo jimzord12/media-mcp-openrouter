@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56]
 updated: 2026-12-10
 ---
 
@@ -32,7 +32,7 @@ The owner's own words, 8 December 2026: a habit of leaving projects half finishe
 | State | Work records in Git as the truth about the work; runtime events in HQ's SQLite on the Pi, kept 30 days (D30, D40) |
 | Isolation and secrets | Containers with no push credential (D32) and no secret; Doppler holds the factory's own secrets and Vercel each product's (D35, D40); the security baseline of [chapter 20](20-pi-infrastructure.md). Needed: without them no unattended run is safe, and products cannot get their secrets |
 | Reporting | The four layers of [chapter 6](06-reporting-and-enforcement.md) (layer 3 is Claude Code's Stop hook) |
-| Questions | Product Questions and Blocker Decisions; **Autopilot** only (Product Questions take defaults; the owner's Ask first or Autopilot preference is recorded as context, D42); a Pushover notification for each Blocker Decision; a later answer is a note the owner reads (whether an owner request can reach a running batch is an open owner decision, [chapter 7](07-open-questions.md)) |
+| Questions | Product Questions and Blocker Decisions; **Autopilot** only (Product Questions take defaults; the owner's Ask first or Autopilot preference is recorded as context, D42); a Pushover notification for each Blocker Decision; a later answer is a note the owner reads, unless the owner sends it as a fix request (D56) |
 | Web App | Three views: Pulse, Needs you, Run map (a Step shows its agent and the last lines of its pane); decisions and costs through `jzf report`. No 3D. Served by HQ over Tailscale (D33, D40) |
 | Measuring | Every check records its findings (D21). The two apps are the benchmark: tokens, cost, the owner's minutes, calendar time against the senior-developer estimate, and the owner's comments after the demo. Each batch commits a measurement record at its Release Report ([chapter 16](16-other-phases-flow.md)), so the benchmark outlives the 30-day runtime history |
 
@@ -49,7 +49,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | **Reflect** Phase before Release | The owner placed it in 1.1. It needs a working loop to reflect on, and is the biggest token cost | Fresh-context agents compare the owner's wish, the plan and what was built; open the app and judge it like a user with an empty head; findings may send work back to Delivery or Planning. Inspired by the owner's habit: "open the front end and show me", with comments 90% of the time |
 | Ask first mode (Product Questions that wait, Deploy Approval) and the budget-cap guard ✂️ (D42) | The Init Questions are all still asked and given to every agent as context; only the machinery behind these two waits | Ask first: Product Questions wait for the owner, the owner approves each production deploy. The guard: `jzf step start` refuses new Steps at the cap, except the Manager's Blocker and decision Steps |
 | Third question mode: **Notify and wait** | Two modes are enough to learn from | Pushover notification, wait N minutes (for example 20), then take the default |
-| Reverting a default when a later answer differs | In version 1 a later answer is a note (an open owner decision, [chapter 7](07-open-questions.md)) | Automatic revert of the changes tied to the default |
+| Reverting a default when a later answer differs | In version 1 a later answer is a note, or an owner fix request (D56) | Automatic revert of the changes tied to the default |
 | The other two Task Ways: Test First alone, and Build then Test ✂️ | Version 1 runs Contract First on every Task, the strictest Way | The Team lead chose a Way per Task by risk, and Task Examination checked that the Way fit the risk |
 | Parallel Tasks in a Milestone, each on its own branch and worktree ✂️ | One subscription window is the real limit; parallel Tasks only reach it sooner | Branches `m/<id>/t<n>`, merged into `m/<id>` by Refereeing's finish inside the container |
 | CI for every Refereeing Round, and the Examination rerunning the proofs ✂️ | Full Verification on CI catches a false green one Stage later | Each is a CI round trip of minutes and uses the private-repository minutes |

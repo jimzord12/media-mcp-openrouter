@@ -2,7 +2,7 @@
 chapter: 18
 title: Build roadmap for version 1
 status: agreed
-decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52]
+decisions: [D7, D17, D25, D27, D28, D29, D30, D31, D35, D37, D38, D41, D43, D44, D47, D48, D49, D50, D51, D52, D56]
 updated: 2026-12-10
 ---
 
@@ -139,8 +139,8 @@ Ways to shorten it:
 
 ### Slice 7: Release and Friction Triage
 
-- Builds: the Manager's Release (D44); the Review stack (D43); the batch's measurement record.
-- Requests: `jzf deploy wait`, `jzf issue search`, `issue file`, `jzf next`.
+- Builds: the Manager's Release (D44); the Review stack (D43); the batch's measurement record; the owner fix request and the walking skeleton's 24-hour wait (D56, about 1 to 2 days).
+- Requests: `jzf deploy wait`, `jzf issue search`, `issue file`, `jzf next`, `jzf wait --for owner-request`.
 - Riskiest part: reading Vercel's deploys and logs on the Hobby plan within its short log retention; a production smoke check without the test sign-in.
 
 ### Slices 8 and 9: the two apps

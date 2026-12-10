@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D6, D27, D35, D39, D42, D44, D51]
+decisions: [D6, D27, D35, D39, D42, D44, D51, D56]
 updated: 2026-12-10
 ---
 
@@ -65,7 +65,7 @@ The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are i
 | Planning | Architect, Reviewers, Manager | The spec, from the brief and the golden path, reviewed. Cut into Release Batches; the first one is a **walking skeleton** that deploys end to end early. The Milestone Map | Approved spec, Release Batches, Milestone Map |
 | Delivery | Team leads, Engineers | Milestone by Milestone, Step by Step | Merged Milestones |
 | Release | The Manager, with HQ and CI (D44) | Deploys to the target set up in Discovery, runs the smoke checks | A live version |
-| Demo | The owner | Comments after the demo are kept as notes the owner reads; version 1 has no Feedback Phase | Notes |
+| Demo | The owner | Comments are kept as notes; **Something's wrong** sends an owner fix request that the Manager turns into a fix Milestone (D56). After the walking skeleton only, the next batch waits up to 24 hours for Looks good or Something's wrong | Notes, fix requests |
 
 ### The interview
 
@@ -93,7 +93,7 @@ The Phases are those of [chapter 11](11-phases.md); their Stages and Steps are i
 
 Questions during the unattended part go one of two ways:
 
-- **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Ask first mode it waits). The owner answers later in the Web App's Needs you; a changed answer is kept as a note the owner reads (version 1 has no Feedback Phase; whether an owner request can reach a running batch is open, [chapter 7](07-open-questions.md)). Example: "Does a cancelled class refund automatically?" Default: yes, logged.
+- **Product Question:** in Autopilot, the agent picks a sensible default, logs it, and goes on (in Ask first mode it waits). The owner answers later in the Web App's Needs you; a changed answer is kept as a note the owner reads (version 1 has no Feedback Phase; to make it change the build, the owner sends it as a fix request, D56). Example: "Does a cancelled class refund automatically?" Default: yes, logged.
 - **Blocker Decision:** the work cannot go on, or the choice is very hard to undo (an account, a payment, a secret, an irreversible data choice). Only these wait for the owner.
 
 **Still to prove** on the real machine, in [chapter 21](21-spikes.md): S1 (the login slots).
