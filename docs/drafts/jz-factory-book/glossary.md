@@ -144,8 +144,8 @@ Each term once, grouped by subject and alphabetical within each group. (kept) ma
 | Tailscale Serve | Tailscale's way of publishing HQ on the tailnet with HTTPS, adding the caller's identity header | 🏭 |
 | Watchdog | HQ's check for silent or slow agents: it prompts once, then marks the agent red ([chapter 6](06-reporting-and-enforcement.md)) | 🏭 |
 | Work record | An event about what the work produced (a Step started or finished, with its tokens and cost; a verdict, a decision, a finding), committed with the Step's work in the product's repository | 🏭 |
-| Worktree per Tab | Each Herdr Tab works in its own git worktree for its branch, so agents in one container never commit each other's files (D59) | 🏭 |
 | Worker container | A Docker container on the Pi, from the pinned worker image, with its own Herdr, clone, login slot and mailbox. Two kinds: one 🧠 control container per project (Interviewer, Architect, Manager) and one 🔨 work container per Milestone (Team lead and Engineers) | 🏭 |
+| Worktree per Tab | Each Herdr Tab works in its own git worktree for its branch, so agents in one container never commit each other's files (D59) | 🏭 |
 | Worker image | The one pinned Docker image every worker container starts from: Herdr, Claude Code, Node, pnpm, Git and the factory package | 🏭 |
 | Workspace, Tab, Pane | Herdr's three levels. Inside a worker container, a Tab per Phase, Release Batch (the Manager's) or Milestone, and one Pane per agent | 🏭 |
 
