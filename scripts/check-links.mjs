@@ -165,9 +165,14 @@ export function headingSlugs(text) {
     if (!heading) continue;
     const content = (heading[1] ?? '').replace(/(?:^|[ \t]+)#+[ \t]*$/, '').trim();
     const base = content.toLowerCase().replace(/[^\p{L}\p{M}\p{N} _-]/gu, '').replaceAll(' ', '-');
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
-    slugs.push(count === 0 ? base : `${base}-${count}`);
+    // As GitHub's slugger: a taken slug gets the next `-n` of its base that no heading holds yet.
+    let slug = base;
+    while (seen.has(slug)) {
+      seen.set(base, seen.get(base) + 1);
+      slug = `${base}-${seen.get(base)}`;
+    }
+    seen.set(slug, 0);
+    slugs.push(slug);
   }
   return slugs;
 }

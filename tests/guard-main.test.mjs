@@ -78,6 +78,9 @@ async function scratchRepos() {
   return { root, work, bare, first, head, publish };
 }
 
+// Windows does not resolve the extensionless fake `git` below, so the tests that use it skip there.
+const FAKE_GIT = { skip: process.platform === 'win32' && 'the fake git is a POSIX shell script' };
+
 // A folder holding a fake `git` that records its arguments, GIT_TERMINAL_PROMPT and working directory, then runs `body`.
 async function fakeGit(body) {
   const dir = await mkdtemp(join(tmpdir(), 'guard-main-fakegit-'));
@@ -106,6 +109,7 @@ async function withPath(path, fn) {
 
 function cli(args, inputs, options = {}) {
   const env = { PATH: options.path ?? process.env.PATH, HOME: process.env.HOME ?? tmpdir(), ...inputs };
+  if (process.platform === 'win32') env.SystemRoot = process.env.SystemRoot;
   return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', cwd: options.cwd ?? repoRoot, env });
 }
 
@@ -280,7 +284,7 @@ test('readRemoteTags reads origin by default, and sees a tag beyond a shallow ch
 });
 
 // C6: the exact command, its working directory and GIT_TERMINAL_PROMPT=0
-test('readRemoteTags runs git ls-remote --tags <remote> in cwd with GIT_TERMINAL_PROMPT=0', async () => {
+test('readRemoteTags runs git ls-remote --tags <remote> in cwd with GIT_TERMINAL_PROMPT=0', FAKE_GIT, async () => {
   const bin = await fakeGit(`printf '${HEAD}\\trefs/tags/v1.0.0\\n'`);
   const cwd = await mkdtemp(join(tmpdir(), 'guard-main-cwd-'));
   try {
@@ -297,7 +301,7 @@ test('readRemoteTags runs git ls-remote --tags <remote> in cwd with GIT_TERMINAL
 });
 
 // C6: an empty remote or one starting with - rejects without running Git
-test('readRemoteTags rejects an empty remote or one starting with - without running Git', async () => {
+test('readRemoteTags rejects an empty remote or one starting with - without running Git', FAKE_GIT, async () => {
   const bin = await fakeGit('exit 0');
   try {
     const { readRemoteTags } = await load();
@@ -313,7 +317,7 @@ test('readRemoteTags rejects an empty remote or one starting with - without runn
 });
 
 // C6: a non-zero exit gives the first line of Git's stderr
-test('readRemoteTags rejects with the first line of Git\'s stderr on a non-zero exit', async () => {
+test('readRemoteTags rejects with the first line of Git\'s stderr on a non-zero exit', FAKE_GIT, async () => {
   const bin = await fakeGit("echo 'fatal: first line' >&2; echo 'second line' >&2; exit 3");
   try {
     const { readRemoteTags } = await load();
@@ -349,7 +353,7 @@ test('readRemoteTags rejects for a remote path that is not a repository, with Gi
 });
 
 // C6: a signal
-test('readRemoteTags rejects when Git is killed by a signal', async () => {
+test('readRemoteTags rejects when Git is killed by a signal', FAKE_GIT, async () => {
   const bin = await fakeGit('kill -TERM $$');
   try {
     const { readRemoteTags } = await load();
@@ -698,7 +702,7 @@ test('the CLI reads origin of its working directory when given no remote', async
 });
 
 // C9: usage
-test('the CLI prints its usage and exits 1 for more than one argument or an option, without running Git', async () => {
+test('the CLI prints its usage and exits 1 for more than one argument or an option, without running Git', FAKE_GIT, async () => {
   const bin = await fakeGit('exit 0');
   try {
     for (const args of [['one', 'two'], ['--help'], ['-x'], ['--upload-pack=touch x']]) {

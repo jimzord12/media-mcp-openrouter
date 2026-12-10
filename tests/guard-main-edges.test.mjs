@@ -34,7 +34,8 @@ test('versionTagsOn finds nothing for an empty SHA, even on a line with an empty
 });
 
 // C6: the script itself turns credential prompts off; it does not rely on the caller's environment.
-test('readRemoteTags sets GIT_TERMINAL_PROMPT=0 even when the caller allows prompts', async () => {
+// Windows does not resolve the extensionless fake `git`, a POSIX shell script, so this test skips there.
+test('readRemoteTags sets GIT_TERMINAL_PROMPT=0 even when the caller allows prompts', { skip: process.platform === 'win32' && 'the fake git is a POSIX shell script' }, async () => {
   const bin = await mkdtemp(join(tmpdir(), 'guard-main-edge-git-'));
   const savedPath = process.env.PATH;
   const savedPrompt = process.env.GIT_TERMINAL_PROMPT;
@@ -74,6 +75,7 @@ test('the CLI refuses a batch/ head when only a branch named like a version tag 
     git(work, 'tag', 'release-1');
     git(work, 'push', '-q', '--tags', bare, 'batch/x', 'v1.2.3');
     const env = { PATH: process.env.PATH, HOME: process.env.HOME ?? tmpdir(), GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'batch/x', PR_HEAD_SHA: head };
+    if (process.platform === 'win32') env.SystemRoot = process.env.SystemRoot;
     const script = fileURLToPath(new URL('../scripts/guard-main.mjs', import.meta.url));
     const result = spawnSync(process.execPath, [script, bare], { encoding: 'utf8', cwd: work, env });
     assert.equal(result.status, 1, result.stdout);

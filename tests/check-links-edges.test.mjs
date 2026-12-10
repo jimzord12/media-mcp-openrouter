@@ -33,6 +33,14 @@ test('a heading slug keeps combining marks', async () => {
   assert.deepEqual(headingSlugs('# Cafe\u0301 notes\n'), ['cafe\u0301-notes']);
 });
 
+// C9: a repeated heading takes the next suffix no heading holds yet, as GitHub's slugger does.
+test('a repeated heading slug skips a numbered suffix already taken', async () => {
+  const { headingSlugs } = await load();
+  assert.deepEqual(headingSlugs('# A\n# A 1\n# A\n'), ['a', 'a-1', 'a-2']);
+  assert.deepEqual(headingSlugs('# A 1\n# A\n# A\n'), ['a-1', 'a', 'a-2']);
+  assert.deepEqual(headingSlugs('# A\n# A\n# A 1\n'), ['a', 'a-1', 'a-1-1']);
+});
+
 // Files checked out with CRLF line ends, as on Windows: headings and anchors still resolve.
 test('headings and anchors resolve in a file with CRLF line ends', async () => {
   const { headingSlugs, checkLinks } = await load();
