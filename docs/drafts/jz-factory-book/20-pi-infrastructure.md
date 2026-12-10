@@ -44,7 +44,7 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **Checked before every start.** After a Docker or Tailscale restart or an upgrade, firewall rules can go missing or change order without anyone noticing. So HQ checks the factory's egress and input rules, and that memory limits are in force (chapter 4), before every admission, and refuses when they are wrong.
 
-**The `pnpm` store and the card.** pnpm saves space and writes by hard-linking from its store into `node_modules`, but a link cannot cross two mounts, so a store on a separate mount makes every install copy all of `node_modules` to the card. Gate G6 measures the bytes written per install and decides: the store and the workspace under one mount, or the copy accepted knowingly. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
+**The `pnpm` store and the card.** pnpm saves space and writes by hard-linking from its store into `node_modules`, but a link cannot cross two mounts, so a store on a separate mount makes every install copy all of `node_modules` to the card. Spike S21 measures the bytes written per install and decides: the store and the workspace under one mount, or the copy accepted knowingly. Docker is a trust boundary, not a virtual machine: everything inside one container trusts everything else inside it.
 
 **Secrets (D35, narrowed by D40).** Two kinds, two homes. The factory's own (HQ's GitHub tokens, its Vercel token, Pushover's keys) sit in Doppler, in a `factory` project that only HQ reads, on the host, with a read-only token; HQ keeps them in memory for 24 hours, so a Doppler outage stops nothing. The Git keeper gets its GitHub tokens as files in memory (`tmpfs`), never on the card. Each product's (its database URL, Better Auth secret, GitHub App keys, OpenRouter key) go straight into the product's Vercel project, from Vercel's dashboard on the phone or with `jzf secret set` on the host, which HQ sends through its own Vercel token, so no Vercel login is kept on the Pi. Agents never see a value: tests use fake providers, and `jzf setup verify` and the Pre-launch Check look for each secret by name, through Vercel's API (`jzf secret check`). No Doppler token and no product or deploy secret ever enters a worker container; GitHub tokens reach only the Git keeper (D32).
 
@@ -60,7 +60,7 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **One engine in version 1 (D34).** The worker image holds Claude Code only; Codex joins after version 1, through the engines file, with its own login gate.
 
-**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container gets one of two login slots, one per kind of container, that the owner logs in once at setup (chapter 4, D51); containers never share one writable login, and a slot holds the credential only (D49). Whether this holds up unattended (token refresh, several containers at once) is gate G4, tested first in slice 0. A plan's "extra usage", which bills beyond the plan's limits, is a billing fallback too: the owner turns it off at Pi setup, a runbook step.
+**Subscription logins.** Claude Code runs on the owner's own subscription, signed in through its official login, with no API key and no billing fallback. Each container gets one of two login slots, one per kind of container, that the owner logs in once at setup (chapter 4, D51); containers never share one writable login, and a slot holds the credential only (D49). Whether this holds up unattended (token refresh, several containers at once) is spike S1, run first in slice 0. A plan's "extra usage", which bills beyond the plan's limits, is a billing fallback too: the owner turns it off at Pi setup, a runbook step.
 
 **Heavy work off the Pi.** The Pi runs Git, installs, lint, typecheck and small tests. Production builds, browser end-to-end tests and anything heavy run on GitHub Actions, asked for by HQ for an exact commit, with a hard spending limit.
 
@@ -74,20 +74,7 @@ Its network reaches the public internet only: the Pi (HQ's local port included),
 
 **A lost, stolen or dead card.** The card holds, unencrypted: Doppler's token for HQ (which unlocks every factory secret), the login slots, the Tailscale node key, the private mirrors and HQ's database. The runbook has a page for it: each credential, where to revoke it, in order (Doppler's token first, then the GitHub tokens it unlocks, the Vercel token, Pushover's keys, each Claude Code login, the Tailscale node). A dead card is physically destroyed, never returned or thrown away.
 
-**The gates.** Each must pass before the slice that depends on it runs agents unattended.
-
-| Gate | Proves | Slice |
-|---|---|---|
-| G0 hardware, G1 OS and boot | The Pi is healthy, comes back after a reboot and after a power cut, and enforces containers' memory limits | 0 |
-| G2 image | Every tool runs natively on ARM64 | 0 |
-| G3 isolation | A container reaches the internet and nothing else | 0 |
-| G4 subscription login | Claude Code stays signed in inside containers, unattended, and starts with no dialog | 0 |
-| G5 Herdr | Herdr works inside containers through `docker exec` | 0 |
-| G7 phone | The owner acts from the phone over Tailscale, on mobile data | 0 |
-| G6 clones and cache | Independent clones and a warm `pnpm` cache work; bytes written to the card per install are measured | 3 |
-| G8 CI | HQ asks for CI runs and reads their results | 5 |
-| G9 durability | Crashes, reboots and outages lose nothing acknowledged; the Manager and a Team lead resume from records alone after a reboot | 2 and 3 |
-| G10 load, G11 operations | More agents at once; secret rotation, rollback, bounded logs | after 5 |
+**The gates.** The Pi research's gates (G0 to G11), the tests that must pass before a slice runs agents unattended, are spikes in [chapter 21](21-spikes.md), grouped by slice; each spike names its gate.
 
 ## Why this and not something else
 
