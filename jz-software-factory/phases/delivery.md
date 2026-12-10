@@ -268,6 +268,7 @@ The Steps of this Stage are fixed. Each Task Way runs some of them, in the order
 In Contract First and Test First, two Engineers work from the same input without seeing each other's work, and the Referee joins what they made:
 
 - **The shared input** is the Task Contract in Contract First, and the Task's criteria in Test First. Where a rule of this Stage says "the Task Contract", read "the criteria" for a Task worked Test First.
+- **A contract that cites earlier clauses comes with them.** The Team lead gives every agent it briefs with such a contract, the Engineers and the Referee, the earlier clauses the contract cites, and not every earlier contract in full. The reason: the cited clauses are all of the history the work depends on, and a whole earlier contract costs a reader its length for clauses the Task does not touch.
 - **The Implementer never sees the tests. The Tester never sees the code the Implementer writes for the Task.** Each works in its own worktree, which starts from the Milestone's branch as it is when the Task starts.
 - **The reason:** tests written beside the code confirm the code. Tests written from the contract alone check the contract.
 
@@ -298,6 +299,7 @@ Two records go into each Task's commit, for the Task's Evaluation Case, as [Fact
 This is one Assignment. It writes the contract and no code.
 
 - **A clause asks for the cases whose outcome differs.** A contract's clauses name the inputs that lead to different outcomes, not every combination of inputs. A contract that uses a shared helper whose failure matrix is already pinned says so and cites where it is pinned, and asks only for the cases this Task handles differently, as [the rules of Build](#build) say. The reason: the tests follow the contract, so a contract that asks for a cross product gets one.
+- **A contract cites the earlier clauses it touches, and restates none it leaves.** The contract of a Task that extends a part an earlier Task built names, by reference, each earlier clause it changes or depends on: the earlier Task's ID and the clause, which the earlier Task's entry keeps as [the rules of Build](#build) say. A clause it changes is written out in its new form. A clause it leaves as it is, it does not restate. The reason: a contract that restates every earlier one grows with each Task, and every Engineer who reads it pays for the whole history.
 
 ### Task Contract Examination
 
@@ -308,8 +310,15 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task Contract, approved by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | Every criterion of the Task can be traced to a clause of the contract, every clause gives the names and shapes a caller will use, and the Team lead approves. A contract that does not hold goes back to Step 1 |
+| Done when | The contract passes the checks below, and the Team lead approves. A contract that does not hold goes back to Step 1 |
 | Skills | none: the Step is reading the contract against the criteria |
+
+The Team lead checks that:
+
+- every criterion of the Task can be traced to a clause of the contract;
+- every clause gives the names and shapes a caller will use;
+- no clause asks for a cross product of inputs, or for a shared helper's failure matrix already pinned, as [Task Contract Writing](#task-contract-writing) says;
+- the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is.
 
 ### Blind Test Writing
 
