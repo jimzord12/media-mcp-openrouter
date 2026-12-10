@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-09T21:37:07Z'
-updated_date: '2026-12-10T18:39:14Z'
+updated_date: '2026-12-10T19:10:50Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-51
@@ -30,7 +30,7 @@ Order TASK-27. Files: scripts/guard-main.mjs, tests/guard-main.test.mjs. Task Wa
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Task Contract, TASK-51.3, approved by the Team lead (three clauses made exact after Blind Test Writing, in the readings the tests took)
+Task Contract, TASK-51.3, approved by the Team lead
 
 Files: `scripts/guard-main.mjs`, `tests/guard-main.test.mjs` (temporary Git repositories made by the tests in `mkdtemp` directories, removed afterwards). Shape of `scripts/check-links.mjs`: ESM, exports its functions, runs as a CLI only when invoked directly (`process.argv[1]` is this file). Only `node:` builtins; no new dependency.
 
@@ -46,7 +46,7 @@ Files: `scripts/guard-main.mjs`, `tests/guard-main.test.mjs` (temporary Git repo
 
 ## Clauses
 
-- **C1 Inputs.** The base is `GITHUB_BASE_REF`, the head branch `GITHUB_HEAD_REF`, the head commit `PR_HEAD_SHA` (E2). Each is read from `env` exactly as given (no trimming, no case change). An input that is absent, not a string, or `''` is missing. `GITHUB_SHA` is never read (under `pull_request` it is the merge commit).
+- **C1 Inputs.** The base is `GITHUB_BASE_REF`, the head branch `GITHUB_HEAD_REF`, the head commit `PR_HEAD_SHA` (E2). Each is read from `env` exactly as given (no trimming, no case change). An input that is absent, not a string, or `''` is missing. `GITHUB_SHA` is never read (it is not the head commit: under `pull_request` it is the merge commit, under `pull_request_target` the base branch's last commit).
 - **C2 Missing or malformed input refuses.** Checked first, before C3, for every pull request: when any input is missing, `code` 1 and `message` `guard-main: refused: missing <names> in the pull request's environment`, `<names>` the missing variables' names, joined by `, `, in C1's order. When all are present but `PR_HEAD_SHA` does not match `/^[0-9a-f]{40}([0-9a-f]{24})?$/` (lower-case full SHA-1 or SHA-256), `code` 1 and `message` `guard-main: refused: PR_HEAD_SHA is not a full commit SHA`. `readTags` is not called.
 - **C3 Which pull requests.** The guard applies only when base `=== 'main'` and head starts with `batch/` (case-sensitive; `batch/` alone counts; `Batch/x`, `main ` and `refs/heads/main` do not).
 - **C4 Not applied.** When C3 does not apply: `code` 0, `message` `guard-main: does not apply (base <base>, head <head>); allowed`. `readTags` is not called.
