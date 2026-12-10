@@ -13,3 +13,6 @@ hq -> cloud.d: read-only token
 hq -> cloud.v: Vercel token
 hq -> cloud.p: API keys
 hq -> cloud.dm: "ping every 5 min"
+# Layout hint for narrow screens: two rows of services (invisible edges, not drawn).
+cloud.d -> cloud.p: { style.opacity: 0 }
+cloud.v -> cloud.dm: { style.opacity: 0 }

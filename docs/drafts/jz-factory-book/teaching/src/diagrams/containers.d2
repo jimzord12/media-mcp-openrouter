@@ -2,6 +2,7 @@ direction: down
 img: "Worker image · one, pinned" { class: file }
 ctl: "🧠 Control container · finish-line-control" {
   class: untrusted
+  direction: right
   h: "Herdr" { class: node }
   i: "Interviewer" { class: node }
   a: "Architect" { class: node }
@@ -12,6 +13,7 @@ ctl: "🧠 Control container · finish-line-control" {
 }
 work: "🔨 Work container · finish-line-m2" {
   class: untrusted
+  direction: right
   h: "Herdr" { class: node }
   t: "Team lead" { class: node }
   im: "Implementer" { class: node }
@@ -25,5 +27,7 @@ work: "🔨 Work container · finish-line-m2" {
 hq: "Factory HQ" { class: trusted }
 img -> ctl: starts from
 img -> work: starts from
+# Layout hint for narrow screens: stack the two containers (an invisible edge, not drawn).
+ctl -> work: { style.opacity: 0 }
 ctl -> hq: "/exchange mailbox"
 work -> hq: "/exchange mailbox"
