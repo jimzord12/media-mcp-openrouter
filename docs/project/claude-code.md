@@ -56,7 +56,7 @@ This project's cloud sessions run on the personal cloud environment named `media
 
 The environment's setup script runs before Claude starts, each time a session's machine is built, so a session on it starts with:
 
-- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and `/root/.local/bin` comes first on that `PATH`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell. A tool installed globally under Node 26 later needs its own link in `/root/.local/bin`.
+- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell. A tool installed globally under Node 26 later needs its own link in `/root/.local/bin`.
 - The Backlog.md CLI, `backlog`.
 - The installed skills restored, and Claude Code's copy in `.claude/skills/` refreshed, as [CLAUDE.md](../../CLAUDE.md) says.
 - The commit identity set to the owner's noreply address in the checkout's local Git config.
