@@ -1,9 +1,10 @@
 ---
 id: TASK-25.3
 title: Production database connections always use verified TLS
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:55Z'
+updated_date: '2026-12-10T23:26:09Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -26,3 +27,9 @@ Way: Contract First. Way Signals: 1 yes (new env names DATABASE_CA_CERT and DATA
 - [ ] #4 compose.yaml sets DATABASE_ALLOW_PLAINTEXT=true on the migrate and app services. Proof: the same spec reads compose.yaml; pnpm run smoke:compose on the owner's machine
 - [ ] #5 No config error echoes the URL or the CA. Proof: the same spec, marker strings in both values
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit b305c982a9b6aef55a0152a447f0e02c7b0bf4cc, 2026-12-10T23:26Z (UTC).
+<!-- SECTION:NOTES:END -->
