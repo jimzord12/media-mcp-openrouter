@@ -1,6 +1,6 @@
 # Nothing in the repository checks the links between its documents
 
-- **State:** Ordered: the owner decided Schedule (Pit Stop after Milestone 1); Machinery Improvement Order TASK-37
+- **State:** Closed, fixed by Repair Milestone 2 of the second Pit Stop (TASK-51, PR #87: the script and its workflow) and Repair Milestone 4 (TASK-53, PR #89: the check before each Form Check pass, its output in the brief)
 - **Written by:** Team lead, TASK-22 (the switch to the JZ Software Factory), 2026-12-06
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 13 of 18; the Manager recommends Schedule

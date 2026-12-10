@@ -3,10 +3,10 @@ id: TASK-37
 title: >-
   Machinery Improvement Order: A committed link check for the repository's
   Markdown
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-08T23:04:46Z'
-updated_date: '2026-12-10T19:28:19Z'
+updated_date: '2026-12-10T21:21:19Z'
 labels:
   - machinery-improvement-order
 dependencies: []
@@ -23,4 +23,6 @@ Friction Report: [docs/machinery-friction-inbox/2026-12-06-no-committed-link-che
 
 <!-- SECTION:NOTES:BEGIN -->
 Code part delivered by Repair Milestone 2 of the second Pit Stop (TASK-51, PR #87); the Machinery part is in Repair Milestone 4, which marks this order done.
+
+Machinery part done by Repair Milestone 4 (TASK-53.3, PR #89); the order is done.
 <!-- SECTION:NOTES:END -->

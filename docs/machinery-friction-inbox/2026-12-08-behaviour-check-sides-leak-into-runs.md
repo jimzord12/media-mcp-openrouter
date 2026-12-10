@@ -1,6 +1,6 @@
 # A Behaviour Check run sees more than its side's instructions
 
-- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 2); Machinery Improvement Order TASK-47
+- **State:** Closed, fixed by Repair Milestone 4 of the second Pit Stop (TASK-53, PR #89): its Behaviour Check proved the change
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-42), 2026-12-08
 - **Ratings (Pit Stop after Milestone 2):** Impact Major, Complexity Small, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 2):** card 3 of 5; the Manager recommends Fix Now
