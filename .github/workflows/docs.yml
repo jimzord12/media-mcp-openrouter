@@ -1,0 +1,29 @@
+# Fails when a relative link in the repository's Markdown points at a file or heading that does
+# not exist. It runs on Markdown changes, which the main CI workflow skips, because the links it
+# checks live in Markdown.
+name: Documentation links
+
+on:
+  pull_request:
+    paths: ['**/*.md', 'scripts/check-links.mjs', 'tests/check-links.test.mjs', '.github/workflows/docs.yml']
+  push:
+    branches: [main]
+    paths: ['**/*.md', 'scripts/check-links.mjs', 'tests/check-links.test.mjs', '.github/workflows/docs.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Markdown links resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node scripts/check-links.mjs
+      - run: node --test tests/check-links.test.mjs
