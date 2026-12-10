@@ -1,0 +1,14 @@
+.jz-quiz { border: 1px solid var(--sl-color-gray-5); border-radius: 12px; padding: 1rem; margin: 1.5rem 0; }
+.jz-quiz .q { border-top: 1px solid var(--sl-color-gray-5); padding: 1rem 0 0.5rem; margin-top: 1rem; }
+.jz-quiz .q:first-of-type { border-top: 0; margin-top: 0; }
+.jz-quiz .num { font-size: 0.8rem; color: var(--sl-color-gray-3); text-transform: uppercase; letter-spacing: .05em; }
+.jz-quiz label.opt { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .75rem; margin: .4rem 0; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; cursor: pointer; }
+.jz-quiz label.opt:hover { border-color: var(--sl-color-accent); }
+.jz-quiz label.opt.right { border-color: #2e9e5b; background: color-mix(in srgb, #2e9e5b 14%, transparent); }
+.jz-quiz label.opt.wrong { border-color: #d04545; background: color-mix(in srgb, #d04545 14%, transparent); }
+.jz-quiz button { margin-top: .5rem; padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent); color: var(--sl-color-black); font-weight: 600; cursor: pointer; }
+.jz-quiz button.ghost { background: transparent; color: var(--sl-color-text); }
+.jz-quiz .why { margin-top: .6rem; padding: .6rem .8rem; border-left: 4px solid var(--sl-color-accent); background: var(--sl-color-gray-6); border-radius: 0 8px 8px 0; }
+.jz-quiz textarea { width: 100%; min-height: 8rem; border-radius: 8px; padding: .6rem; font: inherit; background: var(--sl-color-gray-6); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
+.jz-quiz .score { font-size: 1.15rem; font-weight: 700; margin-top: 1rem; }
+pre.mermaid { background: transparent !important; border: 0 !important; text-align: center; }
