@@ -2,7 +2,7 @@
 chapter: 10
 title: Golden path
 status: agreed
-decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57, D60, D61]
+decisions: [D8, D9, D10, D12, D13, D14, D26, D35, D40, D48, D57, D60, D61, D62]
 updated: 2026-12-10
 ---
 
@@ -54,6 +54,14 @@ flowchart LR
   - Lint: oxlint and Prettier instead of ESLint; add the database lint rule above.
   - Folders: move its API from `src/lib/rpc/` to `src/server/`.
 - The study behind this choice: [the repository study](../golden-path-repo-study-2026-12-10.md).
+
+**Built so more golden paths can come later (D62).** Version 1 has one golden path. Three habits keep everything that depends on the stack in one place, so a second one (Astro for a static site, SolidStart for an interactive app) is a new folder, not a refactor:
+
+- **One folder per golden path** in the factory's repository, for example `golden-paths/next-hono/`: the template, its Provider Notes, its test settings, its CI workflow and its Release target. Each folder has its own version and changelog, so a template evolves apart from the factory and from other templates.
+- **Each project records its golden path and version** in `.factory/project.yaml` (for example `golden_path: next-hono@1.2.0`), so a template update never changes an existing product silently.
+- **A command contract.** Every template provides the same named scripts (`check`, `test`, `test:e2e`, `build`), and the Playbook's Steps call those names, never a tool such as Vitest directly.
+
+The factory's repository is one monorepo (HQ, `jzf`, the Playbook, the Web App, the worker images, the golden paths), so agents find everything in one place. Each product is still its own repository.
 
 **The locked stack.**
 

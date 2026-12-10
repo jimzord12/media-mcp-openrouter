@@ -399,3 +399,9 @@ Four owner decisions are open in chapter 7.
 | 9 | Final cold read, from the owner's seat | 0 | 8 | 11 |
 
 All fixed. New decisions from these Rounds: D58 and D59 (the session's designs), and the owner's D60 and D61.
+
+### Golden paths for other stacks (book D62, 10 December 2026)
+
+- **The owner's question:** how easy would it be to support other stacks later (Astro for static sites, SolidStart for interactive apps)?
+- **Chosen A by the owner:** one monorepo for the factory; a folder per golden path with its own version; projects pin their path; a command contract. More paths, other playbooks (the owner wants to experiment with them) and the factory on a rented x86-64 server (Hetzner, Contabo, Hostinger; the owner's addition) are on the Later list.
+- **Raised by the owner, to settle next:** a better name for "golden path" that says "template"; one CLI or two (owner and agents).

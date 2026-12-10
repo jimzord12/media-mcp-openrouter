@@ -2,7 +2,7 @@
 chapter: 9
 title: Version 1 scope
 status: agreed
-decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56, D57]
+decisions: [D2, D7, D8, D11, D14, D18, D21, D23, D27, D30, D32, D33, D35, D37, D39, D40, D42, D45, D53, D55, D56, D57, D62]
 updated: 2026-12-10
 ---
 
@@ -44,6 +44,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| Other playbooks, to experiment with | One Playbook must work first | The Playbook is its own folder in the factory's repository, so a second one can sit beside it and a project can name which it runs |
 | **Feedback Phase** ✂️ | Version 1's finish line is "deployed"; iterating on a live app is version 1.1 | Demo comments and changed Product Question answers become Work Requests; "Start next batch" in Needs you; `jzf next` starts the Interviewer for a short Discovery, then the Architect amends the spec, then a new batch's Manager examines the change; an "Interviewer is waiting" notice with the attach command |
 | **Rollback** ✂️ (back with real users) | With no users, rolling forward (a fix Milestone, then the Release again) costs nothing | Vercel instant rollback (it stops promoting new production deploys until undone), Neon point-in-time restore for damaged data, `jzf deploy rollback`, a Pre-launch check that every migration since the last tag only adds |
 | **Reflect** Phase before Release | The owner placed it in 1.1. It needs a working loop to reflect on, and is the biggest token cost | Fresh-context agents compare the owner's wish, the plan and what was built; open the app and judge it like a user with an empty head; findings may send work back to Delivery or Planning. Inspired by the owner's habit: "open the front end and show me", with comments 90% of the time |
@@ -81,6 +82,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| More golden paths: Astro for static sites, SolidStart for interactive apps, others | One proven path is enough for three apps | Built for it from the start (D62): a folder per path with its own version, the path pinned per project, a command contract. Each new path needs its own Golden Example run to tune; about 1 to 3 weeks for a TypeScript path on Vercel, more for a new host or language |
 | Anthropic's API directly as the LLM provider | OpenRouter already reaches Anthropic's models with one key | The AI SDK makes it a setting |
 | Several providers per provider slot; more kinds of product (games, APIs) | Each one multiplies testing | Start from Provider Notes |
 | The local target: personal apps run from a clone with Docker, using the user's own AI subscription | Two hosted apps prove more of what the factory is for (D14); it can come as another app at any time | The app runs on the host and Docker runs services, so the user's own `claude` or `codex` login is used as-is (D11) |
@@ -90,6 +92,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 
 | Idea | Why it waits | What we know already |
 |---|---|---|
+| The factory on a rented x86-64 server (Hetzner, Contabo, Hostinger), not only the Raspberry Pi | The Pi is enough for version 1, and it keeps the owner's subscription login on hardware the owner holds | Docker, Tailscale and HQ run the same on x86-64; the worker images must be built for both architectures (amd64 and arm64), so slice 0 avoids anything ARM-only. To check: the plan's terms for a subscription login on a rented server, and that the provider can read the disk (the card-loss runbook becomes a server-loss runbook) |
 | GitHub Pro and a ruleset on each product's `main` | Until after the two apps, HQ alone guards `main` (D53) | About $4 a month; GitHub then refuses any push to `main` that is not a pull request, a second lock independent of HQ; private repositories on Free cannot protect branches (to verify) |
 | A factory GitHub App for HQ's GitHub access | One fine-grained token per repository is enough for two apps (D39) | Tokens per request, one repository and one permission at a time; no manual token per project; an App cannot create a repository in a personal account, so `jzf init` keeps the owner's `gh` login |
 | A Doppler project per product, synced to Vercel by Doppler's integration ✂️ | Product secrets straight into Vercel are enough for two apps | One vault, rotation from Doppler's web app, secrets surviving a dead card; needs a Doppler token able to create projects and the sync on the free plan (unverified) |

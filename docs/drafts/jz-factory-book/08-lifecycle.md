@@ -2,7 +2,7 @@
 chapter: 8
 title: Lifecycle, from init to a deployed app
 status: agreed
-decisions: [D6, D27, D35, D39, D42, D44, D51, D53, D56]
+decisions: [D6, D27, D35, D39, D42, D44, D51, D53, D56, D62]
 updated: 2026-12-10
 ---
 
@@ -46,6 +46,7 @@ flowchart LR
 ```yaml
 # .factory/project.yaml (sketch)
 name: finish-line
+golden_path: next-hono@1.0.0   # the template and its version (D62)
 ambition: side-project
 rigor: standard
 technical_level: none
