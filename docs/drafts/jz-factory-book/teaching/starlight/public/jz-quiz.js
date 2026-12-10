@@ -109,7 +109,10 @@
     };
     b.onclick = () => { mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length]; set(mode); apply(); };
     apply();
-    document.body.appendChild(b);
+    // In the top bar, before the theme picker: always on screen. Starlight shows that group only on wide screens,
+    // the same screens that show the sidebar.
+    const group = document.querySelector('header .right-group');
+    if (group) group.prepend(b); else document.body.appendChild(b);
   }
 
   // Tap a diagram to open it full screen, in an overlay on top of everything; tap again or press Escape to close.
