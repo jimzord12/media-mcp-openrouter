@@ -302,6 +302,7 @@ function guardCase(s, label, inputs, remote, expectCode, expectText) {
 function walkGuard(g) {
   const { bare, b } = g;
   const pr = (head, sha, base = 'main') => ({ GITHUB_BASE_REF: base, GITHUB_HEAD_REF: head, PR_HEAD_SHA: sha });
+  const none = join(SCRATCH, 'no-such-remote');
   const intro = (s) => {
     s.did('a synthetic working repository pushed to a bare one (the remote): branch batch/light has lightweight tag v1.4.0 on its head commit, batch/annotated annotated tag v1.5.0; batch/untagged none (a branch named v9.9.9 points at it); batch/parent-tagged has v1.3.0 on the parent of its head only; batch/other-tag has release-1 and v1.2.3-rc1 on its head; feature/docs is an ordinary branch');
     s.did('ran the real command `node scripts/guard-main.mjs <remote>` with only PATH, HOME and the pull request\'s inputs in its environment');
@@ -332,7 +333,6 @@ function walkGuard(g) {
     guardCase(s, 'base batch/v1-shared-service, head batch/untagged (a Milestone into a Batch Branch)', pr('batch/untagged', b.untagged.head, 'batch/v1-shared-service'), bare, 0, ['does not apply (base batch/v1-shared-service, head batch/untagged); allowed']);
     guardCase(s, 'base develop, head batch/untagged', pr('batch/untagged', b.untagged.head, 'develop'), bare, 0, ['does not apply']);
     guardCase(s, 'base main, head Batch/untagged (case differs)', pr('Batch/untagged', b.untagged.head), bare, 0, ['does not apply']);
-    const none = join(SCRATCH, 'no-such-remote');
     guardCase(s, 'base main, head feature/docs, an unreadable remote', pr('feature/docs', b.feature.head), none, 0, ['does not apply']);
     s.note('the last case shows the remote is not read when the guard does not apply');
   }
@@ -349,7 +349,6 @@ function walkGuard(g) {
     guardCase(s, 'no input at all', {}, bare, 1, ['refused: missing GITHUB_BASE_REF, GITHUB_HEAD_REF, PR_HEAD_SHA']);
     guardCase(s, 'PR_HEAD_SHA a short SHA', { ...full, PR_HEAD_SHA: short(b.light.head) }, bare, 1, ['refused: PR_HEAD_SHA is not a full commit SHA']);
     guardCase(s, 'GITHUB_SHA set to a tagged commit, PR_HEAD_SHA absent', { GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'batch/untagged', GITHUB_SHA: b.annotated.head }, bare, 1, ['refused: missing PR_HEAD_SHA']);
-    const none = join(SCRATCH, 'no-such-remote');
     guardCase(s, 'batch/light, tagged, but the remote cannot be read (a path that is no repository)', full, none, 1, ['refused: could not read the tags of', 'The check could not run; re-run it once the tags can be read.']);
     guardCase(s, 'batch/light, tagged, remote an option-like "--upload-pack=x"', full, '--upload-pack=x', 1, ['usage: node scripts/guard-main.mjs [remote]']);
   }

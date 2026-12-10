@@ -1,5 +1,5 @@
 // Refuses a pull request from a batch/ branch into main unless its head commit carries the
-// Release's version tag: the pull request workflow runs it as a required check. It prints only
+// Release's version tag: .github/workflows/guard-main.yml runs it as a required check. It prints only
 // the base, the head branch, the head commit, the remote and the version tags it found.
 //   node scripts/guard-main.mjs [remote]   remote defaults to origin (a name, URL or path)
 // Exit 0: allowed, or the guard does not apply. Exit 1: refused, including when it could not run.
@@ -12,7 +12,8 @@ const execFileAsync = promisify(execFile);
 // The same pattern as VERSION in scripts/release-validate.mjs, which does not export it.
 export const VERSION_TAG = /^v[0-9]+\.[0-9]+\.[0-9]+$/;
 
-// Set by the workflow from the pull request's head commit: GITHUB_SHA is the merge commit there.
+// Set by the workflow from the pull request's head commit: GITHUB_SHA is not the head commit there
+// (on pull_request_target it is the base branch's last commit).
 export const HEAD_SHA_VAR = 'PR_HEAD_SHA';
 
 const INPUTS = Object.freeze(['GITHUB_BASE_REF', 'GITHUB_HEAD_REF', HEAD_SHA_VAR]);

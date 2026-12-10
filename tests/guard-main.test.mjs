@@ -17,7 +17,8 @@ const load = () => import(moduleUrl);
 
 const HEAD = 'a'.repeat(40);
 const OTHER = 'b'.repeat(40);
-const MERGE = 'c'.repeat(40);
+// What GITHUB_SHA holds on pull_request_target: the base branch's last commit, not the head.
+const BASE_TIP = 'c'.repeat(40);
 const TAG_OBJECT = 'd'.repeat(40);
 const HEAD_256 = 'e'.repeat(64);
 const NAMES = ['GITHUB_BASE_REF', 'GITHUB_HEAD_REF', 'PR_HEAD_SHA'];
@@ -436,8 +437,8 @@ test('guardMain accepts a full SHA-256 head commit', async () => {
 test('guardMain never reads GITHUB_SHA', async () => {
   const absent = await run({ GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'batch/x', GITHUB_SHA: HEAD });
   assert.deepEqual([absent.code, absent.message], [1, missing('PR_HEAD_SHA')]);
-  const tagsOnMerge = lsRemote([MERGE, 'refs/tags/v1.2.3']);
-  const result = await run(pr({ GITHUB_SHA: MERGE }), { output: tagsOnMerge });
+  const tagsOnBaseTip = lsRemote([BASE_TIP, 'refs/tags/v1.2.3']);
+  const result = await run(pr({ GITHUB_SHA: BASE_TIP }), { output: tagsOnBaseTip });
   assert.equal(result.code, 1);
   assert.equal(result.message, refusedNone('batch/x', HEAD));
 });
@@ -550,7 +551,7 @@ test('guardMain messages have no trailing newline and at most two lines', async 
 
 // C10: nothing else from the env or from ls-remote is printed
 test('guardMain prints no other env value and nothing from ls-remote but matched tag names', async () => {
-  const secrets = { GITHUB_TOKEN: 'ghs_secret_token_value', OPENROUTER_API_KEY: 'sk-or-secret-value', GITHUB_SHA: MERGE };
+  const secrets = { GITHUB_TOKEN: 'ghs_secret_token_value', OPENROUTER_API_KEY: 'sk-or-secret-value', GITHUB_SHA: BASE_TIP };
   const output = lsRemote(
     [OTHER, 'refs/tags/v9.9.9'],
     [HEAD, 'refs/tags/release-secret-name'],
@@ -719,7 +720,7 @@ test('the CLI prints no other env value', async () => {
     git(repos.work, 'tag', 'v1.2.3', repos.first);
     git(repos.work, 'tag', 'internal-name');
     repos.publish();
-    const secrets = { GITHUB_TOKEN: 'ghs_secret_token_value', OPENROUTER_API_KEY: 'sk-or-secret-value', GITHUB_SHA: MERGE };
+    const secrets = { GITHUB_TOKEN: 'ghs_secret_token_value', OPENROUTER_API_KEY: 'sk-or-secret-value', GITHUB_SHA: BASE_TIP };
     const result = cli([repos.bare], { ...pr({ PR_HEAD_SHA: repos.head }), ...secrets });
     assert.equal(result.status, 1);
     assert.equal(result.stderr, `${refusedNone('batch/x', repos.head)}\n`);

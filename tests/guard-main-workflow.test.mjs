@@ -69,9 +69,9 @@ test('W2: on has pull_request_target as its only trigger', () => {
 });
 
 test('W2: pull_request_target targets main only', () => {
-  const pr = load().on?.pull_request_target;
-  assert.ok(pr && typeof pr === 'object', 'pull_request_target has settings');
-  assert.deepEqual(pr.branches, ['main']);
+  const trigger = load().on?.pull_request_target;
+  assert.ok(trigger && typeof trigger === 'object', 'pull_request_target has settings');
+  assert.deepEqual(trigger.branches, ['main']);
 });
 
 test('W2: pull_request_target types are exactly opened, synchronize, reopened, edited', () => {
@@ -86,10 +86,10 @@ test('W2: pull_request_target types are written in the order opened, synchronize
 });
 
 test('W2: pull_request_target has no paths, paths-ignore or branches-ignore filter', () => {
-  const pr = load().on?.pull_request_target;
-  assert.ok(pr && typeof pr === 'object', 'pull_request_target has settings');
+  const trigger = load().on?.pull_request_target;
+  assert.ok(trigger && typeof trigger === 'object', 'pull_request_target has settings');
   for (const key of ['paths', 'paths-ignore', 'branches-ignore']) {
-    assert.ok(!Object.hasOwn(pr, key), `pull_request_target has no ${key}`);
+    assert.ok(!Object.hasOwn(trigger, key), `pull_request_target has no ${key}`);
   }
 });
 

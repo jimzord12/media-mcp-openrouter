@@ -78,34 +78,34 @@ Proof Walk, Repair Milestone 2 of the second Pit Stop (TASK-51, checks on the re
 == 51.3 #1: base main, head batch/<name>, a version tag on the head commit: exit 0
   did:  a synthetic working repository pushed to a bare one (the remote): branch batch/light has lightweight tag v1.4.0 on its head commit, batch/annotated annotated tag v1.5.0; batch/untagged none (a branch named v9.9.9 points at it); batch/parent-tagged has v1.3.0 on the parent of its head only; batch/other-tag has release-1 and v1.2.3-rc1 on its head; feature/docs is an ordinary branch
   did:  ran the real command `node scripts/guard-main.mjs <remote>` with only PATH, HOME and the pull request's inputs in its environment
-  saw:  batch/light, head 5854888 -> exit 0, stdout:
+  saw:  batch/light, head da7d656 -> exit 0, stdout:
   saw:    guard-main: batch/light carries version tag v1.4.0 on its head commit; allowed
-  ok    batch/light, head 5854888: exit 0, saying "batch/light carries version tag v1.4.0 on its head commit; allowed"
-  saw:  batch/annotated, head e48b4ab -> exit 0, stdout:
+  ok    batch/light, head da7d656: exit 0, saying "batch/light carries version tag v1.4.0 on its head commit; allowed"
+  saw:  batch/annotated, head 49df004 -> exit 0, stdout:
   saw:    guard-main: batch/annotated carries version tag v1.5.0 on its head commit; allowed
-  ok    batch/annotated, head e48b4ab: exit 0, saying "batch/annotated carries version tag v1.5.0 on its head commit; allowed"
+  ok    batch/annotated, head 49df004: exit 0, saying "batch/annotated carries version tag v1.5.0 on its head commit; allowed"
   51.3 #1: GREEN
 
 == 51.3 #2: base main, head batch/<name>, no version tag on the head commit: exit 1, naming the branch and the missing version tag
   did:  a synthetic working repository pushed to a bare one (the remote): branch batch/light has lightweight tag v1.4.0 on its head commit, batch/annotated annotated tag v1.5.0; batch/untagged none (a branch named v9.9.9 points at it); batch/parent-tagged has v1.3.0 on the parent of its head only; batch/other-tag has release-1 and v1.2.3-rc1 on its head; feature/docs is an ordinary branch
   did:  ran the real command `node scripts/guard-main.mjs <remote>` with only PATH, HOME and the pull request's inputs in its environment
-  saw:  batch/untagged, head 8f0f283 -> exit 1, stderr:
-  saw:    guard-main: refused: batch/untagged: the Release's version tag is missing on its head commit 8f0f283e441519391b32ae2af16b06cc5b1d2bb0.
+  saw:  batch/untagged, head cdba4ce -> exit 1, stderr:
+  saw:    guard-main: refused: batch/untagged: the Release's version tag is missing on its head commit cdba4ce6a8eb6087195cbf13d11fc5a7fa8643d6.
   saw:    Tag the commit the owner approved, as Version Tagging in jz-software-factory/phases/release.md says, then re-run this check.
-  ok    batch/untagged, head 8f0f283: exit 1, saying "refused: batch/untagged: the Release's version tag is missing on its head commit 8f0f283e441519391b32ae2af16b06cc5b1d2bb0." and "Version Tagging"
-  saw:  batch/parent-tagged, head b3d9ee1 -> exit 1, stderr:
-  saw:    guard-main: refused: batch/parent-tagged: the Release's version tag is missing on its head commit b3d9ee18710bcda819b727353bfba47ceba0e104.
+  ok    batch/untagged, head cdba4ce: exit 1, saying "refused: batch/untagged: the Release's version tag is missing on its head commit cdba4ce6a8eb6087195cbf13d11fc5a7fa8643d6." and "Version Tagging"
+  saw:  batch/parent-tagged, head ba7cd85 -> exit 1, stderr:
+  saw:    guard-main: refused: batch/parent-tagged: the Release's version tag is missing on its head commit ba7cd854201b1e7b229bbd88fd83db9d5fc84f1c.
   saw:    Tag the commit the owner approved, as Version Tagging in jz-software-factory/phases/release.md says, then re-run this check.
-  ok    batch/parent-tagged, head b3d9ee1: exit 1, saying "refused: batch/parent-tagged: the Release's version tag is missing on its head commit b3d9ee18710bcda819b727353bfba47ceba0e104." and "Version Tagging"
-  saw:  batch/other-tag, head 5d55ff4 -> exit 1, stderr:
-  saw:    guard-main: refused: batch/other-tag: the Release's version tag is missing on its head commit 5d55ff401c503ad71fad211a5468a2dbaf013609.
+  ok    batch/parent-tagged, head ba7cd85: exit 1, saying "refused: batch/parent-tagged: the Release's version tag is missing on its head commit ba7cd854201b1e7b229bbd88fd83db9d5fc84f1c." and "Version Tagging"
+  saw:  batch/other-tag, head 7956481 -> exit 1, stderr:
+  saw:    guard-main: refused: batch/other-tag: the Release's version tag is missing on its head commit 79564810fe01e8e8c0b706fbc4f0e079578e5377.
   saw:    Tag the commit the owner approved, as Version Tagging in jz-software-factory/phases/release.md says, then re-run this check.
-  ok    batch/other-tag, head 5d55ff4: exit 1, saying "refused: batch/other-tag: the Release's version tag is missing on its head commit 5d55ff401c503ad71fad211a5468a2dbaf013609." and "Version Tagging"
+  ok    batch/other-tag, head 7956481: exit 1, saying "refused: batch/other-tag: the Release's version tag is missing on its head commit 79564810fe01e8e8c0b706fbc4f0e079578e5377." and "Version Tagging"
   did:  pushed a new commit on batch/light after its tag, so its version tag is on the old head; PR_HEAD_SHA is the new head
-  saw:  batch/light, new head 9d61706 -> exit 1, stderr:
-  saw:    guard-main: refused: batch/light: the Release's version tag is missing on its head commit 9d617065c9cef851145e4f871eec61b172418a53.
+  saw:  batch/light, new head 802002d -> exit 1, stderr:
+  saw:    guard-main: refused: batch/light: the Release's version tag is missing on its head commit 802002d67cfb6d861769fee4c15607a8e23e9df2.
   saw:    Tag the commit the owner approved, as Version Tagging in jz-software-factory/phases/release.md says, then re-run this check.
-  ok    batch/light, new head 9d61706: exit 1, saying "refused: batch/light: the Release's version tag is missing"
+  ok    batch/light, new head 802002d: exit 1, saying "refused: batch/light: the Release's version tag is missing"
   51.3 #2: GREEN
 
 == 51.3 #3: any other head branch, or any base but main: exit 0
@@ -183,18 +183,18 @@ Proof Walk, Repair Milestone 2 of the second Pit Stop (TASK-51, checks on the re
   ok    the checkout sets no ref, so on pull_request_target it checks out the base branch
   note: the tags are read by the script with `git ls-remote --tags origin`, so the job has no fetch step: the walk below shows it sees a tag the checkout does not hold
   note: a workflow cannot run here (no GitHub Actions). The job is played locally as Actions runs it for each pull request event in `on`: the checkout's commit, the step's own command and env, `${{ }}` filled from a synthetic pull request event, and GITHUB_BASE_REF, GITHUB_HEAD_REF and GITHUB_SHA as Actions sets them. That Actions does so, and that the owner's ruleset requires the job by this name, are shown only on a real pull request
-  did:  pushed batch/edits-guard (head d7ba2b3, no tag): its scripts/guard-main.mjs is replaced by a script that prints "allowed" and exits 0
+  did:  pushed batch/edits-guard (head ac7e8a5, no tag): its scripts/guard-main.mjs is replaced by a script that prints "allowed" and exits 0
   saw:  the head branch's own copy, run in a checkout of batch/edits-guard -> exit 0: guard-main: allowed (the head branch's copy)
   ok    the head branch's copy would allow it, had it run (the case below is a real test of which copy runs)
   ok    the job runs on a pull request event (pull_request_target)
-  did:  pull_request_target, a pull request from batch/annotated (head e48b4ab) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
+  did:  pull_request_target, a pull request from batch/annotated (head 49df004) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
   saw:  exit 0: guard-main: batch/annotated carries version tag v1.5.0 on its head commit; allowed
   ok    pull_request_target, batch/annotated: the job passes: it read v1.5.0 from origin though the checkout holds no tag
-  did:  pull_request_target, a pull request from batch/untagged (head 8f0f283) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
-  saw:  exit 1: guard-main: refused: batch/untagged: the Release's version tag is missing on its head commit 8f0f283e441519391b32ae2af16b06cc5b1d2bb0.
+  did:  pull_request_target, a pull request from batch/untagged (head cdba4ce) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
+  saw:  exit 1: guard-main: refused: batch/untagged: the Release's version tag is missing on its head commit cdba4ce6a8eb6087195cbf13d11fc5a7fa8643d6.
   ok    pull_request_target, batch/untagged: the job fails: the untagged batch/ head is refused
-  did:  pull_request_target, a pull request from batch/edits-guard (head d7ba2b3) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
-  saw:  exit 1: guard-main: refused: batch/edits-guard: the Release's version tag is missing on its head commit d7ba2b395c4100c075cadf9a097ddc636497283e.
+  did:  pull_request_target, a pull request from batch/edits-guard (head ac7e8a5) into main: shallow checkout of the base branch main (local tags: none; head commit present: no; scripts/guard-main.mjs is the base branch's copy: yes), then `node scripts/guard-main.mjs` there with env ["GITHUB_EVENT_NAME","GITHUB_BASE_REF","GITHUB_HEAD_REF","GITHUB_REF","GITHUB_SHA","PR_HEAD_SHA"]
+  saw:  exit 1: guard-main: refused: batch/edits-guard: the Release's version tag is missing on its head commit ac7e8a5cad408cad434ddf61e25ed785506feb22.
   ok    pull_request_target, batch/edits-guard: the job fails: the base branch's copy of the guard judged it, not the head branch's edit
   51.4 #2: GREEN
 
