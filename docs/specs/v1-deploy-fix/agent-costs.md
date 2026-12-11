@@ -8,9 +8,9 @@ One row per session or agent, as [`v1-shared-service`'s costs](../v1-shared-serv
 |---|---|---|---|
 | S1 | Product Analyst (Planning Intake) | opus, default | 1.53 |
 | S2 | Solutions Architect (Spec Writing, Decomposition) | opus, default | 6.80 |
-| S3 | Team lead, Milestone 1 (TASK-64), with its agents below | opus, medium | 21.84 |
+| S3 | Team lead, Milestone 1 (TASK-64), with its agents below | opus, medium | 22.25 |
 | S4 | Release Engineer | opus, default | 8.81 |
-| | **Total** | | **38.98** |
+| | **Total** | | **39.39** |
 
 The Reviewers of Spec Review Rounds 1 to 4 and Milestone Map Review Rounds 1 and 2 ran inside the Solutions Architect's or the Manager's session and are counted there.
 
