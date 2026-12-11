@@ -344,6 +344,39 @@ function checkRetention(text) {
   return problems;
 }
 
+// --- The mark of the 30-day rule (Edge-case Search, TASK-65, R4) ---
+
+// The phrase the script's header comment holds once it has the 30-day rule. The header before the rule held
+// "beyond the newest five" alone, so a mark without the age would let a branch with the old prune pass.
+const RULE_PHRASE = 'beyond the newest five and older than 30 days';
+const RULE_MARK = /its header comment says it deletes the versions "([^"]*)"/;
+const PRUNE_SCRIPT = read('scripts', 'prune-build-images.mjs');
+
+// The script's header comment: its `//` lines from line 1, joined with one space, whitespace collapsed.
+function headerComment(scriptText) {
+  const lines = scriptText.split(/\r?\n/);
+  const end = lines.findIndex((line) => !line.trimStart().startsWith('//'));
+  const header = lines.slice(0, end < 0 ? lines.length : end);
+  return header.map((line) => line.trimStart().slice(2)).join(' ').replace(/\s+/g, ' ').trim();
+}
+
+// The open-branch check's quoted mark is the script header's phrase, with the age; and every statement of the
+// rule in the runbook names the age.
+function checkRuleMark(text, scriptText = PRUNE_SCRIPT) {
+  const problems = [];
+  const mark = RULE_MARK.exec(sectionText(text, VERIFY_HEADING))?.[1];
+  if (mark === undefined) problems.push(`no quoted mark of the rule in ${VERIFY_HEADING}`);
+  else {
+    if (mark !== RULE_PHRASE) problems.push(`the quoted mark is not "${RULE_PHRASE}": "${mark}"`);
+    if (!headerComment(scriptText).includes(mark)) problems.push(`the quoted mark is not in the script's header: "${mark}"`);
+  }
+  const flat = text.replace(/\s+/g, ' ');
+  for (const match of flat.matchAll(/beyond the newest five(?! and older than 30 days)/gi)) {
+    problems.push(`the rule stated without its age at offset ${match.index}`);
+  }
+  return problems;
+}
+
 // --- The migration user's connection string, on the job alone (TASK-65.3 K11 (c)) ---
 
 const DATABASE_HEADING = '### Database and secrets, on both the service and the job';
@@ -406,6 +439,10 @@ test('C4: the runbook holds no identifier, address, digest or secret', () => {
 
 test("Q7, Q8 (TASK-65.1): a build image is kept 30 days, and the Release Candidate's image is checked against the other Batch Branches' prune", () => {
   assert.deepEqual(checkRetention(RUNBOOK), []);
+});
+
+test("Edge case (TASK-65, R4): the open-branch check's mark is the script header's phrase with its age, and the runbook never states the rule without the age", () => {
+  assert.deepEqual(checkRuleMark(RUNBOOK), []);
 });
 
 test('M7 (TASK-65.3): the owner links the admin string to the job alone, in a group of its own', () => {
@@ -566,6 +603,20 @@ test('a broken copy (TASK-65.1 Q8): 7 days, merging main, no ls-remote line, the
   const moved = `${RUNBOOK.slice(0, start)}${RUNBOOK.slice(end)}\n\n${paragraph}\n`;
   assert.ok(!section(moved, IMAGE_HEADING).join(' ').includes('at least 30 days'), 'the paragraph left its section');
   assert.ok(checkRetention(moved).length > 0, 'the 30-day paragraph under another heading');
+});
+
+test('a broken copy (Edge case, R4): the mark without its age, the rule stated without its age, a header without the phrase', () => {
+  const quoted = `its header comment says it deletes the versions "${RULE_PHRASE}"`;
+  const noAgeMark = brokenLoose(quoted, 'its header comment says it deletes the versions "beyond the newest five"');
+  assert.ok(checkRuleMark(noAgeMark).some((p) => p.startsWith('the quoted mark is not')), 'the mark without its age');
+  const noMark = brokenLoose(quoted, 'its header comment holds the rule');
+  assert.ok(checkRuleMark(noMark).some((p) => p.startsWith('no quoted mark')), 'no mark');
+  const noAge = brokenLoose('versions beyond the newest five and older than 30 days.', 'versions beyond the newest five.');
+  assert.ok(checkRuleMark(noAge).some((p) => p.startsWith('the rule stated without its age')), 'the rule without its age');
+  // The script's header as it was before the 30-day rule: the mark is not in it.
+  const oldHeader = PRUNE_SCRIPT.replace(RULE_PHRASE, 'beyond the newest five');
+  assert.notEqual(oldHeader, PRUNE_SCRIPT);
+  assert.ok(checkRuleMark(RUNBOOK, oldHeader).some((p) => p.includes("not in the script's header")), 'an old header');
 });
 
 test('a broken copy: a real host, a digest, a commit, tokens, a UUID, an address, a certificate', () => {

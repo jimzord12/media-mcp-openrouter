@@ -552,6 +552,38 @@ describe('G10: no grant runs without a separate migration user', () => {
   });
 });
 
+describe('Edge-case Search (TASK-65): the grants never reach PUBLIC', () => {
+  // PostgreSQL reads the role name `public`, quoted or not, as PUBLIC: every role that can connect. No login role can
+  // have that name (42939, "role name "public" is reserved"), so a DATABASE_URL whose user is `public` names no
+  // service user. Whatever the run does with it, it must not grant the service's rights to every role.
+  // DEFECT FOUND in Edge-case Search (TASK-65): this test fails on 02d94a2. The run exits 0 with `migration grants
+  // applied`, and every table, sequence, the journal and the schema drizzle hold an entry for PUBLIC. Left failing
+  // for the Team lead; not fixed here.
+  let database: RoleDatabase | undefined;
+
+  beforeAll(async () => {
+    database = await createRoleDatabase();
+  });
+  afterAll(() => database?.drop());
+
+  it('a DATABASE_URL whose user is `public` fails the run and grants PUBLIC nothing', async () => {
+    if (!database) throw new Error('the role database was not created');
+    const result = await run(migratorEnv(database, refusedAs('public')), []);
+    expectNoneOf(result, secretsOf(database));
+    const granted = await database.adminQuery<{ entries: number }>(
+      `select count(*)::int as entries from (
+         select a.grantee from pg_class c join pg_namespace n on n.oid = c.relnamespace, aclexplode(c.relacl) a
+         where n.nspname in ('public', 'drizzle')
+         union all
+         select a.grantee from pg_namespace n, aclexplode(n.nspacl) a
+         where n.nspname in ('public', 'drizzle') and a.grantor <> 'pg_database_owner'::regrole
+       ) e where e.grantee = 0`,
+    );
+    expect(granted.rows).toEqual([{ entries: 0 }]);
+    expect(result.code).toBe(1);
+  });
+});
+
 /** Applies, as the migration role, a copy of the migrations with one more that creates `table` in public. */
 async function applyMigrationAddingTable(database: RoleDatabase, table: string): Promise<void> {
   const copy = await mkdtemp(path.join(tmpdir(), 'media-migration-grants-'));

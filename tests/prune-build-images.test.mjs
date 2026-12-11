@@ -1464,3 +1464,14 @@ test('Q3: node S passes the clock\'s value unchanged, not rounded: T + 0.999 kee
     );
   });
 });
+
+// --- Edge-case Search (TASK-65) ---
+
+test('Edge case (R3, P3): a lone build version with an unreadable created_at is refused, not passed over: the run fails with select', async () => {
+  const { selectForDeletion } = await load();
+  // With one build version no ordering compares it, so only the check of created_at itself can refuse it.
+  assert.throws(() => selectForDeletion([buildVersion(101, 'yesterday')], T), Error);
+  const { result, state } = await run(api({ pages: [[buildVersion(101, 'yesterday')]] }), CONFIG, { now: T });
+  assert.deepEqual(result, { ok: false, failed: 'select', detail: null, found: 1, kept: 1, young: 0, picked: 0, deleted: 0 });
+  assertCalls(state.calls, [['GET', listUrl(1)]]);
+});

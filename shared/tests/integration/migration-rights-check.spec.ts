@@ -199,6 +199,41 @@ describe('K6 (M4): three lines, nothing changed', () => {
   });
 });
 
+describe('Edge-case Search (TASK-65): each migration right is required on its own', () => {
+  // The restricted role of K5 lacks both CREATE rights at once, so it cannot tell whether each is read. Here a role
+  // holds exactly one of them, and the check must still fail on migration_rights and change nothing.
+
+  it('CREATE on the database without CREATE on public fails on migration_rights', async () => {
+    const database = await freshDatabase();
+    await database.adminQuery(
+      `grant create on database ${pg.escapeIdentifier(database.name)} to ${pg.escapeIdentifier(database.serviceRole)}`,
+    );
+    const before = await stateOf(database);
+    const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl });
+    expectRightsFailure(result);
+    expectNothingRead(result, readValues(database));
+    expect(await stateOf(database)).toEqual(before);
+  });
+
+  it('CREATE on public without CREATE on the database fails on migration_rights', async () => {
+    const database = await freshDatabase();
+    await database.adminQuery(`grant create on schema public to ${pg.escapeIdentifier(database.serviceRole)}`);
+    const before = await stateOf(database);
+    const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl });
+    expectRightsFailure(result);
+    expectNothingRead(result, readValues(database));
+    expect(await stateOf(database)).toEqual(before);
+  });
+
+  it('a database without the schema public fails on migration_rights, not unexpected_error, for its owner', async () => {
+    const database = await freshDatabase();
+    await database.adminQuery('drop schema public');
+    const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.migrationUrl });
+    expectRightsFailure(result);
+    expectNothingRead(result, readValues(database));
+  });
+});
+
 /** The bound values of a `Client.query` call: its second argument when an array, else its first argument's `values`. */
 function boundValues(call: readonly unknown[]): unknown {
   if (Array.isArray(call[1])) return call[1];
