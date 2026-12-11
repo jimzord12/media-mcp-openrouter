@@ -1,6 +1,6 @@
 # A Behaviour Check side holds no installed skill, so a run cannot read the skill its profile names
 
-- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 3); Machinery Improvement Order TASK-58
+- **State:** Closed, fixed by Repair Milestone 2 of the third Pit Stop (TASK-62, PR #94): its Behaviour Check proved the change
 - **Ratings (Pit Stop after Milestone 3):** Impact Major, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 3):** card 3 of 5; the Manager recommends Fix Now
 - **Written by:** Team lead, Repair Milestone 5 of the second Pit Stop of batch v1-shared-service (TASK-54), 2026-12-10, in the Behaviour Check of TASK-48

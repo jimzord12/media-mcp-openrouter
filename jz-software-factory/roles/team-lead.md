@@ -77,6 +77,7 @@ Inside its Milestone:
 - Which optional findings of a Reviewer to take.
 - The smallest fix that unblocks its Milestone when friction stops the work, unless that fix changes the Machinery.
 - In Repair: how the orders are grouped into Repair Milestones, and how each order is proven.
+- In Repair: whether a Form Check fix that would add a rule is made, as [the Form Check](../phases/delivery.md#form-check) says.
 
 The Team lead records each decision with its reason in [the milestone evidence](../phases/delivery.md#evidence-writing).
 
@@ -90,7 +91,7 @@ To the Manager:
 - A Milestone that cannot be cut within [the Milestone Task Limit](../phases/delivery.md#tunable-values).
 - From [the Review Round Limit](../phases/delivery.md#tunable-values) on, the report of each Round of Review that did not approve, before Review Fixes, as [Review](../phases/delivery.md#review) says. Review Fixes runs only when the Manager grants a next Round.
 - A fix that changes the Machinery, when only that unblocks its Milestone. It asks before the fix is made.
-- In Repair: the findings still open when a Form Check, or one part of a large change, reaches the pass limit the Repair brief names, as [the Form Check](../phases/delivery.md#form-check) says, and an order not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values).
+- In Repair: the findings still open when a Form Check, or one part of a large change, reaches the pass limit the Repair brief names, and each finding it left open because its fix goes beyond its order, as [the Form Check](../phases/delivery.md#form-check) says, and an order not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values).
 - Friction it meets after it has recorded the Milestone's result, for the Manager to write down.
 - A challenge to its brief.
 - The lines of a records map that the design record cannot fill, in one message, and a question on an item shared with a Milestone of another Release Batch, as [Milestone Briefing](../phases/delivery.md#milestone-briefing) says.

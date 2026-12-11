@@ -6,12 +6,15 @@
 - The development stack's port 54329 for the test database (Form Check R1-6): a running development stack would clash with it, and the URL could reach the development database. The README uses 54330.
 - Naming "a Proof Walk or Behaviour Check run" among the agents whose brief gives exact commands (R1-1): a Behaviour Check run's brief is the scenario's and nothing more.
 - Listing what counts as Machinery beside the new friction rule (R2-1, R3-1): the glossary owns the term.
+- A procedure for splitting existing mixed test files, or any other rule for them, in TASK-59's scenario: it is the very kind of added rule the change tells the Team lead to weigh against the order.
+- Naming the skill in TASK-58's brief (attempt 1): it handed the run the answer, so the old side could not be red.
 
 ## Traps
 
 - **`npm install --global pnpm` under Node 26 warns about install scripts** it did not run; pnpm 12.25.1 works without them.
 - **`nvm install 26` in the setup script tries iojs.org,** which the environment's network refuses; with Node 26 already installed it still exits 0.
 - **The pnpm on the PATH before this Repair was Node 22's, 10.28.0,** from `/opt/node22/bin`; only the link in `/root/.local/bin` wins over it in the Bash tool.
+- **The skills restore rewrites `skills-lock.json`** in the side; a side has no `.git`, so the lock is put back from the side's own tar, kept outside the side.
 - **`git log -1 --format=%ae origin/main` no longer finds the owner's address** once a cloud session's commits reach `main`; `--author=@users.noreply.github.com` does, in PowerShell too.
 
 ## Left out on purpose
