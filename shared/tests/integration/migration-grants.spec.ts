@@ -556,9 +556,9 @@ describe('Edge-case Search (TASK-65): the grants never reach PUBLIC', () => {
   // PostgreSQL reads the role name `public`, quoted or not, as PUBLIC: every role that can connect. No login role can
   // have that name (42939, "role name "public" is reserved"), so a DATABASE_URL whose user is `public` names no
   // service user. Whatever the run does with it, it must not grant the service's rights to every role.
-  // DEFECT FOUND in Edge-case Search (TASK-65): this test fails on 02d94a2. The run exits 0 with `migration grants
-  // applied`, and every table, sequence, the journal and the schema drizzle hold an entry for PUBLIC. Left failing
-  // for the Team lead; not fixed here.
+  // Found in Edge-case Search (TASK-65): on 02d94a2 the run exited 0 with `migration grants applied`, and every
+  // table, sequence, the journal and the schema drizzle held an entry for PUBLIC. This pins that the run is refused
+  // and PUBLIC holds no entry.
   let database: RoleDatabase | undefined;
 
   beforeAll(async () => {

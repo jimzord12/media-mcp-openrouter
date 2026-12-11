@@ -160,6 +160,40 @@ describe('G2: the user name of a URL', () => {
     expect(error.message).toMatch(/(^|[^_])DATABASE_URL: custom/);
   });
 
+  // PostgreSQL reads the role name `public`, even quoted, as PUBLIC: every role. Quoted, `Public` or `PUBLIC` is an
+  // ordinary role name.
+  it.each(['MIGRATION_DATABASE_URL', 'DATABASE_URL'] as const)(
+    '(c) with MIGRATION_DATABASE_URL set, a %s whose user is public is refused, naming only it',
+    (variable) => {
+      const error = configRefusal(() =>
+        loadMigrationConfig({
+          ...migrationEnv,
+          MIGRATION_DATABASE_URL: migrationUrl,
+          [variable]: `postgres://public:${marker}@db.example.test/media`,
+        }),
+      );
+      expect(error.message).toBe(`Invalid configuration (${variable}: custom)`);
+    },
+  );
+
+  it('(c) with MIGRATION_DATABASE_URL set, a user Public is an ordinary name and loads', () => {
+    const config = loadMigrationConfig({
+      NODE_ENV: 'test',
+      DATABASE_URL: 'postgres://Public:pw@db.example.test/media',
+      MIGRATION_DATABASE_URL: 'postgres://PUBLIC:pw@db.example.test/media',
+    });
+    expect(serviceGrantee(config)).toBe('Public');
+  });
+
+  it('(d) without MIGRATION_DATABASE_URL, a DATABASE_URL whose user is public loads as today', () => {
+    const config = loadMigrationConfig({
+      NODE_ENV: 'test',
+      DATABASE_URL: 'postgres://public:pw@db.example.test/media',
+    });
+    expect(config.databaseUrl).toBe('postgres://public:pw@db.example.test/media');
+    expect(serviceGrantee(config)).toBeNull();
+  });
+
   it('(d) without MIGRATION_DATABASE_URL, a DATABASE_URL with no user name loads as today', () => {
     const config = loadMigrationConfig({ NODE_ENV: 'test', DATABASE_URL: 'postgres://db.example.test/media' });
     expect(config.databaseUrl).toBe('postgres://db.example.test/media');
@@ -284,5 +318,25 @@ describe('G4: who is granted', () => {
     const migrationDatabaseUrl = `postgres://:${marker}@h/db`;
     const error = configRefusal(() => serviceGrantee({ migrationDatabaseUrl, databaseUrl: 'postgres://svc:pw@h/db' }));
     expect(error.message).toContain('MIGRATION_DATABASE_URL');
+  });
+
+  it('a service user public, on a config not made by the loader: config_invalid naming DATABASE_URL', () => {
+    const error = configRefusal(() =>
+      serviceGrantee({
+        migrationDatabaseUrl: 'postgres://mig:pw@h/db',
+        databaseUrl: `postgres://public:${marker}@h/db`,
+      }),
+    );
+    expect(error.message).toBe('Invalid configuration (DATABASE_URL: custom)');
+  });
+
+  it('a migration user public, on a config not made by the loader: config_invalid naming MIGRATION_DATABASE_URL', () => {
+    const error = configRefusal(() =>
+      serviceGrantee({
+        migrationDatabaseUrl: `postgres://public:${marker}@h/db`,
+        databaseUrl: 'postgres://svc:pw@h/db',
+      }),
+    );
+    expect(error.message).toBe('Invalid configuration (MIGRATION_DATABASE_URL: custom)');
   });
 });

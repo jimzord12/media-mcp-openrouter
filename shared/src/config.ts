@@ -195,6 +195,9 @@ export function databaseUserName(url: string): string | null {
   return name === '' ? null : name;
 }
 
+/** The one user name PostgreSQL reads as PUBLIC, every role, even quoted, so it names no single role. */
+export const publicRoleName = 'public';
+
 const migrationSchema = z
   .object({
     ...baseVariables,
@@ -211,7 +214,8 @@ const migrationSchema = z
       const url: unknown = value[variable];
       // A URL that failed its format check already has its issue.
       if (!databaseUrlSchema.safeParse(url).success) continue;
-      if (databaseUserName(url as string) === null) {
+      const user = databaseUserName(url as string);
+      if (user === null || user === publicRoleName) {
         context.addIssue({ code: 'custom', path: [variable], message: 'Expected a certain user name' });
       }
     }
