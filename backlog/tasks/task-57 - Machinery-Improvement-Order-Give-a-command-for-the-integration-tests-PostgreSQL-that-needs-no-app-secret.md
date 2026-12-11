@@ -3,9 +3,10 @@ id: TASK-57
 title: >-
   Machinery Improvement Order: Give a command for the integration tests'
   PostgreSQL that needs no app secret
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T09:35:07Z'
+updated_date: '2026-12-11T09:38:50Z'
 labels:
   - machinery-improvement-order
 dependencies: []
