@@ -135,6 +135,7 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **Diagrams:** keep them one column on a phone (direction down); one key node; a nested zone's own direction is not honoured by the drawer, so a row of items goes in one node's label. `steps`, `layers` and `scenarios` are reserved words in D2: never use them as keys.
 - **Open design points** appear in the chapter where they matter, as a note box naming the gap number, never silently papered over.
 - **Each concept** gets: what it is, what it is not, the one it is confused with, and one Finish Line example.
+- **Every reply to the owner ends with the book's link** (the owner asked, 11 December 2026): https://claude.ai/artifact/GHzgtui3MuLxHwJxLcbWd6
 
 | # | From | What | How it goes in |
 |---|---|---|---|
