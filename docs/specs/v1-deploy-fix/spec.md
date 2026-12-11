@@ -1,8 +1,10 @@
 # Delta Spec: Release Batch v1-deploy-fix
 
-**Status:** Draft Spec. Written by the Solutions Architect on 11 December 2026.
+**Status:** Approved Spec. Written by the Solutions Architect on 11 December 2026, corrected after Rounds 1 to 3 on 11 December 2026.
 
-**Approval:** not yet given. The approver is the Manager (Bug Report path).
+**Approval:** approved by the Manager on 11 December 2026, with an explicit yes, for the spec at commit 0bcbc2a, after its Draft Spec Examination found nothing to send back. The approver is the Manager (Bug Report path). Recorded by the Solutions Architect, to which the yes was given.
+
+**Spec Approval Rounds:** Round 1 ended on findings: [spec-review-round-1.md](spec-review-round-1.md). Round 2 ended on findings: [spec-review-round-2.md](spec-review-round-2.md). Round 3 ended on findings: [spec-review-round-3.md](spec-review-round-3.md). Round 4, scoped to Round 3's two fixes, is APPROVED with no findings: [spec-review-round-4.md](spec-review-round-4.md).
 
 **Ships as:** `v1.0.1`, an Urgent Bug Batch holding one Bug Report, DRAFT-14.
 
