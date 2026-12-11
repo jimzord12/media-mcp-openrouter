@@ -19,7 +19,7 @@ This batch runs as the owner's experiment: the Manager decides on the owner's be
 
 ## The Milestone
 
-- **Its entry** in the project's backlog, recorded by the Solutions Architect at Milestone Recording: `backlog task list --plain`, label `batch:v1-video-submissions`, the first Milestone.
+- **Its entry** in the project's backlog: **TASK-65**, recorded by the Solutions Architect at Milestone Recording (`backlog task view 65 --plain`). Name the Milestone's branch `task-65-<short name>`.
 - **The Approved Spec:** `docs/specs/v1-video-submissions/spec.md`, approved by the Manager on the owner's behalf (decision 18). This Milestone delivers sections 4.1 (DRAFT-15) and 4.4 (DRAFT-16), the `docs/DEPLOY.md` text of 4.5, and section 6's `created_at` lookup. Its criteria: R1 to R4 and M1 to M8. M8 is live Release evidence: list it as open in the evidence. Its three review rounds are beside it.
 - **The Milestone Map:** `docs/specs/v1-video-submissions/milestone-map.md`: the Dependency Map, the proof idea, the risks, the expected Tasks (about 3) and the shared files. The final cut of the Tasks is yours, in Research.
 - **The Batch Branch:** `batch/v1-video-submissions`. Cut the Milestone's branch from it. Its pull request goes into the Batch Branch.
