@@ -10,8 +10,9 @@ From the Spec and Code Survey. The code is `scripts/northflank-deploy.mjs` and i
 
 | Spec section | Code it touches | Needs first | Risk |
 |---|---|---|---|
+| 1 Where this comes from, 2 Objective | None: context, carried out by sections 4 and 5 | — | — |
 | 3 What Northflank answers | None: the mock answers of the new tests are built from its shapes S1 to S5 | — | The shapes are from 11 December 2026; `COMPLETED` is unseen until Release |
-| 4 The one reading of the service answer | `serviceState()` (line 273), today returning `{ imagePath, status }` or null; it gains `instances` and the five states | — | Every caller changes with it; the "unknown" row has two endings in the polls (`body`, or `status` for a string outside the four), which must stay as today |
+| 4 The one reading of the service answer | `serviceState()` (line 273), today returning `{ imagePath, status }` or null; it gains `instances` and the five states | — | Every caller changes with it; the "unknown" row has two endings in the polls (`body`, or `status` for a string outside the four), which must stay as today. The printed-output rule (C8) holds for the two new words: only fixed words, never a `reason`, a time from the body or an ID |
 | 4 First read of `deploy` and `rollback` | `readService()` (line 283), `readState()` (line 307), its printed line `read service: HTTP 200, deployment <...>`; `rollback()` (line 1179) reaches it through `readState()` | The one reading | A fixture without `instances` now fails with `body`: every running fixture gains `instances: 1` (C10) |
 | 4 First read of `restart` | `restart()` (line 1366): `readService()` with `IMAGE_PATH`, then `service-state` refusal unless `COMPLETED` | The one reading | The paused refusal prints the read line first, then `service-state (paused)` (C5) |
 | 4 Rollout poll | `runRollout()` (line 432): the poll loop, its image check, its lines `rollout: <status>, <s> s` | The one reading | The image check stays in place and runs on waiting and paused rounds; success needs `instances` of 1 or more; one existing case (`'no status.deployment'` in `ROLL_BODY_FAILURES`) changes its expectation |
@@ -28,7 +29,7 @@ One Milestone, as a Bug Report of Size Score 2 gives.
 
 | # | Milestone | Work Request | Spec sections | Criteria | Proof idea | Risks it carries | Depends on |
 |---|---|---|---|---|---|---|---|
-| 1 | **Read the service as Northflank reports it** | DRAFT-14 | 3, 4, 5 | C1 to C10 | `npm test` at the root, with mocked answers of the live shapes S1 to S5: `deploy` and `rollback` pass from S1 and S3 (`deployment paused`), `restart` refuses them with `service-state (paused)`, both polls go on through waiting and paused rounds and pass only on `COMPLETED` with an instance, and every unknown answer stops as before. C1's test fails on the Batch Branch's commit before the Milestone and passes on the Milestone; the diff of the two test files changes no assertion outside C10's list. The provider notes gain the dated shapes, with no identifier | The fixture change touches many existing tests (C10); the two poll endings for unknown answers must stay as today; `COMPLETED` is first seen in Release | none |
+| 1 | **Read the service as Northflank reports it** | DRAFT-14 | 3, 4, 5 | C1 to C10 | **The Proof Walk:** `deploy`, `rollback` and `restart` run as the real command (`node scripts/northflank-deploy.mjs <mode>`) against a local stand-in for the Northflank API that answers S1 to S5, as `v1-shared-service` Milestone 2's walk did: `deploy` and `rollback` pass from S1 and S3 (`deployment paused`); `restart` refuses them with `service-state (paused)`; both polls go on through waiting and paused rounds and pass only on `COMPLETED` with an instance; every unknown answer stops as before, and a missing or invalid `instances` now stops too. **The tests:** `npm test` at the root passes. The tests the spec marks failing on today's code fail on the Batch Branch's commit before the Milestone and pass on it: C1; C2; C3's S1 and S3 tests; C7's `COMPLETED`-with-`instances`-`0` case; and every missing, negative or non-integer `instances` case of C4 to C7. The diff of the two test files changes no assertion outside C10's list. The provider notes gain the dated shapes, with no identifier | The fixture change touches many existing tests (C10); the two poll endings for unknown answers must stay as today; `COMPLETED` is first seen in Release | none |
 
 **What waits for Release.** The spec's "Checked in Release" items are not criteria of the Milestone: the `v1.0.1` deploy run passing from S1, the smoke Proof Walk's `restart` run, and the running shapes the Release Engineer adds to the provider notes. The Milestone's evidence lists them as open, to be shown by the Release's closing report.
 
@@ -38,10 +39,10 @@ Decomposition cuts no Tasks: the Team lead cuts them in Research. The estimate, 
 
 | Expected Task | Criteria |
 |---|---|
-| The one reading of the service answer, and the first reads of `deploy`, `rollback` and `restart`, with the fixtures' `instances` | C1 to C5, C8, C10 for the first reads |
+| The one reading of the service answer, and the first reads of `deploy`, `rollback` and `restart`; it gives every running fixture `instances: 1` (`SERVICE()`, `ROLL` and `serviceBody`), `ROLL` included though the polls are the second Task's, since the shared reading needs it from the first | C1 to C5, C8, C10 for the first reads |
 | The rollout poll and the restart poll | C6, C7, C8, C10 for the polls; needs the first Task |
 | The provider notes | C9 |
 
-Two or three Tasks, well within the limit.
+Two or three Tasks, well within the limit. The final split is the Team lead's to settle in Research.
 
 **Every criterion in exactly one Milestone:** C1 to C10 in Milestone 1. One Milestone, so no order and no cycle.
