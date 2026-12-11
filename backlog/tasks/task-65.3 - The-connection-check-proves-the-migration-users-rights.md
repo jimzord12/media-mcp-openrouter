@@ -1,9 +1,10 @@
 ---
 id: TASK-65.3
 title: The connection check proves the migration user's rights
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T19:52:08Z'
+updated_date: '2026-12-11T20:43:40Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -25,3 +26,9 @@ Way Signals: 1 yes: the check's printed lines and failure classes are read by th
 - [ ] #2 M4 (spec 5), with M2's other half: the check prints connected, the count and migration rights: ok with a migration user that may create, and changes nothing; the existing two-line connection-check tests move to three lines. Proof: integration on a fresh database, the schema list the same before and after; migrate-check.spec.ts and database-tls-handshake.spec.ts
 - [ ] #3 M7 (spec 5): the runbook names the owner step's four facts (a separate secret group, only the _ADMIN string, the alias MIGRATION_DATABASE_URL, the job alone) and the third line. Proof: tests/deploy-runbook.test.mjs asserts each, and the classes table still matches check.ts
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit fe79137 on task-65-release-path-holds, 2026-12-11T20:43:40Z.
+<!-- SECTION:NOTES:END -->
