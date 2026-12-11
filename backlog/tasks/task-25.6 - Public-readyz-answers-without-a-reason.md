@@ -1,10 +1,10 @@
 ---
 id: TASK-25.6
 title: Public /readyz answers without a reason
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:57Z'
-updated_date: '2026-12-11T00:02:03Z'
+updated_date: '2026-12-11T00:04:56Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -21,9 +21,9 @@ Way: Contract First. Way Signals: 1 yes (a public HTTP body, read by Northflank'
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Not ready answers 503 with exactly {status: not_ready}: no reason. Proof: shared/tests/integration/readyz.spec.ts, an empty database and an unreachable one
-- [ ] #2 The reason still reaches the log. Proof: the same spec, captured log
-- [ ] #3 Ready answers 200 with exactly {status: ready}. Proof: the same spec
+- [x] #1 Not ready answers 503 with exactly {status: not_ready}: no reason. Proof: shared/tests/integration/readyz.spec.ts, an empty database and an unreachable one
+- [x] #2 The reason still reaches the log. Proof: the same spec, captured log
+- [x] #3 Ready answers 200 with exactly {status: ready}. Proof: the same spec
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -60,4 +60,6 @@ Tests: new shared/tests/integration/readyz.spec.ts for C1-C3 (one case each for 
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit c7451dee6c44744e8b5b241243f13238be1ced65, 2026-12-11T00:01Z (UTC).
+
+Referee Rounds: 1 (green, joined at d4eb216). Tests shown failing at c7451de: the two 503 cases and the unit body check failed on the extra reason key; C1 and C3 keep today's behaviour.
 <!-- SECTION:NOTES:END -->

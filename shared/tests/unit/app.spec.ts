@@ -42,7 +42,7 @@ describe('health routes', () => {
     expect((await testApp().request('/readyz')).status).toBe(200);
     const pending = await testApp({ ready: false, reason: 'migrations_pending' }).request('/readyz');
     expect(pending.status).toBe(503);
-    expect(await pending.json()).toEqual({ status: 'not_ready', reason: 'migrations_pending' });
+    expect(await pending.json()).toEqual({ status: 'not_ready' });
   });
 
   it('answers unknown routes with a JSON 404', async () => {
