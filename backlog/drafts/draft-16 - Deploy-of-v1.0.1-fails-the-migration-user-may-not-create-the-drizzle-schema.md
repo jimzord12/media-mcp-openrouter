@@ -4,7 +4,7 @@ title: 'Deploy of v1.0.1 fails: the migration user may not create the drizzle sc
 status: Draft
 assignee: []
 created_date: '2026-12-11T18:56:23Z'
-updated_date: '2026-12-11T18:58:46Z'
+updated_date: '2026-12-11T19:00:04Z'
 labels:
   - work-request
   - batch:v1-video-submissions
@@ -47,3 +47,9 @@ The database user in the addon's linked connection string may connect and read, 
 
 **State left.** The service is still paused, never resumed, on `v1.0.0`'s release image. The database still has no migration (`0 applied`). The `production` Environment's secrets, the Northflank job, role and token all stay. The tags `v1.0.0` and `v1.0.1` exist, and `main` holds `v1.0.1`'s commit, so `main` is ahead of the live version, of which there is none. `v1.0.1`'s release image (`sha256:2548b00b…`) has a version tag, so the build-image prune keeps it.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Planning Intake of Release Batch v1-video-submissions, 11 December 2026, Product Analyst (joined the batch by the Manager's decision 13). Planning Input Kind: Bug Report (the v1-shared-service spec, section 4.1 mode: deploy, and the runbook already describe the wanted behaviour: the migration job applies the migrations to the production database). Request Source: Release (Release Batch v1-deploy-fix, v1.0.1). Duplicates: none in the batch or the Work Request Pool (DRAFT-14 is the paused-service read; DRAFT-15 the image prune). Owner-approved Spec carried out: none; it fixes behaviour. Size Score: 2 (two or three Tasks: the migration user and its connection string on the job, with the runbook; the table owner and grants so the service user can use what the migrations create; the connection check proving the rights the migration needs, with its tests). The three choices it lists are technical, the Solutions Architect's. Its part of the spec is a Delta Spec. Full record: docs/specs/v1-video-submissions/planning-intake.md.
+<!-- SECTION:NOTES:END -->
