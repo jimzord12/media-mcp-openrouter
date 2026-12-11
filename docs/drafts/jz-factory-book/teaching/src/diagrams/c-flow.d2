@@ -1,0 +1,17 @@
+direction: down
+pb: "Playbook · playbooks/default/\nwritten once, pinned by each batch" { class: file }
+phases: "4 Phases\nDiscovery · Planning · Delivery · Release" { class: node }
+stages: "Delivery's 5 Stages\nPlan · Build · Harden · Review · Close" { class: node }
+bsteps: "Build's 5 Steps · run once per Task" {
+  class: zone
+  direction: down
+  s1: "🤖 Contract Writing · Implementer" { class: node }
+  s2: "🤖 Contract Examination · Team lead" { class: node }
+  s3: "🤖 Blind Test Writing · Tester" { class: node }
+  s4: "🤖 Code Writing · Implementer" { class: node }
+  s5: "🤖 Refereeing · Referee" { class: key }
+  s1 -> s2 -> s3 -> s4 -> s5
+}
+pb -> phases: "defines"
+phases -> stages: "Delivery has"
+stages -> bsteps: "Build has"

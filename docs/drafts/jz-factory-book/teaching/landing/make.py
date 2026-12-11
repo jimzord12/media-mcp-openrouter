@@ -26,20 +26,21 @@ a.link{color:var(--accent)}
 <main>
 <p class="kicker">The JZ Factory Book · teaching edition · pilot · TOOLNAME</p>
 <h1>Learn the factory, one chapter at a time</h1>
-<p>This is the pilot: one chapter, "The entities", in the full teaching format.</p>
-<p>It also has three sample entity cards, the reference format for looking things up later.</p>
-<a class="go" href="FOLDER02-entities/01-intro.html">Start: 2. The entities →</a>
+<p>This is the pilot: two chapters, "The concepts" and "The components", in the full teaching format.</p>
+<p>It also has three sample component cards, the reference format for looking things up later.</p>
+<a class="go" href="FOLDER01-concepts/01-intro.html">Start: 1. The concepts →</a>
+<p class="small">Or jump to <a class="link" href="FOLDER02-components/01-intro.html">2. The components</a>.</p>
 <div class="card">
 <h2>How to read it</h2>
 <ol>
-<li>Read the chapter slowly, one page per section. Tap a diagram to open it full screen.</li>
-<li>Take the quiz at its end.</li>
-<li>Open one or two entity cards.</li>
+<li>Read chapter 1, then chapter 2, slowly, one page per section. Tap a diagram to open it full screen.</li>
+<li>Take the quiz at the end of each chapter.</li>
+<li>Open one or two component cards.</li>
 <li>Tell the consolidation session what works and what doesn't.</li>
 </ol>
 </div>
 <div class="card">
-<h2>Entity cards (samples)</h2>
+<h2>Component cards (samples)</h2>
 <ol>
 <li><a class="link" href="FOLDERcatalogue/factory-hq.html">Factory HQ</a></li>
 <li><a class="link" href="FOLDERcatalogue/git-keeper.html">Git keeper</a></li>

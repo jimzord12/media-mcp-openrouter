@@ -2,7 +2,7 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-Let's follow one real job through every area, to see the entities work together.
+Let's follow one real job through every area, to see the components work together.
 
 **The job:** the Implementer of Finish Line's Task 3 has written the code. It finishes its Step.
 

@@ -1,0 +1,10 @@
+direction: down
+start: "Manager: start M2" { class: owner }
+plan: "Plan · on M2\n4 Steps" { class: node }
+build: "Build · on Task 1, 2, 3\n5 Steps each · 15" { class: key }
+harden: "Harden · on M2\n2 Steps" { class: node }
+review: "Review · on M2\n1 Round · 2 Steps" { class: node }
+close: "Close · on M2\n5 Steps" { class: node }
+merged: "m/2 merged into batch/skeleton" { class: trusted }
+start -> plan -> build -> harden -> review -> close -> merged
+build -> build: "red Round:\nFixes, then Round 2" { style.stroke-dash: 4 }

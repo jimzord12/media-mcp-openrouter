@@ -1,6 +1,6 @@
-# E.3 The mailbox
+# C.3 The mailbox
 
-> 🏭 Entity card · 📦 the containers · **Boundary** (written by an untrusted container, read by trusted HQ) · chapter: [2.5.6](../02-entities/05-containers.md#256-the-mailbox)
+> 🏭 Component card · 📦 the containers · **Boundary** (written by an untrusted container, read by trusted HQ) · chapter: [2.5.6](../02-components/05-containers.md#256-the-mailbox)
 
 | | |
 |---|---|
@@ -9,13 +9,13 @@
 | **Trust** | `out/` is untrusted input; `in/` is written by HQ only |
 | **Decisions** | D31, D40, D47 |
 
-## E.3.1 Responsibility
+## C.3.1 Responsibility
 
 - Carries every `hq` request from one container to HQ, and HQ's reply back.
 - Tells HQ **who** is asking: the folder belongs to exactly one container.
 - Survives an HQ restart: requests wait on disk.
 
-## E.3.2 Data it holds
+## C.3.2 Data it holds
 
 | Folder | Holds | Written by |
 |---|---|---|
@@ -24,7 +24,7 @@
 | `out/` | A Step's bundle, size-capped | `hq step finish` |
 | `in/` | Replies | HQ only |
 
-## E.3.3 How a request travels
+## C.3.3 How a request travels
 
 1. `hq` writes the request into `out/tmp/`, then renames it into `out/requests/`.
 2. HQ scans every folder when it starts, then polls each second.
@@ -32,14 +32,14 @@
 4. HQ writes the reply into `in/`.
 5. `hq` polls `in/` every 200 ms, for at most two minutes.
 
-## E.3.4 HQ reads it as hostile input
+## C.3.4 HQ reads it as hostile input
 
 - No links followed, no blocking; regular files only.
 - A size cap per request; a capped number of files per poll.
 - Request IDs match `[A-Za-z0-9-]{1,64}`; HQ never builds a path from request content.
 - A schema check before anything else; raw content is never echoed back.
 
-## E.3.5 Not to confuse with
+## C.3.5 Not to confuse with
 
 - **The host socket**, the owner's door to HQ, used by `jzf`.
 - **The drop folder**, HQ's hand-over point to the Git keeper.

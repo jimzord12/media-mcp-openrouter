@@ -1,0 +1,11 @@
+direction: down
+m: "The machine failed\ncrash · reboot · out of memory" { class: external }
+w: "The work failed\nred test · review finding" { class: untrusted }
+a: "Attempt\nthe same instance, again\nat most 2 reruns · HQ alone" { class: trusted }
+r: "Round\na new instance, after a fix" { class: node }
+l: "Loop\nRounds up to a limit\nRefereeing 3 · reviews 1–3" { class: node }
+ld: "Failure ladder\nTeam lead → Manager → stuck\nthe owner only for a product choice" { class: key }
+m -> a
+w -> r
+r -> l: "HQ counts"
+l -> ld: "limit reached"

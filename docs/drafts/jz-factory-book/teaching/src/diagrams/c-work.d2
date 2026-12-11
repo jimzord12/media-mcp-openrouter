@@ -1,0 +1,8 @@
+direction: down
+project: "Project · finish-line\none active at a time · project.yaml" { class: key }
+batch: "Release Batch · batch/skeleton\none Manager · the first is the walking skeleton" { class: node }
+ms: "Milestone · m/2\none pull request · one Team lead" { class: node }
+task: "Task 3\nno branch · built and proven on its own" { class: node }
+project -> batch: "cut into 1 or more"
+batch -> ms: "1 or more, one at a time"
+ms -> task: "1 or more, in order"

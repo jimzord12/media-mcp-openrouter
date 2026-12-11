@@ -1,0 +1,34 @@
+# 1.1 What this chapter is for
+
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
+**The problem.** The factory talks about its work with a dozen words: Phase, Stage, Step, Round, Release Batch, Milestone, Task…
+
+They sound alike, and they nest.
+
+Mix two of them up, and every later chapter gets blurry: "is Delivery a thing, or something that happens?"
+
+This chapter makes each word mean exactly one thing, and shows how they fit together.
+
+**What you will be able to do after it:**
+
+- Say in one line what the factory is for, and what the owner does in it.
+- Tell a **component** (a thing that runs) from a **concept** (an idea the work is described in).
+- Draw the two trees: the **work** (what is built) and the **flow** (how it is done).
+- Point at where they cross: the **Step instance**, the one thing that actually runs.
+- Tell an **attempt** from a **Round**, and a **loop** from the **failure ladder**.
+
+**What it builds on.** Nothing. Start here.
+
+**What it leaves for later.** The components themselves (HQ, the containers, the Git keeper) are chapter 2.
+
+*How* the components talk is chapter 3.
+
+**Reading time:** about 30 minutes, plus the quiz.
+
+**Tip:** tap any diagram to open it full screen; tap again to close.
+
+> [!NOTE]
+> **A word on the words.** This book uses capitals for the factory's own terms: a **Milestone** is the factory's unit; a "milestone" is the everyday word.
+>
+> Every term here has a line in the glossary. This chapter is where the terms meet each other.

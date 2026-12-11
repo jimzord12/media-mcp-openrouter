@@ -1,15 +1,15 @@
-# 2.12 Exercise: fix the entity card
+# 2.12 Exercise: fix the component card
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-Each entity in the catalogue has a card like the one below.
+Each component in the catalogue has a card like the one below.
 
 This card for the Git keeper has **four mistakes**. Find them and fix them.
 
 Use only what this chapter says.
 
 ```yaml
-entity: git-keeper
+component: git-keeper
 responsibility: Pushes finished Steps to GitHub, and fetches GitHub into the mirrors
 lives: a work container, one per Milestone
 trust: untrusted
@@ -26,7 +26,7 @@ talks_to:
 <summary>Show the answer</summary>
 
 ```yaml
-entity: git-keeper
+component: git-keeper
 responsibility: Pushes finished Steps to GitHub, and fetches GitHub into the mirrors
 lives: its own long-running container on the Pi, from its own image   # 1. not a work container
 trust: trusted                                                         # 2. it holds the tokens

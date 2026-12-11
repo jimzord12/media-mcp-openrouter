@@ -1,0 +1,84 @@
+# 1.4 🧱 The work tree: what is built
+
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
+**The problem.** A whole app is too big to build, check and ship in one piece.
+
+So the work is cut into smaller and smaller pieces, each with its own name, its own branch or file, and its own owner.
+
+![The work tree](diagrams/c-work.svg)
+
+Four levels, from big to small:
+
+| Level | One sentence | Lives in Git as | Owned by |
+|---|---|---|---|
+| **Project** | One product, from `jzf init` to finished | The product's repository, with `.factory/project.yaml` | The owner |
+| **Release Batch** | The part of the spec taken live together | A branch, `batch/<name>` | One Manager |
+| **Milestone** | A slice of a batch, built and merged as one | A branch, `m/<id>`, and one pull request | One Team lead |
+| **Task** | A piece of a Milestone small enough to build and prove on its own | No branch: built on the Milestone's branch | Its Engineers |
+
+Each item has a name that lasts: `finish-line`, `batch/skeleton`, `m/2`, Task 3.
+
+That is what makes them ***things***: you can point at them, and they stay themselves while their state changes.
+
+## 1.4.1 Project
+
+**What it is.** One product the factory builds: the root of the work tree.
+
+**What it is not.** The repository. The Project *has* a repository.
+
+**Example.** `finish-line`, with `.factory/project.yaml` holding its golden path and the owner's answers at init.
+
+- The Pi runs **one active Project at a time** (D51).
+- A Project has **one Product Brief** (the one page the owner approves) and **one Approved Spec** (the full plan, which the owner never needs to read).
+- **"The run"** means everything one Project does, from `jzf init` to finished. "Where is the run?" means: where is Finish Line now.
+
+## 1.4.2 Release Batch
+
+**What it is.** The part of the Approved Spec taken to a live version together.
+
+**What it is not.** The Release. The **batch** is the work; the **Release** is the Phase that takes it live.
+
+**Example.** Planning cuts Finish Line's spec into two batches: `skeleton` (sign in with GitHub, list repositories, deployed) and the rest.
+
+- The first batch is always the **walking skeleton** (D56): the thinnest version that deploys end to end. It is released and built on, not thrown away.
+- Each batch has **one Manager**, the role that decides for it.
+- A **fix Milestone** is an ordinary Milestone the Manager opens in a batch when its Release fails, or when the owner says **Something's wrong** after a release.
+
+## 1.4.3 Milestone
+
+**What it is.** A slice of a Release Batch with one branch, one pull request into the batch's branch, one Team lead and one work container.
+
+**What it is not.** Delivery. Delivery is the Phase that builds a Milestone; it runs once per Milestone.
+
+**Example.** M2 of `skeleton`: list the user's repositories. Branch `m/2`, merged into `batch/skeleton` when done.
+
+- Version 1 builds **one Milestone at a time**.
+- The **Milestone Map** is Planning's list of Milestones, in order, each with the parts of the spec it delivers.
+
+## 1.4.4 Task
+
+**What it is.** A piece of a Milestone small enough to be built and proven on its own.
+
+**What it is not.** One agent's job. Three Engineer roles take part in every Task, one after another (an Implementer, a Tester, a Referee), the Contract First way.
+
+**Example.** M2's Task 3: "list the user's repositories, newest first".
+
+- Tasks have **no branch** of their own: they are built one after another, on the Milestone's branch (D40).
+- **Contract First** is version 1's one **Task Way** (how a Task is built): first a contract, then tests written without seeing the code, then the code, then a Referee joins them.
+
+> [!WARNING]
+> **Watch out: the Shipyard uses the same words for something else.**
+>
+> The factory's *own* build (the Shipyard) tracks its work as Backlog.md Milestones and Tasks (D36).
+>
+> Those are to-do items in a tool. This chapter's Milestones and Tasks are units of a product's build.
+>
+> Same word, two meanings: always ask "on the Factory Floor, or in the Shipyard?"
+
+> [!TIP]
+> **Why four levels and not two?** Each level answers a different need.
+>
+> The batch is what goes *live*. The Milestone is what gets *merged and reviewed*. The Task is what gets *proven*.
+>
+> Cut any level out, and one of those becomes too big to check.

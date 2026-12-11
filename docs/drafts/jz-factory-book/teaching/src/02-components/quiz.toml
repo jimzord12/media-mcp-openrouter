@@ -1,4 +1,4 @@
-# Quiz for chapter 2, "The entities".
+# Quiz for chapter 2, "The components".
 # Format: mdbook-quiz (https://github.com/cognitive-engineering-lab/mdbook-quiz).
 # The Starlight build reads this same file, so the questions have one source.
 
@@ -21,7 +21,7 @@ It does not push: the Git keeper does.
 [[questions]]
 id = "entities-02-who-pushes"
 type = "MultipleChoice"
-prompt.prompt = "Which entity is the **only** one that pushes code to GitHub?"
+prompt.prompt = "Which component is the **only** one that pushes code to GitHub?"
 prompt.distractors = [
   "The Implementer, with `git push` from its container",
   "Factory HQ, from the host",
@@ -33,7 +33,7 @@ context = "No container holds a GitHub token. The agent's `hq step finish` hands
 [[questions]]
 id = "entities-03-which-entity-docker"
 type = "MultipleChoice"
-prompt.prompt = "Which entity does this? *\"Starts and stops containers, and starts agents inside them.\"*"
+prompt.prompt = "Which component does this? *\"Starts and stops containers, and starts agents inside them.\"*"
 prompt.distractors = ["The Manager", "Herdr", "The Git keeper"]
 answer.answer = "Factory HQ"
 context = """

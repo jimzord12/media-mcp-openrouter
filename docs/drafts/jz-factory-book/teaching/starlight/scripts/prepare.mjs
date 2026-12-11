@@ -67,15 +67,16 @@ walk(SRC);
 
 // The page chat's book-wide context: what Claude should always know about the factory, whatever page is open.
 // The page itself is added in the browser. Kept small on purpose (about 10k tokens): the primer, the glossary,
-// the chapter summary and the entity cards. Markdown links are flattened to their text.
+// the chapter summaries and the component cards. Markdown links are flattened to their text.
 const BOOK = path.resolve('..', '..');
 const flat = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^---[\s\S]*?---\n/, '');
 const vision = fs.readFileSync(path.join(BOOK, '01-vision.md'), 'utf8');
 const primer = vision.slice(vision.indexOf('## The factory in one picture'), vision.indexOf('## For visuals', vision.indexOf('## The factory in one picture')));
 const parts = [
   ['THE FACTORY IN ONE PICTURE (the book\'s primer)', primer],
-  ['CHAPTER 2 SUMMARY: THE ENTITIES', fs.readFileSync(path.join(SRC, '02-entities/10-summary.md'), 'utf8')],
-  ...fs.readdirSync(path.join(SRC, 'catalogue')).sort().map((f) => [`ENTITY CARD: ${f.replace('.md', '')}`, fs.readFileSync(path.join(SRC, 'catalogue', f), 'utf8')]),
+  ['CHAPTER 1 SUMMARY: THE CONCEPTS', fs.readFileSync(path.join(SRC, '01-concepts/10-summary.md'), 'utf8')],
+  ['CHAPTER 2 SUMMARY: THE COMPONENTS', fs.readFileSync(path.join(SRC, '02-components/10-summary.md'), 'utf8')],
+  ...fs.readdirSync(path.join(SRC, 'catalogue')).sort().map((f) => [`COMPONENT CARD: ${f.replace('.md', '')}`, fs.readFileSync(path.join(SRC, 'catalogue', f), 'utf8')]),
   ['GLOSSARY (every term, defined once)', fs.readFileSync(path.join(BOOK, 'glossary.md'), 'utf8')],
 ];
 fs.mkdirSync('public/context', { recursive: true });

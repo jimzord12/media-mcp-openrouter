@@ -1,0 +1,17 @@
+direction: down
+owner: "The owner" { class: owner }
+s1: "🪑 First sitting" {
+  class: zone
+  direction: down
+  init: "jzf init · six Init Questions" { class: node }
+  int: "Interview · about 15 questions" { class: node }
+  ok: "Brief Approval" { class: key }
+  setup: "Owner Setup List · accounts, logins" { class: node }
+  init -> int -> ok -> setup
+}
+build: "🏭 The factory builds, unattended\nPlanning · Delivery · Release" { class: trusted }
+live: "🚀 A live app" { class: external }
+owner -> s1.init
+s1.setup -> build
+build -> live
+build -> owner: "only a Blocker Decision" { style.stroke-dash: 4 }

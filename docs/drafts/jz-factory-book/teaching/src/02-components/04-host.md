@@ -6,7 +6,7 @@ The Pi's host is the operating system itself, outside every container.
 
 Only trusted, factory-written software runs here.
 
-![The host and its entities](diagrams/host.svg)
+![The host and its components](diagrams/host.svg)
 
 ## 2.4.1 Factory HQ
 

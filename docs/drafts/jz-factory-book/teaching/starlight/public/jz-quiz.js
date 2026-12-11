@@ -195,7 +195,7 @@
   // ---- Ask Claude about this page -------------------------------------------------------------
   // A chat at the end of every page, on the reader's own Claude plan (the `sample` capability), with no key
   // and no service. Each call sends: how to answer, the book-wide context (context/book.txt, built from the
-  // primer, the glossary, the chapter summary and the entity cards), the page being read, then the chat so far.
+  // primer, the glossary, the chapter summaries and the component cards), the page being read, then the chat so far.
   function pageText() {
     const main = document.querySelector('main .sl-markdown-content') || document.querySelector('main');
     const clone = main.cloneNode(true);
@@ -263,7 +263,18 @@
     };
   }
 
+  // Tables with four or more columns are too narrow on a phone: each cell gets its column's
+  // header as a label, and the stylesheet stacks each row into a card below 640 px.
+  function stackTables() {
+    document.querySelectorAll('.sl-markdown-content table').forEach((t) => {
+      const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      if (heads.length < 4) return;
+      t.classList.add('jz-stack');
+      t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => td.setAttribute('data-label', heads[i] || '')));
+    });
+  }
   function run() {
+    stackTables();
     document.querySelectorAll('.jz-quiz').forEach(mount);
     focusButton();
     samplePromise.then((sample) => { if (sample) chatPanel(sample); });

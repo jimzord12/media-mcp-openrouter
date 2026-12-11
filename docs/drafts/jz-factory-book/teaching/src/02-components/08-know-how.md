@@ -2,13 +2,13 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-These entities run nothing by themselves. They are **files** that tell agents what to do and how.
+These components run nothing by themselves. They are **files** that tell agents what to do and how.
 
 HQ reads them and assembles, for each Step, a **context pack** for the agent.
 
 ![How know-how becomes a context pack](diagrams/knowhow.svg)
 
-| Entity | What it holds | Lives | Example |
+| Component | What it holds | Lives | Example |
 |---|---|---|---|
 | **Factory package** | Everything below, plus HQ, both CLIs and the Web App, versioned together | npm; on the Pi and in the worker image | `jzf upgrade` installs a new version; it applies from the next Milestone |
 | **Company Protocol** | The roles, what each may do, and the separations between them | `protocols/company/` | "The Tester never sees the code"; "the Manager examines the Team lead's work" |

@@ -17,7 +17,7 @@ This map shows the big pieces only. Each area's own page (2.4 to 2.8) zooms in, 
 
 We will walk the map in five areas:
 
-| Area | Trust | Entities |
+| Area | Trust | Components |
 |---|---|---|
 | 🏠 The host | Trusted | Factory HQ, HQ's database, `jzf`, the host socket, the Web App |
 | 📦 The containers | Untrusted | The worker image, the control container, the work container, Herdr, Claude Code, `hq`, the mailbox, the login slots |

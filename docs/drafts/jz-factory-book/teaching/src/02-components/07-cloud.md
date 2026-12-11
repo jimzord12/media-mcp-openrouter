@@ -4,7 +4,7 @@
 
 ![The cloud services](diagrams/cloud.svg)
 
-| Entity | Its job | Who talks to it | Example |
+| Component | Its job | Who talks to it | Example |
 |---|---|---|---|
 | **Doppler** | The vault for the factory's *own* secrets: HQ's GitHub tokens, its Vercel token, Pushover's keys, the dead-man address, the headless token | HQ only, read-only, cached 24 hours | A token expires; the owner replaces it in Doppler from the phone |
 | **Vercel + Neon** | Host and database of the *products*. Each product's secrets live in its own Vercel project | Vercel's Git integration deploys `main`; HQ watches deploys and checks secrets by name | Finish Line's database URL lives in its Vercel project, never in a container |

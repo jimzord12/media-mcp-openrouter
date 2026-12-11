@@ -66,3 +66,15 @@
 .jz-chat button.ghost { background: transparent; color: var(--sl-color-text); }
 .jz-chat button:disabled { opacity: .6; cursor: progress; }
 .jz-chat .hint { font-size: .8rem; color: var(--sl-color-gray-3); margin: .2rem 0 .8rem; }
+
+/* Wide tables become one card per row on a phone (labels added by jz-quiz.js). */
+@media (max-width: 640px) {
+  .sl-markdown-content table.jz-stack { display: block; border: 0; overflow: visible; }
+  .sl-markdown-content table.jz-stack thead { display: none; }
+  .sl-markdown-content table.jz-stack tbody { display: block; }
+  .sl-markdown-content table.jz-stack tr { display: block; border: 1px solid var(--sl-color-gray-5); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; background: var(--sl-color-gray-6); }
+  .sl-markdown-content table.jz-stack td { display: block; border: 0; padding: 3px 0; }
+  .sl-markdown-content table.jz-stack td:first-child { font-size: 1.05em; padding-bottom: 6px; border-bottom: 1px solid var(--sl-color-gray-5); margin-bottom: 4px; }
+  .sl-markdown-content table.jz-stack td:not(:first-child)::before { content: attr(data-label); display: block; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--sl-color-gray-3); }
+  .sl-markdown-content table.jz-stack td:empty, .sl-markdown-content table.jz-stack td[data-label=""]::before { display: none; }
+}

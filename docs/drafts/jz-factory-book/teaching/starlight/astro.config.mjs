@@ -24,8 +24,9 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'About this pilot', slug: 'index' },
-        { label: '2. The entities', items: [{ autogenerate: { directory: '02-entities' } }] },
-        { label: 'Entity catalogue (sample cards)', items: [{ autogenerate: { directory: 'catalogue' } }] },
+        { label: '1. The concepts', items: [{ autogenerate: { directory: '01-concepts' } }] },
+        { label: '2. The components', items: [{ autogenerate: { directory: '02-components' } }] },
+        { label: 'Component catalogue (sample cards)', items: [{ autogenerate: { directory: 'catalogue' } }] },
       ],
     }),
   ],

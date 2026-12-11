@@ -116,3 +116,16 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - One owner decision to come: "entity" becomes "component" for the things that run, freeing "entity" for DDD's meaning.
 | I2 | The Manager, from the Pi setup session (record `docs/drafts/pi-setup-2026-12-11.md` on `drafts/pi-setup`) | The owner wants the Pi's CPU, memory and temperature visible. Chapter 9 puts monitoring on Later; chapter 17 has no Pi health | **The owner's decision, 11 December 2026:** "the Web App links to Beszel, hands down". Beszel (with its own web dashboard) shows Pi health; the Web App only links to it. No custom Pi health panel in HQ. Goes into the restructured book: chapter 17 (the Web App's link) and chapter 20 (Beszel no longer an optional trial only) |
 | I3 | The same | IPv6 is live on the owner's network (the Pi got a global IPv6 address) | Evidence only: chapter 20 already covers IPv6. No change |
+
+## Chapter 1 "The concepts" written; chapter 2 renamed (11 December 2026)
+
+- **Chapter 1, "The concepts"** (1.1 to 1.11, 5 new diagrams, an 11-question quiz), built from the domain model's Round 1 and this session's review: the factory in one minute; three kinds of words (component, role, concept); the work tree; the flow tree; the Step instance where they cross (which work item each Phase run works on, identity, state against Outcome, the roll-up); attempt, Round, loop and the failure ladder; the records a Step instance leaves; M2 followed through both trees. Open gaps are shown in note boxes with their G number (G2, G5, G6, G8).
+- **Chapter 2** is now "The components" (C6): the folder, titles, tables, quiz, cards (C.1 to C.3, "Component card"), the landing page and the page-chat context. Its 2.1 "builds on" now names chapter 1's two trees.
+- Published as version 12, build `beca53eae`. The landing page starts at chapter 1.
+
+### Style rules learned (for every chapter)
+
+- **Tables on a phone:** a table of four or more columns becomes one card per row below 640 px (labels from the header, added by `jz-quiz.js`). Still prefer three columns or fewer; a long step-by-step goes in a numbered list, not a table.
+- **Diagrams:** keep them one column on a phone (direction down); one key node; a nested zone's own direction is not honoured by the drawer, so a row of items goes in one node's label. `steps`, `layers` and `scenarios` are reserved words in D2: never use them as keys.
+- **Open design points** appear in the chapter where they matter, as a note box naming the gap number, never silently papered over.
+- **Each concept** gets: what it is, what it is not, the one it is confused with, and one Finish Line example.

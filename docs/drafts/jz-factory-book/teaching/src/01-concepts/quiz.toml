@@ -1,0 +1,147 @@
+# Quiz for chapter 1, "The concepts".
+# Format: mdbook-quiz, as in chapter 2. The Starlight build reads this file.
+
+[[questions]]
+id = "concepts-01-kind"
+type = "MultipleChoice"
+prompt.prompt = "Which of these is a **concept**, not a component or a role?"
+prompt.distractors = ["Factory HQ", "The Team lead", "The Git keeper"]
+answer.answer = "A Release Batch"
+context = """
+A component runs (HQ, the Git keeper). A role is an agent's job (the Team lead).
+A concept is an idea the work is described in: a Release Batch does not run, it is *the work* (1.3).
+"""
+
+[[questions]]
+id = "concepts-02-tree"
+type = "MultipleChoice"
+prompt.prompt = "Which list holds **only the work tree**, from big to small?"
+prompt.distractors = [
+  "Phase → Milestone → Task → Step",
+  "Release Batch → Phase → Milestone → Step",
+  "Phase → Stage → Step",
+]
+answer.answer = "Project → Release Batch → Milestone → Task"
+context = """
+The work tree says *what* is built: Project, Release Batch, Milestone, Task (1.4).
+Phase → Stage → Step is the **flow** tree (1.5). Mixing the two in one list is exactly the blur this chapter removes.
+"""
+
+[[questions]]
+id = "concepts-03-smallest"
+type = "MultipleChoice"
+prompt.prompt = "What is the smallest unit of **work**?"
+prompt.distractors = ["The Step", "The Step instance", "The Round"]
+answer.answer = "The Task"
+context = """
+The Step is the smallest unit of the **flow** (and the factory's tick), not of the work.
+The smallest piece of what is built is the Task: small enough to build and prove on its own (1.4.4, 1.5.4).
+"""
+
+[[questions]]
+id = "concepts-04-instance"
+type = "MultipleChoice"
+prompt.prompt = "\"Refereeing, Round 2, on Task 3 of M2.\" What is this?"
+prompt.distractors = ["A Step", "A Stage", "A Phase run"]
+answer.answer = "A Step instance"
+context = """
+"Refereeing" alone is a Step: a definition in the Playbook.
+Refereeing **on Task 3, Round 2** is one Step done on one work item: a Step instance (1.6).
+"""
+
+[[questions]]
+id = "concepts-05-anchor"
+type = "MultipleChoice"
+prompt.prompt = "One run of the **Release** Phase works on which item of the work tree?"
+prompt.distractors = ["The Project", "One Milestone", "One Task"]
+answer.answer = "One Release Batch"
+context = """
+Discovery and Planning work on the Project; Delivery on one Milestone (Build on one Task); Release on one Release Batch (1.6.1).
+"""
+
+[[questions]]
+id = "concepts-06-state"
+type = "MultipleChoice"
+prompt.prompt = "Which of these is an **Outcome**, not a state?"
+prompt.distractors = ["waiting", "failed", "skipped"]
+answer.answer = "red-tester"
+context = """
+A state says *where* an instance is: pending, ready, running, waiting, done, failed, skipped.
+An Outcome says *how* a finished instance ended, from its Step's brief: Refereeing's `red-tester` names the side that must fix (1.6.3).
+"""
+
+[[questions]]
+id = "concepts-07-attempt"
+type = "MultipleChoice"
+prompt.prompt = "The Pi reboots while the Implementer is in Code Writing. What happens to that Step instance?"
+prompt.distractors = [
+  "A new Round starts, after a Refereeing Fixes",
+  "The Team lead decides on the failure ladder",
+  "The owner gets a Blocker Decision",
+]
+answer.answer = "The same instance runs again from its last commit, as attempt 2"
+context = """
+A reboot is a **machine** failure: the work was fine. It costs an **attempt** of the same instance, at most two reruns, with no decision (1.7).
+A Round is for **work** that failed a check.
+"""
+
+[[questions]]
+id = "concepts-08-loop"
+type = "MultipleChoice"
+prompt.prompt = "Task 3's Refereeing is red three Rounds in a row, for the first time. Who decides what happens next?"
+prompt.distractors = ["HQ", "The Manager", "The owner"]
+answer.answer = "The Team lead"
+context = """
+HQ counts and marks the loop `failed` at its limit (3 red Rounds), but takes no decision.
+A Task's **first** loop failure is the Team lead's: one retry, a different cut, or escalate. The second is the Manager's (1.7.1).
+"""
+
+[[questions]]
+id = "concepts-09-rollup"
+type = "MultipleChoice"
+prompt.prompt = "Where is **Milestone M2's** state stored?"
+prompt.distractors = [
+  "In a field on the Milestone, updated by the Team lead",
+  "In the Milestone Map",
+  "In the pull request's status",
+]
+answer.answer = "Nowhere: it is read off M2's Step instances (the roll-up)"
+context = """
+Only a Step instance has a state. A Task, a Milestone or a Phase run takes its state from its instances, so the two can never disagree (1.6.3).
+"""
+
+[[questions]]
+id = "concepts-10-question"
+type = "MultipleChoice"
+prompt.prompt = "An agent wonders whether archived repositories should still show in Finish Line. There is a sensible default. What is this?"
+prompt.distractors = [
+  "A Blocker Decision: the work stops until the owner answers",
+  "An Escalation to the Manager",
+  "An Open Findings Decision",
+]
+answer.answer = "A Product Question: the agent takes the default, logs it, and goes on"
+context = """
+A product choice with a default never stops unattended work in version 1. It is logged and shown in Needs you; the owner can change it later.
+Only what the work cannot go on without is a Blocker (1.8.1).
+"""
+
+[[questions]]
+id = "concepts-11-free-text"
+type = "ShortAnswer"
+prompt.prompt = """
+**In your own words** (three to five sentences):
+what is the difference between the work tree and the flow tree, and where do they meet? Use one example from Finish Line.
+"""
+prompt.response = "long"
+answer.answer = """
+Model answer: The work tree says what is built: a Project is cut into Release Batches, each batch into Milestones, each Milestone into Tasks. The flow tree says how it is done: the Playbook defines Phases, made of Stages, made of Steps, written once and used by every project. They meet in a Step instance: one Step of the flow, done once on one item of the work. For example, "Code Writing on Task 3 of M2" is the Step Code Writing, from Delivery's Build Stage, done on Task 3 of Finish Line's Milestone M2; it is the thing that runs, has a state and commits.
+"""
+reread = [
+  "1.4 The work tree: what is built",
+  "1.5 The flow tree: how it is done",
+  "1.6 Where the trees cross: the Step instance",
+  "1.9 One Milestone, followed through both trees",
+]
+context = """
+A good answer names: (1) the work tree is what is built, with its levels; (2) the flow tree is how, as definitions in the Playbook; (3) they meet in a Step instance, one Step on one work item; (4) a concrete example. See 1.6.
+"""

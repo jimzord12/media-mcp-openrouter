@@ -1,0 +1,34 @@
+# 1.8 🧾 What a Step instance leaves behind
+
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
+**The problem.** If the factory only kept the code, nobody could tell later *why* it looks that way, what was checked, or what was decided.
+
+So every Step instance leaves records. The factory's state is built from them, not stored beside them.
+
+| Record | Says | Kept where | Example |
+|---|---|---|---|
+| **Work record** | What the work produced or decided | In Git, committed with the Step's work | `step.finished` for Code Writing on Task 3, with its commit and cost |
+| **Runtime event** | What the machine is doing | HQ's database, for 30 days | `step.waiting`: usage limit, until 15:00 |
+| **Engineer report** | What an Engineer tells its Team lead | A file in the Step's own commit | The Referee: two failures, both on the Tester's side |
+| **Finding record** | One problem a check found | Work record | Review Round 1: three findings, two must be fixed |
+| **Decision record** | A decision and its reason | Work record | "Split M2 into M2 and M5: Task 3's loop failed twice" |
+
+**The rule of thumb:** the truth about the **work** is in Git; the truth about the **machine** is in HQ's database.
+
+## 1.8.1 Questions that leave the Step instance
+
+Some records ask someone else to decide. They differ by who answers, and whether the work stops:
+
+| Record | From → to | Does the work stop? | Example |
+|---|---|---|---|
+| **Escalation** | Team lead → Manager | The escalated Step waits for the answer | The Team lead cannot tell whether a criterion is wrong |
+| **Product Question** | An agent → the owner, later | No: the agent takes a default, logs it, and goes on | "Does an archived repository still show?" Default: no |
+| **Blocker Decision** | An agent (usually the Manager) → the owner, now | Yes, until the owner answers | The GitHub App's callback URL points at a preview address; only the owner can change it |
+
+> [!TIP]
+> **Why can a Product Question not block?** Version 1 runs unattended (Autopilot).
+>
+> A product choice with a sensible default is taken, logged, and shown in Needs you (the Web App's list of what needs the owner).
+>
+> The owner can change it later. Only what the work *cannot* go on without becomes a Blocker.

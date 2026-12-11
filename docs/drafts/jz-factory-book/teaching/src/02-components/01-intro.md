@@ -15,7 +15,7 @@ This chapter gives you that picture: what the parts are, where each one sits, an
 - Say which parts are trusted, and why the line falls exactly there.
 - Answer "who does this?" for any job in the factory.
 
-**What it builds on.** Chapter 1: what the factory is for, the owner, and the units of work (Phase, Milestone, Task, Step).
+**What it builds on.** Chapter 1: what the factory is for, the owner, and its concepts: the work tree (Project, Release Batch, Milestone, Task), the flow tree (Phase, Stage, Step), and the Step instance where they cross.
 
 **What it leaves for later.** *How* the parts talk (the messages, their shapes) is chapter 3.
 
@@ -26,8 +26,8 @@ This chapter gives you that picture: what the parts are, where each one sits, an
 **Tip:** tap any diagram to open it full screen; tap again to close.
 
 > [!NOTE]
-> An **entity** here means one part of the system with its own job and its own data.
+> A **component** here means one part of the system that exists and runs, with its own job and its own data (1.3).
 >
 > A program (Factory HQ), a box (a container), a folder (the mailbox), a store (Doppler).
 >
-> The agents' **roles** (Manager, Team lead, …) are people-like actors *inside* some entities. They have their own chapter.
+> The agents' **roles** (Manager, Team lead, …) are people-like actors *inside* some components. They have their own chapter.
