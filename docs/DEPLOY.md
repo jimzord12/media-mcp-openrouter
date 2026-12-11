@@ -26,7 +26,7 @@ The GitHub Environment is named `production`. It admits only refs matching `v*.*
 
 | Name | Kind | What it holds | Who enters it, and when | Read by |
 |---|---|---|---|---|
-| `RELEASE_ACTORS` | Variable | The owner's own GitHub user, alone. Unset or empty refuses every actor | The owner, in Delivery's first pipeline Milestone | Every job of a dispatched run, in its first steps |
+| `RELEASE_ACTORS` | Variable | The owner's own GitHub user, alone. Unset or empty refuses every actor | The owner, in Delivery's first pipeline Milestone | Every job that runs in the `production` Environment, in its first steps |
 | `NORTHFLANK_API_TOKEN` | Secret | The Northflank API token of the team role below | The owner, last row of the Pre-launch Checklist | The deploy script's steps: deploy, rollback, pause, restart, logs |
 | `NORTHFLANK_PROJECT_ID` | Secret | The Northflank project's ID | The owner, last row of the Pre-launch Checklist | The same steps |
 | `NORTHFLANK_SERVICE_ID` | Secret | The ID of the service `media-mcp` | The owner, last row of the Pre-launch Checklist | The same steps |

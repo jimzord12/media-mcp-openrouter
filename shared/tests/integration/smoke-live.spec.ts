@@ -206,14 +206,18 @@ describe('the live smoke script', () => {
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.1.0' }), ['migrations_pending']), 1);
     });
 
-    it('2: /mcp accepting a missing or wrong key', async () => {
+    // Two cases, so that each of check 2's two requests is the one that catches its own case.
+    it.each([
+      ['a missing key', (key: string | null) => key === null, 'v1.2.0'],
+      ['a wrong key', (key: string | null) => key !== null && key !== token, 'v1.2.1'],
+    ])('2: /mcp accepting %s', async (_name, accepted, version) => {
       service.serveStub(async (request, app) => {
-        if (new URL(request.url).pathname === '/mcp' && request.headers.get('x-api-key') !== token) {
+        if (new URL(request.url).pathname === '/mcp' && accepted(request.headers.get('x-api-key'))) {
           return app(await withHeaders(request, (headers) => headers.set('x-api-key', token)));
         }
         return app(request);
       });
-      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.2.0' })), 2);
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: version })), 2);
     });
 
     it('3: /admin/users answering without a token', async () => {
@@ -261,6 +265,20 @@ describe('the live smoke script', () => {
       expectOnlyCheckFails(await run(env({ SMOKE_ORIGIN: memory.origin, SMOKE_VERSION: 'v1.6.0' })), 6);
     });
 
+    it('6: provider_mode openrouter, upload_storage still s3', async () => {
+      service.serveStub(async (request, app) => {
+        const { tool } = await mcpMethod(request);
+        const response = await app(request);
+        if (tool !== 'get_service_info') return response;
+        return rewritePayload(response, (payload) => ({
+          ...payload,
+          provider_mode: 'openrouter',
+          upload_storage: 's3',
+        }));
+      });
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.6.1' })), 6);
+    });
+
     it('7: a wrong account (a user labelled other than smoke)', async () => {
       const other = await createUser(service.app, 'smoke-other');
       const result = await runSmoke(env({ SMOKE_MCP_TOKEN: other.token, SMOKE_VERSION: 'v1.7.0' }));
@@ -294,6 +312,16 @@ describe('the live smoke script', () => {
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.0' }), [unknown]), 9);
     });
 
+    it('9: inspect_upload reporting another byte length', async () => {
+      service.serveStub(async (request, app) => {
+        const { tool } = await mcpMethod(request);
+        const response = await app(request);
+        if (tool !== 'inspect_upload') return response;
+        return rewritePayload(response, (payload) => ({ ...payload, byte_length: 108 }));
+      });
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.1' })), 9);
+    });
+
     it('10: a missing persistence job', async () => {
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v2.0.0', SMOKE_PERSIST_FROM: 'v9.9.9' })), 10);
     });
@@ -306,6 +334,22 @@ describe('the live smoke script', () => {
         return app(request);
       });
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v2.1.0' })), 11);
+    });
+
+    it('11: a 206 with a valid content-range and a body longer than two bytes', async () => {
+      service.serveStub(async (request, app) => {
+        const response = await app(request);
+        const { pathname } = new URL(request.url);
+        if (request.method !== 'GET' || !pathname.startsWith('/playback/') || response.status !== 206) {
+          return response;
+        }
+        const body = new Uint8Array(await response.arrayBuffer());
+        const headers = new Headers(response.headers);
+        headers.delete('content-length');
+        headers.set('x-smoke-marker', marker);
+        return new Response(new Uint8Array([...body, 0]), { status: 206, headers });
+      });
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v2.1.1' })), 11);
     });
   });
 
@@ -391,6 +435,41 @@ describe('the live smoke script', () => {
       expectOnlyCheckFails(result, 8);
       expect(stderrLines(result)).toEqual(['smoke-live: check 8 link']);
       expect(maskedValues(result).some((link) => new URL(link).pathname === '/settings/open')).toBe(false);
+    });
+
+    it.each([
+      ['a username', 'smoke-user@'],
+      ['a password', ':smoke-pass@'],
+    ])('a settings link holding %s fails only check 8 with link', async (_name, userinfo) => {
+      service.serveStub(async (request, app) => {
+        const { tool } = await mcpMethod(request);
+        const response = await app(request);
+        if (tool !== 'get_openrouter_key_status') return response;
+        return rewritePayload(response, (payload) => ({
+          ...payload,
+          settings_url: String(payload.settings_url).replace('http://', `http://${userinfo}`),
+        }));
+      });
+      const result = await runSmoke(env({ SMOKE_VERSION: 'v2.6.1' }));
+      // The link is masked before it is judged, and the masked-link rule admits no credentials, so its one mask
+      // line is pinned here and the rules are checked on the rest.
+      const credentialed = maskedValues(result).filter((link) => link.includes(userinfo));
+      expect(credentialed).toHaveLength(1);
+      expect(new URL(credentialed[0] as string).pathname).toBe('/settings/open');
+      const rest = {
+        ...result,
+        stdout: result.stdout
+          .split('\n')
+          .filter((line) => line !== `::add-mask::${credentialed[0]}`)
+          .join('\n'),
+      };
+      expectOutputRules(rest, {
+        token,
+        origin: service.origin,
+        secrets: [userId, smokePrompt, 'smoke-user', 'smoke-pass'],
+      });
+      expectOnlyCheckFails(rest, 8);
+      expect(stderrLines(result)).toEqual(['smoke-live: check 8 link']);
     });
   });
 
