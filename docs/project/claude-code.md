@@ -58,17 +58,18 @@ This project's cloud sessions run on the personal cloud environment named `media
 
 The environment's setup script runs each time a session's machine is built. The Claude process may already be running then, so only the script's changes on disk reach it, such as files and links, not the environment variables it sets, such as `PATH`. A session on the environment starts with:
 
-- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx` and `backlog` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell.
+- Node 26 first on the `PATH` of every Bash shell, the Bash tool's included. The Bash tool's shell takes its `PATH` from the Claude process, not from `~/.bashrc`, and on that `PATH` `/root/.local/bin` comes before `/opt/node22/bin`. So the script links `node`, `npm`, `npx`, `backlog`, `pnpm` and `pnpx` from Node 26's bin directory into `/root/.local/bin`. For other shells, it also writes its `PATH` line as the first line of `~/.bashrc`, before the line that ends the file early for a non-interactive shell.
 - The Backlog.md CLI, `backlog`.
+- pnpm at the version in the `packageManager` field of `shared/package.json`, installed globally under Node 26, so `pnpm` runs without `npx`. The script names that version itself, so a change to the field is made in the script too.
 - The installed skills restored, and Claude Code's copy in `.claude/skills/` refreshed, as [CLAUDE.md](../../CLAUDE.md) says.
-- The commit identity set to the owner's noreply address in the checkout's local Git config.
+- The commit identity set to `Claude <noreply@anthropic.com>` in the checkout's local Git config. It is the identity the session's stop hook asks for, and GitHub shows its commits as Verified.
 - `npm ci` done at the root.
 
 Still done by hand:
 
 - Before the first command that needs Node 26 or `backlog`, `node --version` runs in a plain Bash call. It prints v26. When it prints another version, each such command starts with `export PATH="<the Node 26 bin directory>:$PATH"`, the directory `/opt/nvm/versions/node/v26.<x>.<y>/bin`, and the friction is raised as [Delivery's rule on friction](../../jz-software-factory/phases/delivery.md#delivery) says, because the setup script did not do its job.
 - [The local setup checks](../CONVENTIONS.md#local-setup-checks) still run, except the Docker check, as above. The commit identity check runs before the first commit. The script only makes it pass.
-- The pnpm check fails there, so pnpm runs in the `npx --yes pnpm@<version>` form it gives, `pnpm install --frozen-lockfile` in `shared/` included.
+- When the pnpm check fails there, pnpm runs in the `npx --yes pnpm@<version>` form it gives, and the friction is raised as [Delivery's rule on friction](../../jz-software-factory/phases/delivery.md#delivery) says, because the setup script did not do its job.
 - A worktree made in the session is set up as [A new worktree](../CONVENTIONS.md#a-new-worktree) says. The script sets up only the session's checkout.
 - A tool a session installs globally under Node 26 needs its own link in `/root/.local/bin`. The session makes the link for itself, and proposes it for the setup script, as the paragraph below says, so that later sessions have it.
 
