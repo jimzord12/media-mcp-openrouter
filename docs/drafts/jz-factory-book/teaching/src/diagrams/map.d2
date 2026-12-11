@@ -1,33 +1,33 @@
 direction: down
-owner: "Owner\nphone or laptop" { class: owner }
+owner: "Owner\nThe person the factory works for\nExample: you, checking on Finish Line" { class: owner }
 pi: "🍓 The Raspberry Pi" {
   class: zone
   host: "🏠 The host · trusted" {
     class: trusted
-    jzf: "jzf\nthe owner's CLI" { class: node }
-    hq: "Factory HQ\n+ its database" { class: key }
-    web: "Web App" { class: node }
+    jzf: "jzf\nThe owner's tool\nExample: pausing the run" { class: node }
+    hq: "Factory HQ\nChecks, acts, records; not an AI\nExample: starts M2's work container" { class: key }
+    web: "Web App\nThe owner's live board\nExample: the Needs you list" { class: node }
   }
-  keeper: "🔐 Git keeper\n+ mirrors" { class: trusted }
+  keeper: "🔐 Git keeper\nThe only thing that pushes to GitHub\nExample: pushes Task 3's code" { class: trusted }
   boxes: "📦 Worker containers · untrusted" {
     class: untrusted
-    ctl: "🧠 Control\nInterviewer · Architect · Manager" { class: node }
-    work: "🔨 Work\nTeam lead · Engineers" { class: node }
+    ctl: "🧠 Control container\nOne per project: plans and judges\nExample: Finish Line's Manager" { class: node }
+    work: "🔨 Work container\nOne per Milestone: builds and tests\nExample: M2's Team lead and Engineers" { class: node }
   }
 }
 cloud: "☁️ The cloud · external" {
   class: external
-  gh: "GitHub\nrepos · CI" { class: node }
-  svc: "Doppler · Pushover\ndead-man check" { class: node }
-  ver: "Vercel + Neon\nthe products, live" { class: node }
+  gh: "GitHub\nThe product's code and its CI\nExample: Finish Line's repository" { class: node }
+  svc: "Doppler · Pushover · dead-man check\nSecrets, phone alerts, a heartbeat\nExample: \"Finish Line needs you\"" { class: node }
+  ver: "Vercel + Neon\nWhere the products run live\nExample: Finish Line, live" { class: node }
 }
-owner -> pi.host.jzf: SSH
-owner -> pi.host.web: Tailscale
-pi.host.jzf -> pi.host.hq: host socket
+owner -> pi.host.jzf: "commands, over SSH"
+owner -> pi.host.web: "browser, over Tailscale"
+pi.host.jzf -> pi.host.hq: "host socket"
 pi.host.web <-> pi.host.hq
-pi.boxes -> pi.host.hq: "hq · mailbox"
-pi.host.hq -> pi.boxes: "start · prompt" { style.stroke-dash: 3 }
-pi.host.hq -> pi.keeper: bundles
-pi.keeper <-> cloud.gh: "fetch · push"
+pi.boxes -> pi.host.hq: "requests, through\nthe mailbox"
+pi.host.hq -> pi.boxes: "starts and prompts agents" { style.stroke-dash: 3 }
+pi.host.hq -> pi.keeper: "finished work\n(bundles)"
+pi.keeper <-> cloud.gh: "fetch and push"
 pi.host.hq -> cloud.svc
-cloud.gh -> cloud.ver: deploys main
+cloud.gh -> cloud.ver: "deploys main"

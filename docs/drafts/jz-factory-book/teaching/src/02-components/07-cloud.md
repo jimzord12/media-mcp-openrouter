@@ -2,7 +2,15 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
+### The problem
+
+Some jobs the Pi should not do by itself: keep secrets safe, host the live products, reach the owner's phone, and notice when the Pi itself goes quiet.
+
+For those, the factory uses services on the internet. Only HQ talks to them.
+
 ![The cloud services](diagrams/cloud.svg)
+
+### The five services
 
 | Component | Its job | Who talks to it | Example |
 |---|---|---|---|
@@ -12,6 +20,8 @@
 | **Tailscale** | The private network between the owner's devices and the Pi. Its *Serve* feature adds the caller's identity to each request | The owner's phone, the Pi | The owner opens Pulse on a walk, on mobile data |
 | **Dead-man check** | An outside heartbeat service. If HQ goes quiet for 30 minutes, *it* alerts the owner | HQ pings it every 5 minutes | A power cut: the Pi never comes back, and the owner still hears about it |
 
+### What it is not
+
 > [!WARNING]
 > **Watch out: two kinds of secret, two homes** (D35, narrowed by D40).
 >
@@ -19,5 +29,12 @@
 >
 > Neither kind ever enters a worker container.
 
+### Good to know
+
 > [!TIP]
 > **Why a dead-man check?** Every notice comes from HQ. A dead HQ is silent, and silence looks like progress.
+
+> [!EXAMPLE]
+> An agent raises a Blocker: the GitHub App's callback address points at a preview address, and only the owner can change it.
+>
+> HQ sends a Pushover alert: "Finish Line needs you: 1 decision". The owner opens Needs you in the Web App, over Tailscale, and answers.

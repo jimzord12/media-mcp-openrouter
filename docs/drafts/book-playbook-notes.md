@@ -53,6 +53,9 @@
 - **Sequence diagrams:** at most about 5 participants; the numbered list under it matches the arrows one to one.
 - **Read the text before the picture:** a short "How to read the diagram" section when it is not obvious.
 
+- **When every card in a box gets the same arrow, draw one arrow to the box.** The cards then stack into one phone-width column; separate arrows spread them sideways until the text is too small to read.
+  - Learned on chapter 2: the cloud and know-how diagrams grew to 770–1,490px wide once their cards explained themselves.
+
 ## 5. Giving context for a term
 
 Choose by place:

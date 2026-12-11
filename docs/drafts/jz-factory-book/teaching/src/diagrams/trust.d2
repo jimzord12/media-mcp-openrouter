@@ -1,17 +1,17 @@
 direction: down
 untrusted: "⚠️ Untrusted · runs code from the internet" {
   class: untrusted
-  c: "Worker containers\nand everything inside them" { class: node }
+  c: "Worker containers\nWhere the agents work\nExample: M2's work container" { class: node }
 }
 trusted: "🔒 Trusted · written by us, holds the keys" {
   class: trusted
-  hq: "Factory HQ" { class: key }
-  keeper: "Git keeper" { class: node }
-  jzf: "jzf" { class: node }
+  hq: "Factory HQ\nChecks every request, then acts\nExample: checks Task 3's finish" { class: key }
+  keeper: "Git keeper\nHolds the GitHub tokens; pushes\nExample: pushes Task 3's code" { class: node }
+  jzf: "jzf\nThe owner's tool\nExample: pausing the run" { class: node }
 }
 external: "☁️ External · someone else's service" {
   class: external
-  s: "GitHub · Doppler · Vercel · Neon\nPushover · Tailscale" { class: node }
+  s: "Outside services\nGitHub · Doppler · Vercel\nNeon · Pushover · Tailscale\nExample: GitHub holds Finish Line's code" { class: node }
 }
 untrusted.c -> trusted.hq: "requests only,\nthrough the mailbox"
 trusted.hq -> trusted.keeper: "checks, then acts"

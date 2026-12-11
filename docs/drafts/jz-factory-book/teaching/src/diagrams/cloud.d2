@@ -1,18 +1,12 @@
 direction: down
-phone: "Owner's phone" { class: owner }
-hq: "Factory HQ" { class: trusted }
+phone: "Owner's phone\nWhere the owner checks in\nExample: opening Pulse on a walk" { class: owner }
+hq: "Factory HQ\nThe only caller of these services\nEach with its own narrow token or key" { class: trusted }
 cloud: "☁️ The cloud · external" {
   class: external
-  d: "Doppler\nthe factory's secrets" { class: node }
-  v: "Vercel + Neon\nthe products" { class: node }
-  p: "Pushover\nthe owner's phone" { class: node }
-  dm: "Dead-man check" { class: node }
+  d: "Doppler\nThe vault for the factory's own secrets\nExample: HQ's GitHub tokens" { class: node }
+  v: "Vercel + Neon\nWhere the products run, with their secrets\nExample: Finish Line, live" { class: node }
+  p: "Pushover\nAlerts on the owner's phone\nExample: \"Finish Line needs you\"" { class: node }
+  dm: "Dead-man check\nHQ pings it every 5 minutes\nIf HQ goes quiet, it alerts the owner" { class: node }
 }
-phone -> hq: Tailscale
-hq -> cloud.d: read-only token
-hq -> cloud.v: Vercel token
-hq -> cloud.p: API keys
-hq -> cloud.dm: "ping every 5 min"
-# Layout hint for narrow screens: two rows of services (invisible edges, not drawn).
-cloud.d -> cloud.p: { style.opacity: 0 }
-cloud.v -> cloud.dm: { style.opacity: 0 }
+phone -> hq: "over Tailscale"
+hq -> cloud: "reads secrets, watches deploys,\nsends alerts, pings"

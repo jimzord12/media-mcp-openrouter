@@ -33,3 +33,6 @@ Source: the design book, [chapter 10](../10-golden-path.md) (Finish Line) and [c
 - A reboot kills Task 3's Code Writing; it reruns as attempt 2 of the same instance (1.6.2, 1.7).
 - Product Question: "Does an archived repository still show?" Default: no (1.8.1).
 - Blocker Decision: the GitHub App's callback URL points at a preview address; only the owner can change it (1.2, 1.8.1).
+- A malicious package in `pnpm install` during M2 finds no token in the work container (2.3).
+- The callback-address Blocker reaches the owner as a Pushover alert, "Finish Line needs you: 1 decision"; the owner answers in Needs you; the owner input waits in HQ's database until the Manager commits it (2.4.2, 2.7).
+- The context pack for Task 3's Code Writing (2.8).
