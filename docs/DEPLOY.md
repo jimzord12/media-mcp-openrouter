@@ -135,7 +135,7 @@ A failure is a failing item, for the Manager: the owner gets no digest. On succe
 **Who:** the owner, Pre-launch Checklist item 3, after the image is verified.
 
 1. **The team role.** Northflank has no per-project token, so the token takes a team role. Limit the role to: view and update the service, pause, resume and restart it, view its logs and metrics, view and run the job.
-2. **The API token** with that role. Keep it for the last row; it is entered only as `NORTHFLANK_API_TOKEN` in the `production` Environment. No one else holds it.
+2. **The API token** with that role. Keep it for the last row; it is entered only as `NORTHFLANK_API_TOKEN` in the `production` Environment. No one else holds that token. Operations agents hold a second one, the operator token, of the role `media-mcp-operator`: it may run the job but not update it, and has no Create, Delete, secrets, addons or team rights, as [Operations agents do on their own](OWNER-PREFERENCES.md#operations-agents-do-on-their-own) says. The Release Engineer runs the [connection check](#connection-check) with it.
 3. **The job `media-mcp-migrate`:** manual runs only, from the verified image by digest, `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`.
 4. **The service `media-mcp`,** from the same image by digest:
    - the port 8080, public, over HTTPS;
