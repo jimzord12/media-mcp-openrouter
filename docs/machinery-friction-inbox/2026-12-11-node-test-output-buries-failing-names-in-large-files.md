@@ -1,9 +1,10 @@
 # The default `node --test` output buries the failing tests' names in the large deploy test files
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-78
 - **Written by:** Team lead, from the Tester's report, Milestone 1 of batch v1-deploy-fix (TASK-64.1), 2026-12-11
 - **Seen again:** 2026-12-11, Tester of TASK-65.1 (Milestone 1 of batch v1-video-submissions, TASK-65), Blind Test Writing: in `tests/prune-build-images.test.mjs` (about 1,400 lines) it had to run again with `--test-reporter=tap` and grep to read why its tests failed, although its brief gave a grep for the failing names.
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 11 of 16; the Manager recommends Fix Now
 
 ## What happened
 

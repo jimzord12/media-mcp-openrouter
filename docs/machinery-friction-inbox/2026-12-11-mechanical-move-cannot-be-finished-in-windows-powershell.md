@@ -1,8 +1,9 @@
 # A checked mechanical move cannot be finished in Windows PowerShell
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): the same Editing rule as TASK-72's order, and its proof needs the owner's Windows machine; Machinery Improvement Order TASK-70
 - **Written by:** Team lead, Repair Milestone 3 of the third Pit Stop of batch v1-shared-service (TASK-63), 2026-12-11, from the Form Check's R1-3 and Manager decision 94
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 3 of 16; the Manager recommends Schedule
 
 ## What happened
 

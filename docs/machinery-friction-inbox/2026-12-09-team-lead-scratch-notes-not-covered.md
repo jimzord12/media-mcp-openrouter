@@ -1,9 +1,10 @@
 # The Team lead's own scratch notes are not covered by the Throwaway files rule
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-75
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-43), 2026-12-09, from the Form Check's pass 3 (R3-4)
 - **Ratings (Pit Stop after Milestone 2):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Left to wait (Pit Stop after Milestone 2):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 8 of 16; the Manager recommends Fix Now
 
 ## What happened
 

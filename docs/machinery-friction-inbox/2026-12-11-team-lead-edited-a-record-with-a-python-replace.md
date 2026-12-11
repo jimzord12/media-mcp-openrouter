@@ -1,12 +1,13 @@
 # A Team lead edited a record with a Python string replace instead of the Edit tool
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): seen in every role, and a guard or a change to the rule itself is the owner's to weigh; the owner returns before the next Pit Stop; Machinery Improvement Order TASK-72
 - **Written by:** Team lead, Repair Milestone 1 of the third Pit Stop of batch v1-shared-service (TASK-61), 2026-12-11
 - **Seen again:** 2026-12-11, Manager of batch v1-video-submissions, in Planning: it appended rows to `docs/specs/v1-video-submissions/manager-decisions.md` with a shell heredoc and two short Python inserts, and edited draft labels through the `backlog` CLI (which is allowed). No harm done: the diffs were checked. It noticed only when the Product Analyst reported the same slip.
 - **Seen again:** 2026-12-11, Product Analyst of batch v1-video-submissions (reported to the Manager), Planning Intake: changed one sentence of `statement-of-intent.md` with `sed`. The result was checked and is correct.
 - **Seen again:** 2026-12-11, Team lead of Milestone 1 of batch v1-video-submissions (TASK-65), at Task Check and Commit of TASK-65.1: it appended a "Seen again" line to a Friction Report with a shell `printf >>`, which put the line at the end of the file instead of in the header. It saw this when it read the inbox's form for the next report, and moved the line with the Edit tool. The slip was in commit `6218fb2`; the fix is in a later commit.
 - **Seen again:** 2026-12-10, Implementer of TASK-25.2 (Milestone 3 of batch v1-shared-service, TASK-25), Code Writing, in `2026-12-10-implementer-edited-source-with-a-python-script.md`, closed as a duplicate of this one (Pit Stop after Milestone 1 of v1-video-submissions): it changed four files in `shared/src/` with one Python script of exact-match string replacements instead of the Edit tool, and reported it itself. The diff was correct. That report suggested the same guard: a hook refusing a shell command that writes source files.
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Medium, Risk High. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 5 of 16; the Manager recommends Schedule
 
 ## What happened
 

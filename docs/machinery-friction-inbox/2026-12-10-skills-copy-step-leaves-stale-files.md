@@ -1,8 +1,9 @@
 # The skills copy step leaves files a skill change removed
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): Risk High, because every agent loads the skills, so it is done when no Milestone is waiting on it; Machinery Improvement Order TASK-83
 - **Written by:** Team lead, Repair Milestone 4 of the second Pit Stop of batch v1-shared-service (TASK-53), 2026-12-10, from Form Check note R5-6
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk High. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 16 of 16; the Manager recommends Schedule
 
 ## What happened
 

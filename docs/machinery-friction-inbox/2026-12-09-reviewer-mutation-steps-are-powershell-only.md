@@ -1,9 +1,10 @@
 # The Reviewer's mutation steps are written for PowerShell only
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): done with the mutation runner's order, TASK-71; Machinery Improvement Order TASK-74
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-43), 2026-12-09, from an Implementer's report
 - **Ratings (Pit Stop after Milestone 2):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Left to wait (Pit Stop after Milestone 2):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 7 of 16; the Manager recommends Schedule
 
 ## What happened
 
