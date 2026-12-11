@@ -1,10 +1,10 @@
 ---
 id: TASK-65.1
 title: Build images are kept for at least 30 days
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11T19:52:07Z'
-updated_date: '2026-12-11T20:15:57Z'
+updated_date: '2026-12-11T22:22:01Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,10 +22,10 @@ Way Signals: 1 yes: selectForDeletion's signature, pruneBuildImages' result and 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 R1 (spec 5): beyond the newest five, a version more than 30 days old is picked; one exactly 30 days old or younger is not. Proof: tests/prune-build-images.test.mjs, selectForDeletion with a fixed run time on versions 31, exactly 30 and 29 days old; fails on the Batch Branch's commit
-- [ ] #2 R2 (spec 5): the newest five are never picked, however old. Proof: same file, seven versions a year old, only the two oldest picked
-- [ ] #3 R3 (spec 5): a version-tagged version is never picked nor counted, a bad listing or a non-finite run time deletes nothing, and the output line counts the young versions kept. Proof: same file: today's version-tag and bad-listing tests still pass, a NaN run time ends with no deletion call, the output-line test asserts the young count and no other new text
-- [ ] #4 R4 (spec 5): the runbook states the 30-day keep, what to do past it and the check of other open Batch Branches; the comments match the rule. Proof: tests/deploy-runbook.test.mjs (the 30-day sentence; the open-branch check with never by merging main alone); a root test that joins consecutive comment lines of release.yml and scripts/prune-build-images.mjs and finds no beyond the newest five without older than 30 days; fails on the Batch Branch's commit
+- [x] #1 R1 (spec 5): beyond the newest five, a version more than 30 days old is picked; one exactly 30 days old or younger is not. Proof: tests/prune-build-images.test.mjs, selectForDeletion with a fixed run time on versions 31, exactly 30 and 29 days old; fails on the Batch Branch's commit
+- [x] #2 R2 (spec 5): the newest five are never picked, however old. Proof: same file, seven versions a year old, only the two oldest picked
+- [x] #3 R3 (spec 5): a version-tagged version is never picked nor counted, a bad listing or a non-finite run time deletes nothing, and the output line counts the young versions kept. Proof: same file: today's version-tag and bad-listing tests still pass, a NaN run time ends with no deletion call, the output-line test asserts the young count and no other new text
+- [x] #4 R4 (spec 5): the runbook states the 30-day keep, what to do past it and the check of other open Batch Branches; the comments match the rule. Proof: tests/deploy-runbook.test.mjs (the 30-day sentence; the open-branch check with never by merging main alone); a root test that joins consecutive comment lines of release.yml and scripts/prune-build-images.mjs and finds no beyond the newest five without older than 30 days; fails on the Batch Branch's commit
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -204,3 +204,9 @@ The new cases C1 to C11 go in this same file, as the spec's R1 to R3 name it.
 
 Referee Rounds: 2. Round 1: one failure, Test Side (the Q6 (a) test required the phrase unbroken in a file's raw text, against Q5); the Tester reworked it. Round 2: green, joined work at 6460e17 (Implementer 0f6218c, Tester 075996b). Proofs run by the Team lead on the Task's commit: npm test at the root, 2253 tests, 2253 pass; node scripts/check-links.mjs, all resolve.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Done in pull request #111. The prune deletes a build image only when it is beyond the newest five and older than 30 days, and prints the count young; the workflow comments and the runbook state the rule. Proof: docs/specs/v1-video-submissions/milestone-1-evidence.md, criteria R1 to R4.
+<!-- SECTION:FINAL_SUMMARY:END -->

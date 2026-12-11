@@ -1,10 +1,10 @@
 ---
 id: TASK-65.3
 title: The connection check proves the migration user's rights
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11T19:52:08Z'
-updated_date: '2026-12-11T21:06:30Z'
+updated_date: '2026-12-11T22:22:01Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,9 +22,9 @@ Way Signals: 1 yes: the check's printed lines and failure classes are read by th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M3 (spec 5): on the restricted role alone the migration run exits 1 with nothing applied, --check prints only connection check failed: migration_rights and exits 1, and so does --check with a migration role that may create and a DATABASE_URL naming a missing role. Proof: integration against PostgreSQL 18; the check's test fails on the Batch Branch's commit, which prints two lines and passes
-- [ ] #2 M4 (spec 5), with M2's other half: the check prints connected, the count and migration rights: ok with a migration user that may create, and changes nothing; the existing two-line connection-check tests move to three lines. Proof: integration on a fresh database, the schema list the same before and after; migrate-check.spec.ts and database-tls-handshake.spec.ts
-- [ ] #3 M7 (spec 5): the runbook names the owner step's four facts (a separate secret group, only the _ADMIN string, the alias MIGRATION_DATABASE_URL, the job alone) and the third line. Proof: tests/deploy-runbook.test.mjs asserts each, and the classes table still matches check.ts
+- [x] #1 M3 (spec 5): on the restricted role alone the migration run exits 1 with nothing applied, --check prints only connection check failed: migration_rights and exits 1, and so does --check with a migration role that may create and a DATABASE_URL naming a missing role. Proof: integration against PostgreSQL 18; the check's test fails on the Batch Branch's commit, which prints two lines and passes
+- [x] #2 M4 (spec 5), with M2's other half: the check prints connected, the count and migration rights: ok with a migration user that may create, and changes nothing; the existing two-line connection-check tests move to three lines. Proof: integration on a fresh database, the schema list the same before and after; migrate-check.spec.ts and database-tls-handshake.spec.ts
+- [x] #3 M7 (spec 5): the runbook names the owner step's four facts (a separate secret group, only the _ADMIN string, the alias MIGRATION_DATABASE_URL, the job alone) and the third line. Proof: tests/deploy-runbook.test.mjs asserts each, and the classes table still matches check.ts
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -320,3 +320,9 @@ Database `probe_653_db` owned by `probe_653_owner` (LOGIN, NOSUPERUSER, NOCREATE
 
 Referee Rounds: 1 (Round 1 green). Task Check by the Team lead on the squashed commit 0a9ab3a, 2026-12-11: shared lint passed (106 files), typecheck passed, unit 975 of 975 (23 files), integration 227 of 227 (18 files) on PostgreSQL 18.7; root npm test 2257 of 2257; check-links all resolve; no role or database left on the test server. K9's comments and K1's removal were read by the Referee and the Team lead, since no test covers them.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Done in pull request #111. The connection check reads the migration user's rights and prints a third line, migration rights: ok, or only the class migration_rights; the runbook holds the owner's step and says the Release Engineer starts the check. Proof: docs/specs/v1-video-submissions/milestone-1-evidence.md, criteria M3, M4, M7.
+<!-- SECTION:FINAL_SUMMARY:END -->

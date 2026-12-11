@@ -1,10 +1,10 @@
 ---
 id: TASK-65.2
 title: The migration job runs with its own database user
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11T19:52:07Z'
-updated_date: '2026-12-11T20:43:37Z'
+updated_date: '2026-12-11T22:22:01Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,10 +22,10 @@ Way Signals: 1 yes: a new environment variable the deployment and Task 3 use, an
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1 (spec 5): with a migration role that owns the database and a restricted role with only CONNECT, the migrations apply as the migration role; the service on the restricted role is ready, has SELECT, INSERT, UPDATE, DELETE on every table in public, writes and reads a user and an upload, and cannot CREATE TABLE (42501). Proof: a new integration test file against PostgreSQL 18
-- [ ] #2 M2 (spec 5), the migrator's half: without MIGRATION_DATABASE_URL, or with the same user in both, the migrator behaves as today and no GRANT runs. Proof: the existing migration-run integration tests pass unchanged; a test asserts no GRANT ran
-- [ ] #3 M5 (spec 5): the grants run again on a second run and cover a table added since; a failed grant prints only migration grants failed, exits 1, leaves the migrations applied, and the next run applies nothing, grants and exits 0. Proof: integration test with a test-only migration folder and a dropped service role
-- [ ] #4 M6 (spec 5): MIGRATION_DATABASE_URL is validated as DATABASE_URL is, and its value never appears in output. Proof: unit tests in shared/tests/unit: the DATABASE_URL config cases repeated for it; a malformed value gives config_invalid naming the variable, not its value
+- [x] #1 M1 (spec 5): with a migration role that owns the database and a restricted role with only CONNECT, the migrations apply as the migration role; the service on the restricted role is ready, has SELECT, INSERT, UPDATE, DELETE on every table in public, writes and reads a user and an upload, and cannot CREATE TABLE (42501). Proof: a new integration test file against PostgreSQL 18
+- [x] #2 M2 (spec 5), the migrator's half: without MIGRATION_DATABASE_URL, or with the same user in both, the migrator behaves as today and no GRANT runs. Proof: the existing migration-run integration tests pass unchanged; a test asserts no GRANT ran
+- [x] #3 M5 (spec 5): the grants run again on a second run and cover a table added since; a failed grant prints only migration grants failed, exits 1, leaves the migrations applied, and the next run applies nothing, grants and exits 0. Proof: integration test with a test-only migration folder and a dropped service role
+- [x] #4 M6 (spec 5): MIGRATION_DATABASE_URL is validated as DATABASE_URL is, and its value never appears in output. Proof: unit tests in shared/tests/unit: the DATABASE_URL config cases repeated for it; a malformed value gives config_invalid naming the variable, not its value
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -266,3 +266,9 @@ export function createRoleDatabase(options?: { servicePrefix?: string }): Promis
 
 Referee Rounds: 1. Round 1: green, joined work at bce8080 (Implementer 5506dad, Tester 9074cdf). Proofs run by the Team lead on the Task's commit, in shared/: pnpm run lint passed; pnpm run typecheck passed; pnpm test 974 of 974 in 23 files; pnpm run test:integration 217 of 217 in 17 files, on PostgreSQL 18.7.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Done in pull request #111. The migration job connects with MIGRATION_DATABASE_URL when it is set and grants the service's user its rights after the migrations; without it nothing changes. A doubtful user name, and the name public, are refused before any connection. Proof: docs/specs/v1-video-submissions/milestone-1-evidence.md, criteria M1, M2, M5, M6.
+<!-- SECTION:FINAL_SUMMARY:END -->
