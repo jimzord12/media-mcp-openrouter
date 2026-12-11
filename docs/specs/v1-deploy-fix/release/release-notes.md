@@ -64,3 +64,11 @@ gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatch
 2. **Version Tagging:** pushing `v1.0.1` on the tagged commit from the owner's machine. A cloud session cannot push a tag.
 3. **Batch Branch Merge:** merging `batch/v1-deploy-fix` into `main` by hand, with "Create a merge commit", after the yes and the tag.
 4. **Smoke Proof Walk Run** (D-1), after run 1: create the owner's user and the smoke user (label `smoke`), enter `SMOKE_MCP_TOKEN`, run the phone check (L7). The spend reading (L8) is the Release Engineer's, with the cloud environment's Northflank token.
+
+## Deploy Decision
+
+**The Manager's yes for `v1.0.1`**, 11 December 2026, on the owner's delegation.
+
+- The deploy is dangerous by the third test (a new secret, `SMOKE_MCP_TOKEN`, and the role right added for the connection check) and by the grant's limit on money ([the checklist's table](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit)), so by the project's rules the yes would be the owner's. For this batch the owner, at about 18:15 UTC in the Manager's session, set those rules aside as an experiment and gave the Deploy Decision to the Manager.
+- Examined: the Release Candidate `35ac4f2`, whose code is `97609f4` (every later commit holds records only); the checklist complete, with the connection check on the newest verified image ending `SUCCESS`, `connected`, `0 applied`; the release notes and the rollback plan.
+- Weighed: the first migration runs on the empty production database, in one transaction, with no live users; a rollback (`mode: pause`) keeps the schema. The spend is the same as the owner weighed for `v1.0.0`: expected inside the free plan's allowance, with the low-balance card as the worst case. The Release Engineer reads the real spend in L8.
