@@ -78,3 +78,11 @@
   .sl-markdown-content table.jz-stack td:not(:first-child)::before { content: attr(data-label); display: block; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--sl-color-gray-3); }
   .sl-markdown-content table.jz-stack td:empty, .sl-markdown-content table.jz-stack td[data-label=""]::before { display: none; }
 }
+
+/* Wide screens: use the space. Tables, diagrams and quizzes get up to 64rem;
+   running text stays near 46rem so lines stay easy to read. */
+@media (min-width: 50rem) {
+  :root { --sl-content-width: 64rem; }
+  .sl-markdown-content > :is(p, ul, ol, h1, h2, h3, h4, blockquote, aside) { max-width: 46rem; }
+  .sl-markdown-content > p:has(> img) { max-width: none; }
+}
