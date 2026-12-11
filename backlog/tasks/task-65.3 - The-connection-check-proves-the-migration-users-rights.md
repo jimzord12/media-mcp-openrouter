@@ -4,7 +4,7 @@ title: The connection check proves the migration user's rights
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:52:08Z'
-updated_date: '2026-12-11T20:52:23Z'
+updated_date: '2026-12-11T21:06:30Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -317,4 +317,6 @@ Database `probe_653_db` owned by `probe_653_owner` (LOGIN, NOSUPERUSER, NOCREATE
 - `exists (select 1 from pg_roles where rolname = coalesce($1::text, current_user))`: bound `probe_653_Q"x` (an existing quoted role) → t; `null` → t; `probe_653_q"x` (other case) → f; a missing name → f. Through drizzle 0.45.4 `sql` with a value inside `db.transaction(..., { accessMode: 'read only' })`: the statements are `begin read only`, the select with `$1::text`, `commit`; pg 8.23.1 receives `client.query({ name, text, types }, values)`, the role name only in `values`.
 - A database whose `public` was dropped: `has_schema_privilege(current_user, 'public', 'CREATE')` → `3F000` `schema "public" does not exist`; the `pg_namespace` form → `false`.
 - `postgres://:<password>@host/db` with `PGUSER` set: pg 8.23.1 logs in as `PGUSER` (`current_user` = that role).
+
+Referee Rounds: 1 (Round 1 green). Task Check by the Team lead on the squashed commit 0a9ab3a, 2026-12-11: shared lint passed (106 files), typecheck passed, unit 975 of 975 (23 files), integration 227 of 227 (18 files) on PostgreSQL 18.7; root npm test 2257 of 2257; check-links all resolve; no role or database left on the test server. K9's comments and K1's removal were read by the Referee and the Team lead, since no test covers them.
 <!-- SECTION:NOTES:END -->

@@ -43,10 +43,15 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 ### The connection check (TASK-65.3)
 
 - **The rights are read, never tried:** `has_database_privilege`, `has_schema_privilege` and `pg_roles`, inside the check's read-only transaction. C1(c) in `migrate-check.spec.ts` pins one read-only transaction on one client.
+- **The rights are read before the count.** A role with only `CONNECT`, on a database migrated without grants, cannot read the count (`42501` on the schema `drizzle`), and count-first would report `unexpected_error`. `migration_rights` comes from what was read, never from an error: `classifyConnectionError` never returns it.
+- **`public` is read by its row in `pg_namespace`:** `has_schema_privilege` by name raises `3F000` when the schema is missing.
+- **The rights read names `'CREATE'` as a literal,** so the test that no statement writes strips quoted literals first.
+- **The service's role name is a bound value,** `null` when the check logs in as the service's user (`serviceGrantee`); then the role that logged in is the one asked for.
+- **`checkSteps` compares the runbook's steps with the v1-shared-service spec's table,** which names the owner for the connection check. The test applies one stated change from this batch's spec 4.5.
 - **With no `MIGRATION_DATABASE_URL` the migration user is `DATABASE_URL`'s,** so the check asks whether that user may create. Compose and CI connect as a user that may, and print three lines.
 - **Two existing files assert exactly two lines:** `migrate-check.spec.ts` and `database-tls-handshake.spec.ts`.
 - **`tests/deploy-runbook.test.mjs` compares the runbook's table of classes with the `ConnectionCheckFailure` union in `check.ts`.** The class and its row land in one commit.
-- **The runbook's "Who" changes for the connection check:** the Release Engineer starts the run, as a per-run override by digest and command, after the owner's link. The steps table has a row for it, and one more for the owner's link.
+- **The runbook's "Who" changes for the connection check:** the Release Engineer starts the run, as a per-run override by digest and command, after the owner's link. The owner's link is part of the steps table's "Database and secrets" row; no row is added.
 
 ## Left out on purpose
 
