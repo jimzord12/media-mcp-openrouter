@@ -60,9 +60,13 @@ No Task Way is picked in Repair, and there are no Referee Rounds. Tasks 61.1, 61
 - Pass 2's R2-3 (two pointers in the team-lead profile) and every Note were left, with reasons in the pass reports.
 - R1-6 moved the README's test database to port 54330, off the development stack's 54329.
 
+## Observed
+
+Manager decision 89: two fresh sessions on the environment, started at 09:50 and 09:54 UTC on 11 December, printed pnpm 12.25.1, Node v26.15.0 and the commit identity `Claude <noreply@anthropic.com>`, from the setup script. That observes TASK-56's pnpm half and TASK-60.
+
 ## Still open
 
-- TASK-56 and TASK-60 are Watching once merged. The next new session's `pnpm --version` and `git config user.email`, and the next Milestone's briefs, settle them at the next Pit Stop.
+- TASK-56 and TASK-60 are Watching once merged. TASK-56's other half, briefs that give the exact command forms, is seen only in the next Milestone's briefs and its agents' commands; the next Pit Stop settles both orders.
 
 ## Cost lines
 
