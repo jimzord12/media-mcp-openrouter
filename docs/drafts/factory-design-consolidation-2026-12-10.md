@@ -31,6 +31,7 @@ One at a time, in the order needed.
 | C1 | Which chapter is the pilot | **A, "The entities"**, by the owner |
 | C2 | How free-text quiz answers are checked by an AI | **A**, by the owner: a "Check with Claude" button on the private page, through the page runtime's `sample` capability on the owner's own plan (no key anywhere); the model answer shows after. Off claude.ai, the page falls back to the model answer and a "copy a check request" button |
 | C3 | mdBook or Starlight, after seeing the pilot in both | **Starlight**: the owner liked both, found Starlight more polished, and left the call to the session (ease of work, ecosystem, maturity), provided the sidebar can be hidden. The session chose Starlight: its quiz is ours to shape (instant feedback, the AI check), Astro's ecosystem is the larger, and a hide-sidebars button was added |
+| C4 | Who clarifies the concepts (Phase, Stage, Step, Round, Release Batch, Milestone, Task…), found blurry by the owner while reading 2.1 | **B**, by the owner and the session: a child session of this one, with fresh eyes, builds the factory's domain model with domain-driven design (DDD) as a foundation, slowly and in small rounds. This session reviews and challenges every result before anything enters the book, and brings the open points to the owner. A Manager-spawned session (C) was dropped |
 
 ## Gaps and contradictions found (no new design; for the testing session or a slice)
 
@@ -86,3 +87,11 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - The owner chose A: the chat now, on claude.ai; the Pi-hosted version on the Later list.
 - Built: "💬 Ask Claude about this page" at the end of every page, through the `sample` capability on the owner's plan. Each call sends the mentor instructions, a book-wide context built at build time (`context/book.txt`: the primer, the chapter summary, the entity cards and the glossary, about 33 KB, roughly 9k tokens), the page being read (its rendered text and title), and the chat so far. Plain-text answers, under about 150 words, pointing to sections to reread; "New chat" starts over.
 - The context grows with the book: as chapters are written, their summaries join `context/book.txt`.
+
+## The concepts, and the domain model (11 December 2026)
+
+- **The owner's note:** 2.1 says "the units of work (Phase, Milestone, Task, Step)". It mixes two trees: the flow (Phase → Stage → Step, with Rounds) and the work (Release Batch → Milestone → Task). They cross in a Step instance. The book never draws this; the glossary defines each term alone.
+- **Word:** "entities" are things that exist and run (HQ, a container); "concepts" are the ideas the work is thought in (Phase, Task). DDD gives "entity" a different meaning (a thing with an identity that lasts), so the domain model must handle that clash.
+- **C4 = B:** a child session builds the domain model in `docs/drafts/factory-domain-model/`, one round at a time. Round 1: the language of the work and the flow. Later rounds (only when this session asks): bounded contexts and the context map.
+- **The owner's stance, to keep:** the factory's design and this book are where the owner chooses to spend time, slowly, to understand it. DDD is used as a foundation without forcing it; the owner learns it as we go, so each DDD idea is explained plainly the first time it is used.
+- **How results reach the book:** the child reports to this session; this session reviews and challenges the report, settles wording, puts real design gaps on the gaps list, and brings the owner what is theirs. Then chapter 1 "The concepts" is written from it, and 2.1 is fixed.
