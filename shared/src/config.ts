@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { AppError } from './errors.ts';
 
+const databaseUrlSchema = z.url({ protocol: /^postgres(ql)?$/ });
+
 // Each variable is declared once here and mapped once below. The exported types follow from the schemas.
 const baseVariables = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  DATABASE_URL: z
-    .url({ protocol: /^postgres(ql)?$/ })
-    .describe('PostgreSQL connection string. Keep it private and TLS-enabled outside local development.'),
+  DATABASE_URL: databaseUrlSchema.describe(
+    'PostgreSQL connection string. Keep it private and TLS-enabled outside local development.',
+  ),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
   // Lets production connect without verified TLS, for the local stack only. Unset or empty means false.
   DATABASE_ALLOW_PLAINTEXT: optionalFlag(),
@@ -172,7 +174,49 @@ const mapBase = (value: z.output<typeof baseSchema>) => ({
   databaseCaCert: value.DATABASE_CA_CERT,
 });
 
-const migrationSchema = baseSchema.transform(mapBase);
+/** Matches what makes pg-connection-string re-encode the whole URL before reading it. */
+const reencodedUrl = / |%[^a-f0-9]|%[a-f0-9][^a-f0-9]/i;
+
+/**
+ * The user a connection with this URL logs in as, or null when that cannot be read with certainty.
+ * pg reads a `user` query parameter before the URL's user name, and with an empty name falls back to
+ * `PGUSER` or the operating system's user. Pure, never throws.
+ */
+export function databaseUserName(url: string): string | null {
+  if (!URL.canParse(url) || reencodedUrl.test(url)) return null;
+  const parsed = new URL(url);
+  if (parsed.searchParams.has('user')) return null;
+  let name: string;
+  try {
+    name = decodeURIComponent(parsed.username);
+  } catch {
+    return null;
+  }
+  return name === '' ? null : name;
+}
+
+const migrationSchema = z
+  .object({
+    ...baseVariables,
+    // Unset or empty means the migrator connects with DATABASE_URL and grants nothing.
+    MIGRATION_DATABASE_URL: z
+      .preprocess((value) => (value === '' ? undefined : value), databaseUrlSchema.optional())
+      .transform((value) => value ?? null)
+      .describe('PostgreSQL connection string of the migration user, which owns the schema. Keep it private.'),
+  })
+  // With a separate migration user, the service's user is granted access by name, so both names must be certain.
+  .superRefine((value, context) => {
+    if (value.MIGRATION_DATABASE_URL === null) return;
+    for (const variable of ['MIGRATION_DATABASE_URL', 'DATABASE_URL'] as const) {
+      const url: unknown = value[variable];
+      // A URL that failed its format check already has its issue.
+      if (!databaseUrlSchema.safeParse(url).success) continue;
+      if (databaseUserName(url as string) === null) {
+        context.addIssue({ code: 'custom', path: [variable], message: 'Expected a certain user name' });
+      }
+    }
+  })
+  .transform((value) => ({ ...mapBase(value), migrationDatabaseUrl: value.MIGRATION_DATABASE_URL }));
 
 const uploadStorageSchema = z
   .object({

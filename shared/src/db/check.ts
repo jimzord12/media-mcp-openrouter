@@ -1,6 +1,11 @@
 import { loadMigrationConfig } from '../config.ts';
 import { AppError } from '../errors.ts';
-import { appliedMigrationCount, connectDatabase, type DatabaseConnectionConfig } from './client.ts';
+import {
+  appliedMigrationCount,
+  connectDatabase,
+  type DatabaseConnectionConfig,
+  migratorConnectionConfig,
+} from './client.ts';
 
 export type ConnectionCheckFailure =
   | 'config_invalid'
@@ -111,7 +116,7 @@ export async function runConnectionCheck(
 ): Promise<0 | 1> {
   let count: number;
   try {
-    count = await readAppliedMigrationCount(loadMigrationConfig(env));
+    count = await readAppliedMigrationCount(migratorConnectionConfig(loadMigrationConfig(env)));
   } catch (error) {
     output.stderr(`connection check failed: ${classifyConnectionError(error)}\n`);
     return 1;

@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, from the Tester's report, Milestone 1 of batch v1-video-submissions (TASK-65.2), 2026-12-11
+- **Seen again:** 2026-12-11, Implementer of TASK-65.2, Code Writing: its first probe command tried to copy a probe file into its worktree, to import the project's packages. Auto mode's safety check refused the command, nothing was written, and it ran its later probes from the scratch folder. Its brief said never to put a probe in the worktree.
 
 ## What happened
 

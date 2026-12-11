@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readAppliedMigrationCount, runConnectionCheck } from '../../src/db/check.ts';
 import { expectedMigrationCount, migrationsFolder } from '../../src/db/client.ts';
 import { type Env, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
+import { statementText } from '../support/query-spy.ts';
 import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
 // The migration entry point's `--check` mode (TASK-25.4): it connects as the service would, reads how many
@@ -115,13 +116,6 @@ function collectingOutput() {
 /** Normalizes a statement: lowercased, whitespace collapsed, a trailing `;` removed. */
 function normalized(statement: string): string {
   return statement.toLowerCase().replace(/\s+/g, ' ').trim().replace(/;$/, '').trim();
-}
-
-/** The statement text of a `Client.query` call: the first argument when a string, else its `text`. */
-function statementText(firstArgument: unknown): string {
-  if (typeof firstArgument === 'string') return firstArgument;
-  const text = (firstArgument as { text?: unknown } | null)?.text;
-  return typeof text === 'string' ? text : '';
 }
 
 /** Asserts a failed Run: nothing on stdout, exactly `line` on stderr, exit 1, and no marker in either stream. */

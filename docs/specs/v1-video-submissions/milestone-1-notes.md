@@ -34,6 +34,10 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`DATABASE_URL` is still required and validated when `MIGRATION_DATABASE_URL` is set:** it names the service's user. Its password is never used then.
 - **`databasePoolOptions` names `DATABASE_URL` in its own `config_invalid` message.** A bad `MIGRATION_DATABASE_URL` in production must name its own variable, never the value.
 - **A failed grant prints only `migration grants failed`:** no error object, no role name, no server message in the log line. The migrations stay applied.
+- **A user name read with doubt is refused, not skipped.** With `MIGRATION_DATABASE_URL` set, either URL with no user name, a `?user=` parameter, or a form pg's parser re-encodes (a space, a bad `%`) is `config_invalid` naming the variable (`<VARIABLE>: custom`), before any connection. pg takes `?user=` over the URL's user name, so the name the grant used could differ from the one the service logs in as.
+- **zod runs an object's refinement after a format issue, but not after a missing field,** so the user-name rule checks the format again itself and a missing `DATABASE_URL` gives only its own issue.
+- **drizzle wraps a query error,** with the pg error as its `cause`: a test reads the SQLSTATE on the error or on its cause.
+- **A role that holds privileges cannot be dropped** (`2BP01`): `drop owned by` first, in that database. The support module `tests/support/database-roles.ts` does it.
 - **`MIGRATION_DATABASE_URL` is not in the service's config:** `loadConfig` never reads it.
 
 ### The connection check (TASK-65.3)

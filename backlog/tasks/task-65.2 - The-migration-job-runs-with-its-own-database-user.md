@@ -4,7 +4,7 @@ title: The migration job runs with its own database user
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:52:07Z'
-updated_date: '2026-12-11T20:25:16Z'
+updated_date: '2026-12-11T20:43:37Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -263,4 +263,6 @@ export function createRoleDatabase(options?: { servicePrefix?: string }): Promis
 - `has_table_privilege(role oid, table oid, priv)` and `aclexplode(relacl)` both work for the quoted role name.
 - The test server enforces passwords on `127.0.0.1` (a wrong password → `password authentication failed`).
 - Library checks: zod 4.6.7 `z.url` refuses `not a url`, `''`, `'  '` and the `https:` protocol with `invalid_format`, accepts `postgres://a b:pw@h/db` and `postgres://a%zz:pw@h/db`; an object's `superRefine` still runs when a field failed its format check. pg-connection-string 2.14.1 `parse`: copies every query parameter into the config, `config.user = config.user || decodeURIComponent(result.username)`, and re-encodes the string when it matches `/ |%[^a-f0-9]|%[a-f0-9][^a-f0-9]/i`. drizzle-orm 0.45.4 `escapeName` and pg 8.23.1 `escapeIdentifier` both give `"` + name with `"` doubled + `"`.
+
+Referee Rounds: 1. Round 1: green, joined work at bce8080 (Implementer 5506dad, Tester 9074cdf). Proofs run by the Team lead on the Task's commit, in shared/: pnpm run lint passed; pnpm run typecheck passed; pnpm test 974 of 974 in 23 files; pnpm run test:integration 217 of 217 in 17 files, on PostgreSQL 18.7.
 <!-- SECTION:NOTES:END -->
