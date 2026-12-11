@@ -3,9 +3,10 @@ id: TASK-49
 title: >-
   Machinery Improvement Order: Allow a checked mechanical move of whole files or
   line ranges
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09T20:55:12Z'
+updated_date: '2026-12-11T10:52:40Z'
 labels:
   - machinery-improvement-order
 dependencies: []
