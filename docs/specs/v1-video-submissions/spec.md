@@ -4,7 +4,7 @@
 
 **Approval:** not yet given. The approver is the owner (Feature Request path, the strictest in the batch), and under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)).
 
-**Spec Approval Rounds:** Round 1 on dc21a7a (Reviewer started 19:05 UTC); findings: pending.
+**Spec Approval Rounds:** Round 1 on dc21a7a: Required 5, Optional 11, Nit 3, all fixed at <commit>
 
 ## 1. Where this comes from
 
@@ -22,7 +22,7 @@
 
 Every answer the Manager gave in this batch is **decided by the Manager on the owner's behalf (experiment)**, and the owner approved that package in the Manager's session on 11 December 2026 ([the log](manager-decisions.md#the-owners-own-approval)).
 
-**Against `main` after `v1.0.1`.** `v1.0.1` (batch `v1-deploy-fix`) is on `main`, merged into the Batch Branch at `cfff0d8`. It changed `scripts/northflank-deploy.mjs` and `docs/NORTHFLANK-AND-B2.md`, which no part of this spec changes. Its deploy failed on the migration (DRAFT-16) and was rolled back by a pause, so no version is live: this batch's Release is again the first that can go live, and carries `v1.0.0`'s and `v1.0.1`'s content (assumption 20).
+**Against `main` after `v1.0.1`.** `v1.0.1` (batch `v1-deploy-fix`) is on `main`, merged into the Batch Branch at `cfff0d8`. It changed `scripts/northflank-deploy.mjs` and `docs/NORTHFLANK-AND-B2.md`. This spec changes `scripts/northflank-deploy.mjs` only where its run summary counts smoke checks (section 4.3, "The deploy's run summary"), and does not change `docs/NORTHFLANK-AND-B2.md`. Its deploy failed on the migration (DRAFT-16) and was rolled back by a pause, so no version is live: this batch's Release is again the first that can go live, and carries `v1.0.0`'s and `v1.0.1`'s content (assumption 20).
 
 **What returns from v1-shared-service, and how:**
 
@@ -64,11 +64,12 @@ Build order: `build-image-retention`, `migration-rights` and `video-admission` i
 
 - `selectForDeletion` picks a build version for deletion only when both hold: it is beyond the newest five build versions (today's rule, unchanged), and its `created_at` is more than 30 days before the run's time. A version exactly 30 days old is kept. A version whose `created_at` is later than the run's time is kept.
 - The run's time is read once, from the runner's clock. A time that is not a finite number stops the run before any deletion, like a bad listing does today.
-- Everything else stays: only versions whose tags are all `build-<SHA>` count, a version-tagged one is never deleted nor counted, any doubt about the listing stops the run before a deletion, and the output holds only counts and fixed words. The output line gains one count: the build versions kept because they are younger than 30 days.
+- Everything else stays: only versions whose tags are all `build-<SHA>` count, a version-tagged one is never deleted nor counted, any doubt about the listing stops the run before a deletion, and the output holds only counts and fixed words. The output line gains one count, `young`: the build versions beyond the newest five kept because they are 30 days old or younger.
+- **Known limit: other open Batch Branches.** Each Batch Branch's push build runs its own copy of the prune script. A Batch Branch cut from `main` before this fix lands still prunes by the old rule, and its pushes can delete this or a later Release Candidate's image. So Release Readiness of every Release from now on lists the open Batch Branches (`git ls-remote --heads origin 'batch/*'`) and checks that each one's `scripts/prune-build-images.mjs` has the 30-day rule. A branch without it is a failing item for the Manager, which merges `main` into that branch first. The limit ends once no Batch Branch older than the fix remains.
 - `release.yml`'s comments that say "beyond the newest five" say "beyond the newest five and older than 30 days".
 - `docs/DEPLOY.md`, under "The service's image", says: a `build-<SHA>` image is kept for at least 30 days after its build; when a Release's deploy is more than 30 days after the Release Candidate's push run, the Release Engineer verifies the newest Release Candidate image again, and the owner points the service and the job at it, before the deploy.
 
-**After the deploy,** the service runs the version's own image, which the prune never deletes. The job keeps the Release Candidate's image as its own, which may be deleted 30 days later. Nothing runs the job on its own image: the deploy and the connection check give the image per run (the `v1-deploy-fix` spec, section 7). Pointing the job at the version's image is out of scope (assumption 14).
+**After the deploy,** the service runs the version's own image, which the prune never deletes. The deploy runs the migration with the image given per run, so it never needs the job's own image. The connection check is the one run that does use the job's own image: it is a manual run of the job. So each Release that runs the connection check first points the job at the Release Candidate's verified digest, as section 4.5 says. This replaces assumption 14's "nothing runs the job on its own image" ([decision 15](manager-decisions.md)).
 
 ### 4.2 `video-admission` (DRAFT-7)
 
@@ -95,7 +96,7 @@ One row in a new table, `video_jobs`, added by an additive migration that the pr
 | `key_revision` | The OpenRouter key revision the job was accepted under (TASK-6's note) |
 | `prompt`, `model`, `settings` | The prompt as given, the resolved model, and the resolved settings: input mode, frame roles, reference count, duration, resolution, aspect ratio if chosen, audio, and each upload reference with its role |
 | `provider_job_id` | The provider's job ID; present exactly when the provider accepted |
-| `rejection` | Why a `rejected` job was refused: the provider's HTTP status, or `input_unavailable`, or `key_changed` |
+| `rejection` | Why a `rejected` job was refused: the provider's HTTP status, or `input_unavailable`, `key_changed` or `interrupted` |
 | `created_at`, `submitted_at`, `finished_at` | When it was reserved, accepted, and became `completed` or `rejected` |
 
 The foreign key to `users` is `ON DELETE RESTRICT`.
@@ -104,21 +105,21 @@ The foreign key to `users` is `ON DELETE RESTRICT`.
 
 | State | Meaning | Active |
 |---|---|---|
-| `reserved` | The row is written; nothing confirmed sent | Yes |
+| `reserved` | The row is written; nothing confirmed sent | Yes, except a fake job reserved more than 60 seconds ago |
 | `submitted` | The provider accepted it | Yes, except a fake job submitted 5 or more seconds ago |
 | `submit_unknown` | Sent, with no confirmed answer: a timeout, a lost connection, a 5xx, or an answer that cannot be read | Yes |
 | `rejected` | Final: the provider refused the request (a refusal status, below), or the service stopped before sending. Not accepted as a job; whether a refused submit can be charged is confirmed by the real call (section 7, U4) | No |
 | `completed` | A fake job the fixture completer finished. No real job reaches it in this batch | No |
 
-An active job holds a generation slot and blocks a key change. A `reserved` job whose request never finished (the process stopped) stays `reserved` and active: the request may have left, so it is treated as ambiguous (D6). Real `submitted` and `submit_unknown` jobs stay active until DRAFT-8 reconciles them. Nothing in this batch ever moves a job out of `submit_unknown` or `reserved` by itself, and nothing resubmits one.
+An active job holds a generation slot and blocks a key change. A real (`openrouter`) `reserved` job whose request never finished (the process stopped) stays `reserved` and active: the request may have left, so it is treated as ambiguous (D6). It also keeps its uploads claimed, so their bytes stay counted against `UPLOAD_TEMP_BYTE_LIMIT` until DRAFT-8 reconciles it. Real `submitted` and `submit_unknown` jobs stay active until DRAFT-8 reconciles them. Nothing in this batch moves a real job out of `submit_unknown` or `reserved`, and nothing resubmits any job. A fake `reserved` job left over 60 seconds is ended by the fixture completer (below): the fake provider charges nothing, so D6's reason does not hold for it.
 
 **The fingerprint** is the SHA-256, in lowercase hex, of the canonical JSON of the inputs the user gave: the prompt exactly as given, the model if named, the upload references in the order given, the duration, resolution, aspect ratio and audio if given. Keys are sorted, absent inputs are left out. The resolved defaults are not part of it (assumption 5).
 
 #### What `generate_video` does, in order
 
 1. **An existing job.** If the user has a job with this request ID: the same fingerprint returns that job as it is, in any state, with nothing reserved or sent; another fingerprint is refused as a conflict. Another user's request IDs are invisible.
-2. **The inputs.** Each upload reference is inspected (the user's own, unclaimed, unexpired); its recorded role (`first_frame`, `last_frame`, `reference`) decides how it is used. The catalog is read, and `resolveVideoRequest` resolves the model and settings or refuses with the compatible models (D9, D10). Nothing is reserved on a refusal.
-3. **Confirm the price.** When `providerChooses` holds `duration` or `resolution`, the reply lists the model's durations and resolutions (and aspect ratios), says that nothing was reserved or submitted, and asks for a confirmed request under a new request ID. The incomplete request is not stored (assumption 6).
+2. **The inputs.** Each upload reference is inspected (the user's own, unclaimed, unexpired); its recorded role (`first_frame`, `last_frame`, `reference`) decides how it is used. When an upload reference is refused as unavailable, the request ID is looked up once more first: a job a concurrent identical call has just reserved (and so claimed the upload) is returned as in step 1. The catalog is read, and `resolveVideoRequest` resolves the model and settings or refuses with the compatible models (D9, D10). Nothing is reserved on a refusal.
+3. **Confirm the price.** A model whose catalog entry declares no resolutions is refused first, with that reason and the compatible models, since no resolution can be confirmed for it (assumption 6). Otherwise, when `providerChooses` holds `duration` or `resolution`, the reply lists the model's durations and resolutions (and aspect ratios), says that nothing was reserved or submitted, and asks for a confirmed request under a new request ID. The incomplete request is not stored (assumption 6).
 4. **The reservation, one transaction:**
    1. Lock the user's `users` row `FOR UPDATE`; a revoked user is refused.
    2. Take the transaction-level advisory lock for the total limit.
@@ -127,13 +128,13 @@ An active job holds a generation slot and blocks a key change. A `reserved` job 
    5. Read the user's key row: no stored key is refused with "set your OpenRouter key first" (assumption 3).
    6. Count active jobs: the user's at `GENERATION_LIMIT_PER_USER`, or all users' at `GENERATION_LIMIT_TOTAL`, is refused with a clear "at capacity" answer that says which limit and that nothing was reserved (D6). No queue.
    7. Insert the job as `reserved`, with the key revision, and claim each upload with the job's ID.
-5. **Read the images back.** Each claimed upload's bytes are read from storage (B2 on the live service) and their length checked. A failure marks the job `rejected` with `input_unavailable`, sends nothing, and says so.
-6. **Read the key** the job was accepted under (`readForJob`). If that revision is gone the job is `rejected` with `key_changed`; the lock makes this unreachable, and a test shows it stays safe if reached.
+5. **Read the images back.** Each claimed upload's bytes are read from storage (B2 on the live service) and their length checked. A failure marks the job `rejected` with `input_unavailable`, releases its uploads as consumed (nothing was sent, so nothing needs them), sends nothing, and says so.
+6. **Read the key** the job was accepted under (`readForJob`). If that revision is gone the job is `rejected` with `key_changed` and its uploads are released as consumed; the lock makes this unreachable, and a test shows it stays safe if reached.
 7. **Submit once.** The provider's `submitVideo` gets the key, the model, the prompt, the settings and the images. Its outcome sets the state: accepted (with a provider job ID) is `submitted`; refused is `rejected` with the HTTP status; unknown is `submit_unknown` ("The provider's `submitVideo`" below says which answer is which). There is no retry.
 8. **Release the uploads** as consumed, in every outcome of step 7: the images went in the request itself, so the provider does not need them later.
 9. **Reply** (section 4.3).
 
-The handler's own failure between steps 4 and 8 leaves the job `reserved` and active: never a second submission.
+The handler's own failure between steps 4 and 8 leaves the job `reserved` and active: never a second submission. For a real job that holds until DRAFT-8; for a fake job, until the fixture completer ends it after 60 seconds.
 
 #### The key-revision lock
 
@@ -141,7 +142,12 @@ The handler's own failure between steps 4 and 8 leaves the job `reserved` and ac
 
 #### The fixture completer
 
-In fake mode only, before the reservation counts and on each job read: every `fake` job `submitted` 5 or more seconds earlier is updated to `completed`, with `finished_at`. The time is the row's `submitted_at` against the injected clock, so a restart loses nothing (v1-shared-service assumption 2, option D; assumption 7). It never touches an `openrouter` job.
+In fake mode only, before the reservation counts and on each job read:
+
+- every `fake` job `submitted` 5 or more seconds earlier is updated to `completed`, with `finished_at`;
+- every `fake` job still `reserved` more than 60 seconds after `created_at` is updated to `rejected` with `rejection` `interrupted` and `finished_at`, and its uploads are released as consumed ([decision 15](manager-decisions.md)). A fake job is never charged, so ending it is safe; without this, a crash would hold that user's slot and block every key change for good.
+
+The times are the row's own against the injected clock, so a restart loses nothing (v1-shared-service assumption 2, option D; assumption 7). The "active" predicate (the Chosen Option) says the same, so the limits and the key change agree with the completer before it runs. It never touches an `openrouter` job.
 
 #### The provider's `submitVideo`
 
@@ -172,7 +178,7 @@ Input, one flat strict object (no `anyOf`, as `mobile_fixture`'s note explains):
 | `request_id` | Required; `requestIdSchema` |
 | `prompt` | Required; `promptSchema`, not blank |
 | `model` | Optional; a catalog model ID |
-| `images` | Optional; up to 10 upload references, each at most 512 characters; each upload's recorded role decides its use |
+| `images` | Optional; up to 18 upload references (the model policy's most references, 16, and two frames), each at most 512 characters; each upload's recorded role decides its use. A model's own reference and frame limits are checked by `resolveVideoRequest` |
 | `duration` | Optional; a positive integer of seconds |
 | `resolution`, `aspect_ratio` | Optional; strings |
 | `audio` | Optional; boolean. Absent means no audio requested |
@@ -182,6 +188,8 @@ Replies, all as structured content with the same JSON as text:
 | Case | Reply |
 |---|---|
 | Accepted, or a retry of an accepted job | `request_id`, `status`, `model`, whether the model was the default, the settings, `created_at`; for a fake job, that it is a fixture job that completes 5 seconds after acceptance and makes no video; for a real one, that the video cannot yet be retrieved (DRAFT-8) |
+| A retry of a `reserved` job | The job, with what it means: the request may or may not have reached the provider, it will not be sent again, and the slot stays held. For a fake job, that it ends as `rejected` (`interrupted`) 60 seconds after it was reserved |
+| A retry of a `completed` job | The job, with what it means: the fixture job finished, made no video, and its slot is free |
 | Aspect ratio left out | The reply above, saying the provider chooses the aspect ratio |
 | Audio not requested, on a model whose catalog audio flag is not `false` | The reply above, with the warning that a silent result is not guaranteed (Q3) |
 | Price options missing | The model's durations, resolutions and aspect ratios; nothing reserved or submitted; use a new request ID for the confirmed request |
@@ -206,7 +214,11 @@ Read-only (`readOnlyHint: true`). Optional input `model` (a model ID). It lists 
 | 16 | `generate-retry-and-capacity` | The same request ID returns the same job; a second request within 5 seconds is refused as at capacity |
 | 17 | `generate-after-completion` | A new request 6 seconds after check 15's acceptance is accepted |
 
-Each run's request IDs carry the workflow run ID, so a rerun never collides. The output rules of today's script hold for the new checks (`smoke: check <n> <name>: pass|fail`, nothing read printed), and the line patterns in the script and its tests grow to 17 checks. The total limit of five is proven by integration tests only (assumption 10).
+Each run's request IDs carry the workflow run ID and the run attempt, so neither a new run nor a re-run of a job collides with an earlier one. A re-run keeps `github.run_id` and changes only `github.run_attempt`, so `release.yml` passes a new variable, `SMOKE_RUN_ATTEMPT` (`${{ github.run_attempt }}`), beside `SMOKE_RUN_ID` wherever it runs the smoke script, and the script refuses to start without it, as it does without `SMOKE_RUN_ID`. The output rules of today's script hold for the new checks (`smoke: check <n> <name>: pass|fail`, nothing read printed), and the line patterns in the script and its tests grow to 17 checks. The total limit of five is proven by integration tests only (assumption 10).
+
+#### The deploy's run summary
+
+`scripts/northflank-deploy.mjs` writes the run summary from the smoke script's lines. Today it knows checks 1 to 11 only: `SMOKE_CHECK_COUNTS` is `{ basic: 3, full: 11 }` and `SMOKE_CHECK_LINE` matches checks 1 to 11, so lines for 12 to 17 would be dropped and a full run would show 11 rows. It changes so that `SMOKE_CHECK_COUNTS.full` is 17 and `SMOKE_CHECK_LINE` matches checks 1 to 17; `basic` stays 3. A full run's summary then lists 17 rows, and a run whose check 15 fails shows that row as failed. `tests/northflank-deploy.test.mjs`'s C21 and summary tests follow. This is the only change this spec makes to the deploy script.
 
 ### 4.4 `migration-rights` (DRAFT-16): a Delta Spec
 
@@ -224,6 +236,8 @@ Each run's request IDs carry the workflow run ID, so a rerun never collides. The
   - `SELECT` on `drizzle.__drizzle_migrations`, which the service's readiness check reads.
 
   It grants again on every run, so a table a later migration adds is covered. The role name is quoted as an identifier, never spliced as text. `DATABASE_URL`'s password is never used by the migrator when `MIGRATION_DATABASE_URL` is set. Without `MIGRATION_DATABASE_URL`, or with the same user in both, no grant runs (Compose and CI).
+
+  When the grant transaction fails after the migrations committed, the migrator prints only `migration grants failed`, nothing it read, and exits 1, so the job's run fails and the deploy stops before the service is switched. The migrations stay applied; the next run finds nothing to apply and grants again.
 - **The connection check** keeps its first two lines (`connected`, `<n> applied`) and adds a third, `migration rights: ok`, printed when the migration user has `CREATE` on the database and on the schema `public`, and the user named in `DATABASE_URL` exists as a role. Otherwise it prints only `connection check failed: migration_rights` and exits 1. Like today, it changes nothing and prints nothing it read but those words and the count.
 - **The runbook** (`docs/DEPLOY.md`):
   - "Database and secrets, on both the service and the job" gains an owner step, done in the Pre-launch Checklist before the connection check and the deploy. In Northflank, in the project:
@@ -234,8 +248,20 @@ Each run's request IDs carry the workflow run ID, so a rerun never collides. The
 
     The exact label of each control follows Northflank's interface on the day; the four facts that must hold are: a separate group, only the `_ADMIN` connection string, the alias `MIGRATION_DATABASE_URL`, the job alone.
   - "Connection check" expects three lines, and its table of classes gains `migration_rights`: "`MIGRATION_DATABASE_URL` is missing on the job, or is not the admin string, or `DATABASE_URL`'s user does not exist".
+  - "Connection check" also says the job must point at the Release Candidate's verified digest before the run, and who sets it (section 4.5).
   - Both are Pre-launch Checklist rows before the deploy's yes, as today.
-- **What the deploy does** is unchanged: it runs the job with the image given per run, and the job reads its own variables. `scripts/northflank-deploy.mjs` does not change.
+  - "The users, the smoke token, the phone check and the spend" (for the `video-tools` part): the sentence "The smoke user needs no OpenRouter key" is replaced by "The smoke user needs no real OpenRouter key: smoke check 13 stores a fake-format one." The phone check (L7) gains three steps, after the upload: store a fake-format key (`sk-or-v1-` and 16 letters or digits, never a real key) on the owner's own user through the settings link; ask Claude to call `generate_video` with a short prompt, a duration and a resolution from `list_video_models`, and see it accepted; ask Claude to call it again with the same `request_id` and see the same job returned. The owner tells the Manager which of these passed.
+- **What the deploy does** is unchanged: it runs the job with the image given per run, and the job reads its own variables. The deploy script's only change in this spec is the run summary's smoke-check count (section 4.3).
+
+### 4.5 Release of this batch
+
+No version is live, and the job `media-mcp-migrate` still points at `v1.0.0`'s Release Candidate image, which the old prune deleted (the v1-deploy-fix spec, section 7). The connection check is a manual run of the job, so it uses the job's own image ([decision 15](manager-decisions.md)). This batch's Pre-launch Checklist redoes these rows, in this order:
+
+1. **The owner** links `MIGRATION_DATABASE_URL` to the job by the four clicks of section 4.4, and tells the Manager only that it is done.
+2. **The Release Engineer** sets the job's image to the Release Candidate's verified `build-<SHA>` digest, with the operator token (the Northflank role `media-mcp-operator` may change the job's image and run it). It records the digest, never the token.
+3. **The Release Engineer** runs the connection check (`node dist/db/migrate.js --check`) as one manual run of the job, and records the run's status and its three lines: `connected`, `<n> applied` (`0`, since nothing was applied), `migration rights: ok`. Any failure goes to the Manager with its class only.
+
+The owner's hands in these rows are the link alone ([decision 15](manager-decisions.md)). `docs/DEPLOY.md`'s "Connection check" changes to match: the Release Engineer, not the owner, sets the job's image and starts the run, after the owner has linked `MIGRATION_DATABASE_URL`. The deploy itself still gives the image per run (section 4.1, "After the deploy").
 
 ## 5. Success criteria
 
@@ -247,50 +273,51 @@ Each says how it is tested. No test or release makes a paid call (D13): every te
 |---|---|---|
 | R1 | Of more than five build versions, one beyond the newest five and more than 30 days old is picked; one beyond the newest five and 30 days old or younger is not | `tests/prune-build-images.test.mjs`: `selectForDeletion` with a fixed run time, on versions 31 days, exactly 30 days and 29 days old beyond the newest five; fails on today's code, which picks all three |
 | R2 | The newest five are never picked, however old | Same file: seven versions all a year old; only the two oldest are picked |
-| R3 | A version-tagged version is never picked nor counted, and a bad listing or a non-finite run time deletes nothing | Same file: today's version-tag and bad-listing tests still pass; a new test with a `NaN` run time ends with no deletion call |
-| R4 | The runbook states the 30-day keep and what to do past it; the workflow's comments match the rule | `tests/deploy-runbook.test.mjs` asserts the runbook sentence; a review of `release.yml`'s comments in the pull request |
+| R3 | A version-tagged version is never picked nor counted, a bad listing or a non-finite run time deletes nothing, and the output line counts the young versions kept | Same file: today's version-tag and bad-listing tests still pass; a new test with a `NaN` run time ends with no deletion call; the output-line test asserts the `young` count (two of the three versions in R1's case) and no other new text |
+| R4 | The runbook states the 30-day keep and what to do past it; the workflow's comments match the rule | `tests/deploy-runbook.test.mjs` asserts the runbook sentence; a test reads `release.yml` and asserts that no comment says "beyond the newest five" without "older than 30 days" |
 
 ### `video-admission` and `video-tools`
 
 | # | Criterion | Test |
 |---|---|---|
 | V1 | Text, first and last frames, and references reach the fake provider with the right roles and bytes; an unsupported model, input or combination is refused before any reservation, with the compatible models | Integration: one accepted request per input mode, asserting what the fake received; refusal cases asserting no `video_jobs` row and no fake call |
-| V2 | One per user and five in total hold under concurrency: of 10 concurrent requests by 10 users, exactly 5 are accepted; of 3 concurrent requests by one user, exactly 1 | Integration against PostgreSQL 18, with `Promise.all` and settings at their defaults |
+| V2 | One per user and five in total hold under concurrency: of 10 concurrent requests by 10 users, exactly 5 are accepted; of 3 concurrent requests by one user, exactly 1 | Integration against PostgreSQL 18, with settings at their defaults. The interleaving is forced, not left to chance: a test-only hook holds the first reservation after its count until every other request has started, so an implementation without the locks over-admits every time |
 | V3 | The limits are configurable and checked at start | Unit: config with 2 and 3 accepted; per-user greater than total, or 0, refused |
-| V4 | Concurrent identical requests converge on one job, and a reused ID with other inputs is refused | Integration: 5 concurrent calls with one request ID and one input give one row and one fake call; another prompt under that ID is a conflict |
-| V5 | A retry never sends again, in every state: `reserved`, `submitted`, `submit_unknown`, `rejected`, `completed` | Integration: a job seeded in each state; the retry returns it and the fake records no call |
+| V4 | Concurrent identical requests converge on one job, and a reused ID with other inputs is refused | Integration: 5 concurrent calls with one request ID and one input give one row and one fake call; the same with one uploaded image, with the second call held by a test hook until the first has claimed the upload, returns the first job and not "upload unavailable"; another prompt under that ID is a conflict |
+| V5 | A retry never sends again, in every state: `reserved`, `submitted`, `submit_unknown`, `rejected`, `completed`, and returns the reply section 4.3 gives for that state | Integration: a job seeded in each state; the retry returns it with that reply, and the fake records no call |
 | V6 | A lost answer leaves the job `submit_unknown`, holding the slot, never resubmitted | Integration with the fake set to time out: the job is `submit_unknown`, a new request is at capacity, the retry sends nothing |
 | V7 | A provider refusal leaves `rejected`, frees the slot, and says the provider did not accept it | Integration with the fake set to refuse with 402 |
 | V8 | A crash after the reservation leaves `reserved`, active, and never resubmitted | Integration: the fake throws a non-provider error after the reservation; the row stays `reserved`; a retry sends nothing |
-| V9 | Missing duration or resolution reserves nothing and returns the options | Tool-level integration through MCP |
+| V9 | Missing duration or resolution reserves nothing and returns the options; a model that declares no resolutions is refused with that reason instead | Tool-level integration through MCP, with a fixture model whose `resolutions` is `null`: refused, no options reply, no row |
 | V10 | The audio warning appears exactly when audio is not requested and the model's audio flag is not `false` | Tool-level tests on `fixture/frame-video` (warning), `fixture/first-frame-video` (flag null: warning) and `fixture/text-video` (no warning) |
-| V11 | A key change is refused while a job is reserved, submitted or ambiguous, allowed after a fake job's 5 seconds, and a concurrent reservation and key change serialize | Integration: each state blocks set, replace and clear; a concurrent pair ends either with the job reserved under the old revision and the change refused, or with the change applied and the job under the new revision, never a job under a revision that no longer exists |
-| V12 | No stored key, no reservation | Integration |
-| V13 | A fake job is `completed` 5 seconds after acceptance, which frees the slot; a real job is never completed by it | Integration with an injected clock at 4.9 and 5.0 seconds; an `openrouter` job seeded `submitted` stays so |
+| V11 | A key change is refused while a job is reserved, submitted or ambiguous, allowed after a fake job's 5 seconds, and a concurrent reservation and key change serialize | Integration: each state blocks set, replace and clear. Both orders of a concurrent pair are forced by a test-only hook: the reservation held after its `users` row lock until the key change has started ends with the job under the old revision and the change refused; the key change held after its row lock until the reservation has started ends with the change applied and the job under the new revision. Never a job under a revision that no longer exists |
+| V12 | No stored key, no reservation | Integration, two cases: a user with no key row, and a user whose key was cleared (the row kept, ciphertext `NULL`); each is refused with "set your OpenRouter key first" and no row |
+| V13 | A fake job is `completed` 5 seconds after acceptance, which frees the slot; a fake job `reserved` over 60 seconds is `rejected` with `interrupted` and its uploads released; a real job is never moved by it | Integration with an injected clock at 4.9 and 5.0 seconds, and at 60 and 60.1 seconds for a seeded fake `reserved` job; `openrouter` jobs seeded `submitted` and `reserved` stay so |
 | V14 | Completion across a restart: a fake job accepted before a restart is completed after it, and the slot freed | Integration: build the service, accept, close it, build it again on the same database with the clock moved 5 seconds; v1-shared-service assumption 7, option A |
-| V15 | Uploads: claimed in the reservation, read back from storage before the submit, released as consumed after; an unreadable upload sends nothing | Integration with the S3 double used by the smoke tests' support; a failing read gives `rejected` with `input_unavailable` and no fake call |
+| V15 | Uploads: claimed in the reservation, read back from storage before the submit, released as consumed after; an unreadable upload sends nothing | Integration with the S3 double used by the smoke tests' support; a failing read gives `rejected` with `input_unavailable` and no fake call, and the job's uploads are then consumed (`cleanup_after` set), as after an accepted job |
 | V16 | A user sees only their own jobs: another user's request ID is free to them and never returned | Integration with two users and one request ID |
-| V17 | The real `submitVideo` sends `POST /videos` with exactly the documented fields and item shapes, with the client's protections, and maps each answer as section 4.2 says: a 202 with a valid `id` is accepted; each refusal status is refused; `499`, `500`, `503`, another status, a timeout, a redirect, a non-JSON body and a 2xx without a valid `id` are unknown | Unit with a mocked `fetch`, as `tests/unit/openrouter.spec.ts` does today: one case per status and per failure; the body asserted field by field; no body or key in any error |
+| V17 | The real `submitVideo` sends `POST /videos` with exactly the documented fields and item shapes, with the client's protections, and maps each answer as section 4.2 says: a 202 and a 200 with a valid `id` and `status` are accepted; each refusal status is refused; `499`, `500`, `503`, another status, a timeout, a redirect, a non-JSON body, a 2xx without an `id`, a 2xx with a 257-character `id`, and a 2xx with a valid `id` and a missing or unknown `status` are unknown | Unit with a mocked `fetch`, as `tests/unit/openrouter.spec.ts` does today: one case per status and per failure; the body asserted field by field; no body or key in any error |
 | V18 | `list_video_models` lists the offered models with their options and defaults, and refuses an unknown model | Unit and tool-level, on the fake catalog and the recorded fixture `openrouter-video-models.json` |
-| V19 | Both tools are listed; the live smoke checks 12 to 17 pass against a local service and each fails when its behaviour breaks | `tests/integration/smoke-live.spec.ts`, with today's stub that breaks one check at a time extended to the new checks |
-| V20 | Live: from the phone, a fake request is accepted and a retry returns the same job | Release's smoke Proof Walk: smoke checks 15 and 16 against the live service, and the owner's phone check |
+| V19 | Both tools are listed; the live smoke checks 12 to 17 pass against a local service and each fails when its behaviour breaks | `tests/integration/smoke-live.spec.ts`, with today's stub that breaks one check at a time extended to the new checks; a re-run with the same `SMOKE_RUN_ID` and another `SMOKE_RUN_ATTEMPT` passes check 16 again; without `SMOKE_RUN_ATTEMPT` the script refuses to start |
+| V20 | Live: from the phone, a fake request is accepted and a retry returns the same job | Release's smoke Proof Walk: smoke checks 15 and 16 against the live service, and the phone check's three new steps (section 4.4), whose result the owner reports |
+| V21 | A full deploy run's summary lists checks 1 to 17, and a failing check 12 to 17 shows as failed | `tests/northflank-deploy.test.mjs`: the C21 and summary tests with 17 passing lines (17 rows), and with check 15 failing (that row failed); `basic` still counts 3. Fails on today's script, which drops lines 12 to 17 |
 
 ### `migration-rights`
 
 | # | Criterion | Test |
 |---|---|---|
-| M1 | With a migration user that may create and a service user that may not, the migrations apply as the migration user, and the service user can then read and write every table and read the journal, but cannot create a table | Integration against PostgreSQL 18: the test creates a non-superuser role with only `CONNECT` (as DRAFT-16's ordinary user), migrates with the superuser as `MIGRATION_DATABASE_URL`, then builds the service on the restricted role's `DATABASE_URL`: readiness is ready, a user and an upload can be written and read, and a `CREATE TABLE` as that role fails with `42501` |
+| M1 | With a migration user that may create and a service user that may not, the migrations apply as the migration user, and the service user can then read and write every table and read the journal, but cannot create a table | Integration against PostgreSQL 18: the test creates two non-superuser roles, a migration role with `CREATE` on the database (as the addon's admin user is assumed to have) and a restricted role with only `CONNECT` (as DRAFT-16's ordinary user). It migrates with the migration role as `MIGRATION_DATABASE_URL`, then builds the service on the restricted role's `DATABASE_URL`: readiness is ready, a user, an upload and a `video_jobs` row can be written and read, and a `CREATE TABLE` as that role fails with `42501` |
 | M2 | Without `MIGRATION_DATABASE_URL`, the migrator behaves as today and grants nothing | The existing migration integration tests pass unchanged; a test asserts no `GRANT` ran |
 | M3 | Run on the restricted role alone, the migration fails as DRAFT-16 did, and the connection check catches it first | Integration: migrate with only the restricted `DATABASE_URL`: exit 1, nothing applied; `--check` with it: `connection check failed: migration_rights`, exit 1. The check's test fails on today's code, which prints two lines and passes, as it did before DRAFT-16 |
 | M4 | The connection check prints `connected`, the count and `migration rights: ok` with a migration user that may create, and changes nothing | Integration on a fresh database: the three lines; the schema list is the same before and after |
-| M5 | The grants run again on a second migration run and cover a table added since | Integration: migrate, add a table by a test-only migration folder, migrate again; the service role can read it |
+| M5 | The grants run again on a second migration run and cover a table added since; a failed grant exits 1 and the next run repairs it | Integration: migrate, add a table by a test-only migration folder, migrate again; the service role can read it. Then a run whose grant fails (the service role's name pointing at a role dropped for the test) prints only `migration grants failed` and exits 1; once the role exists again, the next run applies nothing, grants, and exits 0 |
 | M6 | `MIGRATION_DATABASE_URL` is validated as `DATABASE_URL` is, and its value never appears in output | Unit: the config tests for `DATABASE_URL` repeated for it; a malformed value gives `config_invalid` naming the variable, not its value |
 | M7 | The runbook names the owner step (a separate secret group, only the `_ADMIN` string, the alias `MIGRATION_DATABASE_URL`, the job alone) and the third line | `tests/deploy-runbook.test.mjs` asserts each of the four facts and the third line |
-| M8 | Live: the migration job applies every migration and the service is ready | Release's deploy run (`migration run: SUCCESS`) and its smoke checks 1 and 6 to 11 |
+| M8 | Live: the migration job applies every migration and the service is ready | The Pre-launch connection check of section 4.5 (three lines, `migration rights: ok`), then Release's deploy run (`migration run: SUCCESS`) and its smoke checks 1 and 6 to 11 |
 
 ## 6. Delivery steps this spec names
 
-- **The one real submission** ([decision 11](manager-decisions.md)). In the Task that builds the real `submitVideo`, before that Task's Contract is fixed, and only in a local run on the owner's test key: read OpenRouter's "Video API error reference and billing" page, which the notes did not read (section 7, U4 and U5); read `GET /api/v1/key` for the allowance; make one submission with `tbc/mischief-1` (or the cheapest model the catalog then lists), 3 seconds, the lowest resolution it offers, no images, no audio; read `GET /api/v1/key` again. The video is never retrieved. The model, settings and cost go in the task notes; if the answer differs from what the fakes and the mocked `fetch` assume, also in a dated section of `docs/MODELS.md`, and the Contract follows the real answer.
+- **The one real submission** ([decision 11](manager-decisions.md)). In the Task that builds the real `submitVideo`, before that Task's Contract is fixed, and only in a local run on the owner's test key: read OpenRouter's "Video API error reference and billing" page, which the notes did not read (section 7, U4 and U5); read `GET /api/v1/key` for the allowance; make one submission with `tbc/mischief-1` (or the cheapest model the catalog then lists that accepts a first frame), 3 seconds, the lowest resolution it offers, no audio, and one tiny synthetic PNG (a few pixels, made by the test) as `first_frame` in a base64 data URL, so the call proves the least confirmed part of the request; read `GET /api/v1/key` again. **Ceiling:** if the catalog's price for the chosen model and settings is over 5 US cents, the call is not made and goes back to the Manager ([decision 15](manager-decisions.md)). The video is never retrieved. The model, settings and cost go in the task notes; if the answer differs from what the fakes and the mocked `fetch` assume, also in a dated section of `docs/MODELS.md`, and the Contract follows the real answer.
 - **A package version's `created_at`** (U6). In the Task that changes the prune, before its Contract is fixed: read GitHub's REST documentation for package versions. If it contradicts section 7, the Task stops and tells the Team lead, which sends it up. The storage cost needs no step: a public package's storage is free (assumption 13, confirmed from GitHub's documentation by the Manager).
 
 ## 7. Facts not yet confirmed
@@ -322,7 +349,7 @@ Run by the Solutions Architect on 11 December 2026, on this draft. Each Work Req
 | Work Request | Planning Intake | Now | Why |
 |---|---|---|---|
 | DRAFT-15 | 2 | **1** | One Task: the age rule in `selectForDeletion` with its tests, the runbook sentence and the workflow comments. The lookups the Intake counted for options 1 and 2 are not needed by the chosen fix |
-| DRAFT-7 | 4 | **4** | Two Milestones: `video-admission` (migration, settings, reservation, key lock, completer, uploads, `submitVideo` real and fake with the real call), then `video-tools` (the two tools and smoke checks 12 to 17) |
+| DRAFT-7 | 4 | **4** | Two Milestones: `video-admission` (migration, settings, reservation, key lock, completer, uploads, `submitVideo` real and fake with the real call), then `video-tools` (the two tools, smoke checks 12 to 17 and the deploy summary's count of 17). Round 1's fixes add cases to existing criteria and one small criterion (V21), not a Milestone |
 | DRAFT-16 | 2 | **2** | Two Tasks: the migration user and the grants with their tests (M1, M2, M5, M6); the connection check's third line and the runbook (M3, M4, M7) |
 
 **Sum 7, Batch Size Cap 8.** None has the Split Size Score. Nothing leaves the batch.
