@@ -2,7 +2,9 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-**The problem.** A whole app is too big to build, check and ship in one piece.
+### The problem
+
+A whole app is too big to build, check and ship in one piece.
 
 So the work is cut into smaller and smaller pieces, each with its own name, its own branch or file, and its own owner.
 
@@ -23,9 +25,6 @@ That is what makes them ***things***: you can point at them, and they stay thems
 
 ## 1.4.1 Project
 
-> [!EXAMPLE]
-> `finish-line`. Its repository holds `.factory/project.yaml`, with its golden path (the fixed set of tools every app is built with) and the owner's answers at `jzf init`.
-
 ### What it is
 
 One product the factory builds: the root of the work tree.
@@ -40,13 +39,10 @@ The repository. The Project *has* a repository.
 - A Project has **one Product Brief** (the one page the owner approves) and **one Approved Spec** (the full plan, which the owner never needs to read).
 - **"The run"** means everything one Project does, from `jzf init` to finished. "Where is the run?" means: where is Finish Line now.
 
-## 1.4.2 Release Batch
-
 > [!EXAMPLE]
-> Planning cuts Finish Line's spec into two batches:
->
-> - `skeleton`: sign in with GitHub, list repositories, deployed. Its branch is `batch/skeleton`.
-> - The rest of the app, in a second batch.
+> **Finish Line**, the app this book follows. Its short name is `finish-line`. Its repository holds a settings file, `.factory/project.yaml`, with the owner's answers at `jzf init` and the golden path it is built on (the fixed set of tools every app uses, [1.2](02-factory.md)).
+
+## 1.4.2 Release Batch
 
 ### What it is
 
@@ -62,10 +58,13 @@ The Release. The **batch** is the work; the **Release** is the Phase that takes 
 - Each batch has **one Manager** ([1.3](03-three-kinds.md)), the role that decides for it.
 - A **fix Milestone** is an ordinary Milestone the Manager opens in a batch when its Release fails, or when the owner says **Something's wrong** after a release.
 
-## 1.4.3 Milestone
-
 > [!EXAMPLE]
-> M2 of the `skeleton` batch: list the user's repositories. Its branch is `m/2`; it is merged into `batch/skeleton` when done.
+> Planning cuts Finish Line's spec into two batches:
+>
+> - `skeleton`, the walking skeleton: sign in with GitHub, list the user's repositories, deployed. Its branch is `batch/skeleton`.
+> - The rest of the app, in a second batch.
+
+## 1.4.3 Milestone
 
 ### What it is
 
@@ -80,10 +79,10 @@ Delivery. Delivery is the Phase that builds a Milestone ([1.5](05-flow.md)); it 
 - Version 1 builds **one Milestone at a time**.
 - The **Milestone Map** is Planning's list of Milestones, in order, each with the parts of the spec it delivers.
 
-## 1.4.4 Task
-
 > [!EXAMPLE]
-> M2's Task 3: "list the user's repositories, newest first".
+> M2 of the `skeleton` batch: list the user's repositories. Its branch is `m/2`; it is merged into `batch/skeleton` when done.
+
+## 1.4.4 Task
 
 ### What it is
 
@@ -97,6 +96,9 @@ One agent's job. Three Engineer roles take part in every Task, one after another
 
 - Tasks have **no branch** of their own: they are built one after another, on the Milestone's branch (D40).
 - **Contract First** is version 1's one **Task Way** (how a Task is built): first a contract, then tests written without seeing the code, then the code, then a Referee joins them.
+
+> [!EXAMPLE]
+> M2's Task 3: "list the user's repositories, newest first".
 
 > [!WARNING]
 > **Watch out: the Shipyard uses the same words for something else.**

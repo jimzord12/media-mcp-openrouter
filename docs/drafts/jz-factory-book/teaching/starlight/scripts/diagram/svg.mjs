@@ -92,7 +92,8 @@ export function card(svg, n) {
   let ty = y + h / 2 - blockH / 2 + T.title * 0.95 + (type === 'cylinder' ? 4 : 0);
   const titleFill = type === 'person' ? P.hueText.owner : key ? P.hueText.key : tinted ? P.hueText[kind] : P.text;
   lines.forEach((l, i) => {
-    out.push(svg.text(cx, ty, l, { size: i ? T.sub : T.title, weight: i ? 400 : 600, fill: i ? P.sub : titleFill, anchor: 'middle' }));
+    const ex = i && /^(Example|e\.g\.)\b/.test(l); // an example line stands out from the description
+    out.push(svg.text(cx, ty, l, { size: i ? T.sub : T.title, weight: i ? (ex ? 500 : 400) : 600, fill: i ? (ex ? P.hueText.key : P.sub) : titleFill, anchor: 'middle' }));
     ty += i ? T.sub * 1.45 : T.sub * 1.55;
   });
   return out.join('');
