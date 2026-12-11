@@ -80,3 +80,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **Diagrams:** the owner chose our D2 sources laid out by ELK and drawn by our own drawer. One agent is making it production-ready. The 2.2 map now shows the big pieces only; each area page zooms in.
 - **The owner's idea, for the Later list (not this session's to design):** the factory's docs (this book and others) hosted on the Pi, readable from any tailnet device, with a chat with Claude on every page. A small Hono service on the Pi, the Vercel AI SDK, the Anthropic API (or OpenRouter); a system prompt with general factory context (the owner's guide: about 10 to 15k tokens) plus focused context on the page being read (chapter, section), as few tokens as quality allows. To place in the restructured book's Later list (Web App and notifications), with what is known.
 - **Offered to the owner now:** the same chat inside the private claude.ai book, through the page runtime's `sample` capability (no key, no service), with a book-wide context pack plus the current page, built at build time.
+
+## The page chat (11 December 2026)
+
+- The owner chose A: the chat now, on claude.ai; the Pi-hosted version on the Later list.
+- Built: "💬 Ask Claude about this page" at the end of every page, through the `sample` capability on the owner's plan. Each call sends the mentor instructions, a book-wide context built at build time (`context/book.txt`: the primer, the chapter summary, the entity cards and the glossary, about 33 KB, roughly 9k tokens), the page being read (its rendered text and title), and the chat so far. Plain-text answers, under about 150 words, pointing to sections to reread; "New chat" starts over.
+- The context grows with the book: as chapters are written, their summaries join `context/book.txt`.

@@ -51,3 +51,18 @@
 .jz-quiz button[hidden] { display: none; }
 .jz-quiz button:disabled { opacity: .7; cursor: progress; }
 .jz-quiz .why.claude { white-space: pre-wrap; border-left-color: #b48cff; }
+
+/* Ask Claude about this page */
+.jz-chat { margin-top: 2.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 12px; padding: .2rem 1rem; }
+.jz-chat summary { cursor: pointer; font-weight: 650; padding: .7rem 0; }
+.jz-chat .log { display: flex; flex-direction: column; gap: .6rem; margin: .4rem 0 .8rem; }
+.jz-chat .msg { white-space: pre-wrap; padding: .6rem .8rem; border-radius: 12px; max-width: 92%; line-height: 1.55; }
+.jz-chat .msg.me { align-self: flex-end; background: var(--sl-color-accent-low); color: var(--sl-color-text); }
+.jz-chat .msg.claude { align-self: flex-start; background: var(--sl-color-gray-6); border-left: 3px solid #b48cff; }
+.jz-chat .msg.err { border-left-color: #d04545; }
+.jz-chat textarea { width: 100%; border-radius: 8px; padding: .6rem; font: inherit; background: var(--sl-color-gray-6); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
+.jz-chat .row { display: flex; gap: .5rem; margin: .5rem 0; }
+.jz-chat button { padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent); color: var(--sl-color-black); font-weight: 600; cursor: pointer; }
+.jz-chat button.ghost { background: transparent; color: var(--sl-color-text); }
+.jz-chat button:disabled { opacity: .6; cursor: progress; }
+.jz-chat .hint { font-size: .8rem; color: var(--sl-color-gray-3); margin: .2rem 0 .8rem; }
