@@ -7,7 +7,7 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 | Option | Why it was rejected |
 |---|---|
 | Reporting `upload_storage` from the config (settings present or not) | The smoke spec injects an object-store test double that must report `"s3"` (L5, O4). The answer is read from the store the service actually built, so the report cannot disagree with where uploads go |
-| A store with no report (`upload_storage` absent) when it refuses every call | The spec names only `"s3"` and `"memory"`. Where it says nothing, the refusing store (OpenRouter mode without storage settings, outside production) reports `"none"` (the Manager's decision 82). No path the spec names reports it: fixture mode reports `"memory"` or `"s3"`, and production without settings does not start |
+| A store with no report (`upload_storage` absent) when it refuses every call | The spec names only `"s3"` and `"memory"`. Where it says nothing, the refusing store (OpenRouter mode without storage settings, outside production) reports `"none"` (the Manager's decision 82). No path the spec names reports it: fixture mode reports `"memory"` or `"s3"`, and production without settings does not start. The one production path that reports it is OpenRouter mode with `UPLOAD_STORAGE_ALLOW_MEMORY=true`, which is still the refusing store; only Compose sets that flag, and Compose runs fixture mode |
 | Passing `ssl` beside a `connectionString` that still holds `sslmode` | node-postgres lets the parsed URL's `ssl*` parameters override the explicit `ssl` option. The spec strips them from the URL instead |
 
 ## Traps
