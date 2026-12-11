@@ -1,10 +1,10 @@
 direction: down
-start: "Manager: start M2" { class: owner }
-plan: "Plan · on M2\n4 Steps" { class: node }
-build: "Build · on Task 1, 2, 3\n5 Steps each · 15" { class: key }
-harden: "Harden · on M2\n2 Steps" { class: node }
-review: "Review · on M2\n1 Round · 2 Steps" { class: node }
-close: "Close · on M2\n5 Steps" { class: node }
-merged: "m/2 merged into batch/skeleton" { class: trusted }
+start: "Start\nThe Manager asks HQ to start M2" { class: owner }
+plan: "Plan, on M2\nCheck, study the Milestone, cut it into Tasks, examine the cut\n4 Steps" { class: node }
+build: "Build, on Task 1, then 2, then 3\nContract, tests, code, then the Referee\n5 Steps for each Task · 15" { class: key }
+harden: "Harden, on M2\nHunt for edge cases and walk the proof, then fix\n2 Steps" { class: node }
+review: "Review, on M2\nA fresh Reviewer checks, then the fixes\n1 Round · 2 Steps" { class: node }
+close: "Close, on M2\nVerify, open the pull request, examine it, merge, record\n5 Steps" { class: node }
+merged: "Merged\nM2 joins the first batch, skeleton" { class: trusted }
 start -> plan -> build -> harden -> review -> close -> merged
 build -> build: "red Round:\nFixes, then Round 2" { style.stroke-dash: 4 }

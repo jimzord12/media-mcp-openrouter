@@ -1,10 +1,10 @@
 direction: down
-step: "📘 A Step (flow)\nRefereeing" { class: node }
-item: "🧱 A work item (work)\nTask 3 of M2" { class: node }
-si: "✖️ Step instance\nRefereeing · Task 3 · Round 2" { class: key }
-state: "State · where it is\nrunning → done" { class: node }
-out: "Outcome · how it ended\ngreen" { class: node }
-rec: "Its commit and events file" { class: data }
+step: "📘 A Step\nOne line of the flow tree's recipe\nExample: Refereeing" { class: node }
+item: "🧱 A work item\nOne piece of the work tree\nExample: Task 3 of M2" { class: node }
+si: "✖️ Step instance\nOne Step, done once, on one work item\nExample: Refereeing, Task 3, Round 2" { class: key }
+state: "State\nWhere it is now\nExample: done" { class: node }
+out: "Outcome\nHow it ended\nExample: green" { class: node }
+rec: "Its records\nA commit and an events file\nExample: the Referee's report" { class: data }
 step -> si: "which job"
 item -> si: "on what"
 si -> state

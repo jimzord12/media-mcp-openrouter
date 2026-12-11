@@ -96,6 +96,7 @@ Like the factory's own friction findings and Friction Triage, applied to writing
 | The context-pack example said "contract and tests"; the source says "the Tester's test names, not their code" | I paraphrased a detail instead of quoting it, and the paraphrase changed the meaning | **Examples that state a rule are copied from the source, not retold** |
 | Two sequence diagrams had more arrows than their numbered lists | I drew the diagram, then wrote the list separately, and later edits touched only one | **Write a diagram and its list in the same pass, and count both** |
 | A machine Step was said to "judge" something only an agent can judge | The source itself was loose; I smoothed it instead of flagging it | **When the source contradicts itself, flag it as a gap; never pick a reading silently** |
+| Moving chapter 1 to the new pattern: one diagram showed a State of "running" beside an Outcome of "green", and two pages gave the same Refereeing Round a different result | Each new Example line was written on its own, card by card and page by page | **Examples that sit side by side tell one story: read each card's and each page's examples together, then add each new one to the fact sheet** |
 
 ## 8. Working with the owner (a profile, not a preference)
 

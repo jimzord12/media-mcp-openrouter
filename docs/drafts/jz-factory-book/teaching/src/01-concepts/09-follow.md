@@ -2,13 +2,21 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-Let's follow Finish Line's Milestone M2 and name every concept on the way.
+### The problem
 
-**The setting.** Discovery and Planning have run on the **Project** `finish-line`. Planning cut two **Release Batches**; the first, `skeleton`, has its **Manager**.
+Definitions alone do not show how the pieces fit together.
+
+So this page follows one real piece of work, Finish Line's Milestone M2, from start to merge, and names every concept on the way.
+
+### The setting
+
+Discovery and Planning have run on the **Project** `finish-line`. Planning cut two **Release Batches**; the first, `skeleton`, has its **Manager**.
 
 M1 is merged. The Manager asks HQ to start M2.
 
 ![M2, from start to merge](diagrams/c-follow.svg)
+
+### Step by step
 
 Each step below names its **work item** (🧱) and its place in the **flow** (📘):
 
@@ -20,11 +28,13 @@ Each step below names its **work item** (🧱) and its place in the **flow** (�
 6. **Milestone Review Round 1, then Review Fixes.** 🧱 M2 · 📘 Stage: Review, one **Round**. 2 instances.
 7. **Full Verification, Evidence and Pull Request, Examination, Merge and Cleanup, Records.** 🧱 M2 · 📘 Stage: Close. 5 instances, 3 of them machine.
 
+### The count
+
 Without the extra Refereeing Round, that is **28 Step instances: 28 ticks**, 4 of them machine Steps that cost no tokens.
 
 At the end, `m/2` is merged into `batch/skeleton`, and the **roll-up** reads M2 as done.
 
-**What each tree contributed:**
+### What each tree contributed
 
 - The **work tree** said *what*: M2 and its three Tasks.
 - The **flow tree** said *how*: the five Stages and their Steps, from the Playbook.

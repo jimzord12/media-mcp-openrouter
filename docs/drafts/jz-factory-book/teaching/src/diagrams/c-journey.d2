@@ -1,16 +1,16 @@
 direction: down
-owner: "The owner" { class: owner }
+owner: "The owner\nMakes product decisions only" { class: owner }
 s1: "🪑 First sitting" {
   class: zone
   direction: down
-  init: "jzf init · six Init Questions" { class: node }
-  int: "Interview · about 15 questions" { class: node }
-  ok: "Brief Approval" { class: key }
-  setup: "Owner Setup List · accounts, logins" { class: node }
+  init: "Start the project\nOne command and six Init Questions\nExample: jzf init finish-line" { class: node }
+  int: "The interview\nAbout 15 questions on what the app does\nExample: which repositories it may read" { class: node }
+  ok: "Brief Approval\nThe owner approves one page, the Product Brief" { class: key }
+  setup: "Owner Setup List\nWhat only the owner can do\nExample: accounts, logins" { class: node }
   init -> int -> ok -> setup
 }
-build: "🏭 The factory builds, unattended\nPlanning · Delivery · Release" { class: trusted }
-live: "🚀 A live app" { class: external }
+build: "🏭 The factory builds, unattended\nPlanning, Delivery, Release" { class: trusted }
+live: "🚀 A live app\nExample: Finish Line, deployed" { class: external }
 owner -> s1.init
 s1.setup -> build
 build -> live

@@ -1,10 +1,10 @@
 direction: down
-m: "The machine failed\ncrash · reboot · out of memory" { class: external }
-w: "The work failed\nred test · review finding" { class: untrusted }
-a: "Attempt\nthe same instance, again\nat most 2 reruns · HQ alone" { class: trusted }
-r: "Round\na new instance, after a fix" { class: node }
-l: "Loop\nRounds up to a limit\nRefereeing 3 · reviews 1–3" { class: node }
-ld: "Failure ladder\nTeam lead → Manager → stuck\nthe owner only for a product choice" { class: key }
+m: "The machine failed\nA crash, a reboot, out of memory\nExample: a reboot during Task 3's Code Writing" { class: external }
+w: "The work failed\nA red test, a review finding\nExample: Task 3's Refereeing Round 1 is red" { class: untrusted }
+a: "Attempt\nThe same instance runs again, at most twice\nHQ does it alone" { class: trusted }
+r: "Round\nA new instance, after a fix\nExample: Refereeing Round 2 on Task 3" { class: node }
+l: "Loop\nRounds, up to a limit\nExample: Refereeing allows 3 red Rounds" { class: node }
+ld: "Failure ladder\nWho decides when a loop hits its limit\nTeam lead, then Manager, then stuck" { class: key }
 m -> a
 w -> r
 r -> l: "HQ counts"

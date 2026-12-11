@@ -29,3 +29,7 @@ Source: the design book, [chapter 10](../10-golden-path.md) (Finish Line) and [c
 
 - Reboot and usage limit happen during **Task 3's Code Writing** (chapter 4).
 - The owner's fix request: "A parked project still shows as active." (4.6.1)
+- Task 3's Refereeing: Round 1 ends `red-tester`; a Refereeing Fixes for the Tester; Round 2 ends `green` (1.6, 1.7, 1.9).
+- A reboot kills Task 3's Code Writing; it reruns as attempt 2 of the same instance (1.6.2, 1.7).
+- Product Question: "Does an archived repository still show?" Default: no (1.8.1).
+- Blocker Decision: the GitHub App's callback URL points at a preview address; only the owner can change it (1.2, 1.8.1).
