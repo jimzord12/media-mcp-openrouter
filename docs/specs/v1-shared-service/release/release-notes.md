@@ -72,8 +72,16 @@ gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatch
 
 ## Release Candidate Examination
 
-*The Manager writes here that it examined the Release Candidate and has nothing to send back.*
+**Examined, nothing to send back** (Manager, 11 December 2026, at `a4cd8f2`).
+
+- The Release Candidate is the batch branch as cut at `58cb247`. Every commit after it touches only this folder.
+- The Manager re-ran the sync check and the link check. Both passed. The Release Engineer's full checks were green: root 2155/2155, shared unit 937/937, integration 198/198, lint, typecheck, build and the push checks.
+- The Pre-launch Checklist is complete, every row passed. The image is the verified `build-<SHA>` digest, attested on the batch branch.
+- These notes and the [rollback plan](rollback-plan.md) match the runs the deploy will make. The rollback is `mode: pause` on `v1.0.0`.
 
 ## Deploy Decision
 
-*The Manager writes here the owner's yes for `v1.0.0`, or the Manager's own yes on the Deploy Grant with its reasons against each danger test and the grant's limit.*
+**The owner's yes for `v1.0.0`**, 11 December 2026, in the Manager's session.
+
+- The deploy is dangerous by the third test (new paid resources, secrets and account settings) and by the grant's limit on money ([the checklist's table](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit)), so the yes is the owner's, not the Manager's.
+- Spend the owner weighed: the service and the database are expected to stay inside the free plan's monthly allowance (an estimate of a few USD of resources against a 20 USD allowance), so the expected bill is zero. The worst case is held by the low-balance card that [NORTHFLANK-AND-B2.md](../../../NORTHFLANK-AND-B2.md#spend-and-caps) records. The owner reads the real spend in L8.
