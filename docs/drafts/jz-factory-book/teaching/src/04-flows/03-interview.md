@@ -18,7 +18,7 @@ Finish Line's first sitting. The topics include GitHub sign-in, which repositori
 
 1. **One topic per Round.** The Interviewer asks questions, researching on the web as it goes. It also proposes features the idea needs ("what else must be true?").
 2. **The owner answers,** and accepts or rejects proposed features in groups.
-3. **Each Round ends with a finish** (`hq step finish`, chapter 3). The Interviewer runs `hq step finish`; the Round's notes are committed and pushed. A crash loses one topic, no more.
+3. **Each Round ends with a finish.** The Interviewer runs `hq step finish` ([3.3](../03-talk/03-request.md)); the Round's notes are committed and pushed. A crash loses one topic, no more.
 4. **Readiness Check** (a machine Step). HQ checks that every item of the Spec Readiness checklist has an answer, including "every accepted feature fits a provider slot the golden path supports" (a **provider slot** is a kind of outside service: host, database, sign-in, LLM). HQ checks only that each item *has* an answer; judging the answers is the agents' and reviewers' job.
 5. **Product Brief Writing.** The Interviewer writes the brief, finishes, and asks HQ for a Reviewer (`hq start reviewer`).
 6. **HQ starts a fresh Reviewer** in a new pane. Meanwhile the Interviewer drafts the Owner Setup List, so no time is lost.
@@ -50,4 +50,4 @@ Finish Line's first sitting. The topics include GitHub sign-in, which repositori
 > [!EXAMPLE]
 > One Round of Finish Line's sitting covers "only one active project". The Interviewer asks what happens to the others; the owner answers: they are Parked or in the Graveyard, each with a reason.
 >
-> The Interviewer runs `hq step finish`, and the Round's notes are pushed. If the Pi crashed now, only the next topic would be lost.
+> The Interviewer runs `hq step finish`, and the Round's notes are pushed. A crash during the next topic would lose only that topic.

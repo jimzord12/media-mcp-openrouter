@@ -90,7 +90,7 @@ type = "MultipleChoice"
 prompt.prompt = "The owner taps **Something's wrong** after the walking skeleton. Who turns it into work?"
 prompt.distractors = [
   "HQ, which writes the fix Milestone itself",
-  "The Architect, which changes the spec",
+  "The Architect, which writes the fix Milestone",
   "A new Interviewer, in a second sitting",
 ]
 answer.answer = "The Manager of the latest released batch, which writes a fix Milestone"
@@ -134,7 +134,7 @@ Model answer: HQ notices the event (the limit screen through Herdr, or its own r
 reread = [
   "4.7 A Pi reboot in the middle of a Milestone",
   "4.8 A usage limit; then pause and resume",
-  "4.9 Summary",
+  "4.9 Summary: the page to reread in month four",
 ]
 context = """
 A good answer names: (1) HQ noticing (Herdr, or reconciliation); (2) HQ marking Steps waiting or ready again; (3) HQ prompting at the right time; (4) agents, not HQ, deciding who works. See 4.7 and 4.8.

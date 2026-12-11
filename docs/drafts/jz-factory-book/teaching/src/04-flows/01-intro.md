@@ -27,13 +27,13 @@ It tells the factory's seven key stories, one per page, each as a **sequence dia
 | The interview, up to Brief Approval | 4.3 | The first sitting: GitHub sign-in, the checklist, one active project |
 | One Task, through Contract First | 4.4 | M2's Task 3, "list the user's repositories, newest first" |
 | A Milestone, from start to merge | 4.5 | M2, "list the user's repositories", three Tasks |
-| A Release, then an owner fix request | 4.6 | The first batch, `skeleton`, goes live; "A parked project still shows as active." |
+| A Release, then an owner fix request | 4.6 | The first batch, `skeleton`, goes live; "Sign-in loops back to the home page on my phone." |
 | A Pi reboot in the middle of a Milestone | 4.7 | The power goes out during Task 3's Code Writing |
 | A usage limit; then the owner's pause and resume | 4.8 | The limit hits at 13:10 during Task 3's Code Writing; it resets at 15:00 |
 
 ### The running example
 
-Every story uses **Finish Line**, the small app from chapter 1. It is a GitHub project tracker: the user signs in with GitHub, each project gets a finish-line checklist, and only one project can be active at a time (the others are Parked or in the Graveyard).
+Every story uses **Finish Line**, the small app from chapter 1. It is a side-project tracker for GitHub users: the user signs in with GitHub, each project gets a finish-line checklist, and only one project can be active at a time (the others are Parked or in the Graveyard).
 
 Its Milestone M2, "list the user's repositories", has three Tasks.
 

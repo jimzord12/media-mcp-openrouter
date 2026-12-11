@@ -54,7 +54,7 @@ prompt.distractors = [
 answer.answer = "In Finish Line's own Vercel project"
 context = """
 Two kinds of secret, two homes: the factory's own in Doppler, each product's in its Vercel project (D35, D40).
-Tests use PGlite, so no database URL ever enters a container.
+Tests use a database that runs inside the test itself, so no database URL ever enters a container.
 """
 
 [[questions]]
@@ -97,7 +97,7 @@ prompt.distractors = [
   "The code of every finished Step",
   "The decision the Manager logged yesterday",
 ]
-answer.answer = "The runtime events, such as \"container M2 ran out of memory at 14:02\""
+answer.answer = "The runtime events, such as \"M2's work container started at 14:02\""
 context = """
 Work records (Steps, decisions, findings) are committed with the work in the product's repository, so they survive.
 Runtime events live only in HQ's database on the Pi; losing them is accepted (D30, D40).

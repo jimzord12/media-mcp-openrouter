@@ -20,10 +20,10 @@ For those, the factory uses services on the internet. Only HQ talks to them.
 | **Tailscale** | The private network between the owner's devices and the Pi. Its *Serve* feature adds the caller's identity to each request | The owner's phone, the Pi | The owner opens Pulse on a walk, on mobile data |
 | **Dead-man check** | An outside heartbeat service. If HQ goes quiet for 30 minutes, *it* alerts the owner | HQ pings it every 5 minutes | A power cut: the Pi never comes back, and the owner still hears about it |
 
-### What it is not
+### Where secrets live
 
 > [!WARNING]
-> **Watch out: two kinds of secret, two homes** (D35, narrowed by D40).
+> **Two kinds of secret, two homes** (D35, narrowed by D40).
 >
 > The **factory's** secrets are in Doppler. Each **product's** secrets are in its Vercel project.
 >

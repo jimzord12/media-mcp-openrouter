@@ -43,7 +43,7 @@ The Company Protocol. The Protocol says *who is who* and the rules between roles
 ### Good to know
 
 - HQ follows the Playbook like a map: when a Step ends, the Playbook says what comes next (D58).
-- Each Release Batch **pins** the Playbook version it runs (D52): the recipe never changes under a running batch.
+- Each Release Batch records the Playbook version it pins (D52). An upgrade reaches it only at a Milestone boundary, never in the middle of a Milestone.
 - It lives in the factory's own repository, in `playbooks/default/`.
 
 > [!EXAMPLE]
@@ -99,7 +99,7 @@ By **who does them**:
 | Kind | Who | Costs tokens? | Example |
 |---|---|---|---|
 | 🤖 **Agent Step** | An AI agent, in its role, with a context pack (everything it needs to read, prepared by HQ) | Yes | Contract Writing, by the Implementer |
-| ⚙️ **Machine Step** | HQ itself: plain code, no AI | No | Full Verification (CI on the final commit) |
+| ⚙️ **Machine Step** | HQ itself: plain code, no AI | No | Full Verification (CI, the checks GitHub runs on every push, on the final commit) |
 | 👤 **Owner Step** | The owner | No | Brief Approval |
 
 > [!EXAMPLE]

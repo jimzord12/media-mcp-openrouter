@@ -20,8 +20,8 @@ HQ's API and a live WebSocket (a connection that stays open, so the page updates
 |---|---|---|---|
 | Answers a Blocker | Needs you | Owner input in HQ's database; the Manager commits it as a decision on its next Step | The owner answers the callback-address Blocker |
 | Taps **Done, verify** (or `jzf setup verify`) | Needs you, or the host socket | HQ's Setup Verify; a pass records `setup.verified` | The owner finishes a setup item on GitHub, then taps Done, verify |
-| Taps **Something's wrong**, with a text | Needs you, or the "it's live" Pushover | An `owner-request` event that the Manager waits for | "A parked project still shows as active." |
-| Pauses or resumes | Pulse, or `jzf pause` / `jzf resume` | Refused starts, `waiting: owner (paused)`, then a wake | The owner pauses for the weekend |
+| Taps **Something's wrong**, with a text | Needs you, or the "it's live" Pushover | An `owner-request` event that the Manager waits for | "Sign-in loops back to the home page on my phone." |
+| Pauses or resumes | Pulse, or `jzf pause` / `jzf resume` | Refused starts, `waiting: owner (paused)`, then a wake | The owner pauses on Wednesday evening and resumes on Saturday |
 | Swipes a card | The Review stack | Right accepts, left rejects; HQ acts on it | Right on a friction recommendation files it as a factory issue ([3.9.2](09-outside.md)) |
 
 ### What it is not

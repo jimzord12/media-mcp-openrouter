@@ -54,6 +54,6 @@ Through `hq wait --for <event>`. HQ prompts the pane when the event is recorded.
 | `step.ready` | The Team lead, or the role the graph names | M2's Team lead, for Refereeing Fixes |
 | `escalation` | The Manager | — |
 | `setup.verified` | The first Manager, before `hq start milestone` | `skeleton`'s Manager, before its first Milestone |
-| `owner-request` | The Manager of the latest released batch | "A parked project still shows as active." |
+| `owner-request` | The Manager of the latest released batch | "Sign-in loops back to the home page on my phone." |
 | A pull request ready, a Milestone merged | The Manager | M2 merged into `batch/skeleton` |
 | A Blocker answered | The role that raised it | The callback-address Blocker, answered in Needs you |

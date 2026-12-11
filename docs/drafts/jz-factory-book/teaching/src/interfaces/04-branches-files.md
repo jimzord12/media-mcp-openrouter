@@ -10,7 +10,7 @@ The Git keeper pushes **fast-forward only**. Only HQ merges, and HQ alone guards
 |---|---|---|---|
 | `main` | Nobody directly | Changes only by pull request: Plan Merge, Merge and Tag, the `records` branch | `skeleton` merged and tagged at its Release |
 | `plan` | The control container in Discovery and Planning | Plan Merge: `hq pr merge` into `main`; HQ then creates the first `batch/<name>` | The interview's notes and the brief, pushed Round by Round |
-| `batch/<name>` | The Manager's records; the keeper's Records and pins | Holds the merged Milestones; Merge and Tag merges it into `main` | `batch/skeleton`, holding M1 and M2 |
+| `batch/<name>` | The Manager's records; the keeper's Records and pins | Holds the merged Milestones; Merge and Tag merges it into `main` | `batch/skeleton`, holding M1, M2 and M3 once each is merged |
 | `m/<id>` | One Milestone, one Task after another, in one worktree | Merge and Cleanup merges it into `batch/<name>` by pull request, then deletes it | `m/2`: Tasks 1 to 3 of M2 |
 | `records` | The Git keeper | Only for the last batch's Release Report, when the project is finished | The second batch's Release Report |
 

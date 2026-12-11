@@ -36,6 +36,6 @@ The numbers match the arrows, top to bottom:
 - 📚 **Know-how:** HQ read the Playbook to know what comes next.
 
 > [!EXAMPLE]
-> **Who held a credential?** Only the Git keeper.
+> **Who held a GitHub credential?** Only the Git keeper.
 >
 > The Implementer pushed Task 3's code without ever holding a token.

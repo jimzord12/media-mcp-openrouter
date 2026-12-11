@@ -30,10 +30,10 @@ The consequence, in one line each:
 - So it cannot push, deploy or read a secret **by itself**. It can only *ask* HQ.
 - HQ checks each request against the rules, then acts with **its own** scoped token.
 
-### What it is not
+### Trusted means the box, not the agent
 
 > [!WARNING]
-> **Watch out: "trusted" is about the box, not the agent.**
+> **"Trusted" is about the box, not the agent.**
 >
 > The Manager is a careful role, but it lives in an untrusted container.
 >
@@ -41,7 +41,7 @@ The consequence, in one line each:
 >
 > So HQ treats a request from the control container as a *claim*, never as proof.
 
-### Good to know
+### Why not a token in each container
 
 > [!TIP]
 > **Why not just give each container a GitHub token?** It was weighed (D32).

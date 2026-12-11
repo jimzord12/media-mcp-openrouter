@@ -15,9 +15,9 @@ Four levels, from big to small. The examples are from **Finish Line**, the small
 | Level | One sentence | Example | Lives in Git as | Owned by |
 |---|---|---|---|---|
 | **Project** | One product, from `jzf init` to finished | Finish Line (`finish-line`) | The product's repository, with `.factory/project.yaml` | The owner |
-| **Release Batch** | The part of the spec taken live together | `skeleton`, Finish Line's first batch | A branch, `batch/<name>` | One Manager |
-| **Milestone** | A slice of a batch, built and merged as one | M2, "list the user's repositories" | A branch, `m/<id>`, and one pull request | One Team lead |
-| **Task** | A piece of a Milestone small enough to build and prove on its own | Task 3, "newest first" | No branch: built on the Milestone's branch | Its Engineers ([1.3](03-three-kinds.md)) |
+| **Release Batch** | The part of the spec taken live together | `skeleton`, Finish Line's first batch | A branch, `batch/<name>` | One Manager (the agent that runs a whole batch) |
+| **Milestone** | A slice of a batch, built and merged as one | M2, "list the user's repositories" | A branch, `m/<id>`, and one pull request | One Team lead (the agent that runs one Milestone) |
+| **Task** | A piece of a Milestone small enough to build and prove on its own | Task 3, "newest first" | No branch: built on the Milestone's branch | Its Engineers (the agents that write the contract, tests and code, [1.3](03-three-kinds.md)) |
 
 Each item has a name that lasts: `finish-line`, `batch/skeleton`, `m/2`, Task 3.
 
@@ -35,7 +35,7 @@ The repository. The Project *has* a repository.
 
 ### Good to know
 
-- The Pi runs **one active Project at a time** (D51).
+- The factory's machine (a Raspberry Pi, [chapter 2](../02-components/01-intro.md)) runs **one active Project at a time** (D51).
 - A Project has **one Product Brief** (the one page the owner approves) and **one Approved Spec** (the full plan, which the owner never needs to read).
 - **"The run"** means everything one Project does, from `jzf init` to finished. "Where is the run?" means: where is Finish Line now.
 

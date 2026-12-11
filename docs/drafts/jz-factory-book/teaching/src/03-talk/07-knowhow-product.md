@@ -35,9 +35,9 @@ The Run needs two things it does not own: the recipe (from [Know-how](../02-comp
 | What crosses | How | Example |
 |---|---|---|
 | **Brief Approval** | The owner's own act (`jzf brief approve`, or **Approve brief**), straight to HQ. HQ starts the Architect and the first Manager | The owner approves Finish Line's Product Brief in the Web App |
-| **The Approved Spec and the Milestone Map** | Merged into `main` at Plan Merge. The Run starts batches and Milestones from them | `skeleton`, and its Milestones in order (M1, then M2), come from the map |
+| **The Approved Spec and the Milestone Map** | Merged into `main` at Plan Merge. The Run starts batches and Milestones from them | `skeleton`, and its Milestones in order (M1 sign-in, M2 repository list, M3 deploy path), come from the map |
 | **The Tasks** | Task Cutting's cut, for the Milestone's Build | M2 is cut into three Tasks |
-| **A spec change** | The other way: `hq start architect --change <ref>`, from the ladder or an owner fix request | The owner's fix request "A parked project still shows as active" can lead here |
+| **A spec change** | The other way: `hq start architect --change <ref>`, from the ladder or an owner fix request | Had Task 3's Refereeing loop failed twice, the Manager could send it back to Planning as a spec change: the Architect's change lands here |
 
 ### What it is not
 

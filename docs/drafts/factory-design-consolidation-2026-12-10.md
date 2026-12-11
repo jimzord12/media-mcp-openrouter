@@ -56,6 +56,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | G13 | Ch. 6 (Round 2, C3) | How a pane is bound to a role and a Step instance (at agent start, first come, or both) | Slice 2 |
 | G14 | Ch. 3 (Round 2, C4) | Where the Team lead's Context bank lives: committed on `m/<id>`, or only in the workspace | Slice 3 |
 | G15 | Ch. 16 against the domain model (batch 1 review) | The Readiness Check is a machine Step, yet its checklist holds a judgement ("every accepted feature fits a provider slot"). The book says HQ checks only that each item has an answer. Who judges the content: the Interviewer, the Brief Review, or both? | Testing session |
+| G16 | D52 against ch. 14 (rollout review) | D52 and ch. 14's upgrade line say a new Playbook applies from the next Milestone boundary; ch. 14's pins line says "a running batch keeps getting the packs it started with", and the domain model (term 14) says "each batch pins the Playbook version it runs". The book follows D52: the Milestone boundary | Slice that builds `jzf upgrade`; fix ch. 14 and the domain model's wording |
+| G17 | Ch. 16 against the domain model (rollout review) | The book's old fix request ("A parked project still shows as active") needed parking, which `skeleton` does not have; ch. 16 places the request after the walking skeleton only. The book now uses the domain model's example (term 38): "Sign-in loops back to the home page on my phone." | None for the design; wording only |
+| G18 | Domain model, term 32 (rollout review) | `factory-domain-model/01-work-and-flow-language.md` #32 still uses "split M2 into M2 and M5: Task 3's loop failed twice", which contradicts the book's story (Task 3's Refereeing Round 2 ends green). The book no longer uses it | The domain model's next round |
 
 ## The pilot (10 December 2026)
 
@@ -167,6 +170,12 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - Most Recommended items fixed too: missing facts in the flows (Round limits, the second sitting, the measurement record, `hq next` and a finished project, the stuck Release, `--change`, a push still pending after a reboot), terms explained on first use, G1, G3 and G14 notes.
 - **Candidate gap G15** (for the testing session): the Readiness Check is a machine Step (chapter 16) whose checklist includes "every accepted feature fits a provider slot", a judgement of meaning, while the domain model says HQ never reads Product definition's meaning. The book now says HQ checks only that each item *has* an answer. Who judges the content (the Interviewer before it, the Brief Review after) is to confirm.
 - Published as version 13, build `b1356efeb`, with the pilot fixes (2.5.6, 2.8).
+
+### Batch 1 rollout review, Round 2 (11 December 2026)
+
+- Chapters 1 to 4 and the interface catalogue moved to the new page pattern (owner's "go", option A), one chapter at a time.
+- A fresh reviewer over all of it: FINDINGS, 8 Required, about 25 Suggested. All fixed. The main ones: the owner fix request now fits the `skeleton` scope ("Sign-in loops back to the home page on my phone."); M2's count of 30 instances in the summary; story examples no longer stacked with an out-of-memory kill or three red Rounds that never happen; Playbook pinning follows D52 (Milestone boundary); `skeleton` has three Milestones (M1 sign-in, M2 repository list, M3 deploy path, per the domain model); the pause is Wednesday to Saturday everywhere; the worktree belongs to the Tab.
+- New gaps G16 to G18 (source contradictions). The fact sheet gained a "what exists when" table.
 
 ## The owner's idea: a book as the source of truth (11 December 2026)
 

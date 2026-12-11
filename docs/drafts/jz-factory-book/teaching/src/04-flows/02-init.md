@@ -29,7 +29,7 @@ The owner SSHes into the Pi and runs `jzf init finish-line`.
 
 Each step needs the one before. No token, no mirror. No mirror, no clone in the container. No clone, no Round can be pushed.
 
-### What it is not
+### Easy to get wrong
 
 > [!WARNING]
 > **The token is part of Init, not of the Owner Setup List** (the owner's to-do list after the interview, 4.3). Without it, the very first Interview Round could not be pushed.
@@ -37,7 +37,7 @@ Each step needs the one before. No token, no mirror. No mirror, no clone in the 
 > [!NOTE]
 > **HQ starts nothing on its own.** It creates the control container only because `jzf`, the owner's tool, asked. That is the rule "agents decide, HQ executes" seen from the owner's side.
 
-### Good to know
+### Still open
 
 > [!NOTE]
 > **Open (G2).** Init's own events go into the repository's first commit, since the repository does not exist earlier. Who commits them, and how, is settled in slice 2.

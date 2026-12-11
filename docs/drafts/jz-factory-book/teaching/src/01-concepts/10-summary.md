@@ -29,7 +29,7 @@ A **Step instance** is one Step done on one work item: the only thing that runs,
 - Everything above it (a Task, a Milestone, a Phase run) is a **roll-up** of its instances.
 
 > [!EXAMPLE]
-> Refereeing on Task 3 of M2, Round 2: one Step instance. M2 took 28 of them.
+> Refereeing on Task 3 of M2, Round 2: one Step instance. M2 took 30: the 28 of a clean run, plus 2 for Task 3's extra Refereeing Round.
 
 ### When things repeat
 

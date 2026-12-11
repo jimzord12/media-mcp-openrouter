@@ -45,4 +45,4 @@ About 25 minutes, plus the quiz.
 > The agents' **roles** (Manager, Team lead, …) are people-like actors *inside* some components. They have their own chapter.
 
 > [!EXAMPLE]
-> When Finish Line's Implementer finishes Task 3's code, five parts of this chapter take part: its container, its mailbox, Factory HQ, the Git keeper and GitHub. By the end of the chapter, you can name each one and say why it is there ([2.9](09-one-job.md)).
+> When Finish Line's Implementer finishes Task 3's code, at least five parts of this chapter take part: its container, its mailbox, Factory HQ, the Git keeper and GitHub (2.9 adds the rest). By the end of the chapter, you can name each one and say why it is there ([2.9](09-one-job.md)).

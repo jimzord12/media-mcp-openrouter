@@ -4,7 +4,7 @@ item: "🧱 A work item\nOne piece of the work tree\nExample: Task 3 of M2" { cl
 si: "✖️ Step instance\nOne Step, done once, on one work item\nExample: Refereeing, Task 3, Round 2" { class: key }
 state: "State\nWhere it is now\nExample: done" { class: node }
 out: "Outcome\nHow it ended\nExample: green" { class: node }
-rec: "Its records\nA commit and an events file\nExample: the Referee's report" { class: data }
+rec: "Its records\nWhat it leaves in Git: a commit, events, a report\nExample: the Referee's report for Round 2" { class: data }
 step -> si: "which job"
 item -> si: "on what"
 si -> state

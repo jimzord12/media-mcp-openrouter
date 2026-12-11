@@ -19,7 +19,7 @@ But they are very different things, and mixing them is the first source of blur.
 > [!EXAMPLE]
 > One sentence uses all three:
 >
-> *"The **Implementer** (role), in **Finish Line's work container** (component), runs **Code Writing on Task 3** (concept)."*
+> *"The **Implementer** (role), in **M2's work container** (component), runs **Code Writing on Task 3** (concept)."*
 
 > [!NOTE]
 > **Why "component" and not "entity"?** The design method this book borrows from, domain-driven design (DDD: designing software around the words of its subject), already uses "entity".

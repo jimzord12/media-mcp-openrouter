@@ -27,7 +27,7 @@ When that event is recorded (a Step ready, an escalation, `setup.verified`, a Bl
 
 | The machine saw | The Run hears | Example |
 |---|---|---|
-| Docker: container killed for lack of memory | The running Step instance's attempt ends; it reruns (or `failed (resource)` at the second kill) | Task 3's Code Writing, killed once, reruns as attempt 2 of the same instance |
+| Docker: container killed for lack of memory | The running Step instance's attempt ends; it reruns (or `failed (resource)` at the second kill) | Had Task 3's Code Writing been killed for lack of memory, it would rerun as attempt 2 of the same instance |
 | Herdr: a pane shows the plan's limit screen | `step.waiting`, reason `usage-limit`, until the reset time | Task 3's Code Writing: `waiting: usage-limit, until 15:00` |
 | The reset time passes | `step.resumed`, and a prompt to continue | At 15:00, the Implementer is prompted to go on |
 | Herdr: a pane idle, with no `finish` | A health flag, **silent**. Never a state | The Run still shows the Step as running |

@@ -38,9 +38,7 @@ Next Batch, the Release's last Step, runs `hq next`: HQ starts the next planned 
 
 With no batch planned, the project is **finished**: its control container stops.
 
-### What it is not
-
-***A failed Release is not rolled back.*** It rolls forward.
+### If the Release fails
 
 > [!WARNING]
 > **Roll forward, not back.** If the smoke checks or the logs fail, the Release ends `failed`. The Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness. Version 1's apps have no users yet, so this costs nothing. A Release that fails twice in one batch is a stuck run: HQ tells the owner.
@@ -65,7 +63,7 @@ The Manager of the latest released batch. It stays after its Next Batch Step onl
 ### Step by step
 
 1. **Next Batch waits.** After the walking skeleton only, this last Step of the Release waits up to 24 hours for **Looks good** or **Something's wrong**.
-2. **The owner taps Something's wrong** (in Needs you, or on the "it's live" Pushover) and writes a few lines: "A parked project still shows as active."
+2. **The owner taps Something's wrong** (in Needs you, or on the "it's live" Pushover) and writes a few lines: "Sign-in loops back to the home page on my phone."
 3. **HQ prompts the Manager,** which waits for this event (`hq wait --for owner-request`).
 4. **The Manager writes a fix Milestone** into the Milestone Map, with its criteria (through the Architect, `hq start architect --change`, if it touches the spec).
 5. **It starts it:** `hq start milestone`.
@@ -89,6 +87,6 @@ The Manager of the latest released batch. It stays after its Next Batch Step onl
 > **Open (G7, G8).** What happens to a fix request that arrives after the next batch has started (G7). And whether a Release run again counts as a new run or a new Round (G8).
 
 > [!EXAMPLE]
-> The owner taps **Something's wrong**: "A parked project still shows as active."
+> The owner taps **Something's wrong**: "Sign-in loops back to the home page on my phone."
 >
 > The Manager of the latest released batch writes a fix Milestone with that as its criterion. It merges into that batch's branch, and the Release runs again. "It's live", again; then Next Batch goes on.

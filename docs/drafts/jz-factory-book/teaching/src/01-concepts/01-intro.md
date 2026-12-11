@@ -33,6 +33,9 @@ This chapter makes each word mean exactly one thing, and shows how they fit toge
 - **Diagrams:** tap one to open it full screen; tap again to close.
 
 > [!NOTE]
+> **D- and G-numbers.** A **D-number** (D52) names a decision in the factory's design book; you never need to look it up to follow the page. A **G-number** (G5) names an open gap: something the design has not settled yet, kept on the consolidation session's open list. The book says what is open, and does not guess.
+
+> [!NOTE]
 > **A word on the words.** This book uses capitals for the factory's own terms: a **Milestone** is the factory's unit; a "milestone" is the everyday word.
 >
 > Every term here has a line in the glossary. This chapter is where the terms meet each other.
