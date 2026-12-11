@@ -106,7 +106,7 @@ Each role's model and effort come from `.factory/engines.yaml` in the product re
 
 HQ learns *who* is asking from *which folder* the request is in, never from what the request says.
 
-**Example.** The Implementer runs `hq step finish --outcome done`.
+**Example.** The Referee runs `hq step finish --outcome green`.
 
 `hq` writes a request file into `out/`, with the Step's commit as a bundle beside it.
 

@@ -13,6 +13,7 @@ HQ reads them and assembles, for each Step, a **context pack** for the agent.
 | **Factory package** | Everything below, plus HQ, both CLIs and the Web App, versioned together | npm; on the Pi and in the worker image | `jzf upgrade` installs a new version; it applies from the next Milestone |
 | **Company Protocol** | The roles, what each may do, and the separations between them | `protocols/company/` | "The Tester never sees the code"; "the Manager examines the Team lead's work" |
 | **Playbook** | Every Phase, Stage and Step: who does it, its inputs and outputs, its allowed outcomes. HQ reads it as a graph to know which Step comes next | `playbooks/default/` | After Refereeing ends `red-tester`, the graph says: Refereeing Fixes by the Tester |
+| **Skills** | How to do one kind of work well, in the Agent Skills format (`SKILL.md`). A context pack carries at most one per Step | The factory package, pinned copies | Code Writing gets the test-driven development skill |
 | **Golden path** | The one proven stack, with its **project template** (forked from blur-stack), conventions and Provider Notes | `golden-paths/next-hono/`, with its own version | Every product starts as Next.js + Hono + Drizzle + Better Auth on Vercel and Neon |
 
 > [!TIP]

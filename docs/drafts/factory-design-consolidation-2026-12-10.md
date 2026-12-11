@@ -50,6 +50,11 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | G7 | Glossary, ch. 16 (domain model C3) | Where an owner fix request goes once the next batch has started (reopen the released batch, join the running batch, or a one-Milestone fix batch) | The slice that builds Next Batch; it brings the choice to the owner |
 | G8 | Ch. 12, 16 (domain model C5) | A failed Release that runs again: a new Release run, or Rounds of one run. Affects the stuck rule and "one Release Report per batch" | Testing session, then slice 3 |
 | G9 | Ch. 17 (domain model C6) | The Run map has no rows for Steps above a Milestone (Discovery, Planning, Release) | The Run map slice |
+| G10 | Ch. 5, 6, 12 (domain model Round 2, B1) | What HQ learns at finish (tokens from the transcript, `step.started` held in HQ) cannot be in the Step's own commit, made in the container before HQ acts. Same question for `hq finding`, `hq default`, `hq friction`, `hq blocker` sent mid-Step | Slice 2 (event format) |
+| G11 | Ch. 4, 16, 17 (Round 2, C1) | How HQ learns the work tree (planned batches, Milestones and their order, Tasks) without reading the spec's meaning: a structured part of the map, declarations through `hq`, or only at start | Slice 2; the interface catalogue marks it open |
+| G12 | Ch. 11 (Round 2, C2) | Where the friction inbox lives: a work record in Git, HQ's database (30-day deletion), or both | Slice 2 |
+| G13 | Ch. 6 (Round 2, C3) | How a pane is bound to a role and a Step instance (at agent start, first come, or both) | Slice 2 |
+| G14 | Ch. 3 (Round 2, C4) | Where the Team lead's Context bank lives: committed on `m/<id>`, or only in the workspace | Slice 3 |
 
 ## The pilot (10 December 2026)
 
@@ -129,3 +134,13 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **Diagrams:** keep them one column on a phone (direction down); one key node; a nested zone's own direction is not honoured by the drawer, so a row of items goes in one node's label. `steps`, `layers` and `scenarios` are reserved words in D2: never use them as keys.
 - **Open design points** appear in the chapter where they matter, as a note box naming the gap number, never silently papered over.
 - **Each concept** gets: what it is, what it is not, the one it is confused with, and one Finish Line example.
+
+| # | From | What | How it goes in |
+|---|---|---|---|
+| I4 | The Manager, from the Pi setup session (after commit `38a9967` on `drafts/pi-setup`) | Raspberry Pi Imager 2.0 sets the keyboard layout from the capital city chosen; for Greece that is a Greek-only layout, so the console cannot type Latin letters and stops being the recovery path. Workaround used: set the console layout to `us` over SSH | A runbook fix, no design change: when chapter 20 and blueprint 7.1 step 2 are rewritten, they say keyboard layout `us` (Latin) whatever the time zone, with the reason |
+
+## Domain model Round 2 reviewed (11 December 2026)
+
+- The child's report: [02-contexts.md](factory-domain-model/02-contexts.md): eight bounded contexts and what crosses each border. This session's review: [02-review.md](factory-domain-model/02-review.md).
+- It becomes the spine of chapter 3, "How the components talk", and of the interface catalogue. Gaps G10 to G14 added.
+- Pilot fixes from it: 2.5.6's example Outcome (`green`, not the state `done`); 2.8 gets its Skills row.
