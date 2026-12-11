@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, Milestone 1 of batch v1-video-submissions (TASK-65), 2026-12-11
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

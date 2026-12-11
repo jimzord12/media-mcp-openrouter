@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Manager, from the Reviewer of Milestone Map Review Round 1, Decomposition of batch v1-video-submissions, 2026-12-11
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

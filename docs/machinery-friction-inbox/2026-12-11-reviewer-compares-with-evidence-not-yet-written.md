@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, from the Round 1 Reviewer's report, Milestone 1 of batch v1-deploy-fix (TASK-64), 2026-12-11
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 
 ## What happened
 

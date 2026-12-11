@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, Repair Milestone 4 of the second Pit Stop of batch v1-shared-service (TASK-53), 2026-12-10, from Form Check note R5-6
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk High. Skips: 0
 
 ## What happened
 

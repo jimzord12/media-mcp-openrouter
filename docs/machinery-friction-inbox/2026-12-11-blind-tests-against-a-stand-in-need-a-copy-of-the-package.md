@@ -3,6 +3,7 @@
 - **State:** Open
 - **Written by:** Team lead, Milestone 3 of batch v1-shared-service (TASK-25), 2026-12-11, from the Testers' reports of TASK-25.4, 25.5 and 25.7
 - **Seen again:** 2026-12-11, Tester of TASK-65.2 (Milestone 1 of batch v1-video-submissions, TASK-65), Blind Test Writing, in `2026-12-11-tester-had-no-way-to-run-blind-tests-against-a-stand-in.md`, closed as a duplicate of this one. The same stand-in: a copy of `shared/` in its scratch folder with `node_modules` linked to the worktree's, where a `pnpm exec` ran an install pass that rewrote the worktree's `node_modules/.modules.yaml` and `.pnpm/lock.yaml`. Two more things: for a moment it put a probe file in the worktree's `shared/` to import the project's packages, against "Throwaway files" in `docs/CONVENTIONS.md` (TASK-65.2's Implementer tried the same and auto mode refused it); and a copy of `shared/` alone cannot run a test that looks for the repository root above it
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Small, Risk Medium. Skips: 0
 
 ## What happened
 

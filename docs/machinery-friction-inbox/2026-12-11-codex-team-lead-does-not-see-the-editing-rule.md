@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, Repair Milestone 3 of the third Pit Stop of batch v1-shared-service (TASK-63), 2026-12-11, from the Form Check's R1-5 and the TASK-63.2 Implementer's report
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
 
 ## What happened
 

@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, Milestone 3 of batch v1-shared-service (TASK-25), 2026-12-10, from TASK-25.1's Tester report
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
 
 ## What happened
 
