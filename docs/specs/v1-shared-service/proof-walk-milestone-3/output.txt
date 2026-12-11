@@ -1,0 +1,160 @@
+Proof Walk, Milestone 3 (TASK-25, Live service). Synthetic data only; no OpenRouter, S3, Northflank or GitHub call.
+
+== L1: in production the service and the migration entry point always connect with full verification; only DATABASE_ALLOW_PLAINTEXT=true turns it off
+  did:  called the real loadConfig and loadMigrationConfig with NODE_ENV=production and a DATABASE_URL holding sslmode=disable and sslrootcert, then the real databasePoolOptions on each
+  saw:  the service's pool options: {"connectionString":"postgres://walk:<password>@db.example.test:5432/media?application_name=walk","ssl":{"rejectUnauthorized":true},"max":5,"connectionTimeoutMillis":5000,"idleTimeoutMillis":30000}
+  ok    the migration entry point gets the same options
+  ok    every ssl* parameter is removed, the rest of the URL is kept, and ssl is exactly { rejectUnauthorized: true }
+  saw:  with DATABASE_CA_CERT (given with \n escapes, as a one-line secret): ssl {"rejectUnauthorized":true,"ca":"<the CA, 549 characters>"}
+  ok    the CA is added, decoded to real newlines, beside rejectUnauthorized true, from both loaders
+  saw:  with DATABASE_ALLOW_PLAINTEXT=true: {"connectionString":"postgres://walk:<password>@db.example.test:5432/media?sslmode=disable&application_name=walk&sslrootcert=/x.pem","max":5,"connectionTimeoutMillis":5000,"idleTimeoutMillis":30000}
+  ok    only DATABASE_ALLOW_PLAINTEXT=true, or a NODE_ENV other than production, leaves the URL as written with no ssl option
+  saw:  DATABASE_ALLOW_PLAINTEXT=yes -> "Invalid configuration (DATABASE_ALLOW_PLAINTEXT: invalid_value)"
+  ok    any value other than true, false or empty is refused, naming the variable only
+  did:  ran the real `node src/db/migrate.ts --check` in production against a scratch database, through a proxy on 127.0.0.1 that speaks TLS with a certificate for 127.0.0.1 from a certificate authority made for this run
+  saw:  no DATABASE_CA_CERT, sslmode=disable in the URL -> exit 1, stdout "", stderr "connection check failed: tls_certificate\n"; the proxy saw ["tls"]
+  ok    the URL's sslmode=disable is ignored: it asks for TLS and refuses the unknown authority
+  saw:  no DATABASE_CA_CERT, sslmode=no-verify in the URL -> exit 1, stdout "", stderr "connection check failed: tls_certificate\n"; the proxy saw ["tls"]
+  ok    the URL's sslmode=no-verify is ignored: it asks for TLS and refuses the unknown authority
+  saw:  DATABASE_CA_CERT set to that authority, sslmode=disable in the URL -> exit 0, stdout "connected\n0 applied\n"
+  ok    with the CA it connects over TLS
+  saw:  the same authority's certificate for another host name -> exit 1, stderr "connection check failed: tls_certificate\n"
+  ok    the host name is verified too: full verification
+  saw:  DATABASE_ALLOW_PLAINTEXT=true through the same proxy -> exit 1; the proxy saw "plaintext"
+  ok    the opt-out alone sends plaintext (which this proxy refuses)
+  note: the service itself runs in production through this proxy with the CA in L3, L4 and L5: every app below has no DATABASE_ALLOW_PLAINTEXT
+  note: the Compose part (`pnpm run smoke:compose`, which sets the opt-outs) is the owner's run on the owner's machine, not this walk's
+  L1: GREEN
+
+== L2: every FROM that names an image is pinned by digest and no syntax line pulls a frontend by tag, enforced by the lint check
+  did:  read shared/Dockerfile
+  saw:  its FROM lines: ["FROM node:26-bookworm-slim@sha256:<64 hex> AS base","FROM base AS build","FROM base AS deps","FROM node:26-bookworm-slim@sha256:<64 hex> AS runtime"]; a syntax line: none
+  did:  ran the real `pnpm run lint` in shared/
+  saw:  exit 0, "Lint passed: 98 files, 112 rules, 5 planted violations reported."
+  ok    the lint check passes the real Dockerfile, whose image FROMs are pinned and whose stage FROMs name earlier stages
+  did:  copied shared/ without node_modules to a scratch folder and ran its real scripts/lint.mjs there, once per Dockerfile below; the installed node_modules is linked beside the copy, not in it, so the linter does not walk into it, and a stand-in pnpm on PATH only forwards `pnpm exec oxlint` to the installed oxlint, so pnpm never runs there
+  saw:  the real Dockerfile, unchanged -> exit 0, "Lint passed: 98 files, 112 rules, 5 planted violations reported."
+  ok    the copy itself passes, so a failure below is the Dockerfile's
+  saw:  the runtime FROM with its digest removed -> exit 1, "Lint failed with 1 problem(s):", ["Dockerfile:18 FROM names an image without an @sha256 digest"]
+  ok    the lint check fails, naming "Dockerfile:18 FROM names an image without an @sha256 digest"
+  saw:  a `# syntax=docker/dockerfile:1` line put back at the top -> exit 1, "Lint failed with 1 problem(s):", ["Dockerfile:1 a # syntax= directive pulls a frontend image by tag"]
+  ok    the lint check fails, naming "Dockerfile:1 a # syntax= directive pulls a frontend image by tag"
+  saw:  the base FROM naming its image through an ARG -> exit 1, "Lint failed with 1 problem(s):", ["Dockerfile:2 FROM names its image through a variable, which cannot be pinned"]
+  ok    the lint check fails, naming "Dockerfile:2 FROM names its image through a variable, which cannot be pinned"
+  note: building the image from the pinned digest is the Release workflow's `Build image` job after the merge, not this walk's
+  L2: GREEN
+
+== L3: public /readyz gives no reason
+  did:  asked GET /readyz of the real app: on the migrated database (A), on an empty one (D), and on D after its database proxy was closed
+  saw:  A: GET /readyz -> 200 {"status":"ready"}
+  ok    ready answers exactly {"status":"ready"}
+  saw:  D: GET /readyz -> 503 {"status":"not_ready"}; D's log: {"level":40,"msg":"not ready","reason":"migrations_pending"}
+  ok    pending migrations: 503 with no reason in the body; the reason is in the log
+  saw:  D, database unreachable: GET /readyz -> 503 {"status":"not_ready"}; D's log reason: "database_unreachable"
+  ok    an unreachable database gives the same body; the reason is in the log
+  L3: GREEN
+
+== L4: fixture mode with storage settings uses S3; production without them fails to start unless UPLOAD_STORAGE_ALLOW_MEMORY=true; get_service_info reports the store in use
+  did:  started the real shared/src/main.ts in production (fixture mode, verified TLS to the database) with no S3 settings and no UPLOAD_STORAGE_ALLOW_MEMORY
+  saw:  it exited with code 1 before listening; its error: "Invalid configuration (UPLOAD_STORAGE: required)"
+  ok    production refuses to start without storage settings
+  did:  called the real loadConfig in fixture mode with the five storage settings, and the real createUploadObjectStore on it
+  saw:  mediaProvider "fake", uploadStorage set: true, the store's kind "s3"
+  ok    fixture mode builds the S3 store when the storage settings are present
+  saw:  four apps started in production with verified TLS to the database: true
+  did:  called get_service_info through MCP (raw JSON-RPC over HTTP) on A (fixture mode, S3 settings) and on C (production, UPLOAD_STORAGE_ALLOW_MEMORY=true, no S3 settings)
+  saw:  A: {"name":"media-mcp-shared","version":"0.1.0","provider_mode":"fake","upload_storage":"s3"}
+  saw:  C: {"name":"media-mcp-shared","version":"0.1.0","provider_mode":"fake","upload_storage":"memory"}
+  ok    A reports upload_storage "s3" beside provider_mode "fake"
+  ok    with UPLOAD_STORAGE_ALLOW_MEMORY=true production starts, and reports "memory"
+  saw:  during that run the S3 stand-in received 1 PUT(s) into the bucket: [{"bytes":107,"type":"image/png","bucket":"<the bucket>"}]
+  ok    the smoke upload (107-byte PNG) was written to the S3 store, not to memory
+  L4: GREEN
+
+== L5: the smoke script prints only check names and results, masks every link, refuses a non-HTTPS origin outside its loopback allowance, and each of its eleven checks can fail
+  did:  ran the real `node shared/scripts/smoke-live.mjs` from the repository root against A, as release.yml runs it, with SMOKE_ALLOW_LOOPBACK_HTTP=1 (the tests' loopback allowance) and the smoke user's token
+  saw:  smoke: check 1 health-and-readiness: pass
+  saw:  smoke: check 2 mcp-refuses-bad-key: pass
+  saw:  smoke: check 3 admin-refuses-no-token: pass
+  saw:  smoke: check 4 admin-refuses-user-token: pass
+  saw:  smoke: check 5 mcp-tool-list: pass
+  saw:  smoke: check 6 service-info: pass
+  saw:  smoke: check 7 account: pass
+  saw:  smoke: check 8 openrouter-key-status: pass
+  saw:  smoke: check 9 upload: pass
+  saw:  smoke: check 10 persistence: pass
+  saw:  smoke: check 11 fixture-playback-range: pass
+  saw:  smoke: passed
+  saw:  exit 0; stderr ""; 4 ::add-mask:: lines, for the paths ["/settings/open","/uploads/open","/playback/fixture/smoke-persist-v1_0_<n>","/playback/fixture/smoke-run-<n>"]
+  ok    checks: full passes all eleven checks
+  ok    stdout holds only the result lines and the masked links (each on the origin); no token, secret, reply value or origin elsewhere
+  saw:  the next version, v1.0.1 with persist_from v1.0.0 -> exit 0, last line "smoke: passed"
+  ok    check 10 finds the job the earlier version submitted
+  saw:  checks: basic with no token -> exit 0, ["smoke: check 1 health-and-readiness: pass","smoke: check 2 mcp-refuses-bad-key: pass","smoke: check 3 admin-refuses-no-token: pass","smoke: passed"]
+  ok    basic runs checks 1 to 3 only, without a token
+  did:  ran it with an origin that is not HTTPS, against a loopback server that counts requests
+  saw:  loopback http without the allowance -> exit 2, stdout "smoke: refused: origin-not-https\n"
+  ok    loopback http without the allowance: refused with origin-not-https
+  saw:  http://localhost with the allowance -> exit 2, stdout "smoke: refused: origin-not-https\n"
+  ok    http://localhost with the allowance: refused with origin-not-https
+  saw:  plain http on another host with the allowance -> exit 2, stdout "smoke: refused: origin-not-https\n"
+  ok    plain http on another host with the allowance: refused with origin-not-https
+  ok    a refused run sends no request
+  did:  ran it once per check with that check broken: through a stub in front of B for checks 1 to 5, 8, 9 and 11, against C (memory storage) for 6, with another user's token for 7, and with a persist_from no run ever submitted for 10
+  saw:  check 1 broken (/readyz answering ready with a reason) -> exit 1, failing ["1 health-and-readiness"], stderr ["smoke-live: check 1 value"]
+  ok    check 1 fails, and only it
+  saw:  check 2 broken (/mcp accepting a missing or wrong key) -> exit 1, failing ["2 mcp-refuses-bad-key"], stderr ["smoke-live: check 2 status"]
+  ok    check 2 fails, and only it
+  saw:  check 3 broken (/admin/users answering without a token) -> exit 1, failing ["3 admin-refuses-no-token"], stderr ["smoke-live: check 3 status"]
+  ok    check 3 fails, and only it
+  saw:  check 4 broken (/admin/users answering the smoke user's token) -> exit 1, failing ["4 admin-refuses-user-token"], stderr ["smoke-live: check 4 status"]
+  ok    check 4 fails, and only it
+  saw:  check 5 broken (an extra tool in tools/list) -> exit 1, failing ["5 mcp-tool-list"], stderr ["smoke-live: check 5 value"]
+  ok    check 5 fails, and only it
+  saw:  check 6 broken (upload_storage "memory" (app C)) -> exit 1, failing ["6 service-info"], stderr ["smoke-live: check 6 value"]
+  ok    check 6 fails, and only it
+  saw:  check 7 broken (another user's account (label smoke-other)) -> exit 1, failing ["7 account"], stderr ["smoke-live: check 7 value"]
+  ok    check 7 fails, and only it
+  saw:  check 8 broken (no settings link) -> exit 1, failing ["8 openrouter-key-status"], stderr ["smoke-live: check 8 link"]
+  ok    check 8 fails, and only it
+  saw:  check 9 broken (an upload that inspect_upload does not see) -> exit 1, failing ["9 upload"], stderr ["smoke-live: check 9 reply"]
+  ok    check 9 fails, and only it
+  saw:  check 10 broken (no persistence job for persist_from) -> exit 1, failing ["10 persistence"], stderr ["smoke-live: check 10 reply"]
+  ok    check 10 fails, and only it
+  saw:  check 11 broken (a playback link that ignores ranges) -> exit 1, failing ["11 fixture-playback-range"], stderr ["smoke-live: check 11 status"]
+  ok    check 11 fails, and only it
+  L5: GREEN
+
+== L9: migrate.js --check connects with the production TLS options, reports the applied count, changes nothing, and prints no URL or server message on failure
+  note: the image runs `node dist/db/migrate.js --check`; this walk runs the same entry point from source, `node src/db/migrate.ts --check`, as dist is not built here
+  did:  ran it in production, with the CA, through the TLS proxy, on an empty scratch database
+  saw:  exit 0, stdout "connected\n0 applied\n", stderr ""; relations before 0, after 0; migrations table absent
+  ok    it prints "connected" and "0 applied", and nothing else
+  ok    the empty database is unchanged: no schema, no migrations table
+  did:  ran it on a scratch database with 5 of the 6 migrations applied
+  saw:  exit 0, stdout "connected\n5 applied\n"; relations 26 -> 26; recorded migrations 5 -> 5
+  ok    it reports the applied count
+  ok    it applies nothing: the relations and the recorded migrations are the same
+  did:  ran it with four broken settings; each URL holds a user, a password, a host, a port and a database name that must not be printed
+  saw:  a refused connection -> exit 1, stdout "", stderr "connection check failed: connection_refused\n"
+  ok    a refused connection: only the class connection_refused, no URL, credentials, host or server message
+  saw:  a database that does not exist -> exit 1, stdout "", stderr "connection check failed: database_not_found\n"
+  ok    a database that does not exist: only the class database_not_found, no URL, credentials, host or server message
+  saw:  a wrong password -> exit 1, stdout "", stderr "connection check failed: authentication_failed\n"
+  ok    a wrong password: only the class authentication_failed, no URL, credentials, host or server message
+  saw:  a certificate from an unknown authority -> exit 1, stdout "", stderr "connection check failed: tls_certificate\n"
+  ok    a certificate from an unknown authority: only the class tls_certificate, no URL, credentials, host or server message
+  L9: GREEN
+
+== L6, L7, L8, L10
+  note: not shown by this walk: the live smoke runs, the owner's phone check, the memory and spend readings, and the live connection check are Release's
+
+== Summary
+  L1: GREEN
+  L2: GREEN
+  L3: GREEN
+  L4: GREEN
+  L5: GREEN
+  L9: GREEN
+  L6, L7, L8, L10: Release only, not by this walk
+  All proofs green.

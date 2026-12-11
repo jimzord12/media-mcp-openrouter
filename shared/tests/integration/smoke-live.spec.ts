@@ -9,6 +9,7 @@ import {
   createUser,
   expectedResultLines,
   expectOutputRules,
+  marker,
   maskedValues,
   mcpMethod,
   resultLines,
@@ -350,6 +351,48 @@ describe('the live smoke script', () => {
     }
   });
 
+  describe('edges the token and the runner log depend on', () => {
+    it('never follows a redirect: requests carrying the token fail with status, and nothing reaches the target', async () => {
+      const elsewhere = await countingServer();
+      try {
+        service.serveStub((request, app) => {
+          const carriesToken =
+            request.headers.get('x-api-key') === token || request.headers.get('authorization') === `Bearer ${token}`;
+          if (!carriesToken) return app(request);
+          const location = `${elsewhere.origin}${new URL(request.url).pathname}`;
+          return new Response(null, { status: 307, headers: { location, 'x-smoke-marker': marker } });
+        });
+        const result = await run(env({ SMOKE_VERSION: 'v2.5.0' }));
+        const failing = [4, 5, 6, 7, 8, 9, 10, 11];
+        expect(resultLines(result)).toEqual(expectedResultLines('full', failing));
+        expect(stderrLines(result)).toEqual(failing.map((n) => `smoke-live: check ${n} status`));
+        expect(result.code).toBe(1);
+        expect(elsewhere.count()).toBe(0);
+      } finally {
+        await elsewhere.close();
+      }
+    });
+
+    it.each([
+      ['a line break', '\n::warning::smoke-injected'],
+      ['a space', ' smoke-injected'],
+    ])('a settings link holding %s is neither masked nor printed, and fails only check 8', async (_name, tail) => {
+      service.serveStub(async (request, app) => {
+        const { tool } = await mcpMethod(request);
+        const response = await app(request);
+        if (tool !== 'get_openrouter_key_status') return response;
+        return rewritePayload(response, (payload) => ({
+          ...payload,
+          settings_url: String(payload.settings_url) + tail,
+        }));
+      });
+      const result = await run(env({ SMOKE_VERSION: 'v2.6.0' }), ['smoke-injected']);
+      expectOnlyCheckFails(result, 8);
+      expect(stderrLines(result)).toEqual(['smoke-live: check 8 link']);
+      expect(maskedValues(result).some((link) => new URL(link).pathname === '/settings/open')).toBe(false);
+    });
+  });
+
   describe('refusals (C15)', () => {
     type Row = {
       input: string;
@@ -370,6 +413,11 @@ describe('the live smoke script', () => {
         word: 'origin-not-https',
         values: (_port, origin) => ({ SMOKE_ORIGIN: origin }),
         withoutAllowance: true,
+      },
+      {
+        input: 'loopback http with the allowance set to true instead of 1',
+        word: 'origin-not-https',
+        values: (_port, origin) => ({ SMOKE_ORIGIN: origin, SMOKE_ALLOW_LOOPBACK_HTTP: 'true' }),
       },
       {
         input: 'http localhost with the allowance',

@@ -1,4 +1,3 @@
-import { execFile } from 'node:child_process';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -6,45 +5,16 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectedMigrationCount, migrationsFolder } from '../../src/db/client.ts';
+import { type Env, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
 import { createTestDatabase } from './helpers.ts';
 
 // The migration entry point's `--check` mode (TASK-25.4): it connects as the service would, reads how many
 // migrations are applied, and changes nothing. Most cases start the entry point as a child process (a Run).
 
-const sharedFolder = path.resolve(import.meta.dirname, '../..');
 const adminUrl = process.env.TEST_DATABASE_URL as string;
 
 /** Loaded on use, so each test shows its own failure while the module does not exist. */
 const checkModule = () => import('../../src/db/check.ts');
-
-type Env = Record<string, string | undefined>;
-
-interface RunResult {
-  /** The exit code, or null when the child was killed (for example by the timeout). */
-  code: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-/** Starts `src/db/migrate.ts` with `env` only, not the parent's environment. */
-function run(variables: Env, args: readonly string[] = ['--check']): Promise<RunResult> {
-  const env: Record<string, string> = {};
-  const all: Env = { PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT, ...variables };
-  for (const [name, value] of Object.entries(all)) {
-    if (value !== undefined) env[name] = value;
-  }
-  return new Promise((resolve) => {
-    execFile(
-      process.execPath,
-      ['src/db/migrate.ts', ...args],
-      { cwd: sharedFolder, env, timeout: 20_000, encoding: 'utf8' },
-      (error, stdout, stderr) => {
-        const code = error === null ? 0 : typeof error.code === 'number' ? error.code : null;
-        resolve({ code, stdout, stderr });
-      },
-    );
-  });
-}
 
 /** The success env for a database URL: NODE_ENV=test, so the URL is used as it is. */
 const successEnv = (databaseUrl: string): Env => ({ NODE_ENV: 'test', DATABASE_URL: databaseUrl });
@@ -294,6 +264,21 @@ describe('migrate --check failures', () => {
     const { url, markers } = missing();
     const result = await run(successEnv(url));
     expectFailedRun(result, 'connection check failed: database_not_found\n', markers);
+  });
+
+  it('a wrong password writes only authentication_failed: not the password, the user or the server message', async () => {
+    const url = new URL(adminUrl);
+    url.password = 'mkpass_wrong_5e8a';
+    const markers = [
+      url.toString(),
+      'mkpass_wrong_5e8a',
+      decodeURIComponent(url.username),
+      'password authentication failed',
+      url.hostname,
+      url.port,
+    ].filter((marker) => marker.length > 0);
+    const result = await run(successEnv(url.toString()));
+    expectFailedRun(result, 'connection check failed: authentication_failed\n', markers);
   });
 
   it('C3(c): an invalid DATABASE_URL writes only config_invalid', async () => {

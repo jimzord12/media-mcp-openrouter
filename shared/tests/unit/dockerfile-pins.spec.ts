@@ -202,6 +202,10 @@ describe('C6: what passes', () => {
     expect(found(text)).toEqual([[6, 'unpinned-image']]);
   });
 
+  it('(a) passes a stage whose AS name has capitals, named again in another case', () => {
+    expect(found(`FROM ${pinned} AS Base\nFROM base\nFROM BASE\n${tail}`)).toEqual([[4, 'unpinned-image']]);
+  });
+
   it('(a) counts a stage named on an earlier FROM that was itself refused', () => {
     expect(found('FROM node AS base\nFROM base\n')).toEqual([[1, 'unpinned-image']]);
   });
