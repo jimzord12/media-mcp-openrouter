@@ -1,0 +1,16 @@
+# A Team lead edited a record with a Python string replace instead of the Edit tool
+
+- **State:** Open
+- **Written by:** Team lead, Repair Milestone 1 of the third Pit Stop of batch v1-shared-service (TASK-61), 2026-12-11
+
+## What happened
+
+Recording TASK-57's new-side rulings, the Team lead appended rows to `docs/specs/v1-shared-service/repair-3/rulings-milestone-1.md` with a shell heredoc, then moved one line with a short Python script that read the file, replaced a string and wrote it back. `CLAUDE.md` ("Editing") says to change files with the Edit and Write tools. The script put the old-side verdict line below the new rows and left a blank line inside the table, which broke it. The Team lead saw it in the output and rewrote the file whole with the Write tool before committing.
+
+## What it cost
+
+One broken table, caught before the commit, and a rewrite. It is the fifth break of the same rule in this batch (decisions 51, 70 and 81, TASK-25.2), this time by the Team lead itself, in a record rather than in source.
+
+## What would have prevented it
+
+Not known. The rule was known and broken under the pull of a quick fix in a Bash call already open. It bears on TASK-49, which this Repair takes next: a sanctioned, checked way of moving text may take away some of that pull, and a guard on the tool would hold without relying on the agent.
