@@ -40,9 +40,14 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | # | Where | What | For |
 |---|---|---|---|
 | G1 | Ch. 6 request table, ch. 8, ch. 16 | `hq secret check` is listed as used by Setup Verify, but Setup Verify is HQ's own machine Step started by `jzf setup verify`, so no agent sends that request there. Only the Pre-launch Check uses it | Slice 2 (command names) |
-| G2 | Ch. 5, 6, 8, 12 | The kind and the committer of some records are not stated: `setup.verified`, Brief Approval ("an owner touch and a work record"). Work records are committed by agents through `hq`; the Git keeper commits only Records, pins and the Release Report. Who commits these two, and on which branch? | Slice 2 (event format) |
+| G2 | Ch. 5, 6, 8, 12 | The kind and the committer of some records are not stated: `setup.verified`, Brief Approval ("an owner touch and a work record"). Widened by the domain model (B5, B7): who records `step.finished` for machine Steps and owner Steps, given the tick "each finished Step is one commit and push". Work records are committed by agents through `hq`; the Git keeper commits only Records, pins and the Release Report. Who commits these two, and on which branch? | Slice 2 (event format) |
 | G3 | Ch. 16 Release Candidate | "HQ runs `hq ci run`": `hq` is the agents' CLI; a machine Step is HQ acting itself. Wording only | Interface catalogue wording |
 | G4 | Glossary "Workspace, Tab, Pane"; D4 | Inside containers the layout names Tabs and Panes only; whether each container's Herdr has one Workspace is not said | Slice 3a |
+| G5 | Glossary, ch. 12 (domain model B6) | A Step instance's identity lists its attempt number, but the state diagram keeps one instance across attempts. The book will say: identity = Step, work item, Round; attempt = a counter. To confirm | Testing session |
+| G6 | Ch. 12 ladder (domain model C2) | What a ladder retry reruns: the Refereeing loop, the whole Build of the Task, or a Step the deciding role names | Testing session, then slice 3 |
+| G7 | Glossary, ch. 16 (domain model C3) | Where an owner fix request goes once the next batch has started (reopen the released batch, join the running batch, or a one-Milestone fix batch) | The slice that builds Next Batch; it brings the choice to the owner |
+| G8 | Ch. 12, 16 (domain model C5) | A failed Release that runs again: a new Release run, or Rounds of one run. Affects the stuck rule and "one Release Report per batch" | Testing session, then slice 3 |
+| G9 | Ch. 17 (domain model C6) | The Run map has no rows for Steps above a Milestone (Discovery, Planning, Release) | The Run map slice |
 
 ## The pilot (10 December 2026)
 
@@ -101,3 +106,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | # | From | What | How it goes in |
 |---|---|---|---|
 | I1 | The Manager, from the Pi setup session (record `docs/drafts/pi-setup-2026-12-11.md` on `drafts/pi-setup`, 11 December 2026) | The owner wants home Wi-Fi as a fallback to wired Ethernet (the Pi 5 has it built in). The home Wi-Fi password then sits on the card. | The owner's own choice, so no decision needed. When chapter 20 is rewritten (the two worlds), "The machine" says "wired Ethernet, home Wi-Fi as fallback", and the list of what to change when a card is lost adds "change the home Wi-Fi password". Same for blueprint 7.1 step 2 |
+
+## Domain model Round 1 reviewed (11 December 2026)
+
+- The child's report: [01-work-and-flow-language.md](factory-domain-model/01-work-and-flow-language.md), 39 concepts, 24 findings. This session's review: [01-review.md](factory-domain-model/01-review.md).
+- Most findings are wording, fixed in chapter 1 and the glossary. Real gaps join the list as G5 to G9; G2 is widened.
+- One owner decision to come: "entity" becomes "component" for the things that run, freeing "entity" for DDD's meaning.
