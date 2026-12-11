@@ -1,9 +1,10 @@
 ---
 id: TASK-25.6
 title: Public /readyz answers without a reason
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:57Z'
+updated_date: '2026-12-11T00:01:05Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -24,3 +25,9 @@ Way: Contract First. Way Signals: 1 yes (a public HTTP body, read by Northflank'
 - [ ] #2 The reason still reaches the log. Proof: the same spec, captured log
 - [ ] #3 Ready answers 200 with exactly {status: ready}. Proof: the same spec
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit c7451dee6c44744e8b5b241243f13238be1ced65, 2026-12-11T00:01Z (UTC).
+<!-- SECTION:NOTES:END -->
