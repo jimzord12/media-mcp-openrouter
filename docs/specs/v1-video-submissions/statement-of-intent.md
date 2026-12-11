@@ -6,10 +6,21 @@ How each line is marked:
 
 - *(V1 spec, Decision N)*: decided by the owner in the V1 specification, an Owner-approved Spec. Not asked again.
 - *(owner, v1-shared-service, date)*: the owner's own answer in the Planning of v1-shared-service, given for DRAFT-7 before it left that batch, and recorded there as standing for the batch that takes it.
-- *(Manager, experiment)*: decided by the Manager on the owner's behalf (experiment), under [decision 4](manager-decisions.md) of this batch.
+- *(Manager, experiment)* and *(Qn)*: decided by the Manager on the owner's behalf (experiment), under [decision 4](manager-decisions.md) of this batch; Qn is the Manager's answer to that question, below.
 - *(DRAFT-15)*: the Bug Report's expected behaviour, from its own text and the runbook. A Bug Report is not interviewed.
 
-**Status: draft.** Questions Q1 to Q4 below went to the Manager on 11 December 2026. Each line that depends on one says so. Intent Confirmation and Product Option Choice follow the answers.
+**Intent Confirmation: yes, decided by the Manager on the owner's behalf (experiment),** on 11 December 2026, on the draft as written at `229b548` with the answers below ([decision 9](manager-decisions.md)).
+
+## The Manager's answers to the Intent Interview
+
+Questions Q1 to Q4 went to the Manager on 11 December 2026. Each answer is **decided by the Manager on the owner's behalf (experiment)**, and is the one the Product Analyst recommended. The lines above that cite a question rest on its answer.
+
+| Question | Answer | Decision log |
+|---|---|---|
+| Q1. Which tools go live | A: `generate_video` and `list_video_models` both live | [5](manager-decisions.md) |
+| Q2. Fixture mode and the fixture completer | The live service stays in fixture mode (`MEDIA_PROVIDER=fake`), with the owner's fixture completer (a fake job finishes 5 seconds after acceptance) | [6](manager-decisions.md) |
+| Q3. The audio warning | `generate_video` warns that a silent result is not guaranteed when no audio is asked of a model that may add it | [7](manager-decisions.md) |
+| Q4. Production default video models | None in this batch: fixture defaults; chosen with DRAFT-8 | [8](manager-decisions.md) |
 
 ## Statement of Intent
 
@@ -51,7 +62,12 @@ Only one product point is open that no Owner-approved Spec settles: which tools 
 
 ## Product Option Choice
 
-Pending: Q1.
+**A, Generate and browse, decided by the Manager on the owner's behalf (experiment),** on 11 December 2026 ([decision 5](manager-decisions.md)). Both `generate_video` and `list_video_models` go live in this batch. It is the option the owner picked for DRAFT-7 on 6 December 2026.
+
+Rejected, with the reasons:
+
+- **B. Generate only:** the owner could not see which models, lengths and resolutions exist without first asking for a video, and the tool it saves is small.
+- **C. Generate behind a switch:** it breaks the success line of a fake request accepted from the phone, and its reason (a live job that never finishes) is gone with the fixture completer (Q2).
 
 ## Notes for the Solutions Architect
 
