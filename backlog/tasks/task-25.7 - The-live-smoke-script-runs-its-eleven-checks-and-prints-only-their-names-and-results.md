@@ -3,10 +3,10 @@ id: TASK-25.7
 title: >-
   The live smoke script runs its eleven checks and prints only their names and
   results
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:57Z'
-updated_date: '2026-12-11T00:14:04Z'
+updated_date: '2026-12-11T00:29:27Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -23,11 +23,11 @@ Way: Contract First. Way Signals: 1 yes (release.yml's smoke step and the deploy
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Run as S6 invokes it (no argument, the six env names, SMOKE_ALLOW_LOOPBACK_HTTP=1 only in the test) against the app started in the test process with an injected s3 double: full prints the eleven C26 check lines then smoke: passed and exits 0; basic runs checks 1 to 3. Proof: shared/tests/integration/smoke-live.spec.ts
-- [ ] #2 Each of the eleven broken cases of L5 fails exactly its check: that line says fail, every other check passes, smoke: failed, exit 1. Proof: the same spec
-- [ ] #3 An origin that is not HTTPS (outside the loopback allowance), an empty origin, a bad version or run ID, or full with no token: exit 2, smoke: refused: <word>, no request made. Proof: the same spec
-- [ ] #4 Every link it receives is masked with ::add-mask:: before anything else about it is printed, and stdout and stderr never hold the origin, the token, a link or a reply body. Proof: the same spec, marker strings
-- [ ] #5 It imports only node: built-ins and uses no API newer than Node 20. Proof: the same spec reads the file
+- [x] #1 Run as S6 invokes it (no argument, the six env names, SMOKE_ALLOW_LOOPBACK_HTTP=1 only in the test) against the app started in the test process with an injected s3 double: full prints the eleven C26 check lines then smoke: passed and exits 0; basic runs checks 1 to 3. Proof: shared/tests/integration/smoke-live.spec.ts
+- [x] #2 Each of the eleven broken cases of L5 fails exactly its check: that line says fail, every other check passes, smoke: failed, exit 1. Proof: the same spec
+- [x] #3 An origin that is not HTTPS (outside the loopback allowance), an empty origin, a bad version or run ID, or full with no token: exit 2, smoke: refused: <word>, no request made. Proof: the same spec
+- [x] #4 Every link it receives is masked with ::add-mask:: before anything else about it is printed, and stdout and stderr never hold the origin, the token, a link or a reply body. Proof: the same spec, marker strings
+- [x] #5 It imports only node: built-ins and uses no API newer than Node 20. Proof: the same spec reads the file
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -234,4 +234,6 @@ When the stub rewrites a tool payload (cases 5, 6 if so chosen, 8) it changes bo
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit f4c4657933f3c70a97b3add9c77b9f696d103ede, 2026-12-11T00:05Z (UTC).
+
+Referee Rounds: 1 (green, joined at 12dbef9; integration twice, no scratch database left). Tests shown failing at f4c4657: all 34 (no script); against a stand-in, 6 planted faults each caught. Run on Node 22.23.5 by the Team lead: the script loads and refuses (origin-not-https, exit 2); the no-newer-than-Node-20 rule is otherwise shown by C16's text scan.
 <!-- SECTION:NOTES:END -->
