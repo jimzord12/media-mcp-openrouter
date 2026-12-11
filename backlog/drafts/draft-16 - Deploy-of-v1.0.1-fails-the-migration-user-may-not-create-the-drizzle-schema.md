@@ -4,8 +4,10 @@ title: 'Deploy of v1.0.1 fails: the migration user may not create the drizzle sc
 status: Draft
 assignee: []
 created_date: '2026-12-11T18:56:23Z'
+updated_date: '2026-12-11T18:58:46Z'
 labels:
   - work-request
+  - batch:v1-video-submissions
 dependencies: []
 ---
 
