@@ -60,7 +60,7 @@ gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatch
 
 ## The owner's steps in this Release
 
-1. **Deploy Decision:** the yes, if the Manager judges the deploy dangerous ([the checklist's table](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit)).
+1. **Deploy Decision:** none. The deploy is dangerous by [the checklist's table](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit), but for this batch the owner delegated the Deploy Decision to the Manager, as an experiment.
 2. **Version Tagging:** pushing `v1.0.1` on the tagged commit from the owner's machine. A cloud session cannot push a tag.
 3. **Batch Branch Merge:** merging `batch/v1-deploy-fix` into `main` by hand, with "Create a merge commit", after the yes and the tag.
 4. **Smoke Proof Walk Run** (D-1), after run 1: create the owner's user and the smoke user (label `smoke`), enter `SMOKE_MCP_TOKEN`, run the phone check (L7). The spend reading (L8) is the Release Engineer's, with the cloud environment's Northflank token.
