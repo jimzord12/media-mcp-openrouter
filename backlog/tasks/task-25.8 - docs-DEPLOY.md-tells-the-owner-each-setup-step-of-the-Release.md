@@ -1,10 +1,10 @@
 ---
 id: TASK-25.8
 title: docs/DEPLOY.md tells the owner each setup step of the Release
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:57Z'
-updated_date: '2026-12-11T00:29:41Z'
+updated_date: '2026-12-11T00:36:37Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -21,14 +21,16 @@ Way: Build then Test. Way Signals: 1 no (it adds no interface; it copies names o
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 It holds each row of spec 4.2's runbook table, in Release order, with who does it. Proof: the Review reads it against the spec
-- [ ] #2 It names the Environment's secrets, RELEASE_ACTORS, the dispatch inputs and rollback's verification command exactly as release.yml and the deploy script do. Proof: tests/deploy-runbook.test.mjs reads both files
-- [ ] #3 It forbids DATABASE_ALLOW_PLAINTEXT and UPLOAD_STORAGE_ALLOW_MEMORY on Northflank, and names the connection check command and its expected output. Proof: the same test
-- [ ] #4 It holds no identifier, address, digest or secret. Proof: the same test (no URL host but documentation placeholders, no sha256 value, no token-shaped string)
+- [x] #1 It holds each row of spec 4.2's runbook table, in Release order, with who does it. Proof: the Review reads it against the spec
+- [x] #2 It names the Environment's secrets, RELEASE_ACTORS, the dispatch inputs and rollback's verification command exactly as release.yml and the deploy script do. Proof: tests/deploy-runbook.test.mjs reads both files
+- [x] #3 It forbids DATABASE_ALLOW_PLAINTEXT and UPLOAD_STORAGE_ALLOW_MEMORY on Northflank, and names the connection check command and its expected output. Proof: the same test
+- [x] #4 It holds no identifier, address, digest or secret. Proof: the same test (no URL host but documentation placeholders, no sha256 value, no token-shaped string)
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit b3d395061827a973927de111c9ef724cf63855ba, 2026-12-11T00:29Z (UTC).
+
+Build then Test, no Referee. Test: tests/deploy-runbook.test.mjs, 15 tests, 8 of them broken copies of the runbook showing each check fails. The Team lead read the whole runbook for identifiers: placeholders only. Criterion 1 is also the Review's.
 <!-- SECTION:NOTES:END -->
