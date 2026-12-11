@@ -16,6 +16,7 @@ export default defineConfig({
   build: { format: 'file', assets: 'assets' },
   integrations: [
     starlight({
+      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 },
       title: 'The JZ Factory Book',
       pagefind: false,
       head: [

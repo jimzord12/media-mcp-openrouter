@@ -27,9 +27,10 @@ function convert(md, rel) {
   let inAlert = false;
   for (const line of lines) {
     const m = line.match(/^> \[!(\w+)\]\s*$/);
+    if (m && m[1] === 'EXAMPLE') { out.push('<div class="jz-example">', ''); inAlert = 'example'; continue; }
     if (m) { out.push(`:::${kinds[m[1]] || 'note'}`); inAlert = true; continue; }
     if (inAlert && line.startsWith('>')) { out.push(line.replace(/^> ?/, '')); continue; }
-    if (inAlert) { out.push(':::'); inAlert = false; }
+    if (inAlert) { out.push(inAlert === 'example' ? '\n</div>' : ':::'); inAlert = false; }
     const q = line.match(/^\{\{#quiz (.+)\}\}$/);
     if (q) { out.push(`<div class="jz-quiz" data-src="${up}quiz/${chapter}.json"></div>`); continue; }
     const d = line.match(/^!\[([^\]]*)\]\(diagrams\/([\w-]+)\.svg\)$/);
@@ -43,7 +44,7 @@ function convert(md, rel) {
     }
     out.push(line);
   }
-  if (inAlert) out.push(':::');
+  if (inAlert) out.push(inAlert === 'example' ? '\n</div>' : ':::');
   const body = out.join('\n').replace(/\]\(((?:\.\.\/|\.\/)*[\w/-]+)\.md(#[\w-]+)?\)/g, (_, p, h) => `](${p}.html${h || ''})`);
   return `---\ntitle: ${JSON.stringify(title)}\n---\n${body}`;
 }

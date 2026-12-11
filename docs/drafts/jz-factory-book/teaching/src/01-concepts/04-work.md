@@ -8,14 +8,14 @@ So the work is cut into smaller and smaller pieces, each with its own name, its 
 
 ![The work tree](diagrams/c-work.svg)
 
-Four levels, from big to small:
+Four levels, from big to small. The examples are from **Finish Line**, the small app the book follows ([1.2](02-factory.md)).
 
-| Level | One sentence | Lives in Git as | Owned by |
-|---|---|---|---|
-| **Project** | One product, from `jzf init` to finished | The product's repository, with `.factory/project.yaml` | The owner |
-| **Release Batch** | The part of the spec taken live together | A branch, `batch/<name>` | One Manager |
-| **Milestone** | A slice of a batch, built and merged as one | A branch, `m/<id>`, and one pull request | One Team lead |
-| **Task** | A piece of a Milestone small enough to build and prove on its own | No branch: built on the Milestone's branch | Its Engineers |
+| Level | One sentence | Example | Lives in Git as | Owned by |
+|---|---|---|---|---|
+| **Project** | One product, from `jzf init` to finished | Finish Line (`finish-line`) | The product's repository, with `.factory/project.yaml` | The owner |
+| **Release Batch** | The part of the spec taken live together | `skeleton`, Finish Line's first batch | A branch, `batch/<name>` | One Manager |
+| **Milestone** | A slice of a batch, built and merged as one | M2, "list the user's repositories" | A branch, `m/<id>`, and one pull request | One Team lead |
+| **Task** | A piece of a Milestone small enough to build and prove on its own | Task 3, "newest first" | No branch: built on the Milestone's branch | Its Engineers ([1.3](03-three-kinds.md)) |
 
 Each item has a name that lasts: `finish-line`, `batch/skeleton`, `m/2`, Task 3.
 
@@ -23,11 +23,18 @@ That is what makes them ***things***: you can point at them, and they stay thems
 
 ## 1.4.1 Project
 
-**What it is.** One product the factory builds: the root of the work tree.
+> [!EXAMPLE]
+> `finish-line`. Its repository holds `.factory/project.yaml`, with its golden path (the fixed set of tools every app is built with) and the owner's answers at `jzf init`.
 
-**What it is not.** The repository. The Project *has* a repository.
+### What it is
 
-**Example.** `finish-line`, with `.factory/project.yaml` holding its golden path and the owner's answers at init.
+One product the factory builds: the root of the work tree.
+
+### What it is not
+
+The repository. The Project *has* a repository.
+
+### Good to know
 
 - The Pi runs **one active Project at a time** (D51).
 - A Project has **one Product Brief** (the one page the owner approves) and **one Approved Spec** (the full plan, which the owner never needs to read).
@@ -35,34 +42,58 @@ That is what makes them ***things***: you can point at them, and they stay thems
 
 ## 1.4.2 Release Batch
 
-**What it is.** The part of the Approved Spec taken to a live version together.
+> [!EXAMPLE]
+> Planning cuts Finish Line's spec into two batches:
+>
+> - `skeleton`: sign in with GitHub, list repositories, deployed. Its branch is `batch/skeleton`.
+> - The rest of the app, in a second batch.
 
-**What it is not.** The Release. The **batch** is the work; the **Release** is the Phase that takes it live.
+### What it is
 
-**Example.** Planning cuts Finish Line's spec into two batches: `skeleton` (sign in with GitHub, list repositories, deployed) and the rest.
+The part of the Approved Spec taken to a live version together.
 
-- The first batch is always the **walking skeleton** (D56): the thinnest version that deploys end to end. It is released and built on, not thrown away.
-- Each batch has **one Manager**, the role that decides for it.
+### What it is not
+
+The Release. The **batch** is the work; the **Release** is the Phase that takes it live ([1.5](05-flow.md)).
+
+### Good to know
+
+- The first batch is always the **walking skeleton** (D56): the thinnest version of the app that still works and deploys from end to end. Ugly is fine. It is released and built on, not thrown away.
+- Each batch has **one Manager** ([1.3](03-three-kinds.md)), the role that decides for it.
 - A **fix Milestone** is an ordinary Milestone the Manager opens in a batch when its Release fails, or when the owner says **Something's wrong** after a release.
 
 ## 1.4.3 Milestone
 
-**What it is.** A slice of a Release Batch with one branch, one pull request into the batch's branch, one Team lead and one work container.
+> [!EXAMPLE]
+> M2 of the `skeleton` batch: list the user's repositories. Its branch is `m/2`; it is merged into `batch/skeleton` when done.
 
-**What it is not.** Delivery. Delivery is the Phase that builds a Milestone; it runs once per Milestone.
+### What it is
 
-**Example.** M2 of `skeleton`: list the user's repositories. Branch `m/2`, merged into `batch/skeleton` when done.
+A slice of a Release Batch with one branch, one pull request into the batch's branch, one Team lead and one work container.
+
+### What it is not
+
+Delivery. Delivery is the Phase that builds a Milestone ([1.5](05-flow.md)); it runs once per Milestone.
+
+### Good to know
 
 - Version 1 builds **one Milestone at a time**.
 - The **Milestone Map** is Planning's list of Milestones, in order, each with the parts of the spec it delivers.
 
 ## 1.4.4 Task
 
-**What it is.** A piece of a Milestone small enough to be built and proven on its own.
+> [!EXAMPLE]
+> M2's Task 3: "list the user's repositories, newest first".
 
-**What it is not.** One agent's job. Three Engineer roles take part in every Task, one after another (an Implementer, a Tester, a Referee), the Contract First way.
+### What it is
 
-**Example.** M2's Task 3: "list the user's repositories, newest first".
+A piece of a Milestone small enough to be built and proven on its own.
+
+### What it is not
+
+One agent's job. Three Engineer roles take part in every Task, one after another (an Implementer, a Tester, a Referee), the Contract First way.
+
+### Good to know
 
 - Tasks have **no branch** of their own: they are built one after another, on the Milestone's branch (D40).
 - **Contract First** is version 1's one **Task Way** (how a Task is built): first a contract, then tests written without seeing the code, then the code, then a Referee joins them.
