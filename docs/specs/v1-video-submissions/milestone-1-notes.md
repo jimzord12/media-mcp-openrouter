@@ -48,6 +48,7 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 - **M8** is live Release evidence: the Pre-launch connection check (three lines), the deploy's `migration run: SUCCESS` with smoke checks 1 to 3, then the first full smoke run's checks 6 to 11.
 - **The smoke user's key sentence and the phone check's three new steps** in `docs/DEPLOY.md` are Milestone 3's.
+- **The `migration failed` line still logs the error object,** so a refused password's server message names the connecting user, now possibly the admin user. As today for `DATABASE_URL`: a user name is no secret and the password never reaches the log (the Manager's answer of 11 December 2026).
 - **Building the image and the Compose smoke test:** a cloud session can do neither. The image is checked by the `Build image` job once the Milestone is merged into the Batch Branch.
 - **Pointing the job `media-mcp-migrate` at a new image:** out of scope (spec section 8).
 
