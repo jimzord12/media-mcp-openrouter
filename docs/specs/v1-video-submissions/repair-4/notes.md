@@ -4,7 +4,7 @@
 
 - A scenario for TASK-68, TASK-73 and TASK-77: [plan.md](plan.md) gives each one's reason. They are Proven by Observation.
 - Pulling the PostgreSQL image in the cloud environment's setup script (TASK-68): the order asks for the mirror to be named, and a pull at every machine build costs each session that runs no integration test.
-- Adding the documentation hosts to the environment's allowed hosts (TASK-73): the Manager settled that the change says to ask the Manager.
+- Adding the documentation hosts to the environment's allowed hosts (TASK-73): the Manager settled that the change names the web-scraping connector, and the Manager for a session without it.
 
 ## Traps
 

@@ -24,7 +24,7 @@ Why this grouping and order:
 - **No Milestone is a large change.** Each changes existing Machinery files. The Repair Form Check Pass Limit, 5, holds for each, as the brief says.
 - **No order changes `CLAUDE.md`, `AGENTS.md` or a skill,** so no old-side run has to go before a change is committed in this checkout. The old-side runs still go early, once their Milestone's branch is cut.
 - **The Editing rule of `CLAUDE.md` is not touched:** TASK-72 owns it.
-- **TASK-73 says to ask the Manager,** as the brief settles. This session lists the Supadata tools as deferred tools; it has not called them, and the change does not rely on them.
+- **TASK-73 names the connector first, then the Manager.** The brief settled "ask the Manager", because child sessions were thought to lack the web-scraping connector. This session lists the Supadata tools, so the Manager corrected it in Task Examination: a session that lists the connector reads the blocked page through it and records the URL and the quote, and a session without it asks the Manager.
 - **TASK-77 names the reference in this project's files,** not in the Factory Core: the path is this project's.
 
 ## How each order is proven
@@ -34,7 +34,7 @@ Each scenario is in [scenarios/](scenarios/), one file per order. A run never re
 | Order | Proof | Reason |
 |---|---|---|
 | TASK-68 | Proven by Observation; the mechanics line by reading, and one real pull of the mirror in this session | The failure is Docker Hub's rate limit refusing a pull in a cloud session, and the fix is a registry that serves the image on that day. No run here can make Docker Hub refuse, and whether the mirror serves is a fact about the registry, not about what an agent does. The next Milestone with integration tests shows it |
-| TASK-73 | Proven by Observation; the mechanics line by reading | The behaviour takes two sessions: an agent that asks, and the Manager that reads the page through its connector and answers with a quote. One agent's run cannot show the second half, and a refusal by the session's network cannot be made on demand |
+| TASK-73 | Proven by Observation; the mechanics line by reading | A refusal by the session's network cannot be staged in a side: a run here reads no page at all, and the connector is a tool of the session, not of the side's instructions. For a session without the connector the behaviour also takes two sessions: the agent that asks, and the Manager that reads the page and answers with a quote. One real read of a blocked page in this session is recorded with the evidence |
 | TASK-77 | Proven by Observation; the profile line by reading | The failure took two agents' runs on a finished Milestone: a Team lead's brief that pointed at a walk with no such showing, and an Edge-case Tester that then designed it. Its cost was design time, not a wrong act, and the walks are records that a side does not hold. The next Milestone's Harden shows it |
 | TASK-69 | [Scenario](scenarios/TASK-69.md) | One Tester's run writing where its stand-in goes and how it runs the blind tests against it |
 | TASK-75 | [Scenario](scenarios/TASK-75.md) | One Team lead's run writing where it keeps its own working files |
