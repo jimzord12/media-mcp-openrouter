@@ -1,0 +1,17 @@
+direction: down
+agents: "📦 Agents in containers\nhq" { class: untrusted }
+owner: "The owner" { class: owner }
+hq: "Factory HQ" { class: key }
+out: "HQ's own roads out" {
+  class: zone
+  direction: down
+  herdr: "Herdr · docker exec" { class: node }
+  keeper: "Git keeper · drop folder" { class: trusted }
+  ext: "GitHub · Vercel · Doppler · Pushover" { class: external }
+}
+agents -> hq: "📮 the mailbox\nknown by folder"
+owner -> hq: "🔌 host socket (jzf)\nknown by Linux user"
+owner -> hq: "🌐 Web App API\nTailscale identity + Origin"
+hq -> out.herdr
+hq -> out.keeper
+hq -> out.ext

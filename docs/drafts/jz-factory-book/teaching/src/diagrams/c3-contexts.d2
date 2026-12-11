@@ -1,0 +1,24 @@
+direction: down
+desk: "🙋 Owner's desk" { class: owner }
+core: "Core" {
+  class: zone
+  direction: down
+  run: "🏃 The Run" { class: key }
+  prod: "📝 Product definition" { class: node }
+}
+sup: "Supporting" {
+  class: zone
+  direction: down
+  rt: "🖥️ Runtime" { class: node }
+  cust: "🔐 Code custody" { class: trusted }
+  kh: "📚 Know-how" { class: file }
+}
+ext: "☁️ Outside services" { class: external }
+ship: "🏗️ Shipyard" { class: zone }
+desk -> core.run: "answers, pause"
+core.prod -> core.run: "approval, spec, map"
+core.run -> sup.rt: "start, wait"
+core.run -> sup.cust: "finish bundle, merge"
+sup.kh -> core.run: "graph, pack, pins"
+sup.cust -> ext: "push, CI"
+core.run -> ship: "friction issues" { style.stroke-dash: 4 }

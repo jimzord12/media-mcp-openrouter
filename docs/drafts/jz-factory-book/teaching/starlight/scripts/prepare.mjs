@@ -76,6 +76,7 @@ const parts = [
   ['THE FACTORY IN ONE PICTURE (the book\'s primer)', primer],
   ['CHAPTER 1 SUMMARY: THE CONCEPTS', fs.readFileSync(path.join(SRC, '01-concepts/10-summary.md'), 'utf8')],
   ['CHAPTER 2 SUMMARY: THE COMPONENTS', fs.readFileSync(path.join(SRC, '02-components/10-summary.md'), 'utf8')],
+  ['CHAPTER 3 SUMMARY: HOW THE COMPONENTS TALK', fs.readFileSync(path.join(SRC, '03-talk/11-summary.md'), 'utf8')],
   ...fs.readdirSync(path.join(SRC, 'catalogue')).sort().map((f) => [`COMPONENT CARD: ${f.replace('.md', '')}`, fs.readFileSync(path.join(SRC, 'catalogue', f), 'utf8')]),
   ['GLOSSARY (every term, defined once)', fs.readFileSync(path.join(BOOK, 'glossary.md'), 'utf8')],
 ];

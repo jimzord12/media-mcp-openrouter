@@ -1,0 +1,137 @@
+# Quiz for chapter 3, "How the components talk".
+
+[[questions]]
+id = "talk-01-door"
+type = "MultipleChoice"
+prompt.prompt = "How does HQ know **which container** sent a request?"
+prompt.distractors = [
+  "From the role name written inside the request",
+  "From the container's IP address on the network",
+  "From a token the container includes in the request",
+]
+answer.answer = "From which mailbox folder the request is in"
+context = "No network path from a container to HQ exists. HQ knows the caller by the folder, never by what the request says (3.2)."
+
+[[questions]]
+id = "talk-02-owner-door"
+type = "MultipleChoice"
+prompt.prompt = "The owner runs `jzf pause` on the Pi. Which door does it use?"
+prompt.distractors = ["The mailbox", "The Web App's API", "The Git keeper's drop folder"]
+answer.answer = "The host socket, checked by the Linux user"
+context = "`jzf` runs on the Pi's host and reaches HQ through its Unix socket; only the owner's admin user is accepted. Containers have no access to it (3.2)."
+
+[[questions]]
+id = "talk-03-idempotent"
+type = "MultipleChoice"
+prompt.prompt = "HQ crashes after pushing a Step but before replying. The agent's `hq` retries the same request. What happens?"
+prompt.distractors = [
+  "The Step is pushed twice",
+  "HQ refuses the retry as a duplicate and the Step fails",
+  "The owner gets a Blocker Decision",
+]
+answer.answer = "HQ recognises the request ID and returns its old reply"
+context = "The request ID is built from the Step instance (or pane), the verb and a sequence number, so a retry carries the same ID. Doing it twice has the effect of doing it once (3.3)."
+
+[[questions]]
+id = "talk-04-context"
+type = "MultipleChoice"
+prompt.prompt = "Which statement about **bounded contexts** is true?"
+prompt.distractors = [
+  "Each context is one component: HQ is the Run, the Git keeper is Code custody",
+  "A context is a container on the Pi",
+  "Contexts are the four Phases",
+]
+answer.answer = "One component can hold several contexts: Factory HQ holds four"
+context = "A context is an area of meaning, not a thing that runs. HQ holds the Run, the Runtime's Docker control, part of Code custody and the Desk API (3.4.1)."
+
+[[questions]]
+id = "talk-05-product"
+type = "MultipleChoice"
+prompt.prompt = "What does HQ do with the **Approved Spec**?"
+prompt.distractors = [
+  "Reads it to decide which Milestone to start next",
+  "Checks that every feature fits the golden path",
+  "Rewrites it when a Release fails",
+]
+answer.answer = "Moves and versions it and waits for its approval, but never reads its meaning"
+context = "The spec belongs to Product definition, whose rules are owned by agents and reviewers. The Manager decides what to start (3.4.1, 3.7.2)."
+
+[[questions]]
+id = "talk-06-wait"
+type = "MultipleChoice"
+prompt.prompt = "The Manager must wait hours for M2 to be merged. What does it do?"
+prompt.distractors = [
+  "Keeps `hq wait` open until the merge happens",
+  "Polls HQ every minute with `hq status`",
+  "Asks the owner to wake it",
+]
+answer.answer = "Runs `hq wait --for` the event, ends its turn, and HQ prompts its pane when the event is recorded"
+context = "An agent cannot hold a command open for hours. HQ prompts an agent that exists, through Herdr; it decides nothing (3.5)."
+
+[[questions]]
+id = "talk-07-limit"
+type = "MultipleChoice"
+prompt.prompt = "Herdr shows the plan's limit screen in a pane. How does the **Run** hear about it?"
+prompt.distractors = [
+  "As a picture of the screen in the work record",
+  "It doesn't: only the owner is told",
+  "As a failed Step on the ladder",
+]
+answer.answer = "As `step.waiting` with reason `usage-limit` and the reset time"
+context = "HQ translates the machine's signal into the Run's words: an anticorruption layer. The Run never learns what a Herdr screen is (3.5)."
+
+[[questions]]
+id = "talk-08-bundle"
+type = "MultipleChoice"
+prompt.prompt = "Why does finished work leave the container as a **bundle**, not as a mounted folder?"
+prompt.distractors = [
+  "A bundle is smaller, so it is faster to push",
+  "GitHub accepts only bundles",
+  "So the agent can push it itself",
+]
+answer.answer = "A workspace is agent-controlled: its Git settings could redirect a push; a bundle is pure data"
+context = "The keeper builds a fresh repository with its own settings and takes only the exact commit HQ names from the bundle (3.6, D47)."
+
+[[questions]]
+id = "talk-09-blocker"
+type = "MultipleChoice"
+prompt.prompt = "The owner answers a Blocker in Needs you. How does the answer reach Git?"
+prompt.distractors = [
+  "HQ commits it straight into the product repository",
+  "The Git keeper commits it under `.factory/`",
+  "It never reaches Git",
+]
+answer.answer = "It waits in HQ's database; the Manager commits it as a decision on its next Step"
+context = "The Desk holds the owner's words; the Run holds decisions. The Manager turns one into the other, with a reason (3.8)."
+
+[[questions]]
+id = "talk-10-issue"
+type = "MultipleChoice"
+prompt.prompt = "Why does `hq issue search` return only issue **numbers**?"
+prompt.distractors = [
+  "To save tokens",
+  "Because GitHub's API returns only numbers",
+  "Because the issues are private",
+]
+answer.answer = "So no stranger's issue text can reach the Manager, which holds merge authority"
+context = "Anyone can write an issue in a public repository; a prompt hidden in one could steer the agent that reads it (3.9.1)."
+
+[[questions]]
+id = "talk-11-free-text"
+type = "ShortAnswer"
+prompt.prompt = """
+**In your own words** (three to five sentences):
+an agent in a work container wants its finished Step's code on GitHub. Walk it from the agent to GitHub, naming each component and what crosses each border.
+"""
+prompt.response = "long"
+answer.answer = """
+Model answer: The agent runs `hq step finish` with an Outcome. `hq` commits only what the Step owns, catches up with the branch, writes a bundle of the Step's commits, and puts the request and the bundle into the container's mailbox (`out/`). HQ's one-second poll finds the request, checks it as hostile input (the right pane, a running Step instance, the schema) and copies the bundle into the Git keeper's drop folder. The keeper builds a fresh repository, takes the exact commit HQ names, checks it fast-forwards the Tab's branch, and pushes it to GitHub with its own token. HQ records the finish, derives the next Step from the Playbook, and replies in `in/`.
+"""
+reread = [
+  "3.2 Three doors into HQ",
+  "3.3 One request, step by step",
+  "3.6 The Run and the code",
+]
+context = """
+A good answer names: (1) `hq step finish` and the bundle in the mailbox; (2) HQ checking and handing it to the Git keeper; (3) the keeper pushing the exact commit, fast-forward only, with its own token; (4) no agent holding a credential. See 3.6.
+"""

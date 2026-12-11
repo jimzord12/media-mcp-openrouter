@@ -1,0 +1,11 @@
+shape: sequence-diagram
+r: "Referee\n(hq)" { class: untrusted }
+out: "out/" { class: node }
+hq: "Factory HQ" { class: trusted }
+in: "in/\nread-only" { class: node }
+r -> out: "write in tmp/,\nrename into requests/"
+hq -> out: "poll, every second"
+hq -> hq: "check: regular file, size,\nID, schema, pane, state"
+hq -> hq: "act (push, record,\nnext Step)"
+hq -> in: "reply"
+r -> in: "poll every 200 ms,\nread the reply"

@@ -1,0 +1,12 @@
+shape: sequence-diagram
+a: "Agent\n(hq step finish)" { class: untrusted }
+hq: "Factory HQ" { class: trusted }
+k: "Git keeper" { class: trusted }
+gh: "GitHub" { class: external }
+a -> a: "commit the Step's outputs,\nsync, rebase, write bundle"
+a -> hq: "request + bundle\n(mailbox)"
+hq -> k: "bundle into the drop folder,\nname the exact commit"
+k -> k: "fresh repo, verify bundle,\nfast-forward check"
+k -> gh: "push commit:refs/heads/m/2"
+k -> hq: "pushed"
+hq -> a: "done; next is …"

@@ -26,6 +26,7 @@ export default defineConfig({
         { label: 'About this pilot', slug: 'index' },
         { label: '1. The concepts', items: [{ autogenerate: { directory: '01-concepts' } }] },
         { label: '2. The components', items: [{ autogenerate: { directory: '02-components' } }] },
+        { label: '3. How the components talk', items: [{ autogenerate: { directory: '03-talk' } }] },
         { label: 'Component catalogue (sample cards)', items: [{ autogenerate: { directory: 'catalogue' } }] },
       ],
     }),
