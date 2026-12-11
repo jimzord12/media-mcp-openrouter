@@ -144,3 +144,11 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - The child's report: [02-contexts.md](factory-domain-model/02-contexts.md): eight bounded contexts and what crosses each border. This session's review: [02-review.md](factory-domain-model/02-review.md).
 - It becomes the spine of chapter 3, "How the components talk", and of the interface catalogue. Gaps G10 to G14 added.
 - Pilot fixes from it: 2.5.6's example Outcome (`green`, not the state `done`); 2.8 gets its Skills row.
+
+## Batch 1 written (11 December 2026)
+
+- **Chapter 3, "How the components talk"** (3.1 to 3.12, 4 diagrams, an 11-question quiz), from the domain model's Round 2: the three doors into HQ; one request step by step; bounded contexts ("a context is not a component"); what crosses each border; words that change meaning at a border.
+- **Chapter 4, "The key flows"** (4.1 to 4.10, 9 sequence diagrams, an 11-question quiz): `jzf init`; the interview up to Brief Approval; one Task through Contract First; a Milestone from start to merge; a Release and an owner fix request; a Pi reboot mid-Milestone; a usage limit, then pause and resume.
+- **The interface catalogue** (I.1 to I.4): the owner's `jzf` commands; the agents' `hq` requests; events and records (work records, runtime events, events a role waits for); branches and files. Names are marked as final in slice 2; G2 and G11 shown where they matter.
+- The "pilot" label is gone from the site and the landing page.
+- Next: a fresh reviewer over batch 1, the fixes, then publish together with the pilot fixes (2.5.6, 2.8).
