@@ -25,10 +25,16 @@ breaks were applied by exact text replacement, one at a time, and each file rest
 | M5 | a failed grant exits 0 | 1 | M5 | yes |
 | M6 | the user-name rule removed from the config, and serviceGrantee's own refusal of a doubtful name removed | 1 | M6 | yes |
 | M6 | the user-name rule removed from the config only (serviceGrantee still refuses: expected to stay green) | 0 | none | no, as expected |
+| M6 | the refusal of the user name `public` removed from the config and from serviceGrantee (the run grants to PUBLIC: 30 ACL entries) | 1 | M6 | yes |
+| M6 | the refusal of the user name `public` removed from the config only (serviceGrantee still refuses: expected to stay green) | 0 | none | no, as expected |
+| M6 | the refusal of the user name `public` removed from serviceGrantee only (the config still refuses: expected to stay green) | 0 | none | no, as expected |
 | M7 | the runbook ticks the `_URI` string instead of only the `_ADMIN` one | 1 | M7 | yes |
 
-The row marked "expected to stay green" breaks one of two layers that refuse a doubtful user name: the config refuses it, and
-serviceGrantee refuses it again before any connection. With one layer left the walk stays green, as it should; with both gone
-(the row above it) M6 goes FAIL.
+The rows marked "expected to stay green" each break one of two layers that refuse a doubtful user name or the user name
+`public`: the config refuses it, and serviceGrantee refuses it again before any connection. With one layer left the walk
+stays green, as it should; with both gone (the row just before them) M6 goes FAIL.
+
+The three rows on the user name `public` were added in Harden Fixes, 2026-12-11, at 768015d (the fix) with M6's case for
+`public` added to this walk, by the same method in a scratch copy of the repository, removed afterwards.
 
 Every criterion R1 to R4 and M1 to M7 went FAIL on at least one break: yes. M8 is open (live Release evidence).

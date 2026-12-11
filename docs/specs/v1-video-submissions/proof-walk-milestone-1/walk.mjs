@@ -498,6 +498,26 @@ async function walk() {
   } finally {
     await new Promise((done) => listener.close(done));
   }
+  // PostgreSQL reads the role name `public`, even quoted, as PUBLIC: every role. Granting to it would open the
+  // tables to every role that can connect, so a DATABASE_URL whose user is `public` is refused like a doubtful one.
+  const m6 = await roleDatabase('m6');
+  const publicUrl = `postgres://public:pw65mark@127.0.0.1:1/pw65_nodb`;
+  did(`made database ${m6.name} the same way; ran the migration (no --check) with MIGRATION_DATABASE_URL=${masked(m6.migUrl)} and DATABASE_URL=${masked(publicUrl)}`);
+  const publicRun = await migrate({ MIGRATION_DATABASE_URL: m6.migUrl, DATABASE_URL: publicUrl });
+  const publicText = publicRun.stdout + publicRun.stderr;
+  const publicMessage = /Invalid configuration \((?:[A-Z_]+: [a-z_]+(?:; )?)+\)/.exec(publicText)?.[0] ?? null;
+  const toPublic = await m6.admin(
+    `select count(*)::int as n from (
+       select a.grantee from pg_class c join pg_namespace n on n.oid = c.relnamespace, aclexplode(c.relacl) a where n.nspname in ('public', 'drizzle')
+       union all
+       select a.grantee from pg_namespace n, aclexplode(n.nspacl) a where n.nspname in ('public', 'drizzle') and a.grantor <> 'pg_database_owner'::regrole
+     ) e where e.grantee = 0`,
+  );
+  const publicTables = await tablesOf(m6);
+  saw(`exit ${publicRun.code}; stdout ${oneLine(publicRun.stdout)}; the error's message ${oneLine(publicMessage)}`);
+  saw(`ACL entries for PUBLIC (grantee 0) on the relations of public and drizzle and on drizzle: ${toPublic[0].n}; tables in public: ${publicTables.length}`);
+  check('M6', 'a DATABASE_URL whose user is `public`: exit 1, config_invalid naming DATABASE_URL only, nothing applied', publicRun.code === 1 && publicRun.stdout === '' && publicMessage === 'Invalid configuration (DATABASE_URL: custom)' && publicTables.length === 0);
+  check('M6', 'and PUBLIC holds no ACL entry (grantee 0), and the output holds no password', toPublic[0].n === 0 && !publicText.includes('pw65mark'));
   });
   verdict('M6');
 

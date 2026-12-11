@@ -61,14 +61,14 @@ RESULT R3: PASS
 RESULT R4: PASS
 
 == M1: migrations apply as the migration user; the service user can use every table and read the journal but cannot create
-  did:  made database pw65_m1_3ef8572634, owned by pw65_mig_3ef8572634 (LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE), and pw65_svc_3ef8572634 with CONNECT only
-  did:  ran `node src/db/migrate.ts` in shared/ with MIGRATION_DATABASE_URL=postgres://pw65_mig_3ef8572634:***@127.0.0.1:54330/pw65_m1_3ef8572634 and DATABASE_URL=postgres://pw65_svc_3ef8572634:***@127.0.0.1:54330/pw65_m1_3ef8572634
+  did:  made database pw65_m1_33dffb977f, owned by pw65_mig_33dffb977f (LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE), and pw65_svc_33dffb977f with CONNECT only
+  did:  ran `node src/db/migrate.ts` in shared/ with MIGRATION_DATABASE_URL=postgres://pw65_mig_33dffb977f:***@127.0.0.1:54330/pw65_m1_33dffb977f and DATABASE_URL=postgres://pw65_svc_33dffb977f:***@127.0.0.1:54330/pw65_m1_33dffb977f
   saw:  exit 0; stderr ""
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:23.356Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:23.359Z","service":"media-mcp-shared","msg":"migration grants applied"}
-  saw:  tables in public: fixture_jobs, openrouter_keys, settings_grants, settings_sessions, upload_grants, uploads, users; their owner: pw65_mig_3ef8572634; journal rows: 6 (the migrations folder holds 6)
-  saw:  pw65_svc_3ef8572634: SELECT, INSERT, UPDATE, DELETE on 7 of 7 tables; TRUNCATE, REFERENCES or TRIGGER on 0; CREATE on public or drizzle: false
-  saw:  as pw65_svc_3ef8572634: insert into users ok; update ok; select ok, 1 row; read the journal ok; delete ok; create table refused, 42501
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.075Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.078Z","service":"media-mcp-shared","msg":"migration grants applied"}
+  saw:  tables in public: fixture_jobs, openrouter_keys, settings_grants, settings_sessions, upload_grants, uploads, users; their owner: pw65_mig_33dffb977f; journal rows: 6 (the migrations folder holds 6)
+  saw:  pw65_svc_33dffb977f: SELECT, INSERT, UPDATE, DELETE on 7 of 7 tables; TRUNCATE, REFERENCES or TRIGGER on 0; CREATE on public or drizzle: false
+  saw:  as pw65_svc_33dffb977f: insert into users ok; update ok; select ok, 1 row; read the journal ok; delete ok; create table refused, 42501
   ok    exit 0, stderr empty, the lines `migrations applied` then `migration grants applied`
   ok    every migration applied, and the tables are owned by the migration role
   ok    the service role may SELECT, INSERT, UPDATE, DELETE every table, and nothing more
@@ -77,57 +77,62 @@ RESULT R4: PASS
 RESULT M1: PASS
 
 == M2: without MIGRATION_DATABASE_URL the migrator behaves as today and grants nothing
-  did:  made database pw65_m2_cbae676fe3 the same way; ran the entry with DATABASE_URL=postgres://pw65_mig_cbae676fe3:***@127.0.0.1:54330/pw65_m2_cbae676fe3 (the owner) and no MIGRATION_DATABASE_URL
+  did:  made database pw65_m2_c40933239d the same way; ran the entry with DATABASE_URL=postgres://pw65_mig_c40933239d:***@127.0.0.1:54330/pw65_m2_c40933239d (the owner) and no MIGRATION_DATABASE_URL
   saw:  exit 0; stderr ""
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:23.827Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.553Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
   saw:  tables in public: 7; journal rows: 6; relations in public and drizzle with any grant (relacl not null): 0
   ok    exit 0, exactly one line `migrations applied`, no grant line
   ok    every migration applied, and no relation has a grant
 RESULT M2: PASS
 
 == M5: the grants run again and cover a new table; a failed grant exits 1 and the next run repairs it
-  did:  on pw65_m1_3ef8572634 (M1's database), as pw65_mig_3ef8572634, created a table added since: pw65_added
-  saw:  as pw65_svc_3ef8572634 before the second run: select from pw65_added refused, 42501
+  did:  on pw65_m1_33dffb977f (M1's database), as pw65_mig_33dffb977f, created a table added since: pw65_added
+  saw:  as pw65_svc_33dffb977f before the second run: select from pw65_added refused, 42501
   did:  ran the entry again with the same two variables
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:24.093Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:24.096Z","service":"media-mcp-shared","msg":"migration grants applied"}
-  saw:  exit 0; as pw65_svc_3ef8572634 after it: select from pw65_added ok, insert ok
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.808Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.811Z","service":"media-mcp-shared","msg":"migration grants applied"}
+  saw:  exit 0; as pw65_svc_33dffb977f after it: select from pw65_added ok, insert ok
   ok    the second run exits 0, applies nothing new, grants again, and the new table is covered
-  did:  ran the entry with DATABASE_URL naming a role that does not exist, postgres://pw65_absent_710f73ea3e:***@127.0.0.1:1/pw65_nodb (its password, host and port are never used)
+  did:  ran the entry with DATABASE_URL naming a role that does not exist, postgres://pw65_absent_7f3f568c73:***@127.0.0.1:1/pw65_nodb (its password, host and port are never used)
   saw:  exit 1; stderr ""
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:24.333Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
-  saw:  log: {"level":60,"time":"2026-12-11T21:38:24.336Z","service":"media-mcp-shared","msg":"migration grants failed"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:51.017Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":60,"time":"2026-12-11T21:47:51.020Z","service":"media-mcp-shared","msg":"migration grants failed"}
   saw:  journal rows before 6, after 6
   ok    a failed grant: exit 1, `migrations applied` then `migration grants failed` (level 60, no other field), the migrations still applied
   ok    the failure line holds no role name, server message or code
   did:  ran the entry again with the real service role: the repair
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:24.581Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
-  saw:  log: {"level":30,"time":"2026-12-11T21:38:24.584Z","service":"media-mcp-shared","msg":"migration grants applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:51.219Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:51.222Z","service":"media-mcp-shared","msg":"migration grants applied"}
   ok    the next run exits 0 and grants
 RESULT M5: PASS
 
 == M6: MIGRATION_DATABASE_URL is validated as DATABASE_URL is, a doubtful user name is refused before any connection, and its value never appears
   did:  started a TCP stand-in on 127.0.0.1 that counts connections; every URL below points at it, with a marker password (shown as ***)
-  saw:  --check, DATABASE_URL with a `user` query parameter (MIGRATION_DATABASE_URL=postgres://pw65_mig:***@127.0.0.1:39407/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:39407/pw65_nodb?user=pw65_other): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
-  saw:  --check, MIGRATION_DATABASE_URL with no user name (MIGRATION_DATABASE_URL=postgres://:***@127.0.0.1:39407/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:39407/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
-  saw:  --check, MIGRATION_DATABASE_URL with a bad percent sign in the user name (MIGRATION_DATABASE_URL=postgres://pw65%zzmig:***@127.0.0.1:39407/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:39407/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
-  saw:  --check, MIGRATION_DATABASE_URL that is not a URL (MIGRATION_DATABASE_URL=<not a URL, with the marker> DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:39407/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
-  saw:  the migration run, MIGRATION_DATABASE_URL with no user name (MIGRATION_DATABASE_URL=postgres://:***@127.0.0.1:39407/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:39407/pw65_nodb): exit 1; the error's message "Invalid configuration (MIGRATION_DATABASE_URL: custom)"
+  saw:  --check, DATABASE_URL with a `user` query parameter (MIGRATION_DATABASE_URL=postgres://pw65_mig:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb?user=pw65_other): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  --check, MIGRATION_DATABASE_URL with no user name (MIGRATION_DATABASE_URL=postgres://:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  --check, MIGRATION_DATABASE_URL with a bad percent sign in the user name (MIGRATION_DATABASE_URL=postgres://pw65%zzmig:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  --check, MIGRATION_DATABASE_URL that is not a URL (MIGRATION_DATABASE_URL=<not a URL, with the marker> DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  the migration run, MIGRATION_DATABASE_URL with no user name (MIGRATION_DATABASE_URL=postgres://:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; the error's message "Invalid configuration (MIGRATION_DATABASE_URL: custom)"
   saw:  connections the stand-in received: 0
   did:  control: --check with certain user names pointed at the same stand-in
   saw:  exit 1; stderr "connection check failed: unexpected_error\n"; connections the stand-in received: 1
   ok    each doubtful or malformed value: config_invalid, naming the variable, never the value or its password
   ok    none of them opened a connection (and the control did, so the stand-in can see one)
+  did:  made database pw65_m6_561845ed41 the same way; ran the migration (no --check) with MIGRATION_DATABASE_URL=postgres://pw65_mig_561845ed41:***@127.0.0.1:54330/pw65_m6_561845ed41 and DATABASE_URL=postgres://public:***@127.0.0.1:1/pw65_nodb
+  saw:  exit 1; stdout ""; the error's message "Invalid configuration (DATABASE_URL: custom)"
+  saw:  ACL entries for PUBLIC (grantee 0) on the relations of public and drizzle and on drizzle: 0; tables in public: 0
+  ok    a DATABASE_URL whose user is `public`: exit 1, config_invalid naming DATABASE_URL only, nothing applied
+  ok    and PUBLIC holds no ACL entry (grantee 0), and the output holds no password
 RESULT M6: PASS
 
 == M3: on the restricted role alone the migration fails as DRAFT-16 did, and the connection check catches it first, also for a missing DATABASE_URL role
-  did:  made database pw65_m3_9e7366897c; ran `node src/db/migrate.ts --check` with only DATABASE_URL=postgres://pw65_svc_9e7366897c:***@127.0.0.1:54330/pw65_m3_9e7366897c (the CONNECT-only role)
+  did:  made database pw65_m3_70741b76dd; ran `node src/db/migrate.ts --check` with only DATABASE_URL=postgres://pw65_svc_70741b76dd:***@127.0.0.1:54330/pw65_m3_70741b76dd (the CONNECT-only role)
   saw:  exit 1; stdout ""; stderr "connection check failed: migration_rights\n"; the database changed: false
   ok    --check as the restricted role: only `connection check failed: migration_rights`, exit 1
   did:  ran the migration (no --check) as that role alone
   saw:  exit 1; log: {"level":60,"msg":"migration failed", ...its err left out}; schema drizzle missing: true; tables in public: 0
   ok    the migration as that role: exit 1, `migration failed`, nothing applied
-  did:  ran --check with MIGRATION_DATABASE_URL=postgres://pw65_mig_9e7366897c:***@127.0.0.1:54330/pw65_m3_9e7366897c (the owner, who may create) and DATABASE_URL naming a role that does not exist
+  did:  ran --check with MIGRATION_DATABASE_URL=postgres://pw65_mig_70741b76dd:***@127.0.0.1:54330/pw65_m3_70741b76dd (the owner, who may create) and DATABASE_URL naming a role that does not exist
   saw:  exit 1; stdout ""; stderr "connection check failed: migration_rights\n"; the database changed: false
   ok    a missing service role: only `connection check failed: migration_rights`, exit 1
   ok    the check output holds no role or database name, password or server message
@@ -135,8 +140,8 @@ RESULT M6: PASS
 RESULT M3: PASS
 
 == M4: the connection check prints connected, the count and migration rights: ok, and changes nothing
-  did:  made database pw65_m4_1353606fb5; schemas before: public
-  did:  ran --check with MIGRATION_DATABASE_URL=postgres://pw65_mig_1353606fb5:***@127.0.0.1:54330/pw65_m4_1353606fb5 and DATABASE_URL=postgres://pw65_svc_1353606fb5:***@127.0.0.1:54330/pw65_m4_1353606fb5
+  did:  made database pw65_m4_cfac321f05; schemas before: public
+  did:  ran --check with MIGRATION_DATABASE_URL=postgres://pw65_mig_cfac321f05:***@127.0.0.1:54330/pw65_m4_cfac321f05 and DATABASE_URL=postgres://pw65_svc_cfac321f05:***@127.0.0.1:54330/pw65_m4_cfac321f05
   saw:  exit 0; stdout "connected\n0 applied\nmigration rights: ok\n"; stderr ""
   saw:  schemas after: public; schemas, relations and every acl the same: true
   ok    a fresh database: exactly `connected`, `0 applied`, `migration rights: ok`, exit 0
