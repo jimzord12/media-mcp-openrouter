@@ -4,7 +4,7 @@ title: 'Milestone 3 of v1-shared-service: Live service'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-11T01:40:19Z'
+updated_date: '2026-12-11T01:48:09Z'
 labels: []
 dependencies:
   - TASK-23
@@ -87,4 +87,6 @@ TASK-25.7: Contract First, 1 Referee Round.
 TASK-25.8: Build then Test, no Referee Round.
 
 Harden: Edge-case Tester 326666 tokens / 154 tool calls / 3738 s. No bugs found; 7 survivors closed with tests, 3 left open as ordinary edges (smoke timeout, 1 MiB reply cap, lint.mjs pin wiring covered by Proof Walk L2). Proof Walk L1-L5, L9 green, each shown able to fail. Commit 7456848. Checks: lint pass, typecheck 0, unit 937/937, integration 189/189.
+
+Milestone Tidying: Polisher 185986 tokens / 76 tool calls / 446 s. Test helper dedup, docs (README, ADMIN, NORTHFLANK-AND-B2, .env.example) aligned. Checks unchanged: unit 937, integration 189, root 2155, links 1038.
 <!-- SECTION:NOTES:END -->

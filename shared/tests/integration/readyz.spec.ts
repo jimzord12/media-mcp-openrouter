@@ -8,7 +8,7 @@ import {
 } from '../../src/db/client.ts';
 import { buildTestApp } from '../support/app.ts';
 import type { CapturedLog } from '../support/log.ts';
-import { createTestDatabase } from './helpers.ts';
+import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
 /** The not-ready warn lines the request wrote. */
 const notReadyRecords = (log: CapturedLog) => log.records().filter((record) => record.msg === 'not ready');
@@ -78,13 +78,7 @@ describe('GET /readyz over an unreachable database', () => {
   let dead: DatabaseHandle;
 
   beforeAll(() => {
-    dead = connectDatabase({
-      nodeEnv: 'test',
-      databaseUrl: 'postgres://nobody:none@127.0.0.1:1/none',
-      databasePoolMax: 1,
-      databaseAllowPlaintext: false,
-      databaseCaCert: null,
-    });
+    dead = connectDatabase(testConnectionConfig('postgres://nobody:none@127.0.0.1:1/none', 1));
   });
   afterAll(() => dead?.close());
 

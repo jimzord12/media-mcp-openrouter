@@ -4,17 +4,18 @@ import path from 'node:path';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { readAppliedMigrationCount, runConnectionCheck } from '../../src/db/check.ts';
 import { expectedMigrationCount, migrationsFolder } from '../../src/db/client.ts';
 import { type Env, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
-import { createTestDatabase } from './helpers.ts';
+import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
 // The migration entry point's `--check` mode (TASK-25.4): it connects as the service would, reads how many
 // migrations are applied, and changes nothing. Most cases start the entry point as a child process (a Run).
 
 const adminUrl = process.env.TEST_DATABASE_URL as string;
 
-/** Loaded on use, so each test shows its own failure while the module does not exist. */
-const checkModule = () => import('../../src/db/check.ts');
+/** A URL nothing answers on, whose parts are markers no output may hold. */
+const refusedUrl = 'postgres://mkuser_7f3a:mkpass_9c1e@127.0.0.1:1/mkdb_4b2d';
 
 /** The success env for a database URL: NODE_ENV=test, so the URL is used as it is. */
 const successEnv = (databaseUrl: string): Env => ({ NODE_ENV: 'test', DATABASE_URL: databaseUrl });
@@ -195,18 +196,11 @@ describe('migrate --check on a database with a pending migration', () => {
   });
 
   it('C1(c): reads the count in one read-only transaction on one client, and closes its pool', async () => {
-    const { readAppliedMigrationCount } = await checkModule();
     const { url, applied } = database();
     const query = vi.spyOn(pg.Client.prototype, 'query');
     const end = vi.spyOn(pg.Pool.prototype, 'end');
     try {
-      const count = await readAppliedMigrationCount({
-        nodeEnv: 'test',
-        databaseUrl: url,
-        databasePoolMax: 1,
-        databaseAllowPlaintext: false,
-        databaseCaCert: null,
-      });
+      const count = await readAppliedMigrationCount(testConnectionConfig(url, 1));
       expect(count).toBe(applied);
 
       const clients = query.mock.contexts;
@@ -226,7 +220,6 @@ describe('migrate --check on a database with a pending migration', () => {
   });
 
   it('C2: runConnectionCheck writes `connected` and the count, nothing to stderr, and resolves 0', async () => {
-    const { runConnectionCheck } = await checkModule();
     const { url, applied } = database();
     const { written, output } = collectingOutput();
     const code = await runConnectionCheck(successEnv(url), output);
@@ -236,7 +229,6 @@ describe('migrate --check on a database with a pending migration', () => {
 });
 
 describe('migrate --check failures', () => {
-  const refusedUrl = 'postgres://mkuser_7f3a:mkpass_9c1e@127.0.0.1:1/mkdb_4b2d';
   const refusedMarkers = [refusedUrl, 'mkuser_7f3a', 'mkpass_9c1e', 'mkdb_4b2d', '127.0.0.1'];
 
   /** TEST_DATABASE_URL naming a database that does not exist, and what of it must not be written. */
@@ -292,7 +284,6 @@ describe('migrate --check failures', () => {
   });
 
   it('C3: runConnectionCheck writes only the class to stderr, resolves 1, and closes the pool it opened', async () => {
-    const { runConnectionCheck } = await checkModule();
     const { url, markers } = missing();
     const end = vi.spyOn(pg.Pool.prototype, 'end');
     try {
@@ -372,7 +363,7 @@ describe('migrate without --check', () => {
   });
 
   it('C5: a refused connection exits 1 and logs `migration failed` at level 60, as today', async () => {
-    const result = await run(successEnv('postgres://mkuser_7f3a:mkpass_9c1e@127.0.0.1:1/mkdb_4b2d'), []);
+    const result = await run(successEnv(refusedUrl), []);
     expect(result.code).toBe(1);
     expect(jsonLines(result.stdout)).toContainEqual(expect.objectContaining({ msg: 'migration failed', level: 60 }));
   });

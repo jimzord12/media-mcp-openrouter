@@ -6,10 +6,10 @@ import { runMigrations } from '../../src/db/client.ts';
 import { createService } from '../../src/service.ts';
 import { type ValidatedUploadImage, validateUploadImage } from '../../src/uploads/image.ts';
 import { createFakeUploadObjectStore, type UploadObjectStore } from '../../src/uploads/objects.ts';
-import type { UserSummary } from '../../src/users/service.ts';
 import { required, storage } from '../support/config.ts';
 import { captureLog } from '../support/log.ts';
 import { connectClient } from '../support/mcp.ts';
+import { createUser } from '../support/smoke.ts';
 import { createTestDatabase } from './helpers.ts';
 
 // createService takes an injected upload store, and get_service_info reports the kind of the store
@@ -54,21 +54,13 @@ describe('the upload store createService uses', () => {
     return service;
   }
 
-  /** A user created through the admin API of `service`. */
-  async function createUser(service: Awaited<ReturnType<typeof createService>>) {
-    const created = await service.app.request('/admin/users', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${required.ADMIN_BEARER_TOKEN}`, 'content-type': 'application/json' },
-      // Labels are unique, and every test here shares one database.
-      body: JSON.stringify({ label: `Synthetic storage reader ${++users}` }),
-    });
-    expect(created.status).toBe(201);
-    return (await created.json()) as { user: UserSummary; token: string };
-  }
+  /** A fresh user of `service`. Labels are unique, and every test here shares one database. */
+  const createReader = (service: Awaited<ReturnType<typeof createService>>) =>
+    createUser(service.app, `Synthetic storage reader ${++users}`);
 
   /** Saves one upload through the service's own upload service and returns the namespace stored for it. */
   async function saveAndReadNamespace(service: Awaited<ReturnType<typeof createService>>) {
-    const { user, token } = await createUser(service);
+    const { user, token } = await createReader(service);
     const { grant } = await service.uploads.issueGrant(user.id, hashToken(token));
     const saved = await service.uploads.saveUpload(grant, 'reference', image);
     const { rows } = await database.handle.pool.query('select storage_namespace from uploads where object_key = $1', [
@@ -80,7 +72,7 @@ describe('the upload store createService uses', () => {
 
   /** Calls get_service_info as a fresh user and checks both of its payloads match `expected` exactly. */
   async function expectServiceInfo(service: Awaited<ReturnType<typeof createService>>, expected: object) {
-    const { token } = await createUser(service);
+    const { token } = await createReader(service);
     const { client } = await connectClient(service.app, token, 'auto');
     try {
       const info = await client.callTool({ name: 'get_service_info', arguments: {} });

@@ -86,4 +86,4 @@ No step was refused, so the key can delete versions.
 | Northflank billing limit is 50 USD, not a zero cap | Lower it to the minimum until TASK-15 (2026-12-06). It cannot be lowered, so the owner capped exposure with a low-balance card on the account instead (2026-12-06). |
 | App key can change bucket settings and share files | Keep for now; narrow before real users (2026-12-03). |
 | Storage grows forever unless versions are deleted by ID | Built into TASK-11's reclamation. |
-| Deployment hardening (rate limits, TLS-only `DATABASE_URL` in production, pinned base images, `/readyz` detail) | Settle in TASK-15 (TASK-14 notes, 2026-12-02). |
+| Deployment hardening (rate limits, TLS-only `DATABASE_URL` in production, pinned base images, `/readyz` detail) | Settle in TASK-15 (TASK-14 notes, 2026-12-02). Settled in TASK-25: production connects to the database only with verified TLS, the Dockerfile pins its base images by digest, and `/readyz` keeps its reason out of the public body. An app rate limiter is out of scope ([the shared service spec's assumption 12](specs/v1-shared-service/assumptions.md)). |

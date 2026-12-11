@@ -23,6 +23,7 @@ import {
   smokeScriptFile,
   startSmokeService,
   stderrLines,
+  stdoutLines,
   stubJson,
   withHeaders,
 } from '../support/smoke.ts';
@@ -146,7 +147,7 @@ describe('the live smoke script', () => {
     function expectMasking(result: SmokeRun, expectedPaths: string[]) {
       const masked = maskedValues(result);
       expect(masked.map((link) => new URL(link).pathname).sort()).toEqual([...expectedPaths].sort());
-      const lines = result.stdout.slice(0, -1).split('\n');
+      const lines = stdoutLines(result);
       for (const link of masked) {
         expect(link.startsWith(`${service.origin}/`)).toBe(true);
         const n = checkOf(new URL(link).pathname);
