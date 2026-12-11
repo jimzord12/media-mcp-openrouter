@@ -3,9 +3,10 @@ id: TASK-25.7
 title: >-
   The live smoke script runs its eleven checks and prints only their names and
   results
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:57Z'
+updated_date: '2026-12-11T00:05:13Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -28,3 +29,9 @@ Way: Contract First. Way Signals: 1 yes (release.yml's smoke step and the deploy
 - [ ] #4 Every link it receives is masked with ::add-mask:: before anything else about it is printed, and stdout and stderr never hold the origin, the token, a link or a reply body. Proof: the same spec, marker strings
 - [ ] #5 It imports only node: built-ins and uses no API newer than Node 20. Proof: the same spec reads the file
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit f4c4657933f3c70a97b3add9c77b9f696d103ede, 2026-12-11T00:05Z (UTC).
+<!-- SECTION:NOTES:END -->
