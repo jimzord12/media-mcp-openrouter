@@ -23,10 +23,30 @@ export const migrationsFolder = path.resolve(import.meta.dirname, '../../migrati
 const migrationsSchema = 'drizzle';
 const migrationsTable = '__drizzle_migrations';
 
+/** The variable a connection's URL came from, so an error can name it. */
+export type DatabaseUrlVariable = 'DATABASE_URL' | 'MIGRATION_DATABASE_URL';
+
 export type DatabaseConnectionConfig = Pick<
   MigrationConfig,
   'nodeEnv' | 'databaseUrl' | 'databasePoolMax' | 'databaseAllowPlaintext' | 'databaseCaCert'
->;
+> & {
+  /** Absent means `DATABASE_URL`. */
+  databaseUrlVariable?: DatabaseUrlVariable;
+};
+
+/** The migrator connects with `MIGRATION_DATABASE_URL` when it is set, under every rule `DATABASE_URL` follows. */
+export function migratorConnectionConfig(config: MigrationConfig): DatabaseConnectionConfig {
+  const shared = {
+    nodeEnv: config.nodeEnv,
+    databasePoolMax: config.databasePoolMax,
+    databaseAllowPlaintext: config.databaseAllowPlaintext,
+    databaseCaCert: config.databaseCaCert,
+  };
+  if (config.migrationDatabaseUrl !== null) {
+    return { ...shared, databaseUrl: config.migrationDatabaseUrl, databaseUrlVariable: 'MIGRATION_DATABASE_URL' };
+  }
+  return { ...shared, databaseUrl: config.databaseUrl, databaseUrlVariable: 'DATABASE_URL' };
+}
 
 /** A query parameter pg reads to set up or negotiate TLS. Any other `ssl*` name is removed too. */
 function isTlsParameter(name: string): boolean {
@@ -58,7 +78,8 @@ export function databasePoolOptions(config: DatabaseConnectionConfig): pg.PoolCo
   }
   // `new URL` would carry the input, password included, on its error.
   if (!URL.canParse(config.databaseUrl)) {
-    throw new AppError('config_invalid', 'Invalid configuration (DATABASE_URL: invalid_url)', { status: 500 });
+    const variable = config.databaseUrlVariable ?? 'DATABASE_URL';
+    throw new AppError('config_invalid', `Invalid configuration (${variable}: invalid_url)`, { status: 500 });
   }
   const ssl =
     config.databaseCaCert === null

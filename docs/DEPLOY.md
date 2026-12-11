@@ -20,6 +20,8 @@ The owner part is the repository owner's name in lower case. The deploy script's
 
 "The Release Candidate's image" is the image of the latest `build-<SHA>` on the Batch Branch: the one the `release.yml` push run of the Batch Branch's last checked commit built, named by the digest that run's summary prints. Never by tag.
 
+A `build-<SHA>` image is kept for at least 30 days after its build: the push build's last step deletes only the `build-<SHA>` versions beyond the newest five and older than 30 days. When a Release's deploy is more than 30 days after the Release Candidate's push run, the Release Engineer verifies the newest Release Candidate image again and uses that digest for the connection check.
+
 ### The `production` Environment
 
 The GitHub Environment is named `production`. It admits only refs matching `v*.*.*` tags and has no required reviewer. It holds one variable and six secrets:
@@ -78,7 +80,7 @@ gh attestation verify oci://ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>
 | Pre-launch Checklist (item 3), before the Northflank row | Release Engineer | [Verify the Release Candidate's image](#verify-the-release-candidates-image) |
 | Pre-launch Checklist (item 3) | The owner | [Northflank: the role, the token, the job and the service](#northflank-the-role-the-token-the-job-and-the-service) |
 | Pre-launch Checklist (item 3) | The owner | [Database and secrets, on both the service and the job](#database-and-secrets-on-both-the-service-and-the-job) |
-| Pre-launch Checklist (item 3) | The owner | [Connection check](#connection-check) |
+| Pre-launch Checklist (item 3) | Release Engineer | [Connection check](#connection-check) |
 | Pre-launch Checklist (item 3), **last** | The owner | [The `production` Environment's secrets](#the-production-environments-secrets) |
 | Smoke Proof Walk Run, until a Release has passed (D-1) | The owner | [The users, the smoke token, the phone check and the spend](#the-users-the-smoke-token-the-phone-check-and-the-spend) |
 
@@ -112,7 +114,15 @@ Confirm that the GHCR package `media-mcp` is public. A package a workflow create
 
 **Who:** the Release Engineer, Pre-launch Checklist item 3, before the owner's Northflank row (T17).
 
-The connection check runs the Release Candidate's image with `DATABASE_URL`, so the owner gets only a digest that passed `rollback`'s verification. The Release Engineer takes the digest from the summary of the Batch Branch's latest `release.yml` push run (the run of the Batch Branch's last checked commit), and runs the same command with `--source-ref` set to the Batch Branch's ref and `--source-digest` to the Release Candidate commit:
+Before the Release Candidate's image is verified, the Release Engineer checks the other open Batch Branches. Each Batch Branch's push build runs its own copy of `scripts/prune-build-images.mjs`, and a copy without the 30-day rule can delete this Release Candidate's image. The Release Engineer lists the open Batch Branches:
+
+```sh
+git ls-remote --heads origin 'batch/*'
+```
+
+and checks that each one's `scripts/prune-build-images.mjs` has the 30-day rule: its header comment says it deletes the versions "beyond the newest five and older than 30 days". A branch without the rule is a failing item, for the Manager. Until `main` has the fix, the fix is brought into that branch from the Batch Branch that holds it (the commit that added the 30-day rule), never by merging `main` alone: `main` does not have it yet, and the push of that merge would itself run the old prune. A push that brings the fix runs the fixed script. Once `main` has the fix, merging `main` is enough, and once no Batch Branch older than the fix remains, this check finds nothing.
+
+The connection check runs the Release Candidate's image with the job's connection strings, and the owner's Northflank row creates the job and the service from it, so only a digest that passed `rollback`'s verification is used. The Release Engineer takes the digest from the summary of the Batch Branch's latest `release.yml` push run (the run of the Batch Branch's last checked commit), and runs the same command with `--source-ref` set to the Batch Branch's ref and `--source-digest` to the Release Candidate commit:
 
 ```sh
 gh attestation verify oci://ghcr.io/<lower-case owner>/media-mcp@sha256:<digest> --repo <owner>/<repo> --signer-workflow <owner>/<repo>/.github/workflows/release.yml --source-ref refs/heads/batch/<name> --source-digest <Release Candidate commit>
@@ -125,7 +135,7 @@ A failure is a failing item, for the Manager: the owner gets no digest. On succe
 **Who:** the owner, Pre-launch Checklist item 3, after the image is verified.
 
 1. **The team role.** Northflank has no per-project token, so the token takes a team role. Limit the role to: view and update the service, pause, resume and restart it, view its logs and metrics, view and run the job.
-2. **The API token** with that role. Keep it for the last row; it is entered only as `NORTHFLANK_API_TOKEN` in the `production` Environment. No one else holds it.
+2. **The API token** with that role. Keep it for the last row; it is entered only as `NORTHFLANK_API_TOKEN` in the `production` Environment. No one else holds that token. Operations agents hold a second one, the operator token, of the role `media-mcp-operator`: it may run the job but not update it, and has no Create, Delete, secrets, addons or team rights, as [Operations agents do on their own](OWNER-PREFERENCES.md#operations-agents-do-on-their-own) says. The Release Engineer runs the [connection check](#connection-check) with it.
 3. **The job `media-mcp-migrate`:** manual runs only, from the verified image by digest, `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`.
 4. **The service `media-mcp`,** from the same image by digest:
    - the port 8080, public, over HTTPS;
@@ -135,7 +145,7 @@ A failure is a failing item, for the Manager: the owner gets no digest. On succe
 
 ### Database and secrets, on both the service and the job
 
-**Who:** the owner, Pre-launch Checklist item 3.
+**Who:** the owner, Pre-launch Checklist item 3. The job's secret group below comes before the [connection check](#connection-check) and the deploy.
 
 On **both the service and the job:**
 
@@ -159,43 +169,56 @@ On **the service only:**
 
 Leave `NODE_ENV`, `HOST` and `PORT` as the image sets them.
 
+On **the job only:** the migration user's connection string, in a secret group of its own. The migrator connects with `MIGRATION_DATABASE_URL`, the addon's admin user, which the migrations need to create the schema and the tables (the connection check's third line shows it may), and then grants the service's user what it needs. The service never reads it and keeps the ordinary `DATABASE_URL`. In Northflank, in the project:
+
+1. **Secret groups:** create a new secret group, `media-mcp-migrate-admin`. A new group, so the existing one that gives both workloads `DATABASE_URL` stays as it is.
+2. **In it, Linked addons:** the PostgreSQL addon. Tick only the connection string whose name ends in `_ADMIN` (the URI form, as for `DATABASE_URL`), and give it the alias `MIGRATION_DATABASE_URL`. Unedited.
+3. **Restrictions:** apply the group to the job `media-mcp-migrate` only. Never to the service `media-mcp`.
+4. **Save.** Tell the Manager only that it is done: no value, no name of the string's user.
+
+The exact label of each control follows Northflank's interface on the day; the four facts that must hold are: a separate group, only the `_ADMIN` connection string, the alias `MIGRATION_DATABASE_URL`, the job alone.
+
 **Never set `DATABASE_ALLOW_PLAINTEXT` or `UPLOAD_STORAGE_ALLOW_MEMORY` on Northflank,** on the service or the job. They exist only for the local Compose stack. Without them, production refuses to start without storage settings, and connects to the database only with full verification.
 
 ### Connection check
 
-**Who:** the owner, Pre-launch Checklist item 3. It runs once, before the yes (L10).
+**Who:** the Release Engineer, Pre-launch Checklist item 3, after the owner has linked `MIGRATION_DATABASE_URL` to the job ([Database and secrets](#database-and-secrets-on-both-the-service-and-the-job)). It runs once, before the yes (L10).
 
-Start one manual run of the job `media-mcp-migrate` with the command:
+The Release Engineer starts one run of the job `media-mcp-migrate` with the operator token (the role `media-mcp-operator`, as [Operations agents do on their own](OWNER-PREFERENCES.md#operations-agents-do-on-their-own) says), as a per-run override that changes no setting of the job: the image by the Release Candidate's verified `build-<SHA>` digest, `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`, and the command:
 
 ```sh
 node dist/db/migrate.js --check
 ```
 
-It connects as the service does, reads how many migrations are applied, and changes nothing. It must end `SUCCESS` and print exactly these two lines:
+The job's own image and command stay as they are: the override is for that run only.
+
+It connects as the migrator does, with `MIGRATION_DATABASE_URL` when it is set and `DATABASE_URL` otherwise, and still validates `DATABASE_URL` to find the service's user. It reads how many migrations are applied, whether the migration user may create (`CREATE` on the database and on the schema `public`), and whether the service's user exists, and changes nothing. It must end `SUCCESS` and print exactly these three lines:
 
 ```text
 connected
 0 applied
+migration rights: ok
 ```
 
-The owner tells the Manager the result: the run's status and those two lines, no other log text. `connected` with any count but `0` means the database is not empty: it goes to the Manager.
+The Release Engineer records the digest, the run's status and those three lines, no other log text, and never the token. `connected` with any count but `0` means the database is not empty: it goes to the Manager.
 
 A failure prints only one line, `connection check failed: <class>`. What each class most likely means:
 
 | Class | Most likely |
 |---|---|
-| `config_invalid` | `DATABASE_URL` is missing on the job or not a valid connection string, or `DATABASE_CA_CERT` is not PEM |
-| `tls_certificate` | The server's certificate does not verify: it does not chain to a public authority or to `DATABASE_CA_CERT`, or it does not name the host in `DATABASE_URL`. Set or fix `DATABASE_CA_CERT` |
+| `config_invalid` | `DATABASE_URL` is missing on the job; `DATABASE_URL` or `MIGRATION_DATABASE_URL` is not a valid connection string; with `MIGRATION_DATABASE_URL` set, the user name in either one cannot be read with certainty (no user name, or a `user` query parameter) or is `public`, which PostgreSQL reads as every role; or `DATABASE_CA_CERT` is not PEM |
+| `tls_certificate` | The server's certificate does not verify: it does not chain to a public authority or to `DATABASE_CA_CERT`, or it does not name the host in `MIGRATION_DATABASE_URL` (in `DATABASE_URL` when that is unset). Set or fix `DATABASE_CA_CERT` |
 | `tls_not_supported` | The database does not accept TLS. Turn TLS on in the addon; never turn verification off |
 | `tls_failed` | The TLS handshake failed for another reason, such as a protocol the server and the client do not share |
-| `authentication_failed` | The user or the password in `DATABASE_URL` was refused: link the addon's string again |
+| `authentication_failed` | The user or the password in `MIGRATION_DATABASE_URL` (in `DATABASE_URL` when that is unset) was refused: link the addon's string again |
 | `database_not_found` | The database the string names does not exist |
 | `host_not_found` | The host name does not resolve: the job does not reach the addon's private network, or the string is not the addon's |
 | `connection_refused` | Nothing answers on that host and port: the addon is stopped, or the port is wrong |
 | `timeout` | The database did not answer in time: the addon is starting, or the network path is blocked |
+| `migration_rights` | `MIGRATION_DATABASE_URL` is missing on the job, or is not the admin string, or `DATABASE_URL`'s user does not exist |
 | `unexpected_error` | Anything else |
 
-Any failure goes to the Manager. If full verification cannot be met (the check fails on the certificate and no CA or host name fixes it), the Manager decides; only a connection without encryption would go to the owner.
+Any failure goes to the Manager, with its class only. If full verification cannot be met (the check fails on the certificate and no CA or host name fixes it), the Manager decides; only a connection without encryption would go to the owner.
 
 ### The `production` Environment's secrets
 

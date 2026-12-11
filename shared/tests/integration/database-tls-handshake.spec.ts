@@ -59,7 +59,7 @@ describe('production database connections through a TLS proxy', () => {
   ])('with DATABASE_CA_CERT in %s, --check connects over verified TLS despite sslmode=disable', async (_name, form) => {
     const before = loopback.openings().length;
     const result = await check({ DATABASE_URL: through(loopback), DATABASE_CA_CERT: form(certificates.caPem) });
-    expect(result).toEqual({ code: 0, stdout: 'connected\n0 applied\n', stderr: '' });
+    expect(result).toEqual({ code: 0, stdout: 'connected\n0 applied\nmigration rights: ok\n', stderr: '' });
     expect(loopback.openings().slice(before)).toEqual(['tls']);
   });
 

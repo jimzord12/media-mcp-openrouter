@@ -1,0 +1,185 @@
+Proof Walk, Milestone 1 of v1-video-submissions (TASK-65, The Release path holds: build images kept, migrations run with rights).
+Synthetic data only: a stand-in of the GitHub packages API on 127.0.0.1, a dummy token, and databases and roles of its own
+on the disposable PostgreSQL at 127.0.0.1:54330. No GitHub, Northflank or OpenRouter call. Passwords are shown as ***.
+
+== R1: beyond the newest five, a version over 30 days old is picked; 30 days or younger is not
+  did:  ran `node scripts/prune-build-images.mjs` against the stand-in, which lists 13 versions: build versions 1001-1005 (1 to 5 days old),
+  did:  1006 (6 days), 1029 (29 days), 1030 (30 days less an hour), 1031 (31 days), 1045 (45 days), 1400 (400 days); version-tagged 2001 (v1.0.0, 900 days)
+  did:  and 2002 (a build tag and v0.9.0, 800 days)
+  saw:  exit 0; printed: "prune-build-images: build versions found 11, kept 8, young 3, deleted 3"
+  saw:  the stand-in received: GET page 1, DELETE 1400, DELETE 1045, DELETE 1031
+  ok    exit 0
+  ok    the three versions older than 30 days are deleted, oldest first: 1400, 1045, 1031
+  ok    no version 30 days old or younger is deleted (1006, 1029, 1030 kept)
+  ok    every request carried the dummy token
+RESULT R1: PASS
+
+== R2: the newest five are never picked, however old
+  did:  ran the command against a listing of seven build versions 365 to 371 days old (3001 newest ... 3007 oldest)
+  saw:  exit 0; printed: "prune-build-images: build versions found 7, kept 5, young 0, deleted 2"
+  saw:  the stand-in received: GET page 1, DELETE 3007, DELETE 3006
+  ok    exit 0 and only the two oldest deleted: 3007, 3006
+  ok    the newest five (3001-3005), each a year old, are kept
+  ok    printed: found 7, kept 5, young 0, deleted 2
+RESULT R2: PASS
+
+== R3: version-tagged versions are never picked nor counted, a bad listing or a non-finite run time deletes nothing, the output counts young versions
+  did:  R1's run above: 13 versions listed, two of them version-tagged and older than every build version
+  ok    neither version-tagged version (2001, 2002) is deleted
+  ok    R1's line counts 11 build versions (the two version-tagged ones not counted) and young 3 (1006, 1029, 1030)
+  did:  ran the command against a stand-in whose listing answers 200 with a body that is not JSON
+  saw:  exit 1; printed: "prune-build-images: failed: list (body); build versions found 0, kept 0, young 0, deleted 0 of 0"; the stand-in received: GET page 1
+  ok    a bad listing: exit 1, failed: list (body), no DELETE
+  did:  ran the command on R1's listing with a clock that reads NaN (a preload that sets Date.now, as the script's tests do)
+  saw:  exit 1; printed: "prune-build-images: failed: select; build versions found 11, kept 11, young 0, deleted 0 of 0"; the stand-in received: GET page 1
+  ok    a non-finite run time: exit 1, failed: select, no DELETE
+  did:  ran the command on R1's listing with the stand-in refusing the second DELETE with 403 (as GitHub refuses a version with over 5,000 downloads)
+  saw:  exit 1; printed: "prune-build-images: failed: delete (HTTP 403); build versions found 11, kept 8, young 3, deleted 1 of 3"; the stand-in received: GET page 1, DELETE 1400, DELETE 1045
+  ok    a refused delete still fails the run: exit 1, failed: delete (HTTP 403), deleted 1 of 3, no DELETE after it
+  ok    no printed line holds the token, the owner or a version id
+RESULT R3: PASS
+
+== R4: the runbook states the 30-day keep, what to do past it and the open-branch check; the comments match the rule
+  did:  ran `node --test` on tests/deploy-runbook.test.mjs and tests/build-image-retention-comments.test.mjs (its run serves M7 too)
+  saw:  the test run: exit 0; # pass 28, # fail 0
+  saw:  ok 1 - Q6: release.yml states the prune rule with the 30-day age, in its header and in the prune step
+  saw:  ok 2 - Q6: the script's comments state the prune rule with the 30-day age, and its header holds the full phrase
+  saw:  ok 4 - Q6 (a): each real file with every "older" made "newer" breaks the rule
+  saw:  ok 5 - Q6 (b) to (f): a split phrase is found, a non-comment line ends a run, KEEP counts, and only comments are read
+  saw:  ok 3 - Q5: the comments above selectForDeletion and pruneBuildImages say "beyond the newest KEEP and older than 30 days"; the first names the throw for a now that is not finite
+  saw:  ok 13 - Q7, Q8 (TASK-65.1): a build image is kept 30 days, and the Release Candidate's image is checked against the other Batch Branches' prune
+  saw:  ok 14 - Edge case (TASK-65, R4): the open-branch check's mark is the script header's phrase with its age, and the runbook never states the rule without the age
+  saw:  ok 26 - a broken copy (TASK-65.1 Q8): 7 days, merging main, no ls-remote line, the 30-day paragraph under another heading
+  saw:  ok 27 - a broken copy (Edge case, R4): the mark without its age, the rule stated without its age, a header without the phrase
+  saw:  docs/DEPLOY.md: "A `build-<SHA>` image is kept for at least 30 days after its build: the push build's last step deletes only the `build-<SHA>` versions beyond the newest five and older than 30 days. When a Release's deploy is more than 30 days after the Release Candidate's push run, the Release Engineer verifies the newest Release Candidate image again and uses that digest for the connection check."
+  saw:  docs/DEPLOY.md: "and checks that each one's `scripts/prune-build-images.mjs` has the 30-day rule: its header comment says it deletes the versions \"beyond the newest five and older than 30 days\". A branch without the rule is a failing item, for the Manager."
+  saw:  docs/DEPLOY.md: "Until `main` has the fix, the fix is brought into that branch from the Batch Branch that holds it (the commit that added the 30-day rule), never by merging `main` alone: `main` does not have it yet, and the push of that merge would itself run the old prune. A push that brings the fix runs the fixed script. Once `main` has the fix, merging `main` is enough"
+  saw:  release.yml's comments say "beyond the newest five and older than 30 days" 2 times
+  ok    the runbook, comment and broken-copy tests named above pass
+  ok    the runbook text holds the 30-day keep, the re-verify past 30 days, the mark with its age, and never by merging main alone
+  ok    release.yml's header and prune-step comments state the rule with its age
+RESULT R4: PASS
+
+== M1: migrations apply as the migration user; the service user can use every table and read the journal but cannot create
+  did:  made database pw65_m1_33dffb977f, owned by pw65_mig_33dffb977f (LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE), and pw65_svc_33dffb977f with CONNECT only
+  did:  ran `node src/db/migrate.ts` in shared/ with MIGRATION_DATABASE_URL=postgres://pw65_mig_33dffb977f:***@127.0.0.1:54330/pw65_m1_33dffb977f and DATABASE_URL=postgres://pw65_svc_33dffb977f:***@127.0.0.1:54330/pw65_m1_33dffb977f
+  saw:  exit 0; stderr ""
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.075Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.078Z","service":"media-mcp-shared","msg":"migration grants applied"}
+  saw:  tables in public: fixture_jobs, openrouter_keys, settings_grants, settings_sessions, upload_grants, uploads, users; their owner: pw65_mig_33dffb977f; journal rows: 6 (the migrations folder holds 6)
+  saw:  pw65_svc_33dffb977f: SELECT, INSERT, UPDATE, DELETE on 7 of 7 tables; TRUNCATE, REFERENCES or TRIGGER on 0; CREATE on public or drizzle: false
+  saw:  as pw65_svc_33dffb977f: insert into users ok; update ok; select ok, 1 row; read the journal ok; delete ok; create table refused, 42501
+  ok    exit 0, stderr empty, the lines `migrations applied` then `migration grants applied`
+  ok    every migration applied, and the tables are owned by the migration role
+  ok    the service role may SELECT, INSERT, UPDATE, DELETE every table, and nothing more
+  ok    the service role writes and reads a user, reads the journal, and cannot create a table (42501)
+  ok    the log names no role and holds no password
+RESULT M1: PASS
+
+== M2: without MIGRATION_DATABASE_URL the migrator behaves as today and grants nothing
+  did:  made database pw65_m2_c40933239d the same way; ran the entry with DATABASE_URL=postgres://pw65_mig_c40933239d:***@127.0.0.1:54330/pw65_m2_c40933239d (the owner) and no MIGRATION_DATABASE_URL
+  saw:  exit 0; stderr ""
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.553Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  tables in public: 7; journal rows: 6; relations in public and drizzle with any grant (relacl not null): 0
+  ok    exit 0, exactly one line `migrations applied`, no grant line
+  ok    every migration applied, and no relation has a grant
+RESULT M2: PASS
+
+== M5: the grants run again and cover a new table; a failed grant exits 1 and the next run repairs it
+  did:  on pw65_m1_33dffb977f (M1's database), as pw65_mig_33dffb977f, created a table added since: pw65_added
+  saw:  as pw65_svc_33dffb977f before the second run: select from pw65_added refused, 42501
+  did:  ran the entry again with the same two variables
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.808Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:50.811Z","service":"media-mcp-shared","msg":"migration grants applied"}
+  saw:  exit 0; as pw65_svc_33dffb977f after it: select from pw65_added ok, insert ok
+  ok    the second run exits 0, applies nothing new, grants again, and the new table is covered
+  did:  ran the entry with DATABASE_URL naming a role that does not exist, postgres://pw65_absent_7f3f568c73:***@127.0.0.1:1/pw65_nodb (its password, host and port are never used)
+  saw:  exit 1; stderr ""
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:51.017Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":60,"time":"2026-12-11T21:47:51.020Z","service":"media-mcp-shared","msg":"migration grants failed"}
+  saw:  journal rows before 6, after 6
+  ok    a failed grant: exit 1, `migrations applied` then `migration grants failed` (level 60, no other field), the migrations still applied
+  ok    the failure line holds no role name, server message or code
+  did:  ran the entry again with the real service role: the repair
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:51.219Z","service":"media-mcp-shared","applied":6,"msg":"migrations applied"}
+  saw:  log: {"level":30,"time":"2026-12-11T21:47:51.222Z","service":"media-mcp-shared","msg":"migration grants applied"}
+  ok    the next run exits 0 and grants
+RESULT M5: PASS
+
+== M6: MIGRATION_DATABASE_URL is validated as DATABASE_URL is, a doubtful user name is refused before any connection, and its value never appears
+  did:  started a TCP stand-in on 127.0.0.1 that counts connections; every URL below points at it, with a marker password (shown as ***)
+  saw:  --check, DATABASE_URL with a `user` query parameter (MIGRATION_DATABASE_URL=postgres://pw65_mig:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb?user=pw65_other): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  --check, MIGRATION_DATABASE_URL with no user name (MIGRATION_DATABASE_URL=postgres://:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  --check, MIGRATION_DATABASE_URL with a bad percent sign in the user name (MIGRATION_DATABASE_URL=postgres://pw65%zzmig:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  --check, MIGRATION_DATABASE_URL that is not a URL (MIGRATION_DATABASE_URL=<not a URL, with the marker> DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; stdout "", stderr "connection check failed: config_invalid\n"
+  saw:  the migration run, MIGRATION_DATABASE_URL with no user name (MIGRATION_DATABASE_URL=postgres://:***@127.0.0.1:35703/pw65_nodb DATABASE_URL=postgres://pw65_svc:***@127.0.0.1:35703/pw65_nodb): exit 1; the error's message "Invalid configuration (MIGRATION_DATABASE_URL: custom)"
+  saw:  connections the stand-in received: 0
+  did:  control: --check with certain user names pointed at the same stand-in
+  saw:  exit 1; stderr "connection check failed: unexpected_error\n"; connections the stand-in received: 1
+  ok    each doubtful or malformed value: config_invalid, naming the variable, never the value or its password
+  ok    none of them opened a connection (and the control did, so the stand-in can see one)
+  did:  made database pw65_m6_561845ed41 the same way; ran the migration (no --check) with MIGRATION_DATABASE_URL=postgres://pw65_mig_561845ed41:***@127.0.0.1:54330/pw65_m6_561845ed41 and DATABASE_URL=postgres://public:***@127.0.0.1:1/pw65_nodb
+  saw:  exit 1; stdout ""; the error's message "Invalid configuration (DATABASE_URL: custom)"
+  saw:  ACL entries for PUBLIC (grantee 0) on the relations of public and drizzle and on drizzle: 0; tables in public: 0
+  ok    a DATABASE_URL whose user is `public`: exit 1, config_invalid naming DATABASE_URL only, nothing applied
+  ok    and PUBLIC holds no ACL entry (grantee 0), and the output holds no password
+RESULT M6: PASS
+
+== M3: on the restricted role alone the migration fails as DRAFT-16 did, and the connection check catches it first, also for a missing DATABASE_URL role
+  did:  made database pw65_m3_70741b76dd; ran `node src/db/migrate.ts --check` with only DATABASE_URL=postgres://pw65_svc_70741b76dd:***@127.0.0.1:54330/pw65_m3_70741b76dd (the CONNECT-only role)
+  saw:  exit 1; stdout ""; stderr "connection check failed: migration_rights\n"; the database changed: false
+  ok    --check as the restricted role: only `connection check failed: migration_rights`, exit 1
+  did:  ran the migration (no --check) as that role alone
+  saw:  exit 1; log: {"level":60,"msg":"migration failed", ...its err left out}; schema drizzle missing: true; tables in public: 0
+  ok    the migration as that role: exit 1, `migration failed`, nothing applied
+  did:  ran --check with MIGRATION_DATABASE_URL=postgres://pw65_mig_70741b76dd:***@127.0.0.1:54330/pw65_m3_70741b76dd (the owner, who may create) and DATABASE_URL naming a role that does not exist
+  saw:  exit 1; stdout ""; stderr "connection check failed: migration_rights\n"; the database changed: false
+  ok    a missing service role: only `connection check failed: migration_rights`, exit 1
+  ok    the check output holds no role or database name, password or server message
+  ok    the two --check runs changed nothing (schemas, relations, the database and schema acls)
+RESULT M3: PASS
+
+== M4: the connection check prints connected, the count and migration rights: ok, and changes nothing
+  did:  made database pw65_m4_cfac321f05; schemas before: public
+  did:  ran --check with MIGRATION_DATABASE_URL=postgres://pw65_mig_cfac321f05:***@127.0.0.1:54330/pw65_m4_cfac321f05 and DATABASE_URL=postgres://pw65_svc_cfac321f05:***@127.0.0.1:54330/pw65_m4_cfac321f05
+  saw:  exit 0; stdout "connected\n0 applied\nmigration rights: ok\n"; stderr ""
+  saw:  schemas after: public; schemas, relations and every acl the same: true
+  ok    a fresh database: exactly `connected`, `0 applied`, `migration rights: ok`, exit 0
+  ok    the check changed nothing (schemas, relations, the database and schema acls)
+  did:  ran the migration with the same variables, then --check again
+  saw:  exit 0; stdout "connected\n6 applied\nmigration rights: ok\n"; unchanged by the check: true
+  ok    after the migration: `connected`, the count of every migration, `migration rights: ok`, and nothing changed
+  ok    the check output holds no role or database name
+RESULT M4: PASS
+
+== M7: the runbook names the owner step's four facts and the third line
+  saw:  docs/DEPLOY.md: "1. **Secret groups:** create a new secret group, `media-mcp-migrate-admin`. A new group, so the existing one that gives both workloads `DATABASE_URL` stays as it is. 2. **In it, Linked addons:** the PostgreSQL addon. Tick only the connection string whose name ends in `_ADMIN` (the URI form, as for `DATABASE_URL`), and give it the alias `MIGRATION_DATABASE_URL`. Unedited. 3. **Restrictions:** apply the group to the job `media-mcp-migrate` only. Never to the service `media-mcp`. 4. **Save.** Tell the Manager only that it is done: no value, no name of the string's user."
+  saw:  docs/DEPLOY.md: "the four facts that must hold are: a separate group, only the `_ADMIN` connection string, the alias `MIGRATION_DATABASE_URL`, the job alone."
+  saw:  docs/DEPLOY.md: the three-line block present: true; the class row: "| `migration_rights` | `MIGRATION_DATABASE_URL` is missing on the job, or is not the admin string, or `DATABASE_URL`'s user does not exist |"
+  saw:  ok 15 - M7 (TASK-65.3): the owner links the admin string to the job alone, in a group of its own
+  saw:  ok 9 - C3: the opt-outs are forbidden on Northflank, and the connection check names its command, lines and classes
+  saw:  ok 21 - a broken copy (TASK-65.3 K11): two lines, the owner, a manual run, an un-coded or old class row
+  saw:  ok 22 - a broken copy (TASK-65.3 K11): the connection check with the owner as who
+  saw:  ok 23 - a broken copy (TASK-65.3 K11): a reused group, another string, another alias, the service as well
+  ok    the runbook tests for the owner step, the connection check and their broken copies pass
+  ok    the text names a separate group, only the _ADMIN string, the alias MIGRATION_DATABASE_URL, the job alone, and the three lines
+RESULT M7: PASS
+
+== M8: live, the migration job applies every migration and the service is ready
+OPEN: live Release evidence (the Pre-launch connection check, the deploy's migration run and the smoke checks): not Delivery's
+
+== Summary
+  R1: PASS
+  R2: PASS
+  R3: PASS
+  R4: PASS
+  M1: PASS
+  M2: PASS
+  M3: PASS
+  M4: PASS
+  M5: PASS
+  M6: PASS
+  M7: PASS
+  M8: OPEN (live Release evidence)
+  roles and databases left behind: 0; a password, the token or a local path in this output: none
+  All proofs PASS.

@@ -3,9 +3,9 @@
 #
 # A push to a Batch Branch (push-checks, push-build) first runs the whole of ci.yml; only when
 # it passes is the image built from shared/, pushed to GHCR as build-<commit SHA>, attested,
-# and its attestation verified; then the build-<SHA> versions beyond the newest five are
-# deleted, never a version-tagged one. This chain deploys nothing and declares no Environment,
-# so no push reaches production.
+# and its attestation verified; then the build-<SHA> versions beyond the newest five and older
+# than 30 days are deleted, never a version-tagged one. This chain deploys nothing and declares
+# no Environment, so no push reaches production.
 #
 # A dispatch on a version tag is a production run. Its first job, validate, refuses the run
 # unless the actor and the triggering actor are both on RELEASE_ACTORS, the ref is a version
@@ -176,9 +176,9 @@ jobs:
           echo "Tag: build-${COMMIT}" >> "${GITHUB_STEP_SUMMARY}"
           echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
 
-      # Keeps the package small: deletes the build-<SHA> versions beyond the newest
-      # five, never a version-tagged one, and stops before any deletion if the listing is in
-      # doubt. The runner's own Node runs it, and a failure fails the job.
+      # Keeps the package small: deletes the build-<SHA> versions beyond the newest five and older
+      # than 30 days, never a version-tagged one, and stops before any deletion if the listing or
+      # the run's time is in doubt. The runner's own Node runs it, and a failure fails the job.
       - name: Prune old build images
         id: prune
         env:

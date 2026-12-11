@@ -1,0 +1,40 @@
+Proof Walk, Milestone 1 of v1-video-submissions: each proof shown able to fail.
+
+Each row is one break made in a scratch copy of the repository (never in the project's own files), with the walk
+run from that copy against the same disposable PostgreSQL. "Walk FAIL" lists the criteria the walk's Summary marked FAIL;
+the row holds when the criterion broken is among them. The scratch copy was removed afterwards. Made by the Edge-case
+Tester in Harden, 2026-12-11, on task-65-release-path-holds at 02d94a2 with Harden's tests and this walk added; the
+breaks were applied by exact text replacement, one at a time, and each file restored before the next.
+
+| Criterion | Break | Walk exit | Walk FAIL | Its line went FAIL |
+|---|---|---|---|---|
+| R1 | the 30-day rule removed from selectForDeletion (every build version beyond the newest five picked) | 1 | R1, R3 | yes |
+| R2 | the newest five no longer kept (the slice(KEEP) removed) | 1 | R2 | yes |
+| R3 | isBuildOnly true when any tag is a build tag (a version-tagged version counted and picked) | 1 | R1, R3 | yes |
+| R3 | a refused DELETE skipped and the run goes on | 1 | R3 | yes |
+| R3 | a NaN run time accepted (only the type checked) | 1 | R3 | yes |
+| R4 | the runbook's keep changed to 7 days | 1 | R4 | yes |
+| R4 | the runbook's open-branch mark quoted without the age | 1 | R4 | yes |
+| M1 | migratorConnectionConfig returns DATABASE_URL (the migrator connects as the service) | 1 | M1, M3, M4, M5 | yes |
+| M1 | the table grant statement removed | 1 | M1, M5 | yes |
+| M2 | without MIGRATION_DATABASE_URL the service user is granted all the same | 1 | M2 | yes |
+| M3 | the rights read always true | 1 | M3 | yes |
+| M4 | the check prints two lines (the third line dropped) | 1 | M4 | yes |
+| M4 | the check writes: it creates the schema drizzle, outside a read-only transaction | 1 | M3, M4 | yes |
+| M5 | a failed grant logs the error (its server message names the role) | 1 | M5 | yes |
+| M5 | a failed grant exits 0 | 1 | M5 | yes |
+| M6 | the user-name rule removed from the config, and serviceGrantee's own refusal of a doubtful name removed | 1 | M6 | yes |
+| M6 | the user-name rule removed from the config only (serviceGrantee still refuses: expected to stay green) | 0 | none | no, as expected |
+| M6 | the refusal of the user name `public` removed from the config and from serviceGrantee (the run grants to PUBLIC: 30 ACL entries) | 1 | M6 | yes |
+| M6 | the refusal of the user name `public` removed from the config only (serviceGrantee still refuses: expected to stay green) | 0 | none | no, as expected |
+| M6 | the refusal of the user name `public` removed from serviceGrantee only (the config still refuses: expected to stay green) | 0 | none | no, as expected |
+| M7 | the runbook ticks the `_URI` string instead of only the `_ADMIN` one | 1 | M7 | yes |
+
+The rows marked "expected to stay green" each break one of two layers that refuse a doubtful user name or the user name
+`public`: the config refuses it, and serviceGrantee refuses it again before any connection. With one layer left the walk
+stays green, as it should; with both gone (the row just before them) M6 goes FAIL.
+
+The three rows on the user name `public` were added in Harden Fixes, 2026-12-11, at 768015d (the fix) with M6's case for
+`public` added to this walk, by the same method in a scratch copy of the repository, removed afterwards.
+
+Every criterion R1 to R4 and M1 to M7 went FAIL on at least one break: yes. M8 is open (live Release evidence).

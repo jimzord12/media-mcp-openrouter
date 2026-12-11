@@ -4,6 +4,7 @@
 - **Written by:** Team lead, Repair Milestone 1 of the third Pit Stop of batch v1-shared-service (TASK-61), 2026-12-11
 - **Seen again:** 2026-12-11, Manager of batch v1-video-submissions, in Planning: it appended rows to `docs/specs/v1-video-submissions/manager-decisions.md` with a shell heredoc and two short Python inserts, and edited draft labels through the `backlog` CLI (which is allowed). No harm done: the diffs were checked. It noticed only when the Product Analyst reported the same slip.
 - **Seen again:** 2026-12-11, Product Analyst of batch v1-video-submissions (reported to the Manager), Planning Intake: changed one sentence of `statement-of-intent.md` with `sed`. The result was checked and is correct.
+- **Seen again:** 2026-12-11, Team lead of Milestone 1 of batch v1-video-submissions (TASK-65), at Task Check and Commit of TASK-65.1: it appended a "Seen again" line to a Friction Report with a shell `printf >>`, which put the line at the end of the file instead of in the header. It saw this when it read the inbox's form for the next report, and moved the line with the Edit tool. The slip was in commit `6218fb2`; the fix is in a later commit.
 
 ## What happened
 

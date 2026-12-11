@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { classifyConnectionError } from '../../src/db/check.ts';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { type ConnectionCheckFailure, classifyConnectionError } from '../../src/db/check.ts';
 import { AppError } from '../../src/errors.ts';
 
 // classifyConnectionError (TASK-25.4 C6): the class the migration entry point's `--check` mode writes for a
@@ -128,5 +128,13 @@ describe('classifyConnectionError', () => {
     ['a plain Error', new Error('x')],
   ])('gives unexpected_error for %s', (_name, value) => {
     expect(classifyConnectionError(value)).toBe('unexpected_error');
+  });
+
+  it('K4: migration_rights is a class, but never one an error gives: permission denied (42501) is unexpected_error', () => {
+    // The class list (a type: `pnpm run typecheck` checks it). migration_rights comes only from a reading (K3).
+    expectTypeOf<'migration_rights'>().toExtend<ConnectionCheckFailure>();
+    expect(classifyConnectionError(coded('42501', 'permission denied for database'))).toBe('unexpected_error');
+    const wrapped = new Error('Failed query: create schema', { cause: coded('42501', 'permission denied for schema') });
+    expect(classifyConnectionError(wrapped)).toBe('unexpected_error');
   });
 });

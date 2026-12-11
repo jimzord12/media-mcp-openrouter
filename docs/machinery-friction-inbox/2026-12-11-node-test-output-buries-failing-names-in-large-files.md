@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, from the Tester's report, Milestone 1 of batch v1-deploy-fix (TASK-64.1), 2026-12-11
+- **Seen again:** 2026-12-11, Tester of TASK-65.1 (Milestone 1 of batch v1-video-submissions, TASK-65), Blind Test Writing: in `tests/prune-build-images.test.mjs` (about 1,400 lines) it had to run again with `--test-reporter=tap` and grep to read why its tests failed, although its brief gave a grep for the failing names.
 
 ## What happened
 
