@@ -2,7 +2,7 @@
 
 Written by the Solutions Architect on 11 December 2026, before Spec Writing, for the Manager to correct or confirm on the owner's behalf (experiment, [decision 4](manager-decisions.md) and the [Solutions Architect brief](solutions-architect-brief.md)). Each line is what the spec will assume unless the Manager says otherwise. Each carries the recommendation the spec will follow.
 
-**Manager's answer:** not yet given.
+**Manager's answer, 11 December 2026: yes to all 15 as written, decided by the Manager on the owner's behalf (experiment)** ([decision 10](manager-decisions.md)). On #2, also [decision 11](manager-decisions.md): the one real submission runs in Delivery, in the Task that builds `submitVideo`, before that Task's Contract is fixed; `GET /api/v1/key` is read before and after it; its model, settings and cost go in the task notes, and, if the fakes prove wrong, in a dated section of the provider notes. On #12, also [decision 12](manager-decisions.md): the 30-day rule, with the package's visibility and storage cost confirmed from GitHub's documentation in Spec Drafting (#13).
 
 What is **not** listed here, because it is a decision already ([Planning](../../../jz-software-factory/phases/planning.md#assumptions-check)): everything the [Statement of Intent](statement-of-intent.md) marks as from the V1 specification, from the owner's answers in v1-shared-service, or from the Manager's answers Q1 to Q4. In short: fixture mode with the 5-second fixture completer, both tools live, the audio warning, no production default models, one per user and five in total, request ID and fingerprint, no automatic resubmission, completion across a restart proven by integration tests (v1-shared-service assumption 7, option A), and the key-change refusal.
 
