@@ -17,6 +17,8 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **Paused needs `instances` `0`, whatever the deployment status** among the four: S3 (`PENDING` with `0`) and `COMPLETED` with `0` are both paused. A status string outside the four is unknown, even with `instances` `0`.
 - **Two endings for an unknown answer in a poll,** as today: a status string outside the four ends `rollout (status)` / `restart (status)`; every other unknown field, `instances` included, ends `rollout-poll (body)` / `restart-poll (body)`. Order as today: the shape check, then the image check, then the status string.
 - **The image check runs on every poll round,** waiting and paused rounds included.
+- **`FAILED` with `instances` `0` is a paused round in a poll,** as the spec's paused row gives: the poll goes on to its time limit instead of failing `rollout (FAILED)` at once. Release may see it after a resume Northflank could not start.
+- **A missing `instances` with another image now fails `body`, not `image`,** in a poll: the shape check comes first, and the old poll did not read `instances`.
 - **Restart's paused refusal prints the read line first** (`read service: HTTP 200, deployment paused`), then `service-state (paused)`. Waiting and unknown at the first read print no read line and end `read-service (body)`.
 - **A waiting restart-poll round sets "rollout seen in progress"; a paused one does not.**
 - **`readState()` is exported** and returns `deploymentStatus`; two existing tests pin it as `'COMPLETED'`.
