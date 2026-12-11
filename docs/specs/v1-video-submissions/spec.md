@@ -4,7 +4,7 @@
 
 **Approval:** not yet given. The approver is the owner (Feature Request path, the strictest in the batch), and under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)).
 
-**Spec Approval Rounds:** none yet.
+**Spec Approval Rounds:** Round 1 on dc21a7a (Reviewer started 19:05 UTC); findings: pending.
 
 ## 1. Where this comes from
 
