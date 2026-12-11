@@ -40,6 +40,7 @@ In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and
 - **Each with a branch.** `git worktree add -b <branch> <path> <the Task's starting commit>`, not `--detach`, because each agent commits on that branch.
 - **Names.** Each branch is named after the Task and the role, for example `<task id>-implementer`, `<task id>-tester` and `<task id>-referee`. Each path is outside the Milestone's worktree.
 - **Each is set up** as [A new worktree](#a-new-worktree) says. The Team lead gives each agent its path in the brief.
+- **A brief points only at what the worktree holds.** An Engineer's or the Referee's worktree starts from the Task's starting commit, so the Task's entry there holds no approved Task Contract. The brief hands the contract over itself: its text, or the path of a file outside the worktrees, such as one in the Team lead's folder for [throwaway files](#throwaway-files). It never points the agent at the Task's entry, the main checkout or another branch for the contract. An agent whose contract is incomplete reads that file, or stops and asks the Team lead.
 - **The Referee merges the two branches** into its own and says in its report where the joined work is. The branches of one checkout are seen from all its worktrees, so nothing is pushed.
 - **Removed in Cleanup at the latest:** `git worktree remove <path>`, then `git worktree prune`, then `git branch -D <branch>`.
 - **From [Harden](../jz-software-factory/phases/delivery.md#harden) on,** agents work in the Team lead's worktree, one writer at a time.
