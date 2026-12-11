@@ -2,11 +2,11 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-**The problem.** All agents share one subscription, so they hit its usage limit together, the Manager included. No agent can wake the others.
+**The problem.** All agents usually share one subscription, so they hit its usage limit together, the Manager included. No agent can wake the others.
 
 **Who can:** HQ, which uses no model.
 
-**Example.** 13:10. M2's Implementer is in Code Writing for Task 4 when the account hits its limit. It resets at 15:00.
+**Example.** 13:10. M2's Implementer is in Code Writing for Task 3 when the account hits its limit. It resets at 15:00.
 
 ![A usage limit and the wake](diagrams/f4-limit.svg)
 
@@ -29,7 +29,7 @@
 
 **The problem.** The owner wants the rest of the week's allowance for their own work.
 
-**Example.** Wednesday evening: the owner runs `jzf pause finish-line`.
+**Example.** Wednesday evening: the owner runs `jzf pause finish-line` (or taps pause in Pulse).
 
 ![Pause and resume](diagrams/f4-pause.svg)
 
@@ -41,6 +41,8 @@
 6. **Saturday: the owner resumes** (`jzf resume`).
 7. **HQ prompts that pane:** ask again.
 8. **The Team lead asks again,** and the Step starts.
+
+If `--now` stopped the standing roles too, resume first restores them (`hq status --mine`, as after a reboot).
 
 > [!TIP]
 > **Resume is the same wake as after a usage limit.** HQ keeps time and prompts; it decides nothing.

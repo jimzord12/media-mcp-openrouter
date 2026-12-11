@@ -29,7 +29,7 @@ The Git keeper pushes **fast-forward only**. Only HQ merges, and HQ alone guards
 
 | Place | What it is |
 |---|---|
-| The mailbox: `out/tmp/`, `out/requests/` | Where `hq` writes requests (and bundles), then renames them in |
+| The mailbox: `out/` | Where `hq` writes requests (first into `out/tmp/`, then renamed into `out/requests/`) and bundles |
 | The mailbox: `in/` | HQ's replies; the container can only read it |
 | The drop folder | Where HQ hands a bundle to the Git keeper |
 | The mirror | One per project; fetched by the keeper; mounted read-only in every container as `origin` |

@@ -14,9 +14,9 @@ There are exactly three doors, one per kind of caller:
 |---|---|---|
 | 📮 **The mailbox** | Agents, with `hq`, from inside a container | By **which folder** the request is in |
 | 🔌 **The host socket** | The owner, with `jzf`, on the Pi | By the **Linux user** on the socket: only the owner's admin user |
-| 🌐 **The Web App's API** | The owner, in a browser, over Tailscale | By Tailscale Serve's **identity header**, plus an `Origin` check |
+| 🌐 **The Web App's API** | The owner, in a browser, over Tailscale | By Tailscale Serve's **identity header** (Tailscale adds who you are to each request), plus an `Origin` check |
 
-Each caller has exactly one door, and no door is shared.
+Each kind of caller has its own door (the owner has two, one per tool), and no door is shared.
 
 - An agent has no network path to HQ at all. A folder is its only door.
 - `hq` does not even contain the owner's commands: an agent never sees `pause` or `brief approve` in its help. HQ would refuse them anyway, by where they came from.

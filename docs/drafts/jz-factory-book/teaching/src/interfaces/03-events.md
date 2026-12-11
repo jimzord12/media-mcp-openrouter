@@ -8,7 +8,7 @@
 - **Runtime events:** what the machine is doing. In HQ's SQLite on the Pi, deleted after 30 days. Truth about what is running.
 
 > [!NOTE]
-> **Names may still change.** The work-record format is the factory's **published language** (3.4): fixed in slice 2. The names of the events agents wait for are also open until then.
+> **Names may still change.** The work-record format is the factory's **published language** (a documented format that several areas share and none of them owns): fixed in slice 2. The names of the events agents wait for are also open until then.
 
 ## Work records
 
@@ -49,4 +49,5 @@ Through `hq wait --for <event>`; HQ prompts the pane when the event is recorded.
 | `escalation` | The Manager |
 | `setup.verified` | The first Manager, before `hq start milestone` |
 | `owner-request` | The Manager of the latest released batch |
-| A pull request ready, a Blocker answered, a Milestone merged | The Manager |
+| A pull request ready, a Milestone merged | The Manager |
+| A Blocker answered | The role that raised it |

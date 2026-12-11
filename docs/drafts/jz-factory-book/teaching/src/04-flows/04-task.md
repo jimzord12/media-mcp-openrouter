@@ -6,7 +6,7 @@
 
 **How Contract First answers it.** First a **contract** (the Task's interface, agreed and checked). Then tests written *blind*, before any code exists. Then the code. Then an independent **Referee** who runs everything and names whose side failed.
 
-**Example.** Finish Line, M2, Task 3: "mark a goal as finished".
+**Example.** Finish Line, M2, Task 3: "list the user's repositories, newest first".
 
 ![One Task through Contract First](diagrams/f4-task.svg)
 
@@ -24,7 +24,7 @@
 12. **The Implementer finishes the fix.**
 13. **Refereeing, Round 2.**
 14. **The Referee finishes `green`.**
-15. **HQ marks the Task done** and readies the next Task.
+15. **All the Task's Steps are done,** so the Task rolls up to done (1.6.3), and the next Task is ready.
 
 **Who decides what.** Agents decide *who* works (the Team lead starts each Engineer). HQ keeps *the count*: it derives the next Step and counts the Rounds.
 

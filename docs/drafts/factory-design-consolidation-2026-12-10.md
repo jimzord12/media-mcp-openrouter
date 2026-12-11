@@ -55,6 +55,7 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | G12 | Ch. 11 (Round 2, C2) | Where the friction inbox lives: a work record in Git, HQ's database (30-day deletion), or both | Slice 2 |
 | G13 | Ch. 6 (Round 2, C3) | How a pane is bound to a role and a Step instance (at agent start, first come, or both) | Slice 2 |
 | G14 | Ch. 3 (Round 2, C4) | Where the Team lead's Context bank lives: committed on `m/<id>`, or only in the workspace | Slice 3 |
+| G15 | Ch. 16 against the domain model (batch 1 review) | The Readiness Check is a machine Step, yet its checklist holds a judgement ("every accepted feature fits a provider slot"). The book says HQ checks only that each item has an answer. Who judges the content: the Interviewer, the Brief Review, or both? | Testing session |
 
 ## The pilot (10 December 2026)
 
@@ -152,3 +153,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **The interface catalogue** (I.1 to I.4): the owner's `jzf` commands; the agents' `hq` requests; events and records (work records, runtime events, events a role waits for); branches and files. Names are marked as final in slice 2; G2 and G11 shown where they matter.
 - The "pilot" label is gone from the site and the landing page.
 - Next: a fresh reviewer over batch 1, the fixes, then publish together with the pilot fixes (2.5.6, 2.8).
+
+### Batch 1 review, Round 1 (11 December 2026)
+
+- A fresh reviewer: FINDINGS, 6 Required. All fixed: the Finish Line example (the real app, M2 with three Tasks); the context-pack example (test names, not tests); the issue-filing condition while the factory's repository is public; the two chapter 3 sequence diagrams now match their lists; the Readiness Check wording.
+- Most Recommended items fixed too: missing facts in the flows (Round limits, the second sitting, the measurement record, `hq next` and a finished project, the stuck Release, `--change`, a push still pending after a reboot), terms explained on first use, G1, G3 and G14 notes.
+- **Candidate gap G15** (for the testing session): the Readiness Check is a machine Step (chapter 16) whose checklist includes "every accepted feature fits a provider slot", a judgement of meaning, while the domain model says HQ never reads Product definition's meaning. The book now says HQ checks only that each item *has* an answer. Who judges the content (the Interviewer before it, the Brief Review after) is to confirm.

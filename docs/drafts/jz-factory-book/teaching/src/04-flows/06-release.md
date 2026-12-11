@@ -4,26 +4,28 @@
 
 **The problem.** Code that passes every test in previews can still fail in production: a missing secret, a migration, a provider setting. And the owner may see something wrong that no test saw.
 
-**Example.** Finish Line's first batch, the walking skeleton: every Milestone is merged into `batch/<name>`.
+**Example.** Finish Line's first batch, `skeleton`, the walking skeleton: every Milestone is merged into `batch/skeleton`.
 
 ![The Release](diagrams/f4-release.svg)
 
 The Release has no Team lead and no work container. Its agent Steps are the Manager's; HQ runs the machine Steps.
 
-1. **Release Candidate.** HQ runs CI on the batch branch's head. A red result creates a fix Milestone.
+1. **Release Candidate.** HQ runs CI on the batch branch's head (a machine Step). A red result creates a fix Milestone.
 2. **Pre-launch Check.** The Manager checks that every secret and setting exists, *by name* (`hq secret check`), never by value.
 3. **Merge and Tag.** The Manager runs `hq pr merge` for the batch into `main`…
 4. …HQ merges and tags the release.
 5. **`main` changed,** so Vercel's Git integration starts a production deploy.
-6. **Vercel builds,** runs the database migrations in the build, and deploys.
-7. **Deploy.** HQ waits for that deploy and records it (`hq deploy wait`).
+6. **Vercel builds,** runs the database **migrations** (the scripts that change the database's tables) in the build, and deploys.
+7. **Deploy** (a machine Step). HQ waits for that deploy and records it.
 8. **Smoke Proof Walk** on the live version, on CI.
 9. **Log Watch.** The Manager watches the live logs for a short while, and finishes `ok`.
-10. **Release Report,** and the "it's live" Pushover to the owner.
-11. **Friction Triage.** The Manager turns the batch's friction findings into Review-stack cards for the owner.
+10. **Release Report,** with the batch's **measurement record** (calendar time, allowance used, cost, every owner touch), and the "it's live" Pushover to the owner. The Git keeper commits the report onto the next batch's branch.
+11. **Friction Triage.** The Manager turns the batch's **friction findings** (agents' notes about the factory itself, `hq friction`) into cards for the owner's **Review stack**, swiped yes or no in the Web App.
+
+**Then Next Batch,** the Release's last Step, runs `hq next`: HQ starts the next planned batch's Manager. With no batch planned, the project is **finished**: its control container stops.
 
 > [!WARNING]
-> **Roll forward, not back.** If the smoke checks or the logs fail, the Release ends `failed`. The Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness. Version 1's apps have no users yet, so this costs nothing.
+> **Roll forward, not back.** If the smoke checks or the logs fail, the Release ends `failed`. The Manager opens a fix Milestone in the same batch, and the Release runs again from Readiness. Version 1's apps have no users yet, so this costs nothing. A Release that fails twice in one batch is a stuck run: HQ tells the owner.
 
 ## 4.6.1 The owner fix request
 
@@ -33,10 +35,10 @@ The Release has no Team lead and no work container. Its agent Steps are the Mana
 
 ![An owner fix request](diagrams/f4-fix.svg)
 
-1. **Next Batch waits.** After the walking skeleton only, the last Step waits up to 24 hours for **Looks good** or **Something's wrong**.
-2. **The owner taps Something's wrong** (in Needs you, or on the "it's live" Pushover) and writes a few lines: "Finishing a goal does not move it to Done."
+1. **Next Batch waits.** After the walking skeleton only, this last Step of the Release waits up to 24 hours for **Looks good** or **Something's wrong**.
+2. **The owner taps Something's wrong** (in Needs you, or on the "it's live" Pushover) and writes a few lines: "A parked project still shows as active."
 3. **HQ prompts the Manager,** which waits for this event (`hq wait --for owner-request`).
-4. **The Manager writes a fix Milestone** into the Milestone Map, with its criteria.
+4. **The Manager writes a fix Milestone** into the Milestone Map, with its criteria (through the Architect, `hq start architect --change`, if it touches the spec).
 5. **It starts it:** `hq start milestone`.
 6. **HQ starts a Team lead.**
 7. **The fix Milestone runs the story of 4.5** and merges into the batch.

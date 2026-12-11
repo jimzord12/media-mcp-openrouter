@@ -10,10 +10,13 @@ And code must reach the containers, but the repositories are private.
 
 ![A finished Step's commit, from the container to GitHub](diagrams/c3-push.svg)
 
-1. `hq step finish` commits only what the Step owns (its declared outputs and its own events file), catches up with the branch (`hq sync`, then a rebase), and writes a **bundle**: one file holding the Step's commits.
-2. HQ copies the bundle into the Git keeper's drop folder.
-3. The keeper makes a fresh repository with its own settings, checks the bundle, and takes from it the **exact commit** HQ names.
-4. It checks that the commit only moves the branch forward (fast-forward), on the branch HQ assigned to that Tab, and pushes it.
+1. `hq step finish` commits only what the Step owns (its declared outputs and its own events file), catches up with the branch (`hq sync`, then a **rebase**: its new commits are replayed on top of the latest ones), and writes a **bundle**: one file holding the Step's commits.
+2. It sends the request and the bundle through the mailbox.
+3. HQ copies the bundle into the Git keeper's drop folder, naming the exact commit to push.
+4. The keeper makes a fresh repository with its own settings, checks the bundle, and checks that the commit only moves the branch forward (fast-forward), on the branch HQ assigned to that Tab.
+5. It pushes that **exact commit** to GitHub.
+6. It tells HQ: pushed.
+7. HQ replies to the agent: done, and what comes next.
 
 A bundle is pure data: no settings, hooks or links to other folders come with it.
 

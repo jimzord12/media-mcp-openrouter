@@ -50,7 +50,7 @@ type = "MultipleChoice"
 prompt.prompt = "What does HQ do with the **Approved Spec**?"
 prompt.distractors = [
   "Reads it to decide which Milestone to start next",
-  "Checks that every feature fits the golden path",
+  "Edits it when the owner changes a Product Question's default",
   "Rewrites it when a Release fails",
 ]
 answer.answer = "Moves and versions it and waits for its approval, but never reads its meaning"

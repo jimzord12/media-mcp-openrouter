@@ -7,7 +7,7 @@
 **Desk ← Run: what the owner sees.** HQ's API and a live WebSocket feed the Web App:
 
 - **Pulse:** the roll-up state, the cost of the day, any wait.
-- **Needs you:** Blockers, Product Question defaults, setup items, the Review stack's cards.
+- **Needs you:** Blockers, Product Question defaults, setup items, the **Review stack**'s cards (swipe cards for what the owner should see but need not answer now: friction recommendations, hard-to-undo decisions).
 - **Run map:** the Step instances with their state, time, tokens, commit and findings.
 
 **Desk → Run: what the owner sends.**

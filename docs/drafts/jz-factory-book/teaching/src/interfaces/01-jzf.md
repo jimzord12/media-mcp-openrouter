@@ -13,7 +13,7 @@
 
 | Command | What it does | Taught in |
 |---|---|---|
-| `jzf init <name>` | Environment Check, six questions, the repository, its token, the mirror, the control container; then the interview starts | 4.2 |
+| `jzf init <name>` | Refuses while another project is active. Environment Check, six questions, the repository, its token, the mirror, the control container; then the interview starts | 4.2 |
 | `jzf brief approve` | Approves the Product Brief; HQ starts the Architect and the first Manager. Button: **Approve brief** | 4.3 |
 | `jzf secret set` | Puts a product secret into the product's Vercel project, through HQ's own Vercel token, never through a container or chat | 2.4 |
 | `jzf setup verify` | Runs Setup Verify: each setup item is checked through HQ. A pass records `setup.verified`. Button: **Done, verify** | 4.3 |

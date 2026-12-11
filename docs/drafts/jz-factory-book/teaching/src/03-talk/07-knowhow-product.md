@@ -12,7 +12,7 @@
 | **The context pack**, on `hq step start` | The agent | Its role file, the Step's instructions, at most one skill, the golden-path guides, and the project's inputs, read from the mirror at a commit HQ names |
 | **Pins**, when a batch's branch is created | The batch | The factory package version, the image and the Claude Code version it runs with |
 
-**Example.** Task 2's Code Writing: `hq step start` returns the Implementer's role file, the Code Writing instructions, the test-driven development skill, the Hono and Drizzle guides, and Task 2's contract and tests.
+**Example.** Task 2's Code Writing: `hq step start` returns the Implementer's role file, the Code Writing instructions, the test-driven development skill, the Hono and Drizzle guides, and Task 2's contract with the Tester's test names (not their code).
 
 > [!TIP]
 > **Why one pack for every agent?** DDD calls this an **open host service**: one documented way in, for every client.

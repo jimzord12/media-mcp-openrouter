@@ -24,7 +24,9 @@ A sequence diagram reads like this:
 6. A Pi reboot in the middle of a Milestone (4.7).
 7. A usage limit; then the owner's pause and resume (4.8).
 
-**The example.** Every story uses **Finish Line**, the small app from chapter 1. Its Milestone M2 has five Tasks.
+**The example.** Every story uses **Finish Line**, the small app from chapter 1. It is a GitHub project tracker: the user signs in with GitHub, each project gets a finish-line checklist, and only one project can be active at a time (the others are Parked or in the Graveyard).
+
+Its Milestone M2, "list the user's repositories", has three Tasks.
 
 **What it builds on.** Chapter 1 (Phases, Steps, Step instances, Rounds, the ladder), chapter 2 (the components) and chapter 3 (the doors and the requests).
 

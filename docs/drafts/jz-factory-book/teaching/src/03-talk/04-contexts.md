@@ -43,7 +43,7 @@ And one context can live in no component at all: **Product definition** is files
 ***HQ moves those files, versions them and waits for their approval, but never reads their meaning.***
 
 > [!TIP]
-> **Why name Product definition separately?** Its rules belong to agents and reviewers, not to HQ: the Spec Readiness checklist, the map rules, the Task rules.
+> **Why name Product definition separately?** Its rules belong to agents and reviewers, not to HQ: what makes a good spec, the map rules, the Task rules. (HQ's Readiness Check only checks that each checklist item *has* an answer: chapter 4.3.)
 >
 > Seeing it as its own area explains a boundary that is otherwise puzzling: why HQ never "understands" the spec.
 

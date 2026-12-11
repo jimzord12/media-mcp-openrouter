@@ -20,5 +20,6 @@ core.prod -> core.run: "approval, spec, map"
 core.run -> sup.rt: "start, wait"
 core.run -> sup.cust: "finish bundle, merge"
 sup.kh -> core.run: "graph, pack, pins"
-sup.cust -> ext: "push, CI"
+sup.cust -> ext: "push"
+core.run -> ext: "CI runs"
 core.run -> ship: "friction issues" { style.stroke-dash: 4 }

@@ -8,9 +8,9 @@
 
 ![jzf init, in order](diagrams/f4-init.svg)
 
-1. **Environment Check and the six Init Questions.** `jzf` checks Node, pnpm, Git, the GitHub CLI, Docker, the pinned worker image, that HQ runs and that Doppler answers.
+1. **Environment Check and the six Init Questions.** (`jzf init` refuses while another project is active, and names it: version 1 runs one project at a time.) `jzf` checks Node, pnpm, Git, the GitHub CLI, Docker, the pinned worker image, that HQ runs and that Doppler answers.
 2. **The repository.** `jzf` creates the private repository with `gh`, pushes the project template to `main`, and creates the branch `plan` from it.
-3. **The token.** `jzf` stops and asks the owner to make the repository's fine-grained token, with the exact name and permissions to use, and put it in Doppler.
+3. **The token.** `jzf` stops and asks the owner to make the repository's **fine-grained token** (a GitHub key limited to this one repository and the permissions named), with the exact name and permissions to use, and put it in Doppler.
 4. **`jzf` waits** until HQ can read the token…
 5. …and reach the repository with it.
 6. **The mirror.** HQ has the Git keeper clone the repository into the project's mirror.
@@ -22,7 +22,7 @@
 **Why this order.** Each step needs the one before. No token, no mirror. No mirror, no clone in the container. No clone, no Round can be pushed.
 
 > [!WARNING]
-> **The token is part of Init, not of the Owner Setup List.** Without it, the very first Interview Round could not be pushed.
+> **The token is part of Init, not of the Owner Setup List** (the owner's to-do list after the interview, 4.3). Without it, the very first Interview Round could not be pushed.
 
 > [!NOTE]
 > **HQ starts nothing on its own.** It creates the control container only because `jzf`, the owner's tool, asked. That is the rule "agents decide, HQ executes" seen from the owner's side.

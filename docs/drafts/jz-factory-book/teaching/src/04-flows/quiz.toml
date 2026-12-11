@@ -65,7 +65,7 @@ id = "flows-06-ci"
 type = "MultipleChoice"
 prompt.prompt = "Why does the Manager's Examination of a Milestone read the **CI** result, not the Referee's green?"
 prompt.distractors = [
-  "The Referee only checks one Task, so its result is too small",
+  "The Referee is a cheaper model than CI",
   "CI is faster than the container",
   "The Manager has no access to the container",
 ]
@@ -99,7 +99,7 @@ context = "The Manager waits for it with `hq wait --for owner-request`. A reques
 [[questions]]
 id = "flows-09-reboot"
 type = "MultipleChoice"
-prompt.prompt = "After a reboot, Task 4's Code Writing runs again as attempt 2. What happens to the half-written code from attempt 1?"
+prompt.prompt = "After a reboot, Task 3's Code Writing runs again as attempt 2. What happens to the half-written code from attempt 1?"
 prompt.distractors = [
   "It is committed first, so nothing is lost",
   "The Implementer decides whether to keep it",
