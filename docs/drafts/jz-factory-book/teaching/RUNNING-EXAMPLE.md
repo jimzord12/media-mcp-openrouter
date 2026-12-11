@@ -36,3 +36,7 @@ Source: the design book, [chapter 10](../10-golden-path.md) (Finish Line) and [c
 - A malicious package in `pnpm install` during M2 finds no token in the work container (2.3).
 - The callback-address Blocker reaches the owner as a Pushover alert, "Finish Line needs you: 1 decision"; the owner answers in Needs you; the owner input waits in HQ's database until the Manager commits it (2.4.2, 2.7).
 - The context pack for Task 3's Code Writing (2.8).
+- One request through the mailbox: the Referee's `hq step finish --outcome green` for Refereeing Round 2 on Task 3 (3.3); the bad package of 2.3 drops a link into `out/requests/`, and HQ deletes it (3.3.1).
+- A waiting Team lead: Refereeing Round 1 ends `red-tester`; HQ readies Refereeing Fixes for the Tester and prompts M2's Team lead (3.5).
+- Task 3's Code Writing commit goes out as a bundle and the keeper pushes it to M2's branch; at M2's end HQ merges `m/2` into `batch/skeleton` (3.6).
+- Pre-launch Check: `hq secret check` for each secret Finish Line needs, by name (3.9.1). A friction finding during M2 is filed after `skeleton`'s Release (3.9.2).
