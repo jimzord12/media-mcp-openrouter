@@ -6,11 +6,11 @@ Written by the Release Engineer on 11 December 2026, in [Release Readiness](../.
 
 ## Status
 
-**The checklist is not complete.** Three parts are open, each with the Manager.
+**The checklist is not complete.** Two items are open, both on the connection check, which waits on the owner.
 
 | Part | Status |
 |---|---|
-| Release Candidate Cut | **Open:** the checks are green and TASK-64 is Done; the Pit Stop log has no Pit Stop after Milestone 1 of this batch. Sent to the Manager |
+| Release Candidate Cut | Passed: the checks are green, TASK-64 is Done, and no Pit Stop follows Milestone 1, by an exception the owner allowed (below) |
 | Item 1, no secret | Passed |
 | Item 2, data migrations | **Open:** waits on the connection check (row 3.3) |
 | Item 3, configuration and secrets | **Open:** row 3.3, the connection check, is blocked: the cloud environment's Northflank token may not start a job run. Sent to the Manager for the owner |
@@ -24,7 +24,7 @@ Written by the Release Engineer on 11 December 2026, in [Release Readiness](../.
 | Check | How it was checked | Result |
 |---|---|---|
 | Every Milestone of the Milestone Map is done and merged | `backlog task list --plain`; `git log` of the Batch Branch | Passed. TASK-64 is merged (#102, `97609f4`). TASK-64 and TASK-64.1 to 64.3 are Done, every criterion ticked, by the Result Recording merged in #103 (`39d82df`), after the Release Engineer told the Manager they were still "In Progress" |
-| The Pit Stop after each Milestone has ended | `docs/machinery-friction-inbox/pit-stop-log.md` | **Open.** The log ends at Pit Stop 3, which followed `v1-shared-service`'s Milestone 3. No line for a Pit Stop after Milestone 1 of `v1-deploy-fix`, and the factory exempts an Urgent Bug Batch only from the Batch Size Check. Sent to the Manager |
+| The Pit Stop after each Milestone has ended | `docs/machinery-friction-inbox/pit-stop-log.md` | **Passed, as an exception the owner allowed.** The log ends at Pit Stop 3, which followed `v1-shared-service`'s Milestone 3, and the factory exempts an Urgent Bug Batch only from the Batch Size Check, so the Release Engineer sent it to the Manager. The owner, at about 18:15 UTC on 11 December 2026 in the Manager's session, set the factory's rules aside for this batch as an experiment and gave the Manager the Pit Stop decisions. The Manager decided, on that delegation: no Pit Stop after Milestone 1 of `v1-deploy-fix`. Pit Stop 4, a Catch-up, is owed and runs after the next batch's first Milestone, with the Manager deciding its Triage Cards |
 | The Batch Branch holds every Release that `main` holds | `git merge-base --is-ancestor v1.0.0 HEAD`; `git log HEAD..origin/main` | Passed. The only Release, `v1.0.0` (`00dc791`), is in the Batch Branch. `main` is ahead by records only: DRAFT-15's entry (#101) |
 | Root checks, at the root | `npm ci`, `npm test`, `node scripts/sync-agents.mjs --check`, `node scripts/check-links.mjs` | Passed: `npm test` 2231 pass, 0 fail; "Codex agent profiles are up to date."; "check-links: 671 files, 1578 links, all resolve"; `npm ci` found 0 vulnerabilities. Again on `39d82df`: 2231 pass, profiles up to date, "677 files, 1614 links, all resolve" |
 | `shared/` checks, in `shared/` (pnpm 12.25.1, the `packageManager` version) | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, `pnpm run build` | Passed: lint "98 files, 112 rules, 5 planted violations reported", Biome clean; typecheck clean; 937 tests pass in 22 files; build clean |
