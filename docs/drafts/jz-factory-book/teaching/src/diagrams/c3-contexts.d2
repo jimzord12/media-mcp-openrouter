@@ -1,25 +1,20 @@
 direction: down
-desk: "🙋 Owner's desk" { class: owner }
-core: "Core" {
-  class: zone
-  direction: down
-  run: "🏃 The Run" { class: key }
-  prod: "📝 Product definition" { class: node }
-}
-sup: "Supporting" {
-  class: zone
-  direction: down
-  rt: "🖥️ Runtime" { class: node }
-  cust: "🔐 Code custody" { class: trusted }
-  kh: "📚 Know-how" { class: file }
-}
-ext: "☁️ Outside services" { class: external }
-ship: "🏗️ Shipyard" { class: zone }
-desk -> core.run: "answers, pause"
-core.prod -> core.run: "approval, spec, map"
-core.run -> sup.rt: "start, wait"
-core.run -> sup.cust: "finish bundle, merge"
-sup.kh -> core.run: "graph, pack, pins"
-sup.cust -> ext: "push"
-core.run -> ext: "CI runs"
-core.run -> ship: "friction issues" { style.stroke-dash: 4 }
+desk: "🙋 The Owner's desk\nSupporting: what the owner sees, answers\nExample: the callback-address Blocker" { class: owner }
+prod: "📝 Product definition\nCore: what the product is\nExample: Finish Line's Approved Spec" { class: node }
+kh: "📚 Know-how\nSupporting: how each Step is done\nExample: the Code Writing instructions" { class: file }
+run: "🏃 The Run\nCore: where work is, what's next\nExample: Task 3's Refereeing, Round 2" { class: key }
+rt: "🖥️ The Runtime\nSupporting: what the machine does\nExample: M2's work container" { class: node }
+cust: "🔐 Code custody\nSupporting: who may move the code\nExample: Task 3's push" { class: trusted }
+ship: "🏗️ The Shipyard\nSeparate: builds the factory itself\nExample: a new factory version" { class: zone }
+ext: "☁️ Outside services\nGeneric: not ours, used as they are\nExample: GitHub, Vercel" { class: external }
+desk -> run: "answers, pause"
+prod -> run: "approval, spec, map"
+kh -> run: "recipe, pack, pins"
+run -> rt: "start, wait"
+run -> cust: "bundle, merge"
+run -> ship: "friction issues" { style.stroke-dash: 4 }
+cust -> ext: "push"
+run -> ext: "CI runs"
+# invisible edges: they only keep at most two cards per row, for a phone
+prod -> kh { style.opacity: 0 }
+rt -> ship { style.opacity: 0 }

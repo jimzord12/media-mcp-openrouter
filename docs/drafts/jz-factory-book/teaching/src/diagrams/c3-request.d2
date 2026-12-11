@@ -1,11 +1,11 @@
 shape: sequence-diagram
-r: "Referee\n(hq)" { class: untrusted }
-out: "out/" { class: node }
+r: "Referee\n(runs hq)" { class: untrusted }
+out: "Outbox folder\n(the container writes)" { class: node }
 hq: "Factory HQ" { class: trusted }
-in: "in/\nread-only" { class: node }
-r -> out: "write in tmp/,\nrename into requests/"
-hq -> out: "poll, every second"
-hq -> hq: "check: regular file, size,\nID, schema, pane, state"
-hq -> hq: "act (push, record,\nnext Step)"
-hq -> in: "reply"
+in: "Inbox folder\n(read-only for\nthe container)" { class: node }
+r -> out: "write the request,\nthen rename it in"
+hq -> out: "find it\n(poll every second)"
+hq -> hq: "check: a plain file, its size,\nID, schema, sender, state"
+hq -> hq: "act (push, record,\nready the next Step)"
+hq -> in: "write the reply"
 r -> in: "poll every 200 ms,\nread the reply"

@@ -55,6 +55,8 @@
 
 - **When every card in a box gets the same arrow, draw one arrow to the box.** The cards then stack into one phone-width column; separate arrows spread them sideways until the text is too small to read.
   - Learned on chapter 2: the cloud and know-how diagrams grew to 770–1,490px wide once their cards explained themselves.
+- **Cap a row at two self-explaining cards.** Cards that carry an example line are wide, so three in a row already overflow a phone. Where no box fits, add layout-only (invisible) edges to push the third card to the next row.
+  - Learned on chapter 3: the contexts diagram went from 1,355px to about 900px this way; boxes that grouped cards by kind made it worse, so the kind moved into each card's description.
 
 ## 5. Giving context for a term
 
