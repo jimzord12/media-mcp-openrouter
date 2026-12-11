@@ -1,0 +1,16 @@
+# A Manager's brief asked for verdict words the Reviewer's report template does not use
+
+- **State:** Open
+- **Written by:** Manager, from the Reviewer of Milestone Map Review Round 1, Decomposition of batch v1-video-submissions, 2026-12-11
+
+## What happened
+
+The Manager's briefs for the Spec Review and Milestone Map Review Rounds asked the Reviewer to end with `VERDICT: APPROVE` or `VERDICT: CHANGES REQUIRED`. The Reviewer's report template (`.claude/agents/reviewer.md`) uses `CHANGES NEEDED` for the second. The map Reviewer noticed the mismatch, followed its template, and reported it. The spec Reviewers used the brief's words.
+
+## What it cost
+
+Nothing yet: both verdicts that mattered were APPROVE. A Manager that matches the verdict word by text could misread a report.
+
+## What would have prevented it
+
+A brief that does not restate the verdict words, and lets the profile's template give them; or the mechanics file naming the template's words.
