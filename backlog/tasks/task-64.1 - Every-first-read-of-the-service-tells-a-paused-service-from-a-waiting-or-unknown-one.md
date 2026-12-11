@@ -3,9 +3,10 @@ id: TASK-64.1
 title: >-
   Every first read of the service tells a paused service from a waiting or
   unknown one
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T16:56:17Z'
+updated_date: '2026-12-11T16:57:05Z'
 labels:
   - batch:v1-deploy-fix
 dependencies: []
@@ -27,3 +28,9 @@ Spec docs/specs/v1-deploy-fix/spec.md sections 3 and 4 (the one reading; the fir
 - [ ] #4 No reason, time or other body text is printed by the first reads (C8; test: marker strings in the new answers, asserted absent from the output)
 - [ ] #5 npm test at the root passes, with no test removed and no existing assertion changed beyond C10's fixture change (C10; proof: npm test and the diff of the two test files)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit d9f6727 on task-64-read-service-as-reported, 2026-12-11T16:57:05Z.
+<!-- SECTION:NOTES:END -->
