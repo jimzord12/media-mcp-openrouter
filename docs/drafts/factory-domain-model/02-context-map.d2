@@ -1,0 +1,53 @@
+# Round 2 of the factory domain model: the bounded contexts and what crosses each border.
+# Same classes as the teaching book (teaching/src/diagrams/_light.d2 and _dark.d2):
+# the build prepends the palette; to render alone, prepend _light.d2.
+# key = core context · node = supporting context · external = outside services · zone = a world.
+# Edge labels: what crosses, then the DDD pattern in brackets. Details: 02-contexts.md, section 4.
+
+direction: down
+
+floor: "🏭 The Factory Floor" {
+  class: zone
+
+  run: "K1 · The Run (core)\nwork items · Step instances\nOutcomes · states · loops" { class: key }
+  product: "K2 · Product definition (core)\nProduct Brief · spec · criteria\nMilestone Map's content" { class: key }
+  runtime: "K3 · The Runtime\ncontainers · Herdr panes\nlogin slots · admission · health" { class: node }
+  custody: "K4 · Code custody\nmirror · bundles · pushes\nbranches · merges · main guard" { class: node }
+  desk: "K5 · The Owner's desk\nWeb App · jzf · notices\nNeeds you · cards · controls" { class: node }
+  knowhow: "K6 · Know-how\nPlaybook · Company Protocol\nskills · golden path · pins" { class: node }
+
+  run -> runtime: "hq start … · hq stop · hq wait --for\n[customer/supplier]"
+  runtime -> run: "crash, OOM, limit screen, idle pane\n→ attempt · step.waiting · silent\n[anticorruption layer in HQ]" { style.stroke-dash: 3 }
+  run -> custody: "hq step finish (bundle) · hq sync\nhq pr open/merge · Records, pins\n[customer/supplier]"
+  custody -> run: "push result · work records read back\n[published language]" { style.stroke-dash: 3 }
+  knowhow -> run: "Playbook graph of the pinned version\n[supplier; the Run conforms]"
+  knowhow -> runtime: "context pack on hq step start\n[open host service]" { style.stroke-dash: 3 }
+  product -> run: "Brief Approval · Approved Spec + Map at Plan Merge\nTask cut (how HQ learns them: C1)\n[published language]"
+  run -> product: "hq start architect --change\n[customer/supplier]" { style.stroke-dash: 3 }
+  product -> desk: "hq default · hq blocker\n[published language]"
+  run -> desk: "roll-up state · Run map · jzf report · hq card\n[open host service: HQ's API]"
+  desk -> run: "Blocker answer · owner-request · Looks good\nsetup verify · brief approve · pause/resume/abandon" { style.stroke-dash: 3 }
+  runtime -> desk: "waiting: owner (login · credential) + repair line" { style.stroke-dash: 3 }
+  desk -> runtime: "docker exec -it … herdr (attach, over SSH)" { style.stroke-dash: 3 }
+}
+
+shipyard: "🏗️ K7 · The Shipyard\nslices · spikes · Backlog.md Milestones and Tasks\nPirates protocol" { class: untrusted }
+
+outside: "☁️ K8 · Outside services (generic)" {
+  class: external
+  gh: "GitHub\nrepos · PRs · Actions · issues" { class: node }
+  vercel: "Vercel + Neon\ndeploys · logs · secrets" { class: node }
+  other: "Doppler · Pushover · Tailscale\ndead-man check · the Claude plan" { class: node }
+}
+
+kernel: "Shared kernel: the library under jzf and hq (D63)\nPublished language: work-record events · request schemas" { class: file }
+
+floor.custody -> outside.gh: "fetch · push · merge [conformist]"
+floor.run -> outside.gh: "hq ci run · hq ci wait [conformist]"
+floor.run -> outside.vercel: "hq deploy wait · hq secret check [conformist]"
+floor.desk -> outside.other: "Pushover notices · Tailscale identity [conformist]"
+floor.runtime -> outside.other: "logins · usage window · transcripts\n[anticorruption layer]"
+floor.run -> shipyard: "Friction Report → card → swipe → issue\n(hq issue search returns numbers only)\n[anticorruption layer]" { style.stroke-dash: 3 }
+shipyard -> floor.knowhow: "new factory package → jzf upgrade → pins\n[customer/supplier; otherwise separate ways]"
+kernel -> floor.desk { style.stroke-dash: 3 }
+kernel -> floor.run { style.stroke-dash: 3 }
