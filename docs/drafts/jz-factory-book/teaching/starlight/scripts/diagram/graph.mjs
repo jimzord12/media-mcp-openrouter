@@ -195,6 +195,27 @@ function evenColumns(boxes, edges, direction) {
   }
 }
 
+// In a top-to-bottom diagram, ELK may leave a zone's contents off to one side. Slide them to the middle,
+// unless an edge joins something inside to something outside (moving one end would bend that edge).
+function centerZones(boxes, edges, direction) {
+  if (direction !== 'DOWN') return;
+  const zones = boxes.filter((b) => b.meta.zone).reverse(); // innermost first
+  for (const z of zones) {
+    const inZ = (id) => within(id, z.id);
+    if (edges.some((e) => inZ(e.sources[0]) !== inZ(e.targets[0]) && (inZ(e.sources[0]) || inZ(e.targets[0])))) continue;
+    const kids = z.children.filter((c) => c.id !== z.meta.titleNode);
+    if (!kids.length) continue;
+    const x0 = Math.min(...kids.map((c) => c.x)), x1 = Math.max(...kids.map((c) => c.x + c.width));
+    const dx = Math.round(z.x + z.width / 2 - (x0 + x1) / 2);
+    if (Math.abs(dx) < 2) continue;
+    for (const b of boxes) if (inZ(b.id) && b.id !== z.meta.titleNode) b.x += dx;
+    for (const e of edges) if (inZ(e.sources[0]) && inZ(e.targets[0])) {
+      for (const p of pointsOf(e)) p.x += dx;
+      for (const l of e.labels || []) l.x += dx;
+    }
+  }
+}
+
 // Where a zone's title goes: left, or right if an edge crosses the left spot; `backed` if both are crossed.
 function placeHeader(z, edges) {
   const t = z.meta.titleNode && z.children.find((c) => c.id === z.meta.titleNode);
@@ -217,6 +238,7 @@ export async function renderGraph(compiled, direction, palettes, title) {
   straighten(boxes, edges);
   evenColumns(boxes, edges, direction);
   trimZones(boxes, edges);
+  centerZones(boxes, edges, DIRS[direction] || direction);
   const out = {};
   for (const [mode, P] of Object.entries(palettes)) {
     const svg = new Svg(P); const heads = [], labels = [];
