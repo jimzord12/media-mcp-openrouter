@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
+import { expect } from 'vitest';
 
 // The migration entry point, `src/db/migrate.ts`, started as a child process the way a release job starts it.
 
@@ -32,4 +33,12 @@ export function runMigrateEntry(variables: Env, args: readonly string[] = ['--ch
       },
     );
   });
+}
+
+/** Asserts that none of `values` appears on stdout or stderr, of a Run or of what runConnectionCheck wrote. */
+export function expectNoneOf(written: Pick<RunResult, 'stdout' | 'stderr'>, values: readonly string[]): void {
+  for (const value of values) {
+    expect(written.stdout).not.toContain(value);
+    expect(written.stderr).not.toContain(value);
+  }
 }

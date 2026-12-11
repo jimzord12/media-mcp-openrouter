@@ -5,7 +5,7 @@ import { readConnectionCheck, runConnectionCheck } from '../../src/db/check.ts';
 import { expectedMigrationCount } from '../../src/db/client.ts';
 import { catalogSnapshot, collectingOutput } from '../support/catalog.ts';
 import { createRoleDatabase, type RoleDatabase } from '../support/database-roles.ts';
-import { type Env, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
+import { type Env, expectNoneOf, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
 import { normalized, statementText } from '../support/query-spy.ts';
 import { testConnectionConfig } from './helpers.ts';
 
@@ -37,13 +37,6 @@ afterEach(async () => {
   for (const database of created.splice(0)) await database.drop();
 });
 
-/** TEST_DATABASE_URL's user on the scratch database, to read its catalog. */
-function adminUrlOf(database: RoleDatabase): string {
-  const url = new URL(process.env.TEST_DATABASE_URL as string);
-  url.pathname = `/${database.name}`;
-  return url.toString();
-}
-
 /** The database's `datacl`, the `nspacl` of `public` and `drizzle`, and every `relacl` in them. */
 async function aclSnapshot(database: RoleDatabase) {
   const { rows } = await database.adminQuery(
@@ -60,7 +53,7 @@ async function aclSnapshot(database: RoleDatabase) {
 
 /** The catalog and the rights, read as TEST_DATABASE_URL's user. */
 async function stateOf(database: RoleDatabase) {
-  return { catalog: await catalogSnapshot(adminUrlOf(database)), acl: await aclSnapshot(database) };
+  return { catalog: await catalogSnapshot(database.adminUrl), acl: await aclSnapshot(database) };
 }
 
 /** K7: what no output of `--check` may hold. */
@@ -80,13 +73,6 @@ function readValues(database: RoleDatabase, extra: readonly string[] = []): stri
   ];
 }
 
-function expectNothingRead(written: { stdout: string; stderr: string }, values: readonly string[]): void {
-  for (const value of values) {
-    expect(written.stdout).not.toContain(value);
-    expect(written.stderr).not.toContain(value);
-  }
-}
-
 /** A `--check` Run that failed on the rights: nothing on stdout, exactly the class on stderr, exit 1. */
 function expectRightsFailure(result: RunResult): void {
   expect(result).toEqual({ code: 1, stdout: '', stderr: rightsFailure });
@@ -98,7 +84,7 @@ describe('K5 (M3): the restricted role is caught', () => {
     const before = await stateOf(database);
     const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl });
     expectRightsFailure(result);
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
     expect((await stateOf(database)).catalog).toEqual(before.catalog);
   });
 
@@ -131,7 +117,7 @@ describe('K5 (M3): the restricted role is caught', () => {
       DATABASE_URL: markerUrl(absent),
     });
     expectRightsFailure(result);
-    expectNothingRead(result, readValues(database, [absent]));
+    expectNoneOf(result, readValues(database, [absent]));
   });
 
   it('K5 (d), K7: rights first: on a database migrated without grants, the restricted role fails on migration_rights', async () => {
@@ -140,7 +126,7 @@ describe('K5 (M3): the restricted role is caught', () => {
     expect(migrated.code).toBe(0);
     const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl });
     expectRightsFailure(result);
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
   });
 
   it('K5 (h), K7: runConnectionCheck on the restricted role writes only the class, resolves 1, and closes its pool', async () => {
@@ -151,7 +137,7 @@ describe('K5 (M3): the restricted role is caught', () => {
       const code = await runConnectionCheck({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl }, output);
       expect(code).toBe(1);
       expect(written).toEqual({ stdout: '', stderr: rightsFailure });
-      expectNothingRead(written, readValues(database));
+      expectNoneOf(written, readValues(database));
       expect(end).toHaveBeenCalled();
     } finally {
       end.mockRestore();
@@ -172,7 +158,7 @@ describe('K6 (M4): three lines, nothing changed', () => {
     const before = await stateOf(database);
     const result = await run(bothRoles(database));
     expect(result).toEqual({ code: 0, stdout: threeLines(0), stderr: '' });
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
     const after = await stateOf(database);
     expect(after).toEqual(before);
     expect(after.catalog.schemas).not.toContain('drizzle');
@@ -185,7 +171,7 @@ describe('K6 (M4): three lines, nothing changed', () => {
     const before = await stateOf(database);
     const result = await run(bothRoles(database));
     expect(result).toEqual({ code: 0, stdout: threeLines(await expectedMigrationCount()), stderr: '' });
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
     expect(await stateOf(database)).toEqual(before);
   });
 
@@ -195,12 +181,12 @@ describe('K6 (M4): three lines, nothing changed', () => {
     url.username = '';
     const result = await run({ NODE_ENV: 'test', DATABASE_URL: url.toString(), PGUSER: database.migrationRole });
     expect(result).toEqual({ code: 0, stdout: threeLines(0), stderr: '' });
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
   });
 });
 
-describe('Edge-case Search (TASK-65): each migration right is required on its own', () => {
-  // The restricted role of K5 lacks both CREATE rights at once, so it cannot tell whether each is read. Here a role
+describe('each migration right is required on its own', () => {
+  // Edge-case Search (TASK-65): the restricted role of K5 lacks both CREATE rights at once, so it cannot tell whether each is read. Here a role
   // holds exactly one of them, and the check must still fail on migration_rights and change nothing.
 
   it('CREATE on the database without CREATE on public fails on migration_rights', async () => {
@@ -211,7 +197,7 @@ describe('Edge-case Search (TASK-65): each migration right is required on its ow
     const before = await stateOf(database);
     const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl });
     expectRightsFailure(result);
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
     expect(await stateOf(database)).toEqual(before);
   });
 
@@ -221,7 +207,7 @@ describe('Edge-case Search (TASK-65): each migration right is required on its ow
     const before = await stateOf(database);
     const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.serviceUrl });
     expectRightsFailure(result);
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
     expect(await stateOf(database)).toEqual(before);
   });
 
@@ -230,7 +216,7 @@ describe('Edge-case Search (TASK-65): each migration right is required on its ow
     await database.adminQuery('drop schema public');
     const result = await run({ NODE_ENV: 'test', DATABASE_URL: database.migrationUrl });
     expectRightsFailure(result);
-    expectNothingRead(result, readValues(database));
+    expectNoneOf(result, readValues(database));
   });
 });
 

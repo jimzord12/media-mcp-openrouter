@@ -35,7 +35,8 @@ async function applyMigrations(): Promise<void> {
   }
 }
 
-// `--check` connects as the migrator, reads the applied count and the migration user's rights, and changes nothing, so a deployment's settings can be tested before a deploy.
+// `--check` connects as the migrator, reads the migration user's rights and the applied count, and changes nothing,
+// so a deployment's settings can be tested before a deploy.
 if (process.argv.slice(2).includes('--check')) {
   process.exitCode = await runConnectionCheck(process.env, {
     stdout: (text) => process.stdout.write(text),

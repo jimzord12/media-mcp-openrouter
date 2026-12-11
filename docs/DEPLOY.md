@@ -206,7 +206,7 @@ A failure prints only one line, `connection check failed: <class>`. What each cl
 
 | Class | Most likely |
 |---|---|
-| `config_invalid` | `DATABASE_URL` is missing on the job; `DATABASE_URL` or `MIGRATION_DATABASE_URL` is not a valid connection string; with `MIGRATION_DATABASE_URL` set, the user name in either one cannot be read with certainty (no user name, or a `user` query parameter); or `DATABASE_CA_CERT` is not PEM |
+| `config_invalid` | `DATABASE_URL` is missing on the job; `DATABASE_URL` or `MIGRATION_DATABASE_URL` is not a valid connection string; with `MIGRATION_DATABASE_URL` set, the user name in either one cannot be read with certainty (no user name, or a `user` query parameter) or is `public`, which PostgreSQL reads as every role; or `DATABASE_CA_CERT` is not PEM |
 | `tls_certificate` | The server's certificate does not verify: it does not chain to a public authority or to `DATABASE_CA_CERT`, or it does not name the host in `MIGRATION_DATABASE_URL` (in `DATABASE_URL` when that is unset). Set or fix `DATABASE_CA_CERT` |
 | `tls_not_supported` | The database does not accept TLS. Turn TLS on in the addon; never turn verification off |
 | `tls_failed` | The TLS handshake failed for another reason, such as a protocol the server and the client do not share |

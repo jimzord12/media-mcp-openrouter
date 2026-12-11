@@ -21,7 +21,7 @@ import { createFakeUploadObjectStore } from '../../src/uploads/objects.ts';
 import { createUploadService } from '../../src/uploads/service.ts';
 import { createUserService } from '../../src/users/service.ts';
 import { createRoleDatabase, type RoleDatabase } from '../support/database-roles.ts';
-import { type Env, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
+import { type Env, expectNoneOf, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
 import { statementText } from '../support/query-spy.ts';
 import { testConnectionConfig } from './helpers.ts';
 
@@ -101,13 +101,6 @@ function secretsOf(database: RoleDatabase): string[] {
     decodeURIComponent(new URL(database.migrationUrl).password),
     decodeURIComponent(new URL(database.serviceUrl).password),
   ];
-}
-
-function expectNoneOf(result: RunResult, secrets: readonly string[]): void {
-  for (const secret of secrets) {
-    expect(result.stdout).not.toContain(secret);
-    expect(result.stderr).not.toContain(secret);
-  }
 }
 
 /** `role` quoted as an identifier: `"`, the name with each `"` doubled, `"`. */
@@ -232,14 +225,7 @@ async function journalRows(database: RoleDatabase): Promise<number | undefined> 
 
 /** The role's effective SELECT, INSERT, UPDATE and DELETE on one table in `public`. */
 async function tableRights(database: RoleDatabase, role: string, table: string): Promise<boolean[] | undefined> {
-  const { rows } = await database.adminQuery<{ rights: boolean[] }>(
-    `select array[has_table_privilege(r.oid, c.oid, 'SELECT'), has_table_privilege(r.oid, c.oid, 'INSERT'),
-                  has_table_privilege(r.oid, c.oid, 'UPDATE'), has_table_privilege(r.oid, c.oid, 'DELETE')] as rights
-     from pg_class c join pg_namespace n on n.oid = c.relnamespace, pg_roles r
-     where n.nspname = 'public' and c.relname = $2 and r.rolname = $1`,
-    [role, table],
-  );
-  return rows[0]?.rights;
+  return (await publicTableRights(database, role)).find((row) => row.table === table)?.rights;
 }
 
 /** Runs `use` on a handle of its own, closed after. */
@@ -552,7 +538,7 @@ describe('G10: no grant runs without a separate migration user', () => {
   });
 });
 
-describe('Edge-case Search (TASK-65): the grants never reach PUBLIC', () => {
+describe('the grants never reach PUBLIC', () => {
   // PostgreSQL reads the role name `public`, quoted or not, as PUBLIC: every role that can connect. No login role can
   // have that name (42939, "role name "public" is reserved"), so a DATABASE_URL whose user is `public` names no
   // service user. Whatever the run does with it, it must not grant the service's rights to every role.

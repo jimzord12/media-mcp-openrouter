@@ -15,6 +15,8 @@ export interface RoleDatabase {
   /** TEST_DATABASE_URL's host and port, this database, the role's percent-encoded name and its password. */
   migrationUrl: string;
   serviceUrl: string;
+  /** TEST_DATABASE_URL with this database: its own user and password. */
+  adminUrl: string;
   /** One statement as TEST_DATABASE_URL's user, connected to this database. */
   adminQuery<Row extends pg.QueryResultRow = pg.QueryResultRow>(
     text: string,
@@ -106,6 +108,7 @@ export async function createRoleDatabase(options: { servicePrefix?: string } = {
     serviceRole,
     migrationUrl: urlFor(name, { role: migrationRole, password: migrationPassword }),
     serviceUrl: urlFor(name, { role: serviceRole, password: servicePassword }),
+    adminUrl: urlFor(name),
     adminQuery: <Row extends pg.QueryResultRow = pg.QueryResultRow>(text: string, values?: unknown[]) =>
       withAdmin(name, (client) => client.query<Row>(text, values)),
     dropServiceRole: () => asAdmin(name, [`drop owned by ${id(serviceRole)}`, `drop role ${id(serviceRole)}`]),
