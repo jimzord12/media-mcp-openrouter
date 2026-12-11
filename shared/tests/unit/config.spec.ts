@@ -1,31 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadConfig, loadMigrationConfig } from '../../src/config.ts';
-import { AppError } from '../../src/errors.ts';
-
-const databaseUrl = 'postgres://media:placeholder@localhost:5432/media';
-const adminToken = 'a'.repeat(64);
-const encryptionSecret = randomBytes(32).toString('base64');
-const playbackSecret = randomBytes(32).toString('base64url');
-const publicOrigin = 'https://media.example.test';
-const required = {
-  ADMIN_BEARER_TOKEN: adminToken,
-  DATABASE_URL: databaseUrl,
-  OPENROUTER_KEY_ENCRYPTION_SECRET: encryptionSecret,
-  PLAYBACK_SIGNING_SECRET: playbackSecret,
-  PUBLIC_ORIGIN: publicOrigin,
-};
-
-/** The message of the configuration error `attempt` throws. */
-function failureOf(attempt: () => unknown): string {
-  try {
-    attempt();
-  } catch (error) {
-    expect(error).toBeInstanceOf(AppError);
-    return (error as Error).message;
-  }
-  throw new Error('Expected the configuration to be refused');
-}
+import {
+  adminToken,
+  databaseUrl,
+  encryptionSecret,
+  failureOf,
+  playbackSecret,
+  publicOrigin,
+  required,
+  storage,
+} from '../support/config.ts';
 
 describe('loadConfig', () => {
   it('applies fixture-safe defaults', () => {
@@ -42,11 +27,13 @@ describe('loadConfig', () => {
     expect(configuredDatabaseUrl === databaseUrl).toBe(true);
     expect(defaults).toEqual({
       publicOrigin,
-      nodeEnv: 'production',
+      nodeEnv: 'test',
       host: '0.0.0.0',
       port: 8080,
       logLevel: 'info',
       databasePoolMax: 5,
+      databaseAllowPlaintext: false,
+      databaseCaCert: null,
       mediaProvider: 'fake',
       uploadStorage: null,
       uploadUnclaimedTtlMs: 3_600_000,
@@ -93,13 +80,6 @@ describe('loadConfig', () => {
 
 describe('private upload storage', () => {
   const live = { ...required, MEDIA_PROVIDER: 'openrouter' };
-  const storage = {
-    S3_BUCKET: 'private-media-fixture',
-    S3_ENDPOINT: 'https://storage.example.test/',
-    AWS_REGION: 'test-region-1',
-    AWS_ACCESS_KEY_ID: 'fixture-access-id',
-    AWS_SECRET_ACCESS_KEY: 'fixture-secret-key',
-  };
 
   it('accepts operator overrides to the upload lifetime, cleanup interval and reserved bytes', () => {
     const config = loadConfig({
@@ -137,11 +117,6 @@ describe('private upload storage', () => {
     const { AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY } = storage;
     expect(loadConfig({ ...live, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY }).uploadStorage).toBeNull();
     expect(loadConfig({ ...live, S3_BUCKET: '', S3_ENDPOINT: '' }).uploadStorage).toBeNull();
-  });
-
-  it('ignores injected or incomplete S3 settings in fixture mode', () => {
-    expect(loadConfig({ ...required, ...storage }).uploadStorage).toBeNull();
-    expect(loadConfig({ ...required, S3_ENDPOINT: 'invalid' }).uploadStorage).toBeNull();
   });
 
   it.each(Object.keys(storage))('requires %s when live storage is configured', (name) => {

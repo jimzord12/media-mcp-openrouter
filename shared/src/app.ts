@@ -13,6 +13,7 @@ import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
 import type { OpenRouterClient } from './openrouter/client.ts';
 import type { KeyStore } from './openrouter/key-store.ts';
 import { createSettingsRoutes } from './openrouter/settings-routes.ts';
+import type { UploadStorageKind } from './uploads/objects.ts';
 import { createUploadRoutes } from './uploads/routes.ts';
 import type { UploadService } from './uploads/service.ts';
 import type { UserService } from './users/service.ts';
@@ -30,6 +31,8 @@ export interface AppDependencies {
   settingsAccess: SettingsAccess;
   openRouter: OpenRouterClient;
   uploads: UploadService;
+  /** The kind of store `uploads` keeps its bytes in, as `get_service_info` reports it. */
+  uploadStorage: UploadStorageKind;
   playbackSigner: PlaybackSigner;
   fixtureVideo: Uint8Array<ArrayBuffer>;
   /** The clock playback links are issued and checked against. The real one unless a test stops it. */
@@ -50,6 +53,7 @@ export function createApp(deps: AppDependencies) {
     settingsAccess: deps.settingsAccess,
     openRouter: deps.openRouter,
     uploads: deps.uploads,
+    uploadStorage: deps.uploadStorage,
     playbackSigner: deps.playbackSigner,
     now,
   });
@@ -81,8 +85,9 @@ export function createApp(deps: AppDependencies) {
   app.get('/readyz', async (c) => {
     const readiness = await checkReadiness();
     if (readiness.ready) return c.json({ status: 'ready' });
+    // The reason goes to the log only: this route is public, and the body would tell any caller about the database.
     c.get('logger').warn({ reason: readiness.reason }, 'not ready');
-    return c.json({ status: 'not_ready', reason: readiness.reason }, 503);
+    return c.json({ status: 'not_ready' }, 503);
   });
 
   app.route('/admin', createAdminRoutes(users, config.adminBearerToken));

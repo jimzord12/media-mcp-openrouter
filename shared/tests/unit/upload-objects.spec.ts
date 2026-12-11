@@ -257,14 +257,11 @@ describe('storage selection and fixtures', () => {
     expect(createS3UploadObjectStore({ ...storage, endpoint: 'https://storage.example.test:8443' }).namespace).not.toBe(
       original,
     );
-    const fake = createUploadObjectStore({ mediaProvider: 'fake', uploadStorage: storage }).namespace;
-    expect(fake).toBe(createFakeUploadObjectStore().namespace);
-    expect(fake).not.toBe(original);
     expect(createUploadObjectStore({ mediaProvider: 'openrouter', uploadStorage: null }).namespace).toBeNull();
   });
 
-  it('gives fake mode its own deterministic private versions even with S3 configurations present', async () => {
-    const store = createUploadObjectStore({ mediaProvider: 'fake', uploadStorage: storage });
+  it('gives fixture mode without storage its own deterministic private versions', async () => {
+    const store = createUploadObjectStore({ mediaProvider: 'fake', uploadStorage: null });
     const repeat = createFakeUploadObjectStore();
     const mutable = Buffer.from(bytes);
     const { versionId } = await store.put(key, mutable, mediaType);

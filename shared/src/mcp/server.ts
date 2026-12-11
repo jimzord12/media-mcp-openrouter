@@ -7,6 +7,7 @@ import type { Logger } from '../logger.ts';
 import type { OpenRouterClient } from '../openrouter/client.ts';
 import type { KeyStore } from '../openrouter/key-store.ts';
 import { registerKeyTools } from '../openrouter/tools.ts';
+import type { UploadStorageKind } from '../uploads/objects.ts';
 import type { UploadService } from '../uploads/service.ts';
 import { registerUploadTools } from '../uploads/tools.ts';
 import type { Principal } from '../users/service.ts';
@@ -25,6 +26,7 @@ export interface McpDependencies {
   settingsAccess: SettingsAccess;
   openRouter: OpenRouterClient;
   uploads: UploadService;
+  uploadStorage: UploadStorageKind;
   playbackSigner: PlaybackSigner;
   /** The clock playback links are issued against, shared with the playback route. */
   now: () => Date;
@@ -63,12 +65,16 @@ function buildServer(deps: McpDependencies, { principal, requestId, mcpTokenHash
     {
       title: 'Service information',
       description:
-        'Report the Media MCP service name, version, and whether generation runs against the fake provider or OpenRouter.',
+        'Report the Media MCP service name, version, whether generation runs against the fake provider or OpenRouter, and which upload storage it uses.',
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     guarded(logger, 'get_service_info', async () =>
-      jsonResult({ ...serverInfo, provider_mode: deps.config.mediaProvider }),
+      jsonResult({
+        ...serverInfo,
+        provider_mode: deps.config.mediaProvider,
+        upload_storage: deps.uploadStorage,
+      }),
     ),
   );
 

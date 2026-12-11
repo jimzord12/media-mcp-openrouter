@@ -7,6 +7,7 @@ x-app: &app
   image: media-mcp-shared:local
   environment: &app-env
     DATABASE_URL: postgres://media:media-local-dev@postgres:5432/media
+    DATABASE_ALLOW_PLAINTEXT: "true"
     MEDIA_PROVIDER: fake
     LOG_LEVEL: ${LOG_LEVEL:-info}
 
@@ -48,6 +49,8 @@ services:
       # Signs playback links. Only the app receives it. Generate one separately, like the admin token.
       PLAYBACK_SIGNING_SECRET: ${PLAYBACK_SIGNING_SECRET:?Set PLAYBACK_SIGNING_SECRET to 32 random bytes in base64url}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${APP_PORT:-8080}}
+      # Local fixture mode keeps uploads in memory. Forbidden on Northflank, which must set S3 storage.
+      UPLOAD_STORAGE_ALLOW_MEMORY: "true"
     depends_on:
       postgres:
         condition: service_healthy

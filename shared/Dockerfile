@@ -1,5 +1,4 @@
-# syntax=docker/dockerfile:1
-FROM node:26-bookworm-slim AS base
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 # Node 26 ships without Corepack, so pnpm is installed at the version pinned in package.json.
 RUN npm install --global pnpm@12.25.1
@@ -16,7 +15,7 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod
 
-FROM node:26-bookworm-slim AS runtime
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS runtime
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
