@@ -1,7 +1,9 @@
-// Deletes the media-mcp package's build-<SHA> versions beyond the newest five: the last step of
-// release.yml's push build runs it. A version with any other tag (a version tag, latest, none)
-// is never deleted nor counted. Any doubt about the listing stops it before a deletion. It
-// prints one line of counts and fixed words, never a value it read.
+// Deletes the media-mcp package's build-<SHA> versions beyond the newest five and older than 30 days:
+// the last step of release.yml's push build runs it. A version 30 days old or younger, or dated
+// after the run's time, is kept; the run's time is read once from the runner's clock. A version
+// with any other tag (a version tag, latest, none) is never deleted nor counted. Any doubt about
+// the listing or the clock stops it before a deletion. It prints one line of counts and fixed
+// words, never a value it read.
 //   node scripts/prune-build-images.mjs   exits 0 when done, 1 on any failure or error
 // Reads GH_TOKEN, OWNER, OWNER_TYPE (User or Organization) and GITHUB_API_URL.
 import { fileURLToPath } from 'node:url';
@@ -18,6 +20,7 @@ const TOKEN = /^[\x21-\x7e]+$/;
 const API_URL = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[A-Za-z0-9._~-]+)*$|^http:\/\/127\.0\.0\.1:[0-9]+$/;
 const API_VERSION = '2022-11-28';
 const DEFAULT_API_URL = 'https://api.github.com';
+const MAX_AGE_MS = 30 * 86_400_000;
 const ISO_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,9})?(Z|([+-])(\d{2}):(\d{2}))$/;
 
 function isObject(value) {
@@ -67,10 +70,23 @@ function readInstant(value) {
   return [seconds, nanos];
 }
 
-// The build versions beyond the newest KEEP, oldest first, as the same objects. A build version
-// with a bad id or created_at, or an id shared with another, throws, so nothing is deleted.
-export function selectForDeletion(versions) {
+// The cutoff 30 days before the run's time now (ms since the epoch, a fraction dropped) as
+// [whole seconds, nanoseconds], split exactly, also for a negative time.
+function cutoffInstant(now) {
+  const cutoff = Math.floor(now) - MAX_AGE_MS;
+  const millis = ((cutoff % 1000) + 1000) % 1000;
+  return [(cutoff - millis) / 1000, millis * 1_000_000];
+}
+
+// The build versions beyond the newest KEEP and older than 30 days before now, oldest first, as
+// the same objects. A now that is not a finite number throws, and so does a build version with a
+// bad id or created_at, or an id shared with another, so nothing is deleted.
+export function selectForDeletion(versions, now) {
   if (!Array.isArray(versions)) throw new Error('selectForDeletion: the listing is not an array');
+  if (typeof now !== 'number' || !Number.isFinite(now)) {
+    throw new Error('selectForDeletion: the run time is not a finite number');
+  }
+  const [cutoffSeconds, cutoffNanos] = cutoffInstant(now);
   const builds = versions.filter(isBuildOnly);
   const ids = new Set();
   const entries = builds.map((version) => {
@@ -86,8 +102,12 @@ export function selectForDeletion(versions) {
   entries.sort(
     (a, b) => b.instant[0] - a.instant[0] || b.instant[1] - a.instant[1] || b.id - a.id,
   );
+  // Old: an instant strictly before the cutoff. Exactly 30 days, or later, is kept.
+  const isOld = ([seconds, nanos]) =>
+    seconds < cutoffSeconds || (seconds === cutoffSeconds && nanos < cutoffNanos);
   return entries
     .slice(KEEP)
+    .filter((entry) => isOld(entry.instant))
     .reverse()
     .map((entry) => entry.version);
 }
@@ -99,6 +119,7 @@ function result(fields) {
     detail: null,
     found: 0,
     kept: 0,
+    young: 0,
     picked: 0,
     deleted: 0,
     ...fields,
@@ -162,11 +183,12 @@ async function listVersions(fetchFn, base, token) {
   return { failed: 'list', detail: 'pages' };
 }
 
-// Lists the package's versions, picks the build versions beyond the newest KEEP and deletes them
-// oldest first, stopping at the first deletion that fails. Always resolves; writes nothing.
+// Lists the package's versions, picks the build versions beyond the newest KEEP and older than 30
+// days before now and deletes them oldest first, stopping at the first deletion that fails. It
+// never reads the clock: now comes from the caller. Always resolves; writes nothing.
 export async function pruneBuildImages(options) {
   try {
-    const { fetch: fetchFn, token, owner, ownerType, apiUrl } = options ?? {};
+    const { fetch: fetchFn, token, owner, ownerType, apiUrl, now } = options ?? {};
     if (typeof fetchFn !== 'function' || !isConfigValid({ token, owner, ownerType, apiUrl })) {
       return result({ failed: 'config' });
     }
@@ -178,11 +200,13 @@ export async function pruneBuildImages(options) {
     const found = listing.versions.filter(isBuildOnly).length;
     let picked;
     try {
-      picked = selectForDeletion(listing.versions);
+      picked = selectForDeletion(listing.versions, now);
     } catch {
       return result({ failed: 'select', found, kept: found });
     }
-    const counts = { found, kept: found - picked.length, picked: picked.length };
+    // Young: the build versions past the first KEEP that are kept for being 30 days old or younger.
+    const young = Math.max(found - KEEP, 0) - picked.length;
+    const counts = { found, kept: found - picked.length, young, picked: picked.length };
 
     let deleted = 0;
     for (const version of picked) {
@@ -200,7 +224,9 @@ export async function pruneBuildImages(options) {
 }
 
 function describe(outcome) {
-  const counts = `build versions found ${outcome.found}, kept ${outcome.kept}, deleted ${outcome.deleted}`;
+  const counts =
+    `build versions found ${outcome.found}, kept ${outcome.kept}, young ${outcome.young}, ` +
+    `deleted ${outcome.deleted}`;
   if (outcome.ok === true) return { line: `prune-build-images: ${counts}\n`, code: 0 };
   const detail = outcome.detail === null ? '' : ` (${outcome.detail})`;
   return {
@@ -214,12 +240,15 @@ async function main() {
   if (process.argv.length > 2) return describe(result({ failed: 'config' }));
   const env = process.env;
   const apiUrl = env.GITHUB_API_URL === undefined || env.GITHUB_API_URL === '' ? DEFAULT_API_URL : env.GITHUB_API_URL;
+  // The run's time, read once and passed on unchanged: a bad clock fails the selection.
+  const now = Date.now();
   const outcome = await pruneBuildImages({
     fetch: globalThis.fetch,
     token: env.GH_TOKEN,
     owner: env.OWNER,
     ownerType: env.OWNER_TYPE,
     apiUrl,
+    now,
   });
   return describe(outcome);
 }

@@ -270,6 +270,44 @@ function checkNoIdentifier(text) {
   return problems;
 }
 
+// --- The build images' retention (TASK-65.1, Q7 and Q8) ---
+
+const RETENTION_LINE = "git ls-remote --heads origin 'batch/*'";
+const IMAGE_HEADING = "### The service's image";
+const VERIFY_HEADING = "### Verify the Release Candidate's image";
+const IMAGE_SENTENCES = [
+  'A `build-<SHA>` image is kept for at least 30 days after its build',
+  "When a Release's deploy is more than 30 days after the Release Candidate's push run, the Release Engineer verifies the newest Release Candidate image again and uses that digest for the connection check.",
+];
+const VERIFY_SENTENCES = [
+  "checks that each one's `scripts/prune-build-images.mjs` has the 30-day rule",
+  'A branch without the rule is a failing item, for the Manager.',
+  'Until `main` has the fix',
+  'never by merging `main` alone',
+  'the push of that merge would itself run the old prune',
+  'Once `main` has the fix, merging `main` is enough',
+];
+
+// A section's lines joined with one space, every run of whitespace collapsed to one space.
+const sectionText = (text, heading) => section(text, heading).join(' ').replace(/\s+/g, ' ');
+
+function checkRetention(text) {
+  const problems = [];
+  const image = sectionText(text, IMAGE_HEADING);
+  for (const sentence of IMAGE_SENTENCES) {
+    if (!image.includes(sentence)) problems.push(`missing from ${IMAGE_HEADING}: ${sentence}`);
+  }
+  const verifyLines = section(text, VERIFY_HEADING);
+  if (!verifyLines.some((line) => line.trim() === RETENTION_LINE)) {
+    problems.push(`the command ${RETENTION_LINE} is not on a line of its own in ${VERIFY_HEADING}`);
+  }
+  const verify = sectionText(text, VERIFY_HEADING);
+  for (const sentence of VERIFY_SENTENCES) {
+    if (!verify.includes(sentence)) problems.push(`missing from ${VERIFY_HEADING}: ${sentence}`);
+  }
+  return problems;
+}
+
 // --- The runbook as it is ---
 
 test('C2: every secret and variable release.yml reads is in the runbook, and every one the runbook gives is in release.yml', () => {
@@ -308,6 +346,10 @@ test('the smoke user is created with the label smoke, PUBLIC_ORIGIN is tied to S
 
 test('C4: the runbook holds no identifier, address, digest or secret', () => {
   assert.deepEqual(checkNoIdentifier(RUNBOOK), []);
+});
+
+test("Q7, Q8 (TASK-65.1): a build image is kept 30 days, and the Release Candidate's image is checked against the other Batch Branches' prune", () => {
+  assert.deepEqual(checkRetention(RUNBOOK), []);
 });
 
 // --- Each check fails on a broken copy ---
@@ -367,6 +409,36 @@ test('a broken copy: another smoke label, an unrelated origin, a tag for the ima
   assert.ok(checkSmokeUserAndImage(broken(`'{"label":"smoke"}'`, `'{"label":"smoke-user"}'`)).length > 0);
   assert.ok(checkSmokeUserAndImage(broken('same origin as the Environment secret', 'origin of the service, unlike')).length > 0);
   assert.ok(checkSmokeUserAndImage(broken(`\n${IMAGE}\n`, '\nghcr.io/<lower-case owner>/media-mcp:<version>\n')).length > 0);
+});
+
+// The runbook with `from` replaced by `to`, where each space in `from` matches any run of whitespace, so a
+// phrase the runbook wraps across lines is still found.
+const brokenLoose = (from, to) => {
+  const pattern = new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'), 'g');
+  assert.match(RUNBOOK, pattern, `the runbook holds ${from}`);
+  return RUNBOOK.replace(pattern, to);
+};
+
+test('a broken copy (TASK-65.1 Q8): 7 days, merging main, no ls-remote line, the 30-day paragraph under another heading', () => {
+  assert.ok(checkRetention(brokenLoose('at least 30 days', 'at least 7 days')).length > 0, 'at least 7 days');
+  assert.ok(checkRetention(brokenLoose('never by merging `main` alone', 'by merging `main`')).length > 0, 'by merging main');
+
+  const lines = RUNBOOK.split('\n');
+  const lsRemote = lines.findIndex((line) => line.trim() === RETENTION_LINE);
+  assert.ok(lsRemote >= 0, `the runbook holds ${RETENTION_LINE} on a line of its own`);
+  const withoutLsRemote = [...lines.slice(0, lsRemote), ...lines.slice(lsRemote + 1)].join('\n');
+  assert.ok(checkRetention(withoutLsRemote).length > 0, 'the ls-remote line removed');
+
+  // The paragraph of "### The service's image" that starts with the 30-day sentence, up to the next blank line,
+  // moved to the end of the runbook, under its last heading.
+  const start = RUNBOOK.search(/^A `build-<SHA>` image is kept\s+for\s+at\s+least\s+30\s+days/m);
+  assert.ok(start >= 0, 'the runbook holds the 30-day paragraph at the start of a line');
+  const blank = RUNBOOK.slice(start).search(/\r?\n[ \t]*\r?\n/);
+  const end = blank < 0 ? RUNBOOK.length : start + blank;
+  const paragraph = RUNBOOK.slice(start, end);
+  const moved = `${RUNBOOK.slice(0, start)}${RUNBOOK.slice(end)}\n\n${paragraph}\n`;
+  assert.ok(!section(moved, IMAGE_HEADING).join(' ').includes('at least 30 days'), 'the paragraph left its section');
+  assert.ok(checkRetention(moved).length > 0, 'the 30-day paragraph under another heading');
 });
 
 test('a broken copy: a real host, a digest, a commit, tokens, a UUID, an address, a certificate', () => {

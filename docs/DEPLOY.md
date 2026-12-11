@@ -20,6 +20,8 @@ The owner part is the repository owner's name in lower case. The deploy script's
 
 "The Release Candidate's image" is the image of the latest `build-<SHA>` on the Batch Branch: the one the `release.yml` push run of the Batch Branch's last checked commit built, named by the digest that run's summary prints. Never by tag.
 
+A `build-<SHA>` image is kept for at least 30 days after its build: the push build's last step deletes only the `build-<SHA>` versions beyond the newest five and older than 30 days. When a Release's deploy is more than 30 days after the Release Candidate's push run, the Release Engineer verifies the newest Release Candidate image again and uses that digest for the connection check.
+
 ### The `production` Environment
 
 The GitHub Environment is named `production`. It admits only refs matching `v*.*.*` tags and has no required reviewer. It holds one variable and six secrets:
@@ -111,6 +113,14 @@ Confirm that the GHCR package `media-mcp` is public. A package a workflow create
 ### Verify the Release Candidate's image
 
 **Who:** the Release Engineer, Pre-launch Checklist item 3, before the owner's Northflank row (T17).
+
+Before the Release Candidate's image is verified, the Release Engineer checks the other open Batch Branches. Each Batch Branch's push build runs its own copy of `scripts/prune-build-images.mjs`, and a copy without the 30-day rule can delete this Release Candidate's image. The Release Engineer lists the open Batch Branches:
+
+```sh
+git ls-remote --heads origin 'batch/*'
+```
+
+and checks that each one's `scripts/prune-build-images.mjs` has the 30-day rule: its header comment says it deletes the versions "beyond the newest five and older than 30 days". A branch without the rule is a failing item, for the Manager. Until `main` has the fix, the fix is brought into that branch from the Batch Branch that holds it (the commit that added the 30-day rule), never by merging `main` alone: `main` does not have it yet, and the push of that merge would itself run the old prune. A push that brings the fix runs the fixed script. Once `main` has the fix, merging `main` is enough, and once no Batch Branch older than the fix remains, this check finds nothing.
 
 The connection check runs the Release Candidate's image with `DATABASE_URL`, so the owner gets only a digest that passed `rollback`'s verification. The Release Engineer takes the digest from the summary of the Batch Branch's latest `release.yml` push run (the run of the Batch Branch's last checked commit), and runs the same command with `--source-ref` set to the Batch Branch's ref and `--source-digest` to the Release Candidate commit:
 

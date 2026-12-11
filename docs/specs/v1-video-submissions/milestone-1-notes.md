@@ -21,6 +21,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **A version dated after the run's time is kept,** not an error.
 - **The comment in `release.yml`'s prune step is split across two lines** ("beyond the newest" / "five"), so R4's test joins consecutive comment lines before it searches.
 - **`tests/release-workflow.test.mjs` (W1) pins that the workflow text names the script exactly once.** A comment that names the script's path breaks it.
+- **The comment check reads joined comment text, and both wordings of the rule:** "beyond the newest five" and the script's "beyond the newest KEEP" must each be followed at once by "and older than 30 days". A new comment that says "beyond the newest KEEP" for another reason fails it.
+- **`young` is derived, not returned:** `selectForDeletion` still returns only the picked versions, and `pruneBuildImages` computes `young` from `found` and `picked`. A missing `now` fails as `select`: the library never reads the clock.
+- **The existing command-line tests run on the real clock.** Their fixtures end on 8 November 2026, so they hold on any later run; a new command-line case fixes the clock with an `--import` preload that sets `Date.now`.
 - **The open-branch check is runbook text,** under "Verify the Release Candidate's image". No code lists branches.
 
 ### The migration user and the grants (TASK-65.2)

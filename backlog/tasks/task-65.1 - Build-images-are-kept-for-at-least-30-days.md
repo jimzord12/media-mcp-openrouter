@@ -4,7 +4,7 @@ title: Build images are kept for at least 30 days
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:52:07Z'
-updated_date: '2026-12-11T20:03:05Z'
+updated_date: '2026-12-11T20:15:57Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -201,4 +201,6 @@ The new cases C1 to C11 go in this same file, as the spec's R1 to R3 name it.
 - No case combines a young count with a deletion failure (P8f): `young` comes from the same selection on that path.
 - A `created_at` with an offset at the 30-day boundary: the instant is read as P3 reads it, already pinned.
 - Whether `main()` reads the clock before or after it refuses an argument: no outcome differs.
+
+Referee Rounds: 2. Round 1: one failure, Test Side (the Q6 (a) test required the phrase unbroken in a file's raw text, against Q5); the Tester reworked it. Round 2: green, joined work at 6460e17 (Implementer 0f6218c, Tester 075996b). Proofs run by the Team lead on the Task's commit: npm test at the root, 2253 tests, 2253 pass; node scripts/check-links.mjs, all resolve.
 <!-- SECTION:NOTES:END -->
