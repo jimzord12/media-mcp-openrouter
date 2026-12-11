@@ -1,5 +1,8 @@
 # The mutation runner hides some survivors and cannot run lint on a copy
 
+- **State:** Closed, duplicate (Pit Stop after Milestone 3, 2026-12-11): its gaps are a "Seen again" line of `2026-12-03-mutation-runner-follow-ups.md`, which gathers every gap of the mutation runner so that one order fixes them together
+- **Written by:** Edge-case Tester, Harden of Milestone 3 of batch v1-shared-service (TASK-25), 2026-12-11
+
 - **Where:** Harden, Edge-case Search, Milestone 3 of `v1-shared-service`, with `shared/scripts/mutate.mjs`.
 - **What happened:**
   - A suite that failed for an unrelated reason (memory pressure in `upload-page.spec.ts`) counted as a kill, so one survivor (no cap on the smoke reply size) was reported as killed.
