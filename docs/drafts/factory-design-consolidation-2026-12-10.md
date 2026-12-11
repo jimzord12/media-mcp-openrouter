@@ -135,6 +135,10 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **Diagrams:** keep them one column on a phone (direction down); one key node; a nested zone's own direction is not honoured by the drawer, so a row of items goes in one node's label. `steps`, `layers` and `scenarios` are reserved words in D2: never use them as keys.
 - **Open design points** appear in the chapter where they matter, as a note box naming the gap number, never silently papered over.
 - **Each concept** gets: what it is, what it is not, the one it is confused with, and one Finish Line example.
+- **The concept pattern** (the owner's review of 1.4, 11 December 2026): `### The problem` and every label (What it is, What it is not, Good to know) are H3 headings, never bold text with a full stop; the on-page list shows H2 only. The 🏁 Example box closes each section. Overview tables get an Example column.
+- **Diagram cards explain themselves:** title, then a plain description, then "Example: …" (drawn in green). No jargon a newcomer cannot read; a picture cannot be tapped for a definition.
+- **Never make the reader guess** (the owner's review of 1.5): when a diagram or an example picks one item out of many, say which, and why, in words ("zoom in on one Phase: Delivery"). Reading should feel like being carried; the reader works only at the quizzes.
+- **Context for terms:** taught earlier → a link; not taught yet → a short explanation in brackets; tap-to-explain tooltips come with the glossary appendix.
 - **Every reply to the owner ends with the book's link** (the owner asked, 11 December 2026): https://claude.ai/artifact/GHzgtui3MuLxHwJxLcbWd6
 
 | # | From | What | How it goes in |
