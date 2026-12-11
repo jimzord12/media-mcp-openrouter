@@ -1,6 +1,8 @@
 # `docker compose up -d postgres` fails without the app's secrets, as the README gives it for the integration tests
 
-- **State:** Open
+- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 3); Machinery Improvement Order TASK-57
+- **Ratings (Pit Stop after Milestone 3):** Impact Major, Complexity Small, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 3):** card 2 of 5; the Manager recommends Fix Now
 - **Written by:** Team lead, Repair Milestone 1 of the second Pit Stop of batch v1-shared-service (TASK-50), 2026-12-09
 
 ## What happened

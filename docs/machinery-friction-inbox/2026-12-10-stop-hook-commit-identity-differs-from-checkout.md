@@ -1,6 +1,8 @@
 # The session's stop hook asks for a commit identity the checkout is not set up with
 
-- **State:** Open
+- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 3), choosing that a cloud session commits as Claude <noreply@anthropic.com>; Machinery Improvement Order TASK-60
+- **Ratings (Pit Stop after Milestone 3):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 3):** card 5 of 5; the Manager recommends Fix Now, committing as Claude
 - **Written by:** Team lead, Repair Milestone 6 of the second Pit Stop of batch v1-shared-service (TASK-55), 2026-12-10
 
 ## What happened

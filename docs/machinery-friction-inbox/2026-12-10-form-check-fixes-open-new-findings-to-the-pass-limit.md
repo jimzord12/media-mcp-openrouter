@@ -1,6 +1,8 @@
 # A Form Check's fixes kept opening new findings until the pass limit
 
-- **State:** Open
+- **State:** Ordered: the owner decided Fix Now (Pit Stop after Milestone 3); Machinery Improvement Order TASK-59
+- **Ratings (Pit Stop after Milestone 3):** Impact Major, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 3):** card 4 of 5; the Manager recommends Fix Now
 - **Written by:** Team lead, Repair Milestone 6 of the second Pit Stop of batch v1-shared-service (TASK-55), 2026-12-10, in the Form Check of TASK-33
 
 ## What happened

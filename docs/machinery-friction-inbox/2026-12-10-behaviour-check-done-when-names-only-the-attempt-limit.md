@@ -1,6 +1,6 @@
 # The Behaviour Check's Done-when names only the Attempt Limit for an order not done
 
-- **State:** Open
+- **State:** Declined (Pit Stop after Milestone 3, 2026-12-11): decision 74's reading holds ("as at" borrows the choices, not the moment), no order has gone to the Manager before its runs, and changing the Factory Core's words would cost a full Repair order
 - **Written by:** Team lead, Repair Milestone 4 of the second Pit Stop of batch v1-shared-service (TASK-53), 2026-12-10, from the Implementer's cross-file check after Form Check pass 5 (Manager decision 74)
 
 ## What happened
