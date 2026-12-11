@@ -14,4 +14,10 @@ Not listed, because they are decisions already: the approved spec's sections 1 (
 
 ## The owner's answers
 
-Not yet given.
+Given on 11 December 2026, through the Manager:
+
+- **A4: confirmed by the owner.** Nothing changes in Northflank or GitHub settings.
+- **A1, A3 and A5: confirmed by the Manager,** to which the owner left them as technical points.
+- **A2: corrected by the owner.** The unknown states are to be seen, not assumed. The owner resumes the service by hand for a few minutes and pauses it again, while the Release Engineer reads it with the read-only token. The Delta Spec is written against the running and paused-after-running shapes that this shows. The polls' "absent status is not yet" rule stays for the moment just after a resume, unless those shapes show otherwise.
+
+A read-only GET of the service on 11 December 2026, before the owner's resume, again showed the paused, never-rolled-out shape of A1: `status` `{}`, `deployment.instances` `0`, the image path a string, and no field naming the paused state.
