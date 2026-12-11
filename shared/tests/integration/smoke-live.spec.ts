@@ -322,6 +322,30 @@ describe('the live smoke script', () => {
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.1' })), 9);
     });
 
+    it('9: inspect_upload reporting another reference', async () => {
+      const other = `mmup_${randomUUID()}`;
+      service.serveStub(async (request, app) => {
+        const { tool } = await mcpMethod(request);
+        const response = await app(request);
+        if (tool !== 'inspect_upload') return response;
+        return rewritePayload(response, (payload) => ({ ...payload, reference: other }));
+      });
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.2' }), [other]), 9);
+    });
+
+    it('9: the upload page answering as text/plain', async () => {
+      service.serveStub(async (request, app) => {
+        const { pathname } = new URL(request.url);
+        const response = await app(request);
+        if (request.method !== 'GET' || pathname !== '/uploads/open' || response.status !== 200) return response;
+        const headers = new Headers(response.headers);
+        headers.set('content-type', 'text/plain; charset=utf-8');
+        headers.set('x-smoke-marker', marker);
+        return new Response(response.body, { status: 200, headers });
+      });
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.3' })), 9);
+    });
+
     it('10: a missing persistence job', async () => {
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v2.0.0', SMOKE_PERSIST_FROM: 'v9.9.9' })), 10);
     });
@@ -350,6 +374,21 @@ describe('the live smoke script', () => {
         return new Response(new Uint8Array([...body, 0]), { status: 206, headers });
       });
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v2.1.1' })), 11);
+    });
+
+    it('11: a 206 with a two-byte body and a content-range for other bytes', async () => {
+      service.serveStub(async (request, app) => {
+        const response = await app(request);
+        const { pathname } = new URL(request.url);
+        if (request.method !== 'GET' || !pathname.startsWith('/playback/') || response.status !== 206) {
+          return response;
+        }
+        const headers = new Headers(response.headers);
+        headers.set('content-range', (headers.get('content-range') ?? '').replace(/^bytes 0-1\//, 'bytes 1-2/'));
+        headers.set('x-smoke-marker', marker);
+        return new Response(await response.arrayBuffer(), { status: 206, headers });
+      });
+      expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v2.1.2' })), 11);
     });
   });
 

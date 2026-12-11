@@ -46,10 +46,12 @@ The Release Engineer starts `release.yml` on the version tag, through the GitHub
 |---|---|---|
 | `mode` | `deploy`, `rollback`, `pause`, `restart`, `smoke` or `logs` | All |
 | `expected_commit` | The full 40-character SHA of the commit the version tag points to | All |
-| `checks` | `basic` or `full`; `full` when left out | `deploy`, `rollback`, `smoke` |
-| `persist_from` | Empty, or the version tag whose persistence job smoke check 10 must find | `deploy`, `rollback`, `smoke` |
+| `checks` | `basic` or `full`; `full` when left out | `deploy`, `smoke` |
+| `persist_from` | Empty, or the version tag whose persistence job smoke check 10 must find | `deploy`, `smoke` |
 | `rolled_back_from` | The version tag being rolled back from | `rollback` |
 | `since` | An ISO 8601 time: the start of the deploy run being watched | `logs` |
+
+A `rollback` always runs the `full` checks, with `persist_from` set to the version it goes back to, whatever the inputs say.
 
 A dispatch, for example the first deploy:
 

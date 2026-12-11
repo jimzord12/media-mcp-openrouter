@@ -4,7 +4,7 @@ title: 'Milestone 3 of v1-shared-service: Live service'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-11T02:30:40Z'
+updated_date: '2026-12-11T02:33:50Z'
 labels: []
 dependencies:
   - TASK-23
@@ -95,4 +95,6 @@ Review Round 1 (b59efc0): FINDINGS. Reviewer 258583 tokens / 83 tool calls / 116
 Review Fixes Round 1: Implementer 64475 tokens / 24 tool calls / 252 s. Tests only: check 2 split into missing-key and wrong-key cases; check 6 provider_mode case; check 9 byte_length; check 11 body length; link username/password. Each shown red on its mutant. DEPLOY.md RELEASE_ACTORS 'Read by' corrected. Integration 195/195, unit 937, root 2155.
 
 Review Round 2 (3a1ffb4): APPROVED. Reviewer 234508 tokens / 76 tool calls / 1036 s. Four comparisons hold; all Round 1 items fixed. 26/26 product mutants killed; smoke 25/28. Nits taken for Examine: three smoke cases (check 9 reference, check 11 content-range, check 9 page content type) and DEPLOY.md rollback inputs note. Not taken: lint.mjs wiring test (TASK-25.5 C11 decided, Proof Walk L2 covers it); ::add-mask:: escaping FYI (no service link holds %).
+
+Post-approval nits (for Examine): Implementer, three smoke cases (check 9 reference, check 9 page text/plain, check 11 wrong content-range), each red on its mutant; DEPLOY.md rollback inputs note. Integration 198/198. Friction: it ran pnpm through npx (12.29.0, not the pinned 12.25.1), against the conventions' tools-as-installed rule; checks re-run by the Team lead with the installed pnpm.
 <!-- SECTION:NOTES:END -->
