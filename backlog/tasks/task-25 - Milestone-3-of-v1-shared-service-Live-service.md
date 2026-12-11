@@ -4,7 +4,7 @@ title: 'Milestone 3 of v1-shared-service: Live service'
 status: In Progress
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-11T02:12:40Z'
+updated_date: '2026-12-11T02:30:40Z'
 labels: []
 dependencies:
   - TASK-23
@@ -93,4 +93,6 @@ Milestone Tidying: Polisher 185986 tokens / 76 tool calls / 446 s. Test helper d
 Review Round 1 (b59efc0): FINDINGS. Reviewer 258583 tokens / 83 tool calls / 1160 s. Four comparisons hold (smoke spec vs release.yml smoke step and summary; DEPLOY.md names verbatim, no identifiers; decision 82; Map traps). 17/17 source mutants killed; 7 smoke-live.mjs mutants survived. Should-fix: (1) check 2 broken-case stub accepts missing and wrong key at once; (2) no case for check 6 provider_mode. Nits: check 11 body length, check 9 byte_length, link credentials, 1 MiB cap (left); Notes 'none' path (fixed by Team lead); DEPLOY.md RELEASE_ACTORS 'Read by'. Review Fixes started.
 
 Review Fixes Round 1: Implementer 64475 tokens / 24 tool calls / 252 s. Tests only: check 2 split into missing-key and wrong-key cases; check 6 provider_mode case; check 9 byte_length; check 11 body length; link username/password. Each shown red on its mutant. DEPLOY.md RELEASE_ACTORS 'Read by' corrected. Integration 195/195, unit 937, root 2155.
+
+Review Round 2 (3a1ffb4): APPROVED. Reviewer 234508 tokens / 76 tool calls / 1036 s. Four comparisons hold; all Round 1 items fixed. 26/26 product mutants killed; smoke 25/28. Nits taken for Examine: three smoke cases (check 9 reference, check 11 content-range, check 9 page content type) and DEPLOY.md rollback inputs note. Not taken: lint.mjs wiring test (TASK-25.5 C11 decided, Proof Walk L2 covers it); ::add-mask:: escaping FYI (no service link holds %).
 <!-- SECTION:NOTES:END -->
