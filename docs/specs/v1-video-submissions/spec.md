@@ -4,7 +4,7 @@
 
 **Approval:** not yet given. The approver is the owner (Feature Request path, the strictest in the batch), and under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)).
 
-**Spec Approval Rounds:** Round 1 on dc21a7a: Required 5, Optional 11, Nit 3, all fixed at e75a86a. Round 2 on cbb870c: Required 1, Optional 5, Nit 4, all fixed at 88ae3c3. Round 3 on cefef9c: APPROVE; Required 0, Optional 3, Nit 5, applied at <commit> and read by the Manager ([decision 17](manager-decisions.md))
+**Spec Approval Rounds:** Round 1 on dc21a7a: Required 5, Optional 11, Nit 3, all fixed at e75a86a. Round 2 on cbb870c: Required 1, Optional 5, Nit 4, all fixed at 88ae3c3. Round 3 on cefef9c: APPROVE; Required 0, Optional 3, Nit 5, applied at 433544b and read by the Manager ([decision 17](manager-decisions.md))
 
 ## 1. Where this comes from
 
