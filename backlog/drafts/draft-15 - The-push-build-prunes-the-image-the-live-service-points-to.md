@@ -4,7 +4,7 @@ title: The push build prunes the image the live service points to
 status: Draft
 assignee: []
 created_date: '2026-12-11T16:25:00Z'
-updated_date: '2026-12-11T18:47:35Z'
+updated_date: '2026-12-11T18:50:35Z'
 labels:
   - work-request
   - batch:v1-video-submissions
@@ -43,3 +43,9 @@ Bug Report. Request Source: Release, when a Release fails (Release Batch v1-shar
 
 This does not block the deploy of the fix release: the deploy switches the image to the version's own, which exists.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Planning Intake of Release Batch v1-video-submissions, 11 December 2026, Product Analyst. Planning Input Kind: Bug Report (the runbook and the push build already describe the wanted behaviour: the verified image the owner sets Northflank up from must exist until the deploy; pruning breaks it). Request Source: Release (Release Batch v1-shared-service, v1.0.0). Duplicates: none in the batch or the Work Request Pool (DRAFT-14 of v1-deploy-fix is the paused-service read, a different fault). Owner-approved Spec carried out: none; the runbook (docs/DEPLOY.md) and the push build come from the Approved Spec of v1-shared-service, which the owner approved, but the request fixes behaviour, it does not carry out a decision. Size Score: 2 (two or three Tasks: the prune or runbook fix the Solutions Architect chooses, with its tests, and the runbook text; option 1 or 2 would also need the Northflank or Git lookup it depends on). Fix options stay open: a technical choice, the Solutions Architect's. Batch Planning Path: Feature Request (the strictest kind in the batch); this request's part of the spec is a Delta Spec (expected against actual behaviour), and the Intent Interview and Option Shaping ask nothing about it. Full record: docs/specs/v1-video-submissions/planning-intake.md.
+<!-- SECTION:NOTES:END -->
