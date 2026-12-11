@@ -3,9 +3,10 @@ id: TASK-59
 title: >-
   Machinery Improvement Order: Weigh a Form Check fix that adds a new rule
   against the order before making it
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T09:35:08Z'
+updated_date: '2026-12-11T10:05:56Z'
 labels:
   - machinery-improvement-order
 dependencies: []
