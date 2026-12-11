@@ -108,7 +108,7 @@ const IMAGE_B = 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + B64;
 const PATCHED = () => ({ data: { id: 'zzmark-service-3', name: 'zzmark-name-7', deployment: { external: { imagePath: IMAGE_B } } } });
 const RESUMED = () => ({ data: { id: 'zzmark-service-3', note: 'zzmark-resume-15' } });
 const ROLL = (status, imagePath = IMAGE_B) => ({
-  data: { id: 'zzmark-service-3', deployment: { external: { imagePath }, instances: 1 }, status:{ deployment: { status, reason: 'zzmark-reason-16' } } },
+  data: { id: 'zzmark-service-3', deployment: { external: { imagePath }, instances: 1 }, status: { deployment: { status, reason: 'zzmark-reason-16' } } },
 });
 const PATCH_BODY = { deployment: { external: { imagePath: IMAGE_B } } };
 const MARK_409 = JSON.stringify({ message: 'zzmark-error-17 not paused' });
@@ -1442,29 +1442,22 @@ for (const [name, make] of FIRST_READ_BODY) {
   });
 }
 
-test('TASK-64.1 K3/K8: deploy on S1 with another image fails read-service (image); service not changed, with nothing after the service GET', async () => {
-  const m = await load();
-  const r = await expectFailure(m, {
-    routes: routesWith({ [K.service]: ok(firstRead(0, {}, (d) => (d.deployment.external.imagePath = OTHER_IMAGE))) }),
-    calls: REF_CALLS.slice(0, 1),
-    out: [],
-    step: 'read-service',
-    detail: 'image',
+for (const [name, instances, detail] of [
+  ['TASK-64.1 K3/K8: deploy on S1 with another image fails read-service (image); service not changed, with nothing after the service GET', 0, 'image'],
+  ['TASK-64.1 K3: the state comes before the image: S2 with another image fails read-service (body)', 1, 'body'],
+]) {
+  test(name, async () => {
+    const m = await load();
+    const r = await expectFailure(m, {
+      routes: routesWith({ [K.service]: ok(firstRead(instances, {}, (d) => (d.deployment.external.imagePath = OTHER_IMAGE))) }),
+      calls: REF_CALLS.slice(0, 1),
+      out: [],
+      step: 'read-service',
+      detail,
+    });
+    assert.deepEqual(r.sleeps(), []);
   });
-  assert.deepEqual(r.sleeps(), []);
-});
-
-test('TASK-64.1 K3: the state comes before the image: S2 with another image fails read-service (body)', async () => {
-  const m = await load();
-  const r = await expectFailure(m, {
-    routes: routesWith({ [K.service]: ok(firstRead(1, {}, (d) => (d.deployment.external.imagePath = OTHER_IMAGE))) }),
-    calls: REF_CALLS.slice(0, 1),
-    out: [],
-    step: 'read-service',
-    detail: 'body',
-  });
-  assert.deepEqual(r.sleeps(), []);
-});
+}
 
 // --- C6.2 The job --------------------------------------------------------------------------------
 
@@ -2523,14 +2516,17 @@ const rollPoll = (status, instances = 1, opts) =>
 // S2 (instances 1) and S1 (instances 0): data.status with no deployment, an extra key carrying a marker.
 const rollS2 = (imagePath) => rollRead(1, { note: 'zzmark-poll-642' }, { imagePath });
 const rollS1 = (imagePath) => rollRead(0, { note: 'zzmark-poll-643' }, { imagePath });
+// A deploy whose rollout polls answer `polls` in turn and passes on the last, its poll lines read as `states`.
+const expectRolloutPass = async (m, polls, states) => {
+  const r = await runCase(m, { routes: rolloutRoutes({ polls }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(polls.length)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(states), L('rollout completed'), L('deploy passed')]);
+  assert.deepEqual(r.errLines(), []);
+};
 
 test('TASK-64.2 P2/P6 R1: S2, then IN_PROGRESS, then COMPLETED prints rollout: waiting, 10 s and passes after three polls', async () => {
-  const m = await load();
-  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollS2(), rollPoll('IN_PROGRESS'), rollPoll('COMPLETED')] }) });
-  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(3)]);
-  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['waiting', 'IN_PROGRESS', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
-  assert.deepEqual(r.errLines(), []);
+  await expectRolloutPass(await load(), [rollS2(), rollPoll('IN_PROGRESS'), rollPoll('COMPLETED')], ['waiting', 'IN_PROGRESS', 'COMPLETED']);
 });
 
 test('TASK-64.2 P1/P2/P6 R2: S2 on every poll makes 60 polls, rollout: waiting from 10 s to 600 s, and fails rollout (timeout)', async () => {
@@ -2547,19 +2543,11 @@ test('TASK-64.2 P1/P2/P6 R2: S2 on every poll makes 60 polls, rollout: waiting f
 });
 
 test('TASK-64.2 P7: a rollout poll with no status.deployment is a waiting round; COMPLETED on the next poll passes', async () => {
-  const m = await load();
-  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollWith((d) => delete d.status.deployment), ok(ROLL('COMPLETED'))] }) });
-  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(2)]);
-  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['waiting', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+  await expectRolloutPass(await load(), [rollWith((d) => delete d.status.deployment), ok(ROLL('COMPLETED'))], ['waiting', 'COMPLETED']);
 });
 
 test('TASK-64.2 P2/P6 R3: COMPLETED with instances 0 is a paused poll, not a pass; COMPLETED next passes at 20 s', async () => {
-  const m = await load();
-  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollPoll('COMPLETED', 0), rollPoll('COMPLETED')] }) });
-  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(2)]);
-  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['paused', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+  await expectRolloutPass(await load(), [rollPoll('COMPLETED', 0), rollPoll('COMPLETED')], ['paused', 'COMPLETED']);
 });
 
 for (const [name, a] of [
@@ -2593,18 +2581,11 @@ test('TASK-64.2 P4/P6 R6: body before image: COMPLETED with instances deleted an
 // --- TASK-64 edge (Harden). What the R and T cases leave open in the shared reading and the rollout poll --
 
 test('TASK-64 edge: IN_PROGRESS and FAILED with instances 0 are paused polls, not under way and not rollout (FAILED); COMPLETED next passes', async () => {
-  const m = await load();
-  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollPoll('IN_PROGRESS', 0), rollPoll('FAILED', 0), rollPoll('COMPLETED')] }) });
-  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(3)]);
-  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['paused', 'paused', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+  await expectRolloutPass(await load(), [rollPoll('IN_PROGRESS', 0), rollPoll('FAILED', 0), rollPoll('COMPLETED')], ['paused', 'paused', 'COMPLETED']);
 });
 
 test('TASK-64 edge: instances 2 is a running service: no status.deployment reads waiting, COMPLETED with instances 2 passes', async () => {
-  const m = await load();
-  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollRead(2, { note: 'zzmark-edge-660' }), rollPoll('COMPLETED', 2)] }) });
-  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
-  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['waiting', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+  await expectRolloutPass(await load(), [rollRead(2, { note: 'zzmark-edge-660' }), rollPoll('COMPLETED', 2)], ['waiting', 'COMPLETED']);
 });
 
 test('TASK-64 edge: paused on every poll is bounded by the clock: 60 s per sleep times out on the 10th poll, at 600 s', async () => {

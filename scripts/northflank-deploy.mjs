@@ -278,12 +278,10 @@ function out(deps, text) {
 // other key of status.
 function serviceReading(data) {
   const { deployment, status } = data;
-  const external = isObject(deployment) && isObject(deployment.external) ? deployment.external : undefined;
-  if (external === undefined || typeof external.imagePath !== 'string') return null;
-  const imagePath = external.imagePath;
+  const imagePath = isObject(deployment) && isObject(deployment.external) ? deployment.external.imagePath : undefined;
+  if (typeof imagePath !== 'string') return null;
   const instances = deployment.instances;
-  if (!Number.isInteger(instances) || instances < 0) return null;
-  if (!isObject(status)) return null;
+  if (!Number.isInteger(instances) || instances < 0 || !isObject(status)) return null;
   if (!Object.hasOwn(status, 'deployment')) return { imagePath, state: instances === 0 ? 'paused' : 'waiting' };
   const deploymentStatus = isObject(status.deployment) ? status.deployment.status : undefined;
   if (typeof deploymentStatus !== 'string') return null;
@@ -1384,8 +1382,8 @@ export async function waitForRestart(config, imagePath, deps) {
 }
 
 // Mode restart (C59): config, the read of the service and the refusal of any state but COMPLETED (a
-// paused service is refused too), the restart call, then the rounds. No other Northflank call is made.
-// Never rejects.
+// paused service is refused too), the restart call, then the rounds. No other Northflank call is
+// made. Never rejects.
 export async function restart(env, deps) {
   try {
     if (!hasDeps(deps, DEPS)) return reportError(deps);

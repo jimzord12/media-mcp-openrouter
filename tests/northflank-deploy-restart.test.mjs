@@ -713,36 +713,23 @@ const roundDone = (instances, edit) =>
 // A round read waiting or paused: its line, and no /readyz request.
 const wordRound = (word, s) => [S(), F('GET', U.svc), O(`rollout: ${word}, ${s} s`)];
 
-test('TASK-64.2 P3/P6 T1: S2, then COMPLETED with /readyz 200, prints rollout: waiting, 10 s and passes, seen in progress: yes', async () => {
-  const m = await load();
-  const rounds = [roundS2(), svc('COMPLETED')];
-  const r = await expectPass(m, { service: [svc('COMPLETED'), ...rounds], readyz: [rzUp()] }, [
-    ...preLog(),
-    ...wordRound('waiting', 10),
-    ...round('COMPLETED', 20, 'HTTP 200'),
-    ...passTail(true),
-  ]);
-  assert.equal(r.fetches().filter((e) => e.url === U.rz).length, 1);
-  const h = makeDeps({ service: rounds, readyz: [rzUp()] });
-  assert.deepEqual(await m.waitForRestart(waitConfig(m), IMAGE, h.deps), { ok: true, polls: 2, inProgressSeen: true });
-});
-
-for (const [name, make] of [
-  ['T2: S3', roundS3],
-  ['T3: COMPLETED with instances 0', () => roundDone(0)],
+for (const [name, make, word, seen] of [
+  ['T1: S2', roundS2, 'waiting', true],
+  ['T2: S3', roundS3, 'paused', false],
+  ['T3: COMPLETED with instances 0', () => roundDone(0), 'paused', false],
 ]) {
-  test(`TASK-64.2 P3/P6 ${name}, then COMPLETED with /readyz 200, prints rollout: paused, 10 s and passes, seen in progress: no`, async () => {
+  test(`TASK-64.2 P3/P6 ${name}, then COMPLETED with /readyz 200, prints rollout: ${word}, 10 s and passes, seen in progress: ${seen ? 'yes' : 'no'}`, async () => {
     const m = await load();
     const rounds = [make(), svc('COMPLETED')];
     const r = await expectPass(m, { service: [svc('COMPLETED'), ...rounds], readyz: [rzUp()] }, [
       ...preLog(),
-      ...wordRound('paused', 10),
+      ...wordRound(word, 10),
       ...round('COMPLETED', 20, 'HTTP 200'),
-      ...passTail(false),
+      ...passTail(seen),
     ]);
     assert.equal(r.fetches().filter((e) => e.url === U.rz).length, 1);
     const h = makeDeps({ service: rounds, readyz: [rzUp()] });
-    assert.deepEqual(await m.waitForRestart(waitConfig(m), IMAGE, h.deps), { ok: true, polls: 2, inProgressSeen: false });
+    assert.deepEqual(await m.waitForRestart(waitConfig(m), IMAGE, h.deps), { ok: true, polls: 2, inProgressSeen: seen });
   });
 }
 
