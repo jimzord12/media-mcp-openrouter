@@ -139,6 +139,7 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **Diagram cards explain themselves:** title, then a plain description, then "Example: …" (drawn in green). No jargon a newcomer cannot read; a picture cannot be tapped for a definition.
 - **Never make the reader guess** (the owner's review of 1.5): when a diagram or an example picks one item out of many, say which, and why, in words ("zoom in on one Phase: Delivery"). Reading should feel like being carried; the reader works only at the quizzes.
 - **Context for terms:** taught earlier → a link; not taught yet → a short explanation in brackets; tap-to-explain tooltips come with the glossary appendix.
+- **Every owner fix is also written into [the book playbook notes](book-playbook-notes.md)** (the owner, 11 December 2026): the seed of a reusable skill for turning an idea into a book, then the book into an implementation.
 - **Every reply to the owner ends with the book's link** (the owner asked, 11 December 2026): https://claude.ai/artifact/GHzgtui3MuLxHwJxLcbWd6
 
 | # | From | What | How it goes in |
