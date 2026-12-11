@@ -3,9 +3,10 @@ id: TASK-64.3
 title: >-
   The provider notes record the service answers Northflank gave on 11 December
   2026
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T16:56:27Z'
+updated_date: '2026-12-11T17:17:42Z'
 labels:
   - batch:v1-deploy-fix
 dependencies: []
@@ -23,3 +24,9 @@ Spec section 5, C9, from section 3's table and section 7's GHCR finding. File: d
 <!-- AC:BEGIN -->
 - [ ] #1 docs/NORTHFLANK-AND-B2.md has a dated section with spec section 3's states S1 to S5 and the paused image change, and the GHCR pruning finding, with no project, service or job ID, no owner name and no digest (C9; proof: the Review reads it; npm test passes for the link check)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 2691b9a on task-64-read-service-as-reported, 2026-12-11T17:17:42Z.
+<!-- SECTION:NOTES:END -->
