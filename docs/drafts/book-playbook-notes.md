@@ -6,7 +6,12 @@
 
 **Why a book, not just an interview.** For a complex project, even hours of interview do not give a source of truth that agents and people can build from. A book written to fixed rules does.
 
-**How the notes grow.** Each time the owner asks for a fix, the rule behind it is added here, with the date and why. Notes are raw; the skill will be distilled from them.
+**How the notes grow.** Each time the owner asks for a fix, the *lesson* behind it is added here, with the date and why. Notes are raw; the skill will be distilled from them.
+
+**A note is a lesson, not a detail** (owner, 11 Dec 2026):
+
+- Good: "Never make the reader guess: say what you picked and why."
+- Bad: "Write X on every diagram node." That is one fix, not a lesson.
 
 ## 1. The reader
 
@@ -72,3 +77,21 @@ Choose by place:
 - **Quizzes:** mostly multiple choice with clearly wrong distractors, plus one free-text question checked by an AI, with a list of sections to reread.
 - **Every reply to the owner ends with the book's link.** (Owner, 11 Dec 2026.)
 - **Every owner fix becomes a note here,** with the rule behind it. (Owner, 11 Dec 2026.)
+
+## 8. Working with the owner (a profile, not a preference)
+
+- **The owner says they are not good at putting abstract ideas into words.** Read for the intent, not the letter: work out what they want from the whole message, restate it in a few numbered points, and ask them to confirm before building on it. (Owner, 11 Dec 2026.)
+  - Example: "a dot and an example in the same style" meant "the example looks like part of the definition"; the fix was the structure, not the punctuation.
+- **They want a co-founder, not an employee:** an honest view, disagreement when warranted, a recommendation rather than a menu.
+
+## 9. The bigger idea: a book as the source of truth (owner, 11 Dec 2026)
+
+The owner's idea, to weigh after this book (new design; not for this session):
+
+- For a project of a month or more, after the interview and a well-reviewed spec, write **a book** instead of going straight to release batches.
+- Two parts, or two books:
+  1. **The "what it is" book**, like a short thesis: purpose, components, concepts, how they fit. No more text than needed.
+  2. **The "how we build it" book**: a detailed roadmap, deep per component: what can go wrong, edge cases, what to test and why, functional and non-functional requirements.
+- Gains: focused agents with free context per component; cheaper models implement and test from deep specs, stronger models review and decide, the strongest oversees; a project that can pause for months and resume; safer unattended runs.
+- Cost: more time, steps, ceremony and tokens. A deliberate trade for a higher chance of finishing something that works.
+- The consolidation session's view and the open risks are in the session record (11 Dec 2026).

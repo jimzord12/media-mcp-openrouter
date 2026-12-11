@@ -167,3 +167,17 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - Most Recommended items fixed too: missing facts in the flows (Round limits, the second sitting, the measurement record, `hq next` and a finished project, the stuck Release, `--change`, a push still pending after a reboot), terms explained on first use, G1, G3 and G14 notes.
 - **Candidate gap G15** (for the testing session): the Readiness Check is a machine Step (chapter 16) whose checklist includes "every accepted feature fits a provider slot", a judgement of meaning, while the domain model says HQ never reads Product definition's meaning. The book now says HQ checks only that each item *has* an answer. Who judges the content (the Interviewer before it, the Brief Review after) is to confirm.
 - Published as version 13, build `b1356efeb`, with the pilot fixes (2.5.6, 2.8).
+
+## The owner's idea: a book as the source of truth (11 December 2026)
+
+Recorded for later (new design, not for this session); the idea is in [the book playbook notes](book-playbook-notes.md#9-the-bigger-idea-a-book-as-the-source-of-truth-owner-11-dec-2026). This session's view, as given to the owner:
+
+- **Agree:** structure lets each agent work on one component with free context; deep per-component specs let cheaper models build; resuming after months and running unattended both get safer. Two books (what it is; how we build it) is right.
+- **Risks to design for:**
+  1. **Drift.** A book goes stale once code exists, and reality beats prediction (I5: the Northflank answer no doc showed). The book must be built to change: deep where the risk is understood, shallow where only building will tell, revised after the walking skeleton, and every change to behaviour updates it.
+  2. **Depth by risk, not everywhere.** Speculative edge cases for every small part become noise that over-constrains cheap models. The factory's Rigor levels already scale depth.
+  3. **The book is the new single point of failure.** Errors in it reach every Task. Batch 1 alone had 6 Required errors a fresh reviewer caught. So review the book hardest: that is where the expensive model pays most.
+  4. **Two readers, two styles.** The "what it is" book teaches people (narrative, diagrams). The "how we build it" book feeds agents: dense, addressable items with IDs, acceptance criteria and traces to tests, checkable by a program.
+  5. **A threshold.** A spec is enough for small projects; the book is for a month or more of work, several areas, or a project that must survive pauses.
+- **An idea from this book:** the quizzes test the reader's understanding. An agent could take a component's quiz before building it: a comprehension gate, cheap, and it catches a misread spec before code exists.
+- Where it may fit in the factory: between the Approved Spec and the Milestone Map, for large projects. Goes to the Later list; not designed here.
