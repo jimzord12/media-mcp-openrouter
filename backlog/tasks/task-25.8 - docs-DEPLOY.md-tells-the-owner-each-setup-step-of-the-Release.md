@@ -1,9 +1,10 @@
 ---
 id: TASK-25.8
 title: docs/DEPLOY.md tells the owner each setup step of the Release
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T23:08:57Z'
+updated_date: '2026-12-11T00:29:41Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -25,3 +26,9 @@ Way: Build then Test. Way Signals: 1 no (it adds no interface; it copies names o
 - [ ] #3 It forbids DATABASE_ALLOW_PLAINTEXT and UPLOAD_STORAGE_ALLOW_MEMORY on Northflank, and names the connection check command and its expected output. Proof: the same test
 - [ ] #4 It holds no identifier, address, digest or secret. Proof: the same test (no URL host but documentation placeholders, no sha256 value, no token-shaped string)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit b3d395061827a973927de111c9ef724cf63855ba, 2026-12-11T00:29Z (UTC).
+<!-- SECTION:NOTES:END -->
