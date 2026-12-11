@@ -3,9 +3,10 @@ id: TASK-65
 title: >-
   Milestone 1 of v1-video-submissions: The Release path holds: build images
   kept, migrations run with rights
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T19:48:19Z'
+updated_date: '2026-12-11T19:52:06Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
