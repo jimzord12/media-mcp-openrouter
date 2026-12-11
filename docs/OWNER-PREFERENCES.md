@@ -16,15 +16,24 @@ The aim: the owner scans a reply in seconds and knows where the work stands, wha
 
 ### Response Layout
 
-The Response Layout is the set of standing parts below: reusable blocks, used whenever they apply, in this order. Each is a pattern, not a template: fill it from the work at hand. The owner named it on 11 December 2026.
+The Response Layout is the set of standing parts below, in this order, after the reply's own answer in the role's own words. Each is a pattern, not a template: fill it from the work at hand. The owner named it on 11 December 2026.
 
-- **📊 Progress.** A table with one row per level of the factory that the role is working in (for example the Release Batch, its Phase, and the current Stage or Step). Columns: the level, the progress in numbers (`4 / 5`; a second fact such as `Round 2 of 3` goes on its own line in the cell), and the whole flow of that level as a chain with arrows, using the factory's own names: `✅` before each finished part, `📍` and bold italic on the current one, the rest plain. It answers "how much is behind us, how much is ahead".
-- **🔍 Review.** When a review ran: a table with one row per Round and one column per severity, the severity's coloured circle above its name in the header (`🔴<br>Critical`), and a short result. Counts only; no findings listed.
-- **📨 Who was told.** One or two lines: which agent was informed, and what it waits for.
-- **❓ Decision needed.** See below.
-- **⚠️ Watch out.** Something the owner should know that is not a decision, in a few short lines.
-- **🔄 Now.** Just before Next, when an agent is working: headed `**🔄 Now:**`, one bullet per agent at work, naming the agent and what it is doing. Each bullet starts with the agent's name in bold, then in brackets whether it runs as its own session or as a sub-agent of a session, then a colon and what it is doing: `- **Milestone 3 Team lead** (session): building TASK-25.1.` Stated by the owner on 11 December 2026. The reason: the owner must see at a glance what is under way while nobody waits on the owner. Stated by the owner on 9 December 2026.
-- **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. It is split by who acts, so the owner sees at once what is theirs. Stated by the owner on 9 December 2026.
+It has three kinds of part. Stated by the owner on 11 December 2026. The reason: the owner wants the same few places to look for anything that needs the owner, without scanning empty headers in every reply, and without content forced into a part it does not fit.
+
+- **Core parts** (❓ Decision needed, ⚠️ Watch out, 🔄 Now, ➡️ Next) are in every reply. A core part with nothing in it keeps its header and shows one fixed line: `- 🟢 **Nothing here right now.** 🟢`. There, "nothing" is news: nothing that needs the owner is hidden. ➡️ Next has its own fixed lines, below.
+- **Optional parts** (📊 Progress, 🔍 Review, 📨 Who was told, ℹ️ Good to know) are shown only when they have something in them, and are left out otherwise.
+- **A free part,** with an emoji header of its own, holds what fits none of the parts here, and goes after the optional parts, before ❓ Decision needed. A free part used in three or more replies is proposed to the owner as a new optional part.
+
+The parts:
+
+- **📊 Progress.** Optional, shown when the reply reports on work under way. A table with one row per level of the factory that the role is working in (for example the Release Batch, its Phase, and the current Stage or Step). Columns: the level, the progress in numbers (`4 / 5`; a second fact such as `Round 2 of 3` goes on its own line in the cell), and the whole flow of that level as a chain with arrows, using the factory's own names: `✅` before each finished part, `📍` and bold italic on the current one, the rest plain. It answers "how much is behind us, how much is ahead".
+- **🔍 Review.** Optional, shown when a review ran: a table with one row per Round and one column per severity, the severity's coloured circle above its name in the header (`🔴<br>Critical`), and a short result. Counts only; no findings listed.
+- **📨 Who was told.** Optional, shown when the role messaged an agent. One or two lines: which agent was informed, and what it waits for.
+- **ℹ️ Good to know.** Optional. A fact worth the owner's seeing that asks nothing of the owner, such as a new Friction Report or a check that was rerun, in a few short lines.
+- **❓ Decision needed.** Core. See below.
+- **⚠️ Watch out.** Core. Only what needs the owner's attention without being a decision: a risk to keep in mind, something to check or to avoid. A fact that asks nothing of the owner goes in ℹ️ Good to know instead. Stated by the owner on 11 December 2026.
+- **🔄 Now.** Core, just before Next: headed `**🔄 Now:**`, one bullet per agent at work, naming the agent and what it is doing. Each bullet starts with the agent's name in bold, then in brackets whether it runs as its own session or as a sub-agent of a session, then a colon and what it is doing: `- **Milestone 3 Team lead** (session): building TASK-25.1.` Stated by the owner on 11 December 2026. The reason: the owner must see at a glance what is under way while nobody waits on the owner. Stated by the owner on 9 December 2026.
+- **➡️ Next.** Core. The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. It is split by who acts, so the owner sees at once what is theirs. Stated by the owner on 9 December 2026.
   - `🧑‍💼 **Manager:**` (or the writing role's own name) with the role's next steps, one bullet each.
   - `🙋 **You 🚨:**` with the owner's steps, when the owner has a decision or an action: the attention mark goes between "You" and the colon. Each step is a bullet of its own, with a yellow circle at its start and one at its end: `- 🟡 approve the prompt 🟡`. Stated by the owner on 9 December 2026. When the owner has nothing to do, this line is always the same fixed text: `🙋 **You ✅:** 🎉 🟢 **Nothing for you to do right now.** 🟢`, with the check mark between "You" and the colon, where the attention mark goes when the owner has a step, and the words in bold between green circles. Markdown has no text colour that renders everywhere: LaTeX colour works in the Claude app but not in the Claude Code command line, so the owner chose the circles on 9 December 2026.
   - Another agent's next steps go under 🔄 Now, not here.
