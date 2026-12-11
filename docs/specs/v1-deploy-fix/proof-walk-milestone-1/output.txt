@@ -1,0 +1,235 @@
+Proof Walk, Milestone 1 of v1-deploy-fix (TASK-64, Read the service as Northflank reports it).
+Synthetic data only; no Northflank, GitHub, registry or OpenRouter call. Each section runs its cases against the real
+script, then against copies of it broken in a temporary folder: a check that never goes red proves nothing.
+
+== C1: deploy on S1 reads the service as paused, runs the migration and the rollout, and passes
+  did:  ran `node scripts/northflank-deploy.mjs deploy`; the service answered S1 to the first read, then S4, S5 and COMPLETED (instances 1) to the rollout polls
+  saw:  exit 0; lines: read service: HTTP 200, deployment paused | read job: HTTP 200 | read job runs: HTTP 200, pages 1, runs 1, active 0 | previous digest: sha256:3a7662a6af8668b15ebe8fc56253e649c26094541084079835902a698c54054b | new digest: sha256:7bb8e1fac099451f555d249382ca06e84c041572fbf90706703eaae989b15ead | migration run started: HTTP 201 | migration run: SUCCESS, 10 s | migration passed | service image set: HTTP 200 | service resume: HTTP 200 | rollout: PENDING, 10 s | rollout: IN_PROGRESS, 20 s | rollout: COMPLETED, 30 s | rollout completed | deploy passed
+  saw:  Northflank calls: GET service, GET job, GET job runs, POST job runs, GET job run, PATCH service image, POST resume, GET service, GET service, GET service
+  ok    1. exit 0 and the last line "deploy passed"
+  ok    2. the first line "read service: HTTP 200, deployment paused"
+  ok    3. the migration ran ("migration passed") before the image change
+  ok    4. the rollout polled PENDING, IN_PROGRESS, COMPLETED and printed "rollout completed"
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 1, 2, 3, 4
+  ok    every check went red on at least one broken copy
+  C1: GREEN
+
+== C2: deploy on S3 reads it as paused, not as a rollout PENDING
+  did:  ran `deploy` with S3 (instances 0, status.deployment PENDING, reason SCALING) at the first read, then COMPLETED
+  saw:  exit 0; first line "read service: HTTP 200, deployment paused"; last line "deploy passed"
+  ok    1. the line "read service: HTTP 200, deployment paused"
+  ok    2. no line "deployment PENDING"
+  ok    3. exit 0 and "deploy passed"
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 1, 2
+  break B2 (a paused service read as unknown): red checks 1, 3
+  ok    every check went red on at least one broken copy
+  C2: GREEN
+
+== C3: rollback on S1 and on S3 reads it as paused and passes
+  did:  ran `node scripts/northflank-deploy.mjs rollback` to v1.0.0 (stand-in registry and gh), once with S1 and once with S3 at the first read
+  saw:  S1: exit 0; lines: registry token: HTTP 200 | registry manifest: HTTP 200, digest sha256:ccf78be5c1a377885c8fd008aefab33117c063ecd8b3b274c6320ad2d91d87da | registry config: HTTP 200, revision matches | attestation verified | read service: HTTP 200, deployment paused | read job: HTTP 200 | read job runs: HTTP 200, pages 1, runs 1, active 0 | previous digest: sha256:3a7662a6af8668b15ebe8fc56253e649c26094541084079835902a698c54054b | new digest: sha256:ccf78be5c1a377885c8fd008aefab33117c063ecd8b3b274c6320ad2d91d87da | service image set: HTTP 200 | service resume: HTTP 200 | rollout: IN_PROGRESS, 10 s | rollout: COMPLETED, 20 s | rollout completed | rollback passed
+  saw:  S3: exit 0; read line "read service: HTTP 200, deployment paused"; last line "rollback passed"
+  ok    1. S1: "read service: HTTP 200, deployment paused"
+  ok    2. S1: exit 0 and "rollback passed", with no migration run
+  ok    3. S3: "read service: HTTP 200, deployment paused" and no "deployment PENDING"
+  ok    4. S3: exit 0 and "rollback passed"
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 1, 2, 3
+  break B2 (a paused service read as unknown): red checks 1, 2, 3, 4
+  ok    every check went red on at least one broken copy
+  C3: GREEN
+
+== C4: an unknown state, and S2, still stop deploy and rollback at the first read
+  did:  ran `deploy` and `rollback` once for each of 13 answers: S2 and each unknown case of section 4's table (the instances cases built on a COMPLETED answer)
+  saw:  S2 (instances 1, status {}): deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with data.status missing: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with data.status null: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with data.status an array: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with status.deployment null: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with status.deployment holding no status: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with a deployment status that is a number: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with a deployment status outside the four: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances missing: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances 1.5: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances '1': deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances -1: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with the image path missing: deploy -> exit 1, "failed: read-service (body); service not changed"; rollback -> exit 1, "failed: read-service (body); service not changed"
+  ok    1. deploy, S2 (instances 1, status {}): exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    2. rollback, S2 (instances 1, status {}): exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    3. deploy, S1 with data.status missing: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    4. rollback, S1 with data.status missing: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    5. deploy, S1 with data.status null: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    6. rollback, S1 with data.status null: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    7. deploy, S1 with data.status an array: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    8. rollback, S1 with data.status an array: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    9. deploy, S1 with status.deployment null: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    10. rollback, S1 with status.deployment null: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    11. deploy, S1 with status.deployment holding no status: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    12. rollback, S1 with status.deployment holding no status: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    13. deploy, S1 with a deployment status that is a number: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    14. rollback, S1 with a deployment status that is a number: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    15. deploy, S1 with a deployment status outside the four: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    16. rollback, S1 with a deployment status outside the four: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    17. deploy, COMPLETED with instances missing: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    18. rollback, COMPLETED with instances missing: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    19. deploy, COMPLETED with instances 1.5: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    20. rollback, COMPLETED with instances 1.5: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    21. deploy, COMPLETED with instances '1': exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    22. rollback, COMPLETED with instances '1': exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    23. deploy, COMPLETED with instances -1: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    24. rollback, COMPLETED with instances -1: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    25. deploy, S1 with the image path missing: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  ok    26. rollback, S1 with the image path missing: exit 1, "failed: read-service (body); service not changed", no POST or PATCH, no Northflank call after the service GET
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 17, 18, 19, 20, 21, 22, 23, 24
+  break B3 (a waiting service read as COMPLETED): red checks 1, 2
+  break B9 (an unknown answer read as paused): red checks 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+  ok    every check went red on at least one broken copy
+  C4: GREEN
+
+== C5: restart refuses a paused service with its reason, and still refuses what it refused
+  did:  ran `node scripts/northflank-deploy.mjs restart` on S1, S3 and COMPLETED with instances 0; on S2 and each unknown case (13 answers); and on COMPLETED with instances 1
+  saw:  S1: exit 1; lines: read service: HTTP 200, deployment paused | failed: service-state (paused); service not changed
+  saw:  S3: exit 1; lines: read service: HTTP 200, deployment paused | failed: service-state (paused); service not changed
+  saw:  COMPLETED with instances 0: exit 1; lines: read service: HTTP 200, deployment paused | failed: service-state (paused); service not changed
+  saw:  S2 (instances 1, status {}): exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with data.status missing: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with data.status null: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with data.status an array: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with status.deployment null: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with status.deployment holding no status: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with a deployment status that is a number: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with a deployment status outside the four: exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances missing: exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances 1.5: exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances '1': exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances -1: exit 1, "failed: read-service (body); service not changed"
+  saw:  S1 with the image path missing: exit 1, "failed: read-service (body); service not changed"
+  saw:  COMPLETED with instances 1: exit 0; calls: GET service, POST restart, GET service, GET /readyz; last line "restart passed"
+  ok    1. S1: "read service: HTTP 200, deployment paused", then "failed: service-state (paused); service not changed", and no restart call
+  ok    2. S3: "read service: HTTP 200, deployment paused", then "failed: service-state (paused); service not changed", and no restart call
+  ok    3. COMPLETED with instances 0: "read service: HTTP 200, deployment paused", then "failed: service-state (paused); service not changed", and no restart call
+  ok    4. S2 (instances 1, status {}): "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    5. S1 with data.status missing: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    6. S1 with data.status null: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    7. S1 with data.status an array: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    8. S1 with status.deployment null: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    9. S1 with status.deployment holding no status: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    10. S1 with a deployment status that is a number: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    11. S1 with a deployment status outside the four: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    12. COMPLETED with instances missing: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    13. COMPLETED with instances 1.5: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    14. COMPLETED with instances '1': "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    15. COMPLETED with instances -1: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    16. S1 with the image path missing: "failed: read-service (body); service not changed" with no read service line and no restart call
+  ok    17. COMPLETED with instances 1: restarts and passes
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 1, 2, 3, 12, 13, 14, 15
+  break B3 (a waiting service read as COMPLETED): red checks 4
+  break B9 (an unknown answer read as paused): red checks 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+  break B11 (a running service (instances 1 or more, a known status) read as paused): red checks 17
+  ok    every check went red on at least one broken copy
+  C5: GREEN
+
+== C6: the rollout poll reads waiting and paused as "not yet", and nothing else changes in it
+  did:  ran `deploy` from S1 with these rollout polls; the 10-minute case through the exported main(['deploy']) with an injected clock
+  saw:  S2, IN_PROGRESS, COMPLETED: exit 0; rollout lines: rollout: waiting, 10 s | rollout: IN_PROGRESS, 20 s | rollout: COMPLETED, 30 s | rollout completed; last "deploy passed"
+  saw:  COMPLETED with instances 0, then COMPLETED: exit 0; rollout lines: rollout: paused, 10 s | rollout: COMPLETED, 20 s | rollout completed; last "deploy passed"
+  saw:  a poll COMPLETED with instances missing: exit 1, "failed: rollout-poll (body); service changed"
+  saw:  a poll COMPLETED with instances 1.5: exit 1, "failed: rollout-poll (body); service changed"
+  saw:  a poll COMPLETED with instances -1: exit 1, "failed: rollout-poll (body); service changed"
+  saw:  a waiting poll on the previous image: exit 1, "failed: rollout-poll (image); service changed"
+  saw:  a poll with a status outside the four, instances 1: exit 1, "failed: rollout (status); service changed"
+  saw:  S2 on every poll (injected clock): exit 1, 60 polls, the last "rollout: waiting, 600 s", then "failed: rollout (timeout); service changed"
+  ok    1. S2, IN_PROGRESS, COMPLETED: exit 0 and "deploy passed"
+  ok    2. S2, IN_PROGRESS, COMPLETED: the first round prints "rollout: waiting, <s> s"
+  ok    3. COMPLETED with instances 0 first: that round prints "rollout: paused, <s> s" and is not success
+  ok    4. COMPLETED with instances 0 first: the run passes on the second poll
+  ok    5. a poll COMPLETED with instances missing: exit 1, "failed: rollout-poll (body); service changed"
+  ok    6. a poll COMPLETED with instances 1.5: exit 1, "failed: rollout-poll (body); service changed"
+  ok    7. a poll COMPLETED with instances -1: exit 1, "failed: rollout-poll (body); service changed"
+  ok    8. a waiting poll on another image: exit 1, "failed: rollout-poll (image); service changed"
+  ok    9. a status outside the four with instances 1: exit 1, "failed: rollout (status); service changed"
+  ok    10. S2 on every poll: 60 polls, "rollout: waiting, 600 s" last, then "failed: rollout (timeout); service changed"
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+  break B3 (a waiting service read as COMPLETED): red checks 2, 10
+  break B7 (a status string outside the four read as a body it cannot read): red checks 9
+  break B8 (the image check skipped on a waiting poll round, in both polls): red checks 8
+  ok    every check went red on at least one broken copy
+  C6: GREEN
+
+== C7: the restart poll reads waiting and paused as "not yet"
+  did:  ran `restart` on COMPLETED (instances 1) with these rounds after the restart call; /readyz always answers 200
+  saw:  S2, then COMPLETED: exit 0; requests: GET service, POST restart, GET service, GET service, GET /readyz; lines: rollout: waiting, 10 s | rollout: COMPLETED, 20 s | readyz: HTTP 200, 20 s | readyz ready | rollout seen in progress: yes | restart passed
+  saw:  S3, then COMPLETED: exit 0; requests: GET service, POST restart, GET service, GET service, GET /readyz; lines: rollout: paused, 10 s | rollout: COMPLETED, 20 s | readyz: HTTP 200, 20 s | readyz ready | rollout seen in progress: no | restart passed
+  saw:  COMPLETED with instances 0, then COMPLETED: exit 0; requests: GET service, POST restart, GET service, GET service, GET /readyz; lines: rollout: paused, 10 s | rollout: COMPLETED, 20 s | readyz: HTTP 200, 20 s | readyz ready | rollout seen in progress: no | restart passed
+  saw:  a waiting round on another image: exit 1, "failed: restart-poll (image); service changed"
+  saw:  a round COMPLETED with instances missing: exit 1, "failed: restart-poll (body); service changed"
+  saw:  a round COMPLETED with instances 1.5: exit 1, "failed: restart-poll (body); service changed"
+  saw:  a round COMPLETED with instances -1: exit 1, "failed: restart-poll (body); service changed"
+  saw:  a round with a status outside the four, instances 1: exit 1, "failed: restart (status); service changed"
+  ok    1. S2: exit 0 and "restart passed"
+  ok    2. S2: the first round prints "rollout: waiting, <s> s"
+  ok    3. S2: no /readyz request in that round, one after the COMPLETED round
+  ok    4. S2: "rollout seen in progress: yes"
+  ok    5. S3: exit 0 and "restart passed"
+  ok    6. S3: the first round prints "rollout: paused, <s> s"
+  ok    7. S3: no /readyz request in that round, one after the COMPLETED round
+  ok    8. S3: "rollout seen in progress: no"
+  ok    9. COMPLETED with instances 0: exit 0 and "restart passed"
+  ok    10. COMPLETED with instances 0: the first round prints "rollout: paused, <s> s"
+  ok    11. COMPLETED with instances 0: no /readyz request in that round, one after the COMPLETED round
+  ok    12. COMPLETED with instances 0: "rollout seen in progress: no"
+  ok    13. a waiting round on another image: exit 1, "failed: restart-poll (image); service changed"
+  ok    14. a round COMPLETED with instances missing: exit 1, "failed: restart-poll (body); service changed"
+  ok    15. a round COMPLETED with instances 1.5: exit 1, "failed: restart-poll (body); service changed"
+  ok    16. a round COMPLETED with instances -1: exit 1, "failed: restart-poll (body); service changed"
+  ok    17. a status outside the four with instances 1: exit 1, "failed: restart (status); service changed"
+  break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting): red checks 1, 2, 3, 4, 6, 8, 10, 11, 13, 14, 15, 16
+  break B2 (a paused service read as unknown): red checks 5, 6, 7, 8, 9, 10, 11, 12
+  break B3 (a waiting service read as COMPLETED): red checks 2, 3, 4
+  break B6 (a paused restart round counts as the rollout seen in progress): red checks 8, 12
+  break B7 (a status string outside the four read as a body it cannot read): red checks 17
+  break B8 (the image check skipped on a waiting poll round, in both polls): red checks 13
+  ok    every check went red on at least one broken copy
+  C7: GREEN
+
+== C8: nothing from the body is printed
+  did:  ran `deploy`, `rollback` and `restart` on paused, waiting and running answers whose reason, lastTransitionTime and an extra key of data.status carry the marker, and read every line they printed; then read every output of every run of the real script in this walk
+  saw:  deploy: exit 0, 15 lines; values that must not be printed found: 0
+  saw:  rollback: exit 0, 15 lines; values that must not be printed found: 0
+  saw:  refused: exit 1, 2 lines; values that must not be printed found: 0
+  saw:  restart: exit 0, 9 lines; values that must not be printed found: 0
+  ok    1. deploy: no marker, token, ID or address in its 15 lines
+  ok    2. rollback: no marker, token, ID or address in its 15 lines
+  ok    3. refused: no marker, token, ID or address in its 2 lines
+  ok    4. restart: no marker, token, ID or address in its 9 lines
+  ok    5. every output of the script in this walk (67 runs): no marker, token, ID or address
+  break B5 (the paused and waiting words carry the answer's data.status): red checks 1, 2, 3, 4, 5
+  ok    every check went red on at least one broken copy
+  C8: GREEN
+
+== C9: the provider notes record what was seen
+  note: a document (docs/NORTHFLANK-AND-B2.md, dated section): checked by the Review, not by this walk
+
+== C10: the existing tests still hold
+  did:  ran `npm test` at the repository root
+  saw:  exit 0; tests 2231, pass 2231, fail 0, skipped 0
+  ok    1. exit 0
+  ok    2. no test failed
+  ok    3. no test removed: at least 2155 tests, the count before the Milestone
+  did:  ran the Milestone's two test files against break B1 (the reading as before the fix: deployment.instances not read, no paused and no waiting) in a temporary folder
+  saw:  exit 1; tests 1556, pass 1508, fail 48
+  break B1: red checks 1, 2, 3 (check 3 also because the copy runs two test files only)
+  ok    every check went red on the broken copy
+  C10: GREEN
+
+== Summary
+  C1: GREEN
+  C2: GREEN
+  C3: GREEN
+  C4: GREEN
+  C5: GREEN
+  C6: GREEN
+  C7: GREEN
+  C8: GREEN
+  C10: GREEN
+  C9: the Review, not this walk
+  All proofs green, each shown able to fail.
