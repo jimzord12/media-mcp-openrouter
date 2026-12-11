@@ -4,7 +4,7 @@ title: 'Milestone 1 of v1-deploy-fix: Read the service as Northflank reports it'
 status: In Progress
 assignee: []
 created_date: '2026-12-11T16:53:55Z'
-updated_date: '2026-12-11T16:56:46Z'
+updated_date: '2026-12-11T18:03:22Z'
 labels:
   - batch:v1-deploy-fix
 dependencies: []
@@ -33,3 +33,9 @@ Milestone 1 of 1 of Release Batch v1-deploy-fix (DRAFT-14), from the approved Mi
 - [ ] #9 C9 (spec §5): docs/NORTHFLANK-AND-B2.md records the shapes seen, dated, and the GHCR finding, with no identifier
 - [ ] #10 C10 (spec §5): the existing tests still hold, changed only where the fix asks
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Milestone evidence: docs/specs/v1-deploy-fix/milestone-1-evidence.md (also the pull request's description).
+<!-- SECTION:NOTES:END -->
