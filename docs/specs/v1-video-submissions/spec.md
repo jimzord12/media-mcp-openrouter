@@ -13,15 +13,16 @@
 | Planning Intake | Each Work Request's kind, source, Size Score and the Owner-approved Spec it carries out; the Feature Request path | [planning-intake.md](planning-intake.md) |
 | Statement of Intent | The outcome, user, success, constraints and scope, with the Intent Confirmation yes and Product Option Choice A | [statement-of-intent.md](statement-of-intent.md) |
 | Chosen Option | No open Stack Choice; the Library Choices with their reasons | [chosen-option.md](chosen-option.md) |
-| Assumptions Check | 15 assumptions, all confirmed, and decisions 10 to 12 | [assumptions.md](assumptions.md) |
+| Assumptions Check | 1 to 15 confirmed (decisions 10 to 12); 16 to 21 for DRAFT-16 | [assumptions.md](assumptions.md) |
 | V1 specification | Decisions 4, 6, 9, 10 and 13, section 5 slices 3 and 4, cited below as "D6" for Decision 6 | [V1-SPEC.md](../../V1-SPEC.md) |
-| Work Requests | DRAFT-15 (Bug Report); DRAFT-7 (Feature Request), whose description and notes are TASK-9's | `backlog/` |
+| Work Requests | DRAFT-15 and DRAFT-16 (Bug Reports; DRAFT-16 joined on 11 December 2026, [decision 13](manager-decisions.md)); DRAFT-7 (Feature Request), whose description and notes are TASK-9's | `backlog/` |
+| OpenRouter's video API | The submit's path, fields, answers and errors, read from OpenRouter's documentation with no key | [openrouter-video-api-notes.md](openrouter-video-api-notes.md) |
 | v1-shared-service | What left with DRAFT-7 and returns with it: assumptions 2, 3, 5 (the B2 read) and 7 (the job half) | [its spec, section 1](../v1-shared-service/spec.md#1-where-this-comes-from) |
 | The Manager's decisions | Every answer given on the owner's behalf (experiment) | [manager-decisions.md](manager-decisions.md) |
 
 Every answer the Manager gave in this batch is **decided by the Manager on the owner's behalf (experiment)**, and the owner approved that package in the Manager's session on 11 December 2026 ([the log](manager-decisions.md#the-owners-own-approval)).
 
-**Against `main` after `v1.0.1`.** `v1.0.1` (batch `v1-deploy-fix`) changes `scripts/northflank-deploy.mjs` and `docs/NORTHFLANK-AND-B2.md`. Neither part of this spec depends on those changes: DRAFT-15's part changes the prune script, `release.yml`'s comments and `docs/DEPLOY.md`'s image steps, which `v1.0.1` leaves as they were. The one fact this spec takes from `v1.0.1` is in section 4.1.
+**Against `main` after `v1.0.1`.** `v1.0.1` (batch `v1-deploy-fix`) is on `main`, merged into the Batch Branch at `cfff0d8`. It changed `scripts/northflank-deploy.mjs` and `docs/NORTHFLANK-AND-B2.md`, which no part of this spec changes. Its deploy failed on the migration (DRAFT-16) and was rolled back by a pause, so no version is live: this batch's Release is again the first that can go live, and carries `v1.0.0`'s and `v1.0.1`'s content (assumption 20).
 
 **What returns from v1-shared-service, and how:**
 
@@ -35,6 +36,7 @@ Every answer the Manager gave in this batch is **decided by the Manager on the o
 ## 2. Objective
 
 - **DRAFT-15:** the image the owner sets the Northflank service and migration job up from is still in GHCR when the deploy runs, however many records-only commits the Release pushes before it.
+- **DRAFT-16:** the deploy's migration job applies the migrations to the production database, and the connection check catches missing rights before the deploy's yes.
 - **DRAFT-7:** the shared service accepts generate-video jobs safely, in fixture mode on the live service. A request is reserved atomically against the limits before anything reaches a provider, a retry never makes a second job, and a key change waits for the jobs that need the key. `generate_video` and `list_video_models` go live.
 
 **User:** the owner, through one test user, on Claude Android and Claude web. **Why now:** DRAFT-7 is the base of DRAFT-8, DRAFT-9 and DRAFT-10, and DRAFT-15 breaks the next Release's own setup.
@@ -46,8 +48,9 @@ Every answer the Manager gave in this batch is **decided by the Manager on the o
 | `build-image-retention` | Which `build-<SHA>` images the push build's prune deletes, and the runbook's word on how long one is kept | DRAFT-15 | Nothing |
 | `video-admission` | The job table and its migration, the limits, the reservation, the fingerprint, the key-revision lock, the upload claims and the read-back, the provider's `submitVideo` (real and fake), the fixture completer | DRAFT-7 | The existing uploads, key store and catalog |
 | `video-tools` | `generate_video` and `list_video_models`, and the live smoke checks for them | DRAFT-7 | `video-admission` |
+| `migration-rights` | Which database user runs the migrations, the grants that let the service's user use what they create, the connection check of the migration's rights, and the runbook's owner step | DRAFT-16 | Nothing |
 
-Build order: `build-image-retention` and `video-admission` independently; `video-tools` after `video-admission`.
+Build order: `build-image-retention`, `migration-rights` and `video-admission` independently; `video-tools` after `video-admission`. `video-admission`'s migration is the first one the production database applies after `migration-rights` lands, so the Release needs both.
 
 ## 4. Behaviour
 
@@ -104,7 +107,7 @@ The foreign key to `users` is `ON DELETE RESTRICT`.
 | `reserved` | The row is written; nothing confirmed sent | Yes |
 | `submitted` | The provider accepted it | Yes, except a fake job submitted 5 or more seconds ago |
 | `submit_unknown` | Sent, with no confirmed answer: a timeout, a lost connection, a 5xx, or an answer that cannot be read | Yes |
-| `rejected` | Final, and nothing was charged: the provider refused with a 4xx, or the service stopped before sending | No |
+| `rejected` | Final: the provider refused the request (a refusal status, below), or the service stopped before sending. Not accepted as a job; whether a refused submit can be charged is confirmed by the real call (section 7, U4) | No |
 | `completed` | A fake job the fixture completer finished. No real job reaches it in this batch | No |
 
 An active job holds a generation slot and blocks a key change. A `reserved` job whose request never finished (the process stopped) stays `reserved` and active: the request may have left, so it is treated as ambiguous (D6). Real `submitted` and `submit_unknown` jobs stay active until DRAFT-8 reconciles them. Nothing in this batch ever moves a job out of `submit_unknown` or `reserved` by itself, and nothing resubmits one.
@@ -126,7 +129,7 @@ An active job holds a generation slot and blocks a key change. A `reserved` job 
    7. Insert the job as `reserved`, with the key revision, and claim each upload with the job's ID.
 5. **Read the images back.** Each claimed upload's bytes are read from storage (B2 on the live service) and their length checked. A failure marks the job `rejected` with `input_unavailable`, sends nothing, and says so.
 6. **Read the key** the job was accepted under (`readForJob`). If that revision is gone the job is `rejected` with `key_changed`; the lock makes this unreachable, and a test shows it stays safe if reached.
-7. **Submit once.** The provider's `submitVideo` gets the key, the model, the prompt, the settings and the images. Its outcome sets the state: accepted (with a provider job ID) is `submitted`; a 4xx is `rejected` with that status; anything else is `submit_unknown`. There is no retry.
+7. **Submit once.** The provider's `submitVideo` gets the key, the model, the prompt, the settings and the images. Its outcome sets the state: accepted (with a provider job ID) is `submitted`; refused is `rejected` with the HTTP status; unknown is `submit_unknown` ("The provider's `submitVideo`" below says which answer is which). There is no retry.
 8. **Release the uploads** as consumed, in every outcome of step 7: the images went in the request itself, so the provider does not need them later.
 9. **Reply** (section 4.3).
 
@@ -145,7 +148,13 @@ In fake mode only, before the reservation counts and on each job read: every `fa
 Added to the `OpenRouterClient` seam (decision record 0001). Poll and download are DRAFT-8's (assumption 1).
 
 - **The fake** never touches the network. It accepts every request that reaches it, after checking that each image it received has the bytes the upload recorded, and returns a provider job ID of the form `fixture-job-<UUID>`. A test-only option makes it answer as refused (any 4xx), as unknown (a timeout) or as an unreadable answer.
-- **The real client** posts the request to OpenRouter's create-video endpoint with the client's protections: the fixed HTTPS base, `redirect: 'manual'`, no credentials, a timeout (60 seconds for the submit), and errors that carry neither the provider body nor the original error. The body carries `model`, `prompt`, `duration`, `resolution`, `aspect_ratio` (when chosen), `generate_audio`, and the images in `frame_images` and `input_references` as base64 `data:` URLs. The path, the field shapes and the answer's fields are unconfirmed (section 7, U1 to U4); Delivery confirms them before the Task's Contract is fixed (section 6).
+- **The real client** sends `POST /videos` under the client's fixed base `https://openrouter.ai/api/v1`, with the client's protections: `redirect: 'manual'`, no credentials, a timeout (60 seconds for the submit), and errors that carry neither the provider body nor the original error. Shapes from [OpenRouter's documentation as read on 11 December 2026](openrouter-video-api-notes.md):
+  - The JSON body carries `model`, `prompt`, `duration`, `resolution`, `aspect_ratio` (when chosen) and `generate_audio`. Nothing else: no `size`, `seed`, `provider`, `callback_url`, `task` or `user`.
+  - Each frame is `{ "type": "image_url", "image_url": { "url": <data URL> }, "frame_type": "first_frame" | "last_frame" }` in `frame_images`. Each reference is `{ "type": "image_url", "image_url": { "url": <data URL> } }` in `input_references`. The data URL is `data:<the upload's content type>;base64,<bytes>`. The guide accepts base64 data URLs in both fields.
+  - **Accepted** is a 2xx whose JSON has a non-empty string `id` of at most 256 characters, and a `status` among `pending`, `in_progress`, `completed`, `failed`, `cancelled`, `expired`. The job stores `id` as its provider job ID. Nothing else of the answer is kept: DRAFT-8 decides what polling needs.
+  - **Refused** (the job becomes `rejected` with the status): `400`, `401`, `402`, `403`, `404`, `413`, `429`. Each means the request was not accepted as a job. A `402` includes OpenRouter's in-flight budget refusals (`in_flight_budget_exhausted`, `weight_exceeds_budget`): the job was not accepted, and its hold applies only to accepted jobs. The service never retries one, not even after `Retry-After`: a new attempt is the user's, under a new request ID.
+  - **Unknown** (the job becomes `submit_unknown`): every other status, `499`, `500` and `503` among them; a 2xx whose body is not JSON or lacks a valid `id`; a timeout; a lost connection; a redirect.
+  - OpenRouter documents no idempotency key and no request ID for the submit, so the service's own reservation and the rule never to resubmit (D6) are the only protection against a second charge.
 - It is wired only when `MEDIA_PROVIDER=openrouter`. The live service stays `fake` (Q2).
 
 #### Code health carried by TASK-9
@@ -178,7 +187,7 @@ Replies, all as structured content with the same JSON as text:
 | Price options missing | The model's durations, resolutions and aspect ratios; nothing reserved or submitted; use a new request ID for the confirmed request |
 | Refused before the reservation (input, model, upload reference, no key, conflict) | An error reply with the reason and, for a model or setting, the compatible models; it says nothing was reserved or submitted |
 | At capacity | An error reply naming the limit reached; nothing reserved |
-| `rejected` or `submit_unknown` | The job, with what it means: for `rejected`, the reason (a 401 or 403 the key, a 402 the credits, a 429 to try later under a new request ID) and that nothing was charged; for `submit_unknown`, that the provider may have accepted it, that it will not be sent again, and that the slot stays held |
+| `rejected` or `submit_unknown` | The job, with what it means: for `rejected`, the reason (a 401 or 403 the key, a 402 the credits or OpenRouter's in-flight budget, a 413 the images' size, a 429 to try later under a new request ID) and that the provider did not accept it as a job; for `submit_unknown`, that the provider may have accepted it, that it will not be sent again, and that the slot stays held |
 
 #### `list_video_models`
 
@@ -198,6 +207,29 @@ Read-only (`readOnlyHint: true`). Optional input `model` (a model ID). It lists 
 | 17 | `generate-after-completion` | A new request 6 seconds after check 15's acceptance is accepted |
 
 Each run's request IDs carry the workflow run ID, so a rerun never collides. The output rules of today's script hold for the new checks (`smoke: check <n> <name>: pass|fail`, nothing read printed), and the line patterns in the script and its tests grow to 17 checks. The total limit of five is proven by integration tests only (assumption 10).
+
+### 4.4 `migration-rights` (DRAFT-16): a Delta Spec
+
+**Expected** (the v1-shared-service spec, section 4.1, `mode: deploy`; [`docs/DEPLOY.md`](../../DEPLOY.md), "Database and secrets, on both the service and the job"): the deploy runs the migration job on the new digest, which applies the shared service's migrations to the production database, and then the service runs on them. The connection check in the Pre-launch Checklist shows that the job can do so.
+
+**Actual** (DRAFT-16): `v1.0.1`'s migration run failed in 10 seconds on its first statement, `CREATE SCHEMA IF NOT EXISTS "drizzle"`, with PostgreSQL error `42501`, permission denied for the database. The job's `DATABASE_URL` is the addon's ordinary connection string, whose user may connect and read but not create. The connection check passed because it only connects and counts. Nothing was applied; the Release was rolled back by a pause.
+
+**New behaviour** (assumptions 16 to 21):
+
+- **The migration user.** The migrator (`node dist/db/migrate.js`, with or without `--check`) connects with `MIGRATION_DATABASE_URL` when it is set, and with `DATABASE_URL` otherwise. `MIGRATION_DATABASE_URL` follows every rule `DATABASE_URL` follows (format, TLS with full verification in production, `DATABASE_CA_CERT`, no value echoed in an error). The service never reads it.
+- **The grants.** After the migrations, in the same run, when the user name in `MIGRATION_DATABASE_URL` differs from the user name in `DATABASE_URL`, the migrator grants the latter, as one transaction, and logs only that it did:
+  - `USAGE` on the schemas `public` and `drizzle`;
+  - `SELECT`, `INSERT`, `UPDATE`, `DELETE` on all tables in `public`;
+  - `USAGE`, `SELECT` on all sequences in `public`;
+  - `SELECT` on `drizzle.__drizzle_migrations`, which the service's readiness check reads.
+
+  It grants again on every run, so a table a later migration adds is covered. The role name is quoted as an identifier, never spliced as text. `DATABASE_URL`'s password is never used by the migrator when `MIGRATION_DATABASE_URL` is set. Without `MIGRATION_DATABASE_URL`, or with the same user in both, no grant runs (Compose and CI).
+- **The connection check** keeps its first two lines (`connected`, `<n> applied`) and adds a third, `migration rights: ok`, printed when the migration user has `CREATE` on the database and on the schema `public`, and the user named in `DATABASE_URL` exists as a role. Otherwise it prints only `connection check failed: migration_rights` and exits 1. Like today, it changes nothing and prints nothing it read but those words and the count.
+- **The runbook** (`docs/DEPLOY.md`):
+  - "Database and secrets, on both the service and the job" gains an owner step: on the job `media-mcp-migrate` only, link the addon's admin connection string, unedited, as `MIGRATION_DATABASE_URL` (its Northflank name as assumption 21 confirms). Never on the service.
+  - "Connection check" expects three lines, and its table of classes gains `migration_rights`: "`MIGRATION_DATABASE_URL` is missing on the job, or is not the admin string, or `DATABASE_URL`'s user does not exist".
+  - Both are Pre-launch Checklist rows before the deploy's yes, as today.
+- **What the deploy does** is unchanged: it runs the job with the image given per run, and the job reads its own variables. `scripts/northflank-deploy.mjs` does not change.
 
 ## 5. Success criteria
 
@@ -222,7 +254,7 @@ Each says how it is tested. No test or release makes a paid call (D13): every te
 | V4 | Concurrent identical requests converge on one job, and a reused ID with other inputs is refused | Integration: 5 concurrent calls with one request ID and one input give one row and one fake call; another prompt under that ID is a conflict |
 | V5 | A retry never sends again, in every state: `reserved`, `submitted`, `submit_unknown`, `rejected`, `completed` | Integration: a job seeded in each state; the retry returns it and the fake records no call |
 | V6 | A lost answer leaves the job `submit_unknown`, holding the slot, never resubmitted | Integration with the fake set to time out: the job is `submit_unknown`, a new request is at capacity, the retry sends nothing |
-| V7 | A provider 4xx leaves `rejected`, frees the slot, and says nothing was charged | Integration with the fake set to refuse with 402 |
+| V7 | A provider refusal leaves `rejected`, frees the slot, and says the provider did not accept it | Integration with the fake set to refuse with 402 |
 | V8 | A crash after the reservation leaves `reserved`, active, and never resubmitted | Integration: the fake throws a non-provider error after the reservation; the row stays `reserved`; a retry sends nothing |
 | V9 | Missing duration or resolution reserves nothing and returns the options | Tool-level integration through MCP |
 | V10 | The audio warning appears exactly when audio is not requested and the model's audio flag is not `false` | Tool-level tests on `fixture/frame-video` (warning), `fixture/first-frame-video` (flag null: warning) and `fixture/text-video` (no warning) |
@@ -232,27 +264,41 @@ Each says how it is tested. No test or release makes a paid call (D13): every te
 | V14 | Completion across a restart: a fake job accepted before a restart is completed after it, and the slot freed | Integration: build the service, accept, close it, build it again on the same database with the clock moved 5 seconds; v1-shared-service assumption 7, option A |
 | V15 | Uploads: claimed in the reservation, read back from storage before the submit, released as consumed after; an unreadable upload sends nothing | Integration with the S3 double used by the smoke tests' support; a failing read gives `rejected` with `input_unavailable` and no fake call |
 | V16 | A user sees only their own jobs: another user's request ID is free to them and never returned | Integration with two users and one request ID |
-| V17 | The real `submitVideo` sends the documented request with the client's protections, and maps 2xx, 4xx, 5xx, timeout, redirect and an unreadable body to accepted, refused, unknown | Unit with a mocked `fetch`, as `tests/unit/openrouter.spec.ts` does today; no body or key in any error |
+| V17 | The real `submitVideo` sends `POST /videos` with exactly the documented fields and item shapes, with the client's protections, and maps each answer as section 4.2 says: a 202 with a valid `id` is accepted; each refusal status is refused; `499`, `500`, `503`, another status, a timeout, a redirect, a non-JSON body and a 2xx without a valid `id` are unknown | Unit with a mocked `fetch`, as `tests/unit/openrouter.spec.ts` does today: one case per status and per failure; the body asserted field by field; no body or key in any error |
 | V18 | `list_video_models` lists the offered models with their options and defaults, and refuses an unknown model | Unit and tool-level, on the fake catalog and the recorded fixture `openrouter-video-models.json` |
 | V19 | Both tools are listed; the live smoke checks 12 to 17 pass against a local service and each fails when its behaviour breaks | `tests/integration/smoke-live.spec.ts`, with today's stub that breaks one check at a time extended to the new checks |
 | V20 | Live: from the phone, a fake request is accepted and a retry returns the same job | Release's smoke Proof Walk: smoke checks 15 and 16 against the live service, and the owner's phone check |
 
+### `migration-rights`
+
+| # | Criterion | Test |
+|---|---|---|
+| M1 | With a migration user that may create and a service user that may not, the migrations apply as the migration user, and the service user can then read and write every table and read the journal, but cannot create a table | Integration against PostgreSQL 18: the test creates a non-superuser role with only `CONNECT` (as DRAFT-16's ordinary user), migrates with the superuser as `MIGRATION_DATABASE_URL`, then builds the service on the restricted role's `DATABASE_URL`: readiness is ready, a user and an upload can be written and read, and a `CREATE TABLE` as that role fails with `42501` |
+| M2 | Without `MIGRATION_DATABASE_URL`, the migrator behaves as today and grants nothing | The existing migration integration tests pass unchanged; a test asserts no `GRANT` ran |
+| M3 | Run on the restricted role alone, the migration fails as DRAFT-16 did, and the connection check catches it first | Integration: migrate with only the restricted `DATABASE_URL`: exit 1, nothing applied; `--check` with it: `connection check failed: migration_rights`, exit 1. The check's test fails on today's code, which prints two lines and passes, as it did before DRAFT-16 |
+| M4 | The connection check prints `connected`, the count and `migration rights: ok` with a migration user that may create, and changes nothing | Integration on a fresh database: the three lines; the schema list is the same before and after |
+| M5 | The grants run again on a second migration run and cover a table added since | Integration: migrate, add a table by a test-only migration folder, migrate again; the service role can read it |
+| M6 | `MIGRATION_DATABASE_URL` is validated as `DATABASE_URL` is, and its value never appears in output | Unit: the config tests for `DATABASE_URL` repeated for it; a malformed value gives `config_invalid` naming the variable, not its value |
+| M7 | The runbook names the owner step and the third line | `tests/deploy-runbook.test.mjs` asserts both |
+| M8 | Live: the migration job applies every migration and the service is ready | Release's deploy run (`migration run: SUCCESS`) and its smoke checks 1 and 6 to 11 |
+
 ## 6. Delivery steps this spec names
 
-- **The one real submission** ([decision 11](manager-decisions.md)). In the Task that builds the real `submitVideo`, before that Task's Contract is fixed, and only in a local run on the owner's test key: read OpenRouter's create-video documentation (section 7, U1 to U4); read `GET /api/v1/key` for the allowance; make one submission with `tbc/mischief-1` (or the cheapest model the catalog then lists), 3 seconds, the lowest resolution it offers, no images, no audio; read `GET /api/v1/key` again. The video is never retrieved. The model, settings and cost go in the task notes; if the answer differs from what the fakes and the mocked `fetch` assume, also in a dated section of `docs/MODELS.md`, and the Contract follows the real answer.
+- **The one real submission** ([decision 11](manager-decisions.md)). In the Task that builds the real `submitVideo`, before that Task's Contract is fixed, and only in a local run on the owner's test key: read OpenRouter's "Video API error reference and billing" page, which the notes did not read (section 7, U4 and U5); read `GET /api/v1/key` for the allowance; make one submission with `tbc/mischief-1` (or the cheapest model the catalog then lists), 3 seconds, the lowest resolution it offers, no images, no audio; read `GET /api/v1/key` again. The video is never retrieved. The model, settings and cost go in the task notes; if the answer differs from what the fakes and the mocked `fetch` assume, also in a dated section of `docs/MODELS.md`, and the Contract follows the real answer.
 - **A package version's `created_at`** (U6). In the Task that changes the prune, before its Contract is fixed: read GitHub's REST documentation for package versions. If it contradicts section 7, the Task stops and tells the Team lead, which sends it up. The storage cost needs no step: a public package's storage is free (assumption 13, confirmed from GitHub's documentation by the Manager).
 
 ## 7. Facts not yet confirmed
 
-Spec Drafting could not read OpenRouter's or GitHub's documentation from the cloud session: the network policy refuses `docs.github.com`, and `openrouter.ai` is reached only with the test key, which Planning does not use. The Manager confirmed GHCR's storage cost (assumption 13). Each fact below is what the repository already recorded, and section 6 confirms it.
+The cloud session cannot read `docs.github.com` (refused by the network policy), and reaches `openrouter.ai` only with the test key, which Planning does not use. The Manager read the pages instead:
 
-| # | Fact assumed | Recorded where | If wrong |
+- **Settled:** the submit's path, body fields, image item shapes, data URLs in both image fields, the 202 answer, the statuses and the error statuses are in [the OpenRouter notes](openrouter-video-api-notes.md), read from OpenRouter's documentation on 11 December 2026 with no key; section 4.2 follows them. GHCR's storage cost is free for a public package, quoted from GitHub's documentation (assumption 13).
+- **Still open,** each confirmed by the Delivery step of section 6:
+
+| # | Fact assumed | Why it is assumed | If wrong |
 |---|---|---|---|
-| U1 | The submit is a `POST` under `/api/v1/videos` with `model`, `prompt`, `duration`, `resolution`, `aspect_ratio`, `generate_audio`, `frame_images`, `input_references` | [Decision record 0001](../../decisions/0001-openrouter-http-client.md) (multimedia-explorer's code and README disagree on the path); [docs/MODELS.md](../../MODELS.md) | The real client follows the documentation; nothing else in the spec changes |
-| U2 | `frame_images` and `input_references` accept base64 `data:` URLs, with the frame role on each frame item | docs/MODELS.md names both fields; the item shape is not recorded | If only HTTPS URLs are accepted, the real client cannot send private images: it goes to the Manager, since a signed link exposes user data to the provider. Fake mode and this batch's live service are unaffected |
-| U3 | The submit answers 2xx with a job ID and a status | Decision record 0001: end states `completed`, `failed`, `cancelled`, `expired` | The mapping in step 7 reads the documented field |
-| U4 | A 4xx means the job was not accepted and nothing was charged | Not recorded | If a 4xx can follow an acceptance, it maps to `submit_unknown` instead |
-| U6 | A package version's `created_at` is when that version was pushed | `scripts/prune-build-images.mjs` already orders by it | The rule reads the documented field |
+| U4 | A refused submit (a refusal status in section 4.2) is not charged | The documentation says each video job holds its cost "from submit until the job finishes", which needs an accepted job; it does not say whether a refused submit or a failed job is billed | The `rejected` reply also says that a charge cannot be ruled out. The states and the slot rules do not change |
+| U5 | A data URL of up to 4 MiB of image, the upload limit, is within the submit's size limit | The documentation names a `413` for the submit but no size | A request over the limit is `rejected` with `413`, which the reply explains; a lower limit, if documented, is checked before the reservation |
+| U6 | A package version's `created_at` is when that version was pushed | `scripts/prune-build-images.mjs` already orders by it; the Manager's GitHub quote covers billing, not this field | The rule reads the documented field |
 
 ## 8. Out of scope
 
@@ -271,5 +317,6 @@ Run by the Solutions Architect on 11 December 2026, on this draft. Each Work Req
 |---|---|---|---|
 | DRAFT-15 | 2 | **1** | One Task: the age rule in `selectForDeletion` with its tests, the runbook sentence and the workflow comments. The lookups the Intake counted for options 1 and 2 are not needed by the chosen fix |
 | DRAFT-7 | 4 | **4** | Two Milestones: `video-admission` (migration, settings, reservation, key lock, completer, uploads, `submitVideo` real and fake with the real call), then `video-tools` (the two tools and smoke checks 12 to 17) |
+| DRAFT-16 | 2 | **2** | Two Tasks: the migration user and the grants with their tests (M1, M2, M5, M6); the connection check's third line and the runbook (M3, M4, M7) |
 
-**Sum 5, Batch Size Cap 8.** None has the Split Size Score. Nothing leaves the batch.
+**Sum 7, Batch Size Cap 8.** None has the Split Size Score. Nothing leaves the batch.
