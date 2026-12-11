@@ -13,7 +13,7 @@
 | Planning Intake | Each Work Request's kind, source, Size Score and the Owner-approved Spec it carries out; the Feature Request path | [planning-intake.md](planning-intake.md) |
 | Statement of Intent | The outcome, user, success, constraints and scope, with the Intent Confirmation yes and Product Option Choice A | [statement-of-intent.md](statement-of-intent.md) |
 | Chosen Option | No open Stack Choice; the Library Choices with their reasons | [chosen-option.md](chosen-option.md) |
-| Assumptions Check | 1 to 15 confirmed (decisions 10 to 12); 16 to 21 for DRAFT-16 | [assumptions.md](assumptions.md) |
+| Assumptions Check | 21 assumptions, all confirmed (decisions 10 to 12 and 14) | [assumptions.md](assumptions.md) |
 | V1 specification | Decisions 4, 6, 9, 10 and 13, section 5 slices 3 and 4, cited below as "D6" for Decision 6 | [V1-SPEC.md](../../V1-SPEC.md) |
 | Work Requests | DRAFT-15 and DRAFT-16 (Bug Reports; DRAFT-16 joined on 11 December 2026, [decision 13](manager-decisions.md)); DRAFT-7 (Feature Request), whose description and notes are TASK-9's | `backlog/` |
 | OpenRouter's video API | The submit's path, fields, answers and errors, read from OpenRouter's documentation with no key | [openrouter-video-api-notes.md](openrouter-video-api-notes.md) |
@@ -214,7 +214,7 @@ Each run's request IDs carry the workflow run ID, so a rerun never collides. The
 
 **Actual** (DRAFT-16): `v1.0.1`'s migration run failed in 10 seconds on its first statement, `CREATE SCHEMA IF NOT EXISTS "drizzle"`, with PostgreSQL error `42501`, permission denied for the database. The job's `DATABASE_URL` is the addon's ordinary connection string, whose user may connect and read but not create. The connection check passed because it only connects and counts. Nothing was applied; the Release was rolled back by a pause.
 
-**New behaviour** (assumptions 16 to 21):
+**New behaviour** (assumptions 16 to 21, decided by the Manager on the owner's behalf (experiment), [decision 14](manager-decisions.md)). Northflank's page "Deploy PostgreSQL on Northflank" names the addon's admin connection strings (those ending in `_ADMIN`) and lets a secret group apply to chosen jobs only; it does not say in so many words that the admin may create schemas, so the connection check's third line and the deploy's migration run are the proof (M4, M8).
 
 - **The migration user.** The migrator (`node dist/db/migrate.js`, with or without `--check`) connects with `MIGRATION_DATABASE_URL` when it is set, and with `DATABASE_URL` otherwise. `MIGRATION_DATABASE_URL` follows every rule `DATABASE_URL` follows (format, TLS with full verification in production, `DATABASE_CA_CERT`, no value echoed in an error). The service never reads it.
 - **The grants.** After the migrations, in the same run, when the user name in `MIGRATION_DATABASE_URL` differs from the user name in `DATABASE_URL`, the migrator grants the latter, as one transaction, and logs only that it did:
@@ -226,7 +226,13 @@ Each run's request IDs carry the workflow run ID, so a rerun never collides. The
   It grants again on every run, so a table a later migration adds is covered. The role name is quoted as an identifier, never spliced as text. `DATABASE_URL`'s password is never used by the migrator when `MIGRATION_DATABASE_URL` is set. Without `MIGRATION_DATABASE_URL`, or with the same user in both, no grant runs (Compose and CI).
 - **The connection check** keeps its first two lines (`connected`, `<n> applied`) and adds a third, `migration rights: ok`, printed when the migration user has `CREATE` on the database and on the schema `public`, and the user named in `DATABASE_URL` exists as a role. Otherwise it prints only `connection check failed: migration_rights` and exits 1. Like today, it changes nothing and prints nothing it read but those words and the count.
 - **The runbook** (`docs/DEPLOY.md`):
-  - "Database and secrets, on both the service and the job" gains an owner step: on the job `media-mcp-migrate` only, link the addon's admin connection string, unedited, as `MIGRATION_DATABASE_URL` (its Northflank name as assumption 21 confirms). Never on the service.
+  - "Database and secrets, on both the service and the job" gains an owner step, done in the Pre-launch Checklist before the connection check and the deploy. In Northflank, in the project:
+    1. Secret groups: create a new secret group, `media-mcp-migrate-admin`. A new group, so the existing one that gives both workloads `DATABASE_URL` stays as it is.
+    2. In it, Linked addons: the PostgreSQL addon. Tick only the connection string whose name ends in `_ADMIN` (the URI form, as for `DATABASE_URL`), and give it the alias `MIGRATION_DATABASE_URL`. Unedited.
+    3. Restrictions: apply the group to the job `media-mcp-migrate` only. Never to the service `media-mcp`.
+    4. Save. The owner tells the Manager only that it is done: no value, no name of the string's user.
+
+    The exact label of each control follows Northflank's interface on the day; the four facts that must hold are: a separate group, only the `_ADMIN` connection string, the alias `MIGRATION_DATABASE_URL`, the job alone.
   - "Connection check" expects three lines, and its table of classes gains `migration_rights`: "`MIGRATION_DATABASE_URL` is missing on the job, or is not the admin string, or `DATABASE_URL`'s user does not exist".
   - Both are Pre-launch Checklist rows before the deploy's yes, as today.
 - **What the deploy does** is unchanged: it runs the job with the image given per run, and the job reads its own variables. `scripts/northflank-deploy.mjs` does not change.
@@ -279,7 +285,7 @@ Each says how it is tested. No test or release makes a paid call (D13): every te
 | M4 | The connection check prints `connected`, the count and `migration rights: ok` with a migration user that may create, and changes nothing | Integration on a fresh database: the three lines; the schema list is the same before and after |
 | M5 | The grants run again on a second migration run and cover a table added since | Integration: migrate, add a table by a test-only migration folder, migrate again; the service role can read it |
 | M6 | `MIGRATION_DATABASE_URL` is validated as `DATABASE_URL` is, and its value never appears in output | Unit: the config tests for `DATABASE_URL` repeated for it; a malformed value gives `config_invalid` naming the variable, not its value |
-| M7 | The runbook names the owner step and the third line | `tests/deploy-runbook.test.mjs` asserts both |
+| M7 | The runbook names the owner step (a separate secret group, only the `_ADMIN` string, the alias `MIGRATION_DATABASE_URL`, the job alone) and the third line | `tests/deploy-runbook.test.mjs` asserts each of the four facts and the third line |
 | M8 | Live: the migration job applies every migration and the service is ready | Release's deploy run (`migration run: SUCCESS`) and its smoke checks 1 and 6 to 11 |
 
 ## 6. Delivery steps this spec names

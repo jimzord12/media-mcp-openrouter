@@ -35,7 +35,9 @@ No Stack Choice is open. The V1 specification, Decision 7, settles every categor
 
 ## DRAFT-16: the migration user may not create the `drizzle` schema
 
-A second round, written on 11 December 2026 after DRAFT-16 joined the batch ([decision 13](manager-decisions.md)). It rests on DRAFT-16's failure log only: no probe of the production database. **Manager's answer:** not yet given.
+A second round, written on 11 December 2026 after DRAFT-16 joined the batch ([decision 13](manager-decisions.md)). It rests on DRAFT-16's failure log only: no probe of the production database.
+
+**Manager's answer, 11 December 2026: yes to #16 to #21, decided by the Manager on the owner's behalf (experiment)** ([decision 14](manager-decisions.md)). #21 confirmed by the Manager from Northflank's page "Deploy PostgreSQL on Northflank": its Administration section says "You can connect to your PostgreSQL database as administrator using the connection strings that end in `_ADMIN`, or log in using `ADMIN_USERNAME` and `ADMIN_PASSWORD`", and its Connect section says a secret group links the addon's connection details and can "apply secrets to specific services/jobs". The page does not say in so many words that the admin may create schemas: the deploy's migration run is the proof. The owner's step under #16 is written as exact clicks in the spec and the runbook, done before the deploy.
 
 No Stack Choice is open: the database and its access layer stay PostgreSQL 18 and Drizzle (V1 spec, Decision 7). Assumption 16 needs a new value on the Northflank job, which is the owner's hands, so it goes to the Manager on the owner's behalf with its reason.
 
