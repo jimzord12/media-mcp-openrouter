@@ -3,9 +3,10 @@ id: TASK-56
 title: >-
   Machinery Improvement Order: Run pnpm at its pinned version without npx, and
   give the exact command forms in every brief
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T09:35:07Z'
+updated_date: '2026-12-11T10:05:13Z'
 labels:
   - machinery-improvement-order
 dependencies: []
