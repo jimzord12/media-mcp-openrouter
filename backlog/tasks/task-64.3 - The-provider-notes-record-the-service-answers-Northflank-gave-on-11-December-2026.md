@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-11T16:56:27Z'
-updated_date: '2026-12-11T17:17:42Z'
+updated_date: '2026-12-11T17:18:20Z'
 labels:
   - batch:v1-deploy-fix
 dependencies: []
@@ -29,4 +29,6 @@ Spec section 5, C9, from section 3's table and section 7's GHCR finding. File: d
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 2691b9a on task-64-read-service-as-reported, 2026-12-11T17:17:42Z.
+
+Task Way: Build then Test (a document; no Tester, no Referee). Proof: the Review reads the section; check-links all resolve.
 <!-- SECTION:NOTES:END -->
