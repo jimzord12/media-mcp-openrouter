@@ -6,6 +6,7 @@ assignee: []
 created_date: '2026-12-11T14:21:16Z'
 labels:
   - work-request
+  - batch:v1-deploy-fix
 dependencies: []
 ---
 
@@ -41,4 +42,6 @@ A wrong image path would have printed `image`, not `body`.
 **The rollback.** By the batch's rollback plan, `mode: pause` on v1.0.0, run 48801230665: passed at 14:20 UTC. The pause call answered HTTP 409, the service already paused. `/healthz` answered 503 twice in a row. Nothing was served before or after.
 
 **State left.** The service is still paused, on the Release Candidate's verified `build-5300e66…` image. No migration ran, so the database still holds `0 applied`. The `production` Environment's secrets, the Northflank job, role and token all stay. The tag `v1.0.0` exists, and `main` holds its commit, so `main` is ahead of the live version, of which there is none. The next Release follows D-1 to D-4 again ([the spec, section 1](../../docs/specs/v1-shared-service/spec.md)), and its connection check should still show `0 applied`.
+
+**Root cause, confirmed on 11 December 2026.** A read-only GET of the service `media-mcp` (one request, with a read-only token) answered HTTP 200 with `data.status` an empty object `{}`: no `deployment` and no `build` under it. `data.deployment.instances` was `0`, and `data.deployment.external.imagePath` held the verified image. No field names the paused state. Northflank's API reference marks `status` as required but `status.deployment` as optional, so an empty `status` is within its documented shape; its sandbox guide waits for `status.deployment.status` to read `COMPLETED` after a resume. So `serviceState()` returns null on a service that is paused and was never rolled out, and `readService()` gives `body`. The same read is in `mode: rollback` (through `readState`) and in `mode: restart` (through `readService`), and the rollout and restart polls use `serviceState()`, where an absent status right after a resume should mean "not yet".
 <!-- SECTION:DESCRIPTION:END -->
