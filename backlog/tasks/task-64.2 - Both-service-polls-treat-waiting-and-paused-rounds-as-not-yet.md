@@ -4,7 +4,7 @@ title: Both service polls treat waiting and paused rounds as not yet
 status: In Progress
 assignee: []
 created_date: '2026-12-11T16:56:27Z'
-updated_date: '2026-12-11T17:10:34Z'
+updated_date: '2026-12-11T17:17:26Z'
 labels:
   - batch:v1-deploy-fix
 dependencies:
@@ -145,4 +145,6 @@ The first reads (TASK-64.1 K3 to K6), `readState`, `readService`, `restart`'s `s
 ## Traceability
 
 Criterion 1: P1, P2, P5, R1 to R3, and the existing `FAILED` and timeout cases. Criterion 2: P1, P3, P5, T1 to T4. Criterion 3: P2 steps 1 to 3, P3 steps 1 to 3, P4, R4 to R6, T5, T6, and the existing status cases. Criterion 4: P5 and P6's markers. Criterion 5: P1 (`serviceState` removed), P7.
+
+Task Way: Contract First. Referee Rounds: 1 (green in Round 1: 19 new tests, 'no status.deployment' moved; npm test 2225 pass, 2207 before). Engineers' branches: task-64.2-tester d64231f, task-64.2-implementer bdcd754, joined at task-64.2-referee 5b3b9fd.
 <!-- SECTION:NOTES:END -->

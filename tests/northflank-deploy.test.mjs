@@ -2441,7 +2441,7 @@ const ROLL_BODY_FAILURES = [
   ['status null', rollWith((d) => (d.status = null))],
   ['status an array', rollWith((d) => (d.status = [{ deployment: { status: 'COMPLETED' } }]))],
   ['status a string', rollWith((d) => (d.status = 'COMPLETED'))],
-  ['no status.deployment', rollWith((d) => delete d.status.deployment)],
+  // 'no status.deployment' is S2, a waiting round since TASK-64.2 (P7): its own test is beside R1 and R2 below.
   ['status.deployment null', rollWith((d) => (d.status.deployment = null))],
   ['status.deployment an array', rollWith((d) => (d.status.deployment = [{ status: 'COMPLETED' }]))],
   ['no deployment status', rollWith((d) => delete d.status.deployment.status)],
@@ -2505,6 +2505,89 @@ test('C16: a rollout poll as a Response is read the same way', async () => {
   const r = await runCase(m, { routes: rolloutRoutes({ polls: [asResponse(200, ROLL('PENDING')), asResponse(200, ROLL('COMPLETED'))] }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
   assert.deepEqual(r.outLines().slice(-4), [ROLL_LINE('PENDING', 10), ROLL_LINE('COMPLETED', 20), L('rollout completed'), L('deploy passed')]);
+});
+
+// --- TASK-64.2 (P2, P4, P5, P6 R1 to R6, P7). Waiting and paused rollout polls ------------------------
+
+// A rollout poll answer: ROLL('COMPLETED', imagePath) with `instances` and `data.status` set; `change` edits `data` after.
+const rollRead = (instances, status, { change, imagePath = IMAGE_B } = {}) => {
+  const value = ROLL('COMPLETED', imagePath);
+  value.data.deployment.instances = instances;
+  value.data.status = status;
+  if (change) change(value.data);
+  return ok(value);
+};
+// A known status, with fresh markers in reason and lastTransitionTime.
+const rollPoll = (status, instances = 1, opts) =>
+  rollRead(instances, { deployment: { status, reason: 'zzmark-poll-640', lastTransitionTime: 'zzmark-poll-641' } }, opts);
+// S2 (instances 1) and S1 (instances 0): data.status with no deployment, an extra key carrying a marker.
+const rollS2 = (imagePath) => rollRead(1, { note: 'zzmark-poll-642' }, { imagePath });
+const rollS1 = (imagePath) => rollRead(0, { note: 'zzmark-poll-643' }, { imagePath });
+
+test('TASK-64.2 P2/P6 R1: S2, then IN_PROGRESS, then COMPLETED prints rollout: waiting, 10 s and passes after three polls', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollS2(), rollPoll('IN_PROGRESS'), rollPoll('COMPLETED')] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(3)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['waiting', 'IN_PROGRESS', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+  assert.deepEqual(r.errLines(), []);
+});
+
+test('TASK-64.2 P1/P2/P6 R2: S2 on every poll makes 60 polls, rollout: waiting from 10 s to 600 s, and fails rollout (timeout)', async () => {
+  const m = await load();
+  const r = await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [rollS2()] }),
+    rollCalls: rolloutCalls(60),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(60).fill('waiting'))],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+  assert.equal(r.outLines().at(-1), ROLL_LINE('waiting', 600));
+  assert.ok(!r.outLines().includes(L('rollout completed')));
+});
+
+test('TASK-64.2 P7: a rollout poll with no status.deployment is a waiting round; COMPLETED on the next poll passes', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollWith((d) => delete d.status.deployment), ok(ROLL('COMPLETED'))] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(2)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['waiting', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+});
+
+test('TASK-64.2 P2/P6 R3: COMPLETED with instances 0 is a paused poll, not a pass; COMPLETED next passes at 20 s', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollPoll('COMPLETED', 0), rollPoll('COMPLETED')] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(2)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['paused', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+});
+
+for (const [name, a] of [
+  ['instances deleted', rollPoll('COMPLETED', 1, { change: (d) => delete d.deployment.instances })],
+  ['instances -1', rollPoll('COMPLETED', -1)],
+  ['instances 1.5', rollPoll('COMPLETED', 1.5)],
+]) {
+  test(`TASK-64.2 P2/P6 R4: a rollout poll COMPLETED with ${name} fails rollout-poll (body), with no line for the poll`, async () => {
+    const m = await load();
+    await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
+  });
+}
+
+for (const [name, a] of [
+  ['S2 (waiting)', rollS2(IMAGE_A)],
+  ['S1 (paused)', rollS1(IMAGE_A)],
+]) {
+  test(`TASK-64.2 P2/P6 R5: a rollout poll ${name} with another image fails rollout-poll (image), with no line and no pass`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'image' });
+    assert.ok(!r.outLines().includes(L('rollout completed')));
+  });
+}
+
+test('TASK-64.2 P4/P6 R6: body before image: COMPLETED with instances deleted and another image fails rollout-poll (body)', async () => {
+  const m = await load();
+  const a = rollPoll('COMPLETED', 1, { change: (d) => delete d.deployment.instances, imagePath: IMAGE_A });
+  await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
 });
 
 // --- C17. Output: no value is printed (criterion 4) -------------------------------------------------

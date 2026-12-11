@@ -701,6 +701,82 @@ test('C61/C62/C65 rounds case 11: COMPLETED with /readyz 503, then IN_PROGRESS, 
   ]);
 });
 
+// --- TASK-64.2 (P3, P5, P6 T1 to T6). Waiting and paused restart rounds --------------------------------
+
+const OTHER_ROUND_IMAGE = 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + 'b'.repeat(64);
+// Round answers built on firstReadSpec, each with fresh markers: S2 and S1 hold an extra key in data.status.
+const roundS2 = (imagePath = IMAGE) => firstReadSpec(1, { note: 'zzmark-round-650' }, (b) => (b.data.deployment.external.imagePath = imagePath));
+const roundS1 = (imagePath = IMAGE) => firstReadSpec(0, { note: 'zzmark-round-651' }, (b) => (b.data.deployment.external.imagePath = imagePath));
+const roundS3 = () => firstReadSpec(0, { deployment: { status: 'PENDING', reason: 'zzmark-round-652', lastTransitionTime: 'zzmark-round-653' } });
+const roundDone = (instances, edit) =>
+  firstReadSpec(instances, { deployment: { status: 'COMPLETED', reason: 'zzmark-round-654', lastTransitionTime: 'zzmark-round-655' } }, edit);
+// A round read waiting or paused: its line, and no /readyz request.
+const wordRound = (word, s) => [S(), F('GET', U.svc), O(`rollout: ${word}, ${s} s`)];
+
+test('TASK-64.2 P3/P6 T1: S2, then COMPLETED with /readyz 200, prints rollout: waiting, 10 s and passes, seen in progress: yes', async () => {
+  const m = await load();
+  const rounds = [roundS2(), svc('COMPLETED')];
+  const r = await expectPass(m, { service: [svc('COMPLETED'), ...rounds], readyz: [rzUp()] }, [
+    ...preLog(),
+    ...wordRound('waiting', 10),
+    ...round('COMPLETED', 20, 'HTTP 200'),
+    ...passTail(true),
+  ]);
+  assert.equal(r.fetches().filter((e) => e.url === U.rz).length, 1);
+  const h = makeDeps({ service: rounds, readyz: [rzUp()] });
+  assert.deepEqual(await m.waitForRestart(waitConfig(m), IMAGE, h.deps), { ok: true, polls: 2, inProgressSeen: true });
+});
+
+for (const [name, make] of [
+  ['T2: S3', roundS3],
+  ['T3: COMPLETED with instances 0', () => roundDone(0)],
+]) {
+  test(`TASK-64.2 P3/P6 ${name}, then COMPLETED with /readyz 200, prints rollout: paused, 10 s and passes, seen in progress: no`, async () => {
+    const m = await load();
+    const rounds = [make(), svc('COMPLETED')];
+    const r = await expectPass(m, { service: [svc('COMPLETED'), ...rounds], readyz: [rzUp()] }, [
+      ...preLog(),
+      ...wordRound('paused', 10),
+      ...round('COMPLETED', 20, 'HTTP 200'),
+      ...passTail(false),
+    ]);
+    assert.equal(r.fetches().filter((e) => e.url === U.rz).length, 1);
+    const h = makeDeps({ service: rounds, readyz: [rzUp()] });
+    assert.deepEqual(await m.waitForRestart(waitConfig(m), IMAGE, h.deps), { ok: true, polls: 2, inProgressSeen: false });
+  });
+}
+
+test('TASK-64.2 P1/P3/P6 T4: S2 on every round makes 30 rounds, rollout: waiting from 10 s to 300 s, and fails restart (timeout)', async () => {
+  const m = await load();
+  const r = await expectFail(m, { service: [svc('COMPLETED'), roundS2()] }, 'restart', 'timeout', [
+    ...preLog(),
+    ...Array.from({ length: 30 }, (_, i) => wordRound('waiting', (i + 1) * 10)).flat(),
+  ]);
+  assert.equal(r.outLines().at(-1), L('rollout: waiting, 300 s'));
+  assert.ok(!r.fetches().some((e) => e.url === U.rz), 'a /readyz request was made');
+});
+
+for (const [name, spec] of [
+  ['instances deleted', () => roundDone(1, (b) => delete b.data.deployment.instances)],
+  ['instances -1', () => roundDone(-1)],
+  ['instances 1.5', () => roundDone(1.5)],
+]) {
+  test(`TASK-64.2 P3/P6 T5: a round COMPLETED with ${name} fails restart-poll (body), with no line for the round and no /readyz`, async () => {
+    const m = await load();
+    await expectFail(m, { service: [svc('COMPLETED'), spec()], readyz: [rzUp()] }, 'restart-poll', 'body', [...preLog(), S(), F('GET', U.svc)]);
+  });
+}
+
+for (const [name, spec] of [
+  ['S2 (waiting)', () => roundS2(OTHER_ROUND_IMAGE)],
+  ['S1 (paused)', () => roundS1(OTHER_ROUND_IMAGE)],
+]) {
+  test(`TASK-64.2 P3/P6 T6: a round ${name} with another image fails restart-poll (image), with no line for the round and no /readyz`, async () => {
+    const m = await load();
+    await expectFail(m, { service: [svc('COMPLETED'), spec()], readyz: [rzUp()] }, 'restart-poll', 'image', [...preLog(), S(), F('GET', U.svc)]);
+  });
+}
+
 for (const [label, make] of [
   ['NaN always (at t0)', () => () => NaN],
   ['finite at first, then NaN (at a round)', () => {
