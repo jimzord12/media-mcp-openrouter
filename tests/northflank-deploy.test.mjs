@@ -2590,6 +2590,50 @@ test('TASK-64.2 P4/P6 R6: body before image: COMPLETED with instances deleted an
   await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
 });
 
+// --- TASK-64 edge (Harden). What the R and T cases leave open in the shared reading and the rollout poll --
+
+test('TASK-64 edge: IN_PROGRESS and FAILED with instances 0 are paused polls, not under way and not rollout (FAILED); COMPLETED next passes', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollPoll('IN_PROGRESS', 0), rollPoll('FAILED', 0), rollPoll('COMPLETED')] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(3)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['paused', 'paused', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+});
+
+test('TASK-64 edge: instances 2 is a running service: no status.deployment reads waiting, COMPLETED with instances 2 passes', async () => {
+  const m = await load();
+  const r = await runCase(m, { routes: rolloutRoutes({ polls: [rollRead(2, { note: 'zzmark-edge-660' }), rollPoll('COMPLETED', 2)] }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(['waiting', 'COMPLETED']), L('rollout completed'), L('deploy passed')]);
+});
+
+test('TASK-64 edge: paused on every poll is bounded by the clock: 60 s per sleep times out on the 10th poll, at 600 s', async () => {
+  const m = await load();
+  // FAILED with instances 0: what a resume Northflank could not start may leave (Milestone Notes, Traps).
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [rollPoll('FAILED', 0)] }),
+    advance: () => 60000,
+    preOut: migrationLines((n) => n * 60),
+    rollCalls: rolloutCalls(10),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(10).fill('paused'), (n) => n * 60)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+});
+
+test('TASK-64 edge: paused on every poll is bounded by the count: a clock that does not move stops at the 60th poll', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [rollS1()] }),
+    advance: () => 0,
+    preOut: migrationLines(() => 0),
+    rollCalls: rolloutCalls(60),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(60).fill('paused'), () => 0)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+});
+
 // --- C17. Output: no value is printed (criterion 4) -------------------------------------------------
 
 test('C17/C18: every new mocked body and ID in the reference run carries a zzmark marker', async () => {

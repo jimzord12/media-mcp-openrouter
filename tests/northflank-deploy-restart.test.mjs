@@ -777,6 +777,26 @@ for (const [name, spec] of [
   });
 }
 
+// --- TASK-64 edge (Harden). What the T cases leave open in the restart poll ----------------------------
+
+test('TASK-64 edge: image before status (P4): a round with an unknown status and another image fails restart-poll (image), not restart (status)', async () => {
+  const m = await load();
+  await expectFail(m, { service: [svc('COMPLETED'), svc('zzmark-status-660', OTHER_ROUND_IMAGE)], readyz: [rzUp()] }, 'restart-poll', 'image', [
+    ...preLog(),
+    S(),
+    F('GET', U.svc),
+  ]);
+});
+
+test('TASK-64 edge: paused on every round is bounded by the clock: 60 s per sleep fails restart (timeout) at round 5, with no /readyz', async () => {
+  const m = await load();
+  const r = await expectFail(m, { service: [svc('COMPLETED'), roundDone(0)], readyz: [rzUp()], advance: () => 60000 }, 'restart', 'timeout', [
+    ...preLog(),
+    ...[60, 120, 180, 240, 300].flatMap((s) => wordRound('paused', s)),
+  ]);
+  assert.ok(!r.fetches().some((e) => e.url === U.rz), 'a /readyz request was made');
+});
+
 for (const [label, make] of [
   ['NaN always (at t0)', () => () => NaN],
   ['finite at first, then NaN (at a round)', () => {
