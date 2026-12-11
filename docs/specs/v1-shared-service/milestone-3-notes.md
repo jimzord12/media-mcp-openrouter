@@ -28,6 +28,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 - **The migration run's own failure line** (`migration failed`, without `--check`) still logs the error through pino's serializer, which can print the host and port, or a server message naming the database or user. TASK-25.4 keeps that path as it is (its criterion 5); only `--check` prints a fixed error class. Raised for the Review and the Manager.
 
+- **Tests not written (ordinary edges, kept shallow):** the smoke script's request timeout and its 1 MiB reply cap; a test that `lint.mjs` calls the Dockerfile pin check (TASK-25.5's C11 leaves it out; the Proof Walk's L2 shows it).
+- **`::add-mask::` does not escape `%` in a link.** No link the service issues holds `%`, and the tee'd output is not uploaded.
+- **A rollback ignores the `checks` and `persist_from` inputs** (always `full`, from the version it goes back to), though its Validate step still checks their form. The runbook says so.
 - **L6, L7, L8 and L10's live parts:** Release's.
 - **Building the image and running the Compose smoke test in this session:** the image is checked by the Release workflow's `Build image` job after the merge into the Batch Branch; the Compose smoke test runs on the owner's machine, through the Manager.
 
@@ -35,10 +38,11 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 | Criterion | Proof |
 |---|---|
-| L1 | Unit tests of both config loaders and of the pool options builder; `pnpm run smoke:compose` on the owner's machine |
+| L1 | Unit tests of both config loaders and of the pool options builder; `tests/integration/database-tls-handshake.spec.ts` through a TLS proxy with a CA made for the run; `pnpm run smoke:compose` on the owner's machine |
 | L2 | The pin check in `pnpm run lint`, each case on a fixture; the `Build image` job after the merge |
 | L3 | Integration test of `/readyz` |
 | L4 | Unit tests of the config, the store selection and the startup refusal; integration test of `get_service_info` |
-| L5 | `shared/tests/integration/smoke-live.spec.ts`: the clean run, and one broken case per check |
-| L9 | Integration tests of `migrate.js --check` |
+| L5 | `shared/tests/integration/smoke-live.spec.ts`: the clean runs, and broken cases that each fail exactly one check |
+| L9 | Integration tests of `migrate.ts --check` |
+| L1 to L5, L9 | The Proof Walk: `TEST_DATABASE_URL=<disposable database> node docs/specs/v1-shared-service/proof-walk-milestone-3/walk.mjs` |
 | L6, L7, L8, L10 | Listed as not proven in Delivery; Release proves them |
