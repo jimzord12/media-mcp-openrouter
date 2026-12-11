@@ -4,8 +4,10 @@ title: The push build prunes the image the live service points to
 status: Draft
 assignee: []
 created_date: '2026-12-11T16:25:00Z'
+updated_date: '2026-12-11T18:47:35Z'
 labels:
   - work-request
+  - batch:v1-video-submissions
 dependencies: []
 ---
 
