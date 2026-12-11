@@ -46,8 +46,8 @@
   html.jz-sb-hidden .main-pane { width: 100% !important; }
   html.jz-sb-hidden .content-panel > .sl-container { max-width: 48rem; margin-inline: auto; }
 }
-.jz-quiz .row { display: flex; flex-wrap: wrap; gap: .5rem; }
-.jz-quiz .row button { margin-top: .5rem; }
+.jz-quiz .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.jz-quiz .row > button { margin: .5rem 0 0 !important; }
 .jz-quiz button[hidden] { display: none; }
 .jz-quiz button:disabled { opacity: .7; cursor: progress; }
 .jz-quiz .why.claude { white-space: pre-wrap; border-left-color: #b48cff; }
@@ -61,7 +61,8 @@
 .jz-chat .msg.claude { align-self: flex-start; background: var(--sl-color-gray-6); border-left: 3px solid #b48cff; }
 .jz-chat .msg.err { border-left-color: #d04545; }
 .jz-chat textarea { width: 100%; border-radius: 8px; padding: .6rem; font: inherit; background: var(--sl-color-gray-6); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
-.jz-chat .row { display: flex; gap: .5rem; margin: .5rem 0; }
+.jz-chat .row { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; }
+.jz-chat .row > button { margin: 0 !important; } /* Starlight puts a top margin on every element after the first, which made "New chat" shorter than "Ask" */
 .jz-chat button { padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent); color: var(--sl-color-black); font-weight: 600; cursor: pointer; }
 .jz-chat button.ghost { background: transparent; color: var(--sl-color-text); }
 .jz-chat button:disabled { opacity: .6; cursor: progress; }
