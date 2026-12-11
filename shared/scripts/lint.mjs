@@ -2,11 +2,13 @@
 //   1. the configuration still has the settings this project relies on,
 //   2. every violation planted in tests/lint-canary/violations.ts was reported, and
 //   3. nothing else was reported, and every source file was looked at.
+// Before that run it checks that the Dockerfile pins every image it pulls by digest (scripts/dockerfile-pins.ts).
 // The canary goes through the same command and configuration as the real files, so a linter
 // that has been switched off, in whole or in part, fails here instead of passing silently.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { checkDockerfilePins, formatDockerfilePinProblem } from './dockerfile-pins.ts';
 
 const cwd = path.resolve(import.meta.dirname, '..');
 const canary = 'tests/lint-canary/violations.ts';
@@ -36,6 +38,12 @@ if (!same(config.ignorePatterns, ['dist', 'migrations'])) {
 const allowedKeys = ['$schema', 'options', 'categories', 'rules', 'ignorePatterns'];
 for (const key of Object.keys(config).filter((name) => !allowedKeys.includes(name))) {
   problems.push(`.oxlintrc.json: "${key}" is not allowed, because it can switch rules off for some files`);
+}
+
+// Every image the Dockerfile pulls must be pinned by digest. An unreadable Dockerfile throws here.
+const dockerfile = readFileSync(path.join(cwd, 'Dockerfile'), 'utf8');
+for (const problem of checkDockerfilePins(dockerfile)) {
+  problems.push(formatDockerfilePinProblem('Dockerfile', problem));
 }
 
 // 2 and 3. One real run. The planted violations make oxlint exit non-zero, so its exit code is not used.

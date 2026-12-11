@@ -1,10 +1,10 @@
 ---
 id: TASK-25.5
 title: The lint check refuses an unpinned base image in the Dockerfile
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T23:08:56Z'
-updated_date: '2026-12-10T23:54:23Z'
+updated_date: '2026-12-11T00:00:56Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-25
@@ -21,10 +21,10 @@ Way: Contract First. Way Signals: 1 yes (the check's module is called by lint.mj
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every FROM in shared/Dockerfile that names an image names it by @sha256 digest, and the # syntax= line is gone. Proof: pnpm run lint
-- [ ] #2 The check fails on an image FROM without a digest (tag only, or none) and on any # syntax= line. Proof: shared/tests/unit/dockerfile-pins.spec.ts, one fixture each
-- [ ] #3 The check passes a FROM that names an earlier stage (FROM base AS build), with or without --platform. Proof: the same spec
-- [ ] #4 pnpm run lint fails when shared/Dockerfile breaks the rule, naming the line. Proof: the same spec runs the check on the real file and on a broken copy
+- [x] #1 Every FROM in shared/Dockerfile that names an image names it by @sha256 digest, and the # syntax= line is gone. Proof: pnpm run lint
+- [x] #2 The check fails on an image FROM without a digest (tag only, or none) and on any # syntax= line. Proof: shared/tests/unit/dockerfile-pins.spec.ts, one fixture each
+- [x] #3 The check passes a FROM that names an earlier stage (FROM base AS build), with or without --platform. Proof: the same spec
+- [x] #4 pnpm run lint fails when shared/Dockerfile breaks the rule, naming the line. Proof: the same spec runs the check on the real file and on a broken copy
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -164,4 +164,6 @@ The other cases (C1 CRLF and empty text; C2 comment, continuation and `escape`; 
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 5c8cbae51689180a65fc73a7b1c61052cb23e987, 2026-12-10T23:51Z (UTC).
+
+Referee Rounds: 1 (green, joined at ed6351b). Tests shown failing at 5c8cbae: the spec file on the missing module (73 tests); a stub that refuses nothing failed 68 of 73. The image build is checked by the Release workflow's Build image job after the merge (risk: RUN --mount without the syntax line).
 <!-- SECTION:NOTES:END -->
