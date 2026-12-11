@@ -2,6 +2,7 @@
 
 - **State:** Open
 - **Written by:** Team lead, from the Tester's report, Milestone 1 of batch v1-deploy-fix (TASK-64.1), 2026-12-11
+- **Seen again:** 2026-12-11, Tester of TASK-65.1 (Milestone 1 of batch v1-video-submissions, TASK-65), Blind Test Writing: in `tests/prune-build-images.test.mjs` (about 1,400 lines) it had to run again with `--test-reporter=tap` and grep to read why its tests failed, although its brief gave a grep for the failing names.
 
 ## What happened
 
@@ -14,5 +15,3 @@ One extra run of each file, and the time to find the flags, in an Assignment who
 ## What would have prevented it
 
 The checks in `docs/CONVENTIONS.md` ("One test file", in "Commands that are easy to get wrong") giving, for a large root test file, the form that shows only the failures with their reasons, such as `node --test --test-reporter=tap --test-name-pattern=<the Task's prefix> <file>`, so that each brief can pass it on.
-
-Seen again: 2026-12-11, TASK-65.1 (Milestone TASK-65), Blind Test Writing: the Tester of `tests/prune-build-images.test.mjs` (about 1,400 lines) had to rerun with `--test-reporter=tap` and grep to read why its tests failed, although its brief gave a grep for the failing names.
