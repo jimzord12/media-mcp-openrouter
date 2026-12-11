@@ -1,9 +1,10 @@
 ---
 id: TASK-64.2
 title: Both service polls treat waiting and paused rounds as not yet
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T16:56:27Z'
+updated_date: '2026-12-11T17:07:34Z'
 labels:
   - batch:v1-deploy-fix
 dependencies:
@@ -26,3 +27,9 @@ Spec docs/specs/v1-deploy-fix/spec.md section 4 (rollout poll in runRollout, res
 - [ ] #4 No reason, time or other body text is printed by either poll (C8; test: marker strings asserted absent)
 - [ ] #5 npm test passes; the only existing expectation changed is 'no status.deployment' in ROLL_BODY_FAILURES, moved to C6's not-yet tests (C10; proof: npm test and the diff of the test files)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 1ef59b5 on task-64-read-service-as-reported, 2026-12-11T17:07:34Z.
+<!-- SECTION:NOTES:END -->
