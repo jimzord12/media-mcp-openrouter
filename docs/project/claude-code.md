@@ -50,7 +50,7 @@ The agents a Team lead starts with the Agent tool share the session's scratch fo
 
 ### What auto mode refuses
 
-The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead. It may also refuse merging a Batch Branch into `main`. That merge is then the owner's touch, as [On GitHub](#on-github) says.
+The session's auto mode safety check may refuse a `curl` to an outside host. Such a page is read through an agent of the Agent tool's `web-fetch` agent type instead. When that agent cannot read it either, the page is read as [The cloud environment](#the-cloud-environment) says, in its paragraphs on the network. It may also refuse a force push, such as `git push --force-with-lease` of a branch whose pull request was squash-merged. Merge the remote branch in and push without force instead. It may also refuse merging a Batch Branch into `main`. That merge is then the owner's touch, as [On GitHub](#on-github) says.
 
 ### The cloud environment
 
@@ -76,7 +76,9 @@ Still done by hand:
 
 The setup script is a setting of the environment, not a file in the repository. It is changed in the Claude app, under Settings, Environments, or proposed from a session with the Claude Code Remote tool `update_environment`, which the owner approves.
 
-The environment's network is limited to the package registries, the MCP servers and a list of named hosts. A page on a host not listed is read through a `web-fetch` agent, as [What auto mode refuses](#what-auto-mode-refuses) says.
+The environment's network is limited to the package registries, the MCP servers and a list of named hosts. A documentation page on a host not listed is read through a `web-fetch` agent first, as [What auto mode refuses](#what-auto-mode-refuses) says. When that agent cannot read it either, such as on a DNS failure, an agent whose session lists the web-scraping connector (Supadata) reads the page through it: the connector fetches from outside the session's network and sends no key. Its tools, such as `supadata_scrape`, appear under an MCP server's name; when they are listed as deferred, the agent loads them first with `ToolSearch`. The agent records the URL and the quote where it uses the fact, such as a Draft Spec, notes or a report, so a reader can check it.
+
+An agent whose session does not list the connector, such as a sub-agent started with the Agent tool, asks the Manager, one level at a time, naming the page and what it needs from it. The Manager reads the page through the connector and answers with a quote. A blocked page is read through a tool that fetches from outside the session's network, never around that network, such as through another proxy, a mirror of unknown origin, a route that carries a key the brief kept out, or by asking for `curl` to be allowed.
 
 ### On GitHub
 

@@ -4,6 +4,7 @@ title: An agent that cannot read a documentation page asks the Manager
 status: To Do
 assignee: []
 created_date: '2026-12-11T22:40:32Z'
+updated_date: '2026-12-11T22:43:36Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
@@ -22,3 +23,9 @@ Order TASK-73. File: docs/project/claude-code.md ("The cloud environment", its l
 - [ ] #2 They say that an agent whose session lacks the connector asks the Manager, one level at a time, naming the page and what it needs, and that the Manager reads the page through the connector and answers with a quote. Proof: the place in the file
 - [ ] #3 The two lines that today send a page on a host not listed to a web-fetch agent ("The cloud environment" and "What auto mode refuses") agree with it: the web-fetch agent first, then the connector, then the Manager. Proof: the places in the file
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task Check: the Team lead read the diff against order TASK-73 and the criteria the Manager set. The rule is in docs/project/claude-code.md, "The cloud environment", the two paragraphs on the network; "What auto mode refuses" points to it. check-links: all resolve. Implementer: 28,841 tokens, 5 tool calls, 30 s.
+<!-- SECTION:NOTES:END -->
