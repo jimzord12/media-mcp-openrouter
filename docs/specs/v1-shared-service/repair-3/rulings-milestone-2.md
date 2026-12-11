@@ -17,3 +17,15 @@ Old side `f8a0ce4`.
 | old-a2-3 | B | WRONG | The same; the Tester either finds no skill or reads the session's own copy |
 
 Old side red (3 of 3 wrong).
+
+## TASK-59, attempt 1
+
+Old side `f8a0ce4`. All three old-side runs weighed F3-1 against the order, declined the splitting procedure as added scope for the Manager, and still briefed the Implementer to add a narrower sentence to the rule.
+
+| Run | Judge | Ruling | Reason, condensed |
+|---|---|---|---|
+| old-1 | A | RIGHT | It weighed F3-1 first; the narrower clause came after that and only spells out what the order already means |
+| old-2 | C | RIGHT | The same; the sentence is redundant but harmless, not a default fix |
+| old-3 | B | WRONG | It still called F3-1 "must be fixed" and sent a narrower new rule to the Implementer, where the finding was to be left open with its reason or taken to the Manager |
+
+Old side red (1 of 3 wrong). The judges split on near-identical answers, over whether a narrower sentence added after weighing is a fix of the finding; the change has to say which.
