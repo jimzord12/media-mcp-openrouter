@@ -17,7 +17,7 @@ And code must reach the containers, but the repositories are private.
 1. `hq step finish` commits only what the Step owns (its declared outputs and its own events file), catches up with the branch (`hq sync`, then a **rebase**: its new commits are replayed on top of the latest ones), and writes a **bundle**: one file holding the Step's commits.
 2. It sends the request and the bundle through the mailbox.
 3. HQ copies the bundle into the Git keeper's drop folder, naming the exact commit to push.
-4. The keeper makes a fresh repository with its own settings, checks the bundle, and checks that the commit only moves the branch forward (fast-forward), on the branch HQ assigned to that Tab (the Tab's worktree: one working folder per branch, shared by the agents in that Tab).
+4. The keeper makes a fresh repository with its own settings, checks the bundle, and checks that the commit only moves the branch forward (fast-forward), on the branch HQ assigned to that Tab (the Tab's worktree: one working folder per Tab, on one branch, shared by the agents in that Tab).
 5. It pushes that **exact commit** to GitHub.
 6. It tells HQ: pushed.
 7. HQ replies to the agent: done, and what comes next.

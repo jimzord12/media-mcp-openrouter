@@ -57,8 +57,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 | G14 | Ch. 3 (Round 2, C4) | Where the Team lead's Context bank lives: committed on `m/<id>`, or only in the workspace | Slice 3 |
 | G15 | Ch. 16 against the domain model (batch 1 review) | The Readiness Check is a machine Step, yet its checklist holds a judgement ("every accepted feature fits a provider slot"). The book says HQ checks only that each item has an answer. Who judges the content: the Interviewer, the Brief Review, or both? | Testing session |
 | G16 | D52 against ch. 14 (rollout review) | D52 and ch. 14's upgrade line say a new Playbook applies from the next Milestone boundary; ch. 14's pins line says "a running batch keeps getting the packs it started with", and the domain model (term 14) says "each batch pins the Playbook version it runs". The book follows D52: the Milestone boundary | Slice that builds `jzf upgrade`; fix ch. 14 and the domain model's wording |
-| G17 | Ch. 16 against the domain model (rollout review) | The book's old fix request ("A parked project still shows as active") needed parking, which `skeleton` does not have; ch. 16 places the request after the walking skeleton only. The book now uses the domain model's example (term 38): "Sign-in loops back to the home page on my phone." | None for the design; wording only |
+| G17 | The book's own example (rollout review) | The book's old fix request ("A parked project still shows as active") needed parking, which `skeleton` does not have, while the book's fix-request story (4.6) follows `skeleton`'s Release. Ch. 16 itself allows fix requests after any Release. The book now uses the domain model's example (term 38): "Sign-in loops back to the home page on my phone." Not a source contradiction; kept here as the record of the fix | None for the design; wording only |
 | G18 | Domain model, term 32 (rollout review) | `factory-domain-model/01-work-and-flow-language.md` #32 still uses "split M2 into M2 and M5: Task 3's loop failed twice", which contradicts the book's story (Task 3's Refereeing Round 2 ends green). The book no longer uses it | The domain model's next round |
+| G19 | Ch. 12 (rollout review, Round 3) | Whether an escalation stops the Team lead's work until the Manager answers. Ch. 12:69 says only that the answer is a decision record and an outcome on the escalated Step. The book (1.8) says it is not stated yet | Decide in the factory's Delivery Phase file: does the Team lead wait, or carry on with other Tasks? |
 
 ## The pilot (10 December 2026)
 
@@ -176,6 +177,12 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - Chapters 1 to 4 and the interface catalogue moved to the new page pattern (owner's "go", option A), one chapter at a time.
 - A fresh reviewer over all of it: FINDINGS, 8 Required, about 25 Suggested. All fixed. The main ones: the owner fix request now fits the `skeleton` scope ("Sign-in loops back to the home page on my phone."); M2's count of 30 instances in the summary; story examples no longer stacked with an out-of-memory kill or three red Rounds that never happen; Playbook pinning follows D52 (Milestone boundary); `skeleton` has three Milestones (M1 sign-in, M2 repository list, M3 deploy path, per the domain model); the pause is Wednesday to Saturday everywhere; the worktree belongs to the Tab.
 - New gaps G16 to G18 (source contradictions). The fact sheet gained a "what exists when" table.
+
+### Batch 1 rollout review, Round 3 (11 December 2026)
+
+- A fresh reviewer checked the Round 2 fixes only: FINDINGS, 1 Required, 3 Suggested. All fixed.
+- Required: G17 misstated ch. 16 (fix requests come after any Release, not only `skeleton`'s); reworded as the book's own example mistake.
+- Suggested: a worktree is per Tab, not per branch (3.6, I.4); the escalation row in 1.8 now says the source does not settle whether work stops (new gap G19); "Rigor Level" became "Rigor answer", the glossary's term.
 
 ## The owner's idea: a book as the source of truth (11 December 2026)
 

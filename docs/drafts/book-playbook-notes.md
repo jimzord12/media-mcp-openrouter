@@ -106,6 +106,7 @@ Like the factory's own friction findings and Friction Triage, applied to writing
 | A count (M2's 28 instances) changed to 30 on some pages and not in the summary | I fixed the pages I was editing and did not search for the number | **When a number or a named fact changes, search the whole book for it and fix every place in one pass** |
 | Story examples stacked hypothetical events on the story ("killed once", "red, red, red") | The pattern asks for an example in every cell, and I filled cells with whatever illustrated the rule | **An example that did not happen in the story says so ("had it…"); never add events to the story to fill a cell** |
 | Headings like "What it is not" wrapped a box that said something else | The pattern was applied by template, not by content | **Use a pattern heading only when the content under it matches; otherwise name the heading after what it says** |
+| The Round 3 reviewer had to rebuild what Round 2 asked for, and searched build output by mistake | The fix commit listed changes but not which finding each one closed; nothing said which folders hold the book's source | **A fix pass maps each finding to its fix (in the session record), and every reviewer brief names the folders to search** |
 
 ## 8. Working with the owner (a profile, not a preference)
 

@@ -16,7 +16,7 @@ The Git keeper pushes **fast-forward only**. Only HQ merges, and HQ alone guards
 
 ### One worktree per Tab and branch
 
-Each of these branches (`plan`, `batch/<name>`, `m/<id>`) has its own worktree, in its own Tab, so one agent's half-written files never meet another's commit.
+Each Tab has its own worktree (working folder) on one of these branches (`plan`, `batch/<name>`, `m/<id>`); two Tabs can share a branch, as Discovery and Planning share `plan`, so one agent's half-written files never meet another's commit.
 
 ## Files in the product's repository
 

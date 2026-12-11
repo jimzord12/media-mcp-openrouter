@@ -24,7 +24,7 @@ Two columns, one per kind of failure. The left one is the machine failing; the r
 |---|---|---|---|---|
 | **Attempt** | The machine failed | Yes: the same instance, run again from its last commit | 2 reruns | A reboot kills Task 3's Code Writing; attempt 2 starts from its last commit |
 | **Round** | The work was not good enough | No: a **new** instance, after a fix | Per loop (below) | Refereeing Round 1 red; Refereeing Fixes; Refereeing Round 2 |
-| **Loop** | A run of Rounds | — | Refereeing: 3 red Rounds. Reviews and examinations: 1, 2 or 3, by the project's Rigor Level (how thorough the checks are, chosen at the start) | Had Task 3's Refereeing gone red three times: `failed` |
+| **Loop** | A run of Rounds | — | Refereeing: 3 red Rounds. Reviews and examinations: 1, 2 or 3, by the project's Rigor answer (how thorough the checks are, chosen at `jzf init`) | Had Task 3's Refereeing gone red three times: `failed` |
 | **Failure ladder** | A loop hit its limit | — | Ends in "stuck" | The Team lead decides; then the Manager; then the owner is told |
 
 ### Good to know

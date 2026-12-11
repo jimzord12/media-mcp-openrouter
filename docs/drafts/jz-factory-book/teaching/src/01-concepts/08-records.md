@@ -35,7 +35,7 @@ Some records ask someone else to decide. They differ by who answers, and whether
 
 | Record | From → to | Does the work stop? | Example |
 |---|---|---|---|
-| **Escalation** | Team lead → Manager | The Manager's answer becomes an outcome on the escalated Step | The Team lead cannot tell whether a criterion is wrong |
+| **Escalation** | Team lead → Manager | Not stated in the design yet (G19). The Manager's answer becomes an outcome on the escalated Step | The Team lead cannot tell whether a criterion is wrong |
 | **Product Question** | An agent → the owner, later | No: the agent takes a default, logs it, and goes on | "Does an archived repository still show?" Default: no |
 | **Blocker Decision** | An agent (usually the Manager) → the owner, now | Yes, until the owner answers | The GitHub App's callback URL points at a preview address; only the owner can change it |
 
