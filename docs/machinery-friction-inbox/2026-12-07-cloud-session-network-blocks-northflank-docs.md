@@ -1,9 +1,18 @@
 # A cloud session's network policy blocks northflank.com
 
-- **State:** Closed, declined by the owner (Pit Stop after Milestone 1): a web-fetch agent reads the docs, and the release calls Northflank from GitHub's runners, not from a cloud session. It opens again when the friction is seen again
+- **State:** Open again, on 11 December 2026 (seen again, below). Before that: Closed, declined by the owner (Pit Stop after Milestone 1): a web-fetch agent reads the docs, and the release calls Northflank from GitHub's runners, not from a cloud session. It opens again when the friction is seen again
 - **Written by:** Manager, from the Solutions Architect's message, Planning of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 16 of 18; the Manager recommends Decline
+- **Seen again:** 2026-12-11, Solutions Architect (reported to the Manager), Spec Drafting of batch v1-video-submissions. The closing reason no longer holds, so the report opens again: see "Seen again on 11 December 2026" below
+
+## Seen again on 11 December 2026
+
+- The Solutions Architect's cloud session could not read `docs.github.com` (proxy 403, the host is not allowed) or OpenRouter's API reference on `openrouter.ai`. That host is reachable only through the proxy that adds the test key, which the brief kept out of Planning.
+- A `web-fetch` agent, which the closing reason relied on, got a DNS failure for both hosts.
+- What worked: the Manager read the pages through the Supadata scrape connector, which fetches from outside the session's network and sends no key.
+- Cost: one round trip to the Manager, and facts in the Draft Spec marked "unconfirmed" until the notes arrived.
+- What would have prevented it: the mechanics file naming a way to read documentation that works in a cloud session (here, the scrape connector), or the environment's allowed hosts including the documentation hosts of the services the project calls.
 
 ## What happened
 
