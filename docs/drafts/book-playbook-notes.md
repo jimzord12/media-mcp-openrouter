@@ -78,6 +78,25 @@ Choose by place:
 - **Every reply to the owner ends with the book's link.** (Owner, 11 Dec 2026.)
 - **Every owner fix becomes a note here,** with the rule behind it. (Owner, 11 Dec 2026.)
 
+## 7a. Learning from mistakes: the review loop (owner, 11 Dec 2026)
+
+Fixing what a reviewer finds is not enough. Ask **why the author made the mistake**, and write the lesson down.
+
+1. **Every reviewer report has a Friction section**, beside the findings: what felt harder than the rest, too long, too dense, out of order ("this chapter could be two").
+2. **The author reflects on each Required finding and each friction note:** why did I write it that way? A guessed reason is fine; say it is a guess.
+3. **The lesson goes into these notes** if it is general (a lesson, not a detail).
+
+Like the factory's own friction findings and Friction Triage, applied to writing.
+
+**Applied to batch 1's review (chapters 3, 4, interfaces):**
+
+| Mistake | Why I made it (my best guess) | Lesson |
+|---|---|---|
+| Chapter 4 used an invented version of the running example (a goal tracker, five Tasks) | I wrote the flows from the design book's general shape and filled the example from memory, without rereading chapter 1's facts | **Keep a one-page fact sheet of the running example, and read it before writing any example** |
+| The context-pack example said "contract and tests"; the source says "the Tester's test names, not their code" | I paraphrased a detail instead of quoting it, and the paraphrase changed the meaning | **Examples that state a rule are copied from the source, not retold** |
+| Two sequence diagrams had more arrows than their numbered lists | I drew the diagram, then wrote the list separately, and later edits touched only one | **Write a diagram and its list in the same pass, and count both** |
+| A machine Step was said to "judge" something only an agent can judge | The source itself was loose; I smoothed it instead of flagging it | **When the source contradicts itself, flag it as a gap; never pick a reading silently** |
+
 ## 8. Working with the owner (a profile, not a preference)
 
 - **The owner says they are not good at putting abstract ideas into words.** Read for the intent, not the letter: work out what they want from the whole message, restate it in a few numbered points, and ask them to confirm before building on it. (Owner, 11 Dec 2026.)
@@ -95,3 +114,9 @@ The owner's idea, to weigh after this book (new design; not for this session):
 - Gains: focused agents with free context per component; cheaper models implement and test from deep specs, stronger models review and decide, the strongest oversees; a project that can pause for months and resume; safer unattended runs.
 - Cost: more time, steps, ceremony and tokens. A deliberate trade for a higher chance of finishing something that works.
 - The consolidation session's view and the open risks are in the session record (11 Dec 2026).
+
+### Agents as readers too (owner, 11 Dec 2026)
+
+- **The teaching book is useful to agents as it is,** because it is easy to route: give the agent a map (every chapter and section title with a one-line description, about 1,000 tokens) and let it open only what it needs. A condensed agent edition is optional.
+  - Size today: chapters 1–4 plus the reference pages are about 21,000 words (roughly 28,000 tokens). The finished teaching book may be about three times that. Too big to read whole every time, and no need to.
+- **Quizzes for agents, and harder ones:** a comprehension gate before an agent builds a component, on both books (the "what it is" book and the "how we build it" book).
