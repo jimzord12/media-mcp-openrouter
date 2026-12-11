@@ -116,7 +116,7 @@ In the Pit Stop:
 - Each open Friction Report's ratings, which reports become Triage Cards, and the outcome it recommends on each.
 - Whether a Friction Report that is no Triage Card is declined or left to wait.
 - What the Repair brief says, and with it the Form Check's pass limit, by the size of the change, as [the Form Check](../phases/delivery.md#form-check) says.
-- Each finding still open when a Form Check, or one part of a large change, reaches the pass limit the Repair brief names, and each finding the Team lead left open as a fix beyond its order, as [the Form Check](../phases/delivery.md#form-check) says, unless it is the owner's, [as in Review](../phases/delivery.md#open-findings-decision).
+- Each finding still open when a Form Check, or one part of a large change, reaches the pass limit the Repair brief names, and each finding the Team lead left open because its fix goes beyond its order, as [the Form Check](../phases/delivery.md#form-check) says, unless it is the owner's, [as in Review](../phases/delivery.md#open-findings-decision).
 - How an order goes on that is not proven when its Behaviour Check reaches [the Behaviour Check Attempt Limit](../phases/delivery.md#tunable-values), as [the Behaviour Check](../phases/delivery.md#behaviour-check) says.
 
 In Release:

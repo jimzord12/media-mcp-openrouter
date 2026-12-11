@@ -187,4 +187,5 @@ A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.m
 - **Drafts.** A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 - **The skill's notice after round six** goes to the Manager.
 - **A finding the skill defers** is written into the evidence under what is still open, with where it goes, or, when the Manager is the author, into its next milestone report.
+- **A finding whose fix goes beyond the order** may be left open and go to the Manager, as [the Form Check](../jz-software-factory/phases/delivery.md#form-check) says, though the skill says to fix every Blocking and Material finding.
 - **When the limit is reached without approval,** the open findings go to the Manager, as the Form Check says.
