@@ -1,10 +1,11 @@
 # A cloud session's network policy blocks northflank.com
 
-- **State:** Open again, on 11 December 2026 (seen again, below). Before that: Closed, declined by the owner (Pit Stop after Milestone 1): a web-fetch agent reads the docs, and the release calls Northflank from GitHub's runners, not from a cloud session. It opens again when the friction is seen again
+- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-73. Before that: Open again, on 11 December 2026 (seen again, below), and before that: Closed, declined by the owner (Pit Stop after Milestone 1): a web-fetch agent reads the docs, and the release calls Northflank from GitHub's runners, not from a cloud session. It opens again when the friction is seen again
 - **Written by:** Manager, from the Solutions Architect's message, Planning of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 16 of 18; the Manager recommends Decline
 - **Seen again:** 2026-12-11, Solutions Architect (reported to the Manager), Spec Drafting of batch v1-video-submissions. The closing reason no longer holds, so the report opens again: see "Seen again on 11 December 2026" below
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 6 of 16; the Manager recommends Fix Now
 
 ## Seen again on 11 December 2026
 

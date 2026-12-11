@@ -1,6 +1,6 @@
 # An Implementer edited source with a Python script instead of the Edit tool
 
-- **State:** Open
+- **State:** Closed, duplicate (Pit Stop after Milestone 1 of v1-video-submissions, 2026-12-11) of `2026-12-11-team-lead-edited-a-record-with-a-python-replace.md`: the same Editing rule broken by a script, with the same hook guard suggested. Its "Seen again" line there carries this report on
 - **Written by:** Team lead, Milestone 3 of batch v1-shared-service (TASK-25), 2026-12-10, from TASK-25.2's Implementer report
 
 ## What happened

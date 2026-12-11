@@ -1,6 +1,6 @@
 # A Tester that checks its blind tests against a stand-in has no set way to do it, and one put a probe file in its worktree
 
-- **State:** Open
+- **State:** Closed, duplicate (Pit Stop after Milestone 1 of v1-video-submissions, 2026-12-11) of `2026-12-11-blind-tests-against-a-stand-in-need-a-copy-of-the-package.md`: the same stand-in copy, and a `pnpm exec` in it that rewrote the worktree's dependency metadata. Its "Seen again" line there carries this report on
 - **Written by:** Team lead, from the Tester's report, Milestone 1 of batch v1-video-submissions (TASK-65.2), 2026-12-11
 - **Seen again:** 2026-12-11, Implementer of TASK-65.2, Code Writing: its first probe command tried to copy a probe file into its worktree, to import the project's packages. Auto mode's safety check refused the command, nothing was written, and it ran its later probes from the scratch folder. Its brief said never to put a probe in the worktree.
 

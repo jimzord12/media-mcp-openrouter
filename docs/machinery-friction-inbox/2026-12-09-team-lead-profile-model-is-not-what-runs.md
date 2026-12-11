@@ -1,6 +1,6 @@
 # The Team lead profile names a model that is not the one Team leads run on
 
-- **State:** Open
+- **State:** Closed, solved (Pit Stop after Milestone 1 of v1-video-submissions, 2026-12-11): on 11 December 2026 the Manager started the Milestone 1 Team lead of batch v1-video-submissions (TASK-65) with `create_session` and the model `fable`, and the session ran, its last served model a Fable model. So a Manager that copies the profile's `fable` no longer starts a session that fails
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-43), 2026-12-09, from a Behaviour Check run's report and the Manager's answer
 - **Ratings (Pit Stop after Milestone 2):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Left to wait (Pit Stop after Milestone 2):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip

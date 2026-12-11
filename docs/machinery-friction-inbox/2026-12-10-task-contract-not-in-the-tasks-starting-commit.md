@@ -1,7 +1,9 @@
 # The approved Task Contract is not in the commit the Engineers' worktrees start from
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-81
 - **Written by:** Team lead, Milestone 3 of batch v1-shared-service (TASK-25), 2026-12-10, from TASK-25.1's Tester report
+- **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 14 of 16; the Manager recommends Fix Now
 
 ## What happened
 
