@@ -4,6 +4,7 @@ title: Each agent profile's editing line allows the checked mechanical move
 status: To Do
 assignee: []
 created_date: '2026-12-11T10:35:34Z'
+updated_date: '2026-12-11T10:36:18Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-63
@@ -18,6 +19,6 @@ Order TASK-49. The line 'Change files with the Edit and Write tools. Never rewri
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of the seven profiles' editing line allows the checked mechanical move as CLAUDE.md says, without restating its steps
-- [ ] #2 node scripts/sync-agents.mjs updates the Codex profiles, and node scripts/sync-agents.mjs --check then says they are up to date
+- [ ] #1 node scripts/sync-agents.mjs updates the Codex profiles, and node scripts/sync-agents.mjs --check then says they are up to date
+- [ ] #2 Each of the seven profiles' editing line allows the checked mechanical move and names where its steps are, CLAUDE.md "Editing", so a Codex agent, which does not load CLAUDE.md, finds them from its synced profile; it does not restate the steps (Manager decision 93)
 <!-- AC:END -->
