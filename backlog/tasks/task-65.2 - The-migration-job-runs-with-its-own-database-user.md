@@ -1,10 +1,10 @@
 ---
 id: TASK-65.2
 title: The migration job runs with its own database user
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T19:52:07Z'
-updated_date: '2026-12-11T19:52:35Z'
+updated_date: '2026-12-11T20:16:24Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -27,3 +27,9 @@ Way Signals: 1 yes: a new environment variable the deployment and Task 3 use, an
 - [ ] #3 M5 (spec 5): the grants run again on a second run and cover a table added since; a failed grant prints only migration grants failed, exits 1, leaves the migrations applied, and the next run applies nothing, grants and exits 0. Proof: integration test with a test-only migration folder and a dropped service role
 - [ ] #4 M6 (spec 5): MIGRATION_DATABASE_URL is validated as DATABASE_URL is, and its value never appears in output. Proof: unit tests in shared/tests/unit: the DATABASE_URL config cases repeated for it; a malformed value gives config_invalid naming the variable, not its value
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 6399859 on task-65-release-path-holds, 2026-12-11T20:16:23Z.
+<!-- SECTION:NOTES:END -->
