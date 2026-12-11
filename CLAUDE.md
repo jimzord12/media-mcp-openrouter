@@ -29,6 +29,7 @@ cp -r .agents/skills/. .claude/skills/
 
 ## Editing
 
-- Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace.
+- Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace or a script that changes text.
+- Moving whole files or line ranges unchanged is the one exception: copy them with the shell (`cp`, or `sed -n '<from>,<to>p'`, `head` or `tail` into the new file), and keep what stays in the source file the same way. Before committing, compare each moved range with its original byte for byte (`diff` or `cmp` against `git show HEAD:<file>`) and run the tests. Write only the lines the move itself must add or change, such as imports, with the Edit and Write tools. Re-typing a large move costs its whole length and risks a split left half done; a byte comparison proves a copy, which re-typing cannot.
 - After changing a linter, formatter, or compiler configuration, including through a tool's own `migrate` command, read the resulting file and confirm the check still fails on a known violation.
 - Commit on your branch as the work proceeds. Never commit or push to `main` directly: changes reach it through pull requests, as [the factory's Release](jz-software-factory/phases/release.md#release) says. Which role writes on a Batch Branch is in the factory's Phase files.
