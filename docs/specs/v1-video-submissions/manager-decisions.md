@@ -15,3 +15,9 @@ This batch runs as the owner's experiment of 11 December 2026: an unattended run
 | 7 | 11 Dec 2026 | Planning, Intent Interview, Q3 | Whether `generate_video` warns that a silent result is not guaranteed when no audio is asked of a model that may add it | Warn; say nothing | Warn | Cheap, and it avoids a surprise; from the TASK-7 review note |
 | 8 | 11 Dec 2026 | Planning, Intent Interview, Q4 | The production default video model, which the experiment lets the Manager pick | Pick one now; leave fixture defaults and choose with DRAFT-8 | Leave it for DRAFT-8 | The live service is fixture-only in this batch, so a default chosen now would go untested in production. Recorded as deferred, not skipped |
 | 9 | 11 Dec 2026 | Planning, Intent Confirmation | The yes on the Statement of Intent as drafted at `229b548`, with Q1 to Q4 as recommended | Yes; correct | Yes, on the owner's behalf (experiment) | Every line comes from the V1 specification, the owner's own earlier answers for DRAFT-7, DRAFT-15's text, or decisions 1 and 5 to 8 |
+
+## The owner's own approval
+
+On 11 December 2026, about 18:55 UTC, the owner wrote in the Manager's session: "I approve the experiment package in HANDOFF-NOTE.md for this batch. You decide on my behalf: the batch pick, the Planning questions, spec and Milestone Map approval, stack choices and the model default, every Pit Stop card, and the deploy's yes. You may merge records-only pull requests into main yourself, with "Create a merge commit". You may use the OpenRouter test key within its $5 limit. The version tag, secrets, and merging the batch branch into main wait for me."
+
+One difference from the Handoff Note: the note let agents merge the Batch Branch into `main` after its deploy passed. The owner keeps that merge. The Manager brings the batch to it and leaves it queued for the owner.
