@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { loadMigrationConfig } from '../config.ts';
 import { AppError } from '../errors.ts';
 import {
@@ -6,6 +7,7 @@ import {
   type DatabaseConnectionConfig,
   migratorConnectionConfig,
 } from './client.ts';
+import { serviceGrantee } from './grants.ts';
 
 export type ConnectionCheckFailure =
   | 'config_invalid'
@@ -17,21 +19,54 @@ export type ConnectionCheckFailure =
   | 'host_not_found'
   | 'connection_refused'
   | 'timeout'
+  | 'migration_rights'
   | 'unexpected_error';
 
-/** Connects as the service does, reads the applied count inside one read-only transaction, and always closes its pool. */
-export async function readAppliedMigrationCount(config: DatabaseConnectionConfig): Promise<number> {
+/** What one connection check read. The count is read only when the rights hold. */
+export type ConnectionCheckReading = { migrationRights: true; applied: number } | { migrationRights: false };
+
+interface RightsRow extends Record<string, unknown> {
+  database_create: boolean;
+  public_create: boolean;
+  service_user_exists: boolean;
+}
+
+/**
+ * Connects with the given config (the migrator's) and, in one read-only transaction, reads the migration rights and,
+ * when they hold, the applied count. Always closes its pool. `serviceUser` is the service's role name, or null when
+ * the service's user is the user this connection logs in as.
+ */
+export async function readConnectionCheck(
+  config: DatabaseConnectionConfig,
+  serviceUser: string | null,
+): Promise<ConnectionCheckReading> {
   const handle = connectDatabase(config);
-  let count: number;
+  let reading: ConnectionCheckReading;
   try {
-    count = await handle.db.transaction((tx) => appliedMigrationCount(tx), { accessMode: 'read only' });
+    reading = await handle.db.transaction(
+      async (tx): Promise<ConnectionCheckReading> => {
+        // The rights come first: without them the count's read can itself be refused. The role name is a bound value.
+        const rights = await tx.execute<RightsRow>(
+          sql`select
+            has_database_privilege(current_user, current_database(), 'CREATE') as database_create,
+            coalesce((select has_schema_privilege(current_user, n.oid, 'CREATE')
+                      from pg_namespace n where n.nspname = 'public'), false) as public_create,
+            exists (select 1 from pg_roles where rolname = coalesce(${serviceUser}::text, current_user)) as service_user_exists`,
+        );
+        const row = rights.rows[0];
+        const holds = row?.database_create === true && row.public_create === true && row.service_user_exists === true;
+        if (!holds) return { migrationRights: false };
+        return { migrationRights: true, applied: await appliedMigrationCount(tx) };
+      },
+      { accessMode: 'read only' },
+    );
   } catch (error) {
     // The first failure is the one to report, not a failure to close after it.
     await handle.close().catch(() => undefined);
     throw error;
   }
   await handle.close();
-  return count;
+  return reading;
 }
 
 const maxChainLinks = 10;
@@ -109,18 +144,28 @@ export interface ConnectionCheckOutput {
   stderr(text: string): void;
 }
 
-/** Reports whether the database can be reached as configured. Writes only the result and the failure's class. */
+/**
+ * Reports whether the migrator can reach the database and migrate as configured. Writes only the result and the
+ * failure's class.
+ */
 export async function runConnectionCheck(
   env: Record<string, string | undefined>,
   output: ConnectionCheckOutput,
 ): Promise<0 | 1> {
-  let count: number;
+  let reading: ConnectionCheckReading;
   try {
-    count = await readAppliedMigrationCount(migratorConnectionConfig(loadMigrationConfig(env)));
+    const config = loadMigrationConfig(env);
+    // Null when the service's user is the user the check logs in as.
+    const serviceUser = serviceGrantee(config);
+    reading = await readConnectionCheck(migratorConnectionConfig(config), serviceUser);
   } catch (error) {
     output.stderr(`connection check failed: ${classifyConnectionError(error)}\n`);
     return 1;
   }
-  output.stdout(`connected\n${count} applied\n`);
+  if (!reading.migrationRights) {
+    output.stderr('connection check failed: migration_rights\n');
+    return 1;
+  }
+  output.stdout(`connected\n${reading.applied} applied\nmigration rights: ok\n`);
   return 0;
 }

@@ -4,14 +4,16 @@ import path from 'node:path';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { readAppliedMigrationCount, runConnectionCheck } from '../../src/db/check.ts';
+import { readConnectionCheck, runConnectionCheck } from '../../src/db/check.ts';
 import { expectedMigrationCount, migrationsFolder } from '../../src/db/client.ts';
+import { catalogSnapshot, collectingOutput } from '../support/catalog.ts';
 import { type Env, type RunResult, runMigrateEntry as run } from '../support/migrate.ts';
-import { statementText } from '../support/query-spy.ts';
+import { normalized, statementText } from '../support/query-spy.ts';
 import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
-// The migration entry point's `--check` mode (TASK-25.4): it connects as the service would, reads how many
-// migrations are applied, and changes nothing. Most cases start the entry point as a child process (a Run).
+// The migration entry point's `--check` mode (TASK-25.4, TASK-65.3): it connects as the migrator would, reads how
+// many migrations are applied and the migration user's rights, and changes nothing. Most cases start the entry
+// point as a child process (a Run).
 
 const adminUrl = process.env.TEST_DATABASE_URL as string;
 
@@ -20,52 +22,6 @@ const refusedUrl = 'postgres://mkuser_7f3a:mkpass_9c1e@127.0.0.1:1/mkdb_4b2d';
 
 /** The success env for a database URL: NODE_ENV=test, so the URL is used as it is. */
 const successEnv = (databaseUrl: string): Env => ({ NODE_ENV: 'test', DATABASE_URL: databaseUrl });
-
-interface CatalogSnapshot {
-  schemas: string[];
-  relations: unknown[];
-  columns: unknown[];
-  migrations: unknown[] | null;
-}
-
-/** What a database holds, read through a connection of its own. */
-async function catalogSnapshot(databaseUrl: string): Promise<CatalogSnapshot> {
-  const client = new pg.Client({ connectionString: databaseUrl });
-  await client.connect();
-  try {
-    const schemas = await client.query<{ name: string }>(
-      `select nspname as name from pg_namespace
-       where nspname not in ('pg_catalog', 'information_schema')
-         and nspname not like 'pg\\_toast%' and nspname not like 'pg\\_temp%'
-       order by 1`,
-    );
-    const names = schemas.rows.map((row) => row.name);
-    const relations = await client.query(
-      `select n.nspname as schema, c.relname as relation, c.relkind as kind
-       from pg_class c join pg_namespace n on n.oid = c.relnamespace
-       where n.nspname = any($1::text[]) order by 1, 2, 3`,
-      [names],
-    );
-    const columns = await client.query(
-      `select table_schema, table_name, column_name, data_type from information_schema.columns
-       where table_schema = any($1::text[]) order by 1, 2, 3, 4`,
-      [names],
-    );
-    const present = await client.query<{ present: boolean }>(
-      `select to_regclass('drizzle.__drizzle_migrations') is not null as present`,
-    );
-    const migrations = present.rows[0]?.present
-      ? (
-          await client.query(
-            'select id, hash, created_at::text as created_at from drizzle.__drizzle_migrations order by id',
-          )
-        ).rows
-      : null;
-    return { schemas: names, relations: relations.rows, columns: columns.rows, migrations };
-  } finally {
-    await client.end();
-  }
-}
 
 /** A scratch database with every migration but the last applied, and how many are applied. */
 async function createPendingDatabase(): Promise<{
@@ -97,26 +53,8 @@ async function createPendingDatabase(): Promise<{
   }
 }
 
-/** Collects what runConnectionCheck writes. */
-function collectingOutput() {
-  const written = { stdout: '', stderr: '' };
-  return {
-    written,
-    output: {
-      stdout: (text: string) => {
-        written.stdout += text;
-      },
-      stderr: (text: string) => {
-        written.stderr += text;
-      },
-    },
-  };
-}
-
-/** Normalizes a statement: lowercased, whitespace collapsed, a trailing `;` removed. */
-function normalized(statement: string): string {
-  return statement.toLowerCase().replace(/\s+/g, ' ').trim().replace(/;$/, '').trim();
-}
+/** A normalized statement with each single-quoted literal replaced by `''` (K2). */
+const stripped = (statement: string) => statement.replace(/'[^']*'/g, "''");
 
 /** Asserts a failed Run: nothing on stdout, exactly `line` on stderr, exit 1, and no marker in either stream. */
 function expectFailedRun(result: RunResult, line: string, markers: readonly string[]): void {
@@ -158,9 +96,9 @@ describe('migrate --check on an empty database', () => {
     }
   });
 
-  it('C2: a Run writes `connected` and `0 applied` to stdout and nothing to stderr', async () => {
+  it('C2, K8: a Run writes `connected`, `0 applied` and `migration rights: ok` to stdout and nothing to stderr', async () => {
     const result = await run(successEnv(url));
-    expect(result).toEqual({ code: 0, stdout: 'connected\n0 applied\n', stderr: '' });
+    expect(result).toEqual({ code: 0, stdout: 'connected\n0 applied\nmigration rights: ok\n', stderr: '' });
   });
 });
 
@@ -177,34 +115,38 @@ describe('migrate --check on a database with a pending migration', () => {
     return pending;
   };
 
-  it('C1(b): exits 0, reports the applied count, and applies nothing', async () => {
+  it('C1(b), K8: exits 0, reports the applied count and the rights, and applies nothing', async () => {
     const { url, applied } = database();
     const before = await catalogSnapshot(url);
     expect(before.migrations).toHaveLength(applied);
     const result = await run(successEnv(url));
     expect(result.code).toBe(0);
-    expect(result.stdout).toBe(`connected\n${applied} applied\n`);
+    expect(result.stdout).toBe(`connected\n${applied} applied\nmigration rights: ok\n`);
     const after = await catalogSnapshot(url);
     expect(after).toEqual(before);
     expect(after.migrations).toHaveLength(applied);
   });
 
-  it('C1(c): reads the count in one read-only transaction on one client, and closes its pool', async () => {
+  it('K2(a), C1(c): reads the rights, then the count, in one read-only transaction on one client, and closes its pool', async () => {
     const { url, applied } = database();
     const query = vi.spyOn(pg.Client.prototype, 'query');
     const end = vi.spyOn(pg.Pool.prototype, 'end');
     try {
-      const count = await readAppliedMigrationCount(testConnectionConfig(url, 1));
-      expect(count).toBe(applied);
+      const reading = await readConnectionCheck(testConnectionConfig(url, 1), null);
+      expect(reading).toEqual({ migrationRights: true, applied });
 
       const clients = query.mock.contexts;
       const statements = query.mock.calls.map((call) => normalized(statementText(call[0])));
       expect(statements.length).toBeGreaterThanOrEqual(3);
       for (const client of clients) expect(client).toBe(clients[0]);
       expect(statements[0]).toMatch(/^(begin|start transaction)\b.*\bread only$/);
+      expect(statements[1]).toContain('has_database_privilege');
+      expect(statements[1]).toContain('has_schema_privilege');
+      expect(statements[1]).toContain('pg_roles');
       expect(['commit', 'rollback']).toContain(statements.at(-1));
+      // The rights read names the privilege `'CREATE'` as a literal, so literals are blanked before the write check.
       for (const statement of statements) {
-        expect(statement).not.toMatch(/\b(create|insert|update|delete|alter|drop|truncate)\b/i);
+        expect(stripped(statement)).not.toMatch(/\b(create|insert|update|delete|alter|drop|truncate)\b/i);
       }
       expect(end).toHaveBeenCalled();
     } finally {
@@ -213,12 +155,12 @@ describe('migrate --check on a database with a pending migration', () => {
     }
   });
 
-  it('C2: runConnectionCheck writes `connected` and the count, nothing to stderr, and resolves 0', async () => {
+  it('C2, K8: runConnectionCheck writes `connected`, the count and the rights, nothing to stderr, and resolves 0', async () => {
     const { url, applied } = database();
     const { written, output } = collectingOutput();
     const code = await runConnectionCheck(successEnv(url), output);
     expect(code).toBe(0);
-    expect(written).toEqual({ stdout: `connected\n${applied} applied\n`, stderr: '' });
+    expect(written).toEqual({ stdout: `connected\n${applied} applied\nmigration rights: ok\n`, stderr: '' });
   });
 });
 
@@ -318,14 +260,14 @@ describe('migrate --check uses the service pool options', () => {
     );
   });
 
-  it('C4(b): in production with DATABASE_ALLOW_PLAINTEXT=true it connects in plaintext', async () => {
+  it('C4(b), K8: in production with DATABASE_ALLOW_PLAINTEXT=true it connects in plaintext', async () => {
     const result = await run({
       NODE_ENV: 'production',
       DATABASE_URL: withSslmodeDisable(),
       DATABASE_ALLOW_PLAINTEXT: 'true',
     });
     expect(result.code).toBe(0);
-    expect(result.stdout).toBe('connected\n0 applied\n');
+    expect(result.stdout).toBe('connected\n0 applied\nmigration rights: ok\n');
   });
 });
 

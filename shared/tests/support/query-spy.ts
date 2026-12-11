@@ -7,4 +7,9 @@ function statementText(firstArgument: unknown): string {
   return typeof text === 'string' ? text : '';
 }
 
-export { statementText };
+/** Normalizes a statement: lowercased, whitespace collapsed, a trailing `;` removed. */
+function normalized(statement: string): string {
+  return statement.toLowerCase().replace(/\s+/g, ' ').trim().replace(/;$/, '').trim();
+}
+
+export { normalized, statementText };

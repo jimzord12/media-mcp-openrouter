@@ -400,7 +400,11 @@ describe('G7: --check connects as the migrator', () => {
     const database = setup();
     const before = await aclSnapshot(database);
     const result = await run(migratorEnv(database), ['--check']);
-    expect(result).toEqual({ code: 0, stdout: `connected\n${await expectedMigrationCount()} applied\n`, stderr: '' });
+    expect(result).toEqual({
+      code: 0,
+      stdout: `connected\n${await expectedMigrationCount()} applied\nmigration rights: ok\n`,
+      stderr: '',
+    });
     expectNoneOf(result, secretsOf(database));
     expect(await aclSnapshot(database)).toEqual(before);
   });

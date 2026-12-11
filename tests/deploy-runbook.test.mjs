@@ -202,26 +202,62 @@ function connectionClasses() {
   return [...union[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
 }
 
+const CONNECTION_HEADING = '### Connection check';
+// TASK-65.3 K11 (a): who runs the check, with what, and what is recorded.
+const CONNECTION_PHRASES = [
+  '**Who:** the Release Engineer',
+  'per-run override that changes no setting of the job',
+  "the Release Candidate's verified `build-<SHA>` digest",
+  'after the owner has linked `MIGRATION_DATABASE_URL`',
+  'never the token',
+];
+const MIGRATION_RIGHTS_CELL =
+  "`MIGRATION_DATABASE_URL` is missing on the job, or is not the admin string, or `DATABASE_URL`'s user does not exist";
+
 function checkConnection(text) {
   const problems = [];
-  const lines = section(text, '### Connection check');
+  const lines = section(text, CONNECTION_HEADING);
   const body = lines.join('\n');
   if (!lines.some((line) => line.trim() === CHECK_COMMAND)) problems.push('the command is not on a line of its own');
   if (!body.includes('`media-mcp-migrate`')) problems.push('the job is not named');
   if (!body.includes('`SUCCESS`')) problems.push('SUCCESS is not named');
-  if (!/```text\nconnected\n0 applied\n```/.test(body)) problems.push('the two expected lines are not a block of their own');
+  if (!/```text\nconnected\n0 applied\nmigration rights: ok\n```/.test(body)) {
+    problems.push('the three expected lines are not a block of their own');
+  }
   if (!body.includes('`connection check failed: <class>`')) problems.push('the failure line is not named');
-  const rows = new Set(tableRows(lines).map((row) => codeName(row[0])));
+  const flat = sectionText(text, CONNECTION_HEADING);
+  for (const phrase of CONNECTION_PHRASES) {
+    if (!flat.includes(phrase)) problems.push(`missing from ${CONNECTION_HEADING}: ${phrase}`);
+  }
+  if (flat.includes('**Who:** the owner')) problems.push(`${CONNECTION_HEADING} still says **Who:** the owner`);
+  const table = tableRows(lines);
+  const rows = new Set(table.map((row) => codeName(row[0])));
   for (const name of connectionClasses()) {
     if (!rows.has(name)) problems.push(`failure class missing: ${name}`);
+  }
+  const cell = (name) => table.find((row) => codeName(row[0]) === name)?.[1] ?? '';
+  if (cell('migration_rights') !== MIGRATION_RIGHTS_CELL) problems.push('the migration_rights row does not say what it means');
+  for (const [name, phrases] of [
+    ['config_invalid', ['`DATABASE_URL`', '`MIGRATION_DATABASE_URL`', 'cannot be read with certainty']],
+    ['authentication_failed', ['`DATABASE_URL`', '`MIGRATION_DATABASE_URL`']],
+  ]) {
+    for (const phrase of phrases) {
+      if (!cell(name).includes(phrase)) problems.push(`the ${name} row does not name ${phrase}`);
+    }
   }
   return problems;
 }
 
 // --- The order of the steps, the smoke user and the image ---
 
+// The v1-shared-service spec's runbook rows, with the one delta of v1-video-submissions spec 4.5 (TASK-65.3 K11 (b)):
+// the Release Engineer runs the connection check.
+const isConnectionCheckRow = (row) => (row[2] ?? '').startsWith('**Connection check');
+
 function specSteps() {
-  return tableRows(section(SPEC, '#### The setup runbook, `docs/DEPLOY.md`')).map((row) => [row[0], row[1]]);
+  const rows = tableRows(section(SPEC, '#### The setup runbook, `docs/DEPLOY.md`'));
+  assert.equal(rows.filter(isConnectionCheckRow).length, 1, "the spec's table has one connection check row");
+  return rows.map((row) => [row[0], isConnectionCheckRow(row) ? 'Release Engineer' : row[1]]);
 }
 
 function checkSteps(text) {
@@ -308,6 +344,26 @@ function checkRetention(text) {
   return problems;
 }
 
+// --- The migration user's connection string, on the job alone (TASK-65.3 K11 (c)) ---
+
+const DATABASE_HEADING = '### Database and secrets, on both the service and the job';
+const MIGRATION_ADMIN_PHRASES = [
+  'create a new secret group, `media-mcp-migrate-admin`',
+  'Tick only the connection string whose name ends in `_ADMIN`',
+  'give it the alias `MIGRATION_DATABASE_URL`',
+  'apply the group to the job `media-mcp-migrate` only',
+  'Never to the service `media-mcp`',
+  'the four facts that must hold are: a separate group, only the `_ADMIN` connection string, the alias `MIGRATION_DATABASE_URL`, the job alone',
+  "no value, no name of the string's user",
+];
+
+function checkMigrationAdmin(text) {
+  const flat = sectionText(text, DATABASE_HEADING);
+  return MIGRATION_ADMIN_PHRASES.filter((phrase) => !flat.includes(phrase)).map(
+    (phrase) => `missing from ${DATABASE_HEADING}: ${phrase}`,
+  );
+}
+
 // --- The runbook as it is ---
 
 test('C2: every secret and variable release.yml reads is in the runbook, and every one the runbook gives is in release.yml', () => {
@@ -350,6 +406,10 @@ test('C4: the runbook holds no identifier, address, digest or secret', () => {
 
 test("Q7, Q8 (TASK-65.1): a build image is kept 30 days, and the Release Candidate's image is checked against the other Batch Branches' prune", () => {
   assert.deepEqual(checkRetention(RUNBOOK), []);
+});
+
+test('M7 (TASK-65.3): the owner links the admin string to the job alone, in a group of its own', () => {
+  assert.deepEqual(checkMigrationAdmin(RUNBOOK), []);
 });
 
 // --- Each check fails on a broken copy ---
@@ -397,6 +457,73 @@ test('a broken copy: another command, other lines, a missing failure class', () 
   assert.ok(checkConnection(broken(`\n${CHECK_COMMAND}\n`, '\nnode dist/db/migrate.js\n')).includes('the command is not on a line of its own'));
   assert.ok(checkConnection(broken('connected\n0 applied', 'connected\n0 migrations applied')).length > 0);
   assert.ok(checkConnection(broken('| `host_not_found` |', '| host not found |')).includes('failure class missing: host_not_found'));
+});
+
+// The runbook with the classes table's row for `name` replaced by `line`, which must differ from the runbook's own.
+const withClassRow = (name, line) => {
+  const lines = RUNBOOK.split('\n');
+  const start = lines.findIndex((text) => text.trim() === CONNECTION_HEADING);
+  const index = lines.findIndex((text, at) => start >= 0 && at > start && text.startsWith(`| \`${name}\` |`));
+  assert.ok(index >= 0, `the runbook has a ${name} row under ${CONNECTION_HEADING}`);
+  assert.notEqual(lines[index], line, `the runbook's ${name} row is not the broken one`);
+  lines[index] = line;
+  return lines.join('\n');
+};
+
+test('a broken copy (TASK-65.3 K11): two lines, the owner, a manual run, an un-coded or old class row', () => {
+  assert.ok(
+    checkConnection(broken('0 applied\nmigration rights: ok\n', '0 applied\n')).includes('the three expected lines are not a block of their own'),
+    'the third line removed',
+  );
+  assert.ok(
+    checkConnection(broken('**Who:** the Release Engineer', '**Who:** the owner')).some((p) => p.includes('**Who:**')),
+    'Who: the owner',
+  );
+  assert.ok(
+    checkConnection(broken('per-run override', 'manual run')).some((p) => p.includes('per-run override')),
+    'a manual run',
+  );
+  assert.ok(
+    checkConnection(broken('| `migration_rights` |', '| migration rights |')).includes('failure class missing: migration_rights'),
+    'the migration_rights row un-coded',
+  );
+  const oldConfigRow =
+    '| `config_invalid` | `DATABASE_URL` is missing on the job or not a valid connection string, or `DATABASE_CA_CERT` is not PEM |';
+  assert.ok(
+    checkConnection(withClassRow('config_invalid', oldConfigRow)).some((p) => p.includes('config_invalid') && p.includes('MIGRATION_DATABASE_URL')),
+    "today's config_invalid row",
+  );
+  const oldAuthenticationRow =
+    "| `authentication_failed` | The user or the password in `DATABASE_URL` was refused: link the addon's string again |";
+  assert.ok(
+    checkConnection(withClassRow('authentication_failed', oldAuthenticationRow)).some(
+      (p) => p.includes('authentication_failed') && p.includes('MIGRATION_DATABASE_URL'),
+    ),
+    "today's authentication_failed row",
+  );
+});
+
+test('a broken copy (TASK-65.3 K11): the connection check with the owner as who', () => {
+  assert.ok(
+    checkSteps(broken('| Release Engineer | [Connection check](#connection-check) |', '| The owner | [Connection check](#connection-check) |')).length > 0,
+  );
+});
+
+test('a broken copy (TASK-65.3 K11): a reused group, another string, another alias, the service as well', () => {
+  const missing = (copy, phrase) => checkMigrationAdmin(copy).some((p) => p.includes(phrase));
+  assert.ok(missing(brokenLoose('create a new secret group', 'reuse the secret group'), 'create a new secret group'), 'a reused group');
+  assert.ok(missing(brokenLoose('ends in `_ADMIN`', 'ends in `_URI`'), 'ends in `_ADMIN`'), 'the _URI string');
+  assert.ok(
+    missing(brokenLoose('the alias `MIGRATION_DATABASE_URL`', 'the alias `DATABASE_URL`'), 'give it the alias `MIGRATION_DATABASE_URL`'),
+    'another alias',
+  );
+  assert.ok(
+    missing(
+      brokenLoose('to the job `media-mcp-migrate` only', 'to the job `media-mcp-migrate` and the service `media-mcp`'),
+      'apply the group to the job `media-mcp-migrate` only',
+    ),
+    'the service as well',
+  );
 });
 
 test('a broken copy: two steps swapped, or a step with another who', () => {
