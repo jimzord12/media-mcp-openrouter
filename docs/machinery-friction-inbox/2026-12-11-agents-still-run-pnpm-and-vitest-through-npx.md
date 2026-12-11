@@ -1,6 +1,6 @@
 # Agents still run pnpm and Vitest through an unpinned `npx`
 
-- **State:** Watching: Repair Milestone 1 of the third Pit Stop (TASK-61, PR #93) put pnpm 12.25.1 on a cloud session's PATH through the setup script, had every brief give its checks as exact commands, and had the Team lead write a Friction Report for each break of a Machinery rule it finds; Proven by Observation. The pnpm half was observed in two fresh sessions (Manager decision 89); the briefs and the agents' commands of the next Milestone settle the rest at the next Pit Stop
+- **State:** Closed, fixed (Pit Stop after Milestone 1 of v1-video-submissions, 2026-12-11) by Repair Milestone 1 of the third Pit Stop (TASK-61, PR #93): Proven by Observation. The pnpm half was observed in two fresh sessions (Manager decision 89), and Milestone 1 of batch v1-video-submissions (TASK-65), with 19 agents, wrote no report of an unpinned `npx` run
 - **Triage Card (Pit Stop after Milestone 3):** card 1 of 5; the Manager recommends Fix Now
 - **Written by:** Manager, Pit Stop after Milestone 3 of batch v1-shared-service, 2026-12-11, from TASK-25's backlog notes and the Team lead session's transcript, read at Inbox Reading
 - **Ratings (Pit Stop after Milestone 3):** Impact Critical, Complexity Small, Risk Medium. Skips: 0

@@ -1,6 +1,6 @@
 # A Batch Branch was merged into main while Planning ran
 
-- **State:** Watching: Repair Milestone 2 of the second Pit Stop (TASK-51, PR #87) added the guard and its workflow, and Repair Milestone 4 (TASK-53, PR #89) its lines in the conventions. The owner's ruleset that makes the check binding is Proven by Observation: it is created once a pull request into `main` after the Release shows the check on its head commit (Manager decision 65), and that pull request settles it
+- **State:** Closed, fixed (Pit Stop after Milestone 1 of v1-video-submissions, 2026-12-11) by Repair Milestone 2 of the second Pit Stop (TASK-51, PR #87: the guard and its workflow) and Repair Milestone 4 (TASK-53, PR #89: its lines in the conventions): Proven by Observation. No report shows the friction again, and four records pull requests into `main` (#105, #106, #108, #109) were merged on 11 December 2026 with the guard in place and no Batch Branch merged into `main`
 - **Written by:** Manager, Planning of batch v1-shared-service, 2026-12-07
 - **Ratings (Pit Stop after Milestone 1):** Impact Critical, Complexity Small, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1):** card 2 of 18; the Manager recommends Schedule
