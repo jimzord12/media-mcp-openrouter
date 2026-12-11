@@ -4,7 +4,7 @@
 
 **Approval:** not yet given. The approver is the owner, since the batch holds a Feature Request (DRAFT-7) ([Milestone Map Approval](../../../jz-software-factory/phases/decomposition.md#milestone-map-approval)); under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)).
 
-**Milestone Map Approval Rounds:** Round 1 on db222f2: APPROVE; Required 0, Optional 6, Nit 1 ([milestone-map-review-round-1.md](milestone-map-review-round-1.md)), applied at <commit> and read by the Manager ([decision 19](manager-decisions.md)).
+**Milestone Map Approval Rounds:** Round 1 on db222f2: APPROVE; Required 0, Optional 6, Nit 1 ([milestone-map-review-round-1.md](milestone-map-review-round-1.md)), applied at fee9536 and read by the Manager ([decision 19](manager-decisions.md)).
 
 ## 1. Dependency Map
 
