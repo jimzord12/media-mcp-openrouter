@@ -1,9 +1,10 @@
 ---
 id: TASK-61.1
 title: A cloud session starts with pnpm at its pinned version and commits as Claude
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T09:39:37Z'
+updated_date: '2026-12-11T10:05:12Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-61

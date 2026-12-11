@@ -3,10 +3,10 @@ id: TASK-60
 title: >-
   Machinery Improvement Order: Name the identity a cloud session commits as:
   Claude, noreply@anthropic.com
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11T09:35:08Z'
-updated_date: '2026-12-11T09:38:50Z'
+updated_date: '2026-12-11T10:05:13Z'
 labels:
   - machinery-improvement-order
 dependencies: []

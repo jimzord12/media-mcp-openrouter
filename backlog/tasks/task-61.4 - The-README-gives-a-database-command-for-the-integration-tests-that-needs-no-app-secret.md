@@ -3,9 +3,10 @@ id: TASK-61.4
 title: >-
   The README gives a database command for the integration tests that needs no
   app secret
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T09:39:38Z'
+updated_date: '2026-12-11T10:05:13Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-61

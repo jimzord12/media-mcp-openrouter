@@ -1,9 +1,10 @@
 ---
 id: TASK-61.3
 title: A Team lead writes a Friction Report when an agent breaks a rule
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T09:39:38Z'
+updated_date: '2026-12-11T10:05:12Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-61
