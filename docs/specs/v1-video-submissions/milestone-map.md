@@ -1,8 +1,8 @@
 # Milestone Map: Release Batch v1-video-submissions
 
-**Status:** Draft Milestone Map, written by the Solutions Architect on 11 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the Manager on the owner's behalf (experiment) on 11 December 2026, [decision 18](manager-decisions.md), for the spec at commit `6d6e143`; recorded at `f332633`).
+**Status:** Milestone Map, approved. It was the Draft Milestone Map, written by the Solutions Architect on 11 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the Manager on the owner's behalf (experiment) on 11 December 2026, [decision 18](manager-decisions.md), for the spec at commit `6d6e143`; recorded at `f332633`).
 
-**Approval:** not yet given. The approver is the owner, since the batch holds a Feature Request (DRAFT-7) ([Milestone Map Approval](../../../jz-software-factory/phases/decomposition.md#milestone-map-approval)); under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)).
+**Approval:** yes, given by the Manager on the owner's behalf (experiment) on 11 December 2026, for the map at commit `fee9536`, after it read the Round 1 diff (`db222f2..fee9536`) and found that it holds ([decision 19](manager-decisions.md)). The approver is the owner, since the batch holds a Feature Request (DRAFT-7) ([Milestone Map Approval](../../../jz-software-factory/phases/decomposition.md#milestone-map-approval)); under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)). Recorded by the Solutions Architect, to which the yes was given.
 
 **Milestone Map Approval Rounds:** Round 1 on db222f2: APPROVE; Required 0, Optional 6, Nit 1 ([milestone-map-review-round-1.md](milestone-map-review-round-1.md)), applied at fee9536 and read by the Manager ([decision 19](manager-decisions.md)).
 
@@ -35,7 +35,7 @@ From the Spec and Code Survey: for each section of [the spec](spec.md), the code
 
 ## 2. Milestones
 
-Three Milestones. DRAFT-15 and DRAFT-16 (Size Scores 1 and 2) are one Milestone; DRAFT-7 (Size Score 4) is two, as section 9 of the spec expects.
+Three Milestones, recorded in the backlog in this order as TASK-65 (Milestone 1), TASK-66 (Milestone 2) and TASK-67 (Milestone 3). DRAFT-15 and DRAFT-16 (Size Scores 1 and 2) are one Milestone; DRAFT-7 (Size Score 4) is two, as section 9 of the spec expects.
 
 | # | Milestone | Work Request | Spec sections | Criteria | Proof idea | Risks it carries | Depends on |
 |---|---|---|---|---|---|---|---|
