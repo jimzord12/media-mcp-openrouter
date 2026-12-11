@@ -3,9 +3,10 @@ id: TASK-62.2
 title: >-
   A Form Check fix that adds a new rule is weighed against the order before it
   is made
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T10:05:56Z'
+updated_date: '2026-12-11T10:32:52Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-62

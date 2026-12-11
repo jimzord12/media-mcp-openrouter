@@ -1,9 +1,10 @@
 ---
 id: TASK-62.1
 title: A Behaviour Check side holds the installed skills its instructions name
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T10:05:56Z'
+updated_date: '2026-12-11T10:32:52Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-62

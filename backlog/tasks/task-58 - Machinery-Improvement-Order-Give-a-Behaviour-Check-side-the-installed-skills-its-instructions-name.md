@@ -3,10 +3,10 @@ id: TASK-58
 title: >-
   Machinery Improvement Order: Give a Behaviour Check side the installed skills
   its instructions name
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11T09:35:08Z'
-updated_date: '2026-12-11T10:05:55Z'
+updated_date: '2026-12-11T10:32:51Z'
 labels:
   - machinery-improvement-order
 dependencies: []

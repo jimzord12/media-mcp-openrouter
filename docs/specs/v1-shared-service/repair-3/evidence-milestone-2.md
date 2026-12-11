@@ -56,9 +56,9 @@ No Task Way is picked in Repair, and there are no Referee Rounds. Tasks 62.1 and
 - R1-7 (a Note: `codex.md` has no side-making row) was left: it is outside the order and older than this change.
 - R3-1 and R3-2 were left, with reasons in the pass 3 report.
 
-## Still open
+## Settled after Examine
 
-- **R3-1 (Minor), for the Manager.** `delivery.md` points a finding left open mid-check to Open Findings Decision, which ends "No further Reviewer is started". For a fix the Manager orders mid-check, that could be read as checked in Examine rather than in the next Form Check pass. The Reviewer judged it unlikely to mislead, since the Form Check's own text makes the next pass the reading. Changing it now would send the change through both checks again.
+- **R3-1 (Minor): left open, no order (Manager decision 92).** The new Form Check bullet already makes the next pass the reading. `delivery.md` points a finding left open mid-check to Open Findings Decision, which ends "No further Reviewer is started". For a fix the Manager orders mid-check, that could be read as checked in Examine rather than in the next Form Check pass. The Reviewer judged it unlikely to mislead, since the Form Check's own text makes the next pass the reading. Changing it now would send the change through both checks again.
 
 ## Cost lines
 
