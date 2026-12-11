@@ -5,7 +5,7 @@
 import sys
 tool, out = sys.argv[1], sys.argv[2]
 folder = (sys.argv[3].rstrip('/') + '/') if len(sys.argv) > 3 else ''
-page = """<title>Factory Book pilot</title>
+page = """<title>Factory Book</title>
 <style>
 :root{--bg:#f7f7f5;--card:#ffffff;--fg:#1d1d1b;--muted:#5d5d58;--line:#dcdcd6;--accent:#2f5fd0;--accent-fg:#ffffff;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171c;--card:#1e2128;--fg:#e8e8e3;--muted:#a3a39b;--line:#33363f;--accent:#7ea2ff;--accent-fg:#0d1020;color-scheme:dark}}
@@ -24,24 +24,25 @@ a.link{color:var(--accent)}
 .small{color:var(--muted);font-size:14px}
 </style>
 <main>
-<p class="kicker">The JZ Factory Book · teaching edition · pilot · TOOLNAME</p>
+<p class="kicker">The JZ Factory Book · teaching edition · TOOLNAME</p>
 <h1>Learn the factory, one chapter at a time</h1>
-<p>This is the pilot: two chapters, "The concepts" and "The components", in the full teaching format.</p>
-<p>It also has three sample component cards, the reference format for looking things up later.</p>
+<p>Four chapters so far: "The concepts", "The components", "How the components talk" and "The key flows".</p>
+<p>Plus the reference part: the interface catalogue and three sample component cards.</p>
 <a class="go" href="FOLDER01-concepts/01-intro.html">Start: 1. The concepts →</a>
-<p class="small">Or jump to <a class="link" href="FOLDER02-components/01-intro.html">2. The components</a>.</p>
+<p class="small">Or jump to <a class="link" href="FOLDER03-talk/01-intro.html">3. How the components talk</a> or <a class="link" href="FOLDER04-flows/01-intro.html">4. The key flows</a>.</p>
 <div class="card">
 <h2>How to read it</h2>
 <ol>
-<li>Read chapter 1, then chapter 2, slowly, one page per section. Tap a diagram to open it full screen.</li>
+<li>Read the chapters in order, slowly, one page per section. Tap a diagram to open it full screen.</li>
 <li>Take the quiz at the end of each chapter.</li>
-<li>Open one or two component cards.</li>
+<li>Look things up in the interface catalogue and the component cards.</li>
 <li>Tell the consolidation session what works and what doesn't.</li>
 </ol>
 </div>
 <div class="card">
-<h2>Component cards (samples)</h2>
+<h2>Reference</h2>
 <ol>
+<li><a class="link" href="FOLDERinterfaces/01-jzf.html">Interface catalogue</a></li>
 <li><a class="link" href="FOLDERcatalogue/factory-hq.html">Factory HQ</a></li>
 <li><a class="link" href="FOLDERcatalogue/git-keeper.html">Git keeper</a></li>
 <li><a class="link" href="FOLDERcatalogue/mailbox.html">The mailbox</a></li>

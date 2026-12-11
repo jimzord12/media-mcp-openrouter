@@ -1,0 +1,34 @@
+# 4.5 A Milestone, from start to merge
+
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
+**The problem.** A Milestone runs for hours, with a dozen agents one after another. Someone must start it, someone must check each stage, and the result must reach the batch's branch only when proven.
+
+**Example.** Finish Line's M2, "goals: create, list, finish", five Tasks.
+
+![A Milestone, start to merge](diagrams/f4-milestone.svg)
+
+1. **The Manager asks:** `hq start milestone M2`.
+2. **HQ checks its guards** (Setup Verify has passed; at most one Milestone runs at a time), runs the **Start Check** (a machine Step: inputs present, branch clean), and creates M2's work container from the pinned image.
+3. **HQ starts the Team lead** in it.
+4. **Plan Stage.** The Team lead runs Milestone Study and Task Cutting, and finishes each.
+5. **Task Examination.** The Manager, prompted through its `hq wait --for`, checks the cut and finishes with `approve`.
+6. **Build Stage.** Every Task runs the story of 4.4, one Task after another, in one worktree on branch `m/2`.
+7. **Harden and Review.** The Edge-case Tester searches for untested behaviour and writes the Proof Walk; fresh Reviewers review in Rounds until a Round has no Required finding.
+8. **Full Verification.** HQ asks CI for a run on the final commit (`hq ci run`)…
+9. …and CI answers `green`. A CI result is *observed*, not claimed: agents cannot change the workflows.
+10. **Evidence and Pull Request.** The Team lead opens the pull request from `m/2` into `batch/<name>` (`hq pr open`).
+11. **The Examination.** The Manager reads the diff and the CI result for the same commit, and finishes with `approve`.
+12. **Merge and Cleanup.** The Team lead runs `hq pr merge`.
+13. **HQ merges** on GitHub and deletes `m/2`.
+14. **HQ removes the worktree,** and the Git keeper commits the Milestone's **Records** onto `batch/<name>`.
+
+**Then.** M2's container is no longer needed, and the Manager can start M3.
+
+> [!TIP]
+> **Every check that gates a merge runs on CI.** An agent with a shell could fake an `hq` call. It cannot fake a CI result from a workflow it cannot change.
+
+> [!WARNING]
+> **A red Full Verification** creates a Review Fixes Step, with CI's failures as its findings. Then Full Verification runs again, within the Rigor Round limit.
+
+**Cost.** About 13 Steps per Milestone (2 more per extra Review Round), plus about 5 per Task.

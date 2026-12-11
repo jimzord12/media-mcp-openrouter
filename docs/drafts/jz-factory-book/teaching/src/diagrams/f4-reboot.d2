@@ -1,0 +1,17 @@
+shape: sequence-diagram
+hq: "Factory HQ" { class: trusted }
+d: "Docker" { class: node }
+gh: "GitHub\n(mirror)" { class: external }
+tl: "Team lead" { class: untrusted }
+im: "Implementer" { class: untrusted }
+hq -> gh: "rebuild the work\nrecords from Git"
+hq -> d: "what is running?\n(reconcile)"
+hq -> hq: "running, no finish:\nready again, attempt 2"
+hq -> d: "recreate the control\nand M2 containers"
+hq -> tl: "prompt: run\nhq status --mine"
+tl -> hq: "hq status --mine"
+hq -> tl: "resume pack:\nCode Writing is ready"
+tl -> hq: "hq start engineer\nimplementer --task 4"
+hq -> im: "start a pane"
+im -> hq: "hq step start\n(attempt 2)"
+hq -> im: "worktree reset to\nthe Step's base commit"

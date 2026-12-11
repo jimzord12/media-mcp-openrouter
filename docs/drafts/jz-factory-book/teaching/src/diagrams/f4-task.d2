@@ -1,0 +1,21 @@
+shape: sequence-diagram
+tl: "Team lead" { class: untrusted }
+hq: "Factory HQ" { class: trusted }
+im: "Implementer" { class: untrusted }
+te: "Tester" { class: untrusted }
+re: "Referee" { class: untrusted }
+tl -> im: "start (via hq):\nContract Writing"
+im -> hq: "finish: contract"
+tl -> hq: "Contract Examination:\nfinish approve"
+tl -> te: "start (via hq):\nBlind Test Writing"
+te -> hq: "finish: tests,\nall failing"
+tl -> im: "Code Writing"
+im -> hq: "finish: code"
+tl -> re: "start (via hq):\nRefereeing, Round 1"
+re -> hq: "finish red-implementer"
+hq -> tl: "step.ready:\nRefereeing Fixes"
+tl -> im: "fix the code"
+im -> hq: "finish: fix"
+tl -> re: "Refereeing, Round 2"
+re -> hq: "finish green"
+hq -> tl: "Task done;\nnext Task ready"

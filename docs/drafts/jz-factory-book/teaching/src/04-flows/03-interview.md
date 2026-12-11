@@ -1,0 +1,34 @@
+# 4.3 The interview, up to Brief Approval
+
+> 🏭 **Factory Floor**: how the factory builds and maintains projects.
+
+**The problem.** The owner's idea lives in the owner's head. A long conversation must turn it into a brief an agent can build from. It must survive a crash, and the owner leaving halfway.
+
+**Example.** Finish Line's first sitting. The topics include sign-in, the goal list and the "finish" button.
+
+![The interview, up to Brief Approval](diagrams/f4-interview.svg)
+
+1. **One topic per Round.** The Interviewer asks questions, researching on the web as it goes. It also proposes features the idea needs ("what else must be true?").
+2. **The owner answers,** and accepts or rejects proposed features in groups.
+3. **Each Round ends with a finish.** The Interviewer runs `hq step finish`; the Round's notes are committed and pushed. A crash loses one topic, no more.
+4. **Readiness Check** (a machine Step). HQ checks that every item of the Spec Readiness checklist has an answer, including "every accepted feature fits a provider slot the golden path supports".
+5. **Product Brief Writing.** The Interviewer writes the brief, finishes, and asks HQ for a Reviewer (`hq start reviewer`).
+6. **HQ starts a fresh Reviewer** in a new pane. Meanwhile the Interviewer drafts the Owner Setup List, so no time is lost.
+7. **The Reviewer finishes** with `clean` or `findings`.
+8. **Brief Fixes,** then the Interviewer runs `hq step wait owner`: Brief Approval is the owner's.
+9. **The owner approves:** `jzf brief approve` in the sitting, or **Approve brief** in Needs you.
+10. **HQ records the approval** and starts the **Architect** and the first **Manager**, as one transition.
+11. **The Owner Setup List.** The Interviewer finishes it from the approved brief and stops there.
+
+**What happens next, in parallel:**
+
+- **Planning starts at once.** The Architect writes the spec while the owner works through the setup list.
+- **Delivery waits** for Setup Verify. The owner taps **Done, verify** (or runs `jzf setup verify`); a pass records `setup.verified`. Only then may the Manager start a Milestone.
+
+> [!TIP]
+> **An Interview Round is one running Step for the whole conversation.** The owner types straight into the pane, so answers never pass through HQ.
+>
+> When the owner detaches, or is quiet for 15 minutes, the Interviewer runs `hq step wait owner`. HQ sends a "the Interviewer is waiting" Pushover. The owner's next attach wakes it.
+
+> [!WARNING]
+> **A feature the golden path cannot serve** (email, payments, file storage) goes into the brief's **Out** section as "needs provider slot X". The owner sees it at Brief Approval, not as a Blocker weeks later.

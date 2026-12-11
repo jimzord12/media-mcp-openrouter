@@ -16,17 +16,19 @@ export default defineConfig({
   build: { format: 'file', assets: 'assets' },
   integrations: [
     starlight({
-      title: 'The JZ Factory Book (pilot)',
+      title: 'The JZ Factory Book',
       pagefind: false,
       head: [
         { tag: 'script', attrs: { src: base + JS, defer: true } },
         { tag: 'link', attrs: { rel: 'stylesheet', href: base + CSS } },
       ],
       sidebar: [
-        { label: 'About this pilot', slug: 'index' },
+        { label: 'About this book', slug: 'index' },
         { label: '1. The concepts', items: [{ autogenerate: { directory: '01-concepts' } }] },
         { label: '2. The components', items: [{ autogenerate: { directory: '02-components' } }] },
         { label: '3. How the components talk', items: [{ autogenerate: { directory: '03-talk' } }] },
+        { label: '4. The key flows', items: [{ autogenerate: { directory: '04-flows' } }] },
+        { label: 'Interface catalogue', items: [{ autogenerate: { directory: 'interfaces' } }] },
         { label: 'Component catalogue (sample cards)', items: [{ autogenerate: { directory: 'catalogue' } }] },
       ],
     }),
