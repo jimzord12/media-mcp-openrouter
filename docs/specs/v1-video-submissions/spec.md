@@ -240,11 +240,11 @@ Each says how it is tested. No test or release makes a paid call (D13): every te
 ## 6. Delivery steps this spec names
 
 - **The one real submission** ([decision 11](manager-decisions.md)). In the Task that builds the real `submitVideo`, before that Task's Contract is fixed, and only in a local run on the owner's test key: read OpenRouter's create-video documentation (section 7, U1 to U4); read `GET /api/v1/key` for the allowance; make one submission with `tbc/mischief-1` (or the cheapest model the catalog then lists), 3 seconds, the lowest resolution it offers, no images, no audio; read `GET /api/v1/key` again. The video is never retrieved. The model, settings and cost go in the task notes; if the answer differs from what the fakes and the mocked `fetch` assume, also in a dated section of `docs/MODELS.md`, and the Contract follows the real answer.
-- **GHCR's terms** (U5, U6). In the Task that changes the prune, before its Contract is fixed: read GitHub's documentation on the storage cost of a public package and on a package version's `created_at`. If either contradicts section 7, the Task stops and tells the Team lead, which sends it up.
+- **A package version's `created_at`** (U6). In the Task that changes the prune, before its Contract is fixed: read GitHub's REST documentation for package versions. If it contradicts section 7, the Task stops and tells the Team lead, which sends it up. The storage cost needs no step: a public package's storage is free (assumption 13, confirmed from GitHub's documentation by the Manager).
 
 ## 7. Facts not yet confirmed
 
-Spec Drafting could not read OpenRouter's or GitHub's documentation from the cloud session: the network policy refuses `docs.github.com`, and `openrouter.ai` is reached only with the test key, which Planning does not use. Each fact below is what the repository already recorded, and section 6 confirms it.
+Spec Drafting could not read OpenRouter's or GitHub's documentation from the cloud session: the network policy refuses `docs.github.com`, and `openrouter.ai` is reached only with the test key, which Planning does not use. The Manager confirmed GHCR's storage cost (assumption 13). Each fact below is what the repository already recorded, and section 6 confirms it.
 
 | # | Fact assumed | Recorded where | If wrong |
 |---|---|---|---|
@@ -252,7 +252,6 @@ Spec Drafting could not read OpenRouter's or GitHub's documentation from the clo
 | U2 | `frame_images` and `input_references` accept base64 `data:` URLs, with the frame role on each frame item | docs/MODELS.md names both fields; the item shape is not recorded | If only HTTPS URLs are accepted, the real client cannot send private images: it goes to the Manager, since a signed link exposes user data to the provider. Fake mode and this batch's live service are unaffected |
 | U3 | The submit answers 2xx with a job ID and a status | Decision record 0001: end states `completed`, `failed`, `cancelled`, `expired` | The mapping in step 7 reads the documented field |
 | U4 | A 4xx means the job was not accepted and nothing was charged | Not recorded | If a 4xx can follow an acceptance, it maps to `submit_unknown` instead |
-| U5 | A public GHCR package's storage costs nothing, so a month of build images costs nothing | v1-shared-service spec review round 6 (the free 500 MB applies to private packages) | The keep period shortens; the Task stops and sends it up first |
 | U6 | A package version's `created_at` is when that version was pushed | `scripts/prune-build-images.mjs` already orders by it | The rule reads the documented field |
 
 ## 8. Out of scope
