@@ -1,6 +1,6 @@
 # A cloud session could not pull `postgres:18` from Docker Hub, and the first mirror refused too
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-68
+- **State:** Watching: Machinery Improvement Order TASK-68 is done, in Repair Milestone 1 of Pit Stop 4 (TASK-84, pull request #113), Proven by Observation; the next Pit Stop's Inbox Reading settles it. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-68
 - **Written by:** Team lead, Milestone 1 of batch v1-video-submissions (TASK-65), 2026-12-11
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 1 of 16; the Manager recommends Fix Now

@@ -1,10 +1,10 @@
 ---
 id: TASK-84.2
 title: An agent that cannot read a documentation page asks the Manager
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T22:40:32Z'
-updated_date: '2026-12-11T22:43:36Z'
+updated_date: '2026-12-11T22:54:23Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
@@ -19,9 +19,9 @@ Order TASK-73. File: docs/project/claude-code.md ("The cloud environment", its l
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The mechanics say that an agent in a cloud session that cannot read a documentation page, through the session's network or a web-fetch agent, uses the web-scraping connector (Supadata) when its session lists it, records the URL and the quote, and never works around the network. Proof: the place in the file; Proven by Observation (plan)
-- [ ] #2 They say that an agent whose session lacks the connector asks the Manager, one level at a time, naming the page and what it needs, and that the Manager reads the page through the connector and answers with a quote. Proof: the place in the file
-- [ ] #3 The two lines that today send a page on a host not listed to a web-fetch agent ("The cloud environment" and "What auto mode refuses") agree with it: the web-fetch agent first, then the connector, then the Manager. Proof: the places in the file
+- [x] #1 The mechanics say that an agent in a cloud session that cannot read a documentation page, through the session's network or a web-fetch agent, uses the web-scraping connector (Supadata) when its session lists it, records the URL and the quote, and never works around the network. Proof: the place in the file; Proven by Observation (plan)
+- [x] #2 They say that an agent whose session lacks the connector asks the Manager, one level at a time, naming the page and what it needs, and that the Manager reads the page through the connector and answers with a quote. Proof: the place in the file
+- [x] #3 The two lines that today send a page on a host not listed to a web-fetch agent ("The cloud environment" and "What auto mode refuses") agree with it: the web-fetch agent first, then the connector, then the Manager. Proof: the places in the file
 <!-- AC:END -->
 
 ## Implementation Notes
