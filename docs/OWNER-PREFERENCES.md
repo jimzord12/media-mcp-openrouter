@@ -14,16 +14,16 @@ The aim: the owner scans a reply in seconds and knows where the work stands, wha
 - **One subject per reply,** apart from the standing parts below. Several subjects become several replies.
 - Spending more tokens to get this right is fine.
 
-### Standing parts
+### Response Layout
 
-Reusable blocks, used whenever they apply, in this order. Each is a pattern, not a template: fill it from the work at hand.
+The Response Layout is the set of standing parts below: reusable blocks, used whenever they apply, in this order. Each is a pattern, not a template: fill it from the work at hand. The owner named it on 11 December 2026.
 
 - **📊 Progress.** A table with one row per level of the factory that the role is working in (for example the Release Batch, its Phase, and the current Stage or Step). Columns: the level, the progress in numbers (`4 / 5`; a second fact such as `Round 2 of 3` goes on its own line in the cell), and the whole flow of that level as a chain with arrows, using the factory's own names: `✅` before each finished part, `📍` and bold italic on the current one, the rest plain. It answers "how much is behind us, how much is ahead".
 - **🔍 Review.** When a review ran: a table with one row per Round and one column per severity, the severity's coloured circle above its name in the header (`🔴<br>Critical`), and a short result. Counts only; no findings listed.
 - **📨 Who was told.** One or two lines: which agent was informed, and what it waits for.
 - **❓ Decision needed.** See below.
 - **⚠️ Watch out.** Something the owner should know that is not a decision, in a few short lines.
-- **🔄 Now.** Just before Next, when an agent is working: headed `**🔄 Now:**`, one bullet per agent at work, naming the agent and what it is doing. The reason: the owner must see at a glance what is under way while nobody waits on the owner. Stated by the owner on 9 December 2026.
+- **🔄 Now.** Just before Next, when an agent is working: headed `**🔄 Now:**`, one bullet per agent at work, naming the agent and what it is doing. Each bullet starts with the agent's name in bold, then in brackets whether it runs as its own session or as a sub-agent of a session, then a colon and what it is doing: `- **Milestone 3 Team lead** (session): building TASK-25.1.` Stated by the owner on 11 December 2026. The reason: the owner must see at a glance what is under way while nobody waits on the owner. Stated by the owner on 9 December 2026.
 - **➡️ Next.** The reply's last part, headed `**➡️ Next:**`: it is the `**Next:**` ending that [AGENTS.md](../AGENTS.md) asks of every reply. It is split by who acts, so the owner sees at once what is theirs. Stated by the owner on 9 December 2026.
   - `🧑‍💼 **Manager:**` (or the writing role's own name) with the role's next steps, one bullet each.
   - `🙋 **You 🚨:**` with the owner's steps, when the owner has a decision or an action: the attention mark goes between "You" and the colon. Each step is a bullet of its own, with a yellow circle at its start and one at its end: `- 🟡 approve the prompt 🟡`. Stated by the owner on 9 December 2026. When the owner has nothing to do, this line is always the same fixed text: `🙋 **You ✅:** 🎉 🟢 **Nothing for you to do right now.** 🟢`, with the check mark between "You" and the colon, where the attention mark goes when the owner has a step, and the words in bold between green circles. Markdown has no text colour that renders everywhere: LaTeX colour works in the Claude app but not in the Claude Code command line, so the owner chose the circles on 9 December 2026.
