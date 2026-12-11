@@ -1,9 +1,10 @@
 ---
 id: TASK-63.1
 title: A checked mechanical move of whole files or line ranges is allowed
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T10:35:34Z'
+updated_date: '2026-12-11T10:52:40Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-63

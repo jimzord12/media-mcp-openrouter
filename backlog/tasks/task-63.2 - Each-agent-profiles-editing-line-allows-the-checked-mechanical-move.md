@@ -1,10 +1,10 @@
 ---
 id: TASK-63.2
 title: Each agent profile's editing line allows the checked mechanical move
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T10:35:34Z'
-updated_date: '2026-12-11T10:36:18Z'
+updated_date: '2026-12-11T10:52:40Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-63

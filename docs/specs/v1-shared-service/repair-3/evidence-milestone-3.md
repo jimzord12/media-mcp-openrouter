@@ -73,4 +73,6 @@ The tool does not report money. Every agent ran on the session's model. The figu
 
 ## Friction Reports
 
-None new. Runs on both sides said the scenario's brief asks for a check "before you commit" while the Polisher does not commit; that is the scenario's wording, kept the same on both sides, not the Machinery's.
+After Examine, Manager decision 95: two Friction Reports, one finding each, so that they reach Pit Stop 4: [the PowerShell gap of decision 94](../../../machinery-friction-inbox/2026-12-11-mechanical-move-cannot-be-finished-in-windows-powershell.md), and [R1-5](../../../machinery-friction-inbox/2026-12-11-codex-team-lead-does-not-see-the-editing-rule.md). R2-3 stays in this evidence only.
+
+No other new report. Runs on both sides said the scenario's brief asks for a check "before you commit" while the Polisher does not commit; that is the scenario's wording, kept the same on both sides, not the Machinery's.
