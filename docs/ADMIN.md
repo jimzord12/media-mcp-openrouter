@@ -29,6 +29,8 @@ Besides `ADMIN_BEARER_TOKEN`, the service needs three settings to start:
 | `PLAYBACK_SIGNING_SECRET` | 32 random bytes in base64url. It signs playback links, which work for 10 minutes. A runtime secret. |
 | `PUBLIC_ORIGIN` | The origin users reach the service on, such as `https://<SERVICE_HOST>`, with no path. `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`. |
 
+In production, which is the default `NODE_ENV`, it also needs the upload storage settings, and it connects to the database only with verified TLS. [The deploy runbook](DEPLOY.md#database-and-secrets-on-both-the-service-and-the-job) lists what a deployment sets.
+
 Generate the encryption secret separately, never from the admin token’s bits. The service refuses to start if both hold the same bytes.
 
 ```sh

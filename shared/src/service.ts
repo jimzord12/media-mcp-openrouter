@@ -5,7 +5,7 @@ import { createReadinessCheck, type DatabaseHandle, expectedMigrationCount } fro
 import type { Logger } from './logger.ts';
 import { createKeyStore, noActiveJobs } from './openrouter/key-store.ts';
 import { selectOpenRouterClient } from './openrouter/provider.ts';
-import { createUploadObjectStore } from './uploads/objects.ts';
+import { createUploadObjectStore, type UploadObjectStore } from './uploads/objects.ts';
 import { createUploadService } from './uploads/service.ts';
 import { createUserService } from './users/service.ts';
 import { createFixtureJobService } from './videos/fixture-jobs.ts';
@@ -17,14 +17,20 @@ export interface ServiceResources {
   database: DatabaseHandle;
   /** The fetch the real OpenRouter client calls. The global one unless a test replaces it. */
   fetch?: typeof globalThis.fetch;
+  /** The store uploads keep their bytes in. Built from the config unless a test injects one. */
+  uploadObjects?: UploadObjectStore;
 }
 
 /**
  * Builds the app and the services it runs on from a loaded config. It listens on nothing and
  * installs no handlers, so `main.ts` owns the process and a test can build the same wiring.
  */
-export async function createService(config: Config, { logger, database, fetch = globalThis.fetch }: ServiceResources) {
-  const uploads = createUploadService(database.db, createUploadObjectStore(config), {
+export async function createService(
+  config: Config,
+  { logger, database, fetch = globalThis.fetch, uploadObjects }: ServiceResources,
+) {
+  const store = uploadObjects ?? createUploadObjectStore(config);
+  const uploads = createUploadService(database.db, store, {
     unclaimedTtlMs: config.uploadUnclaimedTtlMs,
     tempByteLimit: config.uploadTempByteLimit,
   });
@@ -42,6 +48,7 @@ export async function createService(config: Config, { logger, database, fetch = 
     settingsAccess: createSettingsAccess(database.db),
     openRouter: selectOpenRouterClient(config.mediaProvider, fetch),
     uploads,
+    uploadStorage: store.kind,
     playbackSigner: createPlaybackSigner(config.playbackSigningSecret),
     fixtureVideo: await loadFixtureVideo(),
   });

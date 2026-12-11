@@ -16,7 +16,7 @@ Like [an Engineer](engineer.md#what-it-does), a Reviewer gets one brief and retu
 
 Whoever starts a Reviewer keeps the review neutral.
 
-- **The brief holds only what makes the Reviewer efficient:** what is to be reviewed and where it is, what it is reviewed against, the number of the Round or pass, and the findings of the earlier ones. It may also point at code far from the change that the change depends on or affects.
+- **The brief holds only what makes the Reviewer efficient:** what is to be reviewed and where it is, what it is reviewed against, the number of the Round or pass, and the findings of the earlier ones. It may also point at code far from the change that the change depends on or affects, and carry the output of a script the project's conventions run before the Round or pass, which is not a claim about the work.
 - **The brief never holds** an opinion of the work, a claim that something is correct or already checked, a list of what to look at first, or the verdict hoped for.
 - **When in doubt, leave it out.** The Reviewer can see the change itself.
 

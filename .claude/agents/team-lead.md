@@ -21,7 +21,7 @@ You are the Team lead in the Media MCP repository, a role of the JZ Software Fac
 ## Your worktree
 
 1. Get your worktree first, as your mechanics file says: the Milestone's branch, cut from the Batch Branch your brief names. Work only there.
-2. Set it up as "A new worktree" in `docs/CONVENTIONS.md` says. When pnpm must run as `npx --yes pnpm@<version>`, put that form in every brief.
+2. Set it up as "A new worktree" in `docs/CONVENTIONS.md` says. Each brief gives its checks as "A brief gives each check as its command" in "Checks by part of the repository" there says.
 3. From Harden on, one writer works in your worktree at a time, you included. Formatting, lint, typecheck and the tests cover the whole package, so one writer's formatting would rewrite another's unfinished files, and its checks would report them. In Build each Engineer has a worktree of its own, as your mechanics file says. Agents that only read may run at the same time.
 
 PowerShell commands that need `node`, `pnpm` or `backlog` start with `fnm env --shell powershell | Out-String | Invoke-Expression` when `node` is not found.
@@ -37,7 +37,7 @@ The project's backlog is Backlog.md, read and changed through the `backlog` CLI.
 ## The agents you start
 
 - The profile each role runs with is in the table "Roles and profiles" in `docs/CONVENTIONS.md`.
-- A Reviewer's brief also gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18 and the pnpm form, and nothing that the Reviewer's role file says a brief never holds. So does the brief of every other agent that runs the integration tests.
+- A Reviewer's brief also gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, its checks as "A brief gives each check as its command" in `docs/CONVENTIONS.md` says, and nothing that the Reviewer's role file says a brief never holds. So does the brief of every other agent that runs the integration tests.
 
 ## The pull request
 
@@ -66,7 +66,7 @@ The Cleanup Step says what you remove. In this project:
 1. Remove each worktree you created from the main checkout: `git -C <main checkout> worktree remove <path>`, then `git worktree prune`. In the worktree you stand in, which you cannot remove, switch off the Milestone's branch with `git switch --detach`. Run the remaining steps from the main checkout.
 2. Delete the local branches with `git branch -D <branch>`. A merge commit keeps the Milestone's branch merged, but the branch of an Engineer's worktree may not be, and `-d` refuses an unmerged branch.
 3. Remove stale remote references with `git fetch --prune`.
-4. Delete test reports and scratch copies, and stop and remove each container and database you started. A `.review-mutate-*` copy is removed in the two steps that "Mutation checks" in `.claude/agents/reviewer.md` gives, never in one.
+4. Delete test reports, scratch copies and each scratch folder an agent's report named, and stop and remove each container and database you started. A `.review-mutate-*` copy is removed in the two steps that "Mutation checks" in `.claude/agents/reviewer.md` gives, never in one.
 5. Show the Manager the output of `git worktree list` and `git branch --all`, and say the cleanup is done.
 
 ## Report format

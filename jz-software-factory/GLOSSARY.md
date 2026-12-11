@@ -37,6 +37,7 @@ The terms are grouped by where they are used. Each term appears once.
 | Stage | One part of a Phase, with its own input, output and exit check. A Stage contains Steps. |
 | Step | The smallest Process Element: one piece of work inside a Stage, with no children. |
 | Round | One pass of a Stage that repeats. |
+| the findings fall | A Round finds fewer findings that must be fixed than the last Round before it that ended without approval. In Spec Approval and Milestone Map Approval that is always the Round just before. With no such Round, the findings fall. The findings of the Round's Reviewer, and of the Manager's own examination where the Round has one, count, the same way in each Round. |
 | Flow | A named run of Stages that is used as one unit, such as the Milestone Flow. |
 | Handover | The one thing a Process Element hands to the next: what the first produces and the second accepts. |
 | Tunable Value | A number, a limit or a default that someone may want to change. |
@@ -47,7 +48,7 @@ The terms are grouped by where they are used. Each term appears once.
 
 | Term | Means |
 |---|---|
-| owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy. |
+| owner | The human the factory works for. Picks each Release Batch, answers what only the owner can answer, and approves each deploy, except one the Manager approves on a Deploy Grant. |
 | Manager | The overseer of one Release Batch, from the moment the owner picks it until its Release. It starts the other roles, examines what they produce, and decides. |
 | Product Analyst | The role that finds out what is wanted. It runs the product side of Planning and runs Feedback. |
 | Solutions Architect | The role that shapes how it will be built. It runs the technical side of Planning and runs the Spec and Code Survey and Milestone Slicing. |
@@ -97,11 +98,12 @@ The terms are grouped by where they are used. Each term appears once.
 | Planning Path | The Stages of Planning that one Planning Input Kind runs, and the kind of spec they end in. |
 | Delta Spec | A spec that describes only a change to behaviour already shipped. |
 | Planning Intake | The Stage of Planning that names each input's kind and source, finds duplicates and chooses the Planning Path. |
-| Classified Planning Request | What Planning Intake produces: an input with its kind and its source recorded, and with the Planning Path of its Release Batch. |
+| Owner-approved Spec | An Approved Spec whose approver was the owner, or a spec the owner approved outside Planning that the project's Project Choices name under Specs Approved Outside Planning. |
+| Classified Planning Request | What Planning Intake produces: an input with its kind and its source recorded, with each Owner-approved Spec and section it carries out, and with the Planning Path of its Release Batch. |
 | Intent Interview | The Stage of Planning that finds what is really wanted, by asking the owner one question at a time. |
 | Statement of Intent | What the Intent Interview produces: the outcome wanted, the user, what success is, the constraints, and what is out of scope. |
-| Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one. |
-| Chosen Option | What Option Shaping produces: the option the owner picked, with the Statement of Intent it answers, the rejected ones and why, and the technical choices made for it. |
+| Option Shaping | The Stage of Planning that widens a rough intent into options and has the owner choose one, or records that an Owner-approved Spec leaves no product point open. |
+| Chosen Option | What Option Shaping produces: the option the owner picked, with the Statement of Intent it answers, the rejected ones and why, and the technical choices made for it. When an Owner-approved Spec leaves no product point open, the record of that stands for the pick. |
 | Stack Choice | A technical choice big enough that the owner decides it. |
 | Library Choice | A technical choice that is not a Stack Choice. |
 | Spec Writing | The Stage of Planning that checks the assumptions, then writes the spec or the Delta Spec. |
@@ -109,7 +111,8 @@ The terms are grouped by where they are used. Each term appears once.
 | Capability Map | The list of independent capabilities in a request, written before the spec when a request holds several. |
 | Draft Spec | What Spec Writing produces: a spec in which every success criterion can be tested, not yet approved. |
 | Spec Approval | The Stage of Planning in which a fresh Reviewer looks for gaps and criteria that cannot be tested, and then the approver says yes. |
-| Approval Round Limit | The most Rounds Spec Approval or Milestone Map Approval runs without the approver's yes before the owner decides how it goes on. |
+| Approval Round Limit | How many Rounds Spec Approval or Milestone Map Approval runs before the Manager decides whether more run. |
+| Approval Round Ceiling | The most Rounds Spec Approval or Milestone Map Approval runs without the owner. |
 | Approved Spec | What Planning produces: one spec file in the repository, with the approver's explicit yes. |
 
 ## Decomposition
@@ -182,8 +185,10 @@ The terms are grouped by where they are used. Each term appears once.
 | Release | The fourth Phase: it makes one Release Batch live as one version. "A Release" is one run of it. |
 | Release Readiness | The Stage of Release that runs the pre-launch checklist and writes the release notes and the rollback plan. |
 | Release Candidate | What Release Readiness produces: the checked batch with its release notes and its rollback plan. |
-| Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes. |
-| Approved Release | What Deploy Approval produces: the Release Candidate with the owner's yes and its version tag. |
+| Deploy Approval | The Stage of Release in which the owner reads the release notes and the rollback plan and says yes, or the Manager says yes itself on a Deploy Grant when the deploy is not dangerous. |
+| Deploy Decision | The Step of Deploy Approval that gives one version the deploy's yes: the owner's, or the Manager's on a Deploy Grant when the deploy is not dangerous. |
+| Deploy Grant | A project's standing permission, given in advance, for the Manager to give the deploy's yes itself for every deploy it judges not dangerous by Deploy Decision's danger tests and the grant's own limits. The Project Choices say where a project records it and its limits. |
+| Approved Release | What Deploy Approval produces: the Release Candidate with the deploy's yes for its version, the owner's or the Manager's on a Deploy Grant, and its version tag. |
 | Deploy and Verify | The Stage of Release that merges the Batch Branch into the main branch, deploys, runs the smoke Proof Walk against the live version, watches the logs, and rolls back on failure. |
 
 ## Feedback

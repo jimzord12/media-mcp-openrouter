@@ -13,7 +13,11 @@ import type { Config, UploadStorageConfig } from '../config.ts';
 import { AppError } from '../errors.ts';
 import { MAX_UPLOAD_IMAGE_BYTES, type UploadImageMimeType } from './image.ts';
 
+/** Where a store keeps upload bytes: S3-compatible storage, process memory, or nowhere. */
+export type UploadStorageKind = 's3' | 'memory' | 'none';
+
 export interface UploadObjectStore {
+  readonly kind: UploadStorageKind;
   readonly namespace: string | null;
   put(key: string, bytes: Buffer, contentType: UploadImageMimeType): Promise<{ versionId: string }>;
   read(key: string, versionId: string, byteLength: number): Promise<Buffer>;
@@ -178,6 +182,7 @@ export function createS3UploadObjectStore(
   });
 
   return {
+    kind: 's3',
     namespace,
     put: (key, bytes, contentType) =>
       storageOperation(async (abortSignal) => {
@@ -242,6 +247,7 @@ export function createFakeUploadObjectStore(): UploadObjectStore {
   const objects = new Map<string, Map<string, Buffer>>();
   let nextVersion = 0;
   return {
+    kind: 'memory',
     namespace: 'fake',
     async put(key, bytes) {
       requireUploadKey(key);
@@ -274,13 +280,15 @@ export function createFakeUploadObjectStore(): UploadObjectStore {
 }
 
 export function createUploadObjectStore(config: Pick<Config, 'mediaProvider' | 'uploadStorage'>): UploadObjectStore {
-  if (config.mediaProvider === 'fake') return createFakeUploadObjectStore();
+  // Configured storage wins in either provider mode. Without it, fixture mode keeps bytes in memory.
   if (config.uploadStorage) return createS3UploadObjectStore(config.uploadStorage);
+  if (config.mediaProvider === 'fake') return createFakeUploadObjectStore();
 
   const unavailable = async (): Promise<never> => {
     throw storageUnavailable();
   };
   return {
+    kind: 'none',
     namespace: null,
     put: unavailable,
     read: unavailable,

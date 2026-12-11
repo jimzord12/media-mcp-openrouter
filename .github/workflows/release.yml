@@ -1,0 +1,741 @@
+# The shared service's release workflow. Each of its two triggers runs its own chain of jobs,
+# and every job's condition names the trigger, so no job of one chain runs in the other.
+#
+# A push to a Batch Branch (push-checks, push-build) first runs the whole of ci.yml; only when
+# it passes is the image built from shared/, pushed to GHCR as build-<commit SHA>, attested,
+# and its attestation verified; then the build-<SHA> versions beyond the newest five are
+# deleted, never a version-tagged one. This chain deploys nothing and declares no Environment,
+# so no push reaches production.
+#
+# A dispatch on a version tag is a production run. Its first job, validate, refuses the run
+# unless the actor and the triggering actor are both on RELEASE_ACTORS, the ref is a version
+# tag whose commit equals expected_commit and is on main, and every input is valid. Every
+# later job needs validate, and every one that has steps repeats the checkout and the whole
+# validation as its first steps. For mode deploy, ci.yml runs again on the tag's commit and
+# the image is built, tagged with the version, attested and verified; then the deploy job
+# records the run's start, refuses checks full without a smoke token, deploys the image by its
+# digest, runs the smoke checks and writes the run's summary. Mode smoke runs only the smoke
+# checks and the summary. A rollback, on the tag of the version it goes back to, verifies that
+# version's image and deploys it by its digest, then runs the smoke checks and writes the run's
+# summary. A pause, on the failed version's tag, pauses the service and passes only once its
+# public health check stops answering. A restart restarts the service and passes only once its
+# rollout is complete and its public readiness check answers ready. A log watch waits 15
+# minutes, then reads the service's logs and memory from the start of the deploy run it watches,
+# and ends passed, errors found or watch could not run.
+#
+# The push chain references no secret. In a dispatched run, the Environment's secrets reach
+# only the steps that need them, through env. Neither chain calls a model provider or imports
+# a build cache that another ref's run can write. The GitHub token is always the run's own.
+name: Release
+
+# No path filter: a push that changes only documents builds an image too, so the last commit of
+# a Batch Branch always has its build-<SHA> image.
+on:
+  push:
+    branches: ['batch/**']
+  # The run's ref is the version tag, so there is no version input. Each input reaches a step
+  # only through env, and only after that job's validation step.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What the run does
+        type: choice
+        required: true
+        options: [deploy, rollback, pause, restart, smoke, logs]
+      expected_commit:
+        description: The full 40-character SHA of the commit the version tag points to
+        type: string
+        required: true
+      checks:
+        description: Which smoke checks run after deploy, rollback or smoke
+        type: choice
+        required: false
+        default: full
+        options: [basic, full]
+      persist_from:
+        description: Empty, or the version tag whose persistence job the smoke check must find
+        type: string
+        required: false
+        default: ''
+      rolled_back_from:
+        description: The version tag being rolled back from (mode rollback)
+        type: string
+        required: false
+        default: ''
+      since:
+        description: An ISO 8601 time, the start of the deploy run being watched (mode logs)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# A dispatched run waits in the one group release, so two production runs never run at once; a
+# push run waits for the run before it on the same branch. No run in progress is ever cancelled;
+# a newer run replaces a pending one. So no production run stops half-way and no commit loses its
+# image half-way.
+concurrency:
+  group: "${{ github.event_name == 'workflow_dispatch' && 'release' || format('build-{0}', github.ref) }}"
+  cancel-in-progress: false
+
+jobs:
+  push-checks:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  push-build:
+    name: Build image
+    if: github.event_name == 'push'
+    needs: push-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Signs in so the job can push the image.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # Plain docker build gives one manifest and one digest, with nothing imported from a
+      # registry. The digest is read from this run's own push, never looked up by tag. A GHCR
+      # image name is lower case, so the owner's name is lowered here.
+      - name: Build and push
+        id: build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          COMMIT: ${{ github.sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp"
+          tag="${image}:build-${COMMIT}"
+          docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+
+      # The attestation stays in GitHub's attestation store; nothing more is pushed to GHCR.
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.build.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: false
+
+      # The same verification a rollback runs. A new attestation can take a moment to be
+      # readable, so the command is tried up to three times, 10 s apart; the third failure
+      # fails the job.
+      - name: Verify attestation
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_DIGEST: ${{ github.sha }}
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+            status=$?
+            if [ "${status}" -eq 0 ]; then exit 0; fi
+            if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+
+      # Runs only after the verification passed, so the summary shows only a verified digest.
+      - name: Summary
+        id: summary
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Tag: build-${COMMIT}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
+
+      # Keeps the package small: deletes the build-<SHA> versions beyond the newest
+      # five, never a version-tagged one, and stops before any deletion if the listing is in
+      # doubt. The runner's own Node runs it, and a failure fails the job.
+      - name: Prune old build images
+        id: prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
+        run: node scripts/prune-build-images.mjs
+
+  # Refuses the run unless every check of the validation passes; the log names the check that
+  # refused, and nothing else. It declares production only to read RELEASE_ACTORS, which an
+  # Environment shows only to a job that declares it.
+  validate:
+    name: Validate the run
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      # The whole history, so the check that the commit is on main can read main. The checkout
+      # keeps no credentials, so no later step could fetch it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+  # Runs the whole of ci.yml on the tag's commit before the build. A job that calls a reusable
+  # workflow cannot have steps, so this one cannot repeat the validation; it holds no secret, no
+  # Environment and no write permission, and every job after it repeats the validation itself.
+  checks:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  # Builds the version's image as push-build does, tagged with the version instead of
+  # build-<SHA>, and prunes nothing. Like every job below, it first repeats the checkout and the
+  # whole validation: a re-run of one job, or of the failed jobs, skips validate but never a
+  # job's own first steps, which run again with that attempt's triggering actor.
+  build:
+    name: Build release image
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+    needs: [validate, checks]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      image: ${{ steps.build.outputs.image }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # Signs in so the job can push the image.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # As in push-build: one manifest and one digest, read from this run's own push, with
+      # nothing imported from a registry. The image is tagged with the version, the run's ref.
+      - name: Build and push
+        id: build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          COMMIT: ${{ github.sha }}
+          VERSION: ${{ github.ref_name }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${owner}/media-mcp"
+          tag="${image}:${VERSION}"
+          docker build --provenance=false --sbom=false --file shared/Dockerfile --label "org.opencontainers.image.revision=${COMMIT}" --label "org.opencontainers.image.source=${SOURCE_URL}" --tag "${tag}" shared
+          docker push "${tag}"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tag}" | sed -n "s|^${image}@||p" | head -n 1)"
+          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The push of ${tag} gave no sha256 digest: '${digest}'"
+            exit 1
+          fi
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.build.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: false
+
+      # The verification a rollback runs, here against the version tag's ref and commit: up to
+      # three tries, 10 s apart; the third failure fails the job.
+      - name: Verify attestation
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_DIGEST: ${{ github.sha }}
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gh attestation verify "oci://${IMAGE}@${DIGEST}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref "${SOURCE_REF}" --source-digest "${SOURCE_DIGEST}"
+            status=$?
+            if [ "${status}" -eq 0 ]; then exit 0; fi
+            if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
+
+      # Runs only after the verification passed, so the summary shows only a verified digest.
+      - name: Summary
+        id: summary
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          echo "Image: ${IMAGE}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Tag: ${VERSION}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Digest: ${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
+
+  # Deploys the image build returned, by its digest, then runs the smoke checks and writes the
+  # run's summary. The Northflank secrets reach only the deploy step, and the origin and the smoke
+  # token only the smoke step; the precheck sees only whether the smoke token is set. 40 minutes:
+  # about 4 for the first steps and the reads, at most about 11 each for the migration and for
+  # the image change and rollout, 10 for the smoke checks, 1 for the summary, 3 to spare.
+  deploy:
+    name: Deploy
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+    needs: [validate, build]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # The run's start: the summary shows it, and the log watch reads from it.
+      - name: Record the start time
+        id: started
+        run: |
+          set -euo pipefail
+          at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Started at ${at}"
+          echo "at=${at}" >> "${GITHUB_OUTPUT}"
+
+      # checks full with no smoke token fails here, before any Northflank call, and never
+      # falls back to basic. The token itself never reaches this step.
+      - name: Check the smoke token
+        id: precheck
+        env:
+          SMOKE_CHECKS: ${{ inputs.checks }}
+          SMOKE_TOKEN_SET: ${{ secrets.SMOKE_MCP_TOKEN != '' }}
+        run: node scripts/northflank-deploy.mjs smoke-precheck
+
+      # Only stdout is kept, for the summary; a failure fails the job.
+      - name: Deploy to Northflank
+        id: deploy
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          NORTHFLANK_JOB_ID: ${{ secrets.NORTHFLANK_JOB_ID }}
+          DEPLOY_IMAGE: ${{ needs.build.outputs.image }}
+          DEPLOY_DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          node scripts/northflank-deploy.mjs deploy | tee "${RUNNER_TEMP}/deploy-output.txt"
+
+      # Records the smoke script's exit status and never fails the job itself, so the summary
+      # runs after a failed smoke too; the summary then fails the job.
+      - name: Smoke test
+        id: smoke
+        env:
+          SMOKE_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+          SMOKE_MCP_TOKEN: ${{ secrets.SMOKE_MCP_TOKEN }}
+          SMOKE_CHECKS: ${{ inputs.checks }}
+          SMOKE_PERSIST_FROM: ${{ inputs.persist_from }}
+          SMOKE_VERSION: ${{ github.ref_name }}
+          SMOKE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set +e
+          node shared/scripts/smoke-live.mjs | tee "${RUNNER_TEMP}/smoke-output.txt"
+          status="${PIPESTATUS[0]}"
+          echo "exit=${status}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Summary
+        id: summary
+        env:
+          SUMMARY_MODE: deploy
+          SUMMARY_VERSION: ${{ github.ref_name }}
+          SUMMARY_STARTED_AT: ${{ steps.started.outputs.at }}
+          SUMMARY_DEPLOY_OUTPUT: ${{ runner.temp }}/deploy-output.txt
+          SUMMARY_CHECKS: ${{ inputs.checks }}
+          SUMMARY_SMOKE_EXIT: ${{ steps.smoke.outputs.exit }}
+          SUMMARY_SMOKE_OUTPUT: ${{ runner.temp }}/smoke-output.txt
+        run: node scripts/northflank-deploy.mjs summary
+
+  # Runs only the smoke checks against the live service, then writes the run's summary. It makes
+  # no Northflank call and holds no Northflank secret. 15 minutes: about 2 for the first steps
+  # and the precheck, 10 for the smoke checks, 1 for the summary, 2 to spare.
+  smoke:
+    name: Smoke
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'smoke'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      - name: Record the start time
+        id: started
+        run: |
+          set -euo pipefail
+          at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Started at ${at}"
+          echo "at=${at}" >> "${GITHUB_OUTPUT}"
+
+      - name: Check the smoke token
+        id: precheck
+        env:
+          SMOKE_CHECKS: ${{ inputs.checks }}
+          SMOKE_TOKEN_SET: ${{ secrets.SMOKE_MCP_TOKEN != '' }}
+        run: node scripts/northflank-deploy.mjs smoke-precheck
+
+      - name: Smoke test
+        id: smoke
+        env:
+          SMOKE_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+          SMOKE_MCP_TOKEN: ${{ secrets.SMOKE_MCP_TOKEN }}
+          SMOKE_CHECKS: ${{ inputs.checks }}
+          SMOKE_PERSIST_FROM: ${{ inputs.persist_from }}
+          SMOKE_VERSION: ${{ github.ref_name }}
+          SMOKE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set +e
+          node shared/scripts/smoke-live.mjs | tee "${RUNNER_TEMP}/smoke-output.txt"
+          status="${PIPESTATUS[0]}"
+          echo "exit=${status}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Summary
+        id: summary
+        env:
+          SUMMARY_MODE: smoke
+          SUMMARY_VERSION: ${{ github.ref_name }}
+          SUMMARY_STARTED_AT: ${{ steps.started.outputs.at }}
+          SUMMARY_CHECKS: ${{ inputs.checks }}
+          SUMMARY_SMOKE_EXIT: ${{ steps.smoke.outputs.exit }}
+          SUMMARY_SMOKE_OUTPUT: ${{ runner.temp }}/smoke-output.txt
+        run: node scripts/northflank-deploy.mjs summary
+
+  # Deploys an earlier version's image by its digest: the run is on that version's tag. Before any
+  # Northflank call the script resolves the version's GHCR tag to one digest, checks the image's
+  # revision label against the tag's commit and verifies that digest's attestation. No checks, no
+  # build and no migration. Then the smoke checks, always full and finding the persistence job of
+  # the version rolled back to, and the summary, whose schema state is the version rolled back
+  # from. The GitHub token reaches only the GHCR sign-in, which the attestation check's registry
+  # read uses, and the rollback step, for the attestation. 35 minutes: about 2 for the first
+  # steps, at most about 6 for the registry and the verification, about 2 for the reads, at most
+  # about 11 for the image change and rollout, 10 for the smoke checks, 1 for the summary, 3 to
+  # spare.
+  rollback:
+    name: Roll back
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    steps:
+      # The whole history with every tag, so the summary can read the journal at the tag of the
+      # version rolled back from.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      - name: Record the start time
+        id: started
+        run: |
+          set -euo pipefail
+          at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Started at ${at}"
+          echo "at=${at}" >> "${GITHUB_OUTPUT}"
+
+      # A rollback's smoke checks are always full, whatever the checks input says, so a missing
+      # smoke token fails here, before the registry or Northflank is called.
+      - name: Check the smoke token
+        id: precheck
+        env:
+          SMOKE_CHECKS: full
+          SMOKE_TOKEN_SET: ${{ secrets.SMOKE_MCP_TOKEN != '' }}
+        run: node scripts/northflank-deploy.mjs smoke-precheck
+
+      # Signs in so the attestation check can read the image from GHCR.
+      - name: Sign in to GHCR
+        id: login
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${GH_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
+
+      # Only stdout is kept, for the summary; a failure fails the job.
+      - name: Roll back on Northflank
+        id: rollback
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          NORTHFLANK_JOB_ID: ${{ secrets.NORTHFLANK_JOB_ID }}
+          ROLLBACK_REPOSITORY: ${{ github.repository }}
+          ROLLBACK_VERSION: ${{ github.ref_name }}
+          ROLLBACK_COMMIT: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/northflank-deploy.mjs rollback | tee "${RUNNER_TEMP}/rollback-output.txt"
+
+      # As in deploy, with checks full and the version rolled back to as persist_from, fixed.
+      - name: Smoke test
+        id: smoke
+        env:
+          SMOKE_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+          SMOKE_MCP_TOKEN: ${{ secrets.SMOKE_MCP_TOKEN }}
+          SMOKE_CHECKS: full
+          SMOKE_PERSIST_FROM: ${{ github.ref_name }}
+          SMOKE_VERSION: ${{ github.ref_name }}
+          SMOKE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set +e
+          node shared/scripts/smoke-live.mjs | tee "${RUNNER_TEMP}/smoke-output.txt"
+          status="${PIPESTATUS[0]}"
+          echo "exit=${status}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Summary
+        id: summary
+        env:
+          SUMMARY_MODE: rollback
+          SUMMARY_VERSION: ${{ github.ref_name }}
+          SUMMARY_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          SUMMARY_STARTED_AT: ${{ steps.started.outputs.at }}
+          SUMMARY_DEPLOY_OUTPUT: ${{ runner.temp }}/rollback-output.txt
+          SUMMARY_CHECKS: full
+          SUMMARY_SMOKE_EXIT: ${{ steps.smoke.outputs.exit }}
+          SUMMARY_SMOKE_OUTPUT: ${{ runner.temp }}/smoke-output.txt
+        run: node scripts/northflank-deploy.mjs summary
+
+  # The rollback of a Release while no live version exists to go back to: pauses the service,
+  # then passes only once its public health check has stopped answering 200, within 2 minutes.
+  # The schema stays. No smoke checks and no summary step: the spec gives none for a pause, and
+  # the step's log holds the script's lines. The Northflank token, the project and service IDs
+  # and the public origin reach only the pause step. 10 minutes: about 2 for the first steps, at
+  # most about 3 for the health probe, the pause call and the 2-minute check, 5 to spare.
+  pause:
+    name: Pause
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'pause'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # The script's exit status is the step's: a pause the health check does not confirm within
+      # 2 minutes fails the job, and the rollback has failed.
+      - name: Pause on Northflank
+        id: pause
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          SERVICE_PUBLIC_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+        run: node scripts/northflank-deploy.mjs pause
+
+  # Restarts the live service, then passes only once its rollout is COMPLETED and its public
+  # readiness check answers ready, within 5 minutes. No smoke checks and no summary step: the
+  # spec gives none for a restart, and the step's log holds the script's lines. The Northflank
+  # token, the project and service IDs and the public origin reach only the restart step. 15
+  # minutes: about 2 for the first steps, at most about 1 for the read and the restart call, at
+  # most about 6 for the 5-minute poll and its last round, 6 to spare.
+  restart:
+    name: Restart
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'restart'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # The script's exit status is the step's: a restart whose rollout does not complete, or whose
+      # readiness check does not answer ready, within 5 minutes fails the job.
+      - name: Restart on Northflank
+        id: restart
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          SERVICE_PUBLIC_ORIGIN: ${{ secrets.SERVICE_PUBLIC_ORIGIN }}
+        run: node scripts/northflank-deploy.mjs restart
+
+  # The Log Watch: waits 15 minutes from its own start, then reads the live service's runtime logs
+  # and its memory from since, the start of the deploy run it watches, to the end of the wait. It
+  # prints only the number of error lines, the time of each and the peak memory in percent, never
+  # a line's text. It ends passed (exit 0), errors found (exit 2) or watch could not run (exit 1);
+  # a job that ends any other way, cancelled at its limit included, is a watch that could not run.
+  # No smoke checks and no summary step: the logs step writes its own lines and ending to the
+  # step summary. The Northflank token and the project and service IDs reach only the logs step,
+  # and since reaches it only through env. 30 minutes: about 2 for the first steps, 15 for the
+  # wait, at most about 11 for the reads (at most 21 requests of at most 30 s each), 2 to spare.
+  logs:
+    name: Log watch
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'logs'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate
+        id: validate
+        env:
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          INPUT_CHECKS: ${{ inputs.checks }}
+          INPUT_PERSIST_FROM: ${{ inputs.persist_from }}
+          INPUT_ROLLED_BACK_FROM: ${{ inputs.rolled_back_from }}
+          INPUT_SINCE: ${{ inputs.since }}
+        run: node scripts/release-validate.mjs
+
+      # The script's exit status is the step's, so the job fails on errors found and on a watch
+      # that could not run, and the exit code tells the two apart.
+      - name: Watch the logs on Northflank
+        id: logs
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ secrets.NORTHFLANK_SERVICE_ID }}
+          LOGS_SINCE: ${{ inputs.since }}
+        run: node scripts/northflank-deploy.mjs logs

@@ -37,9 +37,9 @@ Five rules hold in every Stage:
 - **A report is a claim.** Whoever receives a report checks the work behind it: the Team lead reads each diff and each test output itself, and the Manager examines the pull request and reruns its proof. The reason: an agent that reports its own work cannot see what it missed.
 - **The Milestone lives on the Batch Branch.** The Milestone's branch is cut from its Release Batch's Batch Branch, and its pull request merges back into the Batch Branch, never into the main branch. The reason: the main branch holds released work only, so one Release Batch can be released while another is still in Delivery. When another Release Batch is released, the Batch Branch takes in the main branch, as [Release](release.md#release) says. The Manager then tells the Team lead of a Milestone under way, and the Team lead takes the Batch Branch into the Milestone's branch, by a merge, before it goes on.
 - **A spec that is wrong stops the work it touches.** When the Team lead finds the spec wrong, or missing a decision the Milestone needs, it tells the Manager, and the Manager starts a run of Planning for a Spec Correction. [Planning](planning.md) says how that run goes, and [Decomposition](decomposition.md) then gives the Milestone the changed spec section. The Tasks that need the answer wait until then, and go on from the Step they stopped at. A Task that the answer cannot change goes on meanwhile. When Planning finds that the change adds scope, it is no Spec Correction: it goes to the Work Request Pool, as [Request Classification](planning.md#request-classification) says, and the Tasks that waited go on without it. Either way the Manager, which started the run, tells the Team lead how it ended: it gives the changed spec section, or says that the request went to the Work Request Pool.
-- **Friction is written down, not fixed.** Friction is anything in the Machinery or the tools that cost the work time or quality. Such things are an instruction that was unclear or wrong, a rule that did not fit, a tool that failed, a check that was slow or flaky. A fault in the product is not friction.
+- **Friction is written down, not fixed.** Friction is anything in the Machinery or the tools that cost the work time or quality. Such things are an instruction that was unclear or wrong, a rule that did not fit or did not hold, a tool that failed, a check that was slow or flaky. A fault in the product is not friction.
   - **A Friction Report** is one finding of friction met in the work, in one file. The file is in the project's Machinery Friction Inbox, a folder in the repository that the project's Project Choices name. It says what happened, concretely: the command, the file or the rule. It says what that cost, and, when the writer knows, what would have prevented it.
-  - **The Team lead writes them on the Milestone's branch,** for friction it met itself and for friction its agents name in their reports. They arrive in the inbox when the Milestone's pull request is merged. Nothing is extracted from reports afterwards.
+  - **The Team lead writes them on the Milestone's branch,** for friction it met itself, for friction its agents name in their reports, and for each break of a rule of the Machinery, not of the spec, that it finds in its agents' work, named or not. The reason: the rule did not hold the agent, even when nothing broke. A note in the project's backlog does not take a Friction Report's place. They arrive in the inbox when the Milestone's pull request is merged. Nothing is extracted from reports afterwards.
   - **Until Release starts, the Manager writes one at once** for friction it met itself, and for friction told to it by a role that has no Milestone's branch to write on: a role the Manager started outside a Milestone, or a Team lead after its Result Recording. Each goes into the inbox on the Batch Branch, in a pull request that holds records only, which the Manager reads by [the rule on publishing](#delivery) and merges itself. The reason: what the Manager only remembers is lost when its session ends.
   - **Friction met in Release or in Feedback** is written as a Friction Report on the main branch, in a pull request that holds records only, as [Release](release.md#release) and [Feedback](feedback.md#feedback) say. It reaches a Release Batch when that batch's Batch Branch is cut from the main branch, and waits in the inbox for the batch's first Pit Stop.
   - **Nobody changes the Machinery outside [Repair](#repair).** The reason: a change to the rules under running work is unproven, and it takes the Milestone's time. The Pit Stop decides it, with the owner.
@@ -63,7 +63,8 @@ Five rules hold in every Stage:
 | Task Criteria Limit | 5 | The most acceptance criteria one Task may have |
 | Task File Limit | 8 | The most files one Task may change, not counting test files |
 | Referee Round Limit | 3 | The most Referee Rounds one Task may take before its open failures go to the Team lead |
-| Review Round Limit | 3 | The most Rounds of Review before the findings still open go to the Manager |
+| Review Round Limit | 3 | How many Rounds of Review run before the Manager decides whether more run, as [Review](#review) says |
+| Review Round Ceiling | 10 | The most Rounds of Review in all, as [Review](#review) says |
 | Milestone Report Picture Limit | 6 | The most pictures from the Proof Walk in one milestone report |
 | Factory Default Task Way | Contract First | The Task Way the factory gives a project to write as its Default Task Way, when the project has no reason to choose another. One of the three Task Ways |
 | Pit Stop Triage Card Limit | 5 | The most Triage Cards the owner is shown in one Pit Stop that is not a Catch-up |
@@ -71,7 +72,7 @@ Five rules hold in every Stage:
 | Pit Stop Catch-up Interval | 3 | How many Pit Stops lie from one Catch-up to the next, the next Catch-up counted |
 | Pit Stop Catch-up Inbox Limit | 15 | A Pit Stop is also a Catch-up when the Machinery Friction Inbox holds more open Friction Reports than this |
 | Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager, for a change to existing Machinery files |
-| Repair Form Check Large Change Pass Limit | 10 | The most passes one Form Check may take before the findings still open go to the Manager, for a large change |
+| Repair Form Check Large Change Pass Limit | 10 | The most passes one Form Check may take before the findings still open go to the Manager, for a large change, counted for each of its parts |
 | Behaviour Check Runs Per Side | 3 | How many times a Behaviour Check runs its scenario on the old instructions, and as many on the new ones |
 | Behaviour Check Attempt Limit | 2 | The most times a Behaviour Check runs for one Machinery Improvement Order before the Manager decides how the order goes on |
 
@@ -267,10 +268,16 @@ The Steps of this Stage are fixed. Each Task Way runs some of them, in the order
 In Contract First and Test First, two Engineers work from the same input without seeing each other's work, and the Referee joins what they made:
 
 - **The shared input** is the Task Contract in Contract First, and the Task's criteria in Test First. Where a rule of this Stage says "the Task Contract", read "the criteria" for a Task worked Test First.
+- **A contract that cites earlier clauses comes with them.** The Team lead gives every agent it briefs with such a contract, the Engineers and the Referee, the earlier clauses the contract cites, and not every earlier contract in full. The reason: the cited clauses are all of the history the work depends on, and a whole earlier contract costs a reader its length for clauses the Task does not touch.
 - **The Implementer never sees the tests. The Tester never sees the code the Implementer writes for the Task.** Each works in its own worktree, which starts from the Milestone's branch as it is when the Task starts.
 - **The reason:** tests written beside the code confirm the code. Tests written from the contract alone check the contract.
 
 In Build then Test there is no Tester and no Referee. The Implementer writes its own tests.
+
+Every Step that writes tests follows these rules on how the tests are laid out and which cases they pin: [Blind Test Writing](#blind-test-writing), [After-code Test Writing](#after-code-test-writing), Harden's [Edge-case Search](#edge-case-search), and each fix that adds a test. The project's conventions say where its support modules live.
+
+- **A separable part's tests go in a test file of their own.** A Task that adds a separable part, such as a mode, a command or an endpoint, to code whose tests already exist puts that part's tests in a new test file, not appended to the existing one. This holds also when the Milestone Map names one test file for the code: the first part's tests go there, and each later part gets a file of its own. What the test files of the same code share, such as fixtures, fakes, builders and constants, lives in a support module that they import. A test file never copies it or defines it again, and a helper that only one file uses is moved into the support module when a second file needs it. The reason: one file per part keeps each file within what an agent can read; a name defined again in a file where it is already defined or imported stops the whole file from parsing; and a copy drifts from its original.
+- **A shared helper's failure matrix is pinned once.** When several call sites share a helper, such as one request helper, the helper's failure matrix, for example a transport error, each status class and a malformed body, is pinned in full once: through the helper itself or through one call site. Each other call site gets one case for each distinct way it handles a failure, or a single failure case when it handles them all alike. It gets no cross product of inputs and no copy of the matrix. The reason: a matrix repeated at each call site multiplies the tests to read without pinning anything new, and one fault then fails hundreds of tests at once. A call site's own mishandling of one failure class is left to [Edge-case Search](#edge-case-search), which looks for behaviour no test pins.
 
 Two records go into each Task's commit, for the Task's Evaluation Case, as [Factory evaluation](../factory-evaluation.md#what-is-captured) says:
 
@@ -291,6 +298,9 @@ Two records go into each Task's commit, for the Task's Evaluation Case, as [Fact
 
 This is one Assignment. It writes the contract and no code.
 
+- **A clause asks for the cases whose outcome differs.** A contract's clauses name the inputs that lead to different outcomes, not every combination of inputs. A contract that uses a shared helper whose failure matrix is already pinned says so and cites the earlier clause that asked for that matrix, not the tests, which the Implementer who writes it does not see; for each of this Task's call sites it asks only for the failure cases that [the rules of Build](#build) give a call site of a helper already pinned. The reason: the tests follow the contract, so a contract that asks for a cross product gets one.
+- **A contract cites the earlier clauses it touches, and restates none it leaves.** The contract of a Task that extends a part an earlier Task built names, by reference, each earlier clause it changes or depends on: the ID of the latest Task whose contract wrote that clause out, so that a clause a later Task rewrote is cited in its current form, and the clause, which that Task's entry keeps as [the rules of Build](#build) say. A clause it changes is written out in its new form. A clause it leaves as it is, it does not restate. A clause cited only because the Task depends on it is context: it gets no new test, and the clauses the tests must cover are the ones this contract writes out, each changed earlier clause among them. The reason: a contract that restates every earlier one grows with each Task, and every Engineer who reads it pays for the whole history.
+
 ### Task Contract Examination
 
 | Field | Value |
@@ -300,8 +310,15 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task Contract, approved by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | Every criterion of the Task can be traced to a clause of the contract, every clause gives the names and shapes a caller will use, and the Team lead approves. A contract that does not hold goes back to Step 1 |
+| Done when | The contract passes the checks below, and the Team lead approves. A contract that does not hold goes back to Step 1 |
 | Skills | none: the Step is reading the contract against the criteria |
+
+The Team lead checks that:
+
+- every criterion of the Task can be traced to a clause of the contract;
+- every clause gives the names and shapes a caller will use;
+- no clause asks for a cross product of inputs, or for a shared helper's failure matrix already pinned, as [Task Contract Writing](#task-contract-writing) says;
+- the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is, as [Task Contract Writing](#task-contract-writing) says.
 
 ### Blind Test Writing
 
@@ -312,8 +329,10 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task's tests |
 | Run by | [Tester](../roles/tester.md) |
 | Contains | none: a Step has no children |
-| Done when | Every clause of the contract has a test, and each test fails in the Tester's worktree, where the Task's code does not exist |
-| Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause and confirms that it fails for want of the code |
+| Done when | Every clause the contract writes out has a test, a changed earlier clause among them, and each test fails in the Tester's worktree, where the Task's code does not exist. An earlier clause cited only as context gets no new test |
+| Skills | `test-driven-development`. Without it, the Tester writes one failing test for each clause the contract writes out and confirms that it fails for want of the code |
+
+The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Code Writing
 
@@ -364,7 +383,7 @@ One pass of this Step is one Referee Round. The Team lead acts on the Referee Ve
 | Done when | Every criterion that a test can check has a test, the tests pass, and the code is fixed wherever a test showed it wrong |
 | Skills | none: the tests are written from the Task's criteria |
 
-The Implementer may run this Step and Step 3b in one Assignment.
+The Implementer may run this Step and Step 3b in one Assignment. The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Task Check and Commit
 
@@ -409,6 +428,8 @@ From this Stage on, the Engineers work on the Milestone's branch, one at a time.
 | Contains | none: a Step has no children |
 | Done when | Every edge case that the project's Rigor Level puts in scope has a test or is listed as failing, and every edge case left out on purpose is named with the reason |
 | Skills | none: the Step probes the code and writes the missing tests |
+
+The tests follow [the rules of Build](#build) on test files and on a shared helper's failure matrix.
 
 ### Proof Walk Run
 
@@ -470,7 +491,7 @@ Tidying comes before Review, so that nothing reaches the Batch Branch that no Re
 | Contains | 1 Reviewer Briefing, 2 Milestone Review, 3 Review Fixes, 4 Open Findings Decision. Steps 1 to 3 are one Round. Step 4 runs only when the last Round allowed did not approve |
 | Done when | A Round's Reviewer approves with no finding that must be fixed, or the Manager has settled every finding still open |
 | Skills | none: the Steps name their skills |
-| Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. At most the Review Round Limit |
+| Rounds | One Round is one fresh Reviewer's review and the fixes that follow it. The Rounds end when a Reviewer approves. From the Review Round Limit on, the Reviewer's report of a Round that did not approve goes to the Manager before Review Fixes. The Manager may grant a next Round while [the findings fall](../GLOSSARY.md#the-framework) and no finding is a real risk to what the owner wants protected. When it grants one, Review Fixes runs and the next Round follows. When it does not, this Round is the last Round allowed so far, and its findings go to the Open Findings Decision. It grants none when a Round's findings do not fall, when a finding is a real risk to what the owner wants protected, or at the Review Round Ceiling. The reason: while the findings fall the Rounds converge, and one more Round costs less than findings settled without a fix |
 
 ### Reviewer Briefing
 
@@ -510,7 +531,7 @@ The Team lead keeps each Round's brief word for word. It is part of the evidence
 | Done when | Every finding that must be fixed has a fix and a test that would have caught it, and the tests and the Proof Walk are green |
 | Skills | none: each fix is written from its finding |
 
-- This Step runs when the Reviewer did not approve. The last Round allowed is the exception: its findings go to Step 4 as they are.
+- This Step runs when the Reviewer did not approve. From the Review Round Limit on, it runs only once the Manager has granted a next Round, as [the Rounds of Review](#review) say. The last Round allowed is the exception: its findings go to Step 4 as they are.
 - The Team lead takes an optional finding when it is cheap and clearly right. One taken after an approval is fixed in this Step too, and the evidence names it, so that the Manager checks it in Examine.
 - When the Team lead believes a finding is wrong, it checks the finding by experiment and keeps the result as evidence. It does not argue with the finding in the next brief.
 
@@ -569,7 +590,7 @@ The evidence holds:
 - **Each acceptance criterion** with the part of the Proof Walk, the test or the command that proves it, and the result. A criterion with no proof is listed as not proven, with the reason.
 - **The full verification:** each command and its result, with counts.
 - **The edge cases:** which were checked and how, and which were left out on purpose.
-- **The Review:** each Round's brief word for word, its verdict and its count of findings.
+- **The Review:** each Round's brief word for word, its verdict, its count of findings, and of those that must be fixed.
 - **Each Task's Task Way** and its count of Referee Rounds.
 - **A cost line for each agent the Team lead started,** an Engineer or not. The line holds:
   - its role, or "run" or "judge" for an agent of a Behaviour Check;
@@ -650,7 +671,7 @@ The Manager asks of each proof:
 | Done when | Both lists are empty, and the Manager has approved and given the Team lead its summary of what was delivered |
 | Skills | none: the Step is a decision |
 
-What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit. When no Round is left, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
+What does not hold goes back to the same Team lead, as a message. The Team lead has it fixed on the same branch, runs [Prove](#prove) again, and the Manager examines again. A fix that changes what the code does also goes through a new Round of [Review](#review) first. That Round counts toward the Review Round Limit and the Review Round Ceiling, and it needs no grant from the Manager: it runs whenever fewer Rounds than the Review Round Ceiling have run. Once the ceiling is reached, the Manager checks the fix itself, as it does after the [Open Findings Decision](#open-findings-decision).
 
 A criterion that the evidence itself lists as not proven is not a mismatch. The Manager decides whether the Milestone can be merged without that proof, and the milestone report tells the owner.
 
@@ -1018,12 +1039,16 @@ The differences:
 | Produces | The Repair Milestone, its form approved |
 | Run by | A fresh [Reviewer](../roles/reviewer.md) for each pass, briefed by the Team lead. The Implementer fixes |
 | Contains | none: a Step has no children |
-| Done when | A fresh Reviewer has approved with no finding that must be fixed, or every finding still open at the pass limit is settled: by the Manager, or by the owner when the finding is a real risk to what the owner wants protected |
+| Done when | A fresh Reviewer has approved with no finding that must be fixed, or every finding still open at the pass limit is settled: by the Manager, or by the owner when the finding is a real risk to what the owner wants protected. Either way, every finding left open because its fix goes beyond the order is settled the same way. For a large change, this holds for each of its parts, as below |
 | Skills | `agent-docs-review`. Without it, the Reviewer checks that each change is in the file that owns the rule, that it repeats and contradicts nothing, and that an agent that never saw the order can act on it |
 
-- **It runs in passes,** as Review runs in Rounds. One pass is a new fresh Reviewer, briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed), and then the Implementer's fixes of its findings. The change is reviewed against its orders and their Friction Reports. The passes end when a Reviewer approves.
-- **The limit.** At most the pass limit of passes. The pass limit is the one the Repair brief names, by the size of the change its orders call for: the Repair Form Check Large Change Pass Limit for a new set of files written together, or a rewrite of many existing files, and the Repair Form Check Pass Limit for a change to existing Machinery files. When the brief names none, the Repair Form Check Pass Limit holds. The reason for two limits: a new set of files, or many files rewritten at once, gives a Reviewer more to find, and takes more passes to settle. When the last pass allowed does not approve, the findings still open go to the Manager, which decides each one as [Open Findings Decision](#open-findings-decision) says.
+- **It runs in passes,** as Review runs in Rounds. One pass is a new fresh Reviewer, briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed), and then the Implementer's fixes of its findings. The change is reviewed against its orders and their Friction Reports. The passes end when a Reviewer approves, or at the pass limit; for a large change, for each of its parts, as below.
+- **The limit.** At most the pass limit of passes, for each part of a large change. The pass limit is the one the Repair brief names, by the size of the change its orders call for: the Repair Form Check Large Change Pass Limit for a new set of files written together, or a rewrite of many existing files, and the Repair Form Check Pass Limit for a change to existing Machinery files. When the brief names none, the Repair Form Check Pass Limit holds. The reason for two limits: a new set of files, or many files rewritten at once, gives a Reviewer more to find, and takes more passes to settle. When the last pass allowed does not approve, the findings still open go to the Manager, which decides each one as [Open Findings Decision](#open-findings-decision) says.
 - **Every pass counts toward the limit,** also one that reads a rework the [Behaviour Check](#behaviour-check) sent back. The reason: a change that needs pass after pass is not settling, whatever sent it back. When no pass is left for such a rework, the Manager reads it itself, as it does for a fix it sent back from Examine.
+- **A large change is reviewed in parts.** A large change is one whose Repair brief names the Repair Form Check Large Change Pass Limit. Its parts are such as the Factory Core's files apart from the project's files; a large change may also be one part. Each part runs its own passes, counted toward its own pass limit, and ends approved, or with its findings still open at that limit settled. The Form Check is done when every part has ended. A fix that changes a part already ended sends that part through a pass again, counted toward its limit; when that part has no pass left, the Manager reads the fix itself, as for a rework above. The reason: a late fix in one part does not reopen the whole change, and a Reviewer does not read the whole change again in every pass.
+- **The parts are named in the Form Check's first brief,** and are not changed afterwards. The reason: a split made later would start a new count, and be a way around the pass limit.
+- **A fix that adds a rule is weighed against the order first.** Before a finding is fixed, the Team lead weighs a fix that would add a new rule or mechanism, rather than correct the text found wrong, against the order. When the new rule goes beyond what the order asks, the finding may be left open with that reason, even one the Reviewer says must be fixed. A narrower sentence that still adds a rule the order does not ask for is weighed the same way. The Team lead takes a finding left open to the Manager with that reason before the next pass, so that the next Reviewer receives it settled, and the Manager settles it as [Open Findings Decision](#open-findings-decision) says. The reason: such fixes open new findings pass after pass, in text the order never asked for.
+- **Each fix is checked before the next pass.** The Team lead's brief asks the Implementer to check each fix against the other files that the fixed rule touches, and the Team lead reads that it was done before it starts the next pass. This holds for every Form Check. The reason: a late finding is most often in the text of the pass before's fix, or in a case that fix opened, and it is cheaper found by the author than by the next Reviewer.
 - The Team lead keeps each pass's brief word for word. It is part of the evidence.
 
 ### Behaviour Check
@@ -1039,9 +1064,10 @@ The differences:
 | Skills | none: the Step starts runs and judges and reads their rulings |
 
 - **The two sides.** The old side is the Machinery at the commit the Repair Milestone's branch was cut from. The new side is the Machinery at the branch's last commit.
-- **One run.** A fresh agent is given the scenario's situation and brief and the instructions of one side, and nothing else.
+- **How a side is made.** Each side is a plain copy of its commit, for example an archive of the commit, with no version-control metadata. It is not a worktree or a clone of the repository. Only the side's instructions, the spec, the Milestone Map and the code stay in each copy. Everything a Release Batch or an earlier Repair recorded about its work is removed: for example the Friction Reports, the entries in the project's backlog, the batch's briefs, Milestone Notes, decisions, evidence and review reports, the files of the Evaluation Cases Folder, Handoff Notes, and every Repair's scenarios, runs and rulings. When the scenario's situation needs a file of this kind, such as a backlog entry or a note, it is then staged in the copy, as the scenario writes it. A tool that loads instruction files from elsewhere than the side says in its mechanics file how a run still reads only its side. The reason: a run reads what it finds. Version-control metadata shows it the branch and the changed files, and a record of the failure hands it the answer, so the old side cannot fail.
+- **One run.** A fresh agent is given the scenario's situation and brief and the instructions of one side, and nothing else, apart from what the tool's mechanics file adds to keep the run inside its side.
 - **The judge.** For each run, a fresh agent is given only what the run did and the behaviour expected. It is not told which side the run is from, and it has not seen the change. It rules the run right or wrong.
-- **Neither is a role of the factory,** and neither has a role file. A run's brief is the scenario's brief and nothing more, so that the agent acts as the role the scenario puts it in. A judge's brief is the two things it is given and the question.
+- **Neither is a role of the factory,** and neither has a role file. A run's brief is the scenario's brief and nothing more, apart from what the tool's mechanics file adds to keep the run inside its side, so that the agent acts as the role the scenario puts it in. A judge's brief is the two things it is given and the question.
 - **The count.** Each side is run the Behaviour Check Runs Per Side times. The reason: agent runs vary, so one run cannot tell a real change from chance. The runs are worth their cost because the Machinery is used again in every Milestone and every project, so a change that does not work is paid for many times.
 - **Green and red.** The new side is green when every one of its runs is ruled right. The old side is red when at least one of its runs is ruled wrong.
 - **The old side may run early,** as soon as the Repair Milestone's branch is cut, because the old side does not change after that.
@@ -1073,7 +1099,7 @@ The differences:
 The differences:
 
 - **There is no Proof Walk.** Full Verification runs every check the project has, without one.
-- **The evidence** holds, in the place of the Proof Walk and the Review: each Form Check pass, with its brief word for word, its verdict and its count of findings; and for each order, its scenario and its rulings, or its Proven by Observation mark with the reason.
+- **The evidence** holds, in the place of the Proof Walk and the Review: each Form Check pass, with its brief word for word, its verdict and its count of findings, and, for a large change, its part; and for each order, its scenario and its rulings, or its Proven by Observation mark with the reason.
 - **In Diff Reading,** the Manager compares the diff with the orders and their Friction Reports, in place of the spec sections and the answers to the Way Signals.
 - **In Evidence Testing,** the Manager reads the rulings against the scenario, and may start a run again, in place of rerunning the Proof Walk.
 - **Evaluation Case Recording** writes one case for each order whose Behaviour Check ran, of its scenario, in place of one for each Task, as [Factory evaluation](../factory-evaluation.md#scenarios-of-a-behaviour-check) says. When no Behaviour Check ran it writes none. Pull Request Merge checks for those files in place of one for each Task.

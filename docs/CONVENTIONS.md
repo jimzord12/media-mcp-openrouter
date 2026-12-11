@@ -19,15 +19,15 @@ How this project does things that recur: where files live, how they are kept in 
 
 Run all three in a new checkout or worktree before the first build, test or commit, and the Docker and pnpm checks again at the start of each session that builds or tests: they depend on the machine's state that day. Each can be wrong without stopping the commands that follow.
 
-- **Commit identity.** The repository is public, so author and committer are the owner's GitHub noreply address, never a personal address. `git config user.email` must print an address ending in `@users.noreply.github.com`; the address `main` uses is `git log -1 --format=%ae origin/main`. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
-- **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers. If it does not answer within a few minutes, or the start is refused, stop and raise it one level up.
-- **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. Whoever briefs an Engineer or a Reviewer passes that form in the brief.
+- **Commit identity.** The repository is public, so author and committer are a noreply address, never a personal address. On the owner's machine it is the owner's GitHub noreply address: `git config user.email` must print an address ending in `@users.noreply.github.com`, which `git log -1 --format=%ae --author=@users.noreply.github.com origin/main` prints. Set it with `git config --local user.email <that address>`: the setting is shared by all worktrees of the checkout. A Claude Code cloud session commits as `Claude <noreply@anthropic.com>` instead, so there `git config user.email` must print `noreply@anthropic.com`; [In a cloud session](project/claude-code.md#in-a-cloud-session) says why. No other address is used. Before pushing, check every unpublished commit with `git log --format='%ae %ce' origin/main..HEAD`.
+- **Docker.** `docker info` must answer. If the engine is down, start it with `docker desktop start` and wait until `docker info` answers. If it does not answer within a few minutes, or the start is refused, stop and raise it one level up. A Claude Code cloud session skips this check, as [In a cloud session](project/claude-code.md#in-a-cloud-session) says.
+- **pnpm.** `pnpm --version` must print the version in the `packageManager` field of `shared/package.json`. If it fails or prints another version, run pnpm as `npx --yes pnpm@<that version>` instead. Read the output, not only the exit code: a broken shim can print an error and still exit 0. A brief passes that form on, as [A brief gives each check as its command](#checks-by-part-of-the-repository) says.
 
 ## A new worktree
 
 A worktree holds committed work only and has no installed dependencies.
 
-- **Set it up first.** In a new worktree, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills).
+- **Set it up first.** In a new worktree, or any other copy of the repository with no installed dependencies that an agent works or runs checks in, run [the local setup checks](#local-setup-checks), then `npm ci` at the root, `pnpm install --frozen-lockfile` in `shared/`, and the skills restore in [Skills](#skills), before any check runs. A scratch copy that an agent only runs checks in, such as a Proof Walk's or Examine's, needs only the two dependency installs. When it cannot be set up, a check runs only in the pinned form that [A tool runs as the project installs it](#checks-by-part-of-the-repository) gives, or is reported as not run. The mutation runner's scratch copies are not set up: see "Mutation checks" in `.claude/agents/reviewer.md`.
 - **Team leads that run at the same time** each need their own worktree and test database, and take turns with [the Compose smoke test](#commands-that-are-easy-to-get-wrong).
 - **An agent cannot remove the worktree it is standing in.**
 - **A test database for a brief.** A brief for a Reviewer, or for an agent that runs the integration tests, gives the `TEST_DATABASE_URL` of a running disposable PostgreSQL 18, never a production credential.
@@ -43,6 +43,30 @@ In [Build](../jz-software-factory/phases/delivery.md#build), the Implementer and
 - **The Referee merges the two branches** into its own and says in its report where the joined work is. The branches of one checkout are seen from all its worktrees, so nothing is pushed.
 - **Removed in Cleanup at the latest:** `git worktree remove <path>`, then `git worktree prune`, then `git branch -D <branch>`.
 - **From [Harden](../jz-software-factory/phases/delivery.md#harden) on,** agents work in the Team lead's worktree, one writer at a time.
+
+## Throwaway files
+
+Throwaway files are what an agent writes to try something and does not hand over: scripts, samples, stand-ins and probes. Agents that run at the same time can share one scratch folder, as the agents of a Claude Code cloud session do ([In a cloud session](project/claude-code.md#in-a-cloud-session)). In [Build](../jz-software-factory/phases/delivery.md#build) the Implementer never sees the tests and the Tester never sees the code, and their worktrees keep them apart; a shared scratch folder would let either read the other's file, or overwrite and delete one that has the same name.
+
+- **A folder of its own.** An agent keeps its throwaway files in `<scratch>/<role>-<id>/`, for example `<scratch>/tester-TASK-7.2/`. `<scratch>` is the session's scratch folder, or the system's temp directory when the session has none; `<role>` is the agent's profile name; `<id>` is the backlog ID of the Task, or of the Milestone, its brief names, or, for a review of a Draft Spec or a Draft Milestone Map, the Draft's file name. Never in the scratch folder's root, and never in a worktree or the checkout. When its brief names another folder, it uses that one. When the folder already exists, as it can for a later Round's agent or for an agent started again for rework, it adds a suffix such as `-2` and leaves the existing folder alone.
+- **Only its own files.** It opens, lists the contents of, runs, overwrites and deletes no file in a scratch folder or a temp directory that it did not create, other than a file its brief hands it. It cleans up by removing its own folder, never by a wildcard over a shared one.
+- **Gone before it reports.** It removes its folder before it reports, or names the folder in its report when it leaves something there for the Team lead. The Team lead may open a folder a report names, and removes it in Cleanup.
+- **Not throwaway files:** the mutation runner's scratch copies, whose place and removal "Mutation checks" in `.claude/agents/reviewer.md` gives, and what a brief tells the agent to keep, such as the Proof Walk. The scratch copy a Proof Walk breaks the feature in is a throwaway file, in the agent's own folder, unless the brief says to keep it.
+
+## Checks by part of the repository
+
+The repository holds two packages, each with its own checks, so the checks a piece of work runs depend on where its files are. An agent runs the checks of each part that the change it makes, or the work it checks, touches: the root's for a change at the root, `shared/`'s for a change in `shared/`, and both for a change in both. A part the change does not touch is not checked. When a brief names the checks, the brief wins.
+
+| Part | Its files | Its checks |
+|---|---|---|
+| The root | Everything outside `shared/`: the Sites Worker in `src/`, `scripts/`, `tests/`, `.github/`, and the files at the root, such as `package.json` | `npm test` at the root, which builds the Worker and runs the root's tests with `node --test`. The root has no format, lint or typecheck script. One test file: `node --test <file>` at the root; a test that reads the built Worker in `dist/` needs `npm run build` first after a change to `src/` |
+| `shared/` | Everything under `shared/` | From `shared/`: `pnpm run format`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` the brief gives. One test file: see [Commands that are easy to get wrong](#commands-that-are-easy-to-get-wrong) |
+
+- **Test support modules.** Each part of the repository, the root and `shared/`, keeps what its test files share (fixtures, fakes, builders, constants) in its own support folder, which its test files import from: `tests/support/` at the root and `shared/tests/support/` in `shared/`. [Build](../jz-software-factory/phases/delivery.md#build) gives the rule: a separable part's tests go in a test file of their own, and a test file never copies or defines again what lives there.
+- **The Node version.** Each part needs the Node version that `engines` in its own `package.json` names; `shared/` asks for a later one than the root.
+- **A tool runs as the project installs it.** A tool the project installs (Biome, oxlint, Vitest, TypeScript, esbuild, any tool in a part's `package.json`) runs through that part's install: at the root a package script, `npm test` or `npm run build`; in `shared/` a package script such as `pnpm run lint`, or `pnpm exec <tool>`. Never by a bare name through `npx`, `pnpm dlx` or `npm exec`: with no local copy they fetch whatever package has that name from the public registry, which runs code nobody chose in a session that can push. In a copy with no installed dependencies, set it up first, as [A new worktree](#a-new-worktree) says; only when it cannot be set up does the tool run by its real package name, scoped where it has one, at the lockfile's exact version, such as `npx --yes @biomejs/biome@<the lockfile's version> check <file>`, or `npx --yes -p typescript@<the lockfile's version> tsc ...` for a binary whose name differs from its package, or else not at all. A tool the project does not install, such as pnpm or skills, runs by its real name at an exact version, as these conventions give it: `npx --yes pnpm@<version>`, `npx --yes skills@1.5.0`.
+- **A brief gives each check as its command.** Whoever briefs an agent that runs checks (an Engineer, the Referee, a Reviewer) gives each check as the exact command line to run, with its part and the folder it runs from, so the agent never composes a command form itself. A brief's checks follow the table above, and a check of one test file takes the form that "One test file" in [Commands that are easy to get wrong](#commands-that-are-easy-to-get-wrong) gives. pnpm is written in the form the briefing session's own [pnpm check](#local-setup-checks) gave: the installed `pnpm`, or `npx --yes pnpm@<version>`.
+- **Each Engineer's profile, the Referee's and the Reviewer's** names the checks of each part that its role runs, and when. A profile can run fewer of a part's checks than this table lists.
 
 ## Commands that are easy to get wrong
 
@@ -75,7 +99,8 @@ The repository is public. The factory's rule "Nothing secret or private is publi
 - **A pull request's description** never contains a credential or a private identifier. Where the evidence quotes a Reviewer's brief word for word, local paths in it are replaced by placeholders such as `<worktree path>`, and the evidence says so.
 - **Commit identity:** every unpublished commit carries the noreply identity that [the local setup checks](#local-setup-checks) set and check.
 - **Title:** a pull request's title is `<the backlog entry's ID>: <what it delivers>`, for example `TASK-N: <what it delivers>`.
-- **Checks:** the workflows in `.github/workflows/` run on pull requests into any branch, within the paths each one names, so they run for a pull request into a Batch Branch too.
+- **Checks:** the workflows in `.github/workflows/` run on the events and paths each one names: most on pull requests into any branch, so for a pull request into a Batch Branch too; `guard-main.yml` only on pull requests into `main`; `release.yml` on pushes to a Batch Branch and on dispatch, never on a pull request. `docs.yml` runs the link check on Markdown changes, which `ci.yml` skips. `guard-main.yml` runs from `main`'s copy: its check `Batch Branch carries a version tag` fails a `batch/<name>` pull request whose head commit carries no version tag.
+- **The batch's pull request into `main`** is opened after [Version Tagging](../jz-software-factory/phases/release.md#version-tagging). One opened before it fails `Batch Branch carries a version tag` until that check is re-run after the tag is pushed.
 - **Merges:** which merges are pre-approved is in [the decision rights](project/decision-rights.md#pre-approved).
 
 ## Explanation pages
@@ -114,7 +139,11 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 | Release work | `shipping-and-launch` |
 
 - Installed skills are restored from `skills-lock.json` and ignored by Git. A skill written for this repository is committed, un-ignored by its own `!` line in `.gitignore`.
-- To restore the installed skills, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`.
+- **Restoring the installed skills.** To restore them, for example in a new checkout or worktree, run `npx --yes skills@1.5.0 experimental_install`. In a worktree that is enough, because the agent profiles read skills by their source path. A Claude Code session that loads skills from its own checkout also needs the copy step in `CLAUDE.md`. The restore may rewrite another entry of `skills-lock.json`; undo that change before a commit, with `git checkout -- skills-lock.json` when nothing else in it is meant to change.
+- **Adding an installed skill** is a change to the Machinery, reviewed as [Reviewing a change to agent docs](#reviewing-a-change-to-agent-docs) says. Use the pinned tool, never `skills@latest` or an unpinned `skills`, which can rewrite the whole lock file:
+  - Run `npx --yes skills@1.5.0 add <source> --skill <name> -a claude-code -y`. `--list` in place of `--skill <name>` lists a source's skills.
+  - Check `git diff skills-lock.json`: it must show only the new entry. Add to it by hand the `ref` the source's other entries carry, or the source's release tag, so the restore stays pinned. When they carry none and the source has no release tag, the entry stays without one, and the pull request's description says so. Undo any other changed line, such as the format or another entry.
+  - Run the restore above, which installs the skill in `.agents/skills/<name>/`; undo, as above, any line it changed in other entries, and run the copy step when the restore bullet says it is needed.
 
 ### Agent profiles
 
@@ -122,6 +151,7 @@ Each Step of the factory names the one skill it works best with in its Skills fi
 - The script refuses a Claude model and effort pair its model table does not list. The owner chooses the Codex model for a new pair: ask, then add it to the table and to the Codex mapping sentence in [OWNER-PREFERENCES.md](OWNER-PREFERENCES.md).
 - Codex loads the `.codex/` folder only when the project is trusted in Codex. Without it, spawn a general agent and pass the profile's body from `.claude/agents/<name>.md` as its brief.
 - A Codex agent runs in its parent session's sandbox, and Codex has no per-agent tool list. A profile that has no file-editing tools in Claude Code, such as `reviewer`, limits its writing in Codex by its instructions alone.
+- A profile whose `tools:` line names a shell names both `PowerShell` and `Bash`, because the owner's machine is Windows and a Claude Code cloud session is Linux. A profile with no `tools:` line gets every tool.
 
 #### Roles and profiles
 
@@ -149,11 +179,13 @@ Each role an agent plays runs with the profile named below, whose source is `.cl
 
 A change to anything an agent reads to decide how to act (`AGENTS.md`, `CLAUDE.md`, this file, the factory, the files in `project/`, skills, agent profiles) is a change to the Machinery.
 
-- **Where it is made.** In the factory's [Repair](../jz-software-factory/phases/delivery.md#repair). Its [Form Check](../jz-software-factory/phases/delivery.md#form-check) is the agent docs review: the skill in `.agents/skills/agent-docs-review/SKILL.md`, with a fresh `agent-docs-reviewer` each pass, until a pass approves. In Repair the Form Check always runs.
+- **Where it is made.** In the factory's [Repair](../jz-software-factory/phases/delivery.md#repair). Its [Form Check](../jz-software-factory/phases/delivery.md#form-check) is the agent docs review: the skill in `.agents/skills/agent-docs-review/SKILL.md`, with a fresh `agent-docs-reviewer` each pass, until the passes end as the Form Check says. In Repair the Form Check always runs.
 - **The pass limit** is the one the Repair brief names, as the Form Check says.
+- **Links are checked before each pass.** Before each Form Check pass, the author runs `node scripts/check-links.mjs` at the root and has any broken link it lists fixed before the pass starts. The pass's brief carries the script's output, such as "check-links: all resolve". That is a script's output, not a claim about the work, so [the rules for briefing a Reviewer](../jz-software-factory/roles/reviewer.md#how-a-reviewer-is-briefed) do not bar it; it is there so the Reviewer does not spend the pass on relative links and heading anchors that a script checks.
 - **The two changes made outside Repair** are named in [How the lists change](project/decision-rights.md#how-the-lists-change). A change to the lists that records the owner's answer goes through the same review, with the lower of the Form Check's two pass limits, the Repair Form Check Pass Limit in [Delivery's Tunable Values](../jz-software-factory/phases/delivery.md#tunable-values). The factory's unblocking fix gets no review when it is made: the next Pit Stop's Repair gives its lasting fix a Form Check.
 - **Explanation pages.** When the change alters something a page in `docs/explain/` shows, update those pages as [Explanation pages](#explanation-pages) says.
 - **Drafts.** A change that only adds or edits a file in `docs/drafts/` needs no agent docs review, because nothing there is a rule.
 - **The skill's notice after round six** goes to the Manager.
 - **A finding the skill defers** is written into the evidence under what is still open, with where it goes, or, when the Manager is the author, into its next milestone report.
+- **A finding whose fix goes beyond the order** may be left open and go to the Manager, as [the Form Check](../jz-software-factory/phases/delivery.md#form-check) says, though the skill says to fix every Blocking and Material finding.
 - **When the limit is reached without approval,** the open findings go to the Manager, as the Form Check says.

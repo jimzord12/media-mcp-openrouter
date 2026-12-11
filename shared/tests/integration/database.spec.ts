@@ -16,7 +16,7 @@ import { fixtureJobInsertSchema } from '../../src/db/schema.ts';
 import { createFakeUploadObjectStore } from '../../src/uploads/objects.ts';
 import { createUploadService } from '../../src/uploads/service.ts';
 import { createUserService } from '../../src/users/service.ts';
-import { createTestDatabase } from './helpers.ts';
+import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
 describe('PostgreSQL migrations', () => {
   let handle: DatabaseHandle;
@@ -63,7 +63,7 @@ describe('PostgreSQL migrations', () => {
   });
 
   it('reports an unreachable database as not ready', async () => {
-    const dead = connectDatabase({ databaseUrl: 'postgres://nobody:none@127.0.0.1:1/none', databasePoolMax: 1 });
+    const dead = connectDatabase(testConnectionConfig('postgres://nobody:none@127.0.0.1:1/none', 1));
     try {
       expect(await createReadinessCheck(dead.db, 1)()).toEqual({ ready: false, reason: 'database_unreachable' });
     } finally {

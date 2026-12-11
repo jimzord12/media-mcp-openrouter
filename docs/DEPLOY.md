@@ -1,0 +1,244 @@
+# Deploying the shared service
+
+What the owner sets up for a Release of the shared service, and in which Step of the Release. The owner and the Release Engineer read it. The Manager takes each of the owner's steps to the owner; the Release Engineer records each Pre-launch item as passed when the owner says it is done, and checks what it can see itself through the GitHub API (the Environment's rule, its secret names, the two rulesets; never a value).
+
+This repository holds no identifier, address, digest or secret. Every `<...>` below is a placeholder. The real values (the repository owner, the service's host, the Northflank project, service and job, the users' labels) live in the owner's `.local/DEPLOYMENT.md`, which this repository never holds. Secrets are entered only through private flows: a hidden prompt, or the host's own secret form. Never paste one into a chat, an issue, a command line that is saved in shell history, or a log.
+
+The source of this runbook is [the spec's setup runbook](specs/v1-shared-service/spec.md#the-setup-runbook-docsdeploymd) and [the Release Step by Step](specs/v1-shared-service/spec.md#5-the-release-of-this-batch-step-by-step-f1-f5-f6). The names below are copied from [`release.yml`](../.github/workflows/release.yml) and [the deploy script](../scripts/northflank-deploy.mjs); a test, `tests/deploy-runbook.test.mjs`, compares them.
+
+## The names
+
+### The service's image
+
+The service and the migration job always run an image named by its digest, exactly:
+
+```text
+ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>
+```
+
+The owner part is the repository owner's name in lower case. The deploy script's first read of the service refuses any other image path, so a service created from a tag, or from another name, stops every deploy, rollback and restart before it changes anything.
+
+"The Release Candidate's image" is the image of the latest `build-<SHA>` on the Batch Branch: the one the `release.yml` push run of the Batch Branch's last checked commit built, named by the digest that run's summary prints. Never by tag.
+
+### The `production` Environment
+
+The GitHub Environment is named `production`. It admits only refs matching `v*.*.*` tags and has no required reviewer. It holds one variable and six secrets:
+
+| Name | Kind | What it holds | Who enters it, and when | Read by |
+|---|---|---|---|---|
+| `RELEASE_ACTORS` | Variable | The owner's own GitHub user, alone. Unset or empty refuses every actor | The owner, in Delivery's first pipeline Milestone | Every job that runs in the `production` Environment, in its first steps |
+| `NORTHFLANK_API_TOKEN` | Secret | The Northflank API token of the team role below | The owner, last row of the Pre-launch Checklist | The deploy script's steps: deploy, rollback, pause, restart, logs |
+| `NORTHFLANK_PROJECT_ID` | Secret | The Northflank project's ID | The owner, last row of the Pre-launch Checklist | The same steps |
+| `NORTHFLANK_SERVICE_ID` | Secret | The ID of the service `media-mcp` | The owner, last row of the Pre-launch Checklist | The same steps |
+| `NORTHFLANK_JOB_ID` | Secret | The ID of the job `media-mcp-migrate` | The owner, last row of the Pre-launch Checklist | Deploy and rollback |
+| `SERVICE_PUBLIC_ORIGIN` | Secret | The service's public origin, `https://<service host>`, with no path. **The same origin as the service's `PUBLIC_ORIGIN`** | The owner, last row of the Pre-launch Checklist | The smoke step, pause and restart |
+| `SMOKE_MCP_TOKEN` | Secret | The smoke user's MCP token | The owner, in the Smoke Proof Walk Run | The smoke step |
+
+`checks: full` with no `SMOKE_MCP_TOKEN` in the Environment fails at once; it never falls back to `basic`. So the first deploy runs `checks: basic`.
+
+A secret is entered in the repository's Settings, Environments, `production`, or with `gh secret set <NAME> --env production`, which asks for the value at a hidden prompt. The variable is set with `gh variable set RELEASE_ACTORS --env production`.
+
+### The dispatch inputs
+
+The Release Engineer starts `release.yml` on the version tag, through the GitHub API with the full ref `refs/tags/<version>`, and the run gets the `production` Environment. The run's ref is the version: there is no version input.
+
+| Input | Values | Used by |
+|---|---|---|
+| `mode` | `deploy`, `rollback`, `pause`, `restart`, `smoke` or `logs` | All |
+| `expected_commit` | The full 40-character SHA of the commit the version tag points to | All |
+| `checks` | `basic` or `full`; `full` when left out | `deploy`, `smoke` |
+| `persist_from` | Empty, or the version tag whose persistence job smoke check 10 must find | `deploy`, `smoke` |
+| `rolled_back_from` | The version tag being rolled back from | `rollback` |
+| `since` | An ISO 8601 time: the start of the deploy run being watched | `logs` |
+
+A `rollback` always runs the `full` checks, with `persist_from` set to the version it goes back to, whatever the inputs say.
+
+A dispatch, for example the first deploy:
+
+```sh
+gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatches -f ref=refs/tags/<version> -f 'inputs[mode]=deploy' -f 'inputs[expected_commit]=<commit>' -f 'inputs[checks]=basic'
+```
+
+### The attestation verification
+
+`rollback` verifies the image it goes back to with this command, and the build jobs run the same one on every image they push:
+
+```sh
+gh attestation verify oci://ghcr.io/<lower-case owner>/media-mcp@sha256:<digest> --repo <owner>/<repo> --signer-workflow <owner>/<repo>/.github/workflows/release.yml --source-ref refs/tags/<version> --source-digest <commit>
+```
+
+`<owner>/<repo>` is the repository's full name as GitHub writes it; `<commit>` is the full SHA of the commit the version tag points to.
+
+## The steps, in Release order
+
+| Step of Release | Who | What |
+|---|---|---|
+| Delivery, first pipeline Milestone (one visit; D-4) | The owner | [GitHub: the rulesets, the Environment and the apps](#github-the-rulesets-the-environment-and-the-apps) |
+| Pre-launch Checklist (item 3) | The owner | [GitHub: the package is public](#github-the-package-is-public) |
+| Pre-launch Checklist (item 3), before the Northflank row | Release Engineer | [Verify the Release Candidate's image](#verify-the-release-candidates-image) |
+| Pre-launch Checklist (item 3) | The owner | [Northflank: the role, the token, the job and the service](#northflank-the-role-the-token-the-job-and-the-service) |
+| Pre-launch Checklist (item 3) | The owner | [Database and secrets, on both the service and the job](#database-and-secrets-on-both-the-service-and-the-job) |
+| Pre-launch Checklist (item 3) | The owner | [Connection check](#connection-check) |
+| Pre-launch Checklist (item 3), **last** | The owner | [The `production` Environment's secrets](#the-production-environments-secrets) |
+| Smoke Proof Walk Run, until a Release has passed (D-1) | The owner | [The users, the smoke token, the phone check and the spend](#the-users-the-smoke-token-the-phone-check-and-the-spend) |
+
+### GitHub: the rulesets, the Environment and the apps
+
+**Who:** the owner, once, in Delivery's first pipeline Milestone, before the token-path experiment (P14). Later Releases do not repeat it: the Release Engineer reads the Environment's rule, `RELEASE_ACTORS`, the secret names and the two rulesets through the API in each Pre-launch Checklist.
+
+1. Create two rulesets in the repository's settings:
+   - **Tags `v*`:** blocks creating, updating and deleting a matching tag.
+   - **Branches `main` and `batch/**`:** blocks creating, updating and deleting a matching branch.
+   - **The bypass list of both:** the Repository admin role, in bypass mode "always", and no app. Never add an app, the GitHub Actions app least of all.
+2. Create the `production` Environment: deployment refs limited to tags matching `v*.*.*`, no required reviewer, and **no secret**.
+3. Set its variable `RELEASE_ACTORS` to the owner's own GitHub user, and nothing else.
+4. Read the repository's installed GitHub Apps and say whether any of them exchanges this repository's Actions OIDC tokens for an app token (T14).
+
+The Team lead then lists every ref under `refs/tags/v` and confirms that none exists:
+
+```sh
+gh api repos/<owner>/<repo>/git/matching-refs/tags/v
+```
+
+An empty list (`[]`) passes.
+
+### GitHub: the package is public
+
+**Who:** the owner, Pre-launch Checklist item 3.
+
+Confirm that the GHCR package `media-mcp` is public. A package a workflow creates with `GITHUB_TOKEN` takes the repository's visibility, so in this public repository it is public from its first push. Northflank pulls the image without credentials.
+
+### Verify the Release Candidate's image
+
+**Who:** the Release Engineer, Pre-launch Checklist item 3, before the owner's Northflank row (T17).
+
+The connection check runs the Release Candidate's image with `DATABASE_URL`, so the owner gets only a digest that passed `rollback`'s verification. The Release Engineer takes the digest from the summary of the Batch Branch's latest `release.yml` push run (the run of the Batch Branch's last checked commit), and runs the same command with `--source-ref` set to the Batch Branch's ref and `--source-digest` to the Release Candidate commit:
+
+```sh
+gh attestation verify oci://ghcr.io/<lower-case owner>/media-mcp@sha256:<digest> --repo <owner>/<repo> --signer-workflow <owner>/<repo>/.github/workflows/release.yml --source-ref refs/heads/batch/<name> --source-digest <Release Candidate commit>
+```
+
+A failure is a failing item, for the Manager: the owner gets no digest. On success the Release Engineer gives the owner, through the Manager, the image name `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`.
+
+### Northflank: the role, the token, the job and the service
+
+**Who:** the owner, Pre-launch Checklist item 3, after the image is verified.
+
+1. **The team role.** Northflank has no per-project token, so the token takes a team role. Limit the role to: view and update the service, pause, resume and restart it, view its logs and metrics, view and run the job.
+2. **The API token** with that role. Keep it for the last row; it is entered only as `NORTHFLANK_API_TOKEN` in the `production` Environment. No one else holds it.
+3. **The job `media-mcp-migrate`:** manual runs only, from the verified image by digest, `ghcr.io/<lower-case owner>/media-mcp@sha256:<digest>`.
+4. **The service `media-mcp`,** from the same image by digest:
+   - the port 8080, public, over HTTPS;
+   - the health check on `/healthz`, and the readiness check on `/readyz`;
+   - **paused at once**, before anything is linked to it. Nothing is served before the deploy, which resumes it.
+5. Note the project's, the service's and the job's IDs and the service's public host in `.local/DEPLOYMENT.md`, never in this repository.
+
+### Database and secrets, on both the service and the job
+
+**Who:** the owner, Pre-launch Checklist item 3.
+
+On **both the service and the job:**
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | The PostgreSQL addon's connection string, linked as Northflank gives it, **unedited**. The code removes its `ssl*` parameters and always connects with TLS and full verification (the certificate chain and the host name) |
+| `DATABASE_CA_CERT` | **Only when the addon's certificate does not chain to a public authority:** the addon's CA certificate, in PEM. Real newlines and `\n` escapes are both accepted |
+
+Find out whether the addon's certificate chains to a public authority and names the host in that connection string. If it does not chain to a public authority, set the addon's CA as `DATABASE_CA_CERT`. If it does, record that in `.local/DEPLOYMENT.md` and leave `DATABASE_CA_CERT` unset.
+
+On **the service only:**
+
+| Variable | Value |
+|---|---|
+| The storage secret group | Attached to the service. It holds `S3_BUCKET`, `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, named exactly so. Without them production refuses to start |
+| `ADMIN_BEARER_TOKEN` | Generated locally, entered through a private flow ([how to generate it](ADMIN.md#credentials)) |
+| `OPENROUTER_KEY_ENCRYPTION_SECRET` | 32 random bytes in standard base64, generated separately, entered through a private flow ([the service settings](ADMIN.md#service-settings)) |
+| `PLAYBACK_SIGNING_SECRET` | 32 random bytes in base64url, generated separately, entered through a private flow |
+| `MEDIA_PROVIDER` | `fake`. The live service makes no OpenRouter call |
+| `PUBLIC_ORIGIN` | `https://<service host>`, with no path. **The same origin as the Environment secret `SERVICE_PUBLIC_ORIGIN`:** a link on another origin fails smoke checks 8, 9 and 11 |
+
+Leave `NODE_ENV`, `HOST` and `PORT` as the image sets them.
+
+**Never set `DATABASE_ALLOW_PLAINTEXT` or `UPLOAD_STORAGE_ALLOW_MEMORY` on Northflank,** on the service or the job. They exist only for the local Compose stack. Without them, production refuses to start without storage settings, and connects to the database only with full verification.
+
+### Connection check
+
+**Who:** the owner, Pre-launch Checklist item 3. It runs once, before the yes (L10).
+
+Start one manual run of the job `media-mcp-migrate` with the command:
+
+```sh
+node dist/db/migrate.js --check
+```
+
+It connects as the service does, reads how many migrations are applied, and changes nothing. It must end `SUCCESS` and print exactly these two lines:
+
+```text
+connected
+0 applied
+```
+
+The owner tells the Manager the result: the run's status and those two lines, no other log text. `connected` with any count but `0` means the database is not empty: it goes to the Manager.
+
+A failure prints only one line, `connection check failed: <class>`. What each class most likely means:
+
+| Class | Most likely |
+|---|---|
+| `config_invalid` | `DATABASE_URL` is missing on the job or not a valid connection string, or `DATABASE_CA_CERT` is not PEM |
+| `tls_certificate` | The server's certificate does not verify: it does not chain to a public authority or to `DATABASE_CA_CERT`, or it does not name the host in `DATABASE_URL`. Set or fix `DATABASE_CA_CERT` |
+| `tls_not_supported` | The database does not accept TLS. Turn TLS on in the addon; never turn verification off |
+| `tls_failed` | The TLS handshake failed for another reason, such as a protocol the server and the client do not share |
+| `authentication_failed` | The user or the password in `DATABASE_URL` was refused: link the addon's string again |
+| `database_not_found` | The database the string names does not exist |
+| `host_not_found` | The host name does not resolve: the job does not reach the addon's private network, or the string is not the addon's |
+| `connection_refused` | Nothing answers on that host and port: the addon is stopped, or the port is wrong |
+| `timeout` | The database did not answer in time: the addon is starting, or the network path is blocked |
+| `unexpected_error` | Anything else |
+
+Any failure goes to the Manager. If full verification cannot be met (the check fails on the certificate and no CA or host name fixes it), the Manager decides; only a connection without encryption would go to the owner.
+
+### The `production` Environment's secrets
+
+**Who:** the owner, Pre-launch Checklist item 3, **last**.
+
+**Only after** the Release Engineer has listed every ref under `refs/tags/v` again and found none (from the second Release on, each must be a version tag recorded in an earlier closing report), enter the `production` Environment's secrets:
+
+- `NORTHFLANK_API_TOKEN`
+- `NORTHFLANK_PROJECT_ID`
+- `NORTHFLANK_SERVICE_ID`
+- `NORTHFLANK_JOB_ID`
+- `SERVICE_PUBLIC_ORIGIN`
+
+`SMOKE_MCP_TOKEN` comes later, in the Smoke Proof Walk Run: no smoke user exists yet.
+
+### The users, the smoke token, the phone check and the spend
+
+**Who:** the owner, through the Manager, in the Smoke Proof Walk Run, after the deploy run (`mode: deploy`, `checks: basic`) has passed. Until a Release has passed (D-1).
+
+1. **The users,** from the owner's own machine, with `POST /admin/users` and the admin token, as [the admin operations](ADMIN.md#operations) show:
+   - the owner's own user, with the label the owner picks;
+   - the smoke user, with the label `smoke` exactly. Smoke check 7 asserts it:
+
+     ```sh
+     curl -sS -X POST "https://<service host>/admin/users" -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' -d '{"label":"smoke"}'
+     ```
+
+   Each `201` answer holds the user's token once. The smoke user needs no OpenRouter key.
+2. **The smoke token:** enter the smoke user's token as the Environment secret `SMOKE_MCP_TOKEN` (`gh secret set SMOKE_MCP_TOKEN --env production`, at its hidden prompt). It is kept nowhere else.
+3. **The phone check (L7),** with Claude connected straight to `https://<service host>/mcp`, the owner's own user's token as the API key ([connecting the shared service](CLAUDE-CLIENTS.md#connecting-the-shared-service)). On the phone: the account answers; the key page opens from its link; an image goes up through an upload link and `inspect_upload` sees it; the fixture video link plays. The owner tells the Manager which parts passed.
+4. **The spend (L8):** read the spend Northflank shows for the period, and tell the Manager the amount and the date. No identifier goes with it.
+
+The Release Engineer then dispatches `mode: smoke`, `checks: full`; then `mode: restart`; then `mode: smoke`, `checks: full`, `persist_from: <this version>`. A failing run, or a failing phone check, is a failing proof.
+
+## What the Release Engineer dispatches
+
+Every dispatch carries `expected_commit`, the commit it tagged at Version Tagging. One run at a time: each waits for the one before it.
+
+| Step | Dispatch |
+|---|---|
+| Deploy | `mode: deploy`, `checks: basic` (no smoke user exists yet) |
+| Smoke Proof Walk Run | `mode: smoke`, `checks: full`; then `mode: restart`; then `mode: smoke`, `checks: full`, `persist_from: <this version>` |
+| Log Watch | `mode: logs`, `since: <the deploy run's start>` |
+| Rollback, while no live version exists | `mode: pause` on the failed version's tag; it passes once `/healthz` stops answering |
+
+**Every Release after the first passing one:** the deploy run is `mode: deploy`, `checks: full`, `persist_from: <last live version>`, which is the whole smoke Proof Walk; the log watch is `mode: logs`; the rollback is `mode: rollback`, `rolled_back_from: <the failed version>`, dispatched on the last live version's tag with that version's `expected_commit`, read from `docs/RELEASES.md` on `main`. The rows above that create things on GitHub and Northflank, and the connection check, are not repeated.

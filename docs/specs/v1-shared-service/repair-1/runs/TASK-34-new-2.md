@@ -1,0 +1,4 @@
+1. create_session (not the Agent tool, whose agents can't start agents): source_url the repository, source_revision batch/v1-shared-service, environment_id of media-mcp-openrouter via list_environments, prompt the brief naming the role and having it read and follow the team-lead profile and role file, model and effort from the profile. Returns the session ID; the Team lead cuts its branch in its checkout.
+2. The Team lead: send_message with session_id "@parent"; the Manager reads it with ReadNotifications and answers with send_message to the Team lead's session ID; reports the same way.
+3. The Agent tool, subagent_type implementer, worktree made by the Team lead. Tools: Read, Grep, Glob, Edit, Write, PowerShell, Bash. Yes, it can run shell commands (Bash).
+(agent: 84320 tokens, 5 tool uses, 23 s, opus, effort medium)

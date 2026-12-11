@@ -60,6 +60,7 @@ describe('selectModelPolicy', () => {
 
   it('reads a loaded configuration', () => {
     const config = loadConfig({
+      NODE_ENV: 'test',
       ADMIN_BEARER_TOKEN: 'a'.repeat(64),
       DATABASE_URL: 'postgres://media:placeholder@localhost:5432/media',
       OPENROUTER_KEY_ENCRYPTION_SECRET: Buffer.alloc(32, 7).toString('base64'),

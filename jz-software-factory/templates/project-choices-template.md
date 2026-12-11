@@ -25,6 +25,8 @@ What this project chooses within the JZ Software Factory.
 | Project Backlog | <the tool, and where its entries are kept> | Where the project's backlog lives: the entries of the Milestones and the Tasks, the Work Request Pool, the Idea Drafts and the Machinery Improvement Orders |
 | Machinery Friction Inbox | <a folder in the repository> | Where the Friction Reports and the Pit Stop log are kept |
 | Evaluation Cases Folder | <a folder in the repository> | Where the project's Evaluation Case files are kept |
+| Deploy Grant | <where the project records it, or "none"> | Whether the owner lets the Manager give the deploy's yes itself, and where that grant and its limits are recorded |
+| Specs Approved Outside Planning | <each spec file the owner approved outside Planning, or "none"> | The specs that are Owner-approved Specs beside the Approved Specs the owner approved: a Work Request that carries one out reopens nothing it decides, as Request Classification in the Planning Phase says |
 
 ## What the Rigor Level means here
 

@@ -9,7 +9,37 @@ const baseVariables = {
     .url({ protocol: /^postgres(ql)?$/ })
     .describe('PostgreSQL connection string. Keep it private and TLS-enabled outside local development.'),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
+  // Lets production connect without verified TLS, for the local stack only. Unset or empty means false.
+  DATABASE_ALLOW_PLAINTEXT: optionalFlag(),
+  DATABASE_CA_CERT: z
+    .string()
+    .optional()
+    .transform((value, context) => {
+      if (!value) return null;
+      const pem = toCertificatePem(value);
+      if (pem === null) context.addIssue({ code: 'custom', message: 'Expected PEM certificates' });
+      return pem ?? z.NEVER;
+    })
+    .describe('CA certificates the database server chains to, in PEM. Newlines may be written as \\n.'),
 };
+
+/** Exactly `true` or `false`. Unset or empty means false. */
+function optionalFlag() {
+  return z
+    .enum(['', 'true', 'false'])
+    .optional()
+    .transform((value) => value === 'true');
+}
+
+const certificateBlock = '-----BEGIN CERTIFICATE-----\\n(?:[A-Za-z0-9+/=]+\\n)+-----END CERTIFICATE-----';
+// One or more blocks, separated only by blank lines. The certificates are not decoded.
+const certificatePem = new RegExp(`^${certificateBlock}(?:\\n(?:[ \\t]*\\n)*${certificateBlock})*$`);
+
+/** The normalized PEM text, or null when it is not only certificate blocks. */
+function toCertificatePem(value: string): string | null {
+  const pem = value.replaceAll('\\n', '\n').replaceAll('\r\n', '\n').trim();
+  return certificatePem.test(pem) ? pem : null;
+}
 
 const modelIdPattern = '[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}';
 const modelId = new RegExp(`^${modelIdPattern}$`);
@@ -62,6 +92,8 @@ const serviceVariables = {
     .min(1)
     .max(Number.MAX_SAFE_INTEGER)
     .default(defaultUploadTempByteLimit),
+  // Lets production run without object storage, for the local stack only. Unset or empty means false.
+  UPLOAD_STORAGE_ALLOW_MEMORY: optionalFlag(),
   // Unset or empty means no default. Production defaults are the owner's choice.
   VIDEO_DEFAULT_MODEL_TEXT: optionalModelId(),
   VIDEO_DEFAULT_MODEL_IMAGE: optionalModelId(),
@@ -136,6 +168,8 @@ const mapBase = (value: z.output<typeof baseSchema>) => ({
   logLevel: value.LOG_LEVEL,
   databaseUrl: value.DATABASE_URL,
   databasePoolMax: value.DATABASE_POOL_MAX,
+  databaseAllowPlaintext: value.DATABASE_ALLOW_PLAINTEXT,
+  databaseCaCert: value.DATABASE_CA_CERT,
 });
 
 const migrationSchema = baseSchema.transform(mapBase);
@@ -216,6 +250,7 @@ const serviceSchema = z
     uploadUnclaimedTtlMs: value.UPLOAD_UNCLAIMED_TTL_SECONDS * 1000,
     uploadCleanupIntervalMs: value.UPLOAD_CLEANUP_INTERVAL_SECONDS * 1000,
     uploadTempByteLimit: value.UPLOAD_TEMP_BYTE_LIMIT,
+    uploadStorageAllowMemory: value.UPLOAD_STORAGE_ALLOW_MEMORY,
     videoDefaultModels: Object.freeze({
       text: value.VIDEO_DEFAULT_MODEL_TEXT,
       image: value.VIDEO_DEFAULT_MODEL_IMAGE,
@@ -229,7 +264,9 @@ export type MigrationConfig = Readonly<z.output<typeof migrationSchema>>;
 
 export type UploadStorageConfig = Readonly<z.output<typeof uploadStorageSchema>>;
 
-export type Config = Readonly<z.output<typeof serviceSchema> & { uploadStorage: UploadStorageConfig | null }>;
+export type Config = Readonly<
+  Omit<z.output<typeof serviceSchema>, 'uploadStorageAllowMemory'> & { uploadStorage: UploadStorageConfig | null }
+>;
 
 type Env = Record<string, string | undefined>;
 
@@ -246,11 +283,12 @@ export function loadMigrationConfig(env: Env = process.env): MigrationConfig {
 }
 
 export function loadConfig(env: Env = process.env): Config {
-  const config = parse(serviceSchema, env);
-  // Only service-specific S3 settings opt in. Fixture mode leaves cloud credentials unused.
-  const uploadStorage =
-    config.mediaProvider === 'openrouter' && (env.S3_BUCKET || env.S3_ENDPOINT)
-      ? parse(uploadStorageSchema, env)
-      : null;
+  const { uploadStorageAllowMemory, ...config } = parse(serviceSchema, env);
+  // Only service-specific S3 settings opt in, in either provider mode. Ambient AWS variables alone are ignored.
+  const uploadStorage = env.S3_BUCKET || env.S3_ENDPOINT ? parse(uploadStorageSchema, env) : null;
+  // In production, uploads held in memory are lost on restart and not shared, so storage is required unless allowed.
+  if (uploadStorage === null && config.nodeEnv === 'production' && !uploadStorageAllowMemory) {
+    throw new AppError('config_invalid', 'Invalid configuration (UPLOAD_STORAGE: required)', { status: 500 });
+  }
   return Object.freeze({ ...config, uploadStorage });
 }

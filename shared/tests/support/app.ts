@@ -76,6 +76,8 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}): { app: T
     uploads: stubUploads,
     playbackSigner: testPlaybackSigner,
     fixtureVideo: testFixtureVideo,
+    // The config above is fixture mode without storage settings, so uploads live in memory.
+    uploadStorage: 'memory',
     ...overrides,
   });
   return { app, log };

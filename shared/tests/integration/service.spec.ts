@@ -15,6 +15,7 @@ const adminToken = randomBytes(32).toString('base64url');
 const encryptionSecret = randomBytes(32).toString('base64');
 const playbackSecret = randomBytes(32).toString('base64url');
 const config = loadConfig({
+  NODE_ENV: 'test',
   ADMIN_BEARER_TOKEN: adminToken,
   DATABASE_URL: 'postgres://media:placeholder@localhost:5432/media',
   OPENROUTER_KEY_ENCRYPTION_SECRET: encryptionSecret,

@@ -1,0 +1,35 @@
+{
+  "version": "7",
+  "dialect": "zzmark-dialect",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796218750909,
+      "tag": "0000_zzmark_first",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796229153867,
+      "tag": "0003_upload_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796219047147,
+      "tag": "0001_zzmark_second",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796228798162,
+      "tag": "0002_settings_access",
+      "breakpoints": true,
+      "note": "zzmark-note"
+    }
+  ]
+}

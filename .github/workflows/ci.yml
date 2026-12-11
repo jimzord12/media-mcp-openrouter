@@ -1,5 +1,6 @@
 # Checks every pull request and every commit on main. It uses fixtures and mocked providers
-# only: no secrets, no OpenRouter calls, no deployment. Release gating is the rest of TASK-13.
+# only: no secrets, no OpenRouter calls, no deployment. The release workflow also calls it
+# (workflow_call, no inputs, no secrets), and a called run runs the same two jobs.
 name: CI
 
 # A change that touches only Markdown files runs nothing: documents, task files and agent
@@ -10,13 +11,17 @@ on:
   push:
     branches: [main]
     paths-ignore: ['**/*.md']
+  workflow_call:
 
 permissions:
   contents: read
 
+# In a called run, github.workflow and github.event_name are the caller's, so a called run
+# never shares a group with a CI run and does not cancel a run in progress. Only a pull
+# request's run cancels the one in progress before it.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   worker:

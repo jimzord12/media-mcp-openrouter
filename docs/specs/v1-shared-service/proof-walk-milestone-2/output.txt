@@ -1,0 +1,204 @@
+Proof Walk, Milestone 2 (TASK-24, Deploy script). Synthetic data only; no Northflank, GitHub, registry or OpenRouter call.
+
+== P3: a migration run that does not end in SUCCESS stops the run before the service changes; an active run blocks a new one
+  did:  ran the real command `node scripts/northflank-deploy.mjs deploy` against a local stand-in for Northflank, once per case
+  saw:  a migration run that ends FAILED -> exit 1, "northflank-deploy: failed: migration (FAILED); service not changed", calls: GET service, GET job, GET job runs, GET job runs, POST job runs, GET job run
+  ok    exit 1, "migration (FAILED); service not changed"
+  ok    no image change and no resume
+  saw:  a run still active on the second page of runs -> exit 1, "northflank-deploy: failed: migration-active (1); service not changed", calls: GET service, GET job, GET job runs, GET job runs
+  ok    exit 1, "migration-active (1)"
+  ok    no new migration run, no image change
+  did:  ran the exported main(['deploy']) with the real fetch against the stand-in and an injected clock, for the 10-minute limit
+  saw:  a migration still RUNNING -> exit 1, 60 polls over 600 s of clock, last line "northflank-deploy: failed: migration (timeout); service not changed"
+  ok    it times out at the limit and stops
+  ok    no image change and no resume
+  P3: GREEN
+
+== P4: read calls first, stop before change on an unexpected answer, the previous digest printed first, a FAILED or timed-out rollout fails the run, a paused service is resumed and 409 counts as success
+  did:  the same command and stand-in; the stand-in records every call, in order
+  saw:  a passing deploy (resume answers 200, as for a paused service) -> exit 0, last line "northflank-deploy: deploy passed"
+  saw:  its calls: GET service, GET job, GET job runs, GET job runs, POST job runs, GET job run, PATCH service image, POST resume, GET service
+  ok    exit 0 and "deploy passed"
+  ok    the read calls (service, job, both pages of runs) come before any write; then the migration, the image change, the resume and the rollout poll
+  ok    it prints the previous digest and the new one
+  ok    the image change names the new digest
+  saw:  a deploy whose resume answers 409 "not paused" -> exit 0, "northflank-deploy: service resume: HTTP 409"
+  ok    409 counts as success
+  saw:  the job read answering 500, with a body -> exit 1, "northflank-deploy: failed: read-job (HTTP 500); service not changed", calls: GET service, GET job
+  ok    exit 1 and "failed: read-job (HTTP 500); service not changed"
+  ok    no write call was made
+  saw:  the service running an image not named ghcr.io/<owner>/media-mcp@sha256:... -> exit 1, "northflank-deploy: failed: read-service (image); service not changed", calls: GET service
+  ok    exit 1 and "failed: read-service (image); service not changed"
+  ok    no write call was made
+  saw:  a rollout that ends FAILED -> exit 1, "northflank-deploy: failed: rollout (FAILED); service changed"
+  ok    the run fails, and says the service changed
+  saw:  a rollout poll showing COMPLETED on the previous image -> exit 1, "northflank-deploy: failed: rollout-poll (image); service changed"
+  ok    the previous deployment's COMPLETED never passes the deploy
+  did:  ran the exported main(['deploy']) the same way, recording its lines and calls in one order
+  saw:  lines and calls, in order: call nf GET service | out read service: HTTP 200, deployment COMPLETED | call nf GET job | out read job: HTTP 200 | call nf GET job runs | call nf GET job runs | out read job runs: HTTP 200, pages 2, runs 3, active 0 | out previous digest: sha256:fbf8bb8815b6c19ee8f50e704aeed01f2133b976e61cc88063271ccb5809dc1e | out new digest: sha256:7bb8e1fac099451f555d249382ca06e84c041572fbf90706703eaae989b15ead | call nf POST job runs | out migration run started: HTTP 201 | call nf GET job run | out migration run: SUCCESS, 10 s | out migration passed | call nf PATCH service image | out service image set: HTTP 200 | call nf POST resume | out service resume: HTTP 200 | call nf GET service | out rollout: COMPLETED, 10 s | out rollout completed | out deploy passed
+  ok    the previous digest is printed before the first write call
+  saw:  a rollout still IN_PROGRESS -> exit 1, after 610 s of clock, "northflank-deploy: failed: rollout (timeout); service changed"
+  ok    a timed-out rollout fails the run
+  P4: GREEN
+
+== P8: rollback deploys the earlier image by digest without checks, build or migration, only after verifying its attestation; a matching label without a valid attestation is refused
+  did:  ran the real command `node scripts/northflank-deploy.mjs rollback` for v1.4.0, with a stand-in registry and Northflank on 127.0.0.1 and a stand-in gh on PATH that passes only for an attestation on record
+  saw:  a version whose label and attestation match -> exit 0, "northflank-deploy: rollback passed"
+  saw:  its requests: registry GET token, registry GET manifest, registry GET blob, storage GET blob, nf GET service, nf GET job, nf GET job runs, nf PATCH service image, nf POST resume, nf GET service; gh calls: 1
+  ok    exit 0 and "rollback passed"
+  ok    the image change names the digest whose bytes were hashed and whose attestation was verified
+  ok    no migration run
+  ok    gh verified the attestation before the first Northflank call
+  ok    gh's arguments are Milestone 1's verification command from release.yml, word for word
+  ok    gh runs with no NORTHFLANK_ name in its environment
+  ok    the redirect to blob storage carries no registry token
+  saw:  a matching label and no attestation -> exit 1, "northflank-deploy: failed: attestation (refused); service not changed", gh calls 3, Northflank calls 0
+  ok    exit 1 and "failed: attestation (refused); service not changed"
+  ok    gh called 3 times, and no Northflank call
+  saw:  a matching label and an attestation from ci.yml -> exit 1, "northflank-deploy: failed: attestation (refused); service not changed", gh calls 3, Northflank calls 0
+  ok    exit 1 and "failed: attestation (refused); service not changed"
+  ok    gh called 3 times, and no Northflank call
+  saw:  a matching label and an attestation from refs/tags/v1.5.0 -> exit 1, "northflank-deploy: failed: attestation (refused); service not changed", gh calls 3, Northflank calls 0
+  ok    exit 1 and "failed: attestation (refused); service not changed"
+  ok    gh called 3 times, and no Northflank call
+  saw:  a revision label naming another commit -> exit 1, "northflank-deploy: failed: registry-config (label); service not changed", gh calls 0, Northflank calls 0
+  ok    exit 1 and "failed: registry-config (label); service not changed"
+  ok    gh called 0 times, and no Northflank call
+  saw:  a manifest whose bytes do not hash to its digest header -> exit 1, "northflank-deploy: failed: registry-manifest (digest); service not changed", gh calls 0, Northflank calls 0
+  ok    exit 1 and "failed: registry-manifest (digest); service not changed"
+  ok    gh called 0 times, and no Northflank call
+  saw:  a verified version, the job read answering 500 with a body -> exit 1, "northflank-deploy: failed: read-job (HTTP 500); service not changed", Northflank calls: GET service, GET job
+  ok    an unexpected read answer stops the rollback before any change
+  saw:  release.yml's rollback job needs: validate
+  ok    the rollback job runs no checks and no build
+  P8: GREEN
+
+== P11 pause and restart: pause passes only once /healthz stops answering; restart waits for the rollout and readiness
+  did:  ran the real commands `pause` and `restart` against one local server per case standing in for Northflank and for the service's public origin
+  saw:  pause, /healthz answering 200, then 503, 200, 503, 503 -> exit 0, "northflank-deploy: pause passed"
+  saw:  its requests: origin GET /healthz, nf POST pause, origin GET /healthz, origin GET /healthz, origin GET /healthz, origin GET /healthz
+  ok    exit 0 and "pause passed"
+  ok    it passed only on the second 503 in a row: one 503 followed by a 200 did not count
+  ok    one Northflank call, the pause: the pause is confirmed from outside
+  ok    no /healthz request carries a token
+  saw:  pause on a service already paused (409) -> exit 0, "northflank-deploy: pause passed"
+  ok    /healthz decides: the pause passes
+  saw:  pause answered 500 -> exit 1, "northflank-deploy: failed: service-pause (HTTP 500); service may have changed"
+  ok    exit 1, "service-pause (HTTP 500)"
+  did:  ran the exported main(['pause']) with the real fetch and an injected clock, /healthz always answering 200, for the 2-minute limit
+  saw:  -> exit 1 after 120 s of clock, "northflank-deploy: failed: pause (timeout); service may have changed"
+  ok    a service still answering after 2 minutes fails the pause
+  saw:  restart: COMPLETED, restart 200, then IN_PROGRESS, COMPLETED with /readyz 503, COMPLETED with /readyz 200 -> exit 0, "northflank-deploy: restart passed"
+  saw:  its requests: GET service, POST restart, GET service, GET service, GET /readyz, GET service, GET /readyz
+  ok    exit 0, "restart passed", the rollout seen in progress
+  ok    /readyz is asked only in a round whose rollout is COMPLETED, and the restart passes on its first 200
+  saw:  restart while a rollout is IN_PROGRESS -> exit 1, "northflank-deploy: failed: service-state (IN_PROGRESS); service not changed"
+  ok    exit 1 and "failed: service-state (IN_PROGRESS); service not changed"
+  ok    no restart call
+  saw:  restart whose rollout ends FAILED -> exit 1, "northflank-deploy: failed: restart (FAILED); service changed"
+  ok    exit 1 and "failed: restart (FAILED); service changed"
+  ok    the restart call was made
+  saw:  restart answered 409 -> exit 1, "northflank-deploy: failed: service-restart (HTTP 409); service may have changed"
+  ok    exit 1 and "failed: service-restart (HTTP 409); service may have changed"
+  ok    the restart call was made
+  P11 pause and restart: GREEN
+
+== P11 logs: logs reads from since, prints only counts, times and memory percent, and ends passed, errors found or watch could not run
+  note: the command always waits 15 real minutes and has no setting to shorten it, so the log watch is shown through the exported main(['logs']) with the real fetch against a local stand-in and an injected clock; the command itself is run once, for a since in the future
+  saw:  only info and warn lines (and an error line before since) -> exit 0, lines: watch window: 2026-12-09T11:30:00.000Z to 2026-12-09T12:15:00.000Z | read logs: HTTP 200, pages 2, lines 2 | lines outside window: 1 | read memory: HTTP 200, points 2 | error lines: 0 | peak memory: 63.5 % | logs passed
+  ok    exit 0 and "logs passed"
+  ok    the error line before since is counted outside the window, not as an error
+  ok    the window starts at since and ends 15 minutes after the watch started
+  ok    the logs are read only after the 15-minute wait
+  ok    the peak memory is printed in percent
+  ok    the step summary names the ending
+  saw:  two error lines -> exit 2, lines: watch window: 2026-12-09T11:30:00.000Z to 2026-12-09T12:15:00.000Z | read logs: HTTP 200, pages 2, lines 4 | lines outside window: 1 | read memory: HTTP 200, points 2 | error lines: 2 | error line at 2026-12-09T11:40:00.250Z | error line at 2026-12-09T11:41:00Z | peak memory: 63.5 % | failed: logs (errors found)
+  ok    exit 2 and "errors found"
+  ok    it prints the count and the time of each error line, and no line's text
+  saw:  the logs call answering 500 -> exit 1, "northflank-deploy: failed: read-logs (HTTP 500); watch could not run"
+  ok    exit 1, "watch could not run", not "errors found"
+  ok    no count is printed for a watch that could not run
+  did:  ran the real command `node scripts/northflank-deploy.mjs logs` with a since in the future
+  saw:  -> exit 1, "northflank-deploy: failed: logs-config (LOGS_SINCE); watch could not run"
+  ok    exit 1, "watch could not run"
+  P11 logs: GREEN
+
+== P12: the script never prints a response or error body, a token or an ID
+  note: every token, ID, error body, answer body, log line, label, gh output and smoke output above carries the marker "pwmark"; the origin and API address are 127.0.0.1
+  did:  read everything the script printed or wrote to a step summary in the sections above: 81 outputs over the modes deploy, logs, pause, restart, rollback, smoke-precheck, summary
+  saw:  deploy: 21 outputs, 216 lines; found none of the values
+  ok    deploy: no marker, token, ID, address or commit in its output
+  saw:  rollback: 16 outputs, 47 lines; found none of the values
+  ok    rollback: no marker, token, ID, address or commit in its output
+  saw:  pause: 9 outputs, 45 lines; found none of the values
+  ok    pause: no marker, token, ID, address or commit in its output
+  saw:  restart: 10 outputs, 19 lines; found none of the values
+  ok    restart: no marker, token, ID, address or commit in its output
+  saw:  logs: 10 outputs, 43 lines; found none of the values
+  ok    logs: no marker, token, ID, address or commit in its output
+  saw:  summary: 11 outputs, 86 lines; found none of the values
+  ok    summary: no marker, token, ID, address or commit in its output
+  saw:  smoke-precheck: 4 outputs, 2 lines; found none of the values
+  ok    smoke-precheck: no marker, token, ID, address or commit in its output
+  P12: GREEN
+
+== P13: the summary's schema state is the last migration tag of the deployed commit's journal for deploy, and of rolled_back_from's for rollback
+  did:  built a scratch git repository with fixture journals: v1.4.0 ends at 0002_pw_settings; v1.5.0 holds idx 0 to 4 out of order, its highest 0004_pw_lifecycle not last; the work tree is at v1.4.0
+  did:  ran the real command `node scripts/northflank-deploy.mjs summary` in that repository, reading the passing deploy's output from P4 and a stand-in smoke output
+  saw:  mode deploy -> exit 0, "northflank-deploy: summary schema state: 0002_pw_settings"
+  ok    deploy: the work tree's (the deployed commit's) last tag, in the output and the step summary
+  ok    the two digests come from the deploy output
+  saw:  mode rollback from v1.5.0 -> exit 0, "northflank-deploy: summary schema state: 0004_pw_lifecycle"
+  ok    rollback: the highest idx of rolled_back_from's journal, not the work tree's and not the last entry
+  saw:  mode rollback from a tag that does not exist -> exit 1, "northflank-deploy: summary schema state: unreadable"
+  ok    a journal that cannot be read is named unreadable, never guessed, and the summary fails
+  P13: GREEN
+
+== Workflow: release.yml's dispatched jobs run the script's modes in the right order, and each secret reaches only the step that needs it
+  did:  read .github/workflows/release.yml
+  saw:  the deploy job: needs validate, build; steps checkout, validate, started, precheck, deploy, smoke, summary
+  ok    checkout, validation, start time, smoke-token precheck, deploy, smoke, summary, in that order
+  ok    it deploys the digest the build job verified
+  saw:  deploy: secrets by step {"precheck":["SMOKE_MCP_TOKEN"],"deploy":["NORTHFLANK_API_TOKEN","NORTHFLANK_JOB_ID","NORTHFLANK_PROJECT_ID","NORTHFLANK_SERVICE_ID"],"smoke":["SERVICE_PUBLIC_ORIGIN","SMOKE_MCP_TOKEN"]}; at job level none
+  ok    deploy: each secret only in the env of the step that needs it
+  saw:  smoke: secrets by step {"precheck":["SMOKE_MCP_TOKEN"],"smoke":["SERVICE_PUBLIC_ORIGIN","SMOKE_MCP_TOKEN"]}; at job level none
+  ok    smoke: each secret only in the env of the step that needs it
+  saw:  rollback: secrets by step {"precheck":["SMOKE_MCP_TOKEN"],"rollback":["NORTHFLANK_API_TOKEN","NORTHFLANK_JOB_ID","NORTHFLANK_PROJECT_ID","NORTHFLANK_SERVICE_ID"],"smoke":["SERVICE_PUBLIC_ORIGIN","SMOKE_MCP_TOKEN"]}; at job level none
+  ok    rollback: each secret only in the env of the step that needs it
+  saw:  pause: secrets by step {"pause":["NORTHFLANK_API_TOKEN","NORTHFLANK_PROJECT_ID","NORTHFLANK_SERVICE_ID","SERVICE_PUBLIC_ORIGIN"]}; at job level none
+  ok    pause: each secret only in the env of the step that needs it
+  saw:  restart: secrets by step {"restart":["NORTHFLANK_API_TOKEN","NORTHFLANK_PROJECT_ID","NORTHFLANK_SERVICE_ID","SERVICE_PUBLIC_ORIGIN"]}; at job level none
+  ok    restart: each secret only in the env of the step that needs it
+  saw:  logs: secrets by step {"logs":["NORTHFLANK_API_TOKEN","NORTHFLANK_PROJECT_ID","NORTHFLANK_SERVICE_ID"]}; at job level none
+  ok    logs: each secret only in the env of the step that needs it
+  ok    the precheck gets only whether the smoke token is set, not the token
+  ok    deploy: the deploy step keeps its output with tee under pipefail, so a failed deploy fails the job before the smoke
+  ok    rollback: the rollback step keeps its output with tee under pipefail, so a failed rollback fails the job before the smoke
+  saw:  inputs read outside a job's if and a step's env: nowhere
+  ok    an input reaches a step only through env
+  did:  ran the real command once per mode release.yml calls (smoke-precheck, deploy, summary, rollback, pause, restart, logs) with no settings
+  ok    smoke-precheck: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: smoke-precheck-config (SMOKE_CHECKS)")
+  ok    deploy: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: config (NORTHFLANK_API_TOKEN); service not changed")
+  ok    summary: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: summary-config (SUMMARY_MODE)")
+  ok    rollback: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: config (NORTHFLANK_API_TOKEN); service not changed")
+  ok    pause: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: config (NORTHFLANK_API_TOKEN); service not changed")
+  ok    restart: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: config (NORTHFLANK_API_TOKEN); service not changed")
+  ok    logs: the script accepts the mode and refuses the missing settings ("northflank-deploy: failed: logs-config (NORTHFLANK_API_TOKEN); watch could not run")
+  saw:  smoke-precheck with checks full and no smoke token -> exit 1, "northflank-deploy: failed: smoke-precheck (no-smoke-token)"
+  ok    checks full without a smoke token is refused, before the deploy step
+  Workflow: GREEN
+
+== P9: the read calls answer as the script expects on the live API
+  note: not shown by this walk: it needs Northflank's live API, in Release's deploy run
+
+== Summary
+  P3: GREEN
+  P4: GREEN
+  P8: GREEN
+  P11 pause and restart: GREEN
+  P11 logs: GREEN
+  P12: GREEN
+  P13: GREEN
+  Workflow: GREEN
+  P9: Release only, not by this walk
+  All proofs green.
