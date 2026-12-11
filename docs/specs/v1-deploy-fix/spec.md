@@ -40,19 +40,21 @@ A GET of the service, read with the read-only token on 11 December 2026. In ever
 
 | State | When | Detail word printed |
 |---|---|---|
-| paused | `instances` is `0`, and `status` is `{}` or holds a deployment status from `DEPLOYMENT_STATUSES` (S1, S3) | `paused` |
-| waiting | `instances` is `1` or more, and `status` holds no `deployment` (S2) | `waiting` |
+| paused | `instances` is `0`, and `status` is an object with no `deployment`, or holds a deployment status from `DEPLOYMENT_STATUSES` (S1, S3) | `paused` |
+| waiting | `instances` is `1` or more, and `status` is an object with no `deployment` (S2) | `waiting` |
 | `PENDING`, `IN_PROGRESS`, `COMPLETED`, `FAILED` | `instances` is `1` or more, and `status.deployment.status` is that value | the status |
-| unknown | anything else: `data.status` not an object; `status.deployment` present but not an object, or its `status` not one of `DEPLOYMENT_STATUSES`; `instances` missing, not an integer, or negative; the image path not a string | none: the run stops with `body` |
+| unknown | anything else: `data.status` missing or not an object; `status.deployment` present but not an object; `status.deployment.status` missing or not one of `DEPLOYMENT_STATUSES`; `instances` missing, not an integer, or negative; the image path not a string | none: the run stops with `body` |
+
+"An object with no `deployment`" means a plain object (not `null`, not an array) without the key `deployment`; its other keys are not read.
 
 The image path checks stay as they are (`image` when it is not the expected one).
 
 | Where | Actual (today) | Expected (the fix) |
 |---|---|---|
 | `deploy` and `rollback`, first read (`readState`) | S1 stops the run: `read-service (body); service not changed`. S3 is read as a rollout `PENDING` | **paused** goes on, printing `read service: HTTP 200, deployment paused`. A running state goes on as today. **waiting** and **unknown** stop the run before anything changes (`body`): neither is a state the runbook or a finished Release leaves |
-| `restart`, first read (`readService`) | S1 stops with `body`. S3 stops with `service-state (PENDING)` | **paused** is refused with `service-state (paused); service not changed`, before the restart call. **waiting** and **unknown** stop with `body`. Anything but `COMPLETED` is refused as today |
-| Rollout poll, after the resume (`runRollout`) | S2 fails at once: `rollout-poll (body); service changed` | **waiting** and **paused** are "not yet": the poll goes on, printing `rollout: waiting, <s> s` or `rollout: paused, <s> s`, bounded by the existing 10-minute limit and poll count. Success is `COMPLETED` with `instances` `1` or more only. `FAILED` and **unknown** fail as today |
-| Restart poll (`waitForRestart`) | S2 fails at once with `body` | **waiting** and **paused** are "not yet", bounded by the existing 5-minute limit; `/readyz` is asked only on `COMPLETED`, as today. The rest as today |
+| `restart`, first read (`readService`) | S1 stops with `body`. S3 stops with `service-state (PENDING)` | **paused** (S1, S3, and `COMPLETED` with `instances` `0`) is refused with `service-state (paused); service not changed`, before the restart call. **waiting** and **unknown** stop with `read-service (body)`. A running state other than `COMPLETED` is refused as today |
+| Rollout poll, after the resume (`runRollout`) | S2 fails at once: `rollout-poll (body); service changed` | **waiting** and **paused** are "not yet": the round prints `rollout: waiting, <s> s` or `rollout: paused, <s> s` and the poll goes on, bounded by the existing 10-minute limit and poll count. Success is `COMPLETED` with `instances` `1` or more only. `FAILED` with `instances` `1` or more fails `rollout (FAILED)`; **unknown** fails `rollout-poll (body)`, as today |
+| Restart poll (`waitForRestart`) | S2 fails at once: `restart-poll (body)` | **waiting** and **paused** are "not yet", printing the same two lines, bounded by the existing 5-minute limit; `/readyz` is asked only on `COMPLETED` with `instances` `1` or more, as today. A **waiting** round counts as "rollout seen in progress" (the restart has begun); a **paused** round does not. **unknown** fails `restart-poll (body)` as today |
 | Printed output | Fixed words only | Unchanged rule: only fixed words, HTTP codes, digests, enum statuses and the two new words. Never a `reason`, a time from the body, or an ID |
 
 ## 5. Success criteria
@@ -61,29 +63,41 @@ Each is tested in the root's suite (`npm test`), against a mocked Northflank API
 
 | # | Criterion | Test |
 |---|---|---|
-| C1 | `deploy` on S1 reads the service as paused, runs the migration and the rollout, and passes | A `deploy` test whose service answer is S1, then a rollout ending `COMPLETED` with `instances` `1`. It fails on today's code (`read-service (body)`) and passes on the fix |
-| C2 | `deploy` on S3 reads it as paused, not as a rollout `PENDING` | A `deploy` test on S3 that checks the line `deployment paused` |
-| C3 | `rollback` on S1 and on S3 goes on to the rollout | Two `rollback` tests, one per shape |
-| C4 | An unknown state still stops `deploy` and `rollback` before any write call | One test per unknown case of section 4's table, and S2 at the first read: each ends `read-service (body); service not changed`, and the mock records no `POST` or `PATCH` |
-| C5 | `restart` refuses a paused service with its reason | `restart` tests on S1 and S3: each ends `service-state (paused); service not changed`, with no restart call. A test on `COMPLETED` with `instances` `1` still restarts |
-| C6 | The rollout poll reads waiting and paused as "not yet" | A test whose polls answer S2, then `IN_PROGRESS`, then `COMPLETED`, and passes. A test that answers S2 on every poll and ends `rollout (timeout)`. A test where `COMPLETED` comes with `instances` `0` and is not taken as success |
-| C7 | The restart poll reads waiting as "not yet" | A test whose polls answer S2, then `COMPLETED`, then `/readyz` 200, and passes |
+| C1 | `deploy` on S1 reads the service as paused, runs the migration and the rollout, and passes | A `deploy` test whose service answer is S1, then a rollout ending `COMPLETED` with `instances` `1`. Its output holds `read service: HTTP 200, deployment paused`, `rollout completed` and `deploy passed`. It fails on today's code (`read-service (body)`) and passes on the fix |
+| C2 | `deploy` on S3 reads it as paused, not as a rollout `PENDING` | A `deploy` test on S3 whose output holds `deployment paused` and no `deployment PENDING` (today it prints `deployment PENDING`) |
+| C3 | `rollback` on S1 and on S3 reads it as paused and passes | Two `rollback` tests, one per shape, each holding `deployment paused` and ending `rollback passed`. The S1 test fails on today's code with `body`; the S3 test on its `deployment PENDING` line |
+| C4 | An unknown state, and S2, still stop `deploy` and `rollback` at the first read | Each unknown case of section 4's table, and S2, run in both `deploy` and `rollback`: each ends `read-service (body); service not changed`, and the mock records no `POST` or `PATCH` |
+| C5 | `restart` refuses a paused service with its reason, and still refuses what it refused | `restart` tests on S1, S3 and `COMPLETED` with `instances` `0`: each ends `service-state (paused); service not changed`, with no restart call. Tests on S2 and on each unknown case end `read-service (body); service not changed`. A test on `COMPLETED` with `instances` `1` still restarts |
+| C6 | The rollout poll reads waiting and paused as "not yet", and nothing else changes in it | Polls S2, then `IN_PROGRESS` (`instances` `1`), then `COMPLETED` (`instances` `1`): passes, with the line `rollout: waiting, <s> s` for the first round. Polls S2 on every round: ends `rollout (timeout); service changed`. Polls `COMPLETED` with `instances` `0`, then `COMPLETED` with `instances` `1`: the first round prints `rollout: paused, <s> s` and is not success; the run passes on the second. A poll with `instances` missing, negative or not an integer: ends `rollout-poll (body); service changed` |
+| C7 | The restart poll reads waiting and paused as "not yet" | Polls S2, then `COMPLETED` (`instances` `1`), then `/readyz` 200: passes, with `rollout: waiting, <s> s` and `rollout seen in progress: yes`. Polls S3, then `COMPLETED` (`instances` `1`), then `/readyz` 200: passes, with `rollout: paused, <s> s`, no `/readyz` request in the paused round, and `rollout seen in progress: no`. A poll with `instances` missing, negative or not an integer: ends `restart-poll (body); service changed` |
 | C8 | Nothing from the body is printed | The new tests put marker strings in `reason` and the other free-text fields, and check no output line holds them, as the existing tests do |
 | C9 | The provider notes record what was seen | `docs/NORTHFLANK-AND-B2.md` gets a dated section with section 3's table and the GHCR finding (section 7), with no identifier. Checked by the Review |
-| C10 | Nothing else breaks | `npm test` at the root passes, with no test removed |
+| C10 | The existing tests still hold, changed only where the fix asks | `npm test` at the root passes, with no test removed. The service fixtures of the running states gain `deployment.instances: 1`: `SERVICE()` and `ROLL` in `tests/northflank-deploy.test.mjs`, `serviceBody` (behind `svc`) in `tests/northflank-deploy-restart.test.mjs`. One existing case changes its expectation: `'no status.deployment'` in `ROLL_BODY_FAILURES` (a rollout poll), which moves from `rollout-poll (body)` to C6's "not yet" tests. No other existing assertion changes; the Review checks the diff of the test files against this list |
 
-**Checked in Release, not Delivery:** the `v1.0.1` deploy run passes its step "Deploy to Northflank" from S1. The Release Engineer then adds the running shape it saw to the provider notes, dated.
+**Checked in Release, not Delivery:**
+
+- The `v1.0.1` deploy run passes its step "Deploy to Northflank" from S1 (or from S3, if the service was paused after section 3's reads).
+- The smoke Proof Walk's `mode: restart` run (D-2) is the first live first read of a running service by `restart`; it must pass.
+- The Release Engineer adds the running shapes these runs show to the provider notes, dated. A shape that does not match section 3 or section 4 is a new Bug Report, not a change to this spec.
 
 ## 6. The Release of `v1.0.1`
 
 The same runbook, and D-1 to D-4 again, since no Release has yet passed its smoke Proof Walk ([section 1 of the approved spec](../v1-shared-service/spec.md)).
 
-**What the owner does, and does not redo:**
+Nothing changes in the Northflank service's or job's settings, the role and token, the rulesets, or the `production` Environment and its secrets (A4). What is redone, and by whom:
 
-- **Nothing changes** in the Northflank service, job, role and token, the rulesets, or the `production` Environment and its secrets (A4).
-- **Pushes the `v1.0.1` tag:** a cloud session cannot.
-- **The D-1 steps** of the smoke Proof Walk, as for `v1.0.0`: create the users, enter the smoke token, the phone check and the spend reading.
-- **The connection check is not run again.** It runs once, before the first yes (`docs/DEPLOY.md`), and passed for `v1.0.0`; no migration has run since. It also could not run as it is: the job's current image is the pruned one (section 7). The deploy's own migration run, on the `v1.0.1` digest, is the next connection.
+| Item | Redone? | Who |
+|---|---|---|
+| D-4, Delivery: rulesets, the `production` Environment, the apps read | No: they stand | — |
+| D-4, Pre-launch: the GHCR package is public | No: it is | — |
+| D-4, Pre-launch: verify the Release Candidate's image | **Yes**, on the `v1.0.1` Release Candidate's digest | Release Engineer |
+| D-4, Pre-launch: create the role, token, job and service; database and secrets on both | No: they stand | — |
+| D-4, Pre-launch: the connection check | **Yes**: one run of `media-mcp-migrate` with `node dist/db/migrate.js --check`, on the `v1.0.1` Release Candidate's verified image by digest, as a per-run override that changes no setting. It must end `SUCCESS` with `connected` and `0 applied`, the count before this Release, since no migration has run | An agent, as the owner's rule "Operations agents do on their own" (`docs/OWNER-PREFERENCES.md`) allows: the Release Engineer |
+| D-4, Pre-launch: list `refs/tags/v`, then enter the Environment's secrets | No: the secrets stand, and `v1.0.0` exists | — |
+| The `v1.0.1` tag push | Yes | The owner, or a session on the owner's machine: a cloud session cannot push a tag |
+| D-1: create the users, enter the smoke token, the phone check, the spend reading | **Yes**, as for `v1.0.0` | The owner |
+| D-2: the four workflow runs of the smoke Proof Walk | Yes | Release Engineer |
+| D-3: the rollback is `mode: pause` | Yes, if needed | Release Engineer |
 
 ## 7. Out of scope
 
