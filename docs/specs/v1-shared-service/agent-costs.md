@@ -2,7 +2,7 @@
 
 Started on 7 December 2026 at the owner's request, so that each Release Batch's cost can be recorded. One row per agent the Manager started, from what the Agent tool reported when the agent finished. The model and effort are the profile's.
 
-**What this does not hold:** money, the owner's plan usage, and the tokens of the sessions that are not sub-agents: the Manager's own, the Solutions Architect's and the Product Analyst's. Only the owner can read those, in the account's usage pages; a reading at the start and at the end of a batch can be added below.
+**What this does not hold:** money, the owner's plan usage, and and the Manager's own session. The Solutions Architect's and the Product Analyst's sessions, which this note once left out, are rows S14 and S13, read from their sessions when they were archived.
 
 ## Planning and Decomposition
 
@@ -45,6 +45,9 @@ Cost as the session's own record reports it (`cost_usd`), read by the Manager.
 | S10 | Team lead | Milestone 3 (TASK-25, live service, #92), finished; its 35 agents, about 2.72M tokens, are in #92's description | Opus 5.5, medium | $73.85, final | 11 Dec 2026, archived |
 | S11 | Two test sessions | The compact-window checks of decisions 88 and 89, read-only (the first also proposed the setup-script change the owner approved) | Opus 5.5, low | $0.70 + $0.63 = $1.33, final | 11 Dec 2026, archived |
 | S12 | Team lead | Repair of the third Pit Stop (TASK-61, 62, 63; #93, #94, #95), finished; its agents' tokens are in each Repair Milestone's evidence in `repair-3/` | Opus 5.5, medium | $41.59, final | 11 Dec 2026, archived |
+| S13 | Product Analyst | Planning Intake, the Intent Interview and the product side of Option Shaping for this batch | Opus 5.5, medium | $8.03, final | 11 Dec 2026, archived |
+| S14 | Solutions Architect | Technical Options, Spec Writing, Spec Approval and Decomposition for this batch | Opus 5.5 | $48.62, final | 11 Dec 2026, archived |
+| S15 | Repository survey | A read-only map of the repository for a later tidy-up (`drafts/repository-map`); outside this batch's work | Opus 5.5 | $2.02, final | 11 Dec 2026, archived |
 
 ## The owner's readings
 

@@ -50,6 +50,22 @@ Stated by the owner on 7 December 2026, as a working rule to try from then on. T
 - **Where the factory still names the owner** (for example the yes of Spec Approval, a Stack Choice, a Triage Card), [the decision rights](project/decision-rights.md#stricter-rules-still-apply) do not let this rule replace the factory's. Until the factory changes, the role asks in one line with its recommendation, and never asks what this rule gives the Manager.
 - **Deploys.** Stated by the owner on 7 December 2026: "the Manager is authorized to deploy without my permission. Only if it judges that something is dangerous should it bother me." The owner accepted one limit with it: anything a deploy needs that spends money or touches live users' data still goes to the owner. [The decision rights](project/decision-rights.md#pre-approved) record it as this project's Deploy Grant.
 
+## Operations agents do on their own
+
+Stated by the owner on 11 December 2026: this is a hobby project whose main value is to be the factory's first test subject, so security friction that only costs time is not worth it.
+
+- **Non-destructive operations need no ask.** On this project's Northflank service and job, agents resume, pause and restart the service, run the migration job, and read its state, logs, metrics and billing, without asking the owner, to test, observe and monitor it. Only what is a preference, spends money, or is hard to undo goes to the owner. Deleting anything, the database, and secrets stay with the owner.
+- **The credential.** The token saved on the `media-mcp-openrouter` cloud environment for `api.northflank.com` comes from the role `media-mcp-operator`, which holds exactly these rights: no Create, Delete, secrets, addons or team rights. Its display name still says "read-only"; the rights come from the role. When the owner next tidies up, the owner makes a new token with a matching name and saves it in place of this one. Whoever saves it then deletes these last two sentences and names the new token here, so that this note does not outlive the fix.
+- **Each session's own safety check still asks.** A cloud session's auto mode refuses a write (for example a resume) when the approval reaches it only as a message relayed by another agent, even when this section allows it. That is the check working, not a reason to route around it. Point to this section; if the session still refuses, ask the owner to write the approval in that session in their own words. Do not use another tool or a script to get past a refusal.
+
+## Keeping the repository current
+
+Stated by the owner on 11 December 2026: "Git is the archive." Given the choice between a messy repository kept for maximum safety and a tidy one with a tiny risk, the owner always chooses the tidy one.
+
+- **Committed files:** when a file goes stale, update it, or write the new one and delete the old one in the same change, fixing every link to it there too. Deleting a committed file on a branch can be undone, so it is not a destructive act.
+- **Files Git does not track** (for example `.local/`): say what should be deleted or changed and why, and do it only on the owner's approval.
+- **Still kept:** another person's or agent's unpublished work, the records the factory keeps, and the live parts of the Sites Worker.
+
 ## Decisions the owner must take
 
 Make them impossible to miss:
@@ -64,6 +80,8 @@ Make them impossible to miss:
 ## Hand-holding
 
 The owner likes to be walked to the exact spot. Do the setup, then say what to do in one line.
+
+- **Steps in a web page or app:** short and direct, like "Services section, General row: tick Read and Update; Deployment row: View". No long explanations around them. Stated by the owner on 11 December 2026.
 
 - **A credential or key:** never ask for it in the chat. Create the ignored file with the variable name already in it, open it in the owner's editor (VS Code) with the cursor where the value goes, and say "paste it exactly here, then save". Check afterwards that a value is there, without printing it.
 - **An image or a video to review:** open it in the default native app for that file type. Do not only give a path.
