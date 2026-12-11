@@ -24,15 +24,20 @@ This spec changes no decision of the approved spec. It carries out its step 3.1 
 
 ## 3. What Northflank answers
 
-A GET of the service, read with the read-only token on 11 December 2026. In every read the image path was a string with the expected prefix, and no field named the paused state. Free-text fields (`reason`, times) are not used by the script.
+GETs of the service on 11 December 2026, with the cloud environment's Northflank token, by the Solutions Architect and the Release Engineer. In every read the image path was a string with the expected prefix, and no field named the paused state. The only fields ever seen under `status.deployment` were `status`, `reason` (`SCALING`, `DEPLOYING`) and `lastTransitionTime`; the script reads only `status`.
 
 | # | State | `data.status` | `data.deployment.instances` | Seen |
 |---|---|---|---|---|
-| S1 | Paused since it was created, never rolled out (the runbook's state) | `{}` | `0` | DRAFT-14's root-cause read, then 15:55 and 16:11 UTC |
-| S2 | Just after a resume, nothing rolling out (here the resume was refused: the image was gone) | `{}` | `1` | at least 15 s after the resume |
-| S3 | Paused through the API after it was resumed | `{"deployment": {"status": "PENDING", "reason": "SCALING", ...}}` | `0` | stable for 2 minutes |
+| S1 | Paused and settled: since it was created (the runbook's state), or from about 15 s after a pause of a service that ran | `{}` | `0` | DRAFT-14's root-cause read; 15:55 and 16:11 UTC; after the second pause (in the run of 16:27 to 16:35 UTC), from +15 s and stable for 2 minutes |
+| S2 | Just after a resume that Northflank refused (`nf-external-image-not-found`: the image was pruned), nothing rolling out | `{}` | `1` | 16:18 UTC, for at least 15 s |
+| S3 | Just after a pause: the pause under way | `{"deployment": {"status": "PENDING", "reason": "SCALING", ...}}` | `0` | After the second pause, for about 15 s, then S1. At 16:18 UTC it stayed over 2 minutes, after S2, where no container had ever started |
+| S4 | Just after a resume that starts a rollout | `{"deployment": {"status": "PENDING", "reason": "DEPLOYING", ...}}` | `1` | In the run of 16:27 to 16:35 UTC, at +1 s after the resume |
+| S5 | A rollout under way | `{"deployment": {"status": "IN_PROGRESS", "reason": "DEPLOYING", ...}}` | `1` | from +16 s for the whole 5 minutes watched |
+| — | The image changed on a paused service (`PATCH` of the image path alone) | unchanged | `0` | nothing starts until the resume |
 
-**Not seen:** a running service (`IN_PROGRESS`, `COMPLETED`), because no image could run. Northflank's API reference marks `status.deployment` optional; its sandbox guide polls `status.deployment.status` until `COMPLETED` after a resume. `COMPLETED` therefore stays the only success.
+**How the running states were seen.** The owner corrected A2: the unknown states are to be seen, not assumed. The Release Engineer, under the owner's rule "Operations agents do on their own" (`docs/OWNER-PREFERENCES.md`), pointed the service at `v1.0.0`'s image (which still exists), resumed it with no migration run and the database untouched, read it every few seconds, and paused it again. **The owner's A2 condition is met** for the running and paused-after-running states, **except `COMPLETED`**: the service's `/readyz` cannot pass on an unmigrated database, so that rollout stayed `IN_PROGRESS` for the 5 minutes watched and never ended. A rollout that never gets ready therefore stays `IN_PROGRESS`, and the existing 10-minute limit is what ends it.
+
+**`COMPLETED`** is still the only success, as Northflank's sandbox guide has it (it polls `status.deployment.status` until `COMPLETED` after a resume), and is seen first in the `v1.0.1` Release, where the migration runs first ("Checked in Release" in section 5).
 
 ## 4. Behaviour: actual against expected
 
@@ -76,7 +81,7 @@ Each is tested in the root's suite (`npm test`), against a mocked Northflank API
 
 **Checked in Release, not Delivery:**
 
-- The `v1.0.1` deploy run passes its step "Deploy to Northflank" from S1 (or from S3, if the service was paused after section 3's reads).
+- The `v1.0.1` deploy run passes its step "Deploy to Northflank" from S1, the state the service was left in on 11 December 2026.
 - The smoke Proof Walk's `mode: restart` run (D-2) is the first live first read of a running service by `restart`; it must pass.
 - The Release Engineer adds the running shapes these runs show to the provider notes, dated. A shape that does not match section 3 or section 4 is a new Bug Report, not a change to this spec.
 
@@ -101,11 +106,11 @@ Nothing changes in the Northflank service's or job's settings, the role and toke
 
 ## 7. Out of scope
 
-- **The pruned image.** The service and the job still point at the `v1.0.0` Release Candidate's image (`build-5300e66…`), which the push chain's "keep the newest five build images" step pruned from GHCR. That is its own Bug Report, which the Manager sends to the Work Request Pool. It does not block `v1.0.1`: the deploy sets the service to the new tag's digest before it resumes it, and runs the migration on that digest.
+- **The pruned image.** The `v1.0.0` Release Candidate's image (`build-5300e66…`) was pruned from GHCR by the push chain's "keep the newest five build images" step. That is its own Bug Report, which the Manager sends to the Work Request Pool. The service now points at `v1.0.0`'s own image (section 3); the job still points at the pruned one. It does not block `v1.0.1`: the deploy sets the service to the new tag's digest before it resumes it, and runs the migration and the connection check with the image given per run.
 - Any change to `release.yml`, the runbook's steps, or the service's code.
 - A `deploy` that waits for, or takes over, a rollout already under way at its first read (S2 and the running statuses there behave as today or stop).
 - Reading a resume's refusal (such as `nf-external-image-not-found`) more closely than its HTTP status, which already fails the run.
-- Seeing a running service before `v1.0.1`: it cannot run without an image (A2).
+- Seeing `COMPLETED` before `v1.0.1`: it needs a migrated database, which only the Release's own migration gives (section 3).
 
 ## 8. Size
 
