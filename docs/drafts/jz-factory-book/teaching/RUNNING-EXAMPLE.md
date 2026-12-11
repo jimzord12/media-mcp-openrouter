@@ -1,0 +1,31 @@
+# The running example: Finish Line (fact sheet)
+
+Read this before writing any example in the book. Every example must agree with it. Add a fact here *before* using a new one.
+
+Source: the design book, [chapter 10](../10-golden-path.md) (Finish Line) and [chapter 15](../15-delivery-flow.md) (Milestone 2).
+
+## The app
+
+- A side-project tracker, built to get projects finished, for people who leave projects half done.
+- The user **signs in with GitHub** and installs the Finish Line GitHub App on the repositories they choose (read-only).
+- The app reads each repository's last push, last commit and open issues.
+- Each project gets a **finish-line checklist**.
+- **Only one project is active at a time**; the others are **Parked** or in the **Graveyard**, each with a reason.
+- One button asks an LLM to suggest a smaller finish line.
+- Not in it: time tracking, stats, writing to GitHub, webhooks, several active projects.
+
+## In the factory
+
+| Thing | Value |
+|---|---|
+| Project | `finish-line` |
+| First Release Batch | `skeleton` (the walking skeleton: sign in with GitHub, list the user's repositories, deployed); branch `batch/skeleton` |
+| Second batch | The rest of the app |
+| M1 | Merged before the book's examples start |
+| M2 | "List the user's repositories"; branch `m/2`; **three Tasks**, all Contract First; 28 Step instances, 4 of them machine Steps |
+| Task 3 of M2 | "List the user's repositories, newest first" |
+
+## Examples already used (keep them consistent)
+
+- Reboot and usage limit happen during **Task 3's Code Writing** (chapter 4).
+- The owner's fix request: "A parked project still shows as active." (4.6.1)
