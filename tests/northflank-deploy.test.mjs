@@ -77,7 +77,7 @@ const SERVICE = () => ({
   data: {
     id: 'zzmark-service-3',
     name: 'zzmark-name-7',
-    deployment: { external: { imagePath: 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + A64 } },
+    deployment: { external: { imagePath: 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + A64 }, instances: 1 },
     status: { deployment: { status: 'COMPLETED', reason: 'zzmark-reason-8' } },
   },
 });
@@ -108,7 +108,7 @@ const IMAGE_B = 'ghcr.io/zzmark-owner-5/media-mcp@sha256:' + B64;
 const PATCHED = () => ({ data: { id: 'zzmark-service-3', name: 'zzmark-name-7', deployment: { external: { imagePath: IMAGE_B } } } });
 const RESUMED = () => ({ data: { id: 'zzmark-service-3', note: 'zzmark-resume-15' } });
 const ROLL = (status, imagePath = IMAGE_B) => ({
-  data: { id: 'zzmark-service-3', deployment: { external: { imagePath } }, status: { deployment: { status, reason: 'zzmark-reason-16' } } },
+  data: { id: 'zzmark-service-3', deployment: { external: { imagePath }, instances: 1 }, status: { deployment: { status, reason: 'zzmark-reason-16' } } },
 });
 const PATCH_BODY = { deployment: { external: { imagePath: IMAGE_B } } };
 const MARK_409 = JSON.stringify({ message: 'zzmark-error-17 not paused' });
@@ -753,6 +753,59 @@ test('C3: readState returns the failing step and detail', async () => {
   assert.deepEqual(h.calls(), REF_CALLS.slice(0, 2));
 });
 
+// --- TASK-64.1 (K8). The first read's base shapes, for deploy, rollback and readState ------------------
+
+// The reference service answer with `data.deployment.instances` and `data.status` set; `change` edits `data` after.
+const firstRead = (instances, status, change) => {
+  const value = SERVICE();
+  value.data.deployment.instances = instances;
+  value.data.status = status;
+  if (change) change(value.data);
+  return value;
+};
+const READ_S1 = () => firstRead(0, {});
+const READ_S3 = () => firstRead(0, { deployment: { status: 'PENDING', reason: 'zzmark-reason-80', lastTransitionTime: 'zzmark-time-81' } });
+const READ_S2 = () => firstRead(1, {});
+const PAUSED_LINE = L('read service: HTTP 200, deployment paused');
+const OTHER_IMAGE = 'ghcr.io/zzmark-owner-5/zzmark-other@sha256:' + A64;
+// K8: S2 and U1 to U10, each read-service (body).
+const FIRST_READ_BODY = [
+  ['S2 (instances 1, status {})', READ_S2],
+  ['U1 (S1 with no status)', () => firstRead(0, {}, (d) => delete d.status)],
+  ['U2 (S1 with status null)', () => firstRead(0, null)],
+  ['U2 (S1 with status [])', () => firstRead(0, [])],
+  ['U3 (S1 with status.deployment null)', () => firstRead(0, { deployment: null })],
+  ['U4 (S1 with status { deployment: {} })', () => firstRead(0, { deployment: {} })],
+  ['U5 (S1 with a numeric deployment status)', () => firstRead(0, { deployment: { status: 5 } })],
+  ['U6 (S1 with an unknown deployment status)', () => firstRead(0, { deployment: { status: 'zzmark-status-82' } })],
+  ['U7 (COMPLETED with no instances)', () => firstRead(1, { deployment: { status: 'COMPLETED' } }, (d) => delete d.deployment.instances)],
+  ['U8 (COMPLETED with instances 1.5)', () => firstRead(1.5, { deployment: { status: 'COMPLETED' } })],
+  ["U8 (COMPLETED with instances '1')", () => firstRead('1', { deployment: { status: 'COMPLETED' } })],
+  ['U9 (COMPLETED with instances -1)', () => firstRead(-1, { deployment: { status: 'COMPLETED' } })],
+  ['U10 (S1 with no imagePath)', () => firstRead(0, {}, (d) => delete d.deployment.external.imagePath)],
+];
+
+test('TASK-64.1 K4/K8: readState on a paused service (S1) returns deploymentStatus paused and prints the paused line', async () => {
+  const m = await load();
+  const h = makeDeps({ routes: routesWith({ [K.service]: ok(READ_S1()) }) });
+  const { config } = m.readConfig({ ...REF_ENV }, 'deploy');
+  const result = await m.readState(config, h.deps);
+  assert.deepEqual(result, { ok: true, previousDigest: 'sha256:' + A64, deploymentStatus: 'paused', pages: 2, runs: 3, active: 0 });
+  assert.deepEqual(h.calls(), REF_CALLS.slice(0, 4));
+  assert.deepEqual(h.outLines(), [PAUSED_LINE, ...REF_OUT.slice(1, 3)]);
+  assert.deepEqual(h.errLines(), []);
+});
+
+test('TASK-64.1 K4: readState on S2 fails read-service (body), never returning waiting', async () => {
+  const m = await load();
+  const h = makeDeps({ routes: routesWith({ [K.service]: ok(READ_S2()) }) });
+  const { config } = m.readConfig({ ...REF_ENV }, 'deploy');
+  const result = await m.readState(config, h.deps);
+  assert.deepEqual(result, { ok: false, step: 'read-service', detail: 'body' });
+  assert.deepEqual(h.calls(), REF_CALLS.slice(0, 1));
+  assert.deepEqual(h.outLines(), []);
+});
+
 test('C3/C8: runMigration starts and polls the run, prints its lines and returns the polls', async () => {
   const m = await load();
   const h = makeDeps();
@@ -1362,6 +1415,49 @@ test('C6/C7: the previous digest is the sha256 part of the service imagePath', a
   assert.equal(r.outLines()[3], L('previous digest: sha256:' + hex));
   assert.equal(r.outLines()[4], L('new digest: sha256:' + B64));
 });
+
+// --- TASK-64.1 K3 / K6 / K7 / K8. deploy's first read of a paused, waiting or unknown service -----------
+
+for (const [name, make] of [['S1 (instances 0, status {})', READ_S1], ['S3 (instances 0, status PENDING)', READ_S3]]) {
+  test(`TASK-64.1 K3/K8: deploy on ${name} prints deployment paused, runs the migration and the rollout, and passes`, async () => {
+    const m = await load();
+    const r = await runCase(m, { routes: routesWith({ [K.service]: ok(make()) }) });
+    assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+    assert.deepEqual(r.calls(), FULL_CALLS);
+    assert.deepEqual(r.outLines(), [PAUSED_LINE, ...FULL_OUT.slice(1)]);
+    assert.deepEqual(r.errLines(), []);
+    for (const line of r.outLines()) {
+      assert.ok(!line.includes('deployment PENDING'), `a line holds deployment PENDING: ${line}`);
+      assert.ok(!line.includes('waiting'), `a line holds waiting: ${line}`);
+    }
+  });
+}
+
+for (const [name, make] of FIRST_READ_BODY) {
+  test(`TASK-64.1 K3/K6/K7/K8: deploy on ${name} fails read-service (body); service not changed, with nothing after the service GET`, async () => {
+    const m = await load();
+    const r = await expectFailure(m, { routes: routesWith({ [K.service]: ok(make()) }), calls: REF_CALLS.slice(0, 1), out: [], step: 'read-service', detail: 'body' });
+    assert.deepEqual(r.sleeps(), []);
+    assert.deepEqual(r.errLines(), ['northflank-deploy: failed: read-service (body); service not changed']);
+  });
+}
+
+for (const [name, instances, detail] of [
+  ['TASK-64.1 K3/K8: deploy on S1 with another image fails read-service (image); service not changed, with nothing after the service GET', 0, 'image'],
+  ['TASK-64.1 K3: the state comes before the image: S2 with another image fails read-service (body)', 1, 'body'],
+]) {
+  test(name, async () => {
+    const m = await load();
+    const r = await expectFailure(m, {
+      routes: routesWith({ [K.service]: ok(firstRead(instances, {}, (d) => (d.deployment.external.imagePath = OTHER_IMAGE))) }),
+      calls: REF_CALLS.slice(0, 1),
+      out: [],
+      step: 'read-service',
+      detail,
+    });
+    assert.deepEqual(r.sleeps(), []);
+  });
+}
 
 // --- C6.2 The job --------------------------------------------------------------------------------
 
@@ -2338,7 +2434,7 @@ const ROLL_BODY_FAILURES = [
   ['status null', rollWith((d) => (d.status = null))],
   ['status an array', rollWith((d) => (d.status = [{ deployment: { status: 'COMPLETED' } }]))],
   ['status a string', rollWith((d) => (d.status = 'COMPLETED'))],
-  ['no status.deployment', rollWith((d) => delete d.status.deployment)],
+  // 'no status.deployment' is S2, a waiting round since TASK-64.2 (P7): its own test is beside R1 and R2 below.
   ['status.deployment null', rollWith((d) => (d.status.deployment = null))],
   ['status.deployment an array', rollWith((d) => (d.status.deployment = [{ status: 'COMPLETED' }]))],
   ['no deployment status', rollWith((d) => delete d.status.deployment.status)],
@@ -2402,6 +2498,121 @@ test('C16: a rollout poll as a Response is read the same way', async () => {
   const r = await runCase(m, { routes: rolloutRoutes({ polls: [asResponse(200, ROLL('PENDING')), asResponse(200, ROLL('COMPLETED'))] }) });
   assert.deepEqual(r.result, { ok: true, step: null, detail: null });
   assert.deepEqual(r.outLines().slice(-4), [ROLL_LINE('PENDING', 10), ROLL_LINE('COMPLETED', 20), L('rollout completed'), L('deploy passed')]);
+});
+
+// --- TASK-64.2 (P2, P4, P5, P6 R1 to R6, P7). Waiting and paused rollout polls ------------------------
+
+// A rollout poll answer: ROLL('COMPLETED', imagePath) with `instances` and `data.status` set; `change` edits `data` after.
+const rollRead = (instances, status, { change, imagePath = IMAGE_B } = {}) => {
+  const value = ROLL('COMPLETED', imagePath);
+  value.data.deployment.instances = instances;
+  value.data.status = status;
+  if (change) change(value.data);
+  return ok(value);
+};
+// A known status, with fresh markers in reason and lastTransitionTime.
+const rollPoll = (status, instances = 1, opts) =>
+  rollRead(instances, { deployment: { status, reason: 'zzmark-poll-640', lastTransitionTime: 'zzmark-poll-641' } }, opts);
+// S2 (instances 1) and S1 (instances 0): data.status with no deployment, an extra key carrying a marker.
+const rollS2 = (imagePath) => rollRead(1, { note: 'zzmark-poll-642' }, { imagePath });
+const rollS1 = (imagePath) => rollRead(0, { note: 'zzmark-poll-643' }, { imagePath });
+// A deploy whose rollout polls answer `polls` in turn and passes on the last, its poll lines read as `states`.
+const expectRolloutPass = async (m, polls, states) => {
+  const r = await runCase(m, { routes: rolloutRoutes({ polls }) });
+  assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+  assert.deepEqual(r.calls(), [...REF_CALLS, ...rolloutCalls(polls.length)]);
+  assert.deepEqual(r.outLines(), [...REF_OUT, ...PRE_ROLL, ...rollLines(states), L('rollout completed'), L('deploy passed')]);
+  assert.deepEqual(r.errLines(), []);
+};
+
+test('TASK-64.2 P2/P6 R1: S2, then IN_PROGRESS, then COMPLETED prints rollout: waiting, 10 s and passes after three polls', async () => {
+  await expectRolloutPass(await load(), [rollS2(), rollPoll('IN_PROGRESS'), rollPoll('COMPLETED')], ['waiting', 'IN_PROGRESS', 'COMPLETED']);
+});
+
+test('TASK-64.2 P1/P2/P6 R2: S2 on every poll makes 60 polls, rollout: waiting from 10 s to 600 s, and fails rollout (timeout)', async () => {
+  const m = await load();
+  const r = await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [rollS2()] }),
+    rollCalls: rolloutCalls(60),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(60).fill('waiting'))],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+  assert.equal(r.outLines().at(-1), ROLL_LINE('waiting', 600));
+  assert.ok(!r.outLines().includes(L('rollout completed')));
+});
+
+test('TASK-64.2 P7: a rollout poll with no status.deployment is a waiting round; COMPLETED on the next poll passes', async () => {
+  await expectRolloutPass(await load(), [rollWith((d) => delete d.status.deployment), ok(ROLL('COMPLETED'))], ['waiting', 'COMPLETED']);
+});
+
+test('TASK-64.2 P2/P6 R3: COMPLETED with instances 0 is a paused poll, not a pass; COMPLETED next passes at 20 s', async () => {
+  await expectRolloutPass(await load(), [rollPoll('COMPLETED', 0), rollPoll('COMPLETED')], ['paused', 'COMPLETED']);
+});
+
+for (const [name, a] of [
+  ['instances deleted', rollPoll('COMPLETED', 1, { change: (d) => delete d.deployment.instances })],
+  ['instances -1', rollPoll('COMPLETED', -1)],
+  ['instances 1.5', rollPoll('COMPLETED', 1.5)],
+]) {
+  test(`TASK-64.2 P2/P6 R4: a rollout poll COMPLETED with ${name} fails rollout-poll (body), with no line for the poll`, async () => {
+    const m = await load();
+    await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
+  });
+}
+
+for (const [name, a] of [
+  ['S2 (waiting)', rollS2(IMAGE_A)],
+  ['S1 (paused)', rollS1(IMAGE_A)],
+]) {
+  test(`TASK-64.2 P2/P6 R5: a rollout poll ${name} with another image fails rollout-poll (image), with no line and no pass`, async () => {
+    const m = await load();
+    const r = await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'image' });
+    assert.ok(!r.outLines().includes(L('rollout completed')));
+  });
+}
+
+test('TASK-64.2 P4/P6 R6: body before image: COMPLETED with instances deleted and another image fails rollout-poll (body)', async () => {
+  const m = await load();
+  const a = rollPoll('COMPLETED', 1, { change: (d) => delete d.deployment.instances, imagePath: IMAGE_A });
+  await expectRolloutFailure(m, { routes: rolloutRoutes({ polls: [a] }), rollCalls: rolloutCalls(1), rollOut: PRE_ROLL, step: 'rollout-poll', detail: 'body' });
+});
+
+// --- TASK-64 edge (Harden). What the R and T cases leave open in the shared reading and the rollout poll --
+
+test('TASK-64 edge: IN_PROGRESS and FAILED with instances 0 are paused polls, not under way and not rollout (FAILED); COMPLETED next passes', async () => {
+  await expectRolloutPass(await load(), [rollPoll('IN_PROGRESS', 0), rollPoll('FAILED', 0), rollPoll('COMPLETED')], ['paused', 'paused', 'COMPLETED']);
+});
+
+test('TASK-64 edge: instances 2 is a running service: no status.deployment reads waiting, COMPLETED with instances 2 passes', async () => {
+  await expectRolloutPass(await load(), [rollRead(2, { note: 'zzmark-edge-660' }), rollPoll('COMPLETED', 2)], ['waiting', 'COMPLETED']);
+});
+
+test('TASK-64 edge: paused on every poll is bounded by the clock: 60 s per sleep times out on the 10th poll, at 600 s', async () => {
+  const m = await load();
+  // FAILED with instances 0: what a resume Northflank could not start may leave (Milestone Notes, Traps).
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [rollPoll('FAILED', 0)] }),
+    advance: () => 60000,
+    preOut: migrationLines((n) => n * 60),
+    rollCalls: rolloutCalls(10),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(10).fill('paused'), (n) => n * 60)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
+});
+
+test('TASK-64 edge: paused on every poll is bounded by the count: a clock that does not move stops at the 60th poll', async () => {
+  const m = await load();
+  await expectRolloutFailure(m, {
+    routes: rolloutRoutes({ polls: [rollS1()] }),
+    advance: () => 0,
+    preOut: migrationLines(() => 0),
+    rollCalls: rolloutCalls(60),
+    rollOut: [...PRE_ROLL, ...rollLines(Array(60).fill('paused'), () => 0)],
+    step: 'rollout',
+    detail: 'timeout',
+  });
 });
 
 // --- C17. Output: no value is printed (criterion 4) -------------------------------------------------
@@ -5122,6 +5333,49 @@ test('C43/C46: a service on another image fails read-service (image): the image 
   assert.deepEqual(r.result, { ok: false, step: 'read-service', detail: 'image' });
   assert.deepEqual(r.errLines(), ['northflank-deploy: failed: read-service (image); service not changed']);
   assert.equal(writeCalls(r).length, 0);
+});
+
+// --- TASK-64.1 K3 / K6 / K7 / K8. rollback's first read of a paused, waiting or unknown service --------
+
+for (const [name, make] of [['S1 (instances 0, status {})', READ_S1], ['S3 (instances 0, status PENDING)', READ_S3]]) {
+  test(`TASK-64.1 K3/K8: rollback on ${name} prints deployment paused, rolls out and passes`, async () => {
+    const m = await load();
+    const routes = rbRoutes();
+    routes[K.service] = [ok(make()), ok(ROLL('PENDING', imageAt())), ok(ROLL('IN_PROGRESS', imageAt())), ok(ROLL('COMPLETED', imageAt()))];
+    const r = await runRbCase(m, { routes });
+    assert.deepEqual(r.result, { ok: true, step: null, detail: null });
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.calls(), RB_CALLS);
+    assert.deepEqual(r.outLines(), [...regOut(), VERIFIED_LINE, PAUSED_LINE, READ_OUT[1], READ_OUT[2], ...digestLines(), ...ROLLOUT_OUT, L('rollback passed')]);
+    assert.deepEqual(r.errLines(), []);
+    for (const line of r.outLines()) {
+      assert.ok(!line.includes('deployment PENDING'), `a line holds deployment PENDING: ${line}`);
+      assert.ok(!line.includes('waiting'), `a line holds waiting: ${line}`);
+    }
+  });
+}
+
+const rbFirstReadFails = async (m, value, detail) => {
+  const r = await runRbCase(m, { routes: rbRoutes({ changes: { [K.service]: ok(value) } }) });
+  assert.deepEqual(r.result, { ok: false, step: 'read-service', detail });
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.errLines(), [`northflank-deploy: failed: read-service (${detail}); service not changed`]);
+  assert.equal(r.log.at(-1).type, 'err', 'nothing comes after the failure line');
+  // K6: the registry and gh come before the read, as today; the Northflank requests end at the service GET.
+  assert.deepEqual(r.calls(), [...regCalls(), ['GET', U.service]]);
+  assert.deepEqual(r.ghCalls(), [ghArgs()]);
+  assert.deepEqual(r.outLines(), [...regOut(), VERIFIED_LINE]);
+  assert.deepEqual(r.sleeps(), []);
+};
+
+for (const [name, make] of FIRST_READ_BODY) {
+  test(`TASK-64.1 K3/K6/K7/K8: rollback on ${name} fails read-service (body); service not changed, with nothing after the service GET`, async () => {
+    await rbFirstReadFails(await load(), make(), 'body');
+  });
+}
+
+test('TASK-64.1 K3/K8: rollback on S1 with another image fails read-service (image); service not changed', async () => {
+  await rbFirstReadFails(await load(), firstRead(0, {}, (d) => (d.deployment.external.imagePath = OTHER_IMAGE)), 'image');
 });
 
 test('C43/C46: a FAILED rollout fails rollout (FAILED); service changed', async () => {
