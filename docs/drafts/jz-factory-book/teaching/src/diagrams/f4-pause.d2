@@ -2,11 +2,11 @@ shape: sequence-diagram
 o: "Owner" { class: owner }
 hq: "Factory HQ" { class: trusted }
 tl: "Team lead" { class: untrusted }
-o -> hq: "jzf pause"
+o -> hq: "pause the project"
 hq -> hq: "running Steps finish\ntheir turn"
-tl -> hq: "hq step start\n(next Step)"
+tl -> hq: "start the next Step"
 hq -> tl: "refused:\nwaiting, owner (paused)"
 hq -> hq: "remember the pane\nthat asked"
-o -> hq: "jzf resume"
+o -> hq: "resume"
 hq -> tl: "prompt: ask again"
-tl -> hq: "hq step start"
+tl -> hq: "start the Step"

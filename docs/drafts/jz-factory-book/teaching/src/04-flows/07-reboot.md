@@ -2,11 +2,19 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-**The problem.** The power goes out while M2's Task 3 is in Code Writing. When the Pi comes back, nothing runs: Docker does not restart containers on its own. Who puts everything back, and what is lost?
+### The problem
 
-**Example.** Finish Line, M2, Task 3. Code Writing was half done; Tasks 1 and 2 are finished and pushed.
+The power goes out while M2's Task 3 is in Code Writing. When the Pi comes back, nothing runs: Docker does not restart containers on its own.
+
+Who puts everything back, and what is lost?
+
+### The setting
+
+Finish Line, M2, Task 3. Code Writing was half done; Tasks 1 and 2 are finished and pushed.
 
 ![A Pi reboot mid-Milestone](diagrams/f4-reboot.svg)
+
+### Step by step
 
 1. **HQ starts and rebuilds its work records from Git.** Its SQLite copy of them is only a cache.
 2. **Reconciliation.** HQ compares its runtime state with what Docker (and GitHub) report.
@@ -20,16 +28,30 @@
 10. **The Implementer starts the Step,** attempt 2.
 11. **HQ resets the worktree** to the Step's base commit, so half-done work from attempt 1 is never committed.
 
-**What was lost:** the half-finished turn of Code Writing. **What was not:** every finished Step. It is on GitHub, or, if GitHub was unreachable, its bundle waits in `out/` and is pushed on retry.
+### What was lost, and what was not
 
-> [!TIP]
-> **Every Step must be safe to run again.** That rule is what makes this story short. The tick is a finished Step: commit and push together.
+- **Lost:** the half-finished turn of Code Writing.
+- **Not lost:** every finished Step. It is on GitHub, or, if GitHub was unreachable, its bundle waits in `out/` and is pushed on retry.
+
+### What it is not
+
+***A reboot is not a new Step instance.*** Code Writing for Task 3 runs again as attempt 2 of the same instance ([1.6](../01-concepts/06-cross.md)).
 
 > [!WARNING]
 > **Repeated crashes climb the ladder.** A crash, reboot or out-of-memory kill reruns a Step at most twice. A second out-of-memory kill makes it `failed (resource)`.
+
+### Good to know
+
+> [!TIP]
+> **Every Step must be safe to run again.** That rule is what makes this story short. The tick is a finished Step: commit and push together.
 
 > [!NOTE]
 > **Open (G14).** Where the Context Bank lives (committed, or only in the workspace) is settled in slice 3.
 
 > [!NOTE]
 > **Still to prove.** Spike S6 pulls the plug mid-run on the real Pi, since a power cut can also damage Docker's own files on the SD card.
+
+> [!EXAMPLE]
+> The Pi comes back. M2's Team lead runs `hq status --mine`, reads "Code Writing for Task 3: ready, attempt 2", and restarts the Implementer.
+>
+> Tasks 1 and 2 are untouched: they were already pushed.

@@ -40,3 +40,9 @@ Source: the design book, [chapter 10](../10-golden-path.md) (Finish Line) and [c
 - A waiting Team lead: Refereeing Round 1 ends `red-tester`; HQ readies Refereeing Fixes for the Tester and prompts M2's Team lead (3.5).
 - Task 3's Code Writing commit goes out as a bundle and the keeper pushes it to M2's branch; at M2's end HQ merges `m/2` into `batch/skeleton` (3.6).
 - Pre-launch Check: `hq secret check` for each secret Finish Line needs, by name (3.9.1). A friction finding during M2 is filed after `skeleton`'s Release (3.9.2).
+- Decision record: the Manager records the owner's answer to the callback-address Blocker, with its reason (1.8, I.3).
+- Task 3 takes 7 Step instances (5 Steps, plus Refereeing Fixes for the Tester and Refereeing Round 2); M2 is 28 instances plus those 2 (4.4, 4.5).
+- An interview Round on "only one active project": the others are Parked or in the Graveyard, each with a reason (4.3).
+- Usage limit: 13:10 to 15:00 on Task 3's Code Writing; Pulse shows a clock; the Implementer is prompted to continue at 15:00 (4.8).
+- Pause: Wednesday evening `jzf pause finish-line`; Saturday `jzf resume`; M2's Team lead's start is refused, then asks again (4.8.1).
+- M2's Milestone Review Round 1: three findings, two Required (1.8, I.2, I.3).

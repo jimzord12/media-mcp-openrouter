@@ -2,11 +2,19 @@
 
 > 🏭 **Factory Floor**: how the factory builds and maintains projects.
 
-**The problem.** A Milestone runs for hours, with a dozen agents one after another. Someone must start it, someone must check each stage, and the result must reach the batch's branch only when proven.
+### The problem
 
-**Example.** Finish Line's M2, "list the user's repositories", three Tasks.
+A Milestone runs for hours, with a dozen agents one after another.
+
+Someone must start it, someone must check each Stage, and the result must reach the batch's branch only when proven.
+
+### The setting
+
+Finish Line's M2, "list the user's repositories", three Tasks. M1 is already merged.
 
 ![A Milestone, start to merge](diagrams/f4-milestone.svg)
+
+### Step by step
 
 1. **The Manager asks:** `hq start milestone M2`.
 2. **HQ checks its guards** (Setup Verify has passed; at most one Milestone runs at a time: over the cap, the start is refused, not queued, and the Manager asks again later), runs the **Start Check** (a machine Step: inputs present, branch clean), and creates M2's work container from the pinned image.
@@ -23,12 +31,25 @@
 13. **HQ merges** on GitHub and deletes `m/2`.
 14. **HQ removes the worktree,** and the Git keeper commits the Milestone's **Records** onto `batch/<name>`.
 
-**Then.** M2's container is no longer needed, and the Manager can start M3.
+### Then
+
+M2's container is no longer needed, and the Manager can start M3.
+
+### What it is not
+
+***A Referee's `green` is not enough to merge.*** Every check that gates a merge runs on CI.
 
 > [!TIP]
-> **Every check that gates a merge runs on CI.** An agent with a shell could fake an `hq` call. It cannot fake a CI result from a workflow it cannot change.
+> **Why CI.** An agent with a shell could fake an `hq` call. It cannot fake a CI result from a workflow it cannot change.
+
+### Good to know
+
+**Cost.** About 13 Steps per Milestone (2 more per extra Review Round), plus about 5 per Task.
 
 > [!WARNING]
 > **A red Full Verification** creates a Review Fixes Step, with CI's failures as its findings. Then Full Verification runs again, within the Rigor Round limit.
 
-**Cost.** About 13 Steps per Milestone (2 more per extra Review Round), plus about 5 per Task.
+> [!EXAMPLE]
+> M2 ends after 28 Step instances, plus the 2 of Task 3's extra Refereeing Round ([1.9](../01-concepts/09-follow.md)).
+>
+> HQ merges M2's branch into the `skeleton` batch's branch, the Records follow, and the Manager is free to start M3.

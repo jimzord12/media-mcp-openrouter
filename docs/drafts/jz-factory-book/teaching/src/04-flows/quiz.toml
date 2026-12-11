@@ -51,13 +51,13 @@ context = "Order is the guard: contract, then blind tests (all failing), then co
 [[questions]]
 id = "flows-05-referee"
 type = "MultipleChoice"
-prompt.prompt = "The Referee finishes Round 1 with `red-implementer`. What comes next?"
+prompt.prompt = "Task 3's Refereeing Round 1 ends `red-tester`. What comes next?"
 prompt.distractors = [
   "The Step fails and the Team lead decides",
-  "The Tester rewrites the failing tests",
+  "The Implementer changes the code until the tests pass",
   "The owner gets a Blocker Decision",
 ]
-answer.answer = "HQ readies Refereeing Fixes for the Implementer, then Refereeing Round 2"
+answer.answer = "HQ readies Refereeing Fixes for the Tester, then Refereeing Round 2"
 context = "The Outcome names the side that must fix. HQ derives the next Step from the graph and counts Rounds; the third red Round fails the Step (4.4)."
 
 [[questions]]

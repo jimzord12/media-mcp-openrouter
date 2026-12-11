@@ -6,15 +6,17 @@
 
 The Git keeper pushes **fast-forward only**. Only HQ merges, and HQ alone guards `main`.
 
-| Branch | Who commits on it | How it moves on |
-|---|---|---|
-| `main` | Nobody directly | Changes only by pull request: Plan Merge, Merge and Tag, the `records` branch |
-| `plan` | The control container in Discovery and Planning | Plan Merge: `hq pr merge` into `main`; HQ then creates the first `batch/<name>` |
-| `batch/<name>` | The Manager's records; the keeper's Records and pins | Holds the merged Milestones; Merge and Tag merges it into `main` |
-| `m/<id>` | One Milestone, one Task after another, in one worktree | Merge and Cleanup merges it into `batch/<name>` by pull request, then deletes it |
-| `records` | The Git keeper | Only for the last batch's Release Report, when the project is finished |
+| Branch | Who commits on it | How it moves on | Example in Finish Line's run |
+|---|---|---|---|
+| `main` | Nobody directly | Changes only by pull request: Plan Merge, Merge and Tag, the `records` branch | `skeleton` merged and tagged at its Release |
+| `plan` | The control container in Discovery and Planning | Plan Merge: `hq pr merge` into `main`; HQ then creates the first `batch/<name>` | The interview's notes and the brief, pushed Round by Round |
+| `batch/<name>` | The Manager's records; the keeper's Records and pins | Holds the merged Milestones; Merge and Tag merges it into `main` | `batch/skeleton`, holding M1 and M2 |
+| `m/<id>` | One Milestone, one Task after another, in one worktree | Merge and Cleanup merges it into `batch/<name>` by pull request, then deletes it | `m/2`: Tasks 1 to 3 of M2 |
+| `records` | The Git keeper | Only for the last batch's Release Report, when the project is finished | The second batch's Release Report |
 
-**One worktree per Tab and branch** (`plan`, `batch/<name>`, `m/<id>`), so one agent's half-written files never meet another's commit.
+### One worktree per Tab and branch
+
+Each of these branches (`plan`, `batch/<name>`, `m/<id>`) has its own worktree, in its own Tab, so one agent's half-written files never meet another's commit.
 
 ## Files in the product's repository
 

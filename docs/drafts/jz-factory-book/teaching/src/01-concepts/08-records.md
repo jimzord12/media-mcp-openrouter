@@ -16,7 +16,7 @@ So every Step instance ([1.6](06-cross.md)) leaves records. The factory's state 
 | **Runtime event** | What the machine is doing | HQ's database, for 30 days | `step.waiting`: usage limit, until 15:00 |
 | **Engineer report** | What an Engineer tells its Team lead | A file in the Step's own commit | The Referee: two failures, both on the Tester's side |
 | **Finding record** | One problem a check found | Work record | Review Round 1: three findings, two must be fixed |
-| **Decision record** | A decision and its reason | Work record | "Split M2 into M2 and M5: Task 3's loop failed twice" |
+| **Decision record** | A decision and its reason | Work record | The Manager records the owner's answer to the callback-address Blocker ([1.8.1](#181-questions-that-leave-the-step-instance)), with its reason |
 
 ### Good to know
 
