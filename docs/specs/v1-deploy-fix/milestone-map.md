@@ -1,8 +1,10 @@
 # Milestone Map: Release Batch v1-deploy-fix
 
-**Status:** Draft Milestone Map, written by the Solutions Architect on 11 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the Manager on 11 December 2026, for the spec at commit 0bcbc2a).
+**Status:** Milestone Map, approved. It was the Draft Milestone Map, written by the Solutions Architect on 11 December 2026 in Decomposition, from [the Approved Spec](spec.md) (approved by the Manager on 11 December 2026, for the spec at commit 0bcbc2a).
 
-**Approval:** not yet given. The approver is the Manager: the batch holds only a Bug Report ([Milestone Map Approval](../../../jz-software-factory/phases/decomposition.md#milestone-map-approval)).
+**Approval:** approved by the Manager on 11 December 2026, with an explicit yes, for the map at commit fd1be71, after its Milestone Map Examination found nothing to send back. The approver is the Manager: the batch holds only a Bug Report ([Milestone Map Approval](../../../jz-software-factory/phases/decomposition.md#milestone-map-approval)). Recorded by the Solutions Architect, to which the yes was given.
+
+**Milestone Map Approval Rounds:** Round 1 ended APPROVED with three minor findings, which the Manager took: [milestone-map-review-round-1.md](milestone-map-review-round-1.md). Round 2, scoped to those fixes, is APPROVED with no findings: [milestone-map-review-round-2.md](milestone-map-review-round-2.md).
 
 ## 1. Dependency Map
 
