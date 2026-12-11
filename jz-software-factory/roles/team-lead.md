@@ -77,6 +77,7 @@ Inside its Milestone:
 - Which optional findings of a Reviewer to take.
 - The smallest fix that unblocks its Milestone when friction stops the work, unless that fix changes the Machinery.
 - In Repair: how the orders are grouped into Repair Milestones, and how each order is proven.
+- In Repair: whether a Form Check fix that would add a rule is made, as [the Form Check](../phases/delivery.md#form-check) says.
 
 The Team lead records each decision with its reason in [the milestone evidence](../phases/delivery.md#evidence-writing).
 
