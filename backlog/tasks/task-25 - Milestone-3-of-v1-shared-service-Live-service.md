@@ -1,10 +1,10 @@
 ---
 id: TASK-25
 title: 'Milestone 3 of v1-shared-service: Live service'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-07T20:56:26Z'
-updated_date: '2026-12-11T02:36:33Z'
+updated_date: '2026-12-11T09:24:52Z'
 labels: []
 dependencies:
   - TASK-23
@@ -24,15 +24,15 @@ Milestone 3 of 3 of Release Batch v1-shared-service (DRAFT-12, TASK-15), from th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 L1 (spec §6): in production the service and the migration entry point always connect with full verification; pg.Pool gets a URL with no ssl* parameter and ssl rejectUnauthorized true, plus ca when DATABASE_CA_CERT is set; only DATABASE_ALLOW_PLAINTEXT=true turns it off
-- [ ] #2 L2 (spec §6): every FROM that names an image is pinned by digest and no syntax line pulls a frontend by tag, enforced by the lint check
-- [ ] #3 L3 (spec §6): public /readyz gives no reason
-- [ ] #4 L4 (spec §6): fixture mode with storage settings uses S3; production without them fails to start unless UPLOAD_STORAGE_ALLOW_MEMORY=true; get_service_info reports the store in use
-- [ ] #5 L5 (spec §6): the smoke script prints only check names and results, masks every link, refuses a non-HTTPS origin outside its loopback allowance, and each of its eleven checks can fail
+- [x] #1 L1 (spec §6): in production the service and the migration entry point always connect with full verification; pg.Pool gets a URL with no ssl* parameter and ssl rejectUnauthorized true, plus ca when DATABASE_CA_CERT is set; only DATABASE_ALLOW_PLAINTEXT=true turns it off
+- [x] #2 L2 (spec §6): every FROM that names an image is pinned by digest and no syntax line pulls a frontend by tag, enforced by the lint check
+- [x] #3 L3 (spec §6): public /readyz gives no reason
+- [x] #4 L4 (spec §6): fixture mode with storage settings uses S3; production without them fails to start unless UPLOAD_STORAGE_ALLOW_MEMORY=true; get_service_info reports the store in use
+- [x] #5 L5 (spec §6): the smoke script prints only check names and results, masks every link, refuses a non-HTTPS origin outside its loopback allowance, and each of its eleven checks can fail
 - [ ] #6 L6 (spec §6, R): the smoke Proof Walk passes on the live service. Delivery: L5, and Milestone 2's smoke and restart modes; listed as not proven in Delivery. Release (open): the four runs of the smoke Proof Walk
 - [ ] #7 L7 (spec §6, R): the owner's phone check passes. Delivery: the runbook's Smoke Proof Walk row; listed as not proven in Delivery. Release (open): the owner's phone check
 - [ ] #8 L8 (spec §6, R): peak memory, free-plan fit and observed spend recorded. Delivery: none in this Milestone (the memory reading is P11's); listed as not proven in Delivery. Release (open): the closing report and its docs/RELEASES.md row
-- [ ] #9 L9 (spec §6): migrate.js --check connects with the production TLS options, reports the applied count (0 on an empty database), changes nothing, and prints no URL or server message on failure
+- [x] #9 L9 (spec §6): migrate.js --check connects with the production TLS options, reports the applied count (0 on an empty database), changes nothing, and prints no URL or server message on failure
 - [ ] #10 L10 (spec §6, R): the live connection is verified before the yes. Delivery: L9 and the runbook's connection-check row; listed as not proven in Delivery. Release (open): Pre-launch item 3
 <!-- AC:END -->
 
@@ -99,4 +99,6 @@ Review Round 2 (3a1ffb4): APPROVED. Reviewer 234508 tokens / 76 tool calls / 103
 Post-approval nits (for Examine): Implementer, three smoke cases (check 9 reference, check 9 page text/plain, check 11 wrong content-range), each red on its mutant; DEPLOY.md rollback inputs note. Integration 198/198. Friction: it ran pnpm through npx (12.29.0, not the pinned 12.25.1), against the conventions' tools-as-installed rule; checks re-run by the Team lead with the installed pnpm.
 
 Nits after Round 2: Implementer 54318 tokens / 26 tool calls / 188 s. Full Verification on 1c1b293: format no fixes; lint pass; typecheck 0; unit 937/937; integration 198/198; root 2155/2155; links 520 files 1038 links; Proof Walk exit 0 all green.
+
+Result (2026-12-11): Milestone 3 delivered in #92, approved by the Manager in Examine (decisions 83 and 84, head b3a2ee3). The Manager's summary: Examine reran root npm test (2155/2155), shared/ lint, typecheck and unit tests (937/937), and the Proof Walk on PostgreSQL 18 (L1 to L5 and L9 green); CI is green on the head, its integration job included; Diff Reading found production stripping every ssl* URL parameter and verifying the certificate with DATABASE_CA_CERT as ca, /readyz keeping the reason in the log, both base images pinned by digest, and docs/DEPLOY.md holding placeholders only. L1's last proof: the owner's Compose smoke test at f4c4657 (31 checks ok, 'Compose smoke passed', PostgreSQL 18.7), which counts for the head; the image built without the syntax line. L1, L2, L3, L4, L5 and L9 ticked. L6, L7, L8 and L10 stay open: Release's.
 <!-- SECTION:NOTES:END -->
