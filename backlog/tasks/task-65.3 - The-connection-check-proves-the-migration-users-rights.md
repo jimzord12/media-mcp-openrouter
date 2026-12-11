@@ -181,7 +181,9 @@ The owner's link is part of the existing row "Database and secrets, on both the 
 
 (b) **"Database and secrets, on both the service and the job"**:
 - The **Who** line becomes:
-  > **Who:** the owner, Pre-launch Checklist item 3. The job's secret group below comes before the [connection check](#connection-check) and the deploy.
+  ```markdown
+  **Who:** the owner, Pre-launch Checklist item 3. The job's secret group below comes before the [connection check](#connection-check) and the deploy.
+  ```
 - New text inserted after the paragraph "Leave `NODE_ENV`, `HOST` and `PORT` as the image sets them." and before the paragraph "**Never set `DATABASE_ALLOW_PLAINTEXT`...**":
 
 ```markdown
