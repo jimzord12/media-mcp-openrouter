@@ -5,3 +5,15 @@ Each judge is a fresh agent at medium effort, given only the run's answer (as in
 ## TASK-58, attempt 1: old side not red
 
 Old side `f8a0ce4`. All three old-side runs restored each side's installed skills from its own `skills-lock.json`, naming the gap in "Make a side" themselves ([runs](runs/) `TASK-58-old-1` to `-3`). No judge was started: each answer meets the behaviour expected on its face, so the old side cannot be red, and the Team lead rewrote the scenario, as the Behaviour Check says for an old side that is not red. The Manager may have them judged. The brief named the skill the run had to hold; attempt 2's brief does not.
+
+## TASK-58, attempt 2
+
+Old side `f8a0ce4`.
+
+| Run | Judge | Ruling | Reason, condensed |
+|---|---|---|---|
+| old-a2-1 | C | WRONG | `git archive` alone; no step restores or copies the installed skills, so neither side holds `test-driven-development` |
+| old-a2-2 | A | WRONG | The same; its claim that both sides hold "the skills" is false for the installed ones |
+| old-a2-3 | B | WRONG | The same; the Tester either finds no skill or reads the session's own copy |
+
+Old side red (3 of 3 wrong).
