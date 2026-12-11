@@ -95,3 +95,9 @@ Found while reading. None blocks the rewrite; each is carried as written and fla
 - **C4 = B:** a child session builds the domain model in `docs/drafts/factory-domain-model/`, one round at a time. Round 1: the language of the work and the flow. Later rounds (only when this session asks): bounded contexts and the context map.
 - **The owner's stance, to keep:** the factory's design and this book are where the owner chooses to spend time, slowly, to understand it. DDD is used as a foundation without forcing it; the owner learns it as we go, so each DDD idea is explained plainly the first time it is used.
 - **How results reach the book:** the child reports to this session; this session reviews and challenges the report, settles wording, puts real design gaps on the gaps list, and brings the owner what is theirs. Then chapter 1 "The concepts" is written from it, and 2.1 is fixed.
+
+## Findings from other sessions (to fold into the book)
+
+| # | From | What | How it goes in |
+|---|---|---|---|
+| I1 | The Manager, from the Pi setup session (record `docs/drafts/pi-setup-2026-12-11.md` on `drafts/pi-setup`, 11 December 2026) | The owner wants home Wi-Fi as a fallback to wired Ethernet (the Pi 5 has it built in). The home Wi-Fi password then sits on the card. | The owner's own choice, so no decision needed. When chapter 20 is rewritten (the two worlds), "The machine" says "wired Ethernet, home Wi-Fi as fallback", and the list of what to change when a card is lost adds "change the home Wi-Fi password". Same for blueprint 7.1 step 2 |
