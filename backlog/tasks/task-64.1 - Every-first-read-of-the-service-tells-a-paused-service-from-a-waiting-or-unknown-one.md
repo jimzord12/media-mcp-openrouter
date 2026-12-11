@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-11T16:56:17Z'
-updated_date: '2026-12-11T17:00:13Z'
+updated_date: '2026-12-11T17:07:26Z'
 labels:
   - batch:v1-deploy-fix
 dependencies: []
@@ -159,4 +159,6 @@ Not asked for (outcome does not differ): `FAILED`/`IN_PROGRESS` with `instances:
 ## Traceability
 
 Criterion 1: K3, K4, K7, K8 S1/S3 rows and `readState`. Criterion 2: K3, K6, K8 S2, U1 to U10 and image rows. Criterion 3: K5, K6, K7, K8 restart rows. Criterion 4: K1, K7, K8 markers. Criterion 5: K2, K9.
+
+Task Way: Contract First. Referee Rounds: 1 (green in Round 1: 52 new tests; npm test 2207 pass, 2155 before). Engineers' branches: task-64.1-tester 8129364, task-64.1-implementer a5aa405, joined at task-64.1-referee ba46ac5.
 <!-- SECTION:NOTES:END -->

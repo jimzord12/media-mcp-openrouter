@@ -6,7 +6,8 @@
 // counts and summary's validated facts: never a body, a token, an ID, an origin or a log line.
 // Every mode that calls Northflank also reads NORTHFLANK_API_URL (optional, for the tests).
 //
-// deploy: reads the service, the job and every page of the job's runs; refuses while a migration
+// deploy: reads the service, the job and every page of the job's runs; refuses a service whose
+//   state is neither paused (no instances) nor a known deployment status, and while a migration
 //   run is active; prints the digest the service runs now and the new one; runs the migration job
 //   on the new digest (at most 10 minutes). Any unexpected answer up to there stops it before the
 //   service changes. Then it sets the service's image to the new digest, resumes the service and
@@ -36,10 +37,10 @@
 //   200, within 2 minutes of the pause answer. Reads NORTHFLANK_API_TOKEN, NORTHFLANK_PROJECT_ID,
 //   NORTHFLANK_SERVICE_ID, SERVICE_PUBLIC_ORIGIN and, test-only, SERVICE_ORIGIN_ALLOW_LOOPBACK_HTTP:
 //   only its value 1 admits an http origin on 127.0.0.1.
-// restart: reads the service and refuses unless its deployment is COMPLETED, then restarts it. It
-//   passes once a poll, every 10 s, sees the deployment COMPLETED with the image unchanged and the
-//   public /readyz then answers 200, within 5 minutes of the restart answer; it fails on FAILED.
-//   Reads the same names as pause.
+// restart: reads the service and refuses unless its deployment is COMPLETED with instances running
+//   (a paused service is refused), then restarts it. It passes once a poll, every 10 s, sees the
+//   deployment COMPLETED with the image unchanged and the public /readyz then answers 200, within
+//   5 minutes of the restart answer; it fails on FAILED. Reads the same names as pause.
 // logs, the Log Watch: waits 15 minutes from its own start, then reads the service's runtime logs
 //   page by page, and its memory, from LOGS_SINCE to the end of the wait; lines outside that window
 //   are skipped and counted apart. Prints, and appends to the step summary, only counts, the time of
@@ -278,11 +279,32 @@ function serviceState(data) {
   return { imagePath, status: deploymentStatus };
 }
 
-// A mode's first read of the service: its state, or the detail that refuses it, body when the
-// status is not one of DEPLOYMENT_STATUSES and image when isImagePath refuses the path.
+// The image path of a service answer's data and the state its first read sees: paused when
+// deployment.instances is 0 (status.deployment missing, or with a known status), waiting when it is
+// 1 or more with no status.deployment, else the status when it is one of DEPLOYMENT_STATUSES, or
+// other for any other string. Null when a field it reads is missing or of the wrong type. Reads no
+// other key of status.
+function serviceReading(data) {
+  const { deployment, status } = data;
+  const external = isObject(deployment) && isObject(deployment.external) ? deployment.external : undefined;
+  if (external === undefined || typeof external.imagePath !== 'string') return null;
+  const imagePath = external.imagePath;
+  const instances = deployment.instances;
+  if (!Number.isInteger(instances) || instances < 0) return null;
+  if (!isObject(status)) return null;
+  if (!Object.hasOwn(status, 'deployment')) return { imagePath, state: instances === 0 ? 'paused' : 'waiting' };
+  const deploymentStatus = isObject(status.deployment) ? status.deployment.status : undefined;
+  if (typeof deploymentStatus !== 'string') return null;
+  if (!DEPLOYMENT_STATUSES.includes(deploymentStatus)) return { imagePath, state: 'other' };
+  return { imagePath, state: instances === 0 ? 'paused' : deploymentStatus };
+}
+
+// A mode's first read of the service: its image path and state (paused or one of
+// DEPLOYMENT_STATUSES), or the detail that refuses it: body when serviceReading finds no state, or
+// one that is waiting or other, and image when isImagePath refuses the path.
 function readService(data, isImagePath) {
-  const service = serviceState(data);
-  if (service === null || !DEPLOYMENT_STATUSES.includes(service.status)) return { detail: 'body' };
+  const service = serviceReading(data);
+  if (service === null || service.state === 'other' || service.state === 'waiting') return { detail: 'body' };
   if (!isImagePath(service.imagePath)) return { detail: 'image' };
   return service;
 }
@@ -315,7 +337,7 @@ export async function readState(config, deps) {
     const isDeployed = (path) => path.startsWith(prefix) && DIGEST.test(path.slice(prefix.length));
     const current = readService(service.data, isDeployed);
     if (current.detail) return fail('read-service', current.detail);
-    out(deps, `read service: HTTP ${service.status}, deployment ${current.status}`);
+    out(deps, `read service: HTTP ${service.status}, deployment ${current.state}`);
 
     const job = await request(deps, config, 'GET', `${project}/jobs/${jobId}`, [200]);
     if (!job.ok) return fail('read-job', job.detail);
@@ -353,7 +375,7 @@ export async function readState(config, deps) {
     out(deps, `read job runs: HTTP ${status}, pages ${pages}, runs ${runs}, active ${active}`);
 
     const previousDigest = current.imagePath.slice(prefix.length);
-    return { ok: true, previousDigest, deploymentStatus: current.status, pages, runs, active };
+    return { ok: true, previousDigest, deploymentStatus: current.state, pages, runs, active };
   } catch {
     return fail('error');
   }
@@ -1362,7 +1384,8 @@ export async function waitForRestart(config, imagePath, deps) {
 }
 
 // Mode restart (C59): config, the read of the service and the refusal unless its deployment is
-// COMPLETED, the restart call, then the rounds. No other Northflank call is made. Never rejects.
+// COMPLETED (paused included), the restart call, then the rounds. No other Northflank call is made.
+// Never rejects.
 export async function restart(env, deps) {
   try {
     if (!hasDeps(deps, DEPS)) return reportError(deps);
@@ -1377,11 +1400,11 @@ export async function restart(env, deps) {
     if (!service.ok) return report(deps, fail('read-service', service.detail));
     const current = readService(service.data, (path) => IMAGE_PATH.test(path));
     if (current.detail) return report(deps, fail('read-service', current.detail));
-    const { imagePath, status } = current;
-    out(deps, `read service: HTTP ${service.status}, deployment ${status}`);
+    const { imagePath, state } = current;
+    out(deps, `read service: HTTP ${service.status}, deployment ${state}`);
 
-    // A rollout already under way, or a failed one, is not restarted.
-    if (status !== 'COMPLETED') return report(deps, fail('service-state', status));
+    // A paused service, a rollout already under way, or a failed one, is not restarted.
+    if (state !== 'COMPLETED') return report(deps, fail('service-state', state));
 
     const restarted = await serviceAction(deps, config, `${serviceUrl}/restart`, false);
     if (!restarted.ok) return report(deps, fail('service-restart', restarted.detail));

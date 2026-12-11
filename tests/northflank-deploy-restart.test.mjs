@@ -79,7 +79,7 @@ const serviceBody = (status, imagePath = IMAGE) => ({
   data: {
     id: 'zzmark-service-3',
     name: 'zzmark-name-7',
-    deployment: { external: { imagePath } },
+    deployment: { external: { imagePath }, instances: 1 },
     status: { deployment: { status, reason: 'zzmark-reason-16' } },
   },
 });
@@ -450,6 +450,59 @@ for (const [label, imagePath] of [
     await readFails('image')(await load(), svc('COMPLETED', imagePath));
   });
 }
+
+// --- TASK-64.1 K5 / K6 / K7 / K8. restart's first read of a paused, waiting or unknown service ---------
+
+// serviceBody('COMPLETED') with `data.deployment.instances` and `data.status` set; `edit` changes the body after.
+const firstReadSpec = (instances, status, edit) => {
+  const body = serviceBody('COMPLETED');
+  body.data.deployment.instances = instances;
+  if (status !== undefined) body.data.status = status;
+  if (edit) edit(body);
+  return svcText(JSON.stringify(body));
+};
+
+for (const [label, spec] of [
+  ['S1 (instances 0, status {})', () => firstReadSpec(0, {})],
+  ['S3 (instances 0, status PENDING)', () => firstReadSpec(0, { deployment: { status: 'PENDING', reason: 'zzmark-reason-80', lastTransitionTime: 'zzmark-time-81' } })],
+  ['COMPLETED with instances 0', () => firstReadSpec(0)],
+]) {
+  test(`TASK-64.1 K5/K6/K7/K8: restart on ${label} prints deployment paused, then fails service-state (paused) with no restart, sleep or /readyz`, async () => {
+    const m = await load();
+    const r = await expectFail(m, { service: [spec()] }, 'service-state', 'paused', [F('GET', U.svc), O('read service: HTTP 200, deployment paused')]);
+    assert.deepEqual(r.errLines(), [L('failed: service-state (paused); service not changed')]);
+    assert.deepEqual(r.sleeps(), []);
+    assert.ok(!r.fetches().some((e) => e.url === U.rst || e.url === U.rz), 'a restart or /readyz request was made');
+    assert.ok(!r.outLines().some((line) => line.includes('service restart') || line.includes('deployment PENDING')));
+  });
+}
+
+for (const [label, spec] of [
+  ['S2 (instances 1, status {})', () => firstReadSpec(1, {})],
+  ['U1 (S1 with no status)', () => firstReadSpec(0, {}, (b) => delete b.data.status)],
+  ['U2 (S1 with status null)', () => firstReadSpec(0, null)],
+  ['U2 (S1 with status [])', () => firstReadSpec(0, [])],
+  ['U3 (S1 with status.deployment null)', () => firstReadSpec(0, { deployment: null })],
+  ['U4 (S1 with status { deployment: {} })', () => firstReadSpec(0, { deployment: {} })],
+  ['U5 (S1 with a numeric deployment status)', () => firstReadSpec(0, { deployment: { status: 5 } })],
+  ['U6 (S1 with an unknown deployment status)', () => firstReadSpec(0, { deployment: { status: 'zzmark-status-82' } })],
+  ['U7 (COMPLETED with no instances)', () => firstReadSpec(1, undefined, (b) => delete b.data.deployment.instances)],
+  ['U8 (COMPLETED with instances 1.5)', () => firstReadSpec(1.5)],
+  ["U8 (COMPLETED with instances '1')", () => firstReadSpec('1')],
+  ['U9 (COMPLETED with instances -1)', () => firstReadSpec(-1)],
+  ['U10 (S1 with no imagePath)', () => firstReadSpec(0, {}, (b) => delete b.data.deployment.external.imagePath)],
+]) {
+  test(`TASK-64.1 K5/K6/K7/K8: restart on ${label} fails read-service (body) with no read service line and nothing after the GET`, async () => {
+    const m = await load();
+    const r = await expectFail(m, { service: [spec()] }, 'read-service', 'body', [F('GET', U.svc)]);
+    assert.deepEqual(r.errLines(), [L('failed: read-service (body); service not changed')]);
+    assert.deepEqual(r.sleeps(), []);
+  });
+}
+
+test('TASK-64.1 K5: the image comes before the state: S1 with another repository fails read-service (image), not service-state (paused)', async () => {
+  await readFails('image')(await load(), firstReadSpec(0, {}, (b) => (b.data.deployment.external.imagePath = 'ghcr.io/zzmark-owner-5/other@sha256:' + A64)));
+});
 
 for (const status of ['PENDING', 'IN_PROGRESS', 'FAILED']) {
   test(`C59/C62/C65 state: a service read with deployment ${status} fails service-state (${status}) before any write`, async () => {
