@@ -1,9 +1,10 @@
 ---
 id: TASK-64
 title: 'Milestone 1 of v1-deploy-fix: Read the service as Northflank reports it'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T16:53:55Z'
+updated_date: '2026-12-11T16:56:46Z'
 labels:
   - batch:v1-deploy-fix
 dependencies: []
