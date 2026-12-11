@@ -1,8 +1,8 @@
 # Spec: Release Batch v1-video-submissions
 
-**Status:** Draft Spec. Written by the Solutions Architect on 11 December 2026.
+**Status:** Approved Spec. Written by the Solutions Architect on 11 December 2026.
 
-**Approval:** not yet given. The approver is the owner (Feature Request path, the strictest in the batch), and under the owner's experiment the Manager gives the yes on the owner's behalf ([decision 4](manager-decisions.md)).
+**Approval:** yes, given by the Manager on the owner's behalf (experiment) on 11 December 2026, after Round 3 and its Draft Spec Examination ([decision 18](manager-decisions.md)); the owner approved that package in the Manager's session.
 
 **Spec Approval Rounds:** Round 1 on dc21a7a: Required 5, Optional 11, Nit 3, all fixed at e75a86a. Round 2 on cbb870c: Required 1, Optional 5, Nit 4, all fixed at 88ae3c3. Round 3 on cefef9c: APPROVE; Required 0, Optional 3, Nit 5, applied at 433544b and read by the Manager ([decision 17](manager-decisions.md))
 
