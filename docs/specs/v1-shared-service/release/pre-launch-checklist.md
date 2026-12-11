@@ -6,12 +6,14 @@ Written by the Release Engineer on 11 December 2026, in [Release Readiness](../.
 
 ## Status
 
+**The checklist is complete:** the Release Candidate Cut and items 1 to 5 all passed, on 11 December 2026.
+
 | Part | Status |
 |---|---|
 | Release Candidate Cut | Passed. The push run on `5300e66` went green on its second attempt, after an outage of Sigstore's public transparency log (below) |
 | Item 1, no secret | Passed |
 | Item 2, data migrations | Passed: the connection check (row 3.7) shows `0 applied` |
-| Item 3, configuration and secrets | **Open:** the owner's runbook rows. Row 3.4, the image verification, passed |
+| Item 3, configuration and secrets | Passed: every row, 3.1 to 3.9 |
 | Item 4, the smoke Proof Walk's script | Passed |
 | Item 5, the last version tag is the live version | Passed |
 
@@ -49,7 +51,7 @@ Written by the Release Engineer on 11 December 2026, in [Release Readiness](../.
 
 ## Item 3: every configuration value and secret is set for the live service
 
-**Open.** The rows run in [the runbook's order](../../../DEPLOY.md#the-steps-in-release-order). The Manager takes each owner row to the owner, and this table records it as done when the owner says so.
+**Passed.** The rows ran in [the runbook's order](../../../DEPLOY.md#the-steps-in-release-order). The Manager takes each owner row to the owner, and this table records it as done when the owner says so.
 
 | # | Row | Who | Status |
 |---|---|---|---|
@@ -62,7 +64,7 @@ Written by the Release Engineer on 11 December 2026, in [Release Readiness](../.
 | 3.6 | [Database and secrets, on the service and the job](../../../DEPLOY.md#database-and-secrets-on-both-the-service-and-the-job) | The owner | **Passed**, from the owner's screenshots of about 14:00 UTC on 11 December 2026, relayed by the Manager. **Set on the service `media-mcp` directly:** `ADMIN_BEARER_TOKEN`, `OPENROUTER_KEY_ENCRYPTION_SECRET`, `PLAYBACK_SIGNING_SECRET`, `MEDIA_PROVIDER` (`fake`) and `PUBLIC_ORIGIN`, the service's own origin with no path. The three secrets were generated again once, after a format slip. The Manager checked their formats against `shared/src/config.ts`: base64url for the admin token and the playback secret, standard base64 for the encryption secret. **Inherited by the service:** `S3_BUCKET`, `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the runtime group `media-mcp-storage`, restricted to `media-mcp` alone, and `DATABASE_URL` from `media-mcp-database`. **On the job `media-mcp-migrate`:** only `DATABASE_URL`. **Never set:** `DATABASE_ALLOW_PLAINTEXT`, `UPLOAD_STORAGE_ALLOW_MEMORY`, `DATABASE_CA_CERT`. **The service** is still paused. **Recorded before these settings:** a runtime secret group `media-mcp-database` links the addon's connection string, unedited, as `DATABASE_URL`, restricted to `media-mcp` and `media-mcp-migrate`. `DATABASE_CA_CERT` is unset: row 3.7's check passed with full verification, so the addon's certificate chains to a public authority. |
 | 3.7 | [Connection check](../../../DEPLOY.md#connection-check) (L10): must end `SUCCESS` with `connected` and `0 applied` | The owner | **Passed:** one run of `media-mcp-migrate` with the command `node dist/db/migrate.js --check` ended Success, exit code 0, and printed exactly `connected` and `0 applied` (the owner's screenshot, about 13:45 UTC on 11 December 2026) |
 | 3.8 | Every ref under `refs/tags/v` listed again, none found, just before row 3.9 (R5-1) | Release Engineer | **Passed:** `gh api repos/<owner>/<repo>/git/matching-refs/tags/v` answered `[]` at 13:44:05 UTC on 11 December 2026, and so did `…/matching-refs/tags`. The owner enters the secrets next |
-| 3.9 | [The `production` Environment's secrets](../../../DEPLOY.md#the-production-environments-secrets), **last**: `NORTHFLANK_API_TOKEN`, `NORTHFLANK_PROJECT_ID`, `NORTHFLANK_SERVICE_ID`, `NORTHFLANK_JOB_ID`, `SERVICE_PUBLIC_ORIGIN` | The owner | Open |
+| 3.9 | [The `production` Environment's secrets](../../../DEPLOY.md#the-production-environments-secrets), **last**: `NORTHFLANK_API_TOKEN`, `NORTHFLANK_PROJECT_ID`, `NORTHFLANK_SERVICE_ID`, `NORTHFLANK_JOB_ID`, `SERVICE_PUBLIC_ORIGIN` | The owner | **Passed**, after row 3.8, from the owner's screenshot of about 14:05 UTC on 11 December 2026, relayed by the Manager. Settings, Environments, `production`, "Environment secrets" lists exactly `NORTHFLANK_API_TOKEN`, `NORTHFLANK_JOB_ID`, `NORTHFLANK_PROJECT_ID`, `NORTHFLANK_SERVICE_ID` and `SERVICE_PUBLIC_ORIGIN`, and nothing else. `SERVICE_PUBLIC_ORIGIN` holds the same origin as the service's `PUBLIC_ORIGIN`. `RELEASE_ACTORS` and the tag rule are unchanged since row 3.2 |
 
 `SMOKE_MCP_TOKEN` is not part of this item. The owner enters it in the Smoke Proof Walk Run, after the deploy, when the smoke user exists (D-1).
 
