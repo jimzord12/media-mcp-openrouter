@@ -4,7 +4,7 @@ title: Video jobs have a table
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:43Z'
-updated_date: '2026-12-12T01:01:00Z'
+updated_date: '2026-12-12T01:05:49Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -86,7 +86,7 @@ Each refusal raises the PostgreSQL error below, whose `constraint` field is the 
 |---|---|---|
 | `video_jobs_pkey` | primary key `id` | `23505` |
 | `video_jobs_user_request_unique` | `unique('video_jobs_user_request_unique').on(userId, requestId)` | `23505` |
-| `video_jobs_user_id_users_id_fk` | `user_id` references `users.id`, `ON DELETE RESTRICT`: an insert for an unknown user, and a delete of a user who has a job, are refused | `23503` |
+| `video_jobs_user_id_users_id_fk` | `user_id` references `users.id`, `ON DELETE RESTRICT`: an insert for an unknown user is refused with `23503`, and a delete of a user who has a job with `23001` (PostgreSQL's code for a RESTRICT foreign key), leaving the user's row | `23503`, `23001` |
 | `video_jobs_status_known` | `status in ('reserved', 'submitted', 'submit_unknown', 'rejected', 'completed')` | `23514` |
 | `video_jobs_provider_known` | `provider in ('fake', 'openrouter')` | `23514` |
 | `video_jobs_fingerprint_hex` | `fingerprint ~ '^[0-9a-f]{64}$'` | `23514` |
@@ -169,4 +169,6 @@ Must pass unchanged, with no existing test file edited: every file of `pnpm test
 - #1 (the table): C1, C2, C3; tests in `video-jobs-schema.spec.ts`.
 - #2 (additive, ready): C4, C5; the same file, and the existing suites unchanged.
 - #3 (code health): C6, C7; `pg-error-code.spec.ts`, and the users and observability tests unchanged.
+
+Contract corrected by the Team lead on 2026-12-12, before any code: C3's foreign key row said a delete of a user who has a job raises 23503. PostgreSQL 18 raises 23001 for ON DELETE RESTRICT (the Tester's stand-in showed it, and the Team lead ran the delete itself: ERROR 23001). The row above is the corrected one. pgErrorCodes keeps its four names: nothing maps 23001 yet.
 <!-- SECTION:NOTES:END -->
