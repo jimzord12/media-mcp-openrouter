@@ -1,10 +1,10 @@
 ---
 id: TASK-85.1
 title: The Throwaway files rule covers the Team lead's own working files
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T22:56:47Z'
-updated_date: '2026-12-11T22:59:20Z'
+updated_date: '2026-12-12T00:27:09Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-85
@@ -19,8 +19,8 @@ Order TASK-75. Files: docs/CONVENTIONS.md ("Throwaway files"), .claude/agents/te
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 "Throwaway files" in the conventions says the rule holds for the Team lead's own working files: a folder of its own in the scratch folder, named for the role and the Milestone, never the scratch folder's root, a worktree or the checkout. Proof: the place in the file, and the Behaviour Check of TASK-75
-- [ ] #2 The team-lead profile says where the Team lead keeps its own scratch files, by pointing to that rule. Proof: the place in the file
+- [x] #1 "Throwaway files" in the conventions says the rule holds for the Team lead's own working files: a folder of its own in the scratch folder, named for the role and the Milestone, never the scratch folder's root, a worktree or the checkout. Proof: the place in the file, and the Behaviour Check of TASK-75
+- [x] #2 The team-lead profile says where the Team lead keeps its own scratch files, by pointing to that rule. Proof: the place in the file
 <!-- AC:END -->
 
 ## Implementation Notes

@@ -3,10 +3,10 @@ id: TASK-85.3
 title: >-
   The conventions give the node --test form that shows only the failing tests of
   a large root test file
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T22:56:48Z'
-updated_date: '2026-12-11T23:04:41Z'
+updated_date: '2026-12-12T00:27:09Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-85
@@ -21,8 +21,8 @@ Order TASK-78. File: docs/CONVENTIONS.md (the root's row in "Checks by part of t
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 "One test file" gives, for a root test file, the node --test form that shows the failing tests with their reasons and not the passing lines (a reporter, and a name pattern for the Task's tests), so that a brief can pass it on. Proof: the place in the file, and the Behaviour Check of TASK-78
-- [ ] #2 The root's row in "Checks by part of the repository" points to it. Proof: the place in the file
+- [x] #1 "One test file" gives, for a root test file, the node --test form that shows the failing tests with their reasons and not the passing lines (a reporter, and a name pattern for the Task's tests), so that a brief can pass it on. Proof: the place in the file, and the Behaviour Check of TASK-78
+- [x] #2 The root's row in "Checks by part of the repository" points to it. Proof: the place in the file
 <!-- AC:END -->
 
 ## Implementation Notes

@@ -3,10 +3,10 @@ id: TASK-85.5
 title: >-
   A brief hands an Engineer the approved Task Contract, and never points at the
   Task's entry
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T22:56:49Z'
-updated_date: '2026-12-11T23:06:08Z'
+updated_date: '2026-12-12T00:27:10Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-85
@@ -21,8 +21,8 @@ Order TASK-81. File: docs/CONVENTIONS.md ("Worktrees for the Implementer, the Te
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The conventions say that an Engineer's or the Referee's worktree starts from the Task's starting commit, so the Task's entry there holds no approved Task Contract, and that the brief hands the contract over itself: its text, or a file outside the worktrees whose path the brief gives. Proof: the place in the file, and the Behaviour Check of TASK-81
-- [ ] #2 They say that a brief never points such an agent at the Task's entry, the main checkout or another branch for the contract; an agent with an incomplete contract goes to that file or stops and asks. Proof: the place in the file, and the Behaviour Check of TASK-81
+- [x] #1 The conventions say that an Engineer's or the Referee's worktree starts from the Task's starting commit, so the Task's entry there holds no approved Task Contract, and that the brief hands the contract over itself: its text, or a file outside the worktrees whose path the brief gives. Proof: the place in the file, and the Behaviour Check of TASK-81
+- [x] #2 They say that a brief never points such an agent at the Task's entry, the main checkout or another branch for the contract; an agent with an incomplete contract goes to that file or stops and asks. Proof: the place in the file, and the Behaviour Check of TASK-81
 <!-- AC:END -->
 
 ## Implementation Notes

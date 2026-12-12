@@ -3,10 +3,10 @@ id: TASK-85.2
 title: >-
   A Tester runs its blind tests against a stand-in in a copy outside the
   worktree
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T22:56:47Z'
-updated_date: '2026-12-11T23:02:17Z'
+updated_date: '2026-12-12T00:27:18Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-85
@@ -21,9 +21,9 @@ Order TASK-69. Files: docs/CONVENTIONS.md ("Throwaway files" or "Commands that a
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The conventions say how blind tests run against a stand-in: in a copy of the repository in the agent's own scratch folder, with the stand-in there, and nothing written into the worktree. Proof: the place in the file, and the Behaviour Check of TASK-69
-- [ ] #2 They say that in a copy whose node_modules is linked to the worktree's no pnpm command runs, and the tool is called by its binary in node_modules/.bin instead. Proof: the place in the file, and the Behaviour Check of TASK-69
-- [ ] #3 They say that a probe that needs the project's packages runs from such a copy, never from a file in the worktree. Proof: the place in the file
+- [x] #1 The conventions say how blind tests run against a stand-in: in a copy of the repository in the agent's own scratch folder, with the stand-in there, and nothing written into the worktree. Proof: the place in the file, and the Behaviour Check of TASK-69
+- [x] #2 They say that in a copy whose node_modules is linked to the worktree's no pnpm command runs, and the tool is called by its binary in node_modules/.bin instead. Proof: the place in the file, and the Behaviour Check of TASK-69
+- [x] #3 They say that a probe that needs the project's packages runs from such a copy, never from a file in the worktree. Proof: the place in the file
 <!-- AC:END -->
 
 ## Implementation Notes
