@@ -39,6 +39,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`createVideoJobService` requires `openRouter` and `keyStore`,** with no default, so production cannot get the fake by omission.
 - **The reply (`videoJobReply`) takes two facts the row does not hold:** whether the model was the default, and the audio warning. A retry has the same inputs, so the caller computes them again. That the aspect ratio was left out is read from the row: it is stored only when the user chose it.
 - **The fake's test-only answers** are an option of `createFakeOpenRouterClient` (`accept`, `refuse`, `timeout`, `unreadable`, `throw`), and it records every call in `submissions`. `selectOpenRouterClient` passes no option.
+- **`noActiveJobs` is gone.** The key store is built with `hasActiveVideoJobs(clock)` (`shared/src/videos/active-jobs.ts`), in both providers; nothing in `shared/src` answers "no active jobs" without asking the table. A test that needs a key store uses `videoKeyStore` from the support module, or passes the query itself.
+- **A key change and a reservation race on the `users` row alone.** The tests force each order by holding one side at its `afterUserLock` hook and starting the other only once the first has arrived (`waitForArrivals`); a clear instead of a replace would end the second order in "no key".
+- **`service.ts` passes the key store `() => new Date()`** as its clock: the one value the Task that gives `createService` a clock replaces.
 
 ## Left out on purpose
 

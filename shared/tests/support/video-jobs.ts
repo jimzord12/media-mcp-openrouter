@@ -5,10 +5,11 @@ import type { Database } from '../../src/db/client.ts';
 import { type NewVideoJob, type VideoJob, type VideoJobStatus, videoJobs } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
 import type { VideoSubmission } from '../../src/openrouter/client.ts';
-import { createKeyStore, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
+import { createKeyStore, type KeyStore, type KeyStoreTestHooks } from '../../src/openrouter/key-store.ts';
 import { createUserService } from '../../src/users/service.ts';
+import { hasActiveVideoJobs } from '../../src/videos/active-jobs.ts';
 import type { VideoRequestInput } from '../../src/videos/fingerprint.ts';
-import type { VideoJobHookContext, VideoJobReservation, VideoJobSettings } from '../../src/videos/video-jobs.ts';
+import type { VideoJobReservation, VideoJobSettings } from '../../src/videos/video-jobs.ts';
 import { encryptionSecret } from './config.ts';
 
 // What the video job specs share: users with a stored synthetic key, a text reservation builder, seeded rows of
@@ -17,10 +18,25 @@ import { encryptionSecret } from './config.ts';
 /** A synthetic OpenRouter key. It is stored encrypted and never sent anywhere. */
 export const syntheticOpenRouterKey = `sk-or-v1-fixture${'0'.repeat(48)}`;
 
-/** The key store the video job specs store and clear keys through, with the shared synthetic encryption secret. */
-export function videoKeyStore(db: Database): KeyStore {
-  return createKeyStore(db, { encryptionSecret, hasActiveJobs: noActiveJobs });
+/**
+ * The key store the video job specs store and clear keys through, with the shared synthetic encryption secret. Its
+ * active-jobs check reads `options.now` (the real clock unless given); `options.hooks` are passed on when given.
+ */
+export function videoKeyStore(db: Database, options: { now?: () => Date; hooks?: KeyStoreTestHooks } = {}): KeyStore {
+  return createKeyStore(db, {
+    encryptionSecret,
+    hasActiveJobs: hasActiveVideoJobs(options.now ?? (() => new Date())),
+    ...(options.hooks === undefined ? {} : { hooks: options.hooks }),
+  });
 }
+
+/** The key change's refusal while the user has an active video job, as the fields of the `AppError` it throws. */
+export const activeJobsRefusal = {
+  code: 'active_jobs',
+  status: 409,
+  expose: true,
+  message: 'The OpenRouter key cannot change while video jobs are active',
+} as const;
 
 /** A new active user with no key. */
 export async function createVideoUser(db: Database, label = `Video user ${randomUUID()}`): Promise<string> {
@@ -168,8 +184,11 @@ const lockWaitersQuery = `select count(*)::int as waiting from pg_stat_activity
   where datname = current_database() and pid <> pg_backend_pid() and wait_event_type = 'Lock'`;
 
 export interface LockBarrier {
-  /** The test hook: counts this arrival, then waits until the gate opens. Rejects when the barrier fails. */
-  readonly arrive: (context: VideoJobHookContext) => Promise<void>;
+  /**
+   * The test hook, for a reservation's or a key change's hook alike: counts this arrival, then waits until the gate
+   * opens. Rejects when the barrier fails.
+   */
+  readonly arrive: (context: { userId: string }) => Promise<void>;
   /** How many calls reached the hook so far. */
   arrivals(): number;
   /** Stops the poller and ends its connection. A gate still closed then fails, so no arrival waits for ever. */
@@ -252,4 +271,24 @@ export async function createLockBarrier(
       await client.end();
     },
   };
+}
+
+/**
+ * Resolves once `count` calls have arrived at `barrier`'s hook, checking every `pollMs` (default 10); rejects when they
+ * have not within `timeoutMs` (default 10 000), so a test that starts one side after the other never hangs.
+ */
+export async function waitForArrivals(
+  barrier: LockBarrier,
+  count: number,
+  options: { timeoutMs?: number; pollMs?: number } = {},
+): Promise<void> {
+  const timeoutMs = options.timeoutMs ?? 10_000;
+  const pollMs = options.pollMs ?? 10;
+  const started = Date.now();
+  while (barrier.arrivals() < count) {
+    if (Date.now() - started >= timeoutMs) {
+      throw new Error(`Barrier: ${barrier.arrivals()} of ${count} arrivals within ${timeoutMs} ms`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
 }

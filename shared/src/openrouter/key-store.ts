@@ -10,15 +10,17 @@ const initialRevision = 'initial';
 
 export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
-/** Whether the user has OpenRouter jobs that a key change would strand. Runs inside the change's transaction. */
+/** Whether the user has video jobs that a key change would strand. Runs inside the change's transaction. */
 export type HasActiveJobs = (tx: DatabaseTransaction, userId: string) => Promise<boolean>;
 
-/**
- * There are no OpenRouter jobs yet. TASK-9 replaces this with a query over the user's active
- * OpenRouter jobs, and its job reservation must lock the same `users` row that `change` locks,
- * so a key change and a new job cannot pass each other.
- */
-export const noActiveJobs: HasActiveJobs = async () => false;
+export interface KeyChangeHookContext {
+  userId: string;
+}
+
+/** Test-only. Production wiring never passes it; no setting enables it. Runs inside the change's transaction. */
+export interface KeyStoreTestHooks {
+  afterUserLock?: (context: KeyChangeHookContext) => Promise<void>;
+}
 
 /** Masked key state. It never holds the key. */
 export interface KeyStatus {
@@ -44,7 +46,7 @@ function statusOf(row: OpenrouterKey | undefined): KeyStatus {
 
 export function createKeyStore(
   db: Database,
-  options: { encryptionSecret: string; hasActiveJobs: HasActiveJobs },
+  options: { encryptionSecret: string; hasActiveJobs: HasActiveJobs; hooks?: KeyStoreTestHooks },
 ): KeyStore {
   const secret = Buffer.from(options.encryptionSecret, 'base64');
   requireSecret(secret);
@@ -71,45 +73,51 @@ export function createKeyStore(
     },
 
     async change(userId, expectedRevision, apiKey) {
-      return db.transaction(async (tx) => {
-        // The row lock serializes key changes for this user, and later its job reservations.
-        const [user] = await tx
-          .select({ id: users.id })
-          .from(users)
-          .where(and(eq(users.id, userId), eq(users.status, 'active')))
-          .for('update');
-        if (!user) throw new AppError('unauthorized', 'Unknown or revoked user', { status: 401, expose: true });
+      // Read committed is named, as the job reservation's is, so a statement after the row lock's wait sees
+      // what the holder committed (a job reserved meanwhile, or a new revision) whatever the server default.
+      return db.transaction(
+        async (tx) => {
+          // The row lock serializes key changes and job reservations for this user.
+          const [user] = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(and(eq(users.id, userId), eq(users.status, 'active')))
+            .for('update');
+          if (!user) throw new AppError('unauthorized', 'Unknown or revoked user', { status: 401, expose: true });
+          await options.hooks?.afterUserLock?.({ userId });
 
-        const [current] = await tx.select().from(openrouterKeys).where(eq(openrouterKeys.userId, userId));
-        if (statusOf(current).revision !== expectedRevision) {
-          throw new AppError('stale_revision', 'The OpenRouter key changed since this form was loaded', {
-            status: 409,
-            expose: true,
-          });
-        }
-        if (await options.hasActiveJobs(tx, userId)) {
-          throw new AppError('active_jobs', 'The OpenRouter key cannot change while video jobs are active', {
-            status: 409,
-            expose: true,
-          });
-        }
+          const [current] = await tx.select().from(openrouterKeys).where(eq(openrouterKeys.userId, userId));
+          if (statusOf(current).revision !== expectedRevision) {
+            throw new AppError('stale_revision', 'The OpenRouter key changed since this form was loaded', {
+              status: 409,
+              expose: true,
+            });
+          }
+          if (await options.hasActiveJobs(tx, userId)) {
+            throw new AppError('active_jobs', 'The OpenRouter key cannot change while video jobs are active', {
+              status: 409,
+              expose: true,
+            });
+          }
 
-        const revision = randomUUID();
-        const sealed = apiKey === null ? null : sealKey(secret, apiKey, { userId, revision });
-        const values = {
-          revision,
-          ciphertext: sealed?.ciphertext ?? null,
-          iv: sealed?.iv ?? null,
-          lastFour: apiKey === null ? null : apiKey.slice(-4),
-          updatedAt: new Date(),
-        };
-        const [row] = await tx
-          .insert(openrouterKeys)
-          .values({ userId, ...values })
-          .onConflictDoUpdate({ target: openrouterKeys.userId, set: values })
-          .returning();
-        return statusOf(row);
-      });
+          const revision = randomUUID();
+          const sealed = apiKey === null ? null : sealKey(secret, apiKey, { userId, revision });
+          const values = {
+            revision,
+            ciphertext: sealed?.ciphertext ?? null,
+            iv: sealed?.iv ?? null,
+            lastFour: apiKey === null ? null : apiKey.slice(-4),
+            updatedAt: new Date(),
+          };
+          const [row] = await tx
+            .insert(openrouterKeys)
+            .values({ userId, ...values })
+            .onConflictDoUpdate({ target: openrouterKeys.userId, set: values })
+            .returning();
+          return statusOf(row);
+        },
+        { isolationLevel: 'read committed' },
+      );
     },
 
     // Deliberately checks neither the user's status nor any MCP token: a job accepted before

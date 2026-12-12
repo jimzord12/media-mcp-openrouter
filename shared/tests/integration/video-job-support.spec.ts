@@ -3,7 +3,13 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
 import { videoJobStatuses, videoJobs } from '../../src/db/schema.ts';
-import { createLockBarrier, createUserWithKey, createVideoUser, seedVideoJob } from '../support/video-jobs.ts';
+import {
+  createLockBarrier,
+  createUserWithKey,
+  createVideoUser,
+  seedVideoJob,
+  waitForArrivals,
+} from '../support/video-jobs.ts';
 import { createTestDatabase } from './helpers.ts';
 
 // The shared helpers of the video job specs, checked on their own so a failure in a job spec is the service's.
@@ -103,6 +109,38 @@ describe('video job test support', () => {
       const waiting = expect(barrier.arrive(context)).rejects.toThrow(/closed before it opened/);
       await barrier.close();
       await waiting;
+    });
+  });
+
+  describe('waitForArrivals', () => {
+    it('resolves once the barrier has seen the given number of arrivals', async () => {
+      const barrier = await createLockBarrier(database.url, 3);
+      try {
+        const waited = waitForArrivals(barrier, 2);
+        const first = barrier.arrive(context);
+        const second = barrier.arrive(context);
+        await expect(waited).resolves.toBeUndefined();
+        expect(barrier.arrivals()).toBe(2);
+        // The third party opens the gate, so the held arrivals end before the barrier closes.
+        await barrier.arrive(context);
+        await Promise.all([first, second]);
+      } finally {
+        await barrier.close();
+      }
+    });
+
+    it('rejects with how many arrived when the count is not reached in time', async () => {
+      const barrier = await createLockBarrier(database.url, 3);
+      // Closing the barrier fails this arrival, which is not what the case checks.
+      const held = barrier.arrive(context).catch(() => undefined);
+      try {
+        await expect(waitForArrivals(barrier, 2, { timeoutMs: 100 })).rejects.toThrow(
+          'Barrier: 1 of 2 arrivals within 100 ms',
+        );
+      } finally {
+        await barrier.close();
+        await held;
+      }
     });
   });
 });

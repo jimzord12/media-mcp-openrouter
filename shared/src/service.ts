@@ -3,11 +3,12 @@ import { createSettingsAccess } from './auth/settings-access.ts';
 import type { Config } from './config.ts';
 import { createReadinessCheck, type DatabaseHandle, expectedMigrationCount } from './db/client.ts';
 import type { Logger } from './logger.ts';
-import { createKeyStore, noActiveJobs } from './openrouter/key-store.ts';
+import { createKeyStore } from './openrouter/key-store.ts';
 import { selectOpenRouterClient } from './openrouter/provider.ts';
 import { createUploadObjectStore, type UploadObjectStore } from './uploads/objects.ts';
 import { createUploadService } from './uploads/service.ts';
 import { createUserService } from './users/service.ts';
+import { hasActiveVideoJobs } from './videos/active-jobs.ts';
 import { createFixtureJobService } from './videos/fixture-jobs.ts';
 import { loadFixtureVideo } from './videos/fixture-video.ts';
 import { createPlaybackSigner } from './videos/playback-links.ts';
@@ -43,7 +44,7 @@ export async function createService(
     fixtureJobs: createFixtureJobService(database.db),
     keyStore: createKeyStore(database.db, {
       encryptionSecret: config.openrouterKeyEncryptionSecret,
-      hasActiveJobs: noActiveJobs,
+      hasActiveJobs: hasActiveVideoJobs(() => new Date()),
     }),
     settingsAccess: createSettingsAccess(database.db),
     openRouter: selectOpenRouterClient(config.mediaProvider, fetch),

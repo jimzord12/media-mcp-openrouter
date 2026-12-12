@@ -1,5 +1,6 @@
 import { and, eq, gt, gte, ne, or, type SQL, sql } from 'drizzle-orm';
 import { videoJobs } from '../db/schema.ts';
+import type { HasActiveJobs } from '../openrouter/key-store.ts';
 
 /** A fake `reserved` job stops being active when reserved more than this long ago. */
 export const fakeReservationActiveMs = 60_000;
@@ -22,4 +23,20 @@ export function activeVideoJob(now: Date): SQL {
       or(ne(videoJobs.provider, 'fake'), gt(videoJobs.submittedAt, submittedSince)),
     ),
   )})`;
+}
+
+/**
+ * Whether the user has a video job that is active at `now()`, in any provider. Runs on the key change's
+ * transaction, after its `users` row lock; it writes nothing and takes no lock of its own.
+ */
+export function hasActiveVideoJobs(now: () => Date): HasActiveJobs {
+  return async (tx, userId) => {
+    const at = now();
+    const [job] = await tx
+      .select({ id: videoJobs.id })
+      .from(videoJobs)
+      .where(and(eq(videoJobs.userId, userId), activeVideoJob(at)))
+      .limit(1);
+    return job !== undefined;
+  };
 }

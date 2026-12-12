@@ -4,7 +4,7 @@ title: A key change waits for the user's active jobs
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:45Z'
-updated_date: '2026-12-12T01:53:41Z'
+updated_date: '2026-12-12T02:09:49Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -23,8 +23,8 @@ Way Signals: 1 yes: it changes what the key store is built with, and the predica
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V11 (spec 5), the states: a set, a replace and a clear are each refused with active_jobs while the user has a job reserved, submitted or submit_unknown, in both providers, and allowed once a fake job was submitted 5 or more seconds ago. Proof: a new integration test file against PostgreSQL 18, with jobs seeded in each state and the injected clock
-- [ ] #2 V11 (spec 5), the concurrency: a concurrent reservation and key change serialize, in both orders, each forced by a test-only hook released once the other side is seen waiting on a lock (pg_stat_activity): the reservation held after its row lock ends with the job under the old revision and the change refused; the key change held after its row lock ends with the change applied and the job under the new revision. Proof: the same file; run once with the key change's lock removed, where it must fail, and that run recorded in the Task's entry
+- [x] #1 V11 (spec 5), the states: a set, a replace and a clear are each refused with active_jobs while the user has a job reserved, submitted or submit_unknown, in both providers, and allowed once a fake job was submitted 5 or more seconds ago. Proof: a new integration test file against PostgreSQL 18, with jobs seeded in each state and the injected clock
+- [x] #2 V11 (spec 5), the concurrency: a concurrent reservation and key change serialize, in both orders, each forced by a test-only hook released once the other side is seen waiting on a lock (pg_stat_activity): the reservation held after its row lock ends with the job under the old revision and the change refused; the key change held after its row lock ends with the change applied and the job under the new revision. Proof: the same file; run once with the key change's lock removed, where it must fail, and that run recorded in the Task's entry
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -161,4 +161,10 @@ Approved as drafted, with these additions:
 - The named isolation level in `change` (C5) is accepted: it is the level the server already defaults to, and naming it makes order A independent of that default.
 - The Tester makes the allowed edits to the existing test files and the support module (C9). Until the branches are joined, the Implementer's worktree fails `typecheck` in exactly those four files, and a test file that imports `noActiveJobs`, directly or through the support module, may fail there for that reason alone.
 - With the key change's lock removed, order A fails whether or not the change's write waits on the `users` row (C7 covers both); which of the two happens is not pinned.
+
+Task Check (Team lead, 2026-12-12). Referee Rounds: 1, green (joined work 033b397 on the local branch task-66.4-referee). The Team lead's own run on the Milestone's branch after the squash: format no fixes; lint passed (125 files, 112 rules, 5 planted violations reported); typecheck passed; pnpm test 1070 of 1070 (28 files); test:integration 362 of 362 (26 files) on PostgreSQL 18.7.
+
+The key change's lock removed (criterion 2): in a throwaway copy of key-store.ts, change's users row select without its .for('update'), nothing else; then tests/integration/key-change-active-jobs.spec.ts, run once: 2 failed, 25 passed. The reservation holding the row first: the change was applied where it must be refused (expected 'fulfilled' to be 'rejected'). The key change holding the row first: the reservation did not wait, so the barrier failed after its 10 seconds ('Barrier for 2 calls did not open within 10000 ms: 1 arrived at the hook and 0 waited on a lock'). The file was restored, and with the lock the same file passes, 4 runs of 4.
+
+Beyond the contract's list, the Tester added one test through createService and the settings page (C3), and tests that the change runs at read committed, takes no advisory lock, and that the query takes no lock and writes nothing.
 <!-- SECTION:NOTES:END -->
