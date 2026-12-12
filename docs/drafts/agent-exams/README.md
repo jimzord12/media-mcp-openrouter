@@ -54,7 +54,32 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 ## 7. Recommended tools (Proposed: don't build the runner)
 
-- Use an established open-source eval runner and trace store. We write only the thin protocol, the admission standards and the playbooks. Research is under way.
+- Use an established open-source eval runner and trace store. We write only the thin protocol, the admission standards and the playbooks.
+- **Research result (12 Dec 2026), recommended:**
+  - **Runner: Inspect AI** (MIT, UK AI Security Institute, released weekly), with **inspect_swe** to run Claude Code inside its sandbox.
+  - **Traces: Inspect's own `.eval` logs.** They record every model call, tool call and judge explanation, and need no server. Add self-hosted Langfuse (MIT) only if we want cross-run dashboards later.
+  - The OpenTelemetry GenAI conventions are still in development. Don't build on them yet.
+
+  | Our need | Inspect feature |
+  |---|---|
+  | Matrix of models × effort | `eval-set` with `--reasoning-effort`; OpenRouter is built in |
+  | 3 runs per cell | `epochs=3` |
+  | Multiple choice / short answer | `multiple_choice()` + `choice()` / `model_graded_qa` with a rubric and a separate grader model |
+  | Traps | A rubric or a custom scorer that rewards "the source doesn't say" |
+  | No-book baseline | A task argument, e.g. `-T book=false` |
+  | Results by book section | `section` in the sample's metadata, then a grouped metric |
+  | Protocols and playbooks | A Docker sandbox per sample with a faked state. A fake CLI logs the commands, and a scorer checks the tool calls or the end state |
+  | Key out of reach | The `target` stays on the host. It is never copied into the sandbox |
+
+- **Question format:** keep mdbook-quiz TOML as the authoring source, and convert it to Inspect `Sample` JSONL. Trap type, rubric and section go in `metadata`.
+- **Runner-up:** promptfoo (YAML only, simpler). Its sandboxing is weaker, and OpenAI agreed to buy it in March 2026.
+- **Risks:**
+  - It brings a Python toolchain into a TypeScript repository.
+  - Inspect changes fast, so pin the versions.
+  - inspect_swe's Claude Code isn't exactly stock Claude Code: check a few cases against a real headless run.
+  - The judge drifts: pin it and calibrate it.
+  - The matrix gets expensive.
+- Caveat: some of the official docs couldn't be opened during the research. Check the exact API names before building.
 
 ## 8. Cost and timing (Open)
 
