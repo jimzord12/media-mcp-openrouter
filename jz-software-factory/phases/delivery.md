@@ -73,7 +73,7 @@ Five rules hold in every Stage:
 | Pit Stop Catch-up Inbox Limit | 15 | A Pit Stop is also a Catch-up when the Machinery Friction Inbox holds more open Friction Reports than this |
 | Repair Form Check Pass Limit | 5 | The most passes one Form Check may take before the findings still open go to the Manager, for a change to existing Machinery files |
 | Repair Form Check Large Change Pass Limit | 10 | The most passes one Form Check may take before the findings still open go to the Manager, for a large change, counted for each of its parts |
-| Behaviour Check Runs Per Side | 3 | How many times a Behaviour Check runs its scenario on the old instructions, and as many on the new ones |
+| Behaviour Check Runs Per Side | 3 | How many times a Behaviour Check runs its scenario on the old instructions, and as many on the new ones, unless its probe is ruled right, as [the Behaviour Check](#behaviour-check) says |
 | Behaviour Check Attempt Limit | 2 | The most times a Behaviour Check runs for one Machinery Improvement Order before the Manager decides how the order goes on |
 
 ## Brief
@@ -290,7 +290,7 @@ Two records go into each Task's commit, for the Task's Evaluation Case, as [Fact
 |---|---|
 | Purpose | Fix the Task's interface before anyone builds or tests against it |
 | Accepts | One Task and the context the Team lead hands on |
-| Produces | The Task Contract, as a draft |
+| Produces | The Task Contract, as a draft, with the Implementer's report that marks each fact about an outside system it did not run |
 | Run by | [Implementer](../roles/implementer.md) |
 | Contains | none: a Step has no children |
 | Done when | The contract states the Task's inputs, its outputs, its errors and the interface it touches, with the names and shapes a caller will use |
@@ -307,7 +307,7 @@ This is one Assignment. It writes the contract and no code.
 | Field | Value |
 |---|---|
 | Purpose | Catch an interface mistake while it costs one page to fix |
-| Accepts | The Task Contract, as a draft |
+| Accepts | The Task Contract, as a draft, with its writer's report |
 | Produces | The Task Contract, approved by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
@@ -320,9 +320,9 @@ The Team lead checks that:
 - every clause gives the names and shapes a caller will use;
 - no clause asks for a cross product of inputs, or for a shared helper's failure matrix already pinned, as [Task Contract Writing](#task-contract-writing) says;
 - the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is, as [Task Contract Writing](#task-contract-writing) says;
-- each fact about an outside system that the writer's report marks as not run has been run by the Team lead, and its clause states what the run showed.
+- each fact about an outside system that the writer's report marks as not run has been run by the Team lead, and its clause states what the run showed, as below.
 
-- **The Team lead runs each fact marked as not run, before it approves.** It runs the fact against the outside system, such as a statement against a test database or a call into the installed library. When the run shows the clause wrong, the Team lead corrects the clause to what the run showed. The reason: a fact about an outside system that nobody ran is not approved into a contract, and running it here costs one run, while a wrong fact found after code exists costs both Engineers a rework.
+**The Team lead runs each fact marked as not run, before it approves.** It runs the fact against the outside system, such as a statement against a test database or a call into the installed library. When the run shows the clause wrong, the Team lead corrects the clause to what the run showed. The reason: a fact about an outside system that nobody ran is not approved into a contract, and running it here costs one run, while a wrong fact found after code exists costs both Engineers a rework.
 
 ### Blind Test Writing
 
@@ -1006,12 +1006,12 @@ Steps 3 and 6 have no children of their own. Each hands the Repair Milestone to 
 | Produces | The Repair Milestones, in order, each with its orders, and for each order how it will be proven |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | Every order due belongs to a Repair Milestone, or to a Milestone of code as Repair says. Each order has its scenario written, marked for a probe when it gets one, or is marked as Proven by Observation with its reason: its situation cannot be staged, or its failure happened in an agent busy with a long Assignment |
+| Done when | Every order due belongs to a Repair Milestone, or to a Milestone of code as Repair says. Each order has its scenario written, marked for a probe when it gets one, or is marked as Proven by Observation with its reason: its situation cannot be staged, or its failure happened in an agent busy with other work, such as an Engineer deep in a long Assignment or a Team lead in the middle of a Milestone |
 | Skills | none: the Step groups the orders and writes scenarios from their evidence |
 
 - **The Team lead alone decides the grouping.** It decides how the orders are grouped into Milestones and pull requests: one order may take several, and several may share one. Orders need not match pull requests one to one, and nobody asks the Team lead to show which pull request answers which Triage Card.
 - **A scenario** is written from the order's evidence, its Friction Report, and has three parts: the situation, the brief an agent would get in it, and the behaviour expected.
-- **Where the failure happened.** For each order, the Team lead asks where its failure happened: in an agent that was asked the question directly, or in one busy with a long Assignment, with a Task on its mind and the rule far away. An order of the second kind is marked as Proven by Observation, or gets its scenario marked for a probe: one old-side run with its judge, before the full count is spent, as [the Behaviour Check](#behaviour-check) says. The reason: a scenario hands its agent only the question, so it proves a change only for a failure that happened in an agent asked the question directly. For the second kind, the full count on the old side most often proves nothing.
+- **Where the failure happened.** For each order, the Team lead asks where its failure happened: in an agent that was asked the question directly, or in one busy with other work, such as an Engineer deep in a long Assignment or a Team lead in the middle of a Milestone, with the rule far away. An order of the second kind is marked as Proven by Observation, or gets its scenario marked for a probe: one old-side run with its judge, before the full count is spent, as [the Behaviour Check](#behaviour-check) says. The reason: a scenario whose brief is only the question proves a change only for a failure of the first kind, and a failure of the second kind is hard to stage in one agent's run. For the second kind, the full count on the old side most often proves nothing.
 - **A situation cannot be staged** when the failure needs more than one agent's run to show, such as a whole Milestone. Such an order is marked as Proven by Observation too.
 
 ### Repair Milestone Building
@@ -1073,9 +1073,9 @@ The differences:
 - **One run.** A fresh agent is given the scenario's situation and brief and the instructions of one side, and nothing else, apart from what the tool's mechanics file adds to keep the run inside its side.
 - **The judge.** For each run, a fresh agent is given only what the run did and the behaviour expected. It is not told which side the run is from, and it has not seen the change. It rules the run right or wrong.
 - **Neither is a role of the factory,** and neither has a role file. A run's brief is the scenario's brief and nothing more, apart from what the tool's mechanics file adds to keep the run inside its side, so that the agent acts as the role the scenario puts it in. A judge's brief is the two things it is given and the question.
-- **What a scenario tests.** A scenario hands its agent only the question. So it tests whether the rule can be found, not whether an agent busy with a Task follows it. This is why [Repair Planning](#repair-planning) asks where each order's failure happened.
+- **What a scenario tests.** A scenario whose brief is only the question tests whether the rule can be found, not whether an agent busy with other work follows it. This is why [Repair Planning](#repair-planning) asks where each order's failure happened.
 - **The count.** Each side is run the Behaviour Check Runs Per Side times, unless the order's probe is ruled right, as below. The reason: agent runs vary, so one run cannot tell a real change from chance. The runs are worth their cost because the Machinery is used again in every Milestone and every project, so a change that does not work is paid for many times.
-- **The probe.** When Repair Planning marked an order's scenario for a probe, its old side runs once, with its judge, before any other run of the order. A probe ruled wrong shows that the scenario stages the failure: the check goes on with the full count, and the probe counts as one of the old side's runs. A probe ruled right means the order is Proven by Observation: its new side does not run, and the probe's run and its ruling are kept as its record. The reason: the probe shows that the scenario does not stage the failure, and a rewritten scenario would still hand the agent only the question.
+- **The probe.** When Repair Planning marked an order's scenario for a probe, its old side runs once, with its judge, before any other run of the order. A probe ruled wrong shows that the scenario stages the failure: the check goes on with the full count, and the probe counts as one of the old side's runs. A probe ruled right means the order is Proven by Observation: its new side does not run, and the probe's run and its ruling are kept as its record. The reason: for an order whose failure happened in an agent busy with other work, a probe ruled right is the expected result, and the full count would most often only confirm it.
 - **Green and red.** The new side is green when every one of its runs is ruled right. The old side is red when at least one of its runs is ruled wrong.
 - **The old side may run early,** its probe included, as soon as the Repair Milestone's branch is cut, because the old side does not change after that.
 - **Text changed after this Step.** A change to a file that a scenario reads sends that change through the Form Check and this Step again.
@@ -1087,7 +1087,7 @@ The differences:
 | Probe ruled right | The order is Proven by Observation, as the probe says |
 | Old side not red, after the full count | The scenario does not stage the failure. The Team lead rewrites it, and this Step runs again |
 
-**The limit.** One order takes at most the Behaviour Check Attempt Limit of runs of this Step. When the last one allowed does not prove the order, the Team lead takes it to the Manager, with the rulings. The Manager decides: the order gets more attempts, or it is Proven by Observation, or it is not done in this Pit Stop. An order whose probe is ruled right is not taken to the Manager: it is Proven by Observation, as the probe says. The reason for the limit: a change that does not turn green after rework is most often the wrong change, and that is not the Team lead's to settle alone.
+**The limit.** One order takes at most the Behaviour Check Attempt Limit of runs of this Step. When the last one allowed does not prove the order, the Team lead takes it to the Manager, with the rulings. The Manager decides: the order gets more attempts, or it is Proven by Observation, or it is not done in this Pit Stop. An order whose probe is ruled right is not taken to the Manager, as the probe above says. The reason for the limit: a change that does not turn green after rework is most often the wrong change, and that is not the Team lead's to settle alone.
 
 - **An order not done in this Pit Stop** stays due, and the next Pit Stop's Repair takes it again. Its change is taken off the Repair Milestone's branch before Step 6, by a commit that reverts it, and its Friction Report stays Ordered. The reason: a change that is not proven is not merged, because the next Milestone would work by it. The order's scenario and rulings stay on the branch, so that the next Repair starts from them. A Repair Milestone that is left with no change to the Machinery still goes through Step 6: its branch holds those records and any Friction Reports, and they are merged.
 - **An order that is Proven by Observation** has its Friction Report set to Watching in Result Recording, so that it is Watching once the Repair Milestone is merged. The next Pit Stop's [Inbox Reading](#inbox-reading) settles it.
@@ -1107,7 +1107,7 @@ The differences:
 The differences:
 
 - **There is no Proof Walk.** Full Verification runs every check the project has, without one.
-- **The evidence** holds, in the place of the Proof Walk and the Review: each Form Check pass, with its brief word for word, its verdict and its count of findings, and, for a large change, its part; and for each order, its scenario and its rulings, or its Proven by Observation mark with the reason, and, when that reason is its probe ruled right, its scenario and the probe's ruling.
+- **The evidence** holds, in the place of the Proof Walk and the Review: each Form Check pass, with its brief word for word, its verdict and its count of findings, and, for a large change, its part; and for each order, its scenario and its rulings, or its Proven by Observation mark with the reason, and, when that reason is its probe ruled right, its scenario, the probe's run and its ruling.
 - **In Diff Reading,** the Manager compares the diff with the orders and their Friction Reports, in place of the spec sections and the answers to the Way Signals.
 - **In Evidence Testing,** the Manager reads the rulings against the scenario, and may start a run again, in place of rerunning the Proof Walk.
 - **Evaluation Case Recording** writes one case for each order whose Behaviour Check ran, of its scenario, in place of one for each Task, as [Factory evaluation](../factory-evaluation.md#scenarios-of-a-behaviour-check) says. When no Behaviour Check ran it writes none. Pull Request Merge checks for those files in place of one for each Task.

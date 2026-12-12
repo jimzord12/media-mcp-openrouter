@@ -45,6 +45,7 @@ QUESTION: <only when not DONE>
 CHANGED: <each file and what changed in it>
 COMMIT: <the branch and commit, when your brief told you to commit; otherwise \"none\">
 TESTS ADDED: <each test and the behaviour it pins, or \"none\" and why>
+FACTS NOT RUN: <only for an Assignment that writes a Task Contract: each fact about an outside system that the contract states and you did not run, with its clause, or \"none\"; the rule is in Task Contract Writing in jz-software-factory/phases/delivery.md>
 CHECKS RUN: <each command and its result, with counts>
 DECISIONS: <each decision you took, with its reason>
 NOT DONE: <anything in the brief you did not finish, and why>
