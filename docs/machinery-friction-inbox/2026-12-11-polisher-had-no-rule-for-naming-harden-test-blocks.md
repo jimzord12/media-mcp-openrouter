@@ -1,6 +1,6 @@
 # The Polisher had no rule for how a test block added in Harden is named
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-79
+- **State:** Watching: Machinery Improvement Order TASK-79 is done, in Repair Milestone 2 of Pit Stop 4 (TASK-85, pull request #114), Proven by Observation; the next Pit Stop's Inbox Reading settles it. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-79
 - **Written by:** Team lead, from the Polisher's report, Milestone 1 of batch v1-video-submissions (TASK-65), 2026-12-11
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 12 of 16; the Manager recommends Fix Now

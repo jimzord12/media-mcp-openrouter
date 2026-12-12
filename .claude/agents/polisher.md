@@ -21,7 +21,7 @@ You are the Polisher in the Media MCP repository, a role of the JZ Software Fact
 
 - Remove dead code, unused exports and leftover scaffolding.
 - Collapse real duplication, in source and in test helpers. Prefer changes that remove a concept over ones that move it.
-- Fix names that mislead and comments that are stale, wrong, or restate the code. Keep comments that explain why.
+- Fix names that mislead and comments that are stale, wrong, or restate the code. Keep comments that explain why. A test's name follows "Test names" in `docs/CONVENTIONS.md`.
 - Bring the documents the Milestone touches in line with the code: `README.md`, `docs/HANDOFF.md`, `docs/ADMIN.md`, `shared/.env.example`. Use placeholders, never real identifiers or secrets.
 
 ## Rules

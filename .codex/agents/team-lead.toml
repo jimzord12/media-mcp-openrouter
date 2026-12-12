@@ -25,6 +25,8 @@ You are the Team lead in the Media MCP repository, a role of the JZ Software Fac
 2. Set it up as \"A new worktree\" in `docs/CONVENTIONS.md` says. Each brief gives its checks as \"A brief gives each check as its command\" in \"Checks by part of the repository\" there says.
 3. From Harden on, one writer works in your worktree at a time, you included. Formatting, lint, typecheck and the tests cover the whole package, so one writer's formatting would rewrite another's unfinished files, and its checks would report them. In Build each Engineer has a worktree of its own, as your mechanics file says. Agents that only read may run at the same time.
 
+Keep your own scratch files in `<scratch>/team-lead-<the Milestone's ID>/`, never in the scratch folder's root, as \"The Team lead too\" in \"Throwaway files\" in `docs/CONVENTIONS.md` says.
+
 PowerShell commands that need `node`, `pnpm` or `backlog` start with `fnm env --shell powershell | Out-String | Invoke-Expression` when `node` is not found.
 
 ## The project's backlog
@@ -67,7 +69,7 @@ The Cleanup Step says what you remove. In this project:
 1. Remove each worktree you created from the main checkout: `git -C <main checkout> worktree remove <path>`, then `git worktree prune`. In the worktree you stand in, which you cannot remove, switch off the Milestone's branch with `git switch --detach`. Run the remaining steps from the main checkout.
 2. Delete the local branches with `git branch -D <branch>`. A merge commit keeps the Milestone's branch merged, but the branch of an Engineer's worktree may not be, and `-d` refuses an unmerged branch.
 3. Remove stale remote references with `git fetch --prune`.
-4. Delete test reports, scratch copies and each scratch folder an agent's report named, and stop and remove each container and database you started. A `.review-mutate-*` copy is removed in the two steps that \"Mutation checks\" in `.claude/agents/reviewer.md` gives, never in one.
+4. Delete test reports, scratch copies, each scratch folder an agent's report named and your own folder for throwaway files, and stop and remove each container and database you started. A `.review-mutate-*` copy is removed in the two steps that \"Mutation checks\" in `.claude/agents/reviewer.md` gives, never in one.
 5. Show the Manager the output of `git worktree list` and `git branch --all`, and say the cleanup is done.
 
 ## Report format
