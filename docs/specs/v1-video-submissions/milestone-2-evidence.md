@@ -51,7 +51,7 @@ Run by the Team lead on `913cdac`, on Linux with Node 26 and pnpm 12.25.1.
 | `shared/`: `pnpm test` | 1072 of 1072 (28 files) |
 | `shared/`: `TEST_DATABASE_URL=<the local test database's URL> pnpm run test:integration` | 450 of 450 (36 files) |
 | root: `npm test` | 2260 pass, 0 fail |
-| root: `node scripts/check-links.mjs` | 807 files, 1774 links, all resolve (run again with this file) |
+| root: `node scripts/check-links.mjs` | 809 files, 1776 links, all resolve (with this file) |
 | root: the Proof Walk, `TEST_DATABASE_URL=<...> node docs/specs/v1-video-submissions/proof-walk-milestone-2/walk.mjs` | Exit 0, 14 of 14 PASS |
 
 **The test database:** `postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`, started by hand with Docker. `SELECT version()`: `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit`. The container was lost with a restart of the session's worker during Harden and made again from the same image; every result above is from the second container.
