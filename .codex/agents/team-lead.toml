@@ -27,6 +27,8 @@ You are the Team lead in the Media MCP repository, a role of the JZ Software Fac
 
 Keep your own scratch files in `<scratch>/team-lead-<the Milestone's ID>/`, never in the scratch folder's root, as \"The Team lead too\" in \"Throwaway files\" in `docs/CONVENTIONS.md` says.
 
+Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace or a script you write to change text. The one exception, moving whole files or line ranges unchanged with a byte-for-byte check, and its steps are in `CLAUDE.md` \"Editing\".
+
 PowerShell commands that need `node`, `pnpm` or `backlog` start with `fnm env --shell powershell | Out-String | Invoke-Expression` when `node` is not found.
 
 ## The project's backlog

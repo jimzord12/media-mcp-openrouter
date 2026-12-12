@@ -6,6 +6,8 @@ How the steps of [the JZ Software Factory](../../jz-software-factory/README.md) 
 
 Which profile each role runs with is in [the table of roles and profiles](../CONVENTIONS.md#roles-and-profiles). In Codex, starting an agent "with a profile" means it runs with the instructions, model and effort of that profile as generated in `.codex/agents/`, as [the conventions](../CONVENTIONS.md#agent-profiles) say.
 
+Codex never loads `CLAUDE.md`, which owns the rule on how files are changed: its section [Editing](../../CLAUDE.md#editing). A session with no profile, such as the Manager, reads that section before it changes a file.
+
 ## Steps
 
 | Factory step | In Codex |
