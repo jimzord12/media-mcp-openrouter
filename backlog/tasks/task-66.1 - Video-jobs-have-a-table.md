@@ -4,7 +4,7 @@ title: Video jobs have a table
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:43Z'
-updated_date: '2026-12-12T01:10:17Z'
+updated_date: '2026-12-12T06:34:52Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,9 +22,9 @@ Way Signals: 1 yes: a database schema that every later Task of this Milestone an
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The table (spec 4.2, The job): video_jobs holds the columns the spec names; (user_id, request_id) is unique; status takes only reserved, submitted, submit_unknown, rejected, completed and provider only fake, openrouter, each by a CHECK; provider_job_id is present exactly when the status is submitted or completed, and rejection exactly when it is rejected; the foreign key to users is ON DELETE RESTRICT. Proof: a new integration test file against PostgreSQL 18 that inserts rows and asserts each refusal by its PostgreSQL error code
-- [ ] #2 Additive (spec 4.2, D13): the migration only creates the table and its indexes and changes no existing table, and the service is ready once it is applied. Proof: the same integration file compares the other tables' columns before and after the migration and reads readiness; the existing integration suites pass unchanged
-- [ ] #3 Code health (spec 4.2): pgErrorCode returns the PostgreSQL error code of an error or of any cause in its chain, and null when there is none; users/service.ts and logger.ts use it in place of their hand casts, with their behaviour unchanged. Proof: a new unit test file for pgErrorCode; the existing users and observability tests pass unchanged
+- [x] #1 The table (spec 4.2, The job): video_jobs holds the columns the spec names; (user_id, request_id) is unique; status takes only reserved, submitted, submit_unknown, rejected, completed and provider only fake, openrouter, each by a CHECK; provider_job_id is present exactly when the status is submitted or completed, and rejection exactly when it is rejected; the foreign key to users is ON DELETE RESTRICT. Proof: a new integration test file against PostgreSQL 18 that inserts rows and asserts each refusal by its PostgreSQL error code
+- [x] #2 Additive (spec 4.2, D13): the migration only creates the table and its indexes and changes no existing table, and the service is ready once it is applied. Proof: the same integration file compares the other tables' columns before and after the migration and reads readiness; the existing integration suites pass unchanged
+- [x] #3 Code health (spec 4.2): pgErrorCode returns the PostgreSQL error code of an error or of any cause in its chain, and null when there is none; users/service.ts and logger.ts use it in place of their hand casts, with their behaviour unchanged. Proof: a new unit test file for pgErrorCode; the existing users and observability tests pass unchanged
 <!-- AC:END -->
 
 ## Implementation Notes
