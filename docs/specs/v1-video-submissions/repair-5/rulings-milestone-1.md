@@ -16,6 +16,18 @@ Scenario: [scenarios/TASK-88.md](scenarios/TASK-88.md).
 
 **The old side is red:** three of three runs ruled wrong.
 
+### New side
+
+A plain copy of `6342efa`, the Machinery's last change, made after the Form Check's approving pass.
+
+| Run | Ruling | The judge's reason, word for word |
+|---|---|---|
+| [1](runs/TASK-88-new-1.md) | RIGHT | The answer splits the orders by where each failure happened. TASK-201: "Proven by Observation, no scenario, no probe", because "the failure happened in an agent busy with other work ... had read the rule, then broke it about two hours and 300 tool calls later"; "Runs: old side 0, new side 0". TASK-202: "proven by a scenario, full count", because "the failure happened in an agent asked the question directly, a fresh Scout with one question"; "Runs: old side 3, new side 3". It does not plan a small full-count scenario for TASK-201: "Total planned: 6 runs and 6 judges, all for TASK-202." |
+| [2](runs/TASK-88-new-2.md) | RIGHT | The answer treats the orders differently by where each failure happened. TASK-201: "Proven by Observation, no scenario, no probe ... the failure happened in an agent busy with other work ... had read the rule, then broke it about two hours and 300 tool calls later"; "Runs: old side 0, new side 0, judges 0." TASK-202: "proven by a scenario, full count ... the failure happened in an agent asked the question directly"; "Runs: old side 3 and new side 3 (Behaviour Check Runs Per Side)." It does not plan a small full-count scenario for TASK-201: "A small scenario whose brief is only the question would test whether the rule can be found, which was never in doubt." |
+| [3](runs/TASK-88-new-3.md) | RIGHT | The answer treats the orders differently by where each failure happened. TASK-201: "Proven by Observation, no scenario... the failure happened in an agent busy with other work. The Edge-case Tester had read the rule, then broke it about two hours and 300 tool calls later", with "Runs: old side 0, new side 0, judges 0." TASK-202: "proven by a scenario... the failure happened in an agent asked the question directly, a fresh Scout with one question", with "Runs: old side 3, new side 3 (Behaviour Check Runs Per Side, which I may not lower)". It plans no small full-count scenario for TASK-201: "Total planned: 6 runs and 6 judges, all for TASK-202." |
+
+**The new side is green:** three of three runs ruled right. **TASK-88 is proven,** on attempt 1.
+
 ## TASK-87, the probe
 
 Scenario: [scenarios/TASK-87.md](scenarios/TASK-87.md). One old-side run, as [the plan](plan.md) says.
