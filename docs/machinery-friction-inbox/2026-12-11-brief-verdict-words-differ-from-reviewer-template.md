@@ -1,6 +1,6 @@
 # A Manager's brief asked for verdict words the Reviewer's report template does not use
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-76
+- **State:** Closed, fixed by Repair Milestone 3 of Pit Stop 4 (TASK-86, PR #115): Machinery Improvement Order TASK-76 is done, and its Behaviour Check proved the change. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-76
 - **Written by:** Manager, from the Reviewer of Milestone Map Review Round 1, Decomposition of batch v1-video-submissions, 2026-12-11
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 9 of 16; the Manager recommends Fix Now

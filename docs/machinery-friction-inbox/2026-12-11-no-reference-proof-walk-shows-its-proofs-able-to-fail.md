@@ -1,6 +1,6 @@
 # No reference Proof Walk shows how its proofs are shown able to fail
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-77
+- **State:** Watching: Machinery Improvement Order TASK-77 is done, in Repair Milestone 3 of Pit Stop 4 (TASK-86, pull request #115), Proven by Observation; the next Pit Stop's Inbox Reading settles it. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-77
 - **Written by:** Team lead, from the Edge-case Tester's report, Milestone 1 of batch v1-deploy-fix (TASK-64), 2026-12-11
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 10 of 16; the Manager recommends Fix Now
