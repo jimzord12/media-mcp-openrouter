@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  addSource,
+  addSpec,
+  addSubtracts,
   copiesIn,
   fixturePackageName,
   fixtureVitestConfig,
@@ -9,7 +12,8 @@ import {
   type MutateMarker,
   markerAndWait,
   realNodeModules,
-  specText,
+  rootAddSource,
+  rootPackageJson,
   useMutateStopFixture,
   waitForMarker,
   waitUntilEnded,
@@ -24,16 +28,13 @@ import {
 const timeout = 90_000;
 const stopTest = it.skipIf(process.platform === 'win32');
 
-const importAdd = "import { add } from '../../src/add.ts';";
 /** The shared/ sources and specs: add with its spec, and the switch the waiting spec reads. */
 const sources = {
-  'src/add.ts': 'export const add = (a: number, b: number): number => a + b;\n',
+  'src/add.ts': addSource,
   'src/hang.ts': 'export const hang = false;\n',
-  'tests/unit/add.spec.ts': specText(importAdd, { 'add adds': { actual: 'add(2, 3)', expected: '5' } }),
+  'tests/unit/add.spec.ts': addSpec('add adds'),
 };
 
-/** Killed by the test of add. */
-const addSubtracts = { file: 'src/add.ts', find: 'a + b', replace: 'a - b', note: 'add subtracts' };
 /** Killed by the test of add: 2 * 3 is not 5. */
 const addMultiplies = { file: 'src/add.ts', find: 'a + b', replace: 'a * b', note: 'add multiplies' };
 /** Makes the waiting spec write the marker and wait. */
@@ -104,8 +105,8 @@ describe('mutate.mjs stopped by a signal', () => {
     'stops a --root run on SIGTERM during the baseline, with no baseline line, and leaves the checkout as it was',
     async () => {
       const fixture = useMutateStopFixture({});
-      fixture.writeRoot('package.json', `${JSON.stringify({ name: 'root-fixture', private: true, type: 'module' })}\n`);
-      fixture.writeRoot('src/add.js', 'export const add = (a, b) => a + b;\n');
+      fixture.writeRoot('package.json', rootPackageJson);
+      fixture.writeRoot('src/add.js', rootAddSource);
       fixture.writeRoot(
         'tests/hang.test.mjs',
         [

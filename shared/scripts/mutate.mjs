@@ -7,28 +7,31 @@
 // with file relative to shared/, or, with --root, relative to the repository root and outside shared/. find must occur
 // exactly once in the file: to make a repeated text unique, widen find over several lines to take in surrounding text
 // that is not repeated, such as the variable's name, with JSON \n for the line breaks and the file's own indentation.
-// The script never edits this checkout. Without --root it copies shared/ to
+//
+// The script never edits this checkout. Without --root it copies only shared/, to
 // <repo root>/.review-mutate-<random>/shared (git-ignored), links node_modules into it with a junction, runs the unit
 // and then the integration project once without mutations and then once per mutation, and removes the copy at the
-// end. Without --root it copies only shared/, so a test that reads a file outside shared/ fails the baseline in the
-// copy: do not write such a test, or leave it out with --skip-test.
+// end. So a test that reads a file outside shared/ fails the baseline in the copy: do not write such a test, or leave
+// it out with --skip-test.
 // The integration project runs only for a mutation the unit project did not kill, so a kill by the unit project says
 // nothing about the integration tests. To learn whether the integration tests kill a mutation, run it with
-// --integration-only (with --tests to keep it short).
-// The integration project needs TEST_DATABASE_URL, as for test:integration.
+// --integration-only (with --tests to keep it short). The integration project needs TEST_DATABASE_URL, as for
+// test:integration.
 // --unit-only: the baseline and every mutation run the unit project only.
 // --integration-only: the baseline and every mutation run the integration project only.
 // --tests <path>, repeatable: a test file, relative to shared/. Each project runs only the named files that are its
 // test files, and a project with no named file is not run. A path that is no test file of an allowed project refuses
 // the run with exit code 2 before any mutation.
 // --skip-test excludes full Vitest test names matching the regex from both baseline and mutation runs.
+//
 // --root: mutates root code, such as src/ and scripts/, against root test files run with node --test. It needs
 // --tests, each a root test file relative to the repository root, and refuses --unit-only, --integration-only and
 // --skip-test. A --tests path that is no file in the copy, or is in shared/, refuses the run with exit code 2 before
 // any mutation. It copies the repository to <repo root>/.review-mutate-<random>, less .git and every node_modules,
-// dist and .review-* entry, links the root node_modules into it, and removes the copy at the end.
+// dist and .review-* entry, links the root node_modules into it when there is one, and removes the copy at the end.
 // --root does not build the Worker, so a test that reads dist/ (such as tests/t01.test.mjs) is not for it and fails
 // the baseline; nor does a test that needs .git. Name only test files that need neither.
+//
 // A stop: on SIGINT (Ctrl+C) or SIGTERM the script stops the test run it started (SIGTERM to it, SIGKILL after
 // 10 seconds), removes its copy as at a normal end, prints "Stopped by <signal> after <k> of <n> mutations." on stderr
 // and no summary, and exits with 130 after SIGINT or 143 after SIGTERM.
@@ -39,6 +42,7 @@
 // does not remove them; drop them by hand.
 // Windows: only Ctrl+C is handled there. A SIGTERM or a kill from another process ends the script at once and leaves
 // the copy, to be removed by hand: remove its node_modules junction first, never what it points to.
+//
 // Exit code: 0 when every mutation was killed, 1 when one survived, was invalid or could not be tested, 2 on a failed
 // baseline, invalid command-line arguments (--root with --unit-only, --integration-only or --skip-test, or without
 // --tests, among them) or a --tests path that matches no test file, and 2 also when the copy is left in place because
@@ -126,18 +130,18 @@ const scratchRoot = path.join(repoRoot, `.review-mutate-${randomBytes(6).toStrin
 const scratch = root ? scratchRoot : path.join(scratchRoot, 'shared');
 const junction = path.join(scratch, 'node_modules');
 const linkedFrom = path.join(root ? repoRoot : shared, 'node_modules');
-const skipped = (name) =>
+const notCopied = (name) =>
   (root && name === '.git') || name === 'node_modules' || name === 'dist' || name.startsWith('.review-');
 let linked = false;
 let realScratch;
 
 function makeCopy() {
-  const filter = (source) => !skipped(path.basename(source));
+  const filter = (source) => !notCopied(path.basename(source));
   if (root) {
     // One cpSync of the repository cannot work: it refuses a target inside its source, even one the filter leaves out.
     fs.mkdirSync(scratch);
     for (const name of fs.readdirSync(repoRoot)) {
-      if (!skipped(name)) fs.cpSync(path.join(repoRoot, name), path.join(scratch, name), { recursive: true, filter });
+      if (!notCopied(name)) fs.cpSync(path.join(repoRoot, name), path.join(scratch, name), { recursive: true, filter });
     }
   } else {
     fs.cpSync(shared, scratch, { recursive: true, filter });
@@ -195,6 +199,7 @@ function nodeIn(args, env) {
   });
 }
 const outputOf = (run) => `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? ''}`.trim();
+const tail = (text) => text.split('\n').slice(-5).join(' | ');
 
 // Runs one project in the copy. The JSON report tells a test failure apart from a command that never ran.
 // node_modules in the copy is the real one, so nothing may write there: Vitest runs through Node, not pnpm, whose
@@ -409,7 +414,6 @@ async function runMutated() {
   return { result: 'SURVIVED', detail: projects.join(' and ') };
 }
 
-const tail = (text) => text.split('\n').slice(-5).join(' | ');
 const label = (mutation) => mutation?.note ?? JSON.stringify(String(mutation?.find ?? '').slice(0, 50));
 let exitCode = 0;
 const results = [];

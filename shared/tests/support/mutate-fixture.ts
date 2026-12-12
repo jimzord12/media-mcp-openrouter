@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { onTestFinished } from 'vitest';
+import { expect, onTestFinished } from 'vitest';
 
 // Fixture repositories for the mutation runner, shared/scripts/mutate.mjs (TASK-93). A spec never runs the runner on
 // this repository, which would start its own tests again: it builds a tiny repository in a temp folder, copies the
@@ -12,7 +12,7 @@ import { onTestFinished } from 'vitest';
 // with its cache flags off), and starts the runner with Node.
 
 /** The runner under test, in this checkout. */
-export const mutateScriptFile = fileURLToPath(new URL('../../scripts/mutate.mjs', import.meta.url));
+const mutateScriptFile = fileURLToPath(new URL('../../scripts/mutate.mjs', import.meta.url));
 /** The real shared/node_modules, which a fixture links and never writes into. */
 export const realNodeModules = fileURLToPath(new URL('../../node_modules', import.meta.url));
 
@@ -44,6 +44,21 @@ export const specText = (imports: string, tests: Record<string, { actual: string
     ),
     '',
   ].join('\n');
+
+/** `src/add.ts` in a fixture's `shared/`: add, which {@link addSpec} tests and {@link addSubtracts} mutates. */
+export const addSource = 'export const add = (a: number, b: number): number => a + b;\n';
+/** The import of {@link addSource} in a spec under `tests/unit/` or `tests/integration/`. */
+export const importAdd = "import { add } from '../../src/add.ts';";
+/** A spec whose one test, named `name`, checks add. */
+export const addSpec = (name: string): string =>
+  specText(importAdd, { [name]: { actual: 'add(2, 3)', expected: '5' } });
+/** Killed by any test of add. */
+export const addSubtracts = { file: 'src/add.ts', find: 'a + b', replace: 'a - b', note: 'add subtracts' };
+
+/** The `package.json` of a fixture's root, outside `shared/`: an ES module package. */
+export const rootPackageJson = `${JSON.stringify({ name: 'root-fixture', private: true, type: 'module' })}\n`;
+/** `src/add.js` in a fixture's root, outside `shared/`: add, for a root test run with node --test. */
+export const rootAddSource = 'export const add = (a, b) => a + b;\n';
 
 export interface MutateRun {
   /** The exit code, or null when the process ended by a signal. */
@@ -83,13 +98,9 @@ export interface MutateMarker {
 export interface MutateFixture {
   /** The temp folder: it holds `repo/` and the mutations files, and is the runner's current directory. */
   tmp: string;
-  /** `<tmp>/repo`, the fixture repository. */
+  /** `<tmp>/repo`, the fixture repository: its `shared/` holds the runner copy, the config, the sources, the specs. */
   repo: string;
-  /** `<tmp>/repo/shared`, where the runner copy, the config, the sources and the specs stand. */
-  shared: string;
-  /** `<tmp>/repo/shared/scripts/mutate.mjs`, the byte copy of the runner. */
-  runner: string;
-  /** Writes `text` to `file`, relative to `shared`, creating its folders. */
+  /** Writes `text` to `file`, relative to `<repo>/shared`, creating its folders. */
   write(file: string, text: string): void;
   /** Writes `text` to `file`, relative to `repo`, creating its folders: for the root's files, outside `shared/`. */
   writeRoot(file: string, text: string): void;
@@ -120,6 +131,10 @@ export interface MutateFixture {
 /** The runner's usage line, the last stderr line of each refusal of its command line. */
 export const mutateUsage =
   'Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]';
+/** The line of the runner's header that gives {@link mutateUsage}: `//   ` and the text after `Usage: `. */
+export const mutateUsageHeaderLine = `//   ${mutateUsage.slice('Usage: '.length)}`;
+/** The runner's source in this checkout, line by line. */
+export const mutateScriptLines = (): string[] => fs.readFileSync(mutateScriptFile, 'utf8').split(/\r?\n/);
 
 /** The package {@link MutateFixture.writeRootPackage} puts in the fixture's root `node_modules`. */
 export const fixturePackageName = 'fixture-pkg';
@@ -219,9 +234,10 @@ const killIfAlive = (pid: number): void => {
 /**
  * Builds a fixture repository: the runner copy, a `node_modules` link, `package.json` with `"type": "module"`,
  * `vitest.config.ts` ({@link fixtureVitestConfig} unless `files` gives one), and `files`, keyed by their path
- * relative to `shared/`. The caller removes it; {@link useMutateFixture} does that after the test.
+ * relative to `shared/`. The caller removes it, as {@link useMutateFixture} and {@link useMutateStopFixture} do after
+ * the test.
  */
-export function createMutateFixture(files: Record<string, string>): MutateFixture {
+function createMutateFixture(files: Record<string, string>): MutateFixture {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-fixture-'));
   const repo = path.join(tmp, 'repo');
   const shared = path.join(repo, 'shared');
@@ -304,8 +320,6 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
   return {
     tmp,
     repo,
-    shared,
-    runner,
     write,
     writeRoot,
     writeRootPackage() {
@@ -350,6 +364,21 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
 /** The entries of the fixture repository that are the runner's scratch copies. */
 export const copiesIn = (fixture: MutateFixture): string[] =>
   fs.readdirSync(fixture.repo).filter((name) => name.startsWith('.review-mutate-'));
+
+/**
+ * Runs the runner as {@link MutateFixture.run} does, and expects the fixture repository to hold afterwards exactly
+ * what it held before.
+ */
+export const runUnchanged = (
+  fixture: MutateFixture,
+  args: readonly string[],
+  env?: Readonly<Record<string, string>>,
+): MutateRun => {
+  const before = fixture.snapshot();
+  const run = fixture.run(args, env);
+  expect(fixture.snapshot()).toEqual(before);
+  return run;
+};
 
 /** {@link createMutateFixture}, removed when the current test finishes. Call it inside a test. */
 export function useMutateFixture(files: Record<string, string>): MutateFixture {

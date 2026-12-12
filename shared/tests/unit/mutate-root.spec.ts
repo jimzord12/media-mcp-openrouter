@@ -2,12 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  addSource,
   copiesIn,
   fixturePackageName,
   fixturePackageValue,
   type MutateFixture,
-  mutateScriptFile,
+  mutateScriptLines,
   mutateUsage,
+  mutateUsageHeaderLine,
+  rootAddSource,
+  rootPackageJson,
+  runUnchanged,
   useMutateFixture,
 } from '../support/mutate-fixture.ts';
 
@@ -19,7 +24,7 @@ const timeout = 60_000;
 
 /** The shared/ part of the fixture: a source a root test reads, and a shared spec a --tests path can name. */
 const sharedFiles = {
-  'src/add.ts': 'export const add = (a: number, b: number): number => a + b;\n',
+  'src/add.ts': addSource,
   'tests/unit/a.spec.ts': "import { expect, it } from 'vitest';\n\nit('a', () => {\n  expect(1).toBe(1);\n});\n",
 };
 
@@ -38,8 +43,8 @@ const importAdd = "import { add } from '../src/add.js';";
 const importMul = "import { mul } from '../src/mul.js';";
 /** The root files every fixture holds, keyed by their path relative to the repository. */
 const rootSources = {
-  'package.json': `${JSON.stringify({ name: 'root-fixture', private: true, type: 'module' })}\n`,
-  'src/add.js': 'export const add = (a, b) => a + b;\n',
+  'package.json': rootPackageJson,
+  'src/add.js': rootAddSource,
   'src/mul.js': 'export const mul = (a, b) => a * b;\n',
 };
 /** A top-level test of add, named `add adds`. */
@@ -68,9 +73,7 @@ const runRoot = (
   options: readonly string[],
   env?: Record<string, string>,
 ) => {
-  const before = fixture.snapshot();
-  const run = fixture.run([fixture.writeMutations(mutations), '--root', ...options], env);
-  expect(fixture.snapshot()).toEqual(before);
+  const run = runUnchanged(fixture, [fixture.writeMutations(mutations), '--root', ...options], env);
   expect(copiesIn(fixture)).toEqual([]);
   return run;
 };
@@ -80,8 +83,7 @@ describe('mutate.mjs --root command line', () => {
     const fixture = useRootFixture({ 'tests/add.test.mjs': addTest });
     const run = runRoot(fixture, [addSubtracts], []);
     expect(run.stderrLines.at(-1)).toBe(mutateUsage);
-    const header = fs.readFileSync(mutateScriptFile, 'utf8').split(/\r?\n/);
-    expect(header).toContain(`//   ${mutateUsage.slice('Usage: '.length)}`);
+    expect(mutateScriptLines()).toContain(mutateUsageHeaderLine);
   });
 
   it.each([

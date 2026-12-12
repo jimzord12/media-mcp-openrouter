@@ -1,52 +1,50 @@
-import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type MutateFixture, mutateScriptFile, specText, useMutateFixture } from '../support/mutate-fixture.ts';
+import {
+  addSource,
+  addSpec,
+  addSubtracts,
+  importAdd,
+  type MutateFixture,
+  mutateScriptLines,
+  mutateUsage,
+  mutateUsageHeaderLine,
+  runUnchanged,
+  specText,
+  useMutateFixture,
+} from '../support/mutate-fixture.ts';
 
 // The mutation runner narrowed to the tests that reach its mutations (TASK-93.1): --integration-only, --tests, their
 // refusals, and the output that stays as it was. Every run is in a fixture repository in a temp folder.
 
-const usage =
-  'Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]';
-
 /** Each test starts Vitest several times inside the fixture. */
 const timeout = 120_000;
 
-const importAdd = "import { add } from '../../src/add.ts';";
 const importMul = "import { mul } from '../../src/mul.ts';";
 const sources = {
-  'src/add.ts': 'export const add = (a: number, b: number): number => a + b;\n',
+  'src/add.ts': addSource,
   'src/mul.ts': 'export const mul = (a: number, b: number): number => a * b;\n',
 };
-/** A spec whose one test checks add. */
-const addSpec = (name: string): string => specText(importAdd, { [name]: { actual: 'add(2, 3)', expected: '5' } });
 /** A spec whose one test checks mul. */
 const mulSpec = (name: string): string => specText(importMul, { [name]: { actual: 'mul(2, 3)', expected: '6' } });
 /** A spec whose one test fails without any mutation. */
 const failingSpec = specText('', { 'always fails': { actual: '1', expected: '2' } });
 
-/** Killed by any test of add. */
-const addSubtracts = { file: 'src/add.ts', find: 'a + b', replace: 'a - b', note: 'add subtracts' };
 /** Killed by any test of mul. */
 const mulAdds = { file: 'src/mul.ts', find: 'a * b', replace: 'a + b', note: 'mul adds' };
 /** Killed by no test: the product is the same. */
 const mulNoOp = { file: 'src/mul.ts', find: 'a * b', replace: 'b * a', note: 'mul no-op' };
 
 /** Runs the runner on these mutations with these options, and checks the fixture holds afterwards what it held. */
-const runOn = (fixture: MutateFixture, mutations: readonly unknown[], options: readonly string[]) => {
-  const before = fixture.snapshot();
-  const run = fixture.run([fixture.writeMutations(mutations), ...options]);
-  expect(fixture.snapshot()).toEqual(before);
-  return run;
-};
+const runOn = (fixture: MutateFixture, mutations: readonly unknown[], options: readonly string[]) =>
+  runUnchanged(fixture, [fixture.writeMutations(mutations), ...options]);
 
 describe('mutate.mjs command line', () => {
   it('prints the usage line on a refusal, and its header holds the same text', () => {
     const fixture = useMutateFixture(sources);
     const run = runOn(fixture, [], ['--bogus']);
     expect(run.status).toBe(2);
-    expect(run.stderrLines.at(-1)).toBe(usage);
-    const header = fs.readFileSync(mutateScriptFile, 'utf8').split(/\r?\n/);
-    expect(header).toContain(`//   ${usage.slice('Usage: '.length)}`);
+    expect(run.stderrLines.at(-1)).toBe(mutateUsage);
+    expect(mutateScriptLines()).toContain(mutateUsageHeaderLine);
   });
 
   it.each([
@@ -60,7 +58,7 @@ describe('mutate.mjs command line', () => {
     expect(run.status).toBe(2);
     expect(run.stdout).toBe('');
     expect(run.stderrLines.slice(0, -1)).toContain(message);
-    expect(run.stderrLines.at(-1)).toBe(usage);
+    expect(run.stderrLines.at(-1)).toBe(mutateUsage);
   });
 
   it.each<[string, (mutationsFile: string) => string[]]>([
@@ -71,13 +69,10 @@ describe('mutate.mjs command line', () => {
     ['--tests with no value', (file) => [file, '--tests']],
   ])('refuses %s with exit code 2 and the usage line last', (_case, args) => {
     const fixture = useMutateFixture(sources);
-    const file = fixture.writeMutations([addSubtracts]);
-    const before = fixture.snapshot();
-    const run = fixture.run(args(file));
-    expect(fixture.snapshot()).toEqual(before);
+    const run = runUnchanged(fixture, args(fixture.writeMutations([addSubtracts])));
     expect(run.status).toBe(2);
     expect(run.stdout).toBe('');
-    expect(run.stderrLines.at(-1)).toBe(usage);
+    expect(run.stderrLines.at(-1)).toBe(mutateUsage);
   });
 });
 
@@ -254,7 +249,7 @@ describe('mutate.mjs refusal of a --tests path that names no test file', () => {
 });
 
 // Without --integration-only and --tests, the runner prints and exits as it did before TASK-93.1.
-describe('mutate.mjs results without the new options', () => {
+describe('mutate.mjs results and exit codes with no options', () => {
   it(
     'prints a result line per mutation, then the summary and the survivors, and exits 1',
     () => {
