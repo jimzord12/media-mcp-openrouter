@@ -197,3 +197,16 @@ Recorded for later (new design, not for this session); the idea is in [the book 
   5. **A threshold.** A spec is enough for small projects; the book is for a month or more of work, several areas, or a project that must survive pauses.
 - **An idea from this book:** the quizzes test the reader's understanding. An agent could take a component's quiz before building it: a comprehension gate, cheap, and it catches a misread spec before code exists.
 - Where it may fit in the factory: between the Approved Spec and the Milestone Map, for large projects. Goes to the Later list; not designed here.
+
+## The Later list (collected so far, 12 December 2026)
+
+Ideas for after version 1, gathered here so the book's Later chapter (batch 3) has one source. None is designed in this session.
+
+| Idea | From | What is known |
+|---|---|---|
+| Docs hosted on the Pi, with a chat on every page | Owner, 10 Dec | See "The owner's page-chat idea" above. The claude.ai book already has the chat through `sample`. |
+| A book as the source of truth for large projects | Owner, 11 Dec | See the section above. It may fit between the Approved Spec and the Milestone Map. |
+| Agent exams | Owner, 11–12 Dec | Designed in its own session, on branch `drafts/agent-exams`. Round 1 (the book-quality evals) may come early. The in-factory gate (`hq exam`) comes after the walking skeleton. |
+| Agent-friendly documents | Owner, 12 Dec | Research ways, tools and frameworks to turn our documents into a form agents read efficiently: fewer tokens, faster lookup. The owner spotted a document-parsing MCP server that claims this. Far future. It ties in with the agent map of the book (playbook notes, section 9) and the "two readers, two styles" point. |
+| Typst PDF of the book | This session | Listed in batch 3. |
+| Pi health as a Beszel link | I2 | No custom HQ health panel. The Web App links to Beszel. |
