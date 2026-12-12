@@ -174,13 +174,13 @@ describe('mutate.mjs --tests', () => {
   );
 });
 
-// The runner's own tests, tests/unit/mutate-*.spec.ts, never reach shared/src, so a unit run leaves them out unless
-// --tests names them or a mutation is of the runner itself. Here the only test of add is such a file.
+// The runner's own tests, tests/unit/mutate-{narrowing,root,stop}.spec.ts, never reach shared/src, so a unit run leaves
+// them out unless --tests names them or a mutation is of the runner itself. Here the only test of add is one of them.
 describe('mutate.mjs and the runner own tests', () => {
   const files = {
     ...sources,
     'tests/unit/mul.spec.ts': mulSpec('unit mul'),
-    'tests/unit/mutate-own.spec.ts': addSpec('own add'),
+    'tests/unit/mutate-stop.spec.ts': addSpec('own add'),
   };
 
   it(
@@ -199,7 +199,7 @@ describe('mutate.mjs and the runner own tests', () => {
     'runs one when --tests names it',
     () => {
       const fixture = useMutateFixture(files);
-      const run = runOn(fixture, [addSubtracts], ['--unit-only', '--tests', 'tests/unit/mutate-own.spec.ts']);
+      const run = runOn(fixture, [addSubtracts], ['--unit-only', '--tests', 'tests/unit/mutate-stop.spec.ts']);
       expect(run.stderr).toBe('');
       expect(run.stdoutLines[0]).toBe('killed   src/add.ts: add subtracts (unit: own add)');
       expect(run.status).toBe(0);
@@ -219,6 +219,22 @@ describe('mutate.mjs and the runner own tests', () => {
         'invalid  ./scripts/mutate.mjs: "text the runner does not hold" (find occurs 0 times)',
       ]);
       expect(run.status).toBe(1);
+    },
+    timeout,
+  );
+
+  it(
+    'does not leave out another unit spec whose name starts with mutate-',
+    () => {
+      const fixture = useMutateFixture({
+        ...sources,
+        'tests/unit/mul.spec.ts': mulSpec('unit mul'),
+        'tests/unit/mutate-other.spec.ts': addSpec('other add'),
+      });
+      const run = runOn(fixture, [addSubtracts], ['--unit-only']);
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines[0]).toBe('killed   src/add.ts: add subtracts (unit: other add)');
+      expect(run.status).toBe(0);
     },
     timeout,
   );

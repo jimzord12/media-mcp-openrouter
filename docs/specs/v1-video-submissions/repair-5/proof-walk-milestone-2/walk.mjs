@@ -8,7 +8,7 @@
 //     node docs/specs/v1-video-submissions/repair-5/proof-walk-milestone-2/walk.mjs \
 //     > docs/specs/v1-video-submissions/repair-5/proof-walk-milestone-2/output.txt
 //
-// It exits 0 only when every proof passes, and takes about two minutes. It needs:
+// It exits 0 only when every proof passes, and takes about 30 to 70 seconds. It needs:
 // - Linux (it reads /proc to find processes left in a scratch copy), Node 26, the root's `npm ci` and `pnpm install`
 //   in shared/: the runner starts Vitest from shared/node_modules, and links the root node_modules in root mode;
 // - TEST_DATABASE_URL, as for `pnpm run test:integration`: two runs name one integration spec,
@@ -22,7 +22,8 @@
 // left in the temp directory. Four runs are stopped by a signal: three unit runs, one of them by a Ctrl+C to the whole
 // process group, and one root run. The two stopped runs of the whole unit project skip the runner's own tests
 // (--skip-test '^mutate\.mjs '): killed mid-test, those leave their fixture folders behind, as their cleanup never
-// runs. It calls no outside service, and prints no password and no local path (the repository's path is <repo>).
+// runs. The runner now leaves those tests out of a whole-unit run itself, so the option is kept as a second guard.
+// It calls no outside service, and prints no password and no local path (the repository's path is <repo>).
 //
 // Each proof was shown able to fail: able-to-fail.txt beside this file lists each break made in a scratch copy of the
 // repository, and the criteria this walk marked FAIL there.

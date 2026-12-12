@@ -13,9 +13,10 @@
 // and then the integration project once without mutations and then once per mutation, and removes the copy at the
 // end. So a test that reads a file outside shared/ fails the baseline in the copy: do not write such a test, or leave
 // it out with --skip-test.
-// Without --tests, the unit project's runs leave out the runner's own tests, tests/unit/mutate-*.spec.ts, unless a
-// mutation in the list is of scripts/mutate.mjs: they run the runner on fixtures, so they cannot kill a mutation of
-// anything else and only slow each run. A run that mutates the runner itself should name those three specs with --tests.
+// Without --tests, the unit project's runs leave out the runner's own tests,
+// tests/unit/mutate-{narrowing,root,stop}.spec.ts, unless a mutation in the list is of scripts/mutate.mjs: they run the
+// runner on fixtures, so they cannot kill a mutation of anything else and only slow each run. A run that mutates the
+// runner itself should name those three specs with --tests.
 // The integration project runs only for a mutation the unit project did not kill, so a kill by the unit project says
 // nothing about the integration tests. To learn whether the integration tests kill a mutation, run it with
 // --integration-only (with --tests to keep it short). The integration project needs TEST_DATABASE_URL, as for
@@ -215,8 +216,9 @@ const reportFile = path.join(scratch, '.mutate-report.json');
 const caches = ['--no-cache', '--no-fsModuleCache', '--fsModuleCachePath=.mutate-cache', '--configLoader=native'];
 const vitestIn = (vitestArgs) => nodeIn([path.join(junction, 'vitest', 'vitest.mjs'), ...vitestArgs]);
 // The runner's own tests, which the unit project leaves out unless --tests is given or a mutation is of the runner.
-// Vitest adds an --exclude glob, relative to the copy, to each project's own exclude list.
-const ownTests = 'tests/unit/mutate-*.spec.ts';
+// Vitest adds an --exclude glob, relative to the copy, to each project's own exclude list. The glob names the three
+// files, so a later unit spec whose name starts with mutate- still runs.
+const ownTests = 'tests/unit/mutate-{narrowing,root,stop}.spec.ts';
 const mutatesRunner = (mutation) =>
   typeof mutation?.file === 'string' && normalised(mutation.file) === 'scripts/mutate.mjs';
 async function runProject(project) {
@@ -299,8 +301,8 @@ async function runRootTests() {
   const finished = entries?.some((entry) => entry.summary) === true;
   const failed = entries?.filter((entry) => entry.failed) ?? [];
   if (run.status === 0 && finished && !failed.length) {
-    // The files that declared a test or suite, for the baseline's check of the --tests files.
-    const ran = new Set(entries.filter((entry) => entry.entryFile).map((entry) => relative(entry.entryFile)));
+    // The files that declared a test or suite, by their real paths, for the baseline's check of the --tests files.
+    const ran = new Set(entries.filter((entry) => entry.entryFile).map((entry) => realOf(entry.entryFile)));
     return { outcome: 'passed', ran };
   }
   if (!run.error && run.status === 1 && finished && failed.length) {
@@ -338,6 +340,13 @@ const relative = (file) => {
 const normalised = (given) => given.replace(/\\/g, '/').replace(/^\.\//, '');
 const escapes = (file) => typeof file !== 'string' || path.isAbsolute(file) || file.split(/[\\/]/).includes('..');
 const inShared = (name) => name === 'shared' || name.startsWith('shared/');
+const realOf = (file) => {
+  try {
+    return fs.realpathSync(file);
+  } catch {
+    return undefined;
+  }
+};
 
 // The file must resolve, through any link, to a file inside the copy, so a write can never reach this checkout.
 function targetOf(file) {
@@ -385,22 +394,28 @@ async function narrowToTests() {
 // With --root each --tests path must name a root test file in the copy: node --test passes over a missing file
 // silently, which would narrow the run as a mistyped Vitest filter would.
 const noRootTestFile = (given) => `No test file of the root project matches --tests ${given}.`;
+// Each accepted --tests path and the real path it names, which the check after the baseline compares, never a spelling.
+const realOfGiven = new Map();
 function narrowToRootTests() {
   const refused = new Set();
   const files = new Set();
   for (const given of tests) {
     const name = normalised(given);
-    if (escapes(given) || inShared(name) || !targetOf(name)) refused.add(given);
-    else files.add(name);
+    const real = escapes(given) || inShared(name) ? undefined : targetOf(name);
+    if (!real) refused.add(given);
+    else {
+      files.add(name);
+      realOfGiven.set(given, real);
+    }
   }
   filesOf.set('root', [...files]);
   return [...refused].map(noRootTestFile);
 }
 
 // After a root baseline that passed: the lines that refuse each --tests file that declared no test, as node --test
-// passes such a file, so every mutation would survive.
+// passes such a file, so every mutation would survive. `ran` holds the real paths of the files that declared one.
 function withoutTests(ran) {
-  const refused = new Set(tests.filter((given) => !ran.has(normalised(given))));
+  const refused = new Set(tests.filter((given) => !ran.has(realOfGiven.get(given))));
   return [...refused].map(noRootTestFile);
 }
 

@@ -224,6 +224,34 @@ describe('mutate.mjs --root refusal of a --tests path', () => {
     },
     timeout,
   );
+
+  // node --test reports the file by its resolved path, so the check after the baseline must not compare spellings.
+  it.each(['tests/./add.test.mjs', 'tests//add.test.mjs'])(
+    'accepts %s, another spelling of a test file, after the baseline, and kills by it',
+    (given) => {
+      const fixture = useRootFixture({ 'tests/add.test.mjs': addTest });
+      const run = runRoot(fixture, [addSubtracts], ['--tests', given]);
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines[0]).toBe('killed   src/add.js: add subtracts (root: add adds)');
+      expect(run.status).toBe(0);
+    },
+    timeout,
+  );
+
+  // fs.cpSync copies a relative link as an absolute one to its target in this checkout, so in the copy a linked test
+  // file points outside it. Windows makes no file link without a privilege the test cannot count on.
+  it.skipIf(process.platform === 'win32')(
+    'refuses a link to a test file before the baseline, as the copy of the link points outside the copy',
+    () => {
+      const fixture = useRootFixture({ 'tests/add.test.mjs': addTest });
+      fs.symlinkSync('add.test.mjs', path.join(fixture.repo, 'tests', 'link.test.mjs'));
+      const run = runRoot(fixture, [addSubtracts], ['--tests', 'tests/link.test.mjs']);
+      expect(run.stdout).toBe('');
+      expect(run.stderrLines).toEqual(['No test file of the root project matches --tests tests/link.test.mjs.']);
+      expect(run.status).toBe(2);
+    },
+    timeout,
+  );
 });
 
 describe('mutate.mjs --root copy of the repository', () => {

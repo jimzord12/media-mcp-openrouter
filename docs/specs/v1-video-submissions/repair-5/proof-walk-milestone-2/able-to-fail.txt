@@ -33,7 +33,9 @@ Why 93.1 #4 goes FAIL with most breaks: its run is the whole unit project withou
 own tests (shared/tests/unit/mutate-*.spec.ts). They catch most breaks of the runner, so that run's baseline fails
 ("Baseline failed: the unit project does not pass without mutations.") and its two checks go FAIL. With the break of
 93.1 #4 itself it went FAIL the same way: the runner's own tests expect exit 1 for an invalid mutation. The walk's own
-check of that exit code is the second line that would catch it.
+check of that exit code is the second line that would catch it. These rows were made before the fix after Review Round
+1, since which a whole-unit run leaves the runner's own tests out, so 93.1 #4 no longer goes FAIL with those other
+breaks; its own break still does.
 
 The rows of 93.3 #1 and #2 are checked together for each stopped run (code and stop line in one check), so a break of
 either marks both. The break "a stop no longer stops the running test process" goes FAIL through the check that the
