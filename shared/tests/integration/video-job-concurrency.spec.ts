@@ -17,6 +17,7 @@ import {
   textReservation,
   videoJobRefusals,
   videoKeyStore,
+  videoUploads,
 } from '../support/video-jobs.ts';
 import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
@@ -68,6 +69,7 @@ describe('video job reservations under concurrency', () => {
         hooks,
         openRouter: createFakeOpenRouterClient(),
         keyStore: videoKeyStore(handle.db),
+        uploads: videoUploads(handle.db),
       });
       const settled = await Promise.allSettled(reservations.map((reservation) => service.reserve(reservation)));
       for (const result of settled) {

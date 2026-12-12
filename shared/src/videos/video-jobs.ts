@@ -10,6 +10,7 @@ import type { KeyStore } from '../openrouter/key-store.ts';
 import { activeVideoJob } from './active-jobs.ts';
 import type { InputMode } from './capabilities.ts';
 import { type VideoRequestInput, videoRequestFingerprint } from './fingerprint.ts';
+import { completeFixtureJobs, type FixtureCompleterUploads } from './fixture-completer.ts';
 
 /** The resolved settings, stored as `settings`. Milestone 3 adds the uploads. */
 export interface VideoJobSettings {
@@ -87,11 +88,13 @@ export function createVideoJobService(
     config: Pick<Config, 'mediaProvider' | 'generationLimitPerUser' | 'generationLimitTotal'>;
     openRouter: Pick<OpenRouterClient, 'submitVideo'>;
     keyStore: Pick<KeyStore, 'readForJob'>;
+    /** Required, so no wiring can end a job and leave its uploads claimed. */
+    uploads: FixtureCompleterUploads;
     now?: () => Date;
     hooks?: VideoJobTestHooks;
   },
 ): VideoJobService {
-  const { config, openRouter, keyStore, hooks } = options;
+  const { config, openRouter, keyStore, uploads, hooks } = options;
   const now = options.now ?? (() => new Date());
 
   // The real submission sends nothing yet, so nothing is reserved for it.
@@ -142,7 +145,17 @@ export function createVideoJobService(
   const service: VideoJobService = {
     async lookup(userId, requestId, input) {
       requireProvider();
-      return find(db, userId, requestId, input);
+      if (config.mediaProvider !== 'fake') return find(db, userId, requestId, input);
+      // The reservation's lock, so a read and a reservation never run the completer at once. A read therefore
+      // waits behind a reservation in progress, and returns the job as the completer left it.
+      return db.transaction(
+        async (tx) => {
+          await tx.execute(sql`select pg_advisory_xact_lock(71381656, 2)`);
+          await completeFixtureJobs(tx, now(), uploads);
+          return find(tx, userId, requestId, input);
+        },
+        { isolationLevel: 'read committed' },
+      );
     },
 
     async reserve({ userId, requestId, input, model, settings }) {
@@ -166,6 +179,8 @@ export function createVideoJobService(
           // https://www.postgresql.org/docs/18/explicit-locking.html#ADVISORY-LOCKS
           await tx.execute(sql`select pg_advisory_xact_lock(71381656, 2)`);
           const at = now();
+          // Under the lock and at the same instant, so the look-up and the counts see what the completer left.
+          if (config.mediaProvider === 'fake') await completeFixtureJobs(tx, at, uploads);
 
           // Before the key and the counts, so an identical retry is never refused as at capacity.
           const existing = await find(tx, userId, requestId, input);

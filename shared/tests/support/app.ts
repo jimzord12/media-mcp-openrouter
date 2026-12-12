@@ -38,6 +38,7 @@ export const stubUploads: UploadService = {
   claim: unused,
   readClaimed: unused,
   releaseConsumed: unused,
+  releaseClaimConsumed: unused,
   cleanup: unused,
 };
 

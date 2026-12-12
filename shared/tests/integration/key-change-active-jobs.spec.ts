@@ -27,6 +27,7 @@ import {
   textReservation,
   videoJobRefusals,
   videoKeyStore,
+  videoUploads,
   waitForArrivals,
 } from '../support/video-jobs.ts';
 import { createTestDatabase, testConnectionConfig } from './helpers.ts';
@@ -494,6 +495,7 @@ describe('a reservation and a key change of one user at once', () => {
           now,
           openRouter: createFakeOpenRouterClient(),
           keyStore: videoKeyStore(db),
+          uploads: videoUploads(db),
           ...(held === 'reservation' ? { hooks: { afterUserLock: barrier.arrive } } : {}),
         });
         const keys = videoKeyStore(db, {

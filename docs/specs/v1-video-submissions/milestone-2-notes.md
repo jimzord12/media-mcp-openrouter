@@ -42,6 +42,11 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`noActiveJobs` is gone.** The key store is built with `hasActiveVideoJobs(clock)` (`shared/src/videos/active-jobs.ts`), in both providers; nothing in `shared/src` answers "no active jobs" without asking the table. A test that needs a key store uses `videoKeyStore` from the support module, or passes the query itself.
 - **A key change and a reservation race on the `users` row alone.** The tests force each order by holding one side at its `afterUserLock` hook and starting the other only once the first has arrived (`waitForArrivals`); a clear instead of a replace would end the second order in "no key".
 - **`service.ts` passes the key store `() => new Date()`** as its clock: the one value the Task that gives `createService` a clock replaces.
+- **The fixture completer (`shared/src/videos/fixture-completer.ts`) has no time rule of its own:** it moves a fake `submitted` or `reserved` job exactly when `not activeVideoJob(at)`. A change to the predicate changes the completer with it.
+- **A job read writes.** `lookup` runs one transaction: the reservation's advisory lock, the completer for every user's fake jobs, then the select. So a read waits behind a reservation in progress, and two completers never run at once.
+- **`releaseClaimConsumed(userId, claimId, at, tx)`** releases every upload of a claim on the caller's transaction at the caller's instant. It is what Milestone 3's `settle` calls; `releaseConsumed` (one upload, its own statement and clock) is unchanged.
+- **`createService` takes `now` and returns `videoJobs`.** One clock reaches the upload service, the key store's active-jobs query and the job service. It holds no state: a restart is a second `createService` on the same database.
+- **A test that checks "nothing moves" passes before the code exists** (a real job is never moved; nothing moves behind the gate). The Tester showed each can fail with a wrong stand-in instead.
 
 ## Left out on purpose
 

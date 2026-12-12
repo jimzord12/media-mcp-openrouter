@@ -1,11 +1,16 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import pg from 'pg';
+import sharp from 'sharp';
 import { expect } from 'vitest';
 import type { Database } from '../../src/db/client.ts';
-import { type NewVideoJob, type VideoJob, type VideoJobStatus, videoJobs } from '../../src/db/schema.ts';
+import { type NewVideoJob, users, type VideoJob, type VideoJobStatus, videoJobs } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
 import type { VideoSubmission } from '../../src/openrouter/client.ts';
 import { createKeyStore, type KeyStore, type KeyStoreTestHooks } from '../../src/openrouter/key-store.ts';
+import { type ValidatedUploadImage, validateUploadImage } from '../../src/uploads/image.ts';
+import { createFakeUploadObjectStore } from '../../src/uploads/objects.ts';
+import { createUploadService, type UploadMetadata, type UploadService } from '../../src/uploads/service.ts';
 import { createUserService } from '../../src/users/service.ts';
 import { hasActiveVideoJobs } from '../../src/videos/active-jobs.ts';
 import type { VideoRequestInput } from '../../src/videos/fingerprint.ts';
@@ -28,6 +33,46 @@ export function videoKeyStore(db: Database, options: { now?: () => Date; hooks?:
     hasActiveJobs: hasActiveVideoJobs(options.now ?? (() => new Date())),
     ...(options.hooks === undefined ? {} : { hooks: options.hooks }),
   });
+}
+
+/**
+ * The upload service the video job specs release uploads through: an in-memory object store, and `options.now`
+ * (the real clock unless given).
+ */
+export function videoUploads(db: Database, options: { now?: () => Date } = {}): UploadService {
+  return createUploadService(db, createFakeUploadObjectStore(), options.now === undefined ? {} : { now: options.now });
+}
+
+let syntheticUploadImage: Promise<ValidatedUploadImage> | undefined;
+
+/** A small synthetic PNG, built once. */
+function uploadImage(): Promise<ValidatedUploadImage> {
+  syntheticUploadImage ??= sharp({ create: { width: 6, height: 4, channels: 3, background: '#3a7d44' } })
+    .png()
+    .toBuffer()
+    .then((bytes) => validateUploadImage(bytes, 'image/png'));
+  return syntheticUploadImage;
+}
+
+/**
+ * Saves one small synthetic PNG (role `reference`) for `userId` through `uploads`, at its clock: reads the user's
+ * `token_hash`, issues a grant and spends it. The upload is not claimed.
+ */
+export async function seedUpload(db: Database, uploads: UploadService, userId: string): Promise<UploadMetadata> {
+  const [user] = await db.select({ tokenHash: users.tokenHash }).from(users).where(eq(users.id, userId));
+  if (!user?.tokenHash) throw new Error('The upload seed needs an active user');
+  const { grant } = await uploads.issueGrant(userId, user.tokenHash);
+  return uploads.saveUpload(grant, 'reference', await uploadImage());
+}
+
+/** As `seedUpload`, then claims the upload for `claimId` through `uploads`, at its clock. */
+export async function seedClaimedUpload(
+  db: Database,
+  uploads: UploadService,
+  { userId, claimId }: { userId: string; claimId: string },
+): Promise<UploadMetadata> {
+  const saved = await seedUpload(db, uploads, userId);
+  return uploads.claim(userId, saved.reference, claimId);
 }
 
 /** The key change's refusal while the user has an active video job, as the fields of the `AppError` it throws. */
@@ -182,6 +227,35 @@ export async function seedVideoJob(
 /** Sessions of the current database, other than the asking one, that wait on a lock. */
 const lockWaitersQuery = `select count(*)::int as waiting from pg_stat_activity
   where datname = current_database() and pid <> pg_backend_pid() and wait_event_type = 'Lock'`;
+
+/**
+ * Resolves once at least `count` sessions of the database at `url` wait on a lock, checking every `pollMs` (default
+ * 10) on a connection of its own; rejects when they have not within `timeoutMs` (default 5 000), saying how many did.
+ */
+export async function waitForLockWaiters(
+  url: string,
+  count: number,
+  options: { timeoutMs?: number; pollMs?: number } = {},
+): Promise<void> {
+  const timeoutMs = options.timeoutMs ?? 5_000;
+  const pollMs = options.pollMs ?? 10;
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    const started = Date.now();
+    for (;;) {
+      const result = await client.query<{ waiting: number }>(lockWaitersQuery);
+      const waiting = result.rows[0]?.waiting ?? 0;
+      if (waiting >= count) return;
+      if (Date.now() - started >= timeoutMs) {
+        throw new Error(`Lock waiters: ${waiting} of ${count} within ${timeoutMs} ms`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+    }
+  } finally {
+    await client.end();
+  }
+}
 
 export interface LockBarrier {
   /**

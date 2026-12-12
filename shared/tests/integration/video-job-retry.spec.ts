@@ -8,7 +8,13 @@ import { videoRequestFingerprint } from '../../src/videos/fingerprint.ts';
 import { videoJobReply } from '../../src/videos/video-job-reply.ts';
 import { createVideoJobService } from '../../src/videos/video-jobs.ts';
 import { required } from '../support/config.ts';
-import { createUserWithKey, seedVideoJob, textReservation, videoKeyStore } from '../support/video-jobs.ts';
+import {
+  createUserWithKey,
+  seedVideoJob,
+  textReservation,
+  videoKeyStore,
+  videoUploads,
+} from '../support/video-jobs.ts';
 import { createTestDatabase } from './helpers.ts';
 
 // A retry under a used request ID with the same inputs: nothing is read, sent or written, whatever the job's state.
@@ -81,6 +87,7 @@ describe('VideoJobService start on an identical retry', () => {
       now: () => clock,
       openRouter: fake,
       keyStore: { readForJob },
+      uploads: videoUploads(database.handle.db),
     });
 
     const result = await service.start(reservation);

@@ -21,6 +21,7 @@ import {
   textVideoSettings,
   videoJobRefusals,
   videoKeyStore,
+  videoUploads,
 } from '../support/video-jobs.ts';
 import { createTestDatabase } from './helpers.ts';
 
@@ -63,6 +64,7 @@ describe('createVideoJobService', () => {
       now: () => clock,
       openRouter: createFakeOpenRouterClient(),
       keyStore: videoKeyStore(database.handle.db),
+      uploads: videoUploads(database.handle.db),
       ...(hooks === undefined ? {} : { hooks }),
     });
   }
