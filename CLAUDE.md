@@ -23,9 +23,10 @@ Copy-Item .agents/skills/* .claude/skills -Recurse -Force
 On Linux, in Bash:
 
 ```bash
-mkdir -p .claude/skills
-cp -r .agents/skills/. .claude/skills/
+test -d .agents/skills && rm -rf .claude/skills && mkdir -p .claude/skills && cp -r .agents/skills/. .claude/skills/
 ```
+
+The copy must hold exactly what `.agents/skills/` holds, because Claude Code loads every file in it, a file a skill change removed too. So the Bash form removes the copy first, and stops, removing nothing, when `.agents/skills/` is not there (the wrong folder, or the skills not restored). The PowerShell form still merges, so a removed file stays in the copy until a session on the owner's Windows machine changes that form and proves it by running it.
 
 ## Editing
 
