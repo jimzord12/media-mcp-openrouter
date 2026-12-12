@@ -1,9 +1,10 @@
 ---
 id: TASK-66.5
 title: The fixture completer ends fake jobs
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:46Z'
+updated_date: '2026-12-12T02:09:53Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -27,3 +28,9 @@ Way Signals: 1 yes: releaseConsumed's signature, which Milestone 3 uses for step
 - [ ] #3 V13 (spec 5), real jobs: an openrouter job is never moved. Proof: integration: openrouter jobs seeded submitted and reserved stay so, whatever the clock
 - [ ] #4 V14 (spec 5): a fake job accepted before a restart is completed after it, and the slot freed. Proof: integration: build the service with createService, accept a job, close it, build it again on the same database with the clock moved 5 seconds; the job is completed and a new request is accepted
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit ac2c2e6 on task-66-fake-text-video-jobs, 2026-12-12T02:09:53Z.
+<!-- SECTION:NOTES:END -->
