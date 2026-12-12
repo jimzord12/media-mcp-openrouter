@@ -1,10 +1,10 @@
 ---
 id: TASK-66.6
 title: generate_video accepts text requests through MCP
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T00:53:46Z'
-updated_date: '2026-12-12T03:02:00Z'
+updated_date: '2026-12-12T06:44:59Z'
 labels:
   - batch:v1-video-submissions
 dependencies:

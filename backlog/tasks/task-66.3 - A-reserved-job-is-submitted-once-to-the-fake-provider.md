@@ -1,10 +1,10 @@
 ---
 id: TASK-66.3
 title: A reserved job is submitted once to the fake provider
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T00:53:45Z'
-updated_date: '2026-12-12T01:48:10Z'
+updated_date: '2026-12-12T06:44:58Z'
 labels:
   - batch:v1-video-submissions
 dependencies:

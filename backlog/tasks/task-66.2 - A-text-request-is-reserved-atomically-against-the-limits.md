@@ -1,10 +1,10 @@
 ---
 id: TASK-66.2
 title: A text request is reserved atomically against the limits
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T00:53:44Z'
-updated_date: '2026-12-12T01:32:02Z'
+updated_date: '2026-12-12T06:44:57Z'
 labels:
   - batch:v1-video-submissions
 dependencies:

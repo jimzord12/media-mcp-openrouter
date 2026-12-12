@@ -1,10 +1,10 @@
 ---
 id: TASK-66.5
 title: The fixture completer ends fake jobs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T00:53:46Z'
-updated_date: '2026-12-12T02:33:46Z'
+updated_date: '2026-12-12T06:44:58Z'
 labels:
   - batch:v1-video-submissions
 dependencies:

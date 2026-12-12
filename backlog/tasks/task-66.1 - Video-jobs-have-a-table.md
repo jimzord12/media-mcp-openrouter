@@ -1,10 +1,10 @@
 ---
 id: TASK-66.1
 title: Video jobs have a table
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T00:53:43Z'
-updated_date: '2026-12-12T06:34:52Z'
+updated_date: '2026-12-12T06:44:57Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []

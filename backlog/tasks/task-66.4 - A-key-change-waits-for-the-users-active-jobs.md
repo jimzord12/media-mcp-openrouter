@@ -1,10 +1,10 @@
 ---
 id: TASK-66.4
 title: A key change waits for the user's active jobs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T00:53:45Z'
-updated_date: '2026-12-12T02:09:49Z'
+updated_date: '2026-12-12T06:44:58Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
