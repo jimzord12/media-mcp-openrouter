@@ -4,7 +4,7 @@ title: A text request is reserved atomically against the limits
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:44Z'
-updated_date: '2026-12-12T01:17:37Z'
+updated_date: '2026-12-12T01:32:02Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -23,11 +23,11 @@ Way Signals: 1 yes: the service interface every later Task builds on, and two ne
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V2 (spec 5): of 10 concurrent requests by 10 users exactly 5 are reserved, and of 3 by one user exactly 1, with the interleaving forced by the test-only hook and pg_stat_activity, and no deadlock. Proof: a new integration test file against PostgreSQL 18, settings at their defaults; run once with the locks removed, where it must fail, and that run recorded in the Task's entry
-- [ ] #2 V3 (spec 5): GENERATION_LIMIT_PER_USER (default 1) and GENERATION_LIMIT_TOTAL (default 5) are configurable and checked at start. Proof: unit tests: 2 and 3 accepted; per-user greater than total, or 0, refused as config_invalid naming the variable
-- [ ] #3 V12 (spec 5): no stored key, no reservation. Proof: integration, two cases: a user with no key row, and a user whose key was cleared; each is refused with set your OpenRouter key first, and no video_jobs row
-- [ ] #4 V16 (spec 5): a user sees only their own jobs. Proof: integration with two users and one request ID: each gets a job of their own, and neither is returned the other's
-- [ ] #5 The text case of V4 and the provider gate (the Milestone Map, row 2): 5 concurrent calls with one request ID and one input give one row; another prompt under that ID is refused as a conflict; a request while the provider is openrouter is refused before any reservation, with no row. Proof: integration, in the same files
+- [x] #1 V2 (spec 5): of 10 concurrent requests by 10 users exactly 5 are reserved, and of 3 by one user exactly 1, with the interleaving forced by the test-only hook and pg_stat_activity, and no deadlock. Proof: a new integration test file against PostgreSQL 18, settings at their defaults; run once with the locks removed, where it must fail, and that run recorded in the Task's entry
+- [x] #2 V3 (spec 5): GENERATION_LIMIT_PER_USER (default 1) and GENERATION_LIMIT_TOTAL (default 5) are configurable and checked at start. Proof: unit tests: 2 and 3 accepted; per-user greater than total, or 0, refused as config_invalid naming the variable
+- [x] #3 V12 (spec 5): no stored key, no reservation. Proof: integration, two cases: a user with no key row, and a user whose key was cleared; each is refused with set your OpenRouter key first, and no video_jobs row
+- [x] #4 V16 (spec 5): a user sees only their own jobs. Proof: integration with two users and one request ID: each gets a job of their own, and neither is returned the other's
+- [x] #5 The text case of V4 and the provider gate (the Milestone Map, row 2): 5 concurrent calls with one request ID and one input give one row; another prompt under that ID is refused as a conflict; a request while the provider is openrouter is refused before any reservation, with no row. Proof: integration, in the same files
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -221,4 +221,10 @@ Approved as drafted, with these additions:
 - F1, F2 and F3 were run by the Team lead on PostgreSQL 18.7 and hold as written: a read committed transaction counted a row committed after its first statement and a repeatable read one did not; advisory key `(71381656, 1)` held by one session did not block another key; a session waiting on the advisory lock showed `Lock | advisory`, the first waiter on a `FOR UPDATE` row `Lock | transactionid`, a later one `Lock | tuple`.
 - The Tester makes the one allowed edit to `shared/tests/unit/config.spec.ts` (C8).
 - C2's two pinned fingerprints were recomputed and match.
+
+Task Check (Team lead, 2026-12-12). Referee Rounds: 1, green (joined work 4f9ea9a on the local branch task-66.2-referee). The Team lead's own run on the Milestone's branch after the squash: format no fixes; lint passed (119 files, 112 rules, 5 planted violations reported); typecheck passed; pnpm test 1027 of 1027 (26 files); test:integration 318 of 318 (23 files) on PostgreSQL 18.7.
+
+The locks removed (criterion 1): in a throwaway copy of video-jobs.ts, step 1 without .for('update') and the pg_advisory_xact_lock statement deleted, nothing else; then tests/integration/video-job-concurrency.spec.ts, run once: 3 of 3 failed, by assertion and in under a second. 10 users gave 10 reserved (5 expected); one user's 3 requests gave 3 reserved (1 expected); the 5 identical calls gave one job and 4 errors with SQLSTATE 23505 (4 existing expected). The file was restored, and with the locks the same file passes, 4 runs of 4.
+
+Beyond the contract's list, the Tester added tests/integration/video-job-support.spec.ts: tests of the shared test support (seedVideoJob and the barrier).
 <!-- SECTION:NOTES:END -->

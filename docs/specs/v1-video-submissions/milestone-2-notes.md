@@ -25,6 +25,14 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`video_jobs` has no database default,** not for `id`, `status` or a time: the application writes every value, and every time from its own clock.
 - **The table's checks tie the columns to the status:** `provider_job_id` and `submitted_at` exactly with `submitted` or `completed`, `rejection` exactly with `rejected`, `finished_at` exactly with `completed` or `rejected`. A row seeded for a test must satisfy them. A `rejection` is one of the three named reasons or a 4xx status.
 - **Deleting a user who has a job raises `23001`,** PostgreSQL's code for a RESTRICT foreign key, not `23503`.
+- **The reservation runs at read committed, named explicitly.** Each statement after the locks must see the row the previous holder committed; under repeatable read the count would miss it.
+- **The video job service (`shared/src/videos/video-jobs.ts`) validates no input** and resolves no model: its caller does. It takes the user's inputs (for the fingerprint) and the resolved model and settings separately.
+- **`lookup` is behind the provider gate too,** so under `openrouter` not even an existing job is returned. A later tool that reads a job's status needs a read of its own.
+- **An identical retry is answered before the key and the limits are checked,** so it returns the job even when the user is at capacity or has cleared the key.
+- **The fingerprint leaves an absent input out** and uses the tool's field names in sorted order. Milestone 3 adds `images` only when the list is not empty, so a text request's fingerprint stays the same.
+- **The upload reservation takes its advisory lock before the users row; the job reservation takes the row first.** They use different advisory keys, so no cycle forms. A Task that makes one transaction take both keys must fix one order.
+- **At capacity is `not_ready` with status 429; no key is `invalid_request` with 400; the gate is `not_ready` with 503.** No new error code.
+- **Concurrency tests use the barrier in `shared/tests/support/video-jobs.ts`** (`createLockBarrier`): it opens once the calls that reached the hook plus the sessions waiting on a lock number N, and fails with a message if it does not open in 10 seconds. They need a handle with more connections than `createTestDatabase` gives (4).
 
 ## Left out on purpose
 
