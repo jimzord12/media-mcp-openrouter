@@ -29,6 +29,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **Ports and adapters:** the harness defines what it accepts (its *ports*). The factory plugs in through an *adapter* of its own. The harness never reads the factory's internals.
 - **The knowledge-base port is the *Design Book*:** the documents that say what the project is, how it is designed and how it works, not how to build it. A later *Build Book* would say how to build it. An admission standard: the Design Book's first page names itself an *architecture description*, the ISO/IEC/IEEE 42010 term, so an agent reading it knows at once what kind of document it is.
 - **Exams have their own question schema, in JSON** ([proposal](question-schema.md)). The [admission standards](admission-standards.md) are proposed too. The human quizzes (`quiz.toml`) belong to the book's authors and are not reused as they are. They may seed exam questions, after rewriting.
+- **Its own private repository (Agreed, 12 Dec 2026),** created when Round 1 is built. The held-out set lives there, out of every book agent's reach. Until then, the design stays in this folder. The ports stay as they are (Design Book, protocol, playbook): they are already generic enough for any project. No more abstraction.
 - **We write the questions.** The department owns the exam suites, as an examining board does, not the textbook's author. The source owner may suggest questions, but the department decides. This also keeps the held-out set honest.
 
 ## 2. The rounds (Proposed)
@@ -68,7 +69,14 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 - Risk (consolidation session): once a source can fail admission or an exam, someone must own acting on the fail: the author session, or the owner. Otherwise the report goes unread.
 
-## 6. The interface (Proposed: a CLI)
+## 6. The interface (Proposed: a CLI, and a plugin for the factory)
+
+- **The harness's own CLI** works without the factory, e.g. `exams run --design-book <path>@<commit> --suite <suite>`. It returns a report as JSON, and the traces.
+- **The factory plugs it in as a plugin** (the host calls it through a port the host defines):
+  - Installed on the factory host with one command (e.g. `jzf plugin add agent-exams@<version>`). The plugin brings its own environment check, and its manifest declares the Steps it offers and the port version it speaks.
+  - **It offers a machine Step** (e.g. "Design Book Exam") that a Playbook can place in its flow. HQ runs it on the trusted side, so the answer key never enters an agent's container.
+  - **Optional:** a Playbook without that Step runs the same as today. Adding or removing the plugin changes the flow graph by one node.
+  - The future visual editor of the factory would edit the same Playbook graph.
 
 ## 7. Recommended tools (Runner Agreed 12 Dec 2026: Inspect AI)
 
@@ -136,8 +144,6 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 - What the admission standards require of each subject.
 - The merge rule for the judge panel: majority vote, or mean score.
-- **Where the held-out set lives.** This repository is public, so any agent that edits the book could read a held-out set kept here.
-- Where the harness lives in the repository (this repository isn't a workspace monorepo today).
 
 ## Later ideas (not now)
 
