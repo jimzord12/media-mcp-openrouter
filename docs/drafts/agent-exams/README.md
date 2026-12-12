@@ -65,7 +65,15 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **Traps score separately:** a confident wrong answer to an unanswerable question counts as "invented a fact", which is worse than a plain miss.
 - **A bounded context:** the department has a published language (question set, run, verdict, admission standard). Others talk to it only in that language, which keeps it loosely coupled.
 
-## 5. The feedback loop into the sources (Open)
+## 5. The feedback loop into the sources (Proposed, 12 Dec 2026)
+
+- **The report reads by section.** Each failing question gets the diagnosis verdict (source fault, model line, ambiguous, tests nothing), rolled up to the book's sections.
+- **Two kinds of fault, two owners:**
+  - A **source fault** goes back to the book's author role, through the Playbook's "send back" result.
+  - A **question fault** goes back to the Examiner. Signs of one: the judges disagree, the runs are inconsistent with no pattern, or the no-book baseline passes.
+- **What the author sees:** for public questions, the question and the wrong answers. For held-out questions, only the section and the kind of failure (e.g. "1.8: invented a fact"), so the book isn't fixed to the test.
+- **Pass criteria are configured,** not hard-coded. Example: no section with a source fault, and no invented fact on an unanswerable trap.
+- **Rounds are limited** (e.g. 3), as the factory's other loops are. Then the owner decides at Verdict Review: accept, accept with known issues, or keep working.
 
 - Risk (consolidation session): once a source can fail admission or an exam, someone must own acting on the fail: the author session, or the owner. Otherwise the report goes unread.
 
@@ -74,7 +82,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **The harness's own CLI** works without the factory, e.g. `exams run --design-book <path>@<commit> --suite <suite>`. It returns a report as JSON, and the traces.
 - **The factory plugs it in as a plugin** (the host calls it through a port the host defines):
   - Installed on the factory host with one command (e.g. `jzf plugin add agent-exams@<version>`). The plugin brings its own environment check, and its manifest declares the Steps it offers and the port version it speaks.
-  - **It offers a Stage, "Book Exam" (Proposed, 12 Dec 2026),** not a single Step. A machine Step is plain code with no AI, by the book's definition, and an exam runs agents. A Stage is "a part of a Phase that catches one kind of problem", and this one catches a book that agents misread. In version 1 its Steps are fixed:
+  - **It offers a Stage, "Book Exam" (Agreed, 12 Dec 2026),** not a single Step. A machine Step is plain code with no AI, by the book's definition, and an exam runs agents. A Stage is "a part of a Phase that catches one kind of problem", and this one catches a book that agents misread. In version 1 its Steps are fixed:
     1. **Exam Writing** (the Examiner): writes or updates the suite from the book and its open questions.
     2. **Exam Sitting** (the harness): runs the matrix, and the judge panel grades.
     3. **Verdict Review** (an owner Step): the owner reads the report, settles judge disagreements, and accepts or sends the book back.
