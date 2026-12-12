@@ -1,9 +1,10 @@
 ---
 id: TASK-66.2
 title: A text request is reserved atomically against the limits
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:44Z'
+updated_date: '2026-12-12T01:10:51Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -28,3 +29,9 @@ Way Signals: 1 yes: the service interface every later Task builds on, and two ne
 - [ ] #4 V16 (spec 5): a user sees only their own jobs. Proof: integration with two users and one request ID: each gets a job of their own, and neither is returned the other's
 - [ ] #5 The text case of V4 and the provider gate (the Milestone Map, row 2): 5 concurrent calls with one request ID and one input give one row; another prompt under that ID is refused as a conflict; a request while the provider is openrouter is refused before any reservation, with no row. Proof: integration, in the same files
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 56869a3 on task-66-fake-text-video-jobs, 2026-12-12T01:10:50Z.
+<!-- SECTION:NOTES:END -->
