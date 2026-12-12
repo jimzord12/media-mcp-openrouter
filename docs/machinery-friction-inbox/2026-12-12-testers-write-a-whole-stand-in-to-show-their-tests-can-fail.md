@@ -1,7 +1,9 @@
 # Testers write the whole Task as a stand-in to show their tests fail for the right reason
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026): which of the two the factory wants sets the cost of every Task's Build, so it is the owner's to weigh; until then a Tester may keep building one, as it found a wrong fact in an approved contract; the report's question on the Editing rule goes with TASK-72's order; Machinery Improvement Order TASK-90
 - **Written by:** Team lead, Milestone 2 of v1-video-submissions (TASK-66), 12 December 2026, from the Testers' reports of TASK-66.3, 66.4, 66.5 and 66.6
+- **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Major, Complexity Medium, Risk Medium. Skips: 0
+- **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 4 of 5; the Manager recommends Schedule
 - **Related:** `2026-12-11-blind-tests-against-a-stand-in-need-a-copy-of-the-package.md` (Watching). That report was about how to make the copy. The procedure it led to ("Tests against a stand-in" in the conventions) was used by every Tester of this Milestone and worked: no worktree was touched. This report is about what the stand-in costs and why the Testers still need it.
 
 ## What happened

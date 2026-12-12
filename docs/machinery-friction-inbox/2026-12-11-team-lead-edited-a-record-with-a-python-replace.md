@@ -8,6 +8,7 @@
 - **Seen again:** 2026-12-10, Implementer of TASK-25.2 (Milestone 3 of batch v1-shared-service, TASK-25), Code Writing, in `2026-12-10-implementer-edited-source-with-a-python-script.md`, closed as a duplicate of this one (Pit Stop after Milestone 1 of v1-video-submissions): it changed four files in `shared/src/` with one Python script of exact-match string replacements instead of the Edit tool, and reported it itself. The diff was correct. That report suggested the same guard: a hook refusing a shell command that writes source files.
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Medium, Risk High. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 5 of 16; the Manager recommends Schedule
+- **Seen again:** 12 December 2026, in Milestone 2 of v1-video-submissions (TASK-66): the Tester of TASK-66.6 changed its stand-in's wiring, in a throwaway copy, with a short Python replace script, and the rule does not say whether a throwaway copy is covered (2026-12-12-testers-write-a-whole-stand-in-to-show-their-tests-can-fail.md).
 
 ## What happened
 

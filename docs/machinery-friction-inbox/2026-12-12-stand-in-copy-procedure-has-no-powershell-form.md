@@ -1,7 +1,9 @@
 # The procedure for a stand-in copy gives the link in Bash only
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026): its proof needs a session on the owner's Windows machine, as TASK-70's does, so it is done with TASK-70's order; Machinery Improvement Order TASK-91
 - **Written by:** Team lead, Repair of Pit Stop 4 of batch v1-video-submissions (TASK-85), 2026-12-12, from finding R1-5 of Form Check pass 1
+- **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 5 of 5; the Manager recommends Schedule
 
 ## What happened
 

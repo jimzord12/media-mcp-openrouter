@@ -1,7 +1,9 @@
 # The mutation runner runs both test projects for every mutation, and its header does not say it stops at the first that fails
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026): done with the mutation runner's order, TASK-71; Machinery Improvement Order TASK-89
 - **Written by:** Team lead, Milestone 2 of v1-video-submissions (TASK-66), 12 December 2026, from the reports of the Edge-case Tester (Edge-case Search) and the Reviewer (Round 1)
+- **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Major, Complexity Medium, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 3 of 5; the Manager recommends Fix Now
 - **Related:** `2026-12-03-mutation-runner-follow-ups.md`, which gathers every gap of the mutation runner so that one order fixes them together. These are two more.
 
 ## What happened
