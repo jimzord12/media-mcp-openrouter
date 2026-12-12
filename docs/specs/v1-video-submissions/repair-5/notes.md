@@ -25,3 +25,14 @@ Each Repair Milestone's evidence file names its proof, as [plan.md](plan.md) pla
 - **Rejected:** a rule for choosing between Proven by Observation and a probe. TASK-88's order names both and no criterion.
 - **Trap: a fact the Team lead cannot run.** The Manager added its rule in Examine: it is checked against the system's documentation, cited in the clause, and recorded in the Milestone Notes as not run. Only the Team lead carries it from there to the Proof Walk's brief or to whoever makes the real call.
 - **How the work is proven:** TASK-88 by its Behaviour Check, in [rulings-milestone-1.md](rulings-milestone-1.md); TASK-87 by Observation, after its probe was ruled right.
+
+## Repair Milestone 2 (TASK-93)
+
+- **Rejected: a test project of its own for the runner's tests.** They go in the unit project, under `shared/tests/unit/`, like every other test of `shared/`. A third project would keep them out of each mutation's unit run, but the runner would then need a way to run that project when it is itself mutated.
+- **Rejected: building the Worker in root mode.** The friction was root scripts, four times. A root test that reads `dist/` is left out, and the header says so.
+- **Trap: the runner's tests must not run the runner on this repository.** The runner copies `shared/` and runs its unit project, which holds the runner's own tests: a test that started the real runner would start itself again. The runner works on the repository its own file stands in, so a test copies `scripts/mutate.mjs` into a small fixture repository in a temp folder, with a fixture `vitest.config.ts`, two or three tiny tests and a link to the real `node_modules`.
+- **Trap: each test of the runner starts Vitest several times,** once for the baseline and once for each mutation and project. A test keeps to one or two mutations, and its timeout is set above Vitest's default.
+- **Trap: `spawnSync` blocks the signal handlers.** While the runner waits in `spawnSync`, Node runs no handler, so a stopped run needs the test run started without blocking.
+- **Trap: a stopped integration run leaves what its tests created:** a scratch database and roles on the test server (`shared/tests/support/database-roles.ts`, `shared/tests/integration/helpers.ts`). The runner cannot know their names; the header says so.
+- **Left out on purpose:** telling an unrelated suite failure from a kill, and a recipe for lint on a copy, as [plan.md](plan.md) says.
+- **How the work is proven:** each Task's tests in `shared/tests/unit/`, and the Proof Walk, which runs the real runner on this repository: one project only, named test files, a root script, and a run stopped by a signal.
