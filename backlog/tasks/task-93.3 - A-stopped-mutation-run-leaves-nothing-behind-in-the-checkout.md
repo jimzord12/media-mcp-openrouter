@@ -1,10 +1,10 @@
 ---
 id: TASK-93.3
 title: A stopped mutation run leaves nothing behind in the checkout
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T07:27:12Z'
-updated_date: '2026-12-12T08:09:58Z'
+updated_date: '2026-12-12T08:19:55Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-93
@@ -19,10 +19,10 @@ Order TASK-71, the signal gap. File: shared/scripts/mutate.mjs; tests in a new f
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On SIGINT or SIGTERM, during the baseline or a mutation, in either mode, the runner stops the test run it started, removes its scratch copy by the same safe steps as at a normal end, and exits with code 130 after SIGINT and 143 after SIGTERM. Proof: the Task's tests
-- [ ] #2 A stopped run prints one line that says it was stopped and how many mutations it had finished, and prints no summary that could be read as a full result. Proof: the Task's tests
-- [ ] #3 The checkout is unchanged by a stopped run: no file of it differs, and its node_modules is still there. Proof: the Task's tests
-- [ ] #4 The header says that a stopped integration run can leave a scratch database and roles on the test server, which the runner does not remove. Proof: the header's lines
+- [x] #1 On SIGINT or SIGTERM, during the baseline or a mutation, in either mode, the runner stops the test run it started, removes its scratch copy by the same safe steps as at a normal end, and exits with code 130 after SIGINT and 143 after SIGTERM. Proof: the Task's tests
+- [x] #2 A stopped run prints one line that says it was stopped and how many mutations it had finished, and prints no summary that could be read as a full result. Proof: the Task's tests
+- [x] #3 The checkout is unchanged by a stopped run: no file of it differs, and its node_modules is still there. Proof: the Task's tests
+- [x] #4 The header says that a stopped integration run can leave a scratch database and roles on the test server, which the runner does not remove. Proof: the header's lines
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -297,4 +297,6 @@ The tests pin, with no cross product (three stop tests, each a few seconds):
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit c5fb6b7 on task-93-mutation-runner, 2026-12-12T08:00Z. Task Way: Contract First.
+
+Contract: approved after the Team lead ran the signal facts from inside a Vitest worker; the Windows facts and a signal after the last test process are recorded in the Milestone Notes as not run. Referee Round 1: green (joined at 0b8b543 on task-93.3-referee; the stop tests passed in 4 runs of 4). Task commit: 5dd9125. Proof: pnpm exec vitest run --project unit tests/unit/mutate-stop.spec.ts tests/unit/mutate-root.spec.ts tests/unit/mutate-narrowing.spec.ts, 42 passed, run by the Team lead on the Milestone's branch; header read against C8. Not pinned by a test, as the contract says: a stop during the copy or the listing, a second signal, the 10-second SIGKILL, Ctrl+C to the process group (the Proof Walk runs one).
 <!-- SECTION:NOTES:END -->
