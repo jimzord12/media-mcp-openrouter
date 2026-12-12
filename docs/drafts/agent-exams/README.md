@@ -16,6 +16,19 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **The four subjects stay separate.** There's no abstract "knowledge" entity over them. A protocol stays a protocol, and a playbook stays a playbook.
 - **Modular and reproducible:** a run is defined by versioned parts. Change one part (e.g. the protocol version) and rerun. The failures show what must follow (e.g. the playbooks). Questions can be added or removed without touching anything else.
 
+### Constraints (Agreed, 12 Dec 2026)
+
+- **Subscriptions only.** Models are reached through subscription logins, never through pay-per-token API keys.
+- **Examine the agent in its own harness** (Claude Code, Codex, later others). Their system prompts and tools change behaviour, so a raw API call would test the wrong thing. This holds for the judges too.
+- **Good enough, not enterprise.** Reuse an off-the-shelf runner where it fits. Where nothing fits, write a thin piece of our own.
+
+### Shape (Agreed, 12 Dec 2026)
+
+- **Names:** *Agent Exams* is the department, and the *exam harness* is its machinery. It is modular and pluggable.
+- **A ubiquitous language** (the DDD term for words that mean one thing everywhere), kept in [`glossary.md`](glossary.md). The glossary moves to the harness's root when the harness gets a home in the repository.
+- **Ports and adapters:** the harness defines what it accepts (its *ports*). The factory plugs in through an *adapter* of its own. The harness never reads the factory's internals.
+- **We write the questions.** The department owns the exam suites, as an examining board does, not the textbook's author. The source owner may suggest questions, but the department decides. This also keeps the held-out set honest.
+
 ## 2. The rounds (Proposed)
 
 | Round | Subject | Examinee gets |
@@ -27,12 +40,15 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 ## 3. Question types (Proposed)
 
-- Multiple choice, and short answers graded by a judge against a rubric.
+- Multiple choice, and short answers graded by a judge panel against a rubric (a written marking scheme).
 - **Traps:**
   - **False premise:** the question assumes something the book contradicts.
   - **Unanswerable:** the right answer is "the source doesn't say" (e.g. gap G19). This kind tests the most common failure: inventing facts.
 
 ## 4. Grading and the matrix (Proposed)
+
+- **A judge panel (Agreed):** by default 3 judges, each a different model, and each run through its own subscription CLI. The panel is configured as a list, so adding a judge means adding one entry. Their verdicts are merged into one final grade. When the judges disagree, the answer goes to a human, and the disagreement is a signal too. The established name is "a panel of LLM judges", or "juries".
+- **Repeats are configured too**, not hard-coded (3 by default).
 
 - The matrix is models × effort levels, **3 runs per cell**, plus the no-book baseline.
 - A **held-out question set**, hidden from whoever edits the source, so the source isn't tuned to the test.
@@ -91,4 +107,10 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 ## 9. Open questions
 
 - What the admission standards require of each subject.
-- What to call the whole thing (see the conversation: "harness" is proposed).
+- The name of the knowledge-base contract (the port for "what the project is and how it works").
+- The merge rule for the judge panel: majority vote, or mean score.
+- Where the harness lives in the repository (this repository isn't a workspace monorepo today).
+
+## Later ideas (not now)
+
+- **Meta-judges:** a judge that grades the judges. A new research area; kept only as an idea.
