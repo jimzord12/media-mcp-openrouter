@@ -31,7 +31,7 @@ In every Stage, the Team lead writes a Friction Report for each friction it met 
 
 In [Repair](../phases/delivery.md#repair), the last Stage of a Pit Stop, one Team lead takes every Machinery Improvement Order that is due, and owns each Repair Milestone it cuts from them. What this file says of a Milestone holds for a Repair Milestone, with what Repair changes:
 
-- **It plans alone.** It groups the orders into Repair Milestones, and decides for each order how it will be proven: by a scenario it writes, or by observation.
+- **It plans alone.** It groups the orders into Repair Milestones, and decides for each order, from where its failure happened, how it will be proven: by a scenario it writes, by one with a probe first, or by observation, as [Repair Planning](../phases/delivery.md#repair-planning) says.
 - **It runs the two checks.** It briefs a fresh Reviewer for each pass of the Form Check, and starts the runs and the judges of the Behaviour Check.
 - **It lives for the whole Repair,** not for one Repair Milestone, unless it is succeeded, or let go at [a Manager's succession](manager.md#when-its-context-runs-low).
 
