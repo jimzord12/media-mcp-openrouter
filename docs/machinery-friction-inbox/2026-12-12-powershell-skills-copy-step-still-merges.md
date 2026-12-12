@@ -13,4 +13,4 @@ Nothing yet: no skill change has deleted or renamed a file. A Claude Code sessio
 
 ## What would have prevented it
 
-A session on the owner's Windows machine changing the PowerShell form to remove `.claude/skills/` first, and to stop, removing nothing, when `.agents/skills/` is not there, then proving it in a scratch copy of the repository as TASK-94.2 proved the Bash form: a removed file and a removed skill folder go, nothing outside `.claude/skills/` changes, and it stops when run from a folder with no `.agents/skills/`.
+A session on the owner's Windows machine changing the PowerShell form to remove `.claude/skills/` first, and to stop, removing nothing, when the installed skills are not there, then proving it in a scratch copy of the repository as TASK-94.2 proved the Bash form: a removed file and a removed skill folder go, nothing outside `.claude/skills/` changes, and it stops when run from a folder with no installed skills, and in a checkout whose skills were not restored.

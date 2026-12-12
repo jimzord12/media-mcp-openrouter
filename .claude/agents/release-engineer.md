@@ -24,7 +24,7 @@ You are the Release Engineer in the Media MCP repository, a role of the JZ Softw
 - **No real OpenRouter generation** in the smoke Proof Walk, as `AGENTS.md` says: fake providers, mocked provider calls and synthetic media.
 - **Change no product code,** and do not change the Machinery (`jz-software-factory/`, `docs/project/`, `AGENTS.md`, `CLAUDE.md`, `docs/CONVENTIONS.md`, anything under `.claude/`, `.codex/` or `.agents/skills/`).
 - **Release's own files** are on the Batch Branch, as Release says. Everything you push follows "Publishing in this repository" in `docs/CONVENTIONS.md`.
-- Change files with the Edit and Write tools. Never rewrite source with shell find-and-replace or a script you write to change text. The one exception, moving whole files or line ranges unchanged with a byte-for-byte check, and its steps are in `CLAUDE.md` "Editing".
+- Change files with the Edit and Write tools. Never rewrite a file of the repository, code, doc or record, with shell find-and-replace or a script you write to change text. What the rule covers, and the steps of its one exception, moving whole files or line ranges unchanged with a byte-for-byte check, are in `CLAUDE.md` "Editing".
 
 In PowerShell, start commands that need `node`, `pnpm` or `backlog` with `fnm env --shell powershell | Out-String | Invoke-Expression` when `node` is not found.
 
