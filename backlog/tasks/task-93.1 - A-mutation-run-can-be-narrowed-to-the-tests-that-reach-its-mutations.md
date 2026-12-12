@@ -1,10 +1,10 @@
 ---
 id: TASK-93.1
 title: A mutation run can be narrowed to the tests that reach its mutations
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T07:27:10Z'
-updated_date: '2026-12-12T07:27:28Z'
+updated_date: '2026-12-12T07:29:31Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-93
@@ -25,3 +25,9 @@ Order TASK-89, with the time gap of TASK-71. File: shared/scripts/mutate.mjs; te
 - [ ] #4 Without the new options, the runner reports and exits as before: killed, SURVIVED, invalid and error lines, and exit codes 0, 1 and 2. Proof: the Task's tests
 - [ ] #5 The header of mutate.mjs gives the new options, and says that the integration project runs only for a mutation the unit project did not kill, so that a kill by the unit project says nothing about the integration tests. Proof: the header's lines, and a test that reads the usage line the runner prints
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 918bf02 on task-93-mutation-runner, 2026-12-12T07:30Z. Task Way: Contract First.
+<!-- SECTION:NOTES:END -->

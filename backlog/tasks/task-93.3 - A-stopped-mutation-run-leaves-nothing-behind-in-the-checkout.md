@@ -19,7 +19,7 @@ Order TASK-71, the signal gap. File: shared/scripts/mutate.mjs; tests in a new f
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On SIGINT or SIGTERM, during the baseline or a mutation, in either mode, the runner stops the test run it started, removes its scratch copy by the same safe steps as at a normal end, and exits with a non-zero code that is not 0, 1 or 2. Proof: the Task's tests
+- [ ] #1 On SIGINT or SIGTERM, during the baseline or a mutation, in either mode, the runner stops the test run it started, removes its scratch copy by the same safe steps as at a normal end, and exits with code 130 after SIGINT and 143 after SIGTERM. Proof: the Task's tests
 - [ ] #2 A stopped run prints one line that says it was stopped and how many mutations it had finished, and prints no summary that could be read as a full result. Proof: the Task's tests
 - [ ] #3 The checkout is unchanged by a stopped run: no file of it differs, and its node_modules is still there. Proof: the Task's tests
 - [ ] #4 The header says that a stopped integration run can leave a scratch database and roles on the test server, which the runner does not remove. Proof: the header's lines
