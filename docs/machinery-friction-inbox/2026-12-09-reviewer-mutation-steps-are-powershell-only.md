@@ -1,6 +1,6 @@
 # The Reviewer's mutation steps are written for PowerShell only
 
-- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): done with the mutation runner's order, TASK-71; Machinery Improvement Order TASK-74
+- **State:** Watching: Machinery Improvement Order TASK-74 is done, in Repair Milestone 3 of Pit Stop 5 (TASK-94, pull request #121), Proven by Observation: the Reviewer's profile gives each mutation step in Bash beside PowerShell, and the Team lead ran each Bash command once on a leftover copy made in a scratch copy; the next Pit Stop's Inbox Reading settles it. Before that: Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): done with the mutation runner's order, TASK-71; Machinery Improvement Order TASK-74
 - **Written by:** Team lead, Repair of the first Pit Stop of batch v1-shared-service (TASK-43), 2026-12-09, from an Implementer's report
 - **Ratings (Pit Stop after Milestone 2):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Left to wait (Pit Stop after Milestone 2):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip
