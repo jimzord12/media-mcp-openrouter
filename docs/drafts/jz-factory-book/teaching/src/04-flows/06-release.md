@@ -12,7 +12,7 @@ And the owner may see something wrong that no test saw.
 
 Finish Line's first batch, `skeleton`, the walking skeleton (sign in with GitHub, list the user's repositories, deployed). Every Milestone is merged into `batch/skeleton`.
 
-![The Release](diagrams/f4-release.svg)
+![The Release](../diagrams/f4-release.d2)
 
 ### Who runs it
 
@@ -58,7 +58,7 @@ The owner tries the live app and finds a bug. There must be one simple way back 
 
 The Manager of the latest released batch. It stays after its Next Batch Step only while a fix is open; after that, the next batch's Manager takes fix requests.
 
-![An owner fix request](diagrams/f4-fix.svg)
+![An owner fix request](../diagrams/f4-fix.d2)
 
 ### Step by step
 

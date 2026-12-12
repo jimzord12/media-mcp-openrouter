@@ -12,7 +12,7 @@ So let's follow one real job through every area, to see the components work toge
 
 The Implementer of Finish Line's Task 3 (in Milestone M2) has written the code. It finishes its Step, Code Writing.
 
-![One finished Step, followed through the map](diagrams/onejob.svg)
+![One finished Step, followed through the map](../diagrams/onejob.d2)
 
 ### Step by step
 

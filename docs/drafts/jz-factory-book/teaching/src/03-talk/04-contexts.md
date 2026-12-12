@@ -18,7 +18,7 @@ A **bounded context** is an area inside which each word has exactly one meaning,
 
 At its border, words are translated, and what crosses is named exactly: a request, an event, a file, a branch.
 
-![The factory's contexts and their borders](diagrams/c3-contexts.svg)
+![The factory's contexts and their borders](../diagrams/c3-contexts.d2)
 
 ### How to read the diagram
 

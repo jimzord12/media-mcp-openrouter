@@ -34,7 +34,7 @@ It trades ***more tokens for less attention***: extra reviews, independent tests
 
 ## 1.2.2 What the owner does
 
-![The owner's touch points, from idea to a live app](diagrams/c-journey.svg)
+![The owner's touch points, from idea to a live app](../diagrams/c-journey.d2)
 
 The owner makes product decisions only: what the product does, and for whom.
 

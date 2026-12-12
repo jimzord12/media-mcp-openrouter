@@ -1,7 +1,7 @@
 // Copies the Markdown source (../src) into Starlight's content folder, converting what is
 // tool-specific: the H1 becomes the title; GitHub alerts become Starlight asides;
 // {{#quiz quiz.toml}} becomes a quiz placeholder (the TOML becomes public/quiz/<chapter>.json);
-// ![alt](diagrams/x.svg) becomes a light and a dark picture; links to .md become .html.
+// ![alt](../diagrams/x.d2) (the diagram's source, so the link resolves in the repository) becomes a light and a dark picture; links to .md become .html.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'smol-toml';
@@ -33,7 +33,7 @@ function convert(md, rel) {
     if (inAlert) { out.push(inAlert === 'example' ? '\n</div>' : ':::'); inAlert = false; }
     const q = line.match(/^\{\{#quiz (.+)\}\}$/);
     if (q) { out.push(`<div class="jz-quiz" data-src="${up}quiz/${chapter}.json"></div>`); continue; }
-    const d = line.match(/^!\[([^\]]*)\]\(diagrams\/([\w-]+)\.svg\)$/);
+    const d = line.match(/^!\[([^\]]*)\]\(\.\.\/diagrams\/([\w-]+)\.d2\)$/);
     if (d) {
       const base = `${up}diagrams/${d[2]}`;
       out.push(`<figure class="jz-diagram" role="button" tabindex="0" aria-label="${esc(d[1])}: tap to enlarge">` +

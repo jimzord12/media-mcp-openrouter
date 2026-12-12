@@ -8,7 +8,7 @@ Some jobs the Pi should not do by itself: keep secrets safe, host the live produ
 
 For those, the factory uses services on the internet. Only HQ talks to them.
 
-![The cloud services](diagrams/cloud.svg)
+![The cloud services](../diagrams/cloud.d2)
 
 ### The five services
 

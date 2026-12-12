@@ -12,7 +12,7 @@ Someone must start it, someone must check each Stage, and the result must reach 
 
 Finish Line's M2, "list the user's repositories", three Tasks. M1 is already merged.
 
-![A Milestone, start to merge](diagrams/f4-milestone.svg)
+![A Milestone, start to merge](../diagrams/f4-milestone.d2)
 
 ### Step by step
 

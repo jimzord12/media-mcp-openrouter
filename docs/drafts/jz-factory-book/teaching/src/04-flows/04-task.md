@@ -21,7 +21,7 @@ And an interface mistake found late costs a rebuild.
 
 Finish Line, M2, Task 3: "list the user's repositories, newest first".
 
-![One Task through Contract First](diagrams/f4-task.svg)
+![One Task through Contract First](../diagrams/f4-task.d2)
 
 ### Step by step
 

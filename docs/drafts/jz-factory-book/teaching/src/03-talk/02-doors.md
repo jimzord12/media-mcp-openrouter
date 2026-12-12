@@ -8,7 +8,7 @@ HQ holds the keys: Docker, the GitHub tokens through the Git keeper, the factory
 
 So *how* each caller reaches it decides what each caller can do.
 
-![The three doors into Factory HQ](diagrams/c3-doors.svg)
+![The three doors into Factory HQ](../diagrams/c3-doors.d2)
 
 ### How to read the diagram
 

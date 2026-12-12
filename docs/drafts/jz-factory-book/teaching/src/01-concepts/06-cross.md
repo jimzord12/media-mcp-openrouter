@@ -10,7 +10,7 @@ What actually happens is one Step of the recipe, done once, on one piece of the 
 
 That is a **Step instance**: the one thing in the factory that runs.
 
-![A Step instance: one Step, on one work item](diagrams/c-cross.svg)
+![A Step instance: one Step, on one work item](../diagrams/c-cross.d2)
 
 ### What it is
 

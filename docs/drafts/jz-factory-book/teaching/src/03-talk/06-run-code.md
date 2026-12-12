@@ -10,7 +10,7 @@ And code must reach the containers, but the repositories are private.
 
 ### Code going out: a bundle, not a mount (D47)
 
-![A finished Step's commit, from the container to GitHub](diagrams/c3-push.svg)
+![A finished Step's commit, from the container to GitHub](../diagrams/c3-push.d2)
 
 **How to read the diagram:** time runs from top to bottom; each numbered arrow is one step of the list below. An arrow that loops back to its own column is work done alone.
 

@@ -6,7 +6,7 @@
 
 A request must survive HQ restarting halfway, a retry, and a container that is actively hostile.
 
-![One request through the mailbox](diagrams/c3-request.svg)
+![One request through the mailbox](../diagrams/c3-request.d2)
 
 ### How to read the diagram
 

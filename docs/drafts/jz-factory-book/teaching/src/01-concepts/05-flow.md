@@ -19,7 +19,7 @@ The flow tree is too big to draw whole: 4 Phases, 14 Stages, dozens of Steps. So
 
 Every other Phase and Stage has the same shape inside. They are listed in 1.5.2, and chapter 4 follows several of them as stories.
 
-![The flow tree, zoomed in on Delivery and Build](diagrams/c-flow.svg)
+![The flow tree, zoomed in on Delivery and Build](../diagrams/c-flow.d2)
 
 | Level | One sentence | Example |
 |---|---|---|

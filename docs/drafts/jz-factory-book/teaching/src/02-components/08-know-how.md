@@ -8,7 +8,7 @@ An agent starts each Step knowing nothing about the factory: not its role, not t
 
 So the factory keeps that know-how in **files**, and HQ hands each agent the part it needs: for each Step, a **context pack** (everything one agent needs for one Step).
 
-![How know-how becomes a context pack](diagrams/knowhow.svg)
+![How know-how becomes a context pack](../diagrams/knowhow.d2)
 
 ### The five components
 

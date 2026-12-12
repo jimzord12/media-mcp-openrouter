@@ -12,7 +12,7 @@ One bad npm package, or one agent steered by text it read, could do anything its
 
 So the design asks of every part: *if this part were hostile, what could it reach?*
 
-![The three trust levels](diagrams/trust.svg)
+![The three trust levels](../diagrams/trust.d2)
 
 ### The three levels
 

@@ -8,7 +8,7 @@ Twenty parts are too many to learn one by one.
 
 So start with the picture. Everything in this chapter is one card in it.
 
-![The whole map of the factory](diagrams/map.svg)
+![The whole map of the factory](../diagrams/map.d2)
 
 ### How to read the diagram
 

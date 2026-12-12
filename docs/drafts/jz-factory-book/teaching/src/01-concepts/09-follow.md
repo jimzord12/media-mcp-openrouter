@@ -14,7 +14,7 @@ Discovery and Planning have run on the **Project** `finish-line`. Planning cut t
 
 M1 is merged. The Manager asks HQ to start M2.
 
-![M2, from start to merge](diagrams/c-follow.svg)
+![M2, from start to merge](../diagrams/c-follow.d2)
 
 ### Step by step
 

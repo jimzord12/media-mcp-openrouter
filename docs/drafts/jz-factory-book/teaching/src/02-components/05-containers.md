@@ -10,7 +10,7 @@ That code must not reach the Pi, the home network, the secrets, or the other age
 
 So every AI agent runs inside a Docker **container**: a sealed box with its own files, its own processes and its own network rules.
 
-![The two kinds of container](diagrams/containers.svg)
+![The two kinds of container](../diagrams/containers.d2)
 
 ## 2.5.1 The worker image
 

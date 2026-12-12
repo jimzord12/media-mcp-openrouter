@@ -12,7 +12,7 @@ It must survive a crash, and the owner leaving halfway.
 
 Finish Line's first sitting. The topics include GitHub sign-in, which repositories the app may read, the finish-line checklist, and "only one active project".
 
-![The interview, up to Brief Approval](diagrams/f4-interview.svg)
+![The interview, up to Brief Approval](../diagrams/f4-interview.d2)
 
 ### Step by step
 

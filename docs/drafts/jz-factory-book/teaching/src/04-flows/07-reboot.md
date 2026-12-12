@@ -12,7 +12,7 @@ Who puts everything back, and what is lost?
 
 Finish Line, M2, Task 3. Code Writing was half done; Tasks 1 and 2 are finished and pushed.
 
-![A Pi reboot mid-Milestone](diagrams/f4-reboot.svg)
+![A Pi reboot mid-Milestone](../diagrams/f4-reboot.d2)
 
 ### Step by step
 

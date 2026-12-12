@@ -10,7 +10,7 @@ The interview's first Round ends with a push to GitHub. So the whole Git path mu
 
 The owner SSHes into the Pi and runs `jzf init finish-line`.
 
-![jzf init, in order](diagrams/f4-init.svg)
+![jzf init, in order](../diagrams/f4-init.d2)
 
 ### Step by step
 

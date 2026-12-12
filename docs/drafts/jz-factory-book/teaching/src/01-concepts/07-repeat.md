@@ -16,7 +16,7 @@ The factory has a separate word for each kind of repeat, and a limit on each.
 
 Two columns, one per kind of failure. The left one is the machine failing; the right one is the work failing, and it climbs further.
 
-![Attempt, Round, loop and ladder](diagrams/c-repeat.svg)
+![Attempt, Round, loop and ladder](../diagrams/c-repeat.d2)
 
 ### The four words
 

@@ -12,7 +12,7 @@ All agents usually share one subscription, so they hit its usage limit together,
 
 13:10. M2's Implementer is in Code Writing for Task 3 when the account hits its limit. It resets at 15:00.
 
-![A usage limit and the wake](diagrams/f4-limit.svg)
+![A usage limit and the wake](../diagrams/f4-limit.d2)
 
 ### Step by step
 
@@ -52,7 +52,7 @@ The owner wants the rest of the week's allowance for their own work.
 
 Wednesday evening: the owner runs `jzf pause finish-line` (or taps pause in Pulse).
 
-![Pause and resume](diagrams/f4-pause.svg)
+![Pause and resume](../diagrams/f4-pause.d2)
 
 ### Step by step
 

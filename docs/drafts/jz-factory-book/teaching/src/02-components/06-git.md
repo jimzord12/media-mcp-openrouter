@@ -8,7 +8,7 @@ The product's code lives on GitHub, in a **private** repository.
 
 Containers cannot reach GitHub with any credential ([2.3](03-trust.md)). So how does code get in and out?
 
-![How code gets in and out](diagrams/git.svg)
+![How code gets in and out](../diagrams/git.d2)
 
 ### How to read the diagram
 

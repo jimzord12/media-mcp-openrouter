@@ -8,7 +8,7 @@ A whole app is too big to build, check and ship in one piece.
 
 So the work is cut into smaller and smaller pieces, each with its own name, its own branch or file, and its own owner.
 
-![The work tree](diagrams/c-work.svg)
+![The work tree](../diagrams/c-work.d2)
 
 Four levels, from big to small. The examples are from **Finish Line**, the small app the book follows ([1.2](02-factory.md)).
 

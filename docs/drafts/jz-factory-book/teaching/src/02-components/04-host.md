@@ -10,7 +10,7 @@ Something trusted must do those things for them, and for the owner.
 
 That something lives on the Pi's **host**: the operating system itself, outside every container. Only trusted, factory-written software runs here.
 
-![The host and its components](diagrams/host.svg)
+![The host and its components](../diagrams/host.d2)
 
 ## 2.4.1 Factory HQ
 
