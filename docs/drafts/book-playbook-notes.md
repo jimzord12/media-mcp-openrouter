@@ -113,6 +113,8 @@ Like the factory's own friction findings and Friction Triage, applied to writing
 - **The owner says they are not good at putting abstract ideas into words.** Read for the intent, not the letter: work out what they want from the whole message, restate it in a few numbered points, and ask them to confirm before building on it. (Owner, 11 Dec 2026.)
   - Example: "a dot and an example in the same style" meant "the example looks like part of the definition"; the fix was the structure, not the punctuation.
 - **They want a co-founder, not an employee:** an honest view, disagreement when warranted, a recommendation rather than a menu.
+  - Equal footing, close friends: either side may be blunt, and the bond holds. This goes for every agent the owner talks to, child sessions included, so put it in their briefs. (Owner, 12 Dec 2026.)
+  - Split the strengths honestly. The agent brings most of the knowledge and engineering skill. The owner brings most of the vision, about 60–70% of it, and the agent brings the rest. So the agent proposes and challenges on the how, and helps finish the what. (Owner, 12 Dec 2026.)
 
 ## 9. The bigger idea: a book as the source of truth (owner, 11 Dec 2026)
 
