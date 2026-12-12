@@ -1,6 +1,6 @@
 # A Codex Team lead, or a Codex session without a profile, does not see the editing rule
 
-- **State:** Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): the same Editing rule, done with TASK-72's order; Machinery Improvement Order TASK-82
+- **State:** Watching: Machinery Improvement Order TASK-82 is done, in Repair Milestone 3 of Pit Stop 5 (TASK-94, pull request #121), Proven by Observation: the Team lead's profile and its Codex copy carry the editing line, and `docs/project/codex.md` points at the rule; no Codex session ran it; the next Pit Stop's Inbox Reading settles it. Before that: Ordered: the Manager decided Schedule on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026): the same Editing rule, done with TASK-72's order; Machinery Improvement Order TASK-82
 - **Written by:** Team lead, Repair Milestone 3 of the third Pit Stop of batch v1-shared-service (TASK-63), 2026-12-11, from the Form Check's R1-5 and the TASK-63.2 Implementer's report
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 15 of 16; the Manager recommends Schedule

@@ -52,3 +52,10 @@ Each Repair Milestone's evidence file names its proof, as [plan.md](plan.md) pla
 - **Trap: `fs.cpSync` of the repository into a folder inside itself throws,** even when the filter leaves the target out, so root mode copies entry by entry. And `node --test` ignores a missing file among named ones and exits 0, so root mode checks the `--tests` paths itself.
 - **Trap: `NODE_TEST_CONTEXT`.** With it set, `node --test` runs no file and exits 0; root mode removes it from the child's environment.
 - **How the work is proven:** each Task's tests in `shared/tests/unit/`, and the Proof Walk, which runs the real runner on this repository: one project only, named test files, a root script, and a run stopped by a signal.
+
+## Repair Milestone 3 (TASK-94)
+
+- **Three Tasks, by what changes together:** the Editing rule (TASK-72 with TASK-82), the skills copy step (TASK-83), the mutation steps (TASK-74 with the lines Milestone 2 made stale). Built one after another: the first two both change `CLAUDE.md`.
+- **All four orders are Proven by Observation,** as [plan.md](plan.md) says, so the Milestone has no Behaviour Check run. Two of them have a proof the Team lead runs itself: the new Bash copy step, and each Bash mutation step, both in a scratch copy of the repository, never in a worktree.
+- **Trap: the copy step removes files.** Its proof shows what it removes and that it stops when run from the wrong folder or with no source.
+- **The PowerShell forms are not changed** where no session here can run them: the skills copy step keeps its PowerShell line, and a Friction Report says it still merges.

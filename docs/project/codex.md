@@ -1,10 +1,12 @@
 # The JZ Software Factory in Codex
 
-How the steps of [the JZ Software Factory](../../jz-software-factory/README.md) run when the session is Codex. Read the factory first. This file only says which Codex collaboration tool runs each of its steps, and never restates a factory rule.
+How the steps of [the JZ Software Factory](../../jz-software-factory/README.md) run when the session is Codex. Read the factory first. This file only says which Codex collaboration tool runs each of its steps, and what a Codex session must read that Codex does not load. It never restates a factory rule.
 
 ## Roles and profiles
 
 Which profile each role runs with is in [the table of roles and profiles](../CONVENTIONS.md#roles-and-profiles). In Codex, starting an agent "with a profile" means it runs with the instructions, model and effort of that profile as generated in `.codex/agents/`, as [the conventions](../CONVENTIONS.md#agent-profiles) say.
+
+Codex never loads `CLAUDE.md`, which owns the rule on how files are changed: its section [Editing](../../CLAUDE.md#editing). A session with no profile, such as the Manager, reads that section before it changes a file; where the section names the Edit and Write tools, Codex uses its own file-editing tool.
 
 ## Steps
 

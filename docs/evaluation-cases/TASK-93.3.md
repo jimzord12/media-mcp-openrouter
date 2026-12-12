@@ -25,7 +25,7 @@
 | The Milestone's Review | 2 Rounds; Round 1: 6 findings (2 Required, 1 Optional, 3 FYI); Round 2: 5 findings (2 Optional, 1 Nit, 2 FYI), approved |
 | First Assignment started | 2026-12-12T08:00Z |
 | The Milestone's pull request | #120 |
-| The Manager's model | not reported to the Team lead |
+| The Manager's model | claude-opus-5-5 |
 | The Team lead's model | not reported in the repository: the session's rules keep it out of pushed files; sent to the Manager by message |
 
 ## Agents started for the Task
