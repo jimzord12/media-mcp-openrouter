@@ -45,7 +45,7 @@ Each step below that is a shell command is given for PowerShell, the owner's Win
 fnm env --shell powershell | Out-String | Invoke-Expression
 ```
 
-In Bash, no prefix is needed where `node` is on PATH.
+In Bash, no prefix is needed. In a cloud session, first check `node --version` as \"In a cloud session\" in `docs/project/claude-code.md` says.
 
 Run the checks of each part the Milestone changed, as \"Checks by part of the repository\" in `docs/CONVENTIONS.md` divides it. For `shared/`, from `shared/`: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` your brief gives you. For the root (outside `shared/`, including the Sites Worker): `npm test` at the repository root. Do not run `pnpm run smoke:compose` unless your brief says to: see the Compose smoke test in `docs/CONVENTIONS.md`. If your brief says to run pnpm as `npx --yes pnpm@<version>`, use that form for every pnpm command.
 
@@ -76,7 +76,7 @@ Never run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link 
 
 The copy is `<repo root>/.review-mutate-<hex>`. Without `--root` it holds `shared/` alone and its link is `<copy>/shared/node_modules`; with `--root` it holds the repository and its link is `<copy>/node_modules`.
 
-The runner removes its copy when it ends, and also when Ctrl+C or a termination signal stops it: it then prints `Stopped by <signal> after <k> of <n> mutations.` (the header says what else a stopped run can leave, such as test databases: name any such database under MUTATIONS and leave it, because it may belong to another run). When it cannot remove the copy, it prints `Left <path> in place`: name that path under MUTATIONS in your report and leave the copy. A copy is also left when the runner was killed outright, without the chance to clean up (on Windows, any stop but Ctrl+C). After any run that printed neither its summary nor `Stopped by`, look for your copy from `shared/`, and report it the same way:
+The runner removes its copy when it ends, and also when Ctrl+C or a termination signal stops it: it then prints `Stopped by <signal> after <k> of <n> mutations.` (the header says what else a stopped run can leave, such as test databases and login roles: name anything such a stop leaves under MUTATIONS and leave it, because it may belong to another run). When it cannot remove the copy, it prints `Left <path> in place`: name that path under MUTATIONS in your report and leave the copy. A copy is also left when the runner was killed outright, without the chance to clean up (on Windows, any stop but Ctrl+C). After any run that printed neither its summary nor `Stopped by`, look for your copy from `shared/`, and report it the same way:
 
 - PowerShell: `Get-ChildItem -Path .. -Force -Directory -Filter '.review-mutate-*'`
 - Bash: `ls -d ../.review-mutate-*` (with no copy there, it prints \"No such file or directory\" and fails: that is the answer, not an error to fix)

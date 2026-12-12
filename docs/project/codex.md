@@ -1,6 +1,6 @@
 # The JZ Software Factory in Codex
 
-How the steps of [the JZ Software Factory](../../jz-software-factory/README.md) run when the session is Codex. Read the factory first. This file only says which Codex collaboration tool runs each of its steps, and never restates a factory rule.
+How the steps of [the JZ Software Factory](../../jz-software-factory/README.md) run when the session is Codex. Read the factory first. This file only says which Codex collaboration tool runs each of its steps, and what a Codex session must read that Codex does not load. It never restates a factory rule.
 
 ## Roles and profiles
 
