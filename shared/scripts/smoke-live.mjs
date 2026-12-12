@@ -32,6 +32,7 @@ const TOOL_NAMES = [
   'create_upload_link',
   'inspect_upload',
   'mobile_fixture',
+  'generate_video',
 ];
 // A 4 by 3 PNG, 8-bit RGB, every pixel #2a6b9c, its image data one stored deflate block, so its 107 bytes do not
 // depend on the runner's zlib.

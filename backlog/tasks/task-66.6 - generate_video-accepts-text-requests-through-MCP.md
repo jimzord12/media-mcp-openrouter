@@ -4,7 +4,7 @@ title: generate_video accepts text requests through MCP
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:46Z'
-updated_date: '2026-12-12T02:40:24Z'
+updated_date: '2026-12-12T03:02:00Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -24,11 +24,11 @@ Way Signals: 1 yes: a tool schema and its replies, which outside clients and Mil
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The tool is listed and accepts (spec 4.3): generate_video is the tenth tool, with one flat strict input and no anyOf; a confirmed text request is accepted and the reply holds request_id, status, model, whether the model was the default, the settings, created_at, that it is a fixture job that completes 5 seconds after acceptance and makes no video, and, when the aspect ratio was left out, that the provider chooses it. Proof: tool-level integration through MCP; app.spec.ts's ordered list and smoke-live.spec.ts's check 5 pass with 10 tools
-- [ ] #2 Refused before any reservation (the Milestone Map, row 2: the text case of V1, and the provider gate): a model, setting or combination the catalog does not support is refused with the compatible models, and a request while the provider is openrouter is refused; each reply says nothing was reserved or submitted. Proof: tool-level integration through MCP, each case asserting no video_jobs row and no fake call
-- [ ] #3 V9 (spec 5): missing duration or resolution reserves nothing and returns the options; a model that declares no resolutions is refused with that reason instead. Proof: tool-level integration through MCP, two cases: without a duration, the reply lists the model's durations and resolutions and says nothing was reserved, with no row and no fake call; on a fixture model whose resolutions is null, refused with that reason, no options reply, no row, no fake call
-- [ ] #4 V10 (spec 5): the audio warning appears exactly when audio is not requested and the model's audio flag is not false. Proof: tool-level tests on fixture/frame-video (warning), fixture/first-frame-video (flag null: warning) and fixture/text-video (no warning)
-- [ ] #5 V22 (spec 5): the service's restricted database user can write and read video_jobs after a migration run as the migration user. Proof: integration against PostgreSQL 18 in Milestone 1's setup (tests/support/database-roles.ts): after the migrations and grants, a fake job is accepted through the service on the restricted role's DATABASE_URL, and its row is read back
+- [x] #1 The tool is listed and accepts (spec 4.3): generate_video is the tenth tool, with one flat strict input and no anyOf; a confirmed text request is accepted and the reply holds request_id, status, model, whether the model was the default, the settings, created_at, that it is a fixture job that completes 5 seconds after acceptance and makes no video, and, when the aspect ratio was left out, that the provider chooses it. Proof: tool-level integration through MCP; app.spec.ts's ordered list and smoke-live.spec.ts's check 5 pass with 10 tools
+- [x] #2 Refused before any reservation (the Milestone Map, row 2: the text case of V1, and the provider gate): a model, setting or combination the catalog does not support is refused with the compatible models, and a request while the provider is openrouter is refused; each reply says nothing was reserved or submitted. Proof: tool-level integration through MCP, each case asserting no video_jobs row and no fake call
+- [x] #3 V9 (spec 5): missing duration or resolution reserves nothing and returns the options; a model that declares no resolutions is refused with that reason instead. Proof: tool-level integration through MCP, two cases: without a duration, the reply lists the model's durations and resolutions and says nothing was reserved, with no row and no fake call; on a fixture model whose resolutions is null, refused with that reason, no options reply, no row, no fake call
+- [x] #4 V10 (spec 5): the audio warning appears exactly when audio is not requested and the model's audio flag is not false. Proof: tool-level tests on fixture/frame-video (warning), fixture/first-frame-video (flag null: warning) and fixture/text-video (no warning)
+- [x] #5 V22 (spec 5): the service's restricted database user can write and read video_jobs after a migration run as the migration user. Proof: integration against PostgreSQL 18 in Milestone 1's setup (tests/support/database-roles.ts): after the migrations and grants, a fake job is accepted through the service on the restricted role's DATABASE_URL, and its row is read back
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -182,4 +182,15 @@ Approved, with one change and these additions:
 - The schema's refusal (an `images` field, an unknown key) is the SDK's own text and cannot say that nothing was reserved; nothing runs before it, and its test asserts no row and no call.
 - The Tester makes the allowed edits to `app.spec.ts` and `tests/support/app.ts` (C8). Until the branches are joined, the Implementer's worktree fails `typecheck` in `tests/support/app.ts` and fails `app.spec.ts`'s ordered tool list, and any test that builds the app through `buildTestApp` may fail there for the three missing dependencies.
 - The library facts of C1 are shown by C8's listing case; if the SDK emits the schema otherwise, the Tester reports it before going on, and does not bend the test to it.
+
+Task Contract, added by the Team lead after Referee Round 1:
+
+## After Referee Round 1 (Team lead, 2026-12-12)
+
+- C3 step 4, "`created` and `existing` (a concurrent identical call) are replied alike", means the tool handles both outcomes the same way: it replies with `videoJobReply` of the job it was given. It does not mean two concurrent callers get equal replies. A concurrent identical call may find the job at step 1 or in `start` while it is still `reserved`, before the first call's submission, and is then answered with the job as it stands (TASK-66.3 C5 step 2; the spec's reply for a retry of a `reserved` job). What holds for two concurrent identical calls: neither is an error; both replies have the same `request_id`, `created_at`, `model`, `default_model` and `settings`; each reply's `status` is `submitted` or `reserved`, with that state's `meaning`, and at least one is `submitted`; one row; one fake submission.
+
+Task Check (Team lead, 2026-12-12). Referee Rounds: 2. Round 1: one failure, Test Side: the case of two concurrent identical calls compared the two replies whole and failed about 1 run in 5 (2 of 10 alone), because the second call may be answered with the job still reserved; the code followed the contract. The Team lead added the section above to the contract, and the Tester changed that one case. Round 2: green (joined work e879d88 on the local branch task-66.6-referee; the changed case 25 of 25; the whole integration suite twice).
+The Team lead's own run on the Milestone's branch after the squash: format no fixes; lint passed (138 files, 112 rules, 5 planted violations reported); typecheck passed; pnpm test 1070 of 1070 (28 files); test:integration 445 of 445 (36 files) on PostgreSQL 18.7.
+
+Beyond the contract's list, the Tester added tests/integration/video-tool-support.spec.ts (the new support helpers). The V22 test and those support tests passed before the Task's code existed: V22 needs no product change in this Task. Not tested, by the Tester's report: the TTL, max-stale and clock that createService passes to the catalog cache (read in the diff by the Team lead); the revoked-user refusal through the tool.
 <!-- SECTION:NOTES:END -->

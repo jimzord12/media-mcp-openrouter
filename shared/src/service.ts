@@ -3,8 +3,9 @@ import { createSettingsAccess } from './auth/settings-access.ts';
 import type { Config } from './config.ts';
 import { createReadinessCheck, type DatabaseHandle, expectedMigrationCount } from './db/client.ts';
 import type { Logger } from './logger.ts';
+import { createModelCatalog } from './openrouter/catalog-cache.ts';
 import { createKeyStore } from './openrouter/key-store.ts';
-import { selectOpenRouterClient } from './openrouter/provider.ts';
+import { selectModelPolicy, selectOpenRouterClient } from './openrouter/provider.ts';
 import { createUploadObjectStore, type UploadObjectStore } from './uploads/objects.ts';
 import { createUploadService } from './uploads/service.ts';
 import { createUserService } from './users/service.ts';
@@ -46,8 +47,15 @@ export async function createService(
     hasActiveJobs: hasActiveVideoJobs(now),
   });
   const openRouter = selectOpenRouterClient(config.mediaProvider, fetch);
-  // The app does not use it yet (TASK-66.6).
   const videoJobs = createVideoJobService(database.db, { config, openRouter, keyStore, uploads, now });
+  // One cache per service, so every request shares its copy and its refresh cooldown.
+  const modelCatalog = createModelCatalog({
+    client: openRouter,
+    ttlMs: config.modelCatalogTtlSeconds * 1000,
+    maxStaleMs: config.modelCatalogMaxStaleSeconds * 1000,
+    logger,
+    now: () => now().getTime(),
+  });
 
   const app = createApp({
     config,
@@ -62,6 +70,9 @@ export async function createService(
     uploadStorage: store.kind,
     playbackSigner: createPlaybackSigner(config.playbackSigningSecret),
     fixtureVideo: await loadFixtureVideo(),
+    videoJobs,
+    modelCatalog,
+    modelPolicy: selectModelPolicy(config),
   });
 
   return { app, uploads, videoJobs };

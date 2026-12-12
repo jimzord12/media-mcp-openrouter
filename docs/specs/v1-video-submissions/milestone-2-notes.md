@@ -47,6 +47,12 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`releaseClaimConsumed(userId, claimId, at, tx)`** releases every upload of a claim on the caller's transaction at the caller's instant. It is what Milestone 3's `settle` calls; `releaseConsumed` (one upload, its own statement and clock) is unchanged.
 - **`createService` takes `now` and returns `videoJobs`.** One clock reaches the upload service, the key store's active-jobs query and the job service. It holds no state: a restart is a second `createService` on the same database.
 - **A test that checks "nothing moves" passes before the code exists** (a real job is never moved; nothing moves behind the gate). The Tester showed each can fail with a wrong stand-in instead.
+- **`generate_video` lives in `shared/src/videos/generate-tool.ts`.** Its order: blank prompt, `lookup` (the gate and the conflict fire before the catalog is read), the catalog and `resolveVideoRequest`, the price confirmation, `start`, the reply.
+- **The tool adds the missing half of "nothing was reserved or submitted"** to a lower layer's refusal, by the error's code at that step, and leaves the lower texts alone. The schema's own refusal (an `images` field, an unknown key) is the SDK's text and cannot carry it.
+- **The options reply is a successful reply** (`status: 'needs_confirmation'`) and stores nothing, so its request ID stays free.
+- **Two concurrent identical calls need not get equal replies.** The second may find the job still `reserved` and is answered with it as it stands. One row and one submission always hold. A test that compares the two replies whole is flaky (about 1 run in 5): the first Referee Round found one.
+- **On a retry the audio warning is computed again from the catalog;** when the catalog cannot be read or no longer lists the model, the warning shows and the job is still returned.
+- **Tool-level tests build the app with `videoToolApp`** (`shared/tests/support/video-tool.ts`), which takes a catalog of its own: the fake catalog has no model with `resolutions: null`. Its total limit defaults to 100 so one file's cases do not use up the 5 slots.
 
 ## Left out on purpose
 
