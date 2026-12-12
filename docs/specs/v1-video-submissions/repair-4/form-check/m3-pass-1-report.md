@@ -4,6 +4,8 @@ Profile `agent-docs-reviewer`, reviewed commit a92ee16. Verdict: **FINDINGS** (1
 
 ## The report, word for word
 
+One change to the Reviewer's text: the link it proposes in R1-1 is set in a code span, because it is relative to the phase files and does not resolve from this record.
+
 > Form Check pass 1 of TASK-86 (a92ee16 against 07aa7af). The verdict is FINDINGS, because of one Material finding (R1-1).
 >
 > **1. Lead lenses:** Principle, not incident; and Ownership and single source, as the brief set.
@@ -27,7 +29,7 @@ Profile `agent-docs-reviewer`, reviewed commit a92ee16. Verdict: **FINDINGS** (1
 > - **Anchors:** `jz-software-factory/phases/planning.md:340` and `jz-software-factory/phases/decomposition.md:140`. Compare `jz-software-factory/phases/delivery.md:505` and `:1045`.
 > - **What is wrong:** the rule lives in "How a Reviewer is briefed". The briefs behind TASK-76 were the Manager's, for Spec Review and Milestone Map Review. Those two Steps only say "A fresh Reviewer, started by the Manager". Neither they nor `roles/manager.md:29` point at the briefing rules. Delivery's Reviewer Briefing and Form Check do point there.
 > - **Why it matters:** a Manager reads its own role file and the Phase file, not `roles/reviewer.md`. It will brief the next Spec Review the same way.
-> - **Smallest fix:** a pointer, not a new rule. In both "Run by" cells, write "A fresh Reviewer, started by the Manager and briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed)", as the Form Check's wording does.
+> - **Smallest fix:** a pointer, not a new rule. In both "Run by" cells, write "A fresh Reviewer, started by the Manager and briefed by `[the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed)`", as the Form Check's wording does.
 >
 > *Minor*
 >
