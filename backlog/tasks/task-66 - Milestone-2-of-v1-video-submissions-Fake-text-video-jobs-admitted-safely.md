@@ -1,9 +1,10 @@
 ---
 id: TASK-66
 title: 'Milestone 2 of v1-video-submissions: Fake text video jobs, admitted safely'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T19:48:29Z'
+updated_date: '2026-12-12T00:53:43Z'
 labels:
   - batch:v1-video-submissions
 dependencies:

@@ -1,0 +1,40 @@
+# Milestone Notes: Milestone 2, Fake text video jobs, admitted safely (TASK-66)
+
+Kept by the Team lead. They hold only the options that were rejected and why, the traps, what was left out on purpose, and how to prove the work. The status is in TASK-66 and its Tasks in the project's backlog, and each Task's entry holds its Task Contract.
+
+## Options rejected
+
+| Option | Why it was rejected |
+|---|---|
+| The limit settings in the table's Task, as the Milestone Map's estimate has them | Two outcomes in one Task. The settings go with the reservation, which is what reads them |
+| The key-revision lock and the fixture completer as one Task, as the estimate has them | Two outcomes in different files. They share only the "active" predicate, which the reservation's Task builds first |
+| V22 as a Task of its own | One test and no product code: the grants of Milestone 1 already cover every table. It goes with the Task that first accepts a job through the built service |
+| The replies built in the tool's Task | V5 and V7 are about a reply and about what is sent. They can fail only once something is sent, so the reply for each state is built with the submission, as a function the tool wraps |
+| An `images` field in the tool's input that is refused until Milestone 3 | A field that only refuses is code and tests that Milestone 3 deletes. The strict input refuses an unknown field already |
+
+## Traps
+
+- **The model catalog cache is wired into nothing yet.** `createModelCatalog` and `selectModelPolicy` exist with tests, but `service.ts` builds neither. The tool's Task wires both.
+- **`createService` takes no clock and returns no job service.** V14 builds the service twice on one database with the clock moved, so both are added.
+- **The lock order is fixed:** the `users` row `FOR UPDATE` first, then the advisory lock. The key change takes the same row lock. The upload reservation already uses `pg_advisory_xact_lock(71381656, 1)`, so the total limit takes another key.
+- **One "active" predicate** serves the limits, the key change and the fixture completer: `reserved` unless a fake job reserved more than 60 seconds ago, `submit_unknown`, and `submitted` unless a fake job submitted 5 or more seconds ago. The boundaries differ: 5 seconds is already inactive, 60 seconds is still active.
+- **The real client's `submitVideo` is a placeholder** that sends nothing. A request while the provider is `openrouter` is refused before any reservation, so no real job is ever reserved by it (decision 19, MR1-2). Seeded `openrouter` rows are how the tests reach real jobs.
+- **Check 5 of the live smoke script asserts an exact tool count,** and `tests/unit/app.spec.ts` an exact ordered list. Both change in the Task that registers the tool, or the suite goes red.
+- **`readForJob` checks neither the user's status nor a token,** on purpose. The reservation refuses a revoked user by its row lock.
+- **drizzle wraps a query error,** with the pg error as its `cause`.
+
+## Left out on purpose
+
+- **Images:** the upload inspection and claim, step 2's second look-up, steps 5 and 8, and the one-transaction release with a claimed upload (V1, V4 and V15 in full) are Milestone 3's. This Milestone covers the text cases of V1 and V4.
+- **The real `submitVideo`,** `list_video_models`, smoke checks 12 to 17 and the deploy summary's count are Milestone 3's.
+- **Building the image and the Compose smoke test:** a cloud session can do neither.
+
+## How to prove the work
+
+| Criterion | Proof |
+|---|---|
+| V3 | `pnpm test` in `shared/` |
+| V2, V5 to V8, V11 to V14, V16, V22 | `pnpm run test:integration` in `shared/`, with `TEST_DATABASE_URL` on a disposable PostgreSQL 18 |
+| V9, V10 | The tool-level integration tests, through MCP |
+| V2 and V11 with the locks removed | Each run once, failing, recorded in its Task's entry and in the evidence |
+| The whole | `pnpm run format`, `lint`, `typecheck`, `test` and `test:integration` in `shared/`; the Proof Walk |
