@@ -180,6 +180,50 @@ describe('mutate.mjs --root refusal of a --tests path', () => {
     },
     timeout,
   );
+
+  // node --test runs a file with no test as one passing test of its own, so the baseline would pass and every mutation
+  // survive: the runner refuses such a file after the baseline.
+  it.each([
+    ['a file that holds no test', ['src/add.js']],
+    ['one such file among test files', ['tests/add.test.mjs', 'src/add.js', 'tests/mul.test.mjs']],
+  ])(
+    'refuses %s after the baseline, with one line per such path and no mutation run',
+    (_case, paths) => {
+      const fixture = useRootFixture({ 'tests/add.test.mjs': addTest, 'tests/mul.test.mjs': mulTest });
+      const run = runRoot(
+        fixture,
+        [addSubtracts],
+        paths.flatMap((given) => ['--tests', given]),
+      );
+      expect(run.stdout).toBe('');
+      expect(run.stderrLines).toEqual(['No test file of the root project matches --tests src/add.js.']);
+      expect(run.status).toBe(2);
+    },
+    timeout,
+  );
+
+  it(
+    'accepts a test file whose tests are all skipped, one whose only suite is empty, and one whose test a helper defines',
+    () => {
+      const fixture = useRootFixture({
+        'tests/add.test.mjs': addTest,
+        'tests/skipped.test.mjs': nodeTest('', "test('later', { skip: true }, () => {});"),
+        'tests/suite.test.mjs': nodeTest('', "describe('nothing yet', () => {});"),
+        'tests/cases.mjs': nodeTest('', "export const defineCase = () => test('from a helper', () => {});"),
+        'tests/helped.test.mjs': "import { defineCase } from './cases.mjs';\n\ndefineCase();\n",
+      });
+      const named = ['tests/skipped.test.mjs', 'tests/suite.test.mjs', 'tests/helped.test.mjs', 'tests/add.test.mjs'];
+      const run = runRoot(
+        fixture,
+        [addSubtracts],
+        named.flatMap((given) => ['--tests', given]),
+      );
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines[0]).toBe('killed   src/add.js: add subtracts (root: add adds)');
+      expect(run.status).toBe(0);
+    },
+    timeout,
+  );
 });
 
 describe('mutate.mjs --root copy of the repository', () => {

@@ -4,14 +4,14 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
 
 == TASK-93.1 #1: --integration-only runs the integration project only, --unit-only the unit one, both are refused
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only --integration-only
-  saw:  exit 2 after 0.1 s
+  saw:  exit 2 after 0.0 s
   saw:  stderr: --unit-only and --integration-only cannot be used together.
   saw:  stderr: Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
   ok    both together: exit 2, the message, then the usage line, nothing on stdout
   did:  ran (from shared/) node scripts/mutate.mjs <list> --integration-only --tests tests/integration/users.spec.ts
-  saw:  exit 0 after 4.1 s
+  saw:  exit 0 after 3.6 s
   saw:  stdout: killed   src/auth/secrets.ts: a hint of five characters (integration: user provisioning and authentication creates a user, shows the token once, and stores only its hash, user provisioning and authentication leaves exactly one working token after concurrent rotations)
   saw:  stdout: 
   saw:  stdout: 1 mutations: 1 killed, 0 survived, 0 invalid, 0 errors.
@@ -19,7 +19,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
   ok    no process is left running in a scratch copy
   ok    with --integration-only the mutation is killed by the integration project, which the unit project would have killed first
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only --tests tests/unit/secrets.spec.ts --tests tests/integration/users.spec.ts: --unit-only with an integration file named too
-  saw:  exit 2 after 0.7 s
+  saw:  exit 2 after 0.5 s
   saw:  stderr: No test file of the unit project matches --tests tests/integration/users.spec.ts.
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
@@ -27,7 +27,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
 
 == TASK-93.1 #2: with --tests, the baseline and every mutation run only the named test files, in each project
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only --tests tests/unit/secrets.spec.ts
-  saw:  exit 1 after 2.3 s
+  saw:  exit 1 after 2.1 s
   saw:  stdout: killed   src/auth/secrets.ts: a hint of five characters (unit: issueToken issues a well-formed user token with its hash and a four-character hint)
   saw:  stdout: SURVIVED src/auth/secrets.ts: any two secrets match (unit)
   saw:  stdout: 
@@ -62,7 +62,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
   ok    no process is left running in a scratch copy
   ok    exit 2, one line for the unmatched path, nothing on stdout: no mutation reported
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only --tests tests/unit
-  saw:  exit 2 after 0.3 s
+  saw:  exit 2 after 0.4 s
   saw:  stderr: No test file of the unit project matches --tests tests/unit.
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
@@ -70,7 +70,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
 
 == TASK-93.1 #4: without the new options the runner reports and exits as before
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only: the whole unit project, an option older than this Milestone
-  saw:  exit 1 after 52.2 s
+  saw:  exit 1 after 9.8 s
   saw:  stdout: killed   src/auth/secrets.ts: a hint of five characters (unit: issueToken issues a well-formed user token with its hash and a four-character hint)
   saw:  stdout: invalid  src/auth/secrets.ts: finds nothing (find occurs 0 times)
   saw:  stdout: 
@@ -117,28 +117,28 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
   ok    no process is left running in a scratch copy
   ok    it survives: tests/check-links-edges.test.mjs, which killed it above, is not named and does not run
   did:  ran node shared/scripts/mutate.mjs <list> --root
-  saw:  exit 2 after 0.1 s
+  saw:  exit 2 after 0.0 s
   saw:  stderr: --root needs at least one --tests path.
   saw:  stderr: Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
   ok    refused: exit 2, "--root needs at least one --tests path." and the usage line
   did:  ran node shared/scripts/mutate.mjs <list> --root --unit-only --tests tests/check-links-edges.test.mjs
-  saw:  exit 2 after 0.1 s
+  saw:  exit 2 after 0.0 s
   saw:  stderr: --root cannot be used with --unit-only or --integration-only.
   saw:  stderr: Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
   ok    refused: exit 2, "--root cannot be used with --unit-only or --integration-only." and the usage line
   did:  ran node shared/scripts/mutate.mjs <list> --root --integration-only --tests tests/check-links-edges.test.mjs
-  saw:  exit 2 after 0.0 s
+  saw:  exit 2 after 0.1 s
   saw:  stderr: --root cannot be used with --unit-only or --integration-only.
   saw:  stderr: Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
   ok    refused: exit 2, "--root cannot be used with --unit-only or --integration-only." and the usage line
   did:  ran node shared/scripts/mutate.mjs <list> --root --tests tests/check-links-edges.test.mjs --skip-test slug
-  saw:  exit 2 after 0.0 s
+  saw:  exit 2 after 0.1 s
   saw:  stderr: --skip-test cannot be used with --root.
   saw:  stderr: Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
@@ -151,7 +151,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
   ok    no process is left running in a scratch copy
   ok    --tests tests refused before any mutation: exit 2, one line
   did:  ran node shared/scripts/mutate.mjs <list> --root --tests shared/tests/unit/secrets.spec.ts
-  saw:  exit 2 after 0.4 s
+  saw:  exit 2 after 0.3 s
   saw:  stderr: No test file of the root project matches --tests shared/tests/unit/secrets.spec.ts.
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
@@ -161,7 +161,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
   ok    the header gives --root and its needs
   ok    the header says a test that reads dist/ is not for it
   did:  ran node shared/scripts/mutate.mjs <list> --root --tests tests/t01.test.mjs: tests/t01.test.mjs reads dist/, which the checkout holds
-  saw:  exit 2 after 0.5 s
+  saw:  exit 2 after 0.4 s
   saw:  stderr: Baseline failed: the root project does not pass without mutations.
   saw:  stderr: tests/t01.test.mjs (suite failure)
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
@@ -173,16 +173,16 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
 
 == TASK-93.3 #1, #2, #3: a stopped run stops its tests, removes its copy, prints one stop line and exits 130 or 143
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only --skip-test '^mutate\.mjs ': the whole unit project but the runner's own tests
-  did:  sent SIGINT to its pid alone, 2000 ms after its start; it ended 0.1 s later
-  saw:  exit 130 after 2.1 s
+  did:  sent SIGINT to its pid alone, 2000 ms after its start; it ended 0.0 s later
+  saw:  exit 130 after 2.0 s
   saw:  stderr: Stopped by SIGINT after 0 of 1 mutations.
   ok    it ended within 1 s of the signal: it stopped its test process rather than wait for it
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder
   ok    no process is left running in a scratch copy
   ok    SIGINT during the baseline: exit 130, the stop line, no baseline line, nothing on stdout
   did:  ran (from shared/) node scripts/mutate.mjs <list> --unit-only --tests tests/unit/secrets.spec.ts
-  did:  sent SIGTERM to its pid alone, once its first result line was printed; it ended 0.0 s later
-  saw:  exit 143 after 1.8 s
+  did:  sent SIGTERM to its pid alone, once its first result line was printed; it ended 0.1 s later
+  saw:  exit 143 after 1.6 s
   saw:  stdout: killed   src/auth/secrets.ts: a hint of five characters (unit: issueToken issues a well-formed user token with its hash and a four-character hint)
   saw:  stderr: Stopped by SIGTERM after 1 of 3 mutations.
   ok    it ended within 1 s of the signal: it stopped its test process rather than wait for it
@@ -191,7 +191,7 @@ Node v26.15.0. The integration runs use the TEST_DATABASE_URL server, shown as *
   ok    SIGTERM during a mutation: exit 143, the one finished line, the stop line with its count, no summary
   did:  ran node shared/scripts/mutate.mjs <list> --root --tests tests/check-links-edges.test.mjs: root mode
   did:  sent SIGTERM to its pid alone, as soon as its new scratch copy folder existed; it ended 0.3 s later
-  saw:  exit 143 after 0.4 s
+  saw:  exit 143 after 0.3 s
   saw:  stderr: Stopped by SIGTERM after 0 of 1 mutations.
   ok    it ended within 1 s of the signal: it stopped its test process rather than wait for it
   ok    the checkout is as it was: git status --short --ignored, both node_modules, the mutated files; no .review-mutate-* folder

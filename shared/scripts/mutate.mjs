@@ -13,6 +13,9 @@
 // and then the integration project once without mutations and then once per mutation, and removes the copy at the
 // end. So a test that reads a file outside shared/ fails the baseline in the copy: do not write such a test, or leave
 // it out with --skip-test.
+// Without --tests, the unit project's runs leave out the runner's own tests, tests/unit/mutate-*.spec.ts, unless a
+// mutation in the list is of scripts/mutate.mjs: they run the runner on fixtures, so they cannot kill a mutation of
+// anything else and only slow each run. A run that mutates the runner itself should name those three specs with --tests.
 // The integration project runs only for a mutation the unit project did not kill, so a kill by the unit project says
 // nothing about the integration tests. To learn whether the integration tests kill a mutation, run it with
 // --integration-only (with --tests to keep it short). The integration project needs TEST_DATABASE_URL, as for
@@ -27,8 +30,10 @@
 // --root: mutates root code, such as src/ and scripts/, against root test files run with node --test. It needs
 // --tests, each a root test file relative to the repository root, and refuses --unit-only, --integration-only and
 // --skip-test. A --tests path that is no file in the copy, or is in shared/, refuses the run with exit code 2 before
-// any mutation. It copies the repository to <repo root>/.review-mutate-<random>, less .git and every node_modules,
-// dist and .review-* entry, links the root node_modules into it when there is one, and removes the copy at the end.
+// any mutation; so does one that holds no test, with the same line, once the baseline has passed (node --test runs
+// such a file as a passing test of its own). It copies the repository to <repo root>/.review-mutate-<random>, less
+// .git and every node_modules, dist and .review-* entry, links the root node_modules into it when there is one, and
+// removes the copy at the end.
 // --root does not build the Worker, so a test that reads dist/ (such as tests/t01.test.mjs) is not for it and fails
 // the baseline; nor does a test that needs .git. Name only test files that need neither.
 //
@@ -39,7 +44,9 @@
 // and not yet dropped: scratch databases (media_test_<hex>, made by createTestDatabase in
 // tests/integration/helpers.ts, and media_roles_<hex>, made by createRoleDatabase in tests/support/database-roles.ts)
 // and that helper's login roles (media_migrator_<hex>, and media_service_<hex> or the prefix a test gives). The script
-// does not remove them; drop them by hand.
+// does not remove them; drop them by hand. Stopping a run whose tests include the runner's own (a mutation of
+// scripts/mutate.mjs, or those specs named with --tests) can leave mutate-fixture-* folders in the temp directory, each
+// with a node_modules link to remove first, never what it points to.
 // Windows: only Ctrl+C is handled there. A SIGTERM or a kill from another process ends the script at once and leaves
 // the copy, to be removed by hand: remove its node_modules junction first, never what it points to.
 //
@@ -207,12 +214,18 @@ const tail = (text) => text.split('\n').slice(-5).join(' | ');
 const reportFile = path.join(scratch, '.mutate-report.json');
 const caches = ['--no-cache', '--no-fsModuleCache', '--fsModuleCachePath=.mutate-cache', '--configLoader=native'];
 const vitestIn = (vitestArgs) => nodeIn([path.join(junction, 'vitest', 'vitest.mjs'), ...vitestArgs]);
+// The runner's own tests, which the unit project leaves out unless --tests is given or a mutation is of the runner.
+// Vitest adds an --exclude glob, relative to the copy, to each project's own exclude list.
+const ownTests = 'tests/unit/mutate-*.spec.ts';
+const mutatesRunner = (mutation) =>
+  typeof mutation?.file === 'string' && normalised(mutation.file) === 'scripts/mutate.mjs';
 async function runProject(project) {
   if (root) return runRootTests();
   fs.rmSync(reportFile, { force: true });
   // The --tests files go first, as positional file filters, so no option can take one as its value.
   const options = [...caches, '--reporter=json', '--outputFile=.mutate-report.json'];
   const vitestArgs = ['run', ...(filesOf.get(project) ?? []), '--project', project, ...options];
+  if (project === 'unit' && !tests && !mutations.some(mutatesRunner)) vitestArgs.push('--exclude', ownTests);
   if (skipPattern) vitestArgs.push('-t', skipPattern);
   const run = await vitestIn(vitestArgs);
   let report;
@@ -238,7 +251,9 @@ async function runProject(project) {
 
 // The reporter of a root run: one JSON line per finished test and one for the final summary, to the report file and
 // never to stdout. A failing todo test fails nothing, so it is written as passed. A file that fails outside any test is
-// a failure at nesting 0 whose error carries the exit code of the file's process.
+// a failure at nesting 0 whose error carries the exit code of the file's process. A test or suite a file declares,
+// also through a helper it imports, carries that file as its entryFile; the test node --test makes of a file that
+// declares none, named by its path, carries no entryFile.
 const rootReporter = `export default async function* (source) {
   for await (const { type, data } of source) {
     if (type === 'test:pass' || type === 'test:fail') {
@@ -250,6 +265,7 @@ const rootReporter = `export default async function* (source) {
         id: data.testId,
         parent: data.parentId,
         file: data.file,
+        entryFile: data.entryFile,
         cause: error?.failureType,
         fileFailure: failed && data.nesting === 0 && typeof error === 'object' && error !== null && 'exitCode' in error,
       }) + '\\n';
@@ -282,7 +298,11 @@ async function runRootTests() {
   }
   const finished = entries?.some((entry) => entry.summary) === true;
   const failed = entries?.filter((entry) => entry.failed) ?? [];
-  if (run.status === 0 && finished && !failed.length) return { outcome: 'passed' };
+  if (run.status === 0 && finished && !failed.length) {
+    // The files that declared a test or suite, for the baseline's check of the --tests files.
+    const ran = new Set(entries.filter((entry) => entry.entryFile).map((entry) => relative(entry.entryFile)));
+    return { outcome: 'passed', ran };
+  }
   if (!run.error && run.status === 1 && finished && failed.length) {
     return { outcome: 'failed', output: failureNames(entries, failed).join(', ') };
   }
@@ -364,6 +384,7 @@ async function narrowToTests() {
 
 // With --root each --tests path must name a root test file in the copy: node --test passes over a missing file
 // silently, which would narrow the run as a mistyped Vitest filter would.
+const noRootTestFile = (given) => `No test file of the root project matches --tests ${given}.`;
 function narrowToRootTests() {
   const refused = new Set();
   const files = new Set();
@@ -373,7 +394,14 @@ function narrowToRootTests() {
     else files.add(name);
   }
   filesOf.set('root', [...files]);
-  return [...refused].map((given) => `No test file of the root project matches --tests ${given}.`);
+  return [...refused].map(noRootTestFile);
+}
+
+// After a root baseline that passed: the lines that refuse each --tests file that declared no test, as node --test
+// passes such a file, so every mutation would survive.
+function withoutTests(ran) {
+  const refused = new Set(tests.filter((given) => !ran.has(normalised(given))));
+  return [...refused].map(noRootTestFile);
 }
 
 async function check(mutation) {
@@ -430,6 +458,9 @@ try {
       exitCode = 2;
       break;
     }
+    const empty = root ? withoutTests(run.ran) : [];
+    for (const line of empty) console.error(line);
+    if (empty.length) exitCode = 2;
   }
   if (exitCode === 0) {
     for (const mutation of mutations) {
