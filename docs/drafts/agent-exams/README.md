@@ -68,7 +68,32 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 ## 6. The interface (Proposed: a CLI)
 
-## 7. Recommended tools (Proposed: don't build the runner)
+## 7. Recommended tools (Proposed, revised 12 Dec 2026 for subscriptions)
+
+- **No framework runs subscription CLIs out of the box for Q&A.** So we use an off-the-shelf runner, and write only a thin wrapper that runs each CLI headless as "the model".
+- **The CLIs (headless on a subscription):**
+
+  | CLI | Headless | Login for scripts | Trace | Model and effort |
+  |---|---|---|---|---|
+  | Claude Code | `claude -p` | `claude setup-token` gives a 1-year token | `--output-format stream-json`: every message and tool call | `--model`, `--effort` |
+  | Codex | `codex exec` | The ChatGPT login file (one copy per job stream) | `--json` events | `-m`, `model_reasoning_effort` |
+  | Antigravity (`agy`) | `agy -p`, with bugs reported | A cached sign-in. Unproven in Docker | JSON and a transcript file | A model setting |
+
+  Gemini CLI stopped serving subscription logins in June 2026, and `agy` replaced it.
+- **Runner for Q&A (recommended): Inspect AI with a custom model provider** (`@modelapi`) that shells out to the CLI.
+  - Its repeats, grouped scores, judge graders and log viewer stay off the shelf.
+  - Its built-in Claude Code mode (inspect_swe) doesn't fit: it routes model calls back through Inspect, which needs an API key.
+  - Runner-up: promptfoo with a Python provider per CLI. Avoid its Agent SDK provider: on a subscription login it is a grey area in Anthropic's terms.
+- **Scenario runs (later): Harbor**, Terminal-Bench's framework. Its Claude Code and Codex agents already accept subscription logins inside containers, and it records traces.
+- **Judges** run through the same CLIs, with tools off and a fixed system prompt, to cut the harness's noise.
+- **Throttle:** run serially or a few at a time. Each subscription has a 5-hour window and weekly caps. Record usage from each trace.
+- **Terms of service:**
+  - Anthropic: the plain `claude -p` with your own token, for your own evals, is fine (the docs name scripts). The Agent SDK on a plan login is grey.
+  - OpenAI: tolerated (it has a guide for CI with a ChatGPT login), not stated as allowed.
+  - Google: the highest risk. Its terms and FAQ conflict, and the penalty is suspension.
+- Caveat: several official pages couldn't be fetched (OpenAI, Google, promptfoo, inspect_swe). Check the exact flags and terms before building.
+
+### First research (12 Dec 2026, before the subscription constraint)
 
 - Use an established open-source eval runner and trace store. We write only the thin protocol, the admission standards and the playbooks.
 - **Research result (12 Dec 2026), recommended:**
