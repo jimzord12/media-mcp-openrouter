@@ -300,6 +300,7 @@ This is one Assignment. It writes the contract and no code.
 
 - **A clause asks for the cases whose outcome differs.** A contract's clauses name the inputs that lead to different outcomes, not every combination of inputs. A contract that uses a shared helper whose failure matrix is already pinned says so and cites the earlier clause that asked for that matrix, not the tests, which the Implementer who writes it does not see; for each of this Task's call sites it asks only for the failure cases that [the rules of Build](#build) give a call site of a helper already pinned. The reason: the tests follow the contract, so a contract that asks for a cross product gets one.
 - **A contract cites the earlier clauses it touches, and restates none it leaves.** The contract of a Task that extends a part an earlier Task built names, by reference, each earlier clause it changes or depends on: the ID of the latest Task whose contract wrote that clause out, so that a clause a later Task rewrote is cited in its current form, and the clause, which that Task's entry keeps as [the rules of Build](#build) say. A clause it changes is written out in its new form. A clause it leaves as it is, it does not restate. A clause cited only because the Task depends on it is context: it gets no new test, and the clauses the tests must cover are the ones this contract writes out, each changed earlier clause among them. The reason: a contract that restates every earlier one grows with each Task, and every Engineer who reads it pays for the whole history.
+- **The report marks each fact about an outside system that the Implementer did not run.** A clause may state a fact about an outside system, such as the error a database raises, what a library returns, or what a service answers. The Implementer's report names each such fact the contract states that it did not run, with the clause that states it. The reason: both Engineers build against the fact as written, so a wrong one costs a Referee Round and two reworks once code exists; the mark tells the Team lead which facts to run in [Task Contract Examination](#task-contract-examination).
 
 ### Task Contract Examination
 
@@ -310,15 +311,18 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task Contract, approved by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The contract passes the checks below, and the Team lead approves. A contract that does not hold goes back to Step 1 |
-| Skills | none: the Step is reading the contract against the criteria |
+| Done when | The contract passes the checks below, and the Team lead approves. A clause that a run shows wrong, the Team lead corrects; a contract that does not hold otherwise goes back to Step 1 |
+| Skills | none: the Step is reading the contract against the criteria, and running the facts its writer did not run |
 
 The Team lead checks that:
 
 - every criterion of the Task can be traced to a clause of the contract;
 - every clause gives the names and shapes a caller will use;
 - no clause asks for a cross product of inputs, or for a shared helper's failure matrix already pinned, as [Task Contract Writing](#task-contract-writing) says;
-- the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is, as [Task Contract Writing](#task-contract-writing) says.
+- the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is, as [Task Contract Writing](#task-contract-writing) says;
+- each fact about an outside system that the writer's report marks as not run has been run by the Team lead, and its clause states what the run showed.
+
+- **The Team lead runs each fact marked as not run, before it approves.** It runs the fact against the outside system, such as a statement against a test database or a call into the installed library. When the run shows the clause wrong, the Team lead corrects the clause to what the run showed. The reason: a fact about an outside system that nobody ran is not approved into a contract, and running it here costs one run, while a wrong fact found after code exists costs both Engineers a rework.
 
 ### Blind Test Writing
 
