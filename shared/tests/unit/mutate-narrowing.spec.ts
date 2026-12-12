@@ -224,6 +224,21 @@ describe('mutate.mjs refusal of a --tests path that names no test file', () => {
   );
 
   it(
+    'refuses a folder of test files and the end of a test file path, as neither equals a test file',
+    () => {
+      const fixture = useMutateFixture(files);
+      const run = runOn(fixture, [addSubtracts], ['--tests', 'tests/unit', '--tests', 'add.spec.ts']);
+      expect(run.status).toBe(2);
+      expect(run.stdout).toBe('');
+      expect(run.stderrLines).toEqual([
+        'No test file of the unit or integration project matches --tests tests/unit.',
+        'No test file of the unit or integration project matches --tests add.spec.ts.',
+      ]);
+    },
+    timeout,
+  );
+
+  it(
     'refuses an integration test file with --unit-only, naming the unit project',
     () => {
       const fixture = useMutateFixture(files);
@@ -300,6 +315,27 @@ describe('mutate.mjs results without the new options', () => {
       expect(run.stderrLines).toEqual([
         'Baseline failed: the integration project does not pass without mutations.',
         'integration add',
+      ]);
+      expect(run.status).toBe(2);
+    },
+    timeout,
+  );
+
+  it(
+    'stops the baseline at a unit project that fails, and never runs the integration project',
+    () => {
+      // Both projects fail without mutations: a baseline that went on would print the integration failure too.
+      const wrongAdd = (name: string) => specText(importAdd, { [name]: { actual: 'add(2, 3)', expected: '6' } });
+      const fixture = useMutateFixture({
+        ...sources,
+        'tests/unit/add.spec.ts': wrongAdd('unit add'),
+        'tests/integration/add.spec.ts': wrongAdd('integration add'),
+      });
+      const run = runOn(fixture, [addSubtracts], []);
+      expect(run.stdout).toBe('');
+      expect(run.stderrLines).toEqual([
+        'Baseline failed: the unit project does not pass without mutations.',
+        'unit add',
       ]);
       expect(run.status).toBe(2);
     },

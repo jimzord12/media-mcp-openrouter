@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   copiesIn,
@@ -85,6 +86,10 @@ describe('mutate.mjs --root command line', () => {
 
   it.each([
     [['--unit-only', '--tests', 'tests/add.test.mjs'], '--root cannot be used with --unit-only or --integration-only.'],
+    [
+      ['--integration-only', '--tests', 'tests/add.test.mjs'],
+      '--root cannot be used with --unit-only or --integration-only.',
+    ],
     [[], '--root needs at least one --tests path.'],
     [['--tests', 'tests/add.test.mjs', '--skip-test', 'adds'], '--skip-test cannot be used with --root.'],
   ])('refuses --root with %j by its message and the usage line, before anything runs', (options, message) => {
@@ -117,11 +122,35 @@ describe('mutate.mjs --root mutations', () => {
     },
     timeout,
   );
+
+  it(
+    'gives each mutation of a folder, a file under .git, a ./shared/ path or a file that is no string its invalid line',
+    () => {
+      const fixture = useRootFixture({ '.git/HEAD': 'ref: refs/heads/main\n', 'tests/add.test.mjs': addTest });
+      const mutations = [
+        { file: 'src', find: 'a', replace: 'b', note: 'a folder' },
+        { file: '.git/HEAD', find: 'main', replace: 'other', note: 'not copied' },
+        { file: './shared/src/add.ts', find: 'a + b', replace: 'a - b', note: 'in shared' },
+        { file: 7, find: 'a', replace: 'b', note: 'no string' },
+      ];
+      const run = runRoot(fixture, mutations, ['--tests', 'tests/add.test.mjs']);
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines.slice(0, 4)).toEqual([
+        'invalid  src: a folder (file is missing or outside the copy)',
+        'invalid  .git/HEAD: not copied (file is missing or outside the copy)',
+        'invalid  ./shared/src/add.ts: in shared (file is in shared/: mutate it without --root)',
+        'invalid  7: no string (file is missing or outside the copy)',
+      ]);
+      expect(run.status).toBe(1);
+    },
+    timeout,
+  );
 });
 
 describe('mutate.mjs --root refusal of a --tests path', () => {
   it.each([
     ['a missing file', ['tests/missing.test.mjs'], ['tests/missing.test.mjs']],
+    ['a folder', ['tests'], ['tests']],
     ['a file in shared/', ['shared/tests/unit/a.spec.ts'], ['shared/tests/unit/a.spec.ts']],
     [
       'one refused path among accepted ones',
@@ -235,6 +264,38 @@ describe('mutate.mjs --root removal of the copy', () => {
     },
     timeout,
   );
+
+  it(
+    'leaves the copy in place with exit code 2 when the root node_modules it linked is gone at the end',
+    () => {
+      // The test moves the fixture's own root node_modules away through the copy's link, after checking that the
+      // link points into the fixture, so it never touches a real node_modules.
+      const fixture = useRootFixture({}, { rootPackage: true });
+      const ownNodeModules = path.join(fs.realpathSync(fixture.repo), 'node_modules');
+      const movesIt = nodeTest(
+        "import fs from 'node:fs';",
+        [
+          "test('moves the root node_modules away', () => {",
+          "  const link = 'node_modules';",
+          "  if (!fs.lstatSync(link).isSymbolicLink()) throw new Error('Not a link');",
+          `  const target = ${JSON.stringify(ownNodeModules)};`,
+          "  if (fs.realpathSync(link) !== target) throw new Error('Not the fixture\\'s node_modules');",
+          '  fs.renameSync(target, `${target}-moved`);',
+          '});',
+        ].join('\n'),
+      );
+      fixture.writeRoot('tests/moves.test.mjs', movesIt);
+      const run = fixture.run([fixture.writeMutations([]), '--root', '--tests', 'tests/moves.test.mjs']);
+      const copies = copiesIn(fixture);
+      expect(copies).toHaveLength(1);
+      const scratchRoot = path.join(fs.realpathSync(fixture.repo), copies[0] ?? '');
+      expect(run.stderrLines).toEqual([
+        `Left ${scratchRoot} in place: its node_modules link could not be removed safely.`,
+      ]);
+      expect(run.status).toBe(2);
+    },
+    timeout,
+  );
 });
 
 describe('mutate.mjs --root test runs', () => {
@@ -339,6 +400,69 @@ describe('mutate.mjs --root test runs', () => {
       const run = runRoot(fixture, [killsRunner], ['--tests', 'tests/kill.test.mjs']);
       expect(run.stderr).toBe('');
       expect(run.stdoutLines[0]).toMatch(/^error {4}src\/kill\.js: kills the test runner \(root did not run: /);
+      expect(run.status).toBe(1);
+    },
+    timeout,
+  );
+
+  it(
+    'names a failed before hook by its suite, not by the tests it cancelled',
+    () => {
+      const hooked = nodeTest(
+        `import { before } from 'node:test';\n${importAdd}`,
+        "describe('hooked', () => {\n  before(() => {\n    assert.equal(add(2, 3), 5);\n  });\n  it('runs', () => {});\n});",
+      );
+      const fixture = useRootFixture({ 'tests/hooked.test.mjs': hooked });
+      const run = runRoot(fixture, [addSubtracts], ['--tests', 'tests/hooked.test.mjs']);
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines[0]).toBe('killed   src/add.js: add subtracts (root: hooked)');
+      expect(run.status).toBe(0);
+    },
+    timeout,
+  );
+
+  it(
+    'does not count a failing todo test as a failure, in the baseline or in a kill',
+    () => {
+      const withTodo = nodeTest(
+        importAdd,
+        "test('add adds', () => {\n  assert.equal(add(2, 3), 5);\n});\n\ntest('add overflows', { todo: true }, () => {\n  assert.fail('not yet');\n});",
+      );
+      const fixture = useRootFixture({ 'tests/todo.test.mjs': withTodo });
+      const run = runRoot(fixture, [addSubtracts], ['--tests', 'tests/todo.test.mjs']);
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines[0]).toBe('killed   src/add.js: add subtracts (root: add adds)');
+      expect(run.status).toBe(0);
+    },
+    timeout,
+  );
+
+  // The test reads the report file's path from its parent's command line, node --test's
+  // --test-reporter-destination, through /proc.
+  it.skipIf(process.platform !== 'linux')(
+    'gives an error line, not a survivor, when a test run that exits 0 leaves no report',
+    () => {
+      const losesReport = nodeTest(
+        "import fs from 'node:fs';\nimport { lose } from '../src/lose.js';",
+        [
+          "test('keeps the report', () => {",
+          '  if (!lose) return;',
+          "  const args = fs.readFileSync(`/proc/${process.ppid}/cmdline`, 'utf8').split('\\0');",
+          "  const option = '--test-reporter-destination=';",
+          '  const destination = args.find((arg) => arg.startsWith(option));',
+          "  if (!destination) throw new Error('No report destination');",
+          '  fs.rmSync(destination.slice(option.length));',
+          '});',
+        ].join('\n'),
+      );
+      const fixture = useRootFixture({
+        'src/lose.js': 'export const lose = false;\n',
+        'tests/lose.test.mjs': losesReport,
+      });
+      const losesIt = { file: 'src/lose.js', find: 'false', replace: 'true', note: 'loses the report' };
+      const run = runRoot(fixture, [losesIt], ['--tests', 'tests/lose.test.mjs']);
+      expect(run.stderr).toBe('');
+      expect(run.stdoutLines[0]).toMatch(/^error {4}src\/lose\.js: loses the report \(root did not run: /);
       expect(run.status).toBe(1);
     },
     timeout,

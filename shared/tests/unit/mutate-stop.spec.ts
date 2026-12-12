@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   copiesIn,
   fixturePackageName,
+  fixtureVitestConfig,
   hasEnded,
   type MutateMarker,
   markerAndWait,
@@ -153,6 +154,97 @@ describe('mutate.mjs stopped by a signal', () => {
         `Left ${scratchRoot} in place: its node_modules link could not be removed safely.`,
       ]);
       expect(fs.existsSync(path.join(realNodeModules, 'vitest', 'vitest.mjs'))).toBe(true);
+      await expectEnded(found);
+    },
+    timeout,
+  );
+
+  stopTest(
+    'stops a run on SIGTERM during the --tests listing, with no listing line, and leaves the checkout as it was',
+    async () => {
+      // The listing is the first process to load the config, which writes the marker and waits: in the marker, pid is
+      // the listing's Vitest process and ppid the runner.
+      const fixture = useMutateStopFixture(sources);
+      fixture.write('vitest.config.ts', `${markerAndWait(fixture.marker)}\n${fixtureVitestConfig}`);
+      const before = fixture.snapshot();
+      const mutations = fixture.writeMutations([addSubtracts]);
+      const running = fixture.start([mutations, '--unit-only', '--tests', 'tests/unit/add.spec.ts']);
+      const found = await waitForMarker(fixture.marker, running);
+      running.kill('SIGTERM');
+      const end = await running.end;
+      expect({ status: end.status, signal: end.signal }).toEqual({ status: 143, signal: null });
+      expect(end.stdout).toBe('');
+      expect(end.stderrLines).toEqual(['Stopped by SIGTERM after 0 of 1 mutations.']);
+      expect(fixture.snapshot()).toEqual(before);
+      expect(copiesIn(fixture)).toEqual([]);
+      await expectEnded(found);
+    },
+    timeout,
+  );
+
+  stopTest(
+    'keeps the first stop signal when a second one arrives while it stops',
+    async () => {
+      // The baseline's Vitest process loads the config, which writes the marker and waits. On the runner's SIGTERM it
+      // writes a second marker and exits a second later: the second signal is sent once the runner has acted on the
+      // first, while it waits for that exit. Two signals sent at once may reach the runner in either order.
+      const fixture = useMutateStopFixture(sources);
+      const stopping = `${fixture.marker}.stopping`;
+      const slowToStop = [
+        "const { default: stopFs } = await import('node:fs');",
+        "process.on('SIGTERM', () => {",
+        `  stopFs.writeFileSync(${JSON.stringify(`${stopping}.tmp`)}, JSON.stringify({ pid: process.pid, ppid: process.ppid }));`,
+        `  stopFs.renameSync(${JSON.stringify(`${stopping}.tmp`)}, ${JSON.stringify(stopping)});`,
+        '  setTimeout(() => process.exit(1), 1_000);',
+        '});',
+      ].join('\n');
+      fixture.write('vitest.config.ts', `${slowToStop}\n${markerAndWait(fixture.marker)}\n${fixtureVitestConfig}`);
+      const running = fixture.start([fixture.writeMutations([addSubtracts]), '--unit-only']);
+      const found = await waitForMarker(fixture.marker, running);
+      running.kill('SIGINT');
+      await waitForMarker(stopping, running);
+      running.kill('SIGTERM');
+      const end = await running.end;
+      expect({ status: end.status, signal: end.signal }).toEqual({ status: 130, signal: null });
+      expect(end.stdout).toBe('');
+      expect(end.stderrLines).toEqual(['Stopped by SIGINT after 0 of 1 mutations.']);
+      expect(copiesIn(fixture)).toEqual([]);
+      await expectEnded(found);
+    },
+    timeout,
+  );
+
+  stopTest(
+    'exits once its stopped test process has ended, without waiting out the 10-second SIGKILL delay',
+    async () => {
+      const fixture = useMutateStopFixture(sources);
+      fixture.write('tests/unit/hang.spec.ts', hangSpec(fixture.marker));
+      const running = fixture.start([fixture.writeMutations([hangs]), '--unit-only']);
+      const found = await waitForMarker(fixture.marker, running);
+      const sent = Date.now();
+      running.kill('SIGTERM');
+      const end = await running.end;
+      expect(Date.now() - sent).toBeLessThan(5_000);
+      expect(end.status).toBe(143);
+      await expectEnded(found);
+    },
+    timeout,
+  );
+
+  stopTest(
+    'counts an invalid mutation before the stop among the finished ones',
+    async () => {
+      const fixture = useMutateStopFixture(sources);
+      fixture.write('tests/unit/hang.spec.ts', hangSpec(fixture.marker));
+      const findsNothing = { file: 'src/add.ts', find: 'nothere', replace: 'x', note: 'finds nothing' };
+      const running = fixture.start([fixture.writeMutations([findsNothing, hangs]), '--unit-only']);
+      const found = await waitForMarker(fixture.marker, running);
+      running.kill('SIGTERM');
+      const end = await running.end;
+      expect({ status: end.status, signal: end.signal }).toEqual({ status: 143, signal: null });
+      expect(end.stdoutLines).toEqual(['invalid  src/add.ts: finds nothing (find occurs 0 times)']);
+      expect(end.stderrLines).toEqual(['Stopped by SIGTERM after 1 of 2 mutations.']);
+      expect(copiesIn(fixture)).toEqual([]);
       await expectEnded(found);
     },
     timeout,
