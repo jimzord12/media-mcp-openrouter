@@ -26,3 +26,10 @@ Each Repair Milestone's evidence file names its proof, as [plan.md](plan.md) pla
 - **Trap: a side's path can leak.** A Behaviour Check side inside a folder named `team-lead-<ID>` shows a run that name; the side for TASK-75's scenario was moved to a folder with a neutral name.
 - **Trap: a worker restart loses containers.** After the session's worker restarted, `dockerd` and the test database were gone and were started again.
 - **Left out on purpose:** a PowerShell form of the stand-in copy's link, and the integration project's form in a linked copy: neither was run here.
+
+## Repair Milestone 3 (TASK-86)
+
+- **Rejected:** copying the reference walk into a test support module (TASK-77): code, a Milestone of its own, beyond the order. The Manager settled that the profile names the path under `docs/specs/` and says it is not a file to edit.
+- **Trap: a link quoted in a record is still a link.** A Reviewer's report that proposes a relative link, kept word for word in `form-check/`, fails the link check and the root test that runs it. Set such a link in a code span.
+- **Trap: the Team lead's Form Check briefs wrote out verdict words** until pass 1 of this Milestone said so. A brief asks for the profile's format and nothing more.
+- **How the work is proven:** TASK-76 and TASK-80 by Behaviour Check, both proven on attempt 1, in `rulings-milestone-3.md`; TASK-77 by Observation.
