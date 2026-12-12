@@ -1,0 +1,25 @@
+---
+id: TASK-94.2
+title: The Bash skills copy step leaves no file a skill change removed
+status: To Do
+assignee: []
+created_date: '2026-12-12T10:37:59Z'
+labels: []
+dependencies: []
+parent_task_id: TASK-94
+ordinal: 182000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Order TASK-83, Risk High: every agent loads the skills. One principle: the copy is the source, no more and no less. The Bash form only; the PowerShell line is not changed, because no session here can run it (the Manager's ruling of 12 December 2026). Files: CLAUDE.md (Skills), docs/project/claude-code.md (the row on running a side of a Behaviour Check, where it says the copy step merges). A new Friction Report says the PowerShell form still merges into the copy and waits for a session on the owner's Windows machine.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The Bash form in CLAUDE.md Skills makes .claude/skills/ hold exactly what .agents/skills/ holds: a file or a skill folder that is no longer in the source is gone from the copy after it. Proof: the command run by the Team lead in a scratch copy of the repository, never in a worktree: a removed skill file goes, a removed skill folder goes, and a comparison of the two trees and of everything else in the scratch copy shows nothing else changed
+- [ ] #2 The command cannot remove anything outside .claude/skills/ when it is run from the wrong folder or when .agents/skills/ is missing: it stops. Proof: both cases run in the scratch copy
+- [ ] #3 Every place that describes what the copy step does agrees with the new Bash form, and says the PowerShell form still merges. Proof: the lines in CLAUDE.md and docs/project/claude-code.md, and a search named in the Implementer's report
+- [ ] #4 A Friction Report records that the PowerShell form still merges into the copy and waits for a session on the owner's Windows machine. Proof: the report in docs/machinery-friction-inbox/
+<!-- AC:END -->
