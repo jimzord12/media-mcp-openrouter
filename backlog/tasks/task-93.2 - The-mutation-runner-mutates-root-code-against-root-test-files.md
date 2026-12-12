@@ -1,9 +1,10 @@
 ---
 id: TASK-93.2
 title: The mutation runner mutates root code against root test files
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T07:27:11Z'
+updated_date: '2026-12-12T07:43:38Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-93
@@ -24,3 +25,9 @@ Order TASK-71, the root gap. File: shared/scripts/mutate.mjs; tests in a new fil
 - [ ] #4 The runner removes its root copy at the end and leaves the checkout's node_modules untouched. Proof: the Task's tests
 - [ ] #5 The header says how root mode is called and what it does not do: it does not build the Worker, so a test that reads dist/ is not for it. Proof: the header's lines
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 9d39a6e on task-93-mutation-runner, 2026-12-12T07:45Z. Task Way: Contract First.
+<!-- SECTION:NOTES:END -->

@@ -1,10 +1,10 @@
 ---
 id: TASK-93.1
 title: A mutation run can be narrowed to the tests that reach its mutations
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-12T07:27:10Z'
-updated_date: '2026-12-12T07:36:10Z'
+updated_date: '2026-12-12T07:43:37Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-93
@@ -19,11 +19,11 @@ Order TASK-89, with the time gap of TASK-71. File: shared/scripts/mutate.mjs; te
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With --integration-only, the baseline and every mutation run the integration project only; --unit-only still runs the unit project only; the two together are refused with exit code 2 and the usage line. Proof: the Task's tests, run with pnpm exec vitest run --project unit <the new test file>
-- [ ] #2 With --tests <path>, which may be given more than once, the baseline and every mutation run only the named test files, in each project that runs. Proof: the Task's tests
-- [ ] #3 Named test files that match no test are refused before any mutation, with exit code 2: such a run never reports a mutation as survived or killed. Proof: the Task's tests
-- [ ] #4 Without the new options, the runner reports and exits as before: killed, SURVIVED, invalid and error lines, and exit codes 0, 1 and 2. Proof: the Task's tests
-- [ ] #5 The header of mutate.mjs gives the new options, and says that the integration project runs only for a mutation the unit project did not kill, so that a kill by the unit project says nothing about the integration tests. Proof: the header's lines, and a test that reads the usage line the runner prints
+- [x] #1 With --integration-only, the baseline and every mutation run the integration project only; --unit-only still runs the unit project only; the two together are refused with exit code 2 and the usage line. Proof: the Task's tests, run with pnpm exec vitest run --project unit <the new test file>
+- [x] #2 With --tests <path>, which may be given more than once, the baseline and every mutation run only the named test files, in each project that runs. Proof: the Task's tests
+- [x] #3 Named test files that match no test are refused before any mutation, with exit code 2: such a run never reports a mutation as survived or killed. Proof: the Task's tests
+- [x] #4 Without the new options, the runner reports and exits as before: killed, SURVIVED, invalid and error lines, and exit codes 0, 1 and 2. Proof: the Task's tests
+- [x] #5 The header of mutate.mjs gives the new options, and says that the integration project runs only for a mutation the unit project did not kill, so that a kill by the unit project says nothing about the integration tests. Proof: the header's lines, and a test that reads the usage line the runner prints
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -291,4 +291,6 @@ printed usage line and the header.
 
 <!-- SECTION:NOTES:BEGIN -->
 Task start: commit 918bf02 on task-93-mutation-runner, 2026-12-12T07:30Z. Task Way: Contract First.
+
+Contract: approved after the Team lead ran its four unrun facts (C8 corrected for names inside describe). Referee Round 1: green (joined at 4b19ec3 on task-93.1-referee). Task commit: 9d39a6e. Proof: pnpm exec vitest run --project unit tests/unit/mutate-narrowing.spec.ts, 21 passed, run by the Team lead on the Milestone's branch; header read against C12. Beyond the contract: a failed listing of test files refuses the run with 'Could not list the test files: ...' and exit code 2; a repeated unmatched --tests path is reported once. Tests share shared/tests/support/mutate-fixture.ts, which the next two Tasks' tests import.
 <!-- SECTION:NOTES:END -->
