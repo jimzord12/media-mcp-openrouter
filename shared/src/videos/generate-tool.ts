@@ -132,6 +132,10 @@ export function registerGenerateVideoTool(
     },
     guarded(logger, 'generate_video', async (args: GenerateInput) => {
       if (args.prompt.trim() === '') throw refuse(`The prompt must not be blank. ${nothingReservedOrSubmitted}`);
+      // PostgreSQL text cannot hold U+0000: refused here, before the job's insert would fail on it.
+      if (args.prompt.includes('\u0000')) {
+        throw refuse(`The prompt must not contain a NUL character (U+0000). ${nothingReservedOrSubmitted}`);
+      }
       const input = requestInput(args);
 
       // Step 1: an existing job is returned as it stands, whatever the catalog now says.

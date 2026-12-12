@@ -99,21 +99,27 @@ export type FakeSubmitAnswer =
 
 export interface FakeOpenRouterOptions {
   submitVideo?: FakeSubmitAnswer;
+  /**
+   * Whether `submissions` keeps each submission. Default true, for a test that reads them. The service's fake
+   * turns it off: a submission holds the user's key and the prompt, so a long-running fake must keep none.
+   */
+  record?: boolean;
 }
 
 export interface FakeOpenRouterClient extends OpenRouterClient {
-  /** Every submitVideo argument, as received, in call order, also for a call that then throws. */
+  /** Every submitVideo argument, as received, in call order, also for a call that then throws. Empty with record off. */
   readonly submissions: readonly VideoSubmission[];
 }
 
 export function createFakeOpenRouterClient(options: FakeOpenRouterOptions = {}): FakeOpenRouterClient {
   const submitAnswer = options.submitVideo ?? { answer: 'accept' };
+  const record = options.record ?? true;
   const submissions: VideoSubmission[] = [];
   return {
     submissions,
     // It does not inspect `images` yet: Milestone 3 adds the byte check.
     async submitVideo(submission): Promise<VideoSubmissionOutcome> {
-      submissions.push(submission);
+      if (record) submissions.push(submission);
       switch (submitAnswer.answer) {
         case 'accept':
           return { outcome: 'accepted', providerJobId: `fixture-job-${randomUUID()}` };

@@ -550,18 +550,21 @@ describe('generate_video tool', () => {
     it('refuses a prompt the database cannot store, reserving and sending nothing, and keeps it out of the reply and the log', async () => {
       const { app, fake, log } = videoToolApp(db());
       const { userId, token } = await createToolUser(db());
-      // PostgreSQL text cannot hold a NUL character, so the job's insert fails with the prompt among its parameters.
+      // PostgreSQL text cannot hold a NUL character, so the tool refuses such a prompt before it reaches the insert.
       const marker = 'private-prompt-marker';
       const prompt = `A red fox \u0000 ${marker}`;
 
       const result = await callGenerateVideo(app, token, completeTextArgs(newRequestId(), { prompt }));
 
-      expect(result.isError).toBe(true);
+      expectToolRefusal(
+        result,
+        'The prompt must not contain a NUL character (U+0000). Nothing was reserved or submitted.',
+      );
       expect(JSON.stringify(result)).not.toContain(marker);
       expect(await videoJobRowCount(db(), userId)).toBe(0);
       expect(fake.submissions).toHaveLength(0);
-      // The failed insert is logged for the operator: its query text and the database's code, never its parameters.
-      expect(log.records()).toContainEqual(expect.objectContaining({ tool: 'generate_video', msg: 'tool failed' }));
+      // A malformed input is the caller's error: nothing at error level (pino's 50) reaches the operator.
+      expect(log.records().filter((record) => Number(record.level) >= 50)).toEqual([]);
       const logged = JSON.stringify(log.records());
       expect(logged).not.toContain(marker);
       expect(logged).not.toContain(syntheticOpenRouterKey);

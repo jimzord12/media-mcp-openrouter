@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../src/errors.ts';
 import { createOpenRouterClient, type VideoSubmission } from '../../src/openrouter/client.ts';
-import { createFakeOpenRouterClient, type FakeSubmitAnswer, fakeVideoModels } from '../../src/openrouter/fake.ts';
+import {
+  createFakeOpenRouterClient,
+  type FakeOpenRouterClient,
+  type FakeSubmitAnswer,
+  fakeVideoModels,
+} from '../../src/openrouter/fake.ts';
 import { selectOpenRouterClient } from '../../src/openrouter/provider.ts';
 import {
   expectedTextSubmission,
@@ -109,6 +114,24 @@ describe('createFakeOpenRouterClient submitVideo', () => {
     expect(second.submissions).toEqual([]);
   });
 
+  it('records nothing with record off, also for a call that throws, and answers as it would with it on', async () => {
+    const accepting = createFakeOpenRouterClient({ record: false });
+    const refusing = createFakeOpenRouterClient({ record: false, submitVideo: { answer: 'refuse', status: 402 } });
+    const error = new Error('synthetic provider fault');
+    const throwing = createFakeOpenRouterClient({ record: false, submitVideo: { answer: 'throw', error } });
+
+    expect(await accepting.submitVideo(expectedTextSubmission)).toEqual({
+      outcome: 'accepted',
+      providerJobId: expect.stringMatching(fixtureProviderJobId),
+    });
+    expect(await refusing.submitVideo(expectedTextSubmission)).toEqual({ outcome: 'refused', status: 402 });
+    expect(await rejectionOf(throwing.submitVideo(expectedTextSubmission))).toBe(error);
+
+    expect(accepting.submissions).toEqual([]);
+    expect(refusing.submissions).toEqual([]);
+    expect(throwing.submissions).toEqual([]);
+  });
+
   it('leaves verifyKey and listVideoModels as they are whatever the submit answer', async () => {
     const now = new Date('2026-03-01T12:00:00.000Z');
     const plain = createFakeOpenRouterClient();
@@ -135,6 +158,16 @@ describe('selectOpenRouterClient submitVideo', () => {
 
     expect(outcome).toEqual({ outcome: 'accepted', providerJobId: expect.stringMatching(fixtureProviderJobId) });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps no submission in the service's fake, so no key, prompt or image stays in memory", async () => {
+    // The service's fake is a FakeOpenRouterClient; the cast only reads the list a test fake would fill.
+    const client = selectOpenRouterClient('fake', forbiddenFetch()) as FakeOpenRouterClient;
+    const outcome = await client.submitVideo(expectedTextSubmission);
+    await client.submitVideo(otherSubmission);
+
+    expect(outcome).toEqual({ outcome: 'accepted', providerJobId: expect.stringMatching(fixtureProviderJobId) });
+    expect(client.submissions).toEqual([]);
   });
 
   it('rejects through the openrouter provider as an internal error, without calling fetch', async () => {
