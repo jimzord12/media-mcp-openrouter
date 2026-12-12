@@ -1,0 +1,459 @@
+Proof Walk, Milestone 2 of v1-video-submissions (TASK-66, Fake text video jobs, admitted safely).
+The real service in fake mode on the disposable PostgreSQL at 127.0.0.1:54330, one database of its own per criterion; synthetic
+users, tokens and OpenRouter keys; the clock handed to the service, starting at 2026-03-01T12:00:00Z and shown as +seconds from it.
+No OpenRouter, Northflank or outside call; nothing beyond 127.0.0.1. Lines marked `seam:` say where the walk uses a seam of the service.
+
+== V2: one per user and five in total hold under forced concurrency
+  did:  made 10 users through the admin route, each with a synthetic key stored through the settings pages; limits at their defaults (per user 1, total 5)
+  seam: the job service built as the service builds it, with its test-only hook `afterCount`: the first reservation to pass its count is held there until
+  seam: every other one has passed its own count or is seen waiting on a lock (pg_stat_activity); the 10 calls to `start` (reserve, read the key, submit once)
+  seam: are made at once, each with the reservation generate_video makes for the same text request
+  saw:  video_jobs before: no rows
+  saw:  10 users at once: 5 x created (submitted); 5 x refused: At capacity: the service's limit of active video jobs (5) is reached. Nothing was reserved.
+  saw:  the barrier: 5 reached the hook (a call refused by its count never does), a session seen waiting on a lock: yes, opened by the count
+  saw:  video_jobs after the 10: 5 rows
+          5 x v2-together: fake submitted, created +0.000s, finished - (5 users)
+  saw:  submissions the fake received: 5
+  ok    of 10 concurrent requests by 10 users exactly 5 are accepted (submitted), and 5 refused naming the total limit (5)
+  ok    exactly 5 rows and 5 submissions
+  ok    the others were held on a lock while the first was past its count, and no deadlock (40P01)
+  did:  an eleventh user calls generate_video through MCP while the 5 are active
+  call: user11 generate_video {"request_id":"v2-eleventh","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: the service's limit of active video jobs (5) is reached. Nothing was reserved.
+  ok    the eleventh user's request is refused naming the service's limit (5), and stores nothing
+  did:  the clock moved to +5 s; the eleventh user sends the same request again (its refusal stored nothing): the 5 fixture jobs end first
+  call: user11 generate_video {"request_id":"v2-eleventh","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v2-eleventh","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs at +5 s: 6 rows
+          5 x v2-together: fake completed, created +0.000s, finished +5.000s (5 users)
+          1 x v2-eleventh: fake submitted, created +5.000s, finished - (1 user)
+  ok    the eleventh user is accepted once the 5 have ended
+  did:  user01 makes 3 requests at once (v2-a, v2-b, v2-c), held the same way
+  saw:  3 requests of one user at once: 1 x created (submitted); 2 x refused: At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  the barrier: 1 reached the hook, a session seen waiting on a lock: yes, opened by the count
+  saw:  video_jobs after the 3: 7 rows
+          5 x v2-together: fake completed, created +0.000s, finished +5.000s (5 users)
+          1 x one of v2-a, v2-b, v2-c: fake submitted, created +5.000s, finished - (1 user)
+          1 x v2-eleventh: fake submitted, created +5.000s, finished - (1 user)
+  saw:  submissions: the hooked service's fake 6, the MCP front's fake 1
+  ok    of 3 concurrent requests by one user exactly 1 is accepted, 2 refused naming the per-user limit (1)
+  ok    one new row and one more submission; the others waited on a lock, no deadlock
+RESULT V2: PASS
+
+== V3: the limits are configurable and checked at start
+  did:  started the real entry, `node src/main.ts`, with GENERATION_LIMIT_PER_USER=3, GENERATION_LIMIT_TOTAL=2 (per user above total)
+  saw:  exit 1; it never listened; the error's message "Invalid configuration (GENERATION_LIMIT_TOTAL: custom)"
+  ok    GENERATION_LIMIT_PER_USER=3, GENERATION_LIMIT_TOTAL=2 (per user above total): refused at start (exit 1, never listening), naming GENERATION_LIMIT_TOTAL and not the value
+  did:  started the real entry, `node src/main.ts`, with GENERATION_LIMIT_PER_USER=6, total at its default 5
+  saw:  exit 1; it never listened; the error's message "Invalid configuration (GENERATION_LIMIT_TOTAL: custom)"
+  ok    GENERATION_LIMIT_PER_USER=6, total at its default 5: refused at start (exit 1, never listening), naming GENERATION_LIMIT_TOTAL and not the value
+  did:  started the real entry, `node src/main.ts`, with GENERATION_LIMIT_PER_USER=0
+  saw:  exit 1; it never listened; the error's message "Invalid configuration (GENERATION_LIMIT_PER_USER: too_small)"
+  ok    GENERATION_LIMIT_PER_USER=0: refused at start (exit 1, never listening), naming GENERATION_LIMIT_PER_USER and not the value
+  did:  started the real entry, `node src/main.ts`, with GENERATION_LIMIT_TOTAL=0
+  saw:  exit 1; it never listened; the error's message "Invalid configuration (GENERATION_LIMIT_TOTAL: too_small; GENERATION_LIMIT_TOTAL: custom)"
+  ok    GENERATION_LIMIT_TOTAL=0: refused at start (exit 1, never listening), naming GENERATION_LIMIT_TOTAL and not the value
+  did:  started the real entry, `node src/main.ts`, with GENERATION_LIMIT_TOTAL=many
+  saw:  exit 1; it never listened; the error's message "Invalid configuration (GENERATION_LIMIT_TOTAL: invalid_type)"
+  ok    GENERATION_LIMIT_TOTAL=many: refused at start (exit 1, never listening), naming GENERATION_LIMIT_TOTAL and not the value
+  did:  started the real entry with GENERATION_LIMIT_PER_USER=2 and GENERATION_LIMIT_TOTAL=3, on 127.0.0.1 (the real clock, the fake provider)
+  saw:  it logged listening, provider fake
+  ok    with limits 2 and 3 the entry starts and listens
+  did:  made alice, bob and carol over HTTP, each with a key stored through the settings pages; then, within a second:
+  call: alice generate_video {"request_id":"v3-a1","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v3-a1","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-12T05:38:26.429Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: alice generate_video {"request_id":"v3-a2","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v3-a2","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-12T05:38:26.457Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: alice generate_video {"request_id":"v3-a3","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (2) is reached. Nothing was reserved.
+  call: bob generate_video {"request_id":"v3-b1","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v3-b1","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-12T05:38:26.502Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: carol generate_video {"request_id":"v3-c1","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: the service's limit of active video jobs (3) is reached. Nothing was reserved.
+  saw:  video_jobs after: 3 rows
+          alice v3-a1: fake submitted, created 2026-12-12T05:38:26.429Z, submitted 2026-12-12T05:38:26.439Z, finished -, provider job fixture-job-<uuid>
+          alice v3-a2: fake submitted, created 2026-12-12T05:38:26.457Z, submitted 2026-12-12T05:38:26.465Z, finished -, provider job fixture-job-<uuid>
+          bob v3-b1: fake submitted, created 2026-12-12T05:38:26.502Z, submitted 2026-12-12T05:38:26.509Z, finished -, provider job fixture-job-<uuid>
+  ok    alice's first two requests are accepted: the per-user limit is 2, not the default 1
+  ok    alice's third is refused naming her limit (2)
+  ok    bob's first is accepted (3 active), carol's refused naming the service's limit (3)
+  ok    three rows, all submitted
+  saw:  stopped it with SIGTERM: exit 0; its log: listening, request, shutting down
+RESULT V3: PASS
+
+== V5: a retry never sends again, in every state, and returns that state's reply
+  seam: four copies of the service on one database (as replicas), each with a fake set by its test-only answer: accept, timeout, refuse with 429, throw
+  did:  made five users; each makes one request that ends in one state:
+  call: completer generate_video {"request_id":"v5-completed","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-completed","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  did:  the clock moved to +5 s
+  call: submitter generate_video {"request_id":"v5-submitted","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-submitted","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: unknowner generate_video {"request_id":"v5-submit-unknown","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-submit-unknown","status":"submit_unknown","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: rejectee generate_video {"request_id":"v5-rejected","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-rejected","status":"rejected","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"The provider did not accept this request as a job (HTTP 429). Too many requests: wait before trying again. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"429"}
+  call: reservee generate_video {"request_id":"v5-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Media service unavailable
+  saw:  video_jobs before the retries: 5 rows
+          completer v5-completed: fake completed, created +0.000s, submitted +0.000s, finished +5.000s, provider job fixture-job-<uuid>
+          rejectee v5-rejected: fake rejected (429), created +5.000s, submitted -, finished +5.000s, provider job -
+          reservee v5-reserved: fake reserved, created +5.000s, submitted -, finished -, provider job -
+          submitter v5-submitted: fake submitted, created +5.000s, submitted +5.000s, finished -, provider job fixture-job-<uuid>
+          unknowner v5-submit-unknown: fake submit_unknown, created +5.000s, submitted -, finished -, provider job -
+  saw:  submissions the fakes received: 5 (accept 2, timeout 1, refuse 1, throw 1)
+  ok    one row in each state: completed, submitted, submit_unknown, rejected, reserved
+  did:  each user retries: the same request ID and inputs, through the copy whose fake accepts every request
+  call: completer generate_video {"request_id":"v5-completed","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-completed","status":"completed","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The fixture job finished. It made no video, and its slot is free.","notes":[]}
+  call: submitter generate_video {"request_id":"v5-submitted","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-submitted","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: unknowner generate_video {"request_id":"v5-submit-unknown","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-submit-unknown","status":"submit_unknown","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: rejectee generate_video {"request_id":"v5-rejected","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-rejected","status":"rejected","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"The provider did not accept this request as a job (HTTP 429). Too many requests: wait before trying again. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"429"}
+  call: reservee generate_video {"request_id":"v5-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v5-reserved","status":"reserved","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"The request may or may not have reached the provider. It will not be sent again, and it holds a generation slot. This fixture job ends as rejected (interrupted) 60 seconds after it was reserved.","notes":[]}
+  saw:  video_jobs after the retries: 5 rows
+          completer v5-completed: fake completed, created +0.000s, submitted +0.000s, finished +5.000s, provider job fixture-job-<uuid>
+          rejectee v5-rejected: fake rejected (429), created +5.000s, submitted -, finished +5.000s, provider job -
+          reservee v5-reserved: fake reserved, created +5.000s, submitted -, finished -, provider job -
+          submitter v5-submitted: fake submitted, created +5.000s, submitted +5.000s, finished -, provider job fixture-job-<uuid>
+          unknowner v5-submit-unknown: fake submit_unknown, created +5.000s, submitted -, finished -, provider job -
+  saw:  submissions the fakes received: 5 (accept 2)
+  ok    no retry sent anything: the fakes received no new submission
+  ok    no row changed
+  ok    each retry returns its job (its request ID and created_at)
+  ok    completed: the fixture job finished, made no video, its slot is free
+  ok    submitted: accepted, a fixture job that completes 5 seconds after acceptance and makes no video
+  ok    submit_unknown: may have been accepted, will not be sent again, holds the slot
+  ok    rejected (429): the provider did not accept it as a job, try later under a new request ID
+  ok    reserved: may or may not have reached the provider, will not be sent again, holds the slot, ends as interrupted after 60 s
+RESULT V5: PASS
+
+== V6: a lost answer leaves submit_unknown, holding the slot, never resubmitted
+  seam: the fake's test-only answer `timeout` (an unknown outcome); a second copy of the service on the same database whose fake accepts
+  saw:  video_jobs before: no rows
+  call: dora generate_video {"request_id":"v6-lost","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v6-lost","status":"submit_unknown","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  saw:  video_jobs after the request: 1 row
+          dora v6-lost: fake submit_unknown, created +0.000s, submitted -, finished -, provider job -
+  saw:  submissions: the timing-out fake 1, the accepting fake 0
+  ok    the job is submit_unknown, sent once; the reply says it may have been accepted, will not be sent again, holds the slot
+  did:  a new request under another request ID, through the copy whose fake accepts
+  call: dora generate_video {"request_id":"v6-second","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  ok    it is refused at capacity: the lost job holds the slot
+  did:  the same request again, through the copy whose fake accepts
+  call: dora generate_video {"request_id":"v6-lost","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v6-lost","status":"submit_unknown","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  did:  the clock moved to +1 hour; the retry and the new request again
+  call: dora generate_video {"request_id":"v6-lost","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v6-lost","status":"submit_unknown","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: dora generate_video {"request_id":"v6-second","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  video_jobs after: 1 row
+          dora v6-lost: fake submit_unknown, created +0.000s, submitted -, finished -, provider job -
+  saw:  submissions: the timing-out fake 1, the accepting fake 0
+  ok    the retries return submit_unknown and send nothing, an hour later too
+  ok    an hour later the job is still submit_unknown and still holds the slot
+RESULT V6: PASS
+
+== V7: a provider refusal leaves rejected, frees the slot, and says the provider did not accept it
+  seam: the fake's test-only answer `refuse` with 402; a second copy of the service on the same database whose fake accepts
+  saw:  video_jobs before: no rows
+  call: erin generate_video {"request_id":"v7-refused","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v7-refused","status":"rejected","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The provider did not accept this request as a job (HTTP 402). There are not enough credits, or OpenRouter's in-flight budget is used up. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"402"}
+  saw:  video_jobs after the request: 1 row
+          erin v7-refused: fake rejected (402), created +0.000s, submitted -, finished +0.000s, provider job -
+  ok    the job is rejected with 402, finished, sent once
+  ok    the reply says the provider did not accept it as a job, the credits or the in-flight budget, and that the slot is free
+  did:  a new request under another request ID, through the copy whose fake accepts; then the refused one again
+  call: erin generate_video {"request_id":"v7-next","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v7-next","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: erin generate_video {"request_id":"v7-refused","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v7-refused","status":"rejected","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The provider did not accept this request as a job (HTTP 402). There are not enough credits, or OpenRouter's in-flight budget is used up. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"402"}
+  saw:  video_jobs after: 2 rows
+          erin v7-next: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+          erin v7-refused: fake rejected (402), created +0.000s, submitted -, finished +0.000s, provider job -
+  saw:  submissions: the refusing fake 1, the accepting fake 1
+  ok    the slot is free: the new request is accepted at once
+  ok    the refused request is not sent again: its retry returns it rejected, and the accepting fake received only the new request
+RESULT V7: PASS
+
+== V8: a crash after the reservation leaves reserved, active, never resubmitted
+  seam: the fake's test-only answer `throw` (an Error that is not a provider outcome, thrown after the reservation committed); a second copy whose fake accepts
+  saw:  video_jobs before: no rows
+  call: finn generate_video {"request_id":"v8-crash","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Media service unavailable
+  saw:  the service logged: {"level":50,"msg":"tool failed","tool":"generate_video","err.message":"pw66 synthetic failure after the reservation"} (its stack left out)
+  saw:  video_jobs after the request: 1 row
+          finn v8-crash: fake reserved, created +0.000s, submitted -, finished -, provider job -
+  ok    the caller gets the generic failure, and the job stays reserved; the fake was called once
+  did:  the same request again and a new request, through the copy whose fake accepts
+  call: finn generate_video {"request_id":"v8-crash","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v8-crash","status":"reserved","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The request may or may not have reached the provider. It will not be sent again, and it holds a generation slot. This fixture job ends as rejected (interrupted) 60 seconds after it was reserved.","notes":[]}
+  call: finn generate_video {"request_id":"v8-other","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  did:  the clock moved to +59 s; the same two again
+  call: finn generate_video {"request_id":"v8-crash","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v8-crash","status":"reserved","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The request may or may not have reached the provider. It will not be sent again, and it holds a generation slot. This fixture job ends as rejected (interrupted) 60 seconds after it was reserved.","notes":[]}
+  call: finn generate_video {"request_id":"v8-other","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  video_jobs after: 1 row
+          finn v8-crash: fake reserved, created +0.000s, submitted -, finished -, provider job -
+  saw:  submissions: the throwing fake 1, the accepting fake 0
+  ok    the retries return the reserved job with its meaning, and send nothing
+  ok    the reserved job is active: a new request is refused at capacity, at once and at +59 s
+  ok    the log names the tool and the failure only
+RESULT V8: PASS
+
+== V9: missing duration or resolution reserves nothing and returns the options; a model with no resolutions is refused
+  seam: the model catalog handed to the service: the fake catalog and one more model whose entry declares no resolutions (the fake catalog has none)
+  call: gina generate_video {"request_id":"v9-options","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video"}
+  reply: {"request_id":"v9-options","status":"needs_confirmation","model":"fixture/text-video","default_model":false,"missing":["duration","resolution"],"durations":[3,5],"resolutions":["480p","720p"],"aspect_ratios":["16:9","9:16"],"meaning":"Nothing was reserved or submitted. Choose a duration and a resolution from these options, then send the confirmed request under a new request ID."}
+  call: gina generate_video {"request_id":"v9-no-resolution","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5}
+  reply: {"request_id":"v9-no-resolution","status":"needs_confirmation","model":"fixture/text-video","default_model":false,"missing":["resolution"],"durations":[3,5],"resolutions":["480p","720p"],"aspect_ratios":["16:9","9:16"],"meaning":"Nothing was reserved or submitted. Choose a duration and a resolution from these options, then send the confirmed request under a new request ID."}
+  call: gina generate_video {"request_id":"v9-default","prompt":"A red fox crossing a snowy field at dawn"}
+  reply: {"request_id":"v9-default","status":"needs_confirmation","model":"fixture/text-video","default_model":true,"missing":["duration","resolution"],"durations":[3,5],"resolutions":["480p","720p"],"aspect_ratios":["16:9","9:16"],"meaning":"Nothing was reserved or submitted. Choose a duration and a resolution from these options, then send the confirmed request under a new request ID."}
+  call: gina generate_video {"request_id":"v9-null","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/no-resolution-video","duration":4}
+  reply (error): The catalog declares no resolutions for fixture/no-resolution-video, so no resolution can be confirmed. Models in the catalog that support this request: fixture/frame-video, fixture/reference-video. Nothing was reserved or submitted.
+  saw:  video_jobs after the four: no rows
+  saw:  submissions the fake received: 0
+  ok    no duration: the options of fixture/text-video (durations 3, 5; resolutions 480p, 720p; aspect ratios 16:9, 9:16), missing duration and resolution, nothing reserved
+  ok    a duration but no resolution: the options, missing resolution only
+  ok    no model: the options of the default text model, marked as the default
+  ok    a model with no resolutions: refused with that reason and the models that take a 4 s text request and declare resolutions, not an options reply
+  ok    none of the four left a row or reached the fake
+  did:  the confirmed request, with a duration and a resolution from the options, under the first request ID (an options reply stores nothing, so it is free)
+  call: gina generate_video {"request_id":"v9-options","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v9-options","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs after: 1 row
+          gina v9-options: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+  ok    it is accepted, as the first and only row, and the fake received one submission
+RESULT V9: PASS
+
+== V10: the audio warning appears exactly when audio is not requested and the audio flag is not false
+  did:  createService; the fake catalog: fixture/frame-video has audio true, fixture/first-frame-video null, fixture/text-video false. One user per request
+  call: harry generate_video {"request_id":"v10-harry","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/frame-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v10-harry","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  call: iris generate_video {"request_id":"v10-iris","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/frame-video","duration":5,"resolution":"720p","aspect_ratio":"16:9","audio":false}
+  reply: {"request_id":"v10-iris","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  call: jack generate_video {"request_id":"v10-jack","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/frame-video","duration":5,"resolution":"720p","aspect_ratio":"16:9","audio":true}
+  reply: {"request_id":"v10-jack","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":true,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: kim generate_video {"request_id":"v10-kim","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/first-frame-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v10-kim","status":"submitted","provider":"fake","model":"fixture/first-frame-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  call: leo generate_video {"request_id":"v10-leo","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v10-leo","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  ok    fixture/frame-video (true), no audio field: accepted, with the warning
+  ok    fixture/frame-video (true), audio false: accepted, with the warning
+  ok    fixture/frame-video (true), audio true: accepted, without the warning
+  ok    fixture/first-frame-video (null), no audio field: accepted, with the warning
+  ok    fixture/text-video (false), no audio field: accepted, without the warning
+  did:  harry's request again (a retry)
+  call: harry generate_video {"request_id":"v10-harry","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/frame-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v10-harry","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  ok    the retry carries the warning again
+RESULT V10: PASS
+
+== V11: a key change is refused while a job is active, allowed after a fake job's 5 s, and serializes with a reservation
+  seam: two more copies of the service on the same database, whose fakes answer `throw` (a job left reserved) and `timeout` (submit_unknown)
+  call: mona generate_video {"request_id":"v11-submitted","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v11-submitted","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: nick generate_video {"request_id":"v11-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Media service unavailable
+  call: olga generate_video {"request_id":"v11-unknown","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v11-unknown","status":"submit_unknown","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  saw:  video_jobs before the key changes: 3 rows
+          nick v11-reserved: fake reserved, created +0.000s, submitted -, finished -, provider job -
+          mona v11-submitted: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+          olga v11-unknown: fake submit_unknown, created +0.000s, submitted -, finished -, provider job -
+  did:  each of them tries to replace and to clear the key through the settings pages (the MCP tool, the link, the form), at +0 s
+  saw:  mona: replace 409 "OpenRouter settings", "A video is still in progress"; clear 409 "OpenRouter settings", "A video is still in progress"; the key row unchanged: true
+  saw:  nick: replace 409 "OpenRouter settings", "A video is still in progress"; clear 409 "OpenRouter settings", "A video is still in progress"; the key row unchanged: true
+  saw:  olga: replace 409 "OpenRouter settings", "A video is still in progress"; clear 409 "OpenRouter settings", "A video is still in progress"; the key row unchanged: true
+  ok    a submitted, a reserved and a submit_unknown job each block replace and clear, and the key row stays as it was
+  saw:  +4.9 s: mona's replace 409 "OpenRouter settings", "A video is still in progress"
+  saw:  +5.0 s: mona's replace 200 "OpenRouter connected"; the revision changed: true
+  saw:  +5.0 s: nick's replace (reserved job) 409 "OpenRouter settings", "A video is still in progress"; olga's replace (submit_unknown job) 409 "OpenRouter settings", "A video is still in progress"
+  saw:  video_jobs after: 3 rows
+          nick v11-reserved: fake reserved, created +0.000s, submitted -, finished -, provider job -
+          mona v11-submitted: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+          olga v11-unknown: fake submit_unknown, created +0.000s, submitted -, finished -, provider job -
+  ok    at +4.9 s mona's replace is still refused; at +5.0 s it goes through and the revision changes
+  ok    at +5.0 s the reserved and the submit_unknown jobs still block
+  seam: the test-only hooks `afterUserLock` of the job service and of the key store (built as the service builds them): one side is held after it
+  seam: has locked the user row, the other is started and released once it is seen waiting on a lock, or has finished
+  did:  the clock at +10 s. Order 1: paul's reservation (start) is held after its user row lock; then paul's key replace is started
+  saw:  order 1: the key change refused: The OpenRouter key cannot change while video jobs are active; the job created (submitted); the job's revision r0 (the old one); the current revision r0; the key the fake received the old one; the change seen waiting on a lock: true
+  ok    order 1: the key change waits for the reservation, then is refused (active jobs); the job is under the old revision, which still exists
+  did:  Order 2: quinn's key replace is held after its user row lock; then quinn's reservation (start) is started
+  saw:  order 2: the key change applied; the job created (submitted); the job's revision the new one; the current revision new; the key the fake received the new one; the reservation seen waiting on a lock: true
+  ok    order 2: the reservation waits for the key change, which applies; the job is under the new revision and was sent with the new key
+RESULT V11: PASS
+
+== V12: no stored key, no reservation (no key row; cleared key)
+  saw:  rose never stored a key: her openrouter_keys rows: 0
+  call: rose generate_video {"request_id":"v12-no-row","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Set your OpenRouter key first. Nothing was reserved. Nothing was submitted.
+  saw:  sam stored a key, then cleared it through the settings pages: 200 "OpenRouter settings", "OpenRouter disconnected"; his rows: 1, the ciphertext NULL: true
+  call: sam generate_video {"request_id":"v12-cleared","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Set your OpenRouter key first. Nothing was reserved. Nothing was submitted.
+  saw:  video_jobs after the two: no rows
+  saw:  submissions the fake received: 0
+  ok    no key row: refused with "Set your OpenRouter key first", nothing reserved or submitted
+  ok    a cleared key (the row kept, ciphertext NULL): refused the same way
+  ok    no row and no submission
+  did:  control: sam sets a key again through the settings pages and repeats the request
+  call: sam generate_video {"request_id":"v12-cleared","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v12-cleared","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  ok    with a key the same request is accepted
+RESULT V12: PASS
+
+== V13: a fake job completes at 5 s; a fake reserved job is interrupted after 60 s; a real job is never moved
+  seam: the clock handed to createService, moved by the walk
+  call: tess generate_video {"request_id":"v13-five","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-five","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs at +0 s: 1 row
+          tess v13-five: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+  did:  +4.9 s: tess retries, and sends a new request
+  call: tess generate_video {"request_id":"v13-five","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-five","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: tess generate_video {"request_id":"v13-next","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  video_jobs at +4.9 s: 1 row
+          tess v13-five: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+  did:  +5.0 s: the same two again
+  call: tess generate_video {"request_id":"v13-five","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-five","status":"completed","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The fixture job finished. It made no video, and its slot is free.","notes":[]}
+  call: tess generate_video {"request_id":"v13-next","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-next","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs at +5.0 s: 2 rows
+          tess v13-five: fake completed, created +0.000s, submitted +0.000s, finished +5.000s, provider job fixture-job-<uuid>
+          tess v13-next: fake submitted, created +5.000s, submitted +5.000s, finished -, provider job fixture-job-<uuid>
+  ok    at +4.9 s the job is submitted and still holds the slot
+  ok    at +5.0 s it is completed, finished at +5.0 s, and the slot is free
+  seam: a copy of the service on the same database whose fake answers `throw`, so a fake job is left reserved at +10 s
+  call: uma generate_video {"request_id":"v13-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Media service unavailable
+  did:  +70.0 s (60.0 s after the reservation): uma retries through createService, and sends a new request
+  call: uma generate_video {"request_id":"v13-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-reserved","status":"reserved","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:10.000Z","meaning":"The request may or may not have reached the provider. It will not be sent again, and it holds a generation slot. This fixture job ends as rejected (interrupted) 60 seconds after it was reserved.","notes":[]}
+  call: uma generate_video {"request_id":"v13-after","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  video_jobs at +70.0 s: 3 rows
+          tess v13-five: fake completed, created +0.000s, submitted +0.000s, finished +5.000s, provider job fixture-job-<uuid>
+          tess v13-next: fake completed, created +5.000s, submitted +5.000s, finished +10.000s, provider job fixture-job-<uuid>
+          uma v13-reserved: fake reserved, created +10.000s, submitted -, finished -, provider job -
+  did:  +70.1 s (60.1 s after): the same two again
+  call: uma generate_video {"request_id":"v13-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-reserved","status":"rejected","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:10.000Z","meaning":"The service stopped before this job was submitted. It was not accepted as a job. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"interrupted"}
+  call: uma generate_video {"request_id":"v13-after","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-after","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:01:10.100Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs at +70.1 s: 4 rows
+          tess v13-five: fake completed, created +0.000s, submitted +0.000s, finished +5.000s, provider job fixture-job-<uuid>
+          tess v13-next: fake completed, created +5.000s, submitted +5.000s, finished +10.000s, provider job fixture-job-<uuid>
+          uma v13-reserved: fake rejected (interrupted), created +10.000s, submitted -, finished +70.100s, provider job -
+          uma v13-after: fake submitted, created +70.100s, submitted +70.100s, finished -, provider job fixture-job-<uuid>
+  ok    at 60.0 s the fake reserved job is still reserved and still holds the slot
+  ok    at 60.1 s it is rejected (interrupted), finished at +70.1 s, says the service stopped before it was submitted, and the slot is free
+  ok    the reserved job was sent once only (by the throwing fake)
+  did:  why the real jobs are seeded: createService with MEDIA_PROVIDER=openrouter, whose fetch the walk replaces with one that records and refuses every call
+  seam: the user's key row written as TEST_DATABASE_URL's user (a settings page would verify a key through that fetch), so the refusal is not for want of a key
+  call: gate generate_video {"request_id":"v13-gate","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Video generation through OpenRouter is not available yet. Nothing was reserved or submitted.
+  saw:  calls the replaced fetch received: 0; video_jobs rows: 0
+  ok    under openrouter a request is refused before any reservation, and the real client is never called: no real job can be reserved yet
+  seam: two `openrouter` jobs written into video_jobs as TEST_DATABASE_URL's user, satisfying the table's checks: vera's submitted and wes's reserved, an hour before +0 s
+          before: wes v13-real-reserved: openrouter reserved, created -3600.000s, submitted -, finished -, provider job -
+          before: vera v13-real-submitted: openrouter submitted, created -3600.000s, submitted -3600.000s, finished -, provider job seeded-openrouter-job
+  did:  +1 day: vera and wes each send a new request (each runs the completer first)
+  call: vera generate_video {"request_id":"v13-vera-new","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  call: wes generate_video {"request_id":"v13-wes-new","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+          after:  wes v13-real-reserved: openrouter reserved, created -3600.000s, submitted -, finished -, provider job -
+          after:  vera v13-real-submitted: openrouter submitted, created -3600.000s, submitted -3600.000s, finished -, provider job seeded-openrouter-job
+  ok    the openrouter jobs, submitted and reserved, are not moved a day later
+  ok    and they still hold their slots: both new requests are refused at capacity
+RESULT V13: PASS
+
+== V14: a fake job accepted before a restart completes after it and frees the slot
+  seam: a restart is a second createService on a new connection to the same database, its clock 5 seconds on
+  call: xena generate_video {"request_id":"v14-before","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v14-before","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs before the restart: 1 row
+          xena v14-before: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+  did:  closed the first service: its MCP endpoint and its database connections
+  saw:  video_jobs while no service runs: 1 row
+          xena v14-before: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+  did:  built the second service at +5 s; xena retries, then sends a new request
+  call: xena generate_video {"request_id":"v14-before","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v14-before","status":"completed","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The fixture job finished. It made no video, and its slot is free.","notes":[]}
+  call: xena generate_video {"request_id":"v14-after","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v14-after","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:05.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  video_jobs after the restart: 2 rows
+          xena v14-before: fake completed, created +0.000s, submitted +0.000s, finished +5.000s, provider job fixture-job-<uuid>
+          xena v14-after: fake submitted, created +5.000s, submitted +5.000s, finished -, provider job fixture-job-<uuid>
+  ok    before the restart the job is submitted, and nothing moves it while no service runs
+  ok    after it the retry returns the job completed, finished at +5.0 s
+  ok    and the slot is free: the new request is accepted
+RESULT V14: PASS
+
+== V16: a user sees only their own jobs
+  call: yuri generate_video {"request_id":"v16-shared","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v16-shared","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  did:  +1 s: zoe uses the same request ID with her own inputs
+  call: zoe generate_video {"request_id":"v16-shared","prompt":"A lighthouse in fog, from the sea","model":"fixture/frame-video","duration":4,"resolution":"1080p","aspect_ratio":"1:1","audio":true}
+  reply: {"request_id":"v16-shared","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"text","duration":4,"resolution":"1080p","audio":true,"aspect_ratio":"1:1"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: zoe generate_video {"request_id":"v16-shared","prompt":"A lighthouse in fog, from the sea","model":"fixture/frame-video","duration":4,"resolution":"1080p","aspect_ratio":"1:1","audio":true}
+  reply: {"request_id":"v16-shared","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"text","duration":4,"resolution":"1080p","audio":true,"aspect_ratio":"1:1"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: yuri generate_video {"request_id":"v16-shared","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v16-shared","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  did:  zoe sends yuri's exact inputs under the same request ID
+  call: zoe generate_video {"request_id":"v16-shared","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Request ID already has different inputs. Nothing was reserved or submitted.
+  saw:  video_jobs after: 2 rows
+          yuri v16-shared: fake submitted, created +0.000s, submitted +0.000s, finished -, provider job fixture-job-<uuid>
+          zoe v16-shared: fake submitted, created +1.000s, submitted +1.000s, finished -, provider job fixture-job-<uuid>
+  ok    zoe's request under yuri's request ID is a new job of her own: accepted, her model, her time
+  ok    each retry returns its own user's job
+  ok    yuri's inputs from zoe are compared with zoe's own job only: a conflict, never yuri's job
+  ok    two rows under one request ID, one per user
+RESULT V16: PASS
+
+== V22: the restricted database user can write and read video_jobs after a migration run as the migration user
+  did:  made a database owned by a migration role (LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE) and a service role with CONNECT only (each named pw66_..., not printed)
+  did:  ran the real migration entry, `node src/db/migrate.ts` in shared/, with MIGRATION_DATABASE_URL (the migration role) and DATABASE_URL (the service role)
+  saw:  exit 0; stderr ""; log: migrations applied, migration grants applied
+  saw:  video_jobs: owned by the migration role true; the service role may SELECT true, INSERT true, UPDATE true, DELETE true
+  ok    the migration ran as the migration role and granted the service role: exit 0, `migrations applied` then `migration grants applied`
+  ok    video_jobs is owned by the migration role, and the service role may select, insert, update and delete it
+  did:  built the service with createService on the service role's DATABASE_URL, and drove it as a user
+  saw:  GET /readyz: 200 {"status":"ready"}
+  call: ada generate_video {"request_id":"v22-restricted","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v22-restricted","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  call: ada generate_video {"request_id":"v22-restricted","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v22-restricted","status":"completed","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"The fixture job finished. It made no video, and its slot is free.","notes":[]}
+  saw:  read back as the service role: [{"request_id":"v22-restricted","provider":"fake","status":"completed","finished_at":"+5.000s"}]
+  ok    on the restricted role the service is ready, accepts a fake job (insert and update), and completes it at +5 s
+  ok    the row reads back as the service role
+RESULT V22: PASS
+
+== Summary
+  V2: PASS
+  V3: PASS
+  V5: PASS
+  V6: PASS
+  V7: PASS
+  V8: PASS
+  V9: PASS
+  V10: PASS
+  V11: PASS
+  V12: PASS
+  V13: PASS
+  V14: PASS
+  V16: PASS
+  V22: PASS
+  databases and roles left behind: 0; a key, token, grant, session or password in this output or the service logs, or a local path in this output: none
+  All proofs PASS.
