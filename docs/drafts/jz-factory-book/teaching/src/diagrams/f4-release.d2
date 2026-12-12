@@ -1,0 +1,17 @@
+shape: sequence-diagram
+m: "Manager" { class: untrusted }
+hq: "Factory HQ" { class: trusted }
+gh: "GitHub\nand CI" { class: external }
+v: "Vercel" { class: external }
+o: "Owner" { class: owner }
+hq -> gh: "Release Candidate:\nCI on the batch's head"
+m -> hq: "Pre-launch Check:\nsecrets by name"
+m -> hq: "merge the batch\ninto the main branch"
+hq -> gh: "merge and tag"
+gh -> v: "the main branch\nchanged"
+v -> v: "build, migrate,\ndeploy"
+hq -> v: "Deploy: wait\nand record"
+hq -> gh: "Smoke Proof Walk\non the live version"
+m -> hq: "Log Watch:\nfinish, ok"
+hq -> o: "Release Report;\n\"it's live\""
+m -> hq: "Friction Triage"

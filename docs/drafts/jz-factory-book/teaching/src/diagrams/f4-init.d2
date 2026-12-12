@@ -1,0 +1,16 @@
+shape: sequence-diagram
+o: "Owner\n(jzf, on the Pi)" { class: owner }
+hq: "Factory HQ" { class: trusted }
+k: "Git keeper" { class: trusted }
+gh: "GitHub" { class: external }
+c: "Control\ncontainer" { class: untrusted }
+o -> o: "Environment Check,\nsix Init Questions"
+o -> gh: "create the private repo,\npush the template,\nmake the planning branch"
+o -> o: "make the repo's token,\nput it in Doppler"
+o -> hq: "can you read it?"
+hq -> gh: "reach the repo\nwith the token"
+hq -> k: "clone into the mirror"
+hq -> hq: "record where the main\nbranch points (its guard)"
+o -> hq: "create the\ncontrol container"
+hq -> c: "create; clone from the mirror;\nstart the Interviewer"
+o -> c: "attach\n(the sitting starts)"

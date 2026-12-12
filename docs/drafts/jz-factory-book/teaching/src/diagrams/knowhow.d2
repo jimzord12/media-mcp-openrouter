@@ -1,0 +1,14 @@
+direction: down
+pkg: "📚 The factory package · one version" {
+  class: zone
+  pr: "Company Protocol\nWho is who, and who may do what\nExample: the Tester never sees the code" { class: file }
+  pb: "Playbook\nWhat happens, Step by Step\nExample: after Code Writing, Refereeing" { class: file }
+  gp: "Golden path\nThe one proven stack and its template\nExample: Next.js + Hono on Vercel" { class: file }
+  sk: "Skills\nHow to do one kind of work well\nExample: test-driven development" { class: file }
+}
+proj: "The product's own files\nIts settings and its spec\nExample: Finish Line's spec" { class: file }
+pack: "Context pack\nEverything one agent needs for one Step\nExample: for Task 3's Code Writing" { class: key }
+agent: "The agent\nReads the pack, then works\nExample: Task 3's Implementer" { class: untrusted }
+pkg -> pack: "HQ picks the parts\nthis Step needs"
+proj -> pack
+pack -> agent: "HQ hands it over\nwhen the Step starts"

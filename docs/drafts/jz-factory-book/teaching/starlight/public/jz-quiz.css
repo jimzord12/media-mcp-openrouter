@@ -1,0 +1,98 @@
+.jz-quiz { border: 1px solid var(--sl-color-gray-5); border-radius: 12px; padding: 1rem; margin: 1.5rem 0; }
+.jz-quiz .q { border-top: 1px solid var(--sl-color-gray-5); padding: 1rem 0 0.5rem; margin-top: 1rem; }
+.jz-quiz .q:first-of-type { border-top: 0; margin-top: 0; }
+.jz-quiz .num { font-size: 0.8rem; color: var(--sl-color-gray-3); text-transform: uppercase; letter-spacing: .05em; }
+.jz-quiz label.opt { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .75rem; margin: .4rem 0; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; cursor: pointer; }
+.jz-quiz label.opt:hover { border-color: var(--sl-color-accent); }
+.jz-quiz label.opt.right { border-color: #2e9e5b; background: color-mix(in srgb, #2e9e5b 14%, transparent); }
+.jz-quiz label.opt.wrong { border-color: #d04545; background: color-mix(in srgb, #d04545 14%, transparent); }
+.jz-quiz button { margin-top: .5rem; padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent); color: var(--sl-color-black); font-weight: 600; cursor: pointer; }
+.jz-quiz button.ghost { background: transparent; color: var(--sl-color-text); }
+.jz-quiz .why { margin-top: .6rem; padding: .6rem .8rem; border-left: 4px solid var(--sl-color-accent); background: var(--sl-color-gray-6); border-radius: 0 8px 8px 0; }
+.jz-quiz textarea { width: 100%; min-height: 8rem; border-radius: 8px; padding: .6rem; font: inherit; background: var(--sl-color-gray-6); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
+.jz-quiz .score { font-size: 1.15rem; font-weight: 700; margin-top: 1rem; }
+
+/* Diagrams: fit the column; tap to open full screen. */
+.jz-diagram { margin: 1.5rem 0; cursor: zoom-in; text-align: center; }
+.jz-diagram img { max-width: 100%; height: auto; margin-inline: auto; }
+.jz-diagram figcaption { font-size: .8rem; color: var(--sl-color-gray-3); margin-top: .3rem; }
+.jz-zoom { position: fixed; inset: 0; z-index: 2147483000; background: var(--sl-color-bg); overflow: auto; padding: 2.5rem 1rem 1rem; cursor: zoom-out; }
+.jz-zoom img { display: block; width: max(100%, 1100px); max-width: none; height: auto; margin: 0 auto; }
+.jz-zoom-hint { position: fixed; top: .6rem; right: 1rem; font-size: .85rem; padding: .25rem .6rem; border-radius: 8px; background: var(--sl-color-gray-6); color: var(--sl-color-text); }
+/* Focus mode: both sidebars hidden on wide screens. */
+.jz-focus-btn { padding: .3rem .7rem; margin-inline-end: .75rem; border-radius: 8px; border: 1px solid var(--sl-color-gray-5); background: transparent; color: var(--sl-color-text); font-size: .85rem; cursor: pointer; white-space: nowrap; }
+@media (max-width: 50rem) { .jz-focus-btn { display: none; } }
+/* Sidebar labels are split into a number and the rest; the rail-only marker shows only in the numbers mode. */
+.jz-only-rail { display: none; }
+@media (min-width: 50rem) {
+  /* Numbers only: a narrow rail. */
+  html.jz-sb-numbers { --sl-sidebar-width: 5.5rem; }
+  html.jz-sb-numbers .right-sidebar-container { --sl-sidebar-width: 18.75rem; width: 18.75rem !important; flex-shrink: 0; }
+  html.jz-sb-numbers .right-sidebar { width: 18.75rem !important; }
+  html.jz-sb-numbers .sidebar-content { padding-inline: .4rem !important; }
+  html.jz-sb-numbers .sidebar-content .jz-num { white-space: nowrap; }
+  html.jz-sb-numbers .sidebar-content .jz-rest { display: none; }
+  html.jz-sb-numbers .sidebar-content .jz-only-rail { display: inline; }
+  html.jz-sb-numbers .sidebar-content summary svg,
+  html.jz-sb-numbers .sidebar-content .mobile-preferences { display: none; }
+  html.jz-sb-numbers .sidebar-content a,
+  html.jz-sb-numbers .sidebar-content summary { padding-inline: .3rem !important; justify-content: center; text-align: center; }
+  html.jz-sb-numbers .sidebar-content ul ul { border-inline-start: 0 !important; margin-inline-start: 0 !important; padding-inline-start: 0 !important; }
+  html.jz-sb-numbers .sidebar-pane { overflow-x: hidden; }
+  /* Hidden: both sidebars gone, the text centred. */
+  html.jz-sb-hidden { --sl-sidebar-width: 0rem; }
+  html.jz-sb-hidden .sidebar-pane { display: none !important; }
+  html.jz-sb-hidden .right-sidebar-container { display: none !important; }
+  html.jz-sb-hidden .main-pane { width: 100% !important; }
+  html.jz-sb-hidden .content-panel > .sl-container { max-width: 48rem; margin-inline: auto; }
+}
+.jz-quiz .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.jz-quiz .row > button { margin: .5rem 0 0 !important; }
+.jz-quiz button[hidden] { display: none; }
+.jz-quiz button:disabled { opacity: .7; cursor: progress; }
+.jz-quiz .why.claude { white-space: pre-wrap; border-left-color: #b48cff; }
+
+/* Ask Claude about this page */
+.jz-chat { margin-top: 2.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 12px; padding: .2rem 1rem; }
+.jz-chat summary { cursor: pointer; font-weight: 650; padding: .7rem 0; }
+.jz-chat .log { display: flex; flex-direction: column; gap: .6rem; margin: .4rem 0 .8rem; }
+.jz-chat .msg { white-space: pre-wrap; padding: .6rem .8rem; border-radius: 12px; max-width: 92%; line-height: 1.55; }
+.jz-chat .msg.me { align-self: flex-end; background: var(--sl-color-accent-low); color: var(--sl-color-text); }
+.jz-chat .msg.claude { align-self: flex-start; background: var(--sl-color-gray-6); border-left: 3px solid #b48cff; }
+.jz-chat .msg.err { border-left-color: #d04545; }
+.jz-chat textarea { width: 100%; border-radius: 8px; padding: .6rem; font: inherit; background: var(--sl-color-gray-6); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
+.jz-chat .row { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; }
+.jz-chat .row > button { margin: 0 !important; } /* Starlight puts a top margin on every element after the first, which made "New chat" shorter than "Ask" */
+.jz-chat button { padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent); color: var(--sl-color-black); font-weight: 600; cursor: pointer; }
+.jz-chat button.ghost { background: transparent; color: var(--sl-color-text); }
+.jz-chat button:disabled { opacity: .6; cursor: progress; }
+.jz-chat .hint { font-size: .8rem; color: var(--sl-color-gray-3); margin: .2rem 0 .8rem; }
+
+/* Wide tables become one card per row on a phone (labels added by jz-quiz.js). */
+@media (max-width: 640px) {
+  .sl-markdown-content table.jz-stack { display: block; border: 0; overflow: visible; }
+  .sl-markdown-content table.jz-stack thead { display: none; }
+  .sl-markdown-content table.jz-stack tbody { display: block; }
+  .sl-markdown-content table.jz-stack tr { display: block; border: 1px solid var(--sl-color-gray-5); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; background: var(--sl-color-gray-6); }
+  .sl-markdown-content table.jz-stack td { display: block; border: 0; padding: 3px 0; }
+  .sl-markdown-content table.jz-stack td:first-child { font-size: 1.05em; padding-bottom: 6px; border-bottom: 1px solid var(--sl-color-gray-5); margin-bottom: 4px; }
+  .sl-markdown-content table.jz-stack td:not(:first-child)::before { content: attr(data-label); display: block; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--sl-color-gray-3); }
+  .sl-markdown-content table.jz-stack td:empty, .sl-markdown-content table.jz-stack td[data-label=""]::before { display: none; }
+}
+
+/* Wide screens: use the space. Tables, diagrams and quizzes get up to 64rem;
+   running text stays near 46rem so lines stay easy to read. */
+@media (min-width: 50rem) {
+  :root { --sl-content-width: 64rem; }
+  .sl-markdown-content > :is(p, ul, ol, h1, h2, h3, h4, blockquote, aside) { max-width: 46rem; }
+  .sl-markdown-content > p:has(> img) { max-width: none; }
+}
+
+/* Example box: one per concept, right under its heading. Distinct from the hint boxes. */
+.jz-example { border-left: 4px solid #4cc27d; background: color-mix(in srgb, #4cc27d 10%, transparent); border-radius: 0 .5rem .5rem 0; padding: .6rem 1rem .7rem; margin-top: 1rem; }
+.jz-example::before { content: "🏁 Example"; display: block; font-weight: 700; font-size: .85em; letter-spacing: .02em; color: #4cc27d; margin-bottom: .25rem; }
+:root[data-theme='light'] .jz-example::before { color: #1f7a45; }
+.jz-example > :first-child { margin-top: 0; }
+/* Small labelled sub-headings inside a concept (What it is, What it is not, Good to know). */
+.sl-markdown-content h3 { font-size: 1.05rem; text-transform: none; color: var(--sl-color-white); margin-top: 1.4rem; }
+.sl-markdown-content h3 + * { margin-top: .4rem !important; }

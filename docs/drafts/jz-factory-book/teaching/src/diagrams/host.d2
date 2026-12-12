@@ -1,0 +1,14 @@
+direction: down
+owner: "Owner\nThe person the factory works for\nExample: you, at a laptop" { class: owner }
+host: "🏠 The host · trusted" {
+  class: trusted
+  jzf: "jzf\nThe owner's tool\nExample: pausing the run" { class: node }
+  hq: "Factory HQ\nChecks, acts, records, keeps time\nExample: starts M2's work container" { class: key }
+  web: "Web App\nThe owner's live board\nExample: the Pulse view" { class: node }
+  db: "HQ's database\nWhat the machine is doing now\nExample: M2's container is running" { class: data }
+  jzf -> hq: "commands\n(host socket)"
+  web <-> hq: "live updates"
+  hq -- db
+}
+owner -> host.jzf: "commands, over SSH"
+owner -> host.web: "browser, over Tailscale"

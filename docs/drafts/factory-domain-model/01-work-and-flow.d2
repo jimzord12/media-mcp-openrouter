@@ -1,0 +1,62 @@
+# Round 1 of the factory domain model: the work tree, the flow tree, and where they cross.
+# Same classes as the teaching book (teaching/src/diagrams/_light.d2 and _dark.d2):
+# the book's build prepends the palette; to render alone, prepend _light.d2.
+# Labels on edges are cardinalities in plain words. "?" marks a finding in 01-work-and-flow-language.md.
+
+direction: right
+
+work: "🧱 The work tree · what is built (lives in the product's repository)" {
+  class: zone
+  direction: down
+  project: "Project\n(project.yaml · one active at a time)" { class: key }
+  brief: "Product Brief\n+ Approved Spec" { class: file }
+  map: "Milestone Map" { class: file }
+  batch: "Release Batch\nbranch batch/<name> · one Manager\n(the first is the walking skeleton)" { class: key }
+  ms: "Milestone\nbranch m/<id> · one pull request\none Team lead · one work container" { class: key }
+  fix: "Fix Milestone\n(a Milestone opened by the Manager)" { class: node }
+  task: "Task\nno branch of its own\nruns the one Task Way, Contract First" { class: key }
+
+  project -> brief: "has one"
+  project -> map: "has one (or one per batch? B3)"
+  project -> batch: "is cut into 1..n\n(by Slicing)"
+  batch -> ms: "has 1..n\nmerged into its branch"
+  ms -> task: "has 1..n\none after another"
+  fix -> ms: "is a kind of" { style.stroke-dash: 3 }
+}
+
+flow: "📘 The flow tree · how it is done (the Playbook: definitions, not runs)" {
+  class: zone
+  direction: down
+  playbook: "Playbook\nplaybooks/default/ · names its Company Protocol" { class: file }
+  phase: "Phase\nDiscovery · Planning · Delivery · Release" { class: node }
+  stage: "Stage\ne.g. Plan · Build · Harden · Review · Close" { class: node }
+  step: "Step (a definition)\nkind: agent · machine · owner? (B7)\nrole · inputs · outputs · allowed Outcomes" { class: node }
+
+  playbook -> phase: "has 4 in version 1"
+  phase -> stage: "has 1..n"
+  stage -> step: "has 1..n"
+  step -> step: "next Step, by Outcome\n(the graph HQ follows, D58)" { style.stroke-dash: 3 }
+}
+
+run: "⚙️ Where they cross · one occurrence (HQ's records)" {
+  class: zone
+  direction: down
+  si: "Step instance\none Step × one work item × Round × attempt (B6)\none state at a time · one events file" { class: key }
+  outcome: "Outcome\ne.g. green · red-tester · approve" { class: node }
+  round: "Round\none pass of a loop\n(Refereeing, a review, an examination)" { class: node }
+  rec: "Work records\n.factory/events/<step-instance>.jsonl\ncommitted with the Step's work" { class: data }
+  rep: "Engineer report\n.factory/reports/<step-instance>.md" { class: file }
+  find: "Finding records\n(each check closes with its count)" { class: node }
+
+  si -> outcome: "ends with one"
+  si -> rec: "writes"
+  si -> rep: "0..1"
+  si -> find: "0..n (checks only)"
+  round -> si: "groups the instances\nof one loop pass" { style.stroke-dash: 3 }
+}
+
+run.si -> flow.step: "is a run of exactly one"
+run.si -> work.project: "Discovery and Planning\nwork on the Project"
+run.si -> work.batch: "Release, and the Manager's\nbatch Steps, work on a batch"
+run.si -> work.ms: "Delivery's Plan, Harden,\nReview, Close work on a Milestone"
+run.si -> work.task: "Build's Steps\nwork on a Task"

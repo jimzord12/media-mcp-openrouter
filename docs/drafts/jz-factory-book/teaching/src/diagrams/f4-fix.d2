@@ -1,0 +1,15 @@
+shape: sequence-diagram
+o: "Owner" { class: owner }
+hq: "Factory HQ" { class: trusted }
+m: "Manager" { class: untrusted }
+tl: "Team lead\n(fix Milestone)" { class: untrusted }
+hq -> hq: "Next Batch waits:\nup to 24 hours"
+o -> hq: "Something's wrong\n+ a few lines"
+hq -> m: "the owner's request\n(what it waited for)"
+m -> m: "fix Milestone and its\ncriteria, in the Map"
+m -> hq: "start the\nfix Milestone"
+hq -> tl: "start the Team lead"
+tl -> hq: "Milestone flow,\nmerged into the batch"
+m -> hq: "Release again,\nfrom Readiness"
+hq -> o: "\"it's live\""
+hq -> hq: "Next Batch\ngoes on"

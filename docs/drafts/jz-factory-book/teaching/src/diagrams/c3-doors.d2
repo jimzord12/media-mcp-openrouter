@@ -1,0 +1,16 @@
+direction: down
+agents: "📦 Agents in containers\nUntrusted: they run code from the internet\nExample: the Referee on Task 3" { class: untrusted }
+owner: "The owner\nThe one person the factory works for\nExample: answering a Blocker from the phone" { class: owner }
+hq: "Factory HQ\nChecks every request, then acts\nExample: checks the Referee's finish" { class: key }
+out: "HQ's own roads out · HQ starts these; nobody calls in" {
+  class: zone
+  direction: down
+  herdr: "Herdr\nThe terminal inside each container\nExample: HQ types a wake-up prompt" { class: node }
+  docker: "Docker\nStarts, stops and watches containers\nExample: starts M2's work container" { class: node }
+  keeper: "Git keeper\nThe only one that pushes to GitHub\nExample: pushes Task 3's commit" { class: trusted }
+  ext: "Outside services\nGitHub · Vercel · Doppler · Pushover\nExample: a CI run on GitHub" { class: external }
+}
+agents -> hq: "📮 the mailbox\nknown by its folder"
+owner -> hq: "🔌 the host socket, with jzf\nknown by the Linux user"
+owner -> hq: "🌐 the Web App's API\nknown by Tailscale's identity"
+hq -> out

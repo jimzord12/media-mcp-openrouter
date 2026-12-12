@@ -1,0 +1,8 @@
+direction: down
+project: "Project\nOne product, from start to finished\nExample: Finish Line, the app this book follows" { class: key }
+batch: "Release Batch\nThe part of the product that goes live together\nExample: \"skeleton\", Finish Line's first, thinnest version" { class: node }
+ms: "Milestone\nA slice of a batch, built and merged as one\nExample: M2, \"list the user's repositories\"" { class: node }
+task: "Task\nSmall enough to build and prove on its own\nExample: Task 3, \"newest first\"" { class: node }
+project -> batch: "cut into 1 or more"
+batch -> ms: "1 or more, one at a time"
+ms -> task: "1 or more, in order"

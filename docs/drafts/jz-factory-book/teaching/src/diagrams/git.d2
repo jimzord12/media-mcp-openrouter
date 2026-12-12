@@ -1,0 +1,11 @@
+direction: down
+gh: "GitHub\nWhere the product's code lives\nExample: Finish Line's private repository" { class: external }
+k: "🔐 Git keeper\nThe only thing that pushes\nExample: pushes Task 3's code" { class: trusted }
+m: "Mirror\nA trusted copy of the repository, on the Pi\nExample: Finish Line's mirror" { class: data }
+c: "📦 Container workspace\nThe agent's own copy, where it works\nExample: in M2's work container" { class: untrusted }
+hq: "Factory HQ\nChecks the request, passes the work on\nExample: checks Task 3's finish" { class: trusted }
+gh <-> k: "fetch and push\n(the keeper's token)"
+k -- m
+m -> c: "read-only copy\nto clone and fetch from"
+c -> hq: "finished work (a bundle),\nthrough the mailbox"
+hq -> k: "hands the bundle over"

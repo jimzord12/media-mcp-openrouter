@@ -1,0 +1,14 @@
+build/
+node_modules/
+mdbook/mermaid.min.js
+starlight/node_modules/
+starlight/dist/
+starlight/.astro/
+starlight/public/mermaid.min.js
+starlight/public/*.quiz.json
+starlight/src/content/docs/
+src/quiz/
+starlight/public/diagrams/
+starlight/public/quiz/
+diagram-trials/
+starlight/public/context/

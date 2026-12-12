@@ -1,0 +1,11 @@
+shape: sequence-diagram
+r: "Referee\n(runs hq)" { class: untrusted }
+out: "Outbox folder\n(the container writes)" { class: node }
+hq: "Factory HQ" { class: trusted }
+in: "Inbox folder\n(read-only for\nthe container)" { class: node }
+r -> out: "write the request,\nthen rename it in"
+hq -> out: "find it\n(poll every second)"
+hq -> hq: "check: a plain file, its size,\nID, schema, sender, state"
+hq -> hq: "act (push, record,\nready the next Step)"
+hq -> in: "write the reply"
+r -> in: "poll every 200 ms,\nread the reply"

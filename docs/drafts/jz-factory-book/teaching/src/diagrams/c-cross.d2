@@ -1,0 +1,12 @@
+direction: down
+step: "📘 A Step\nOne line of the flow tree's recipe\nExample: Refereeing" { class: node }
+item: "🧱 A work item\nOne piece of the work tree\nExample: Task 3 of M2" { class: node }
+si: "✖️ Step instance\nOne Step, done once, on one work item\nExample: Refereeing, Task 3, Round 2" { class: key }
+state: "State\nWhere it is now\nExample: done" { class: node }
+out: "Outcome\nHow it ended\nExample: green" { class: node }
+rec: "Its records\nWhat it leaves in Git: a commit, events, a report\nExample: the Referee's report for Round 2" { class: data }
+step -> si: "which job"
+item -> si: "on what"
+si -> state
+si -> out
+si -> rec

@@ -1,0 +1,33 @@
+direction: down
+img: "Worker image\nThe one pinned template for every container\nExample: the image the skeleton batch keeps" { class: file }
+ctl: "🧠 Control container · one per project: plans and judges" {
+  class: untrusted
+  direction: right
+  h: "Herdr\none pane per agent" { class: node }
+  i: "Interviewer" { class: node }
+  a: "Architect" { class: node }
+  m: "Manager" { class: node }
+  h -> i
+  h -> a
+  h -> m
+}
+work: "🔨 Work container · one per Milestone: builds and tests" {
+  class: untrusted
+  direction: right
+  h: "Herdr\none pane per agent" { class: node }
+  t: "Team lead" { class: node }
+  im: "Implementer" { class: node }
+  te: "Tester" { class: node }
+  r: "Referee" { class: node }
+  h -> t
+  h -> im
+  h -> te
+  h -> r
+}
+hq: "Factory HQ\nThe only one the containers talk to" { class: trusted }
+img -> ctl: starts from
+img -> work: starts from
+# Layout hint for narrow screens: stack the two containers (an invisible edge, not drawn).
+ctl -> work: { style.opacity: 0 }
+ctl -> hq: "requests, through\nits mailbox"
+work -> hq: "requests, through\nits mailbox"

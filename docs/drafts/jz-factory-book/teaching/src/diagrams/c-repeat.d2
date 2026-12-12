@@ -1,0 +1,11 @@
+direction: down
+m: "The machine failed\nA crash, a reboot, out of memory\nExample: a reboot during Task 3's Code Writing" { class: node }
+w: "The work failed\nA red test, a review finding\nExample: Task 3's Refereeing Round 1 is red" { class: node }
+a: "Attempt\nThe same instance runs again, at most twice\nHQ does it alone" { class: node }
+r: "Round\nA new instance, after a fix\nExample: Refereeing Round 2 on Task 3" { class: node }
+l: "Loop\nRounds, up to a limit\nExample: Refereeing allows 3 red Rounds" { class: node }
+ld: "Failure ladder\nWho decides when a loop hits its limit\nTeam lead, then Manager, then stuck" { class: key }
+m -> a
+w -> r
+r -> l: "HQ counts"
+l -> ld: "limit reached"

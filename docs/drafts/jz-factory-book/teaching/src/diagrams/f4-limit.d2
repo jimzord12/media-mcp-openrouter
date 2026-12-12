@@ -1,0 +1,13 @@
+shape: sequence-diagram
+im: "Implementer" { class: untrusted }
+h: "Herdr\n(the panes)" { class: node }
+hq: "Factory HQ" { class: trusted }
+m: "Manager" { class: untrusted }
+im -> h: "limit screen:\nresets 15:00"
+hq -> h: "read the pane"
+hq -> hq: "Steps: waiting,\nusage limit, until 15:00"
+hq -> hq: "an event for the Manager:\nqueued, not sent"
+hq -> h: "15:00: input box empty,\nagent idle?"
+hq -> im: "prompt: continue"
+hq -> m: "the queued event"
+im -> hq: "Step running again"

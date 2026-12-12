@@ -1,0 +1,12 @@
+shape: sequence-diagram
+o: "Owner" { class: owner }
+hq: "Factory HQ" { class: trusted }
+tl: "Team lead" { class: untrusted }
+o -> hq: "pause the project"
+hq -> hq: "running Steps finish\ntheir turn"
+tl -> hq: "start the next Step"
+hq -> tl: "refused:\nwaiting, owner (paused)"
+hq -> hq: "remember the pane\nthat asked"
+o -> hq: "resume"
+hq -> tl: "prompt: ask again"
+tl -> hq: "start the Step"

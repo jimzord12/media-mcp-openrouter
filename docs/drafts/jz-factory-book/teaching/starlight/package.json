@@ -1,0 +1,18 @@
+{
+  "name": "jz-factory-book-starlight-pilot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-content": "node scripts/prepare.mjs",
+    "build": "node scripts/diagrams.mjs && node scripts/prepare.mjs && astro build && node scripts/fingerprint.mjs && node scripts/relativize.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@terrastruct/d2": "^0.3.0",
+    "astro": "^7.5.0",
+    "elkjs": "^0.12.1",
+    "opentype.js": "^1.3.4",
+    "smol-toml": "^1.9.1",
+    "subset-font": "^2.4.0"
+  }
+}

@@ -1,0 +1,19 @@
+shape: sequence-diagram
+m: "Manager" { class: untrusted }
+hq: "Factory HQ" { class: trusted }
+tl: "Team lead" { class: untrusted }
+gh: "GitHub\nand CI" { class: external }
+m -> hq: "start Milestone M2"
+hq -> hq: "guards; Start Check;\ncreate M2's container"
+hq -> tl: "start the Team lead"
+tl -> hq: "finish Milestone Study,\nTask Cutting"
+m -> hq: "Task Examination:\nfinish, approve"
+tl -> tl: "Build every Task,\none after another"
+tl -> hq: "Harden; Review Rounds\n(started via HQ)"
+hq -> gh: "Full Verification:\nCI on the final commit"
+gh -> hq: "green"
+tl -> hq: "open the pull request\n(M2 into the batch)"
+m -> hq: "Examination:\nfinish, approve"
+tl -> hq: "merge the pull request"
+hq -> gh: "merge; delete\nM2's branch"
+hq -> hq: "remove the worktree;\nRecords onto the batch"

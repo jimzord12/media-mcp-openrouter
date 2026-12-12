@@ -1,0 +1,17 @@
+direction: down
+pb: "Playbook\nThe written recipe every project follows\nExample: the factory's default Playbook" { class: file }
+phases: "4 Phases\nThe big parts of a project, in order\nDiscovery → Planning → Delivery → Release" { class: node }
+stages: "Delivery's 5 Stages\nDelivery builds one Milestone\nPlan → Build → Harden → Review → Close" { class: node }
+bsteps: "Build's 5 Steps, run once for every Task" {
+  class: zone
+  direction: down
+  s1: "🤖 Contract Writing\nby the Implementer" { class: node }
+  s2: "🤖 Contract Examination\nby the Team lead" { class: node }
+  s3: "🤖 Blind Test Writing\nby the Tester" { class: node }
+  s4: "🤖 Code Writing\nby the Implementer" { class: node }
+  s5: "🤖 Refereeing\nby the Referee" { class: key }
+  s1 -> s2 -> s3 -> s4 -> s5
+}
+pb -> phases: "defines"
+phases -> stages: "zoom in on one Phase:\nDelivery"
+stages -> bsteps: "zoom in on one Stage:\nBuild"

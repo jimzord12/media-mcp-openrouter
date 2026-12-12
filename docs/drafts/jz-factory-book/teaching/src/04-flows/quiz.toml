@@ -1,0 +1,141 @@
+# Quiz for chapter 4, "The key flows".
+
+[[questions]]
+id = "flows-01-init-order"
+type = "MultipleChoice"
+prompt.prompt = "During `jzf init`, why must HQ be able to read the repository's token **before** the control container is created?"
+prompt.distractors = [
+  "The Interviewer needs the token to clone the repository",
+  "Docker refuses to create a container without a Doppler token",
+  "The token is part of the Owner Setup List, which comes first",
+]
+answer.answer = "Without it there is no mirror and no push, so the first Interview Round could not be saved"
+context = "No token, no mirror; no mirror, no clone in the container; no push of any Round. Agents never hold the token: only HQ uses it (4.2)."
+
+[[questions]]
+id = "flows-02-round"
+type = "MultipleChoice"
+prompt.prompt = "The Pi crashes in the middle of Finish Line's interview. What is lost?"
+prompt.distractors = [
+  "The whole interview so far",
+  "Nothing: every answer is pushed as the owner types it",
+  "Everything since the last Brief Review",
+]
+answer.answer = "The topic in progress: each Interview Round is pushed when it finishes"
+context = "Interview Rounds cover one topic each, and each Round commits its notes. A crash loses one topic (4.3)."
+
+[[questions]]
+id = "flows-03-approval"
+type = "MultipleChoice"
+prompt.prompt = "What happens when the owner runs `jzf brief approve`?"
+prompt.distractors = [
+  "The Interviewer starts the Architect",
+  "Delivery starts at once",
+  "The Manager reviews the brief, then starts Planning",
+]
+answer.answer = "HQ records it and starts the Architect and the first Manager, as one transition"
+context = "Brief Approval reaches HQ directly, as an owner action. Planning starts at once; Delivery waits for Setup Verify (4.3)."
+
+[[questions]]
+id = "flows-04-blind"
+type = "MultipleChoice"
+prompt.prompt = "In Contract First, why can the Tester not shape its tests to the code?"
+prompt.distractors = [
+  "HQ hides the code folder from the Tester's container",
+  "The Referee deletes tests that match the code too closely",
+  "The Tester works on another branch that has no code",
+]
+answer.answer = "The tests are written before the code exists, from the contract and the criteria"
+context = "Order is the guard: contract, then blind tests (all failing), then code (4.4)."
+
+[[questions]]
+id = "flows-05-referee"
+type = "MultipleChoice"
+prompt.prompt = "Task 3's Refereeing Round 1 ends `red-tester`. What comes next?"
+prompt.distractors = [
+  "The Step fails and the Team lead decides",
+  "The Implementer changes the code until the tests pass",
+  "The owner gets a Blocker Decision",
+]
+answer.answer = "HQ readies Refereeing Fixes for the Tester, then Refereeing Round 2"
+context = "The Outcome names the side that must fix. HQ derives the next Step from the graph and counts Rounds; the third red Round fails the Step (4.4)."
+
+[[questions]]
+id = "flows-06-ci"
+type = "MultipleChoice"
+prompt.prompt = "Why does the Manager's Examination of a Milestone read the **CI** result, not the Referee's green?"
+prompt.distractors = [
+  "The Referee is a cheaper model than CI",
+  "CI is faster than the container",
+  "The Manager has no access to the container",
+]
+answer.answer = "A container's green is a claim; CI runs workflows agents cannot change, so its result is observed"
+context = "Every check that gates a merge runs on CI, from workflows agents cannot change (4.5)."
+
+[[questions]]
+id = "flows-07-roll"
+type = "MultipleChoice"
+prompt.prompt = "The Smoke Proof Walk fails on the live version. What does the factory do in version 1?"
+prompt.distractors = [
+  "Rolls back to the previous Vercel deploy",
+  "Asks the owner whether to roll back",
+  "Restores the database to the time before the deploy",
+]
+answer.answer = "The Release fails; the Manager opens a fix Milestone, and the Release runs again from Readiness"
+context = "Roll forward, not back: version 1's apps have no users yet. Rollback is on the Later list (4.6)."
+
+[[questions]]
+id = "flows-08-fix"
+type = "MultipleChoice"
+prompt.prompt = "The owner taps **Something's wrong** after the walking skeleton. Who turns it into work?"
+prompt.distractors = [
+  "HQ, which writes the fix Milestone itself",
+  "The Architect, which writes the fix Milestone",
+  "A new Interviewer, in a second sitting",
+]
+answer.answer = "The Manager of the latest released batch, which writes a fix Milestone"
+context = "The Manager waits for it with `hq wait --for owner-request`. A request that changes the product becomes a Blocker instead (4.6.1)."
+
+[[questions]]
+id = "flows-09-reboot"
+type = "MultipleChoice"
+prompt.prompt = "After a reboot, Task 3's Code Writing runs again as attempt 2. What happens to the half-written code from attempt 1?"
+prompt.distractors = [
+  "It is committed first, so nothing is lost",
+  "The Implementer decides whether to keep it",
+  "It is pushed to a backup branch",
+]
+answer.answer = "HQ resets the worktree to the Step's base commit, so it is never committed"
+context = "Every Step must be safe to run again. Only finished Steps are on GitHub; the turn in progress is lost (4.7)."
+
+[[questions]]
+id = "flows-10-limit"
+type = "MultipleChoice"
+prompt.prompt = "During a usage limit, an event the Manager waits for comes due. What does HQ do?"
+prompt.distractors = [
+  "Sends it at once, so the Manager sees it after the limit",
+  "Drops it; the Manager asks again later",
+  "Wakes the Manager with a Pushover",
+]
+answer.answer = "Queues it for the Manager's pane and delivers it after the reset wake"
+context = "A prompt sent during a limit would land on the limit screen and might pick a menu option (4.8)."
+
+[[questions]]
+id = "flows-11-explain"
+type = "ShortAnswer"
+prompt.prompt = """
+**In your own words** (two to four sentences):
+in a usage limit and in a reboot, what does HQ do, and what does it never do? Use the words "prompt" and "decide".
+"""
+prompt.response = "long"
+answer.answer = """
+Model answer: HQ notices the event (the limit screen through Herdr, or its own restart), marks or resets the affected Steps, and at the right time prompts the agents: "continue" after a limit, "run hq status --mine" after a reboot. It also queues events that come due during a limit. It never decides what work to do or who works: the Team lead and the Manager decide, for example which Engineer to restart.
+"""
+reread = [
+  "4.7 A Pi reboot in the middle of a Milestone",
+  "4.8 A usage limit; then pause and resume",
+  "4.9 Summary: the page to reread in month four",
+]
+context = """
+A good answer names: (1) HQ noticing (Herdr, or reconciliation); (2) HQ marking Steps waiting or ready again; (3) HQ prompting at the right time; (4) agents, not HQ, deciding who works. See 4.7 and 4.8.
+"""
