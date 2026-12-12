@@ -17,7 +17,14 @@ import { createVideoJobService } from '../../src/videos/video-jobs.ts';
 import { adminToken, buildTestApp, type TestApp, testModelPolicy, testOrigin } from './app.ts';
 import { type CapturedLog, captureLog } from './log.ts';
 import { connectClient } from './mcp.ts';
-import { syntheticOpenRouterKey, textVideoModel, textVideoPrompt, videoKeyStore, videoUploads } from './video-jobs.ts';
+import {
+  syntheticOpenRouterKey,
+  textVideoModel,
+  textVideoPrompt,
+  videoJobRefusals,
+  videoKeyStore,
+  videoUploads,
+} from './video-jobs.ts';
 
 // What the generate_video tool specs share: an app whose tool runs on a real video job service over a test
 // database and the fake provider, users signed in with a token, a call through a real MCP client, and the
@@ -201,15 +208,14 @@ export function expectToolRefusal(result: ToolResult, text: string | { startsWit
 export const generateVideoRefusals = {
   schema: { startsWith: 'Input validation error: Invalid arguments for tool generate_video:' },
   blankPrompt: 'The prompt must not be blank. Nothing was reserved or submitted.',
-  providerGate: 'Video generation through OpenRouter is not available yet. Nothing was reserved or submitted.',
+  // The tool passes these three on unchanged.
+  providerGate: videoJobRefusals.providerGate.message,
   conflict: 'Request ID already has different inputs. Nothing was reserved or submitted.',
   catalogUnavailable:
     'The video model catalog is unavailable right now, so the request was not validated and nothing was submitted. Try again shortly. Nothing was reserved.',
   noKey: 'Set your OpenRouter key first. Nothing was reserved. Nothing was submitted.',
-  perUserLimit: (limit: number) =>
-    `At capacity: your limit of active video jobs (${limit}) is reached. Nothing was reserved.`,
-  totalLimit: (limit: number) =>
-    `At capacity: the service's limit of active video jobs (${limit}) is reached. Nothing was reserved.`,
+  perUserLimit: (limit: number) => videoJobRefusals.perUserLimit(limit).message,
+  totalLimit: (limit: number) => videoJobRefusals.totalLimit(limit).message,
   /** A refusal of `resolveVideoRequest`, whose text ends `Nothing was submitted: ...`, as the caller sees it. */
   resolver: (reason: string, list: string) =>
     `${reason} ${list} Nothing was submitted: choose a model and settings, then try again. Nothing was reserved.`,

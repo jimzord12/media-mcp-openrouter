@@ -58,7 +58,7 @@ export type KeyVerification =
   | { status: 'management_key' }
   | { status: 'unavailable' };
 
-/** One image of a submission. Milestone 3 fills it from a claimed upload; this Milestone always passes []. */
+/** One image of a submission, from a claimed upload. The video job service passes [] until Milestone 3. */
 export interface VideoSubmissionImage {
   /** The upload's recorded role. */
   role: 'first_frame' | 'last_frame' | 'reference';

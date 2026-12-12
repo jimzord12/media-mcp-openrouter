@@ -1,8 +1,7 @@
-import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../src/config.ts';
 import { runMigrations } from '../../src/db/client.ts';
-import { type NewVideoJob, type VideoJob, videoJobs } from '../../src/db/schema.ts';
+import { type NewVideoJob, videoJobs } from '../../src/db/schema.ts';
 import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import { videoRequestFingerprint } from '../../src/videos/fingerprint.ts';
 import { videoJobReply } from '../../src/videos/video-job-reply.ts';
@@ -12,6 +11,7 @@ import {
   createUserWithKey,
   seedVideoJob,
   textReservation,
+  videoJobRows,
   videoKeyStore,
   videoUploads,
 } from '../support/video-jobs.ts';
@@ -65,10 +65,6 @@ describe('VideoJobService start on an identical retry', () => {
     await database.handle.db.delete(videoJobs);
   });
 
-  async function rowsOf(userId: string): Promise<VideoJob[]> {
-    return database.handle.db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
-  }
-
   it.each(cases)('returns %s as existing, unchanged, with nothing read or sent', async (_name, values, meaning) => {
     const { userId } = await createUserWithKey(database.handle.db);
     const reservation = textReservation(userId, 'retried');
@@ -93,7 +89,7 @@ describe('VideoJobService start on an identical retry', () => {
     const result = await service.start(reservation);
 
     expect(result).toEqual({ outcome: 'existing', job: seeded });
-    expect(await rowsOf(userId)).toEqual([seeded]);
+    expect(await videoJobRows(database.handle.db, userId)).toEqual([seeded]);
     expect(fake.submissions).toEqual([]);
     expect(readForJob).not.toHaveBeenCalled();
     expect(videoJobReply(result.job, { usedDefaultModel: false, audioWarning: false }).meaning).toBe(meaning);

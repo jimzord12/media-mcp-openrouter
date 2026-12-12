@@ -105,7 +105,7 @@ The stored key is kept after revocation, so a video job accepted earlier can sti
 
 ### Active video jobs
 
-A key change is refused while the user has active video jobs, so a running job keeps the key it was accepted with. Video jobs arrive in a later task. Until then the check always finds none.
+A key change is refused while the user has active video jobs, so a running job keeps the key it was accepted with. A job is active while it is reserved, submitted, or sent with no answer known. In test mode a fixture job stops being active 5 seconds after it was submitted, or 60 seconds after it was reserved when it was never sent.
 
 ### Test mode
 

@@ -17,8 +17,9 @@ import type { VideoRequestInput } from '../../src/videos/fingerprint.ts';
 import type { VideoJobReservation, VideoJobSettings } from '../../src/videos/video-jobs.ts';
 import { encryptionSecret } from './config.ts';
 
-// What the video job specs share: users with a stored synthetic key, a text reservation builder, seeded rows of
-// every status, and a barrier that holds concurrent reservations at a test hook. No value here is a real credential.
+// What the video job specs share: users with a stored synthetic key, a text reservation builder, the service's
+// refusals, seeded rows of every status and uploads, and a barrier that holds concurrent reservations at a test hook.
+// No value here is a real credential.
 
 /** A synthetic OpenRouter key. It is stored encrypted and never sent anywhere. */
 export const syntheticOpenRouterKey = `sk-or-v1-fixture${'0'.repeat(48)}`;
@@ -174,17 +175,27 @@ export const videoJobRefusals = {
   }),
 } as const;
 
+/** What `attempt` rejected with, or undefined when it resolved. */
+export async function rejectionOf(attempt: Promise<unknown>): Promise<unknown> {
+  return attempt.then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+}
+
 /** Asserts that `attempt` rejects with an `AppError` carrying exactly `expected`'s fields. */
 export async function expectRefusal(
   attempt: Promise<unknown>,
   expected: { code: string; status: number; expose: boolean; message: string },
 ): Promise<void> {
-  const failure = await attempt.then(
-    () => undefined,
-    (error: unknown) => error,
-  );
+  const failure = await rejectionOf(attempt);
   expect(failure).toBeInstanceOf(AppError);
   expect(failure).toMatchObject(expected);
+}
+
+/** Every `video_jobs` row of `userId`. */
+export async function videoJobRows(db: Database, userId: string): Promise<VideoJob[]> {
+  return db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
 }
 
 const acceptedStatuses: readonly VideoJobStatus[] = ['submitted', 'completed'];

@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Config, loadConfig } from '../../src/config.ts';
@@ -20,6 +19,7 @@ import {
   textVideoModel,
   textVideoSettings,
   videoJobRefusals,
+  videoJobRows,
   videoKeyStore,
   videoUploads,
 } from '../support/video-jobs.ts';
@@ -69,10 +69,6 @@ describe('createVideoJobService', () => {
     });
   }
 
-  async function rowsOf(userId: string): Promise<VideoJob[]> {
-    return database.handle.db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
-  }
-
   async function allRows(): Promise<VideoJob[]> {
     return database.handle.db.select().from(videoJobs);
   }
@@ -118,7 +114,7 @@ describe('createVideoJobService', () => {
         submittedAt: null,
         finishedAt: null,
       });
-      expect(await rowsOf(userId)).toEqual([result.job]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([result.job]);
     });
 
     it('returns an identical retry of a completed job as existing, unchanged', async () => {
@@ -132,7 +128,7 @@ describe('createVideoJobService', () => {
       const result = await serviceWith().reserve(reservation);
 
       expect(result).toEqual({ outcome: 'existing', job: seeded });
-      expect(await rowsOf(userId)).toEqual([seeded]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([seeded]);
     });
 
     it('returns an identical retry of an active job as existing, not at capacity', async () => {
@@ -143,7 +139,7 @@ describe('createVideoJobService', () => {
       const result = await serviceWith().reserve(reservation);
 
       expect(result).toEqual({ outcome: 'existing', job: seeded });
-      expect(await rowsOf(userId)).toEqual([seeded]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([seeded]);
     });
 
     it('returns an identical retry as existing even after the key was cleared', async () => {
@@ -164,13 +160,13 @@ describe('createVideoJobService', () => {
         service.reserve(textReservation(userId, 'shared-id', { prompt: otherPrompt })),
         videoJobRefusals.conflict,
       );
-      expect(await rowsOf(userId)).toEqual([first.job]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([first.job]);
     });
 
     it('refuses a user with no key row and reserves nothing', async () => {
       const userId = await createVideoUser(database.handle.db);
       await expectRefusal(serviceWith().reserve(textReservation(userId, 'no-key')), videoJobRefusals.noKey);
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
     });
 
     it('refuses a user whose key was set and then cleared, and reserves nothing', async () => {
@@ -180,7 +176,7 @@ describe('createVideoJobService', () => {
       await keys.change(userId, set.revision, null);
 
       await expectRefusal(serviceWith().reserve(textReservation(userId, 'cleared-key')), videoJobRefusals.noKey);
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
     });
 
     it('refuses a revoked user and reserves nothing', async () => {
@@ -188,7 +184,7 @@ describe('createVideoJobService', () => {
       await createUserService(database.handle.db).revoke(userId);
 
       await expectRefusal(serviceWith().reserve(textReservation(userId, 'revoked')), videoJobRefusals.unauthorized);
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
     });
 
     it('refuses an unknown user ID and reserves nothing', async () => {
@@ -207,7 +203,7 @@ describe('createVideoJobService', () => {
         serviceWith().reserve(textReservation(userId, 'over-user-limit')),
         videoJobRefusals.perUserLimit(1),
       );
-      expect(await rowsOf(userId)).toEqual([active]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([active]);
     });
 
     it('reserves up to a configured per-user limit of 2, then refuses at it', async () => {
@@ -219,7 +215,7 @@ describe('createVideoJobService', () => {
       const second = await service.reserve(textReservation(userId, 'second-of-two'));
       expect(second.outcome).toBe('reserved');
       await expectRefusal(service.reserve(textReservation(userId, 'third-of-two')), videoJobRefusals.perUserLimit(2));
-      expect(await rowsOf(userId)).toHaveLength(2);
+      expect(await videoJobRows(database.handle.db, userId)).toHaveLength(2);
     });
 
     it("counts the user's own OpenRouter job toward the per-user limit", async () => {
@@ -235,7 +231,7 @@ describe('createVideoJobService', () => {
         serviceWith().reserve(textReservation(userId, 'after-real-job')),
         videoJobRefusals.perUserLimit(1),
       );
-      expect(await rowsOf(userId)).toEqual([real]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([real]);
     });
 
     it('checks the per-user limit before the total', async () => {
@@ -265,7 +261,7 @@ describe('createVideoJobService', () => {
         serviceWith(config).reserve(textReservation(userId, 'over-total-limit')),
         videoJobRefusals.totalLimit(3),
       );
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
       expect(await allRows()).toHaveLength(3);
     });
 
@@ -275,7 +271,7 @@ describe('createVideoJobService', () => {
 
       const result = await serviceWith().reserve(textReservation(userId, 'after-inactive'));
       expect(result.outcome).toBe('reserved');
-      expect(await rowsOf(userId)).toHaveLength(2);
+      expect(await videoJobRows(database.handle.db, userId)).toHaveLength(2);
     });
   });
 
@@ -350,7 +346,7 @@ describe('createVideoJobService', () => {
 
       expect(query).not.toHaveBeenCalled();
       vi.restoreAllMocks();
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
     });
 
     it('refuses reserve and lookup even for a matching job, which stays unchanged', async () => {
@@ -364,7 +360,7 @@ describe('createVideoJobService', () => {
 
       await expectRefusal(service.reserve(reservation), videoJobRefusals.providerGate);
       await expectRefusal(service.lookup(userId, 'gated-existing', reservation.input), videoJobRefusals.providerGate);
-      expect(await rowsOf(userId)).toEqual([seeded]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([seeded]);
     });
   });
 
@@ -452,7 +448,7 @@ describe('createVideoJobService', () => {
         (error: unknown) => error,
       );
       await waiterOn('advisory');
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
       await holder.query('rollback');
 
       expect(await within(settled, 5000, 'The reservation')).toMatchObject({ outcome: 'reserved' });
@@ -482,7 +478,7 @@ describe('createVideoJobService', () => {
         (error: unknown) => error,
       );
       await waiterOn('transactionid');
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
       await holder.query('rollback');
 
       expect(await within(settled, 5000, 'The reservation')).toMatchObject({ outcome: 'reserved' });

@@ -1,8 +1,7 @@
-import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config.ts';
 import { runMigrations } from '../../src/db/client.ts';
-import { type VideoJob, videoJobs } from '../../src/db/schema.ts';
+import type { VideoJob } from '../../src/db/schema.ts';
 import { fakeVideoModels } from '../../src/openrouter/fake.ts';
 import { createService } from '../../src/service.ts';
 import { videoRequestFingerprint } from '../../src/videos/fingerprint.ts';
@@ -10,7 +9,13 @@ import { videoJobReply } from '../../src/videos/video-job-reply.ts';
 import { required } from '../support/config.ts';
 import { captureLog } from '../support/log.ts';
 import { connectClient } from '../support/mcp.ts';
-import { seedVideoJob, syntheticOpenRouterKey, textVideoModel, textVideoPrompt } from '../support/video-jobs.ts';
+import {
+  seedVideoJob,
+  syntheticOpenRouterKey,
+  textVideoModel,
+  textVideoPrompt,
+  videoJobRows,
+} from '../support/video-jobs.ts';
 import {
   aspectRatioNote,
   audioNote,
@@ -46,7 +51,7 @@ const toolNames = [
   'generate_video',
 ];
 
-// The meaning of a fake job still reserved (TASK-66.3 C6).
+// The meaning of a fake job still reserved.
 const fixtureReservedMeaning =
   'The request may or may not have reached the provider. It will not be sent again, and it holds a generation slot.' +
   ' This fixture job ends as rejected (interrupted) 60 seconds after it was reserved.';
@@ -60,10 +65,6 @@ describe('generate_video tool', () => {
     await runMigrations(database.handle.db);
   });
   afterAll(() => database?.drop());
-
-  async function rowsOf(userId: string): Promise<VideoJob[]> {
-    return db().select().from(videoJobs).where(eq(videoJobs.userId, userId));
-  }
 
   describe('listing', () => {
     it('is listed tenth, with a strict seven-field input schema, its title, annotations and description', async () => {
@@ -104,7 +105,7 @@ describe('generate_video tool', () => {
 
       const reply = expectToolReply(await callGenerateVideo(app, token, completeTextArgs(requestId)));
 
-      const rows = await rowsOf(userId);
+      const rows = await videoJobRows(db(), userId);
       expect(rows).toHaveLength(1);
       const [row] = rows as [VideoJob];
       expect(reply).toEqual({ ...videoJobReply(row, { usedDefaultModel: false, audioWarning: false }) });
@@ -173,7 +174,7 @@ describe('generate_video tool', () => {
         notes: [aspectRatioNote],
       });
       expect(reply.settings).not.toHaveProperty('aspect_ratio');
-      const [row] = (await rowsOf(userId)) as [VideoJob];
+      const [row] = (await videoJobRows(db(), userId)) as [VideoJob];
       expect(row.fingerprint).toBe(
         videoRequestFingerprint({ prompt: textVideoPrompt, duration: 5, resolution: '720p' }),
       );
@@ -190,7 +191,7 @@ describe('generate_video tool', () => {
 
       const first = expectToolReply(await callGenerateVideo(app, token, args));
       expect(first).toMatchObject({ status: 'submitted', settings: { resolution: '720p' } });
-      const [row] = (await rowsOf(userId)) as [VideoJob];
+      const [row] = (await videoJobRows(db(), userId)) as [VideoJob];
       expect((row.settings as { resolution: string }).resolution).toBe('720p');
       expect(row.fingerprint).toBe(
         videoRequestFingerprint({
@@ -216,7 +217,7 @@ describe('generate_video tool', () => {
 
       expectToolReply(await callGenerateVideo(app, token, completeTextArgs(requestId, { audio: false })));
 
-      const [row] = (await rowsOf(userId)) as [VideoJob];
+      const [row] = (await videoJobRows(db(), userId)) as [VideoJob];
       expect(row.fingerprint).toBe(
         videoRequestFingerprint({
           prompt: textVideoPrompt,
@@ -237,7 +238,7 @@ describe('generate_video tool', () => {
 
       expectToolReply(await callGenerateVideo(app, token, completeTextArgs(newRequestId(), { prompt })));
 
-      const [row] = (await rowsOf(userId)) as [VideoJob];
+      const [row] = (await videoJobRows(db(), userId)) as [VideoJob];
       expect(row.prompt).toBe(prompt);
       expect(fake.submissions[0]?.prompt).toBe(prompt);
     });

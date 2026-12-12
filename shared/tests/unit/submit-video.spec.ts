@@ -3,7 +3,12 @@ import { AppError } from '../../src/errors.ts';
 import { createOpenRouterClient, type VideoSubmission } from '../../src/openrouter/client.ts';
 import { createFakeOpenRouterClient, type FakeSubmitAnswer, fakeVideoModels } from '../../src/openrouter/fake.ts';
 import { selectOpenRouterClient } from '../../src/openrouter/provider.ts';
-import { expectedTextSubmission, fixtureProviderJobId, syntheticOpenRouterKey } from '../support/video-jobs.ts';
+import {
+  expectedTextSubmission,
+  fixtureProviderJobId,
+  rejectionOf,
+  syntheticOpenRouterKey,
+} from '../support/video-jobs.ts';
 
 // Every client here is the fake or the real client with a fetch that fails the test when called: nothing reaches
 // the network, and the key is synthetic.
@@ -19,14 +24,6 @@ function forbiddenFetch() {
   return vi.fn<typeof fetch>(async () => {
     throw new Error('fetch must not be called');
   });
-}
-
-/** What `attempt` rejected with, or undefined when it resolved. */
-async function rejectionOf(attempt: Promise<unknown>): Promise<unknown> {
-  return attempt.then(
-    () => undefined,
-    (error: unknown) => error,
-  );
 }
 
 describe('createFakeOpenRouterClient submitVideo', () => {

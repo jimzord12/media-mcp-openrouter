@@ -14,7 +14,7 @@ import { completeFixtureJobs, type FixtureCompleterUploads } from './fixture-com
 
 /** The resolved settings, stored as `settings`. Milestone 3 adds the uploads. */
 export interface VideoJobSettings {
-  /** 'text' in this Milestone. */
+  /** Always 'text' until image requests are accepted (Milestone 3). */
   mode: InputMode;
   /** [] for text. */
   frameImages: readonly FrameRole[];

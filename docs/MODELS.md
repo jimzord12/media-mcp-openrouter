@@ -2,7 +2,7 @@
 
 How the shared service reads OpenRouter's video model catalog, what it checks before a paid request may be built, and what the catalog cannot say. Written for TASK-7 on 2 December 2026. The code is in [`shared/src/openrouter/catalog.ts`](../shared/src/openrouter/catalog.ts), [`catalog-cache.ts`](../shared/src/openrouter/catalog-cache.ts), [`provider.ts`](../shared/src/openrouter/provider.ts) and [`shared/src/videos/capabilities.ts`](../shared/src/videos/capabilities.ts).
 
-Nothing here is wired into a tool yet. TASK-9 builds the generate tool and the model list tool on top of these modules.
+The `generate_video` tool ([`shared/src/videos/generate-tool.ts`](../shared/src/videos/generate-tool.ts)) reads the catalog through the service's one cache and checks each request with `resolveVideoRequest`. The model list tool, `list_video_models`, is still to come.
 
 ## The verified live contract
 
@@ -48,7 +48,7 @@ Reason for serving a stale copy for a day: models are added to the catalog far m
 4. **Duration, resolution, aspect ratio.** Each must be in the model's list. A resolution matches regardless of case, and the result uses the catalog's spelling. A list the catalog does not declare cannot confirm a choice, so the choice is refused.
 5. **Resolution with aspect ratio.** When the model lists sizes, the pair must be confirmed by them, as described below.
 6. **Audio.** See below.
-7. **Settings the user leaves out** are not invented. The result names them in `providerChooses`, so the tool in TASK-9 can require them or tell the user.
+7. **Settings the user leaves out** are not invented. The result names them in `providerChooses`, so the tool can require them or tell the user: `generate_video` answers a request without a duration or a resolution with the model's options and starts nothing, and notes that the provider chooses an aspect ratio left out.
 
 With `MEDIA_PROVIDER=fake`, unset defaults and an unset reference list fall back to the synthetic `fixture/*` models of the fake provider. With `openrouter`, the service uses exactly what is configured.
 

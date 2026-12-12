@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import type { Database } from '../db/client.ts';
+import type { Database, DatabaseTransaction } from '../db/client.ts';
 import { type OpenrouterKey, openrouterKeys, users } from '../db/schema.ts';
 import { AppError } from '../errors.ts';
 import { openKey, requireSecret, sealKey } from './key-crypto.ts';
 
 /** The revision of a user who has never stored a key, as in the Sites Worker. */
 const initialRevision = 'initial';
-
-export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 /** Whether the user has video jobs that a key change would strand. Runs inside the change's transaction. */
 export type HasActiveJobs = (tx: DatabaseTransaction, userId: string) => Promise<boolean>;

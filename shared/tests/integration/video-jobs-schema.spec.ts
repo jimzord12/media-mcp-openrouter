@@ -39,7 +39,7 @@ interface ColumnRow {
   column_default: string | null;
 }
 
-/** What C5 compares for every table other than `video_jobs`: its columns and its constraint names. */
+/** What the upgrade compares for every table other than `video_jobs`: its columns and its constraint names. */
 async function otherTables(pool: pg.Pool): Promise<{ columns: ColumnRow[]; constraints: unknown[] }> {
   const columns = await pool.query<ColumnRow>(
     `select table_schema, table_name, column_name, data_type, is_nullable, column_default
@@ -175,7 +175,7 @@ describe('video_jobs table', () => {
     });
 
     it('names exactly the constraints of video_jobs, and its foreign key restricts deletes', async () => {
-      // PostgreSQL 18 records each NOT NULL as a constraint of type 'n'; C2's nullability covers those.
+      // PostgreSQL 18 records each NOT NULL as a constraint of type 'n'; the column case's nullability covers those.
       const { rows } = await handle.pool.query<{ name: string; type: string; on_delete: string }>(
         `select conname as name, contype as type, confdeltype as on_delete from pg_constraint
          where conrelid = 'public.video_jobs'::regclass and contype <> 'n' order by conname`,

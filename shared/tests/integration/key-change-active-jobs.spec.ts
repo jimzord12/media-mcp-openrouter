@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSettingsAccess } from '../../src/auth/settings-access.ts';
 import { loadConfig } from '../../src/config.ts';
 import { connectDatabase, type Database, runMigrations } from '../../src/db/client.ts';
 import { pgErrorCode } from '../../src/db/errors.ts';
-import { type NewVideoJob, videoJobs } from '../../src/db/schema.ts';
+import type { NewVideoJob } from '../../src/db/schema.ts';
 import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import * as keyStoreModule from '../../src/openrouter/key-store.ts';
 import { createKeyStore, type KeyStatus } from '../../src/openrouter/key-store.ts';
@@ -26,6 +26,7 @@ import {
   syntheticOpenRouterKey,
   textReservation,
   videoJobRefusals,
+  videoJobRows,
   videoKeyStore,
   videoUploads,
   waitForArrivals,
@@ -63,11 +64,6 @@ async function userFor(db: Database, kind: ChangeKind): Promise<{ userId: string
 
 /** The key a change of `kind` sends: a key for a set or a replace, null for a clear. */
 const keyFor = (kind: ChangeKind) => (kind === 'clear' ? null : otherKey);
-
-/** The user's video jobs, so a test can show that the key change left them as seeded. */
-async function jobsOf(db: Database, userId: string) {
-  return db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
-}
 
 describe('a key change while the user has video jobs', () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -181,13 +177,13 @@ describe('a key change while the user has video jobs', () => {
       async ({ kind, jobs, refused }) => {
         const { userId, revision } = await userFor(db, kind);
         for (const job of jobs) await seedVideoJob(db, { ...job, userId });
-        const seeded = await jobsOf(db, userId);
+        const seeded = await videoJobRows(db, userId);
         const store = videoKeyStore(db, { now: () => clock });
         const attempt = () => store.change(userId, revision, keyFor(kind));
 
         if (refused) await expectRefusedChange(userId, attempt, activeJobsRefusal);
         else await expectAppliedChange(userId, kind, attempt);
-        expect(await jobsOf(db, userId)).toEqual(seeded);
+        expect(await videoJobRows(db, userId)).toEqual(seeded);
       },
     );
 
@@ -244,7 +240,7 @@ describe('a key change while the user has video jobs', () => {
     it('takes no row lock and writes nothing', async () => {
       const userId = await createVideoUser(db);
       const job = await seedVideoJob(db, { userId, status: 'reserved', createdAt: clock });
-      const seeded = await jobsOf(db, userId);
+      const seeded = await videoJobRows(db, userId);
       const hasActive = hasActiveVideoJobs(() => clock);
 
       await db.transaction(async (tx) => {
@@ -264,7 +260,7 @@ describe('a key change while the user has video jobs', () => {
           other.release();
         }
       });
-      expect(await jobsOf(db, userId)).toEqual(seeded);
+      expect(await videoJobRows(db, userId)).toEqual(seeded);
     });
   });
 
@@ -381,7 +377,7 @@ describe('a key change while the user has video jobs', () => {
     expect(held).toEqual([0]);
   });
 
-  it('no longer exports noActiveJobs from the key store', () => {
+  it('does not export noActiveJobs from the key store', () => {
     expect(Object.keys(keyStoreModule)).not.toContain('noActiveJobs');
   });
 
@@ -559,7 +555,7 @@ describe('a reservation and a key change of one user at once', () => {
         await expectOrder({ r0, reservation, keyChange, current });
 
         // Never a job under a revision that no longer exists.
-        const rows = await db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
+        const rows = await videoJobRows(db, userId);
         expect(rows).toHaveLength(1);
         expect(rows[0]?.keyRevision).toBe(current.revision);
         expect(await keys.readForJob(userId, rows[0]?.keyRevision ?? '')).not.toBeNull();

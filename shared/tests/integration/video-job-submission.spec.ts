@@ -18,9 +18,11 @@ import {
   expectedTextSubmission,
   expectRefusal,
   fixtureProviderJobId,
+  rejectionOf,
   textReservation,
   textVideoSettings,
   videoJobRefusals,
+  videoJobRows,
   videoKeyStore,
   videoUploads,
 } from '../support/video-jobs.ts';
@@ -32,14 +34,6 @@ import { createTestDatabase } from './helpers.ts';
 const clock = new Date('2026-03-01T12:00:00.000Z');
 
 type ServiceConfig = Pick<Config, 'mediaProvider' | 'generationLimitPerUser' | 'generationLimitTotal'>;
-
-/** What `attempt` rejected with, or undefined when it resolved. */
-async function rejectionOf(attempt: Promise<unknown>): Promise<unknown> {
-  return attempt.then(
-    () => undefined,
-    (error: unknown) => error,
-  );
-}
 
 describe('VideoJobService start', () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -67,12 +61,8 @@ describe('VideoJobService start', () => {
     });
   }
 
-  async function rowsOf(userId: string): Promise<VideoJob[]> {
-    return database.handle.db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
-  }
-
   async function onlyRowOf(userId: string): Promise<VideoJob> {
-    const rows = await rowsOf(userId);
+    const rows = await videoJobRows(database.handle.db, userId);
     expect(rows).toHaveLength(1);
     const [row] = rows;
     if (!row) throw new Error('The user has no video job');
@@ -138,7 +128,7 @@ describe('VideoJobService start', () => {
       await expectRefusal(service.start(textReservation(userId, 'another-request')), videoJobRefusals.perUserLimit(1));
       expect(await service.start(reservation)).toEqual({ outcome: 'existing', job: result.job });
       expect(fake.submissions).toHaveLength(1);
-      expect(await rowsOf(userId)).toEqual([result.job]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([result.job]);
     });
   });
 
@@ -302,7 +292,7 @@ describe('VideoJobService start', () => {
         videoJobRefusals.providerGate,
       );
       expect(fake.submissions).toEqual([]);
-      expect(await rowsOf(userId)).toEqual([]);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
     });
 
     it('throws the refusal as it is and reads no key for a user without one', async () => {

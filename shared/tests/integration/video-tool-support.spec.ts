@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
 import { fakeVideoModels } from '../../src/openrouter/fake.ts';
 import { createUserService } from '../../src/users/service.ts';
-import { seedVideoJob, videoKeyStore } from '../support/video-jobs.ts';
+import { rejectionOf, seedVideoJob, videoKeyStore } from '../support/video-jobs.ts';
 import {
   countingModelCatalog,
   createToolUser,
@@ -55,10 +55,7 @@ describe('generate_video test support', () => {
 
   it('failingModelCatalog refuses as unavailable, with the text the tool extends', async () => {
     const failing = failingModelCatalog();
-    const failure = await failing.catalog.models().then(
-      () => undefined,
-      (error: unknown) => error,
-    );
+    const failure = await rejectionOf(failing.catalog.models());
     expect(failure).toMatchObject({ code: 'catalog_unavailable', status: 503, expose: true });
     expect(`${(failure as Error).message} Nothing was reserved.`).toBe(generateVideoRefusals.catalogUnavailable);
     expect(failing.log.records()).toContainEqual(
