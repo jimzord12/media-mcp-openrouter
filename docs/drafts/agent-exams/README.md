@@ -85,15 +85,16 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **Runner for Q&A (recommended): Inspect AI with a custom model provider** (`@modelapi`) that shells out to the CLI.
   - Its repeats, grouped scores, judge graders and log viewer stay off the shelf.
   - Its built-in Claude Code mode (inspect_swe) doesn't fit: it routes model calls back through Inspect, which needs an API key.
-  - Runner-up: promptfoo with a Python provider per CLI. Avoid its Agent SDK provider: on a subscription login it is a grey area in Anthropic's terms.
+  - Runner-up: promptfoo with a Python provider per CLI. OpenAI has owned it since March 2026.
 - **Scenario runs (later): Harbor**, Terminal-Bench's framework. Its Claude Code and Codex agents already accept subscription logins inside containers, and it records traces.
 - **Judges** run through the same CLIs, with tools off and a fixed system prompt, to cut the harness's noise.
 - **Throttle:** run serially or a few at a time. Each subscription has a 5-hour window and weekly caps. Record usage from each trace.
-- **Terms of service:**
-  - Anthropic: the plain `claude -p` with your own token, for your own evals, is fine (the docs name scripts). The Agent SDK on a plan login is grey.
-  - OpenAI: tolerated (it has a guide for CI with a ChatGPT login), not stated as allowed.
-  - Google: the highest risk. Its terms and FAQ conflict, and the penalty is suspension.
-- Caveat: several official pages couldn't be fetched. [`research-gaps.md`](research-gaps.md) lists them, and the topics still unsettled, for a retry with a better web-research service.
+- **Terms of service (checked live, 12 Dec 2026):**
+  - Anthropic: 🟢 `claude -p` with your own token, for your own evals, is fine, and it draws from the plan's limits. Personal Agent SDK use on your own plan is supported too.
+  - OpenAI: 🟡 documented for "trusted private automation", with API keys recommended. **Never in CI of a public repository** (this one is public), so exams run on the owner's machine or a private runner.
+  - Google: 🟡 headless `agy` has been permitted since 1 Dec 2026, including from another harness. The risks are its open headless bugs and some wrongful suspensions.
+- **Inspect gives the judge panel for free:** `model_graded_qa` takes a list of grader models and decides by strict majority. This is a strong reason to choose it.
+- Sources and what is still unsettled: [`research-gaps.md`](research-gaps.md), with a live retry on 12 Dec 2026.
 
 ### First research (12 Dec 2026, before the subscription constraint)
 
