@@ -1,9 +1,10 @@
 ---
 id: TASK-66.6
 title: generate_video accepts text requests through MCP
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:46Z'
+updated_date: '2026-12-12T02:33:51Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -29,3 +30,9 @@ Way Signals: 1 yes: a tool schema and its replies, which outside clients and Mil
 - [ ] #4 V10 (spec 5): the audio warning appears exactly when audio is not requested and the model's audio flag is not false. Proof: tool-level tests on fixture/frame-video (warning), fixture/first-frame-video (flag null: warning) and fixture/text-video (no warning)
 - [ ] #5 V22 (spec 5): the service's restricted database user can write and read video_jobs after a migration run as the migration user. Proof: integration against PostgreSQL 18 in Milestone 1's setup (tests/support/database-roles.ts): after the migrations and grants, a fake job is accepted through the service on the restricted role's DATABASE_URL, and its row is read back
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 877a304 on task-66-fake-text-video-jobs, 2026-12-12T02:33:50Z.
+<!-- SECTION:NOTES:END -->
