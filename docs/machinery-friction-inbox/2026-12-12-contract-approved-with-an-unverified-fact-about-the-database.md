@@ -1,0 +1,18 @@
+# A Task Contract was approved with a fact about PostgreSQL that nobody had run
+
+- **State:** Open
+- **Written by:** Team lead, Milestone 2 of v1-video-submissions (TASK-66), 12 December 2026
+
+## What happened
+
+The Task Contract of TASK-66.1 gave, for each constraint of the new table, the PostgreSQL error code a violation raises. One was wrong: it said a delete blocked by an `ON DELETE RESTRICT` foreign key raises `23503`. PostgreSQL 18 raises `23001`. The Implementer that wrote the contract said in its report that it was confident of the code and had not run it. Task Contract Writing is an Assignment that writes no code and runs no check, and Task Contract Examination checks a draft against the criteria and the rules for clauses, not its facts. The Team lead approved the draft as it was.
+
+The Tester found it, because it ran its tests against a stand-in built to the contract, which Blind Test Writing does not ask for. The Team lead then ran the delete itself and corrected the clause before any code was written.
+
+## What it cost
+
+One correction of the approved contract and one more commit of records. Without the Tester's stand-in it would have been a failure in the first Referee Round, on the Contract Side, with both Engineers reworking.
+
+## What would have prevented it
+
+The Team lead running, before it approves, each fact a contract states about an outside system that its writer marks as not run. The disposable test database was already up.
