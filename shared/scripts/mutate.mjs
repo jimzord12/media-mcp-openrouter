@@ -1,16 +1,17 @@
 // Mutation check: applies exact-string mutations one at a time and reports which ones the tests do not catch.
 //
-//   node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only] [--tests <path>]... [--skip-test <pattern>]
+//   node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]
 //
 // Write the list as a .json file, using a PowerShell single-quoted here-string to keep dollar signs literal.
 // The JSON file is an array of { "file": "src/...", "find": "<exact text>", "replace": "<exact text>", "note": "..." },
-// with file relative to shared/. find must occur exactly once in the file: to make a repeated text unique, widen find
-// over several lines to take in surrounding text that is not repeated, such as the variable's name, with JSON \n for
-// the line breaks and the file's own indentation. The script never edits this checkout: it copies shared/ to
+// with file relative to shared/, or, with --root, relative to the repository root and outside shared/. find must occur
+// exactly once in the file: to make a repeated text unique, widen find over several lines to take in surrounding text
+// that is not repeated, such as the variable's name, with JSON \n for the line breaks and the file's own indentation.
+// The script never edits this checkout. Without --root it copies shared/ to
 // <repo root>/.review-mutate-<random>/shared (git-ignored), links node_modules into it with a junction, runs the unit
 // and then the integration project once without mutations and then once per mutation, and removes the copy at the
-// end. It copies only shared/, so a test that reads a file outside shared/ fails the baseline in the copy: do not write
-// such a test, or leave it out with --skip-test.
+// end. Without --root it copies only shared/, so a test that reads a file outside shared/ fails the baseline in the
+// copy: do not write such a test, or leave it out with --skip-test.
 // The integration project runs only for a mutation the unit project did not kill, so a kill by the unit project says
 // nothing about the integration tests. To learn whether the integration tests kill a mutation, run it with
 // --integration-only (with --tests to keep it short).
@@ -21,8 +22,16 @@
 // test files, and a project with no named file is not run. A path that is no test file of an allowed project refuses
 // the run with exit code 2 before any mutation.
 // --skip-test excludes full Vitest test names matching the regex from both baseline and mutation runs.
+// --root: mutates root code, such as src/ and scripts/, against root test files run with node --test. It needs
+// --tests, each a root test file relative to the repository root, and refuses --unit-only, --integration-only and
+// --skip-test. A --tests path that is no file in the copy, or is in shared/, refuses the run with exit code 2 before
+// any mutation. It copies the repository to <repo root>/.review-mutate-<random>, less .git and every node_modules,
+// dist and .review-* entry, links the root node_modules into it, and removes the copy at the end.
+// --root does not build the Worker, so a test that reads dist/ (such as tests/t01.test.mjs) is not for it and fails
+// the baseline; nor does a test that needs .git. Name only test files that need neither.
 // Exit code: 0 when every mutation was killed, 1 when one survived, was invalid or could not be tested, 2 on a failed
-// baseline, invalid command-line arguments or a --tests path that matches no test file.
+// baseline, invalid command-line arguments (--root with --unit-only, --integration-only or --skip-test, or without
+// --tests, among them) or a --tests path that matches no test file.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -32,13 +41,14 @@ import { parseArgs } from 'node:util';
 const shared = path.resolve(import.meta.dirname, '..');
 const repoRoot = path.resolve(shared, '..');
 const usage =
-  'node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only] [--tests <path>]... [--skip-test <pattern>]';
+  'node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]';
 function commandLine() {
   try {
     const { values, positionals } = parseArgs({
       options: {
         'unit-only': { type: 'boolean' },
         'integration-only': { type: 'boolean' },
+        root: { type: 'boolean' },
         tests: { type: 'string', multiple: true },
         'skip-test': { type: 'string' },
       },
@@ -53,45 +63,77 @@ function commandLine() {
     if (values.tests?.includes('')) problems.push('--tests needs a non-empty path.');
     const pattern = values['skip-test'];
     if (pattern === '') problems.push('--skip-test needs a non-empty regular expression.');
+    const root = values.root === true;
+    if (root && (values['unit-only'] || values['integration-only'])) {
+      problems.push('--root cannot be used with --unit-only or --integration-only.');
+    }
+    if (root && !values.tests) problems.push('--root needs at least one --tests path.');
+    if (root && pattern !== undefined) problems.push('--skip-test cannot be used with --root.');
     if (problems.length) throw new Error(problems.join('\n'));
     // Search the entire name inside the lookahead, retaining any anchors in the supplied pattern.
     const skipPattern = pattern === undefined ? undefined : `^(?![\\s\\S]*(?:${new RegExp(pattern).source}))`;
-    const allowed = values['unit-only']
-      ? ['unit']
-      : values['integration-only']
-        ? ['integration']
-        : ['unit', 'integration'];
-    return { listFile, allowed, tests: values.tests, skipPattern };
+    // With --root the root test files run as one "project" named root, in place of the Vitest projects.
+    const allowed = root
+      ? ['root']
+      : values['unit-only']
+        ? ['unit']
+        : values['integration-only']
+          ? ['integration']
+          : ['unit', 'integration'];
+    return { listFile, root, allowed, tests: values.tests, skipPattern };
   } catch (error) {
     console.error(error.message);
     console.error(`Usage: ${usage}`);
     process.exit(2);
   }
 }
-const { listFile, allowed, tests, skipPattern } = commandLine();
+const { listFile, root, allowed, tests, skipPattern } = commandLine();
 const mutations = JSON.parse(fs.readFileSync(path.resolve(listFile), 'utf8'));
 if (!Array.isArray(mutations)) throw new Error('The mutations file must hold a JSON array.');
 // The projects the baseline and each mutation run, in order, and, with --tests, the test files each runs.
 let projects = allowed;
 const filesOf = new Map();
 
+// With --root the copy is of the whole repository, and its tests run in its root; otherwise it is of shared/ alone.
 const scratchRoot = path.join(repoRoot, `.review-mutate-${randomBytes(6).toString('hex')}`);
-const scratch = path.join(scratchRoot, 'shared');
+const scratch = root ? scratchRoot : path.join(scratchRoot, 'shared');
 const junction = path.join(scratch, 'node_modules');
-const skipped = (name) => name === 'node_modules' || name === 'dist' || name.startsWith('.review-');
+const linkedFrom = path.join(root ? repoRoot : shared, 'node_modules');
+const skipped = (name) =>
+  (root && name === '.git') || name === 'node_modules' || name === 'dist' || name.startsWith('.review-');
+let linked = false;
 let realScratch;
+
+function makeCopy() {
+  const filter = (source) => !skipped(path.basename(source));
+  if (root) {
+    // One cpSync of the repository cannot work: it refuses a target inside its source, even one the filter leaves out.
+    fs.mkdirSync(scratch);
+    for (const name of fs.readdirSync(repoRoot)) {
+      if (!skipped(name)) fs.cpSync(path.join(repoRoot, name), path.join(scratch, name), { recursive: true, filter });
+    }
+  } else {
+    fs.cpSync(shared, scratch, { recursive: true, filter });
+  }
+  if (!root || fs.existsSync(linkedFrom)) {
+    fs.symlinkSync(linkedFrom, junction, 'junction');
+    linked = true;
+  }
+  realScratch = fs.realpathSync(scratch);
+}
+
+// Every test process starts here: Node with the copy as its working directory.
+const nodeIn = (args, env) => spawnSync(process.execPath, args, { cwd: scratch, encoding: 'utf8', env });
+const outputOf = (run) => `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? ''}`.trim();
 
 // Runs one project in the copy. The JSON report tells a test failure apart from a command that never ran.
 // node_modules in the copy is the real one, so nothing may write there: Vitest runs through Node, not pnpm, whose
 // dependency check reinstalls into it, and its caches and config bundling, which live there, are off.
 const reportFile = path.join(scratch, '.mutate-report.json');
 const caches = ['--no-cache', '--no-fsModuleCache', '--fsModuleCachePath=.mutate-cache', '--configLoader=native'];
-const vitestIn = (vitestArgs) =>
-  spawnSync(process.execPath, [path.join(junction, 'vitest', 'vitest.mjs'), ...vitestArgs], {
-    cwd: scratch,
-    encoding: 'utf8',
-  });
+const vitestIn = (vitestArgs) => nodeIn([path.join(junction, 'vitest', 'vitest.mjs'), ...vitestArgs]);
 function runProject(project) {
+  if (root) return runRootTests();
   fs.rmSync(reportFile, { force: true });
   // The --tests files go first, as positional file filters, so no option can take one as its value.
   const options = [...caches, '--reporter=json', '--outputFile=.mutate-report.json'];
@@ -116,12 +158,95 @@ function runProject(project) {
     });
     return { outcome: 'failed', output: details.join(', ') };
   }
-  return { outcome: 'error', output: `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? ''}`.trim() };
+  return { outcome: 'error', output: outputOf(run) };
 }
+
+// The reporter of a root run: one JSON line per finished test and one for the final summary, to the report file and
+// never to stdout. A failing todo test fails nothing, so it is written as passed. A file that fails outside any test is
+// a failure at nesting 0 whose error carries the exit code of the file's process.
+const rootReporter = `export default async function* (source) {
+  for await (const { type, data } of source) {
+    if (type === 'test:pass' || type === 'test:fail') {
+      const error = data.details?.error;
+      const failed = type === 'test:fail' && (data.todo === undefined || data.todo === false);
+      yield JSON.stringify({
+        failed,
+        name: data.name,
+        id: data.testId,
+        parent: data.parentId,
+        file: data.file,
+        cause: error?.failureType,
+        fileFailure: failed && data.nesting === 0 && typeof error === 'object' && error !== null && 'exitCode' in error,
+      }) + '\\n';
+    } else if (type === 'test:summary' && data.file === undefined) {
+      yield JSON.stringify({ summary: true }) + '\\n';
+    }
+  }
+}
+`;
+const rootReportFile = path.join(scratch, '.mutate-report.jsonl');
+function runRootTests() {
+  fs.rmSync(rootReportFile, { force: true });
+  // A test process started by node --test carries NODE_TEST_CONTEXT, and with it node --test runs no file and passes.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const reporter = `--test-reporter=data:text/javascript,${encodeURIComponent(rootReporter)}`;
+  const run = nodeIn(
+    ['--test', reporter, `--test-reporter-destination=${rootReportFile}`, ...(filesOf.get('root') ?? [])],
+    env,
+  );
+  let entries;
+  try {
+    entries = fs
+      .readFileSync(rootReportFile, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
+  } catch {
+    entries = undefined;
+  }
+  const finished = entries?.some((entry) => entry.summary) === true;
+  const failed = entries?.filter((entry) => entry.failed) ?? [];
+  if (run.status === 0 && finished && !failed.length) return { outcome: 'passed' };
+  if (!run.error && run.status === 1 && finished && failed.length) {
+    return { outcome: 'failed', output: failureNames(entries, failed).join(', ') };
+  }
+  return { outcome: 'error', output: outputOf(run) };
+}
+
+// A failure is named by its full name, its enclosing suites' names first, like Vitest's fullName. A failure whose only
+// cause is a failed subtest or a cancelled parent is left out, unless that leaves none.
+function failureNames(entries, failed) {
+  // testId restarts in each file, so a test is found by its file and its id.
+  const byId = new Map();
+  for (const entry of entries) if (!entry.summary && !entry.fileFailure) byId.set(`${entry.file}\0${entry.id}`, entry);
+  const fullName = (entry) => {
+    const names = [entry.name];
+    for (let up = byId.get(`${entry.file}\0${entry.parent}`); up && names.length < 1000; ) {
+      names.unshift(up.name);
+      up = byId.get(`${up.file}\0${up.parent}`);
+    }
+    return names.join(' ');
+  };
+  const causes = failed.filter((entry) => entry.cause !== 'subtestsFailed' && entry.cause !== 'cancelledByParent');
+  return (causes.length ? causes : failed).map((entry) =>
+    entry.fileFailure ? `${entry.file ? relative(entry.file) : entry.name} (suite failure)` : fullName(entry),
+  );
+}
+
+// A path in the copy, relative to it with / as separator, also when the tool reports it through the copy's real path.
+const relative = (file) => {
+  const fromCopy = path.relative(scratch, file);
+  const name = fromCopy.startsWith('..') ? path.relative(realScratch, file) : fromCopy;
+  return name.split(path.sep).join('/');
+};
+const normalised = (given) => given.replace(/\\/g, '/').replace(/^\.\//, '');
+const escapes = (file) => typeof file !== 'string' || path.isAbsolute(file) || file.split(/[\\/]/).includes('..');
+const inShared = (name) => name === 'shared' || name.startsWith('shared/');
 
 // The file must resolve, through any link, to a file inside the copy, so a write can never reach this checkout.
 function targetOf(file) {
-  if (typeof file !== 'string' || path.isAbsolute(file) || file.split(/[\\/]/).includes('..')) return undefined;
+  if (escapes(file)) return undefined;
   const target = path.resolve(scratch, file);
   if (!fs.existsSync(target)) return undefined;
   const real = fs.realpathSync(target);
@@ -134,6 +259,7 @@ function targetOf(file) {
 const testListFile = path.join(scratch, '.mutate-list.json');
 function narrowToTests() {
   if (!tests) return [];
+  if (root) return narrowToRootTests();
   fs.rmSync(testListFile, { force: true });
   const projectArgs = allowed.flatMap((project) => ['--project', project]);
   // --json takes an optional value, so it must be joined with "=": with a space it takes the next argument instead.
@@ -145,19 +271,13 @@ function narrowToTests() {
     listed = undefined;
   }
   if (run.status !== 0 || !Array.isArray(listed)) {
-    const output = `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? ''}`.trim();
-    return [`Could not list the test files: ${tail(output)}`];
+    return [`Could not list the test files: ${tail(outputOf(run))}`];
   }
-  const relative = (file) => {
-    const fromCopy = path.relative(scratch, file);
-    const name = fromCopy.startsWith('..') ? path.relative(realScratch, file) : fromCopy;
-    return name.split(path.sep).join('/');
-  };
   const byProject = new Map(allowed.map((project) => [project, new Set()]));
   for (const { file, projectName } of listed) byProject.get(projectName)?.add(relative(file));
   const unmatched = new Set();
   for (const given of tests) {
-    const name = given.replace(/\\/g, '/').replace(/^\.\//, '');
+    const name = normalised(given);
     const named = !path.isAbsolute(given) && !path.isAbsolute(name) && !name.split('/').includes('..');
     const owners = named ? allowed.filter((project) => byProject.get(project).has(name)) : [];
     if (!owners.length) unmatched.add(given);
@@ -167,9 +287,27 @@ function narrowToTests() {
   return [...unmatched].map((given) => `No test file of the ${allowed.join(' or ')} project matches --tests ${given}.`);
 }
 
+// With --root each --tests path must name a root test file in the copy: node --test passes over a missing file
+// silently, which would narrow the run as a mistyped Vitest filter would.
+function narrowToRootTests() {
+  const refused = new Set();
+  const files = new Set();
+  for (const given of tests) {
+    const name = normalised(given);
+    if (escapes(given) || inShared(name) || !targetOf(name)) refused.add(given);
+    else files.add(name);
+  }
+  filesOf.set('root', [...files]);
+  return [...refused].map((given) => `No test file of the root project matches --tests ${given}.`);
+}
+
 function check(mutation) {
-  const target = targetOf(mutation?.file);
-  if (!target) return { result: 'invalid', detail: 'file is missing or outside the copy' };
+  const file = root && typeof mutation?.file === 'string' ? normalised(mutation.file) : mutation?.file;
+  const outside = { result: 'invalid', detail: 'file is missing or outside the copy' };
+  if (escapes(file)) return outside;
+  if (root && inShared(file)) return { result: 'invalid', detail: 'file is in shared/: mutate it without --root' };
+  const target = targetOf(file);
+  if (!target) return outside;
   if (typeof mutation.find !== 'string' || mutation.find === '' || typeof mutation.replace !== 'string') {
     return { result: 'invalid', detail: 'find and replace must be strings, and find must not be empty' };
   }
@@ -205,9 +343,7 @@ const tail = (text) => text.split('\n').slice(-5).join(' | ');
 const label = (mutation) => mutation?.note ?? JSON.stringify(String(mutation?.find ?? '').slice(0, 50));
 let exitCode = 0;
 try {
-  fs.cpSync(shared, scratch, { recursive: true, filter: (source) => !skipped(path.basename(source)) });
-  fs.symlinkSync(path.join(shared, 'node_modules'), junction, 'junction');
-  realScratch = fs.realpathSync(scratch);
+  makeCopy();
   const refusal = narrowToTests();
   for (const line of refusal) console.error(line);
   if (refusal.length) exitCode = 2;
@@ -238,8 +374,8 @@ try {
   }
 } finally {
   // Remove the junction itself first, never what it points to, then the copy. Stop if the junction is still there.
-  if (fs.lstatSync(junction, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(junction);
-  if (fs.lstatSync(junction, { throwIfNoEntry: false }) || !fs.existsSync(path.join(shared, 'node_modules'))) {
+  if (linked && fs.lstatSync(junction, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(junction);
+  if (fs.lstatSync(junction, { throwIfNoEntry: false }) || (linked && !fs.existsSync(linkedFrom))) {
     console.error(`Left ${scratchRoot} in place: its node_modules link could not be removed safely.`);
     process.exitCode = 2;
   } else if (path.dirname(scratchRoot) === repoRoot && path.basename(scratchRoot).startsWith('.review-mutate-')) {

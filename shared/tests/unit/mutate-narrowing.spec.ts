@@ -6,7 +6,7 @@ import { type MutateFixture, mutateScriptFile, specText, useMutateFixture } from
 // refusals, and the output that stays as it was. Every run is in a fixture repository in a temp folder.
 
 const usage =
-  'Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only] [--tests <path>]... [--skip-test <pattern>]';
+  'Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]';
 
 /** Each test starts Vitest several times inside the fixture. */
 const timeout = 120_000;

@@ -67,15 +67,31 @@ export interface MutateFixture {
   runner: string;
   /** Writes `text` to `file`, relative to `shared`, creating its folders. */
   write(file: string, text: string): void;
+  /** Writes `text` to `file`, relative to `repo`, creating its folders: for the root's files, outside `shared/`. */
+  writeRoot(file: string, text: string): void;
+  /**
+   * Makes `<repo>/node_modules` a real folder, never a link, holding {@link fixturePackageName}, which a root test
+   * imports. `snapshot()` covers it and `remove()` removes it with the rest.
+   */
+  writeRootPackage(): void;
   /** Writes a mutations file as JSON to `<tmp>/<name>`, outside the repository, and returns its absolute path. */
   writeMutations(mutations: readonly unknown[], name?: string): string;
-  /** Starts the runner with these arguments, from `tmp`, and waits for it. */
-  run(args: readonly string[]): MutateRun;
+  /** Starts the runner with these arguments, from `tmp`, with `env` added to this process's environment, and waits. */
+  run(args: readonly string[], env?: Readonly<Record<string, string>>): MutateRun;
   /** Every entry under `repo`, sorted, with each file's hash and each link's target; a link is not followed. */
   snapshot(): string[];
   /** Removes the temp folder; the link is removed as a link, never what it points to. */
   remove(): void;
 }
+
+/** The runner's usage line, the last stderr line of each refusal of its command line. */
+export const mutateUsage =
+  'Usage: node scripts/mutate.mjs <mutations.json> [--unit-only | --integration-only | --root] [--tests <path>]... [--skip-test <pattern>]';
+
+/** The package {@link MutateFixture.writeRootPackage} puts in the fixture's root `node_modules`. */
+export const fixturePackageName = 'fixture-pkg';
+/** What the default export of {@link fixturePackageName} is. */
+export const fixturePackageValue = 'from fixture-pkg';
 
 const lines = (text: string): string[] => {
   const all = text.split('\n');
@@ -94,11 +110,13 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
   const shared = path.join(repo, 'shared');
   const runner = path.join(shared, 'scripts', 'mutate.mjs');
   const link = path.join(shared, 'node_modules');
-  const write = (file: string, text: string): void => {
-    const target = path.join(shared, file);
+  const writeUnder = (base: string, file: string, text: string): void => {
+    const target = path.join(base, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, text);
   };
+  const write = (file: string, text: string): void => writeUnder(shared, file, text);
+  const writeRoot = (file: string, text: string): void => writeUnder(repo, file, text);
   fs.mkdirSync(path.dirname(runner), { recursive: true });
   fs.copyFileSync(mutateScriptFile, runner);
   fs.symlinkSync(realNodeModules, link, 'junction');
@@ -130,13 +148,25 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
     shared,
     runner,
     write,
+    writeRoot,
+    writeRootPackage() {
+      const folder = `node_modules/${fixturePackageName}`;
+      const manifest = { name: fixturePackageName, private: true, type: 'module', exports: './index.js' };
+      writeRoot(`${folder}/package.json`, `${JSON.stringify(manifest)}\n`);
+      writeRoot(`${folder}/index.js`, `export default ${JSON.stringify(fixturePackageValue)};\n`);
+    },
     writeMutations(mutations, name = 'mutations.json') {
       const file = path.join(tmp, name);
       fs.writeFileSync(file, JSON.stringify(mutations, null, 2));
       return file;
     },
-    run(args) {
-      const child = spawnSync(process.execPath, [runner, ...args], { cwd: tmp, encoding: 'utf8', timeout: 110_000 });
+    run(args, env = {}) {
+      const child = spawnSync(process.execPath, [runner, ...args], {
+        cwd: tmp,
+        encoding: 'utf8',
+        env: { ...process.env, ...env },
+        timeout: 110_000,
+      });
       if (child.error) throw child.error;
       return {
         status: child.status,
