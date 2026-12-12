@@ -1,7 +1,9 @@
 # A Task Contract was approved with a fact about PostgreSQL that nobody had run
 
-- **State:** Open
+- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-87
 - **Written by:** Team lead, Milestone 2 of v1-video-submissions (TASK-66), 12 December 2026
+- **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Major, Complexity Small, Risk Low. Skips: 0
+- **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 1 of 5; the Manager recommends Fix Now
 
 ## What happened
 

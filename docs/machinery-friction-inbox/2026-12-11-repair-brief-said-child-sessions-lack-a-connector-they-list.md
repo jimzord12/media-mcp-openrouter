@@ -1,6 +1,6 @@
 # A Repair brief said child sessions lack a connector that the Team lead's session lists
 
-- **State:** Open
+- **State:** Closed, solved (Pit Stop after Milestone 2 of v1-video-submissions, 12 December 2026): TASK-84 (pull request #113) made the connector rule in docs/project/claude-code.md turn on whether a session lists the connector, so a brief no longer settles what a child session can reach. Before that: Open
 - **Written by:** Team lead, Repair of Pit Stop 4 of batch v1-video-submissions (TASK-84), 2026-12-11
 
 ## What happened
