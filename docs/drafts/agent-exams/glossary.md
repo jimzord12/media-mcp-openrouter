@@ -14,7 +14,9 @@ The ubiquitous language of the Agent Exams department: each word means one thing
 | Exam suite | A versioned set of questions or scenarios for one subject. Part of it is held out |
 | Held-out set | Questions hidden from whoever edits the subject, so the subject isn't tuned to the test |
 | Rubric | The marking scheme for one question: what a full, partial and wrong answer contain |
-| Judge | A model that grades an answer against its rubric |
+| Examiner | The department's role that writes exam suites from a subject and its open questions |
+| Judge | The department's role that grades an answer against its rubric. Each Judge in a panel runs on a different model |
+| Book Exam *(proposed)* | The Stage the plugin offers to a factory Playbook: Exam Writing, Exam Sitting, Verdict Review |
 | Judge panel | Several judges, each a different model. Their grades merge into one verdict |
 | Run | One examinee answering one question once. A cell of the matrix has several runs |
 | Matrix | Examinees × effort levels × runs, plus the no-book baseline |

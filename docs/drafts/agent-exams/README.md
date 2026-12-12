@@ -74,8 +74,14 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **The harness's own CLI** works without the factory, e.g. `exams run --design-book <path>@<commit> --suite <suite>`. It returns a report as JSON, and the traces.
 - **The factory plugs it in as a plugin** (the host calls it through a port the host defines):
   - Installed on the factory host with one command (e.g. `jzf plugin add agent-exams@<version>`). The plugin brings its own environment check, and its manifest declares the Steps it offers and the port version it speaks.
-  - **It offers a machine Step** (e.g. "Design Book Exam") that a Playbook can place in its flow. HQ runs it on the trusted side, so the answer key never enters an agent's container.
-  - **Optional:** a Playbook without that Step runs the same as today. Adding or removing the plugin changes the flow graph by one node.
+  - **It offers a Stage, "Book Exam" (Proposed, 12 Dec 2026),** not a single Step. A machine Step is plain code with no AI, by the book's definition, and an exam runs agents. A Stage is "a part of a Phase that catches one kind of problem", and this one catches a book that agents misread. In version 1 its Steps are fixed:
+    1. **Exam Writing** (the Examiner): writes or updates the suite from the book and its open questions.
+    2. **Exam Sitting** (the harness): runs the matrix, and the judge panel grades.
+    3. **Verdict Review** (an owner Step): the owner reads the report, settles judge disagreements, and accepts or sends the book back.
+  - Where it sits: in Planning, after the Design Book is written and before Slicing. A fail goes back to the book.
+  - It all runs on the trusted side, outside the agents' containers, so neither the key nor the held-out set reaches an author.
+  - **Optional:** a Playbook without that Stage runs the same as today. Adding or removing the plugin changes the flow graph by one node.
+- **Roles of the department (Agreed, 12 Dec 2026):** the **Examiner** writes the exams, and the **Judge** grades answers against rubrics (a panel is several Judges on different models). They are the department's roles, not the factory's.
   - The future visual editor of the factory would edit the same Playbook graph.
 
 ## 7. Recommended tools (Runner Agreed 12 Dec 2026: Inspect AI)
