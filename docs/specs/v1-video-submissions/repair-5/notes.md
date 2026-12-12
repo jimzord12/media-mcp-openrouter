@@ -22,5 +22,6 @@ Each Repair Milestone's evidence file names its proof, as [plan.md](plan.md) pla
 
 ## Repair Milestone 1 (TASK-92)
 
-- **Rejected:** a rule for a marked fact that the Team lead has no means to run, and a field for marked facts in the Implementer's report format. Neither is in TASK-87's order.
+- **Rejected:** a rule for choosing between Proven by Observation and a probe. TASK-88's order names both and no criterion.
+- **Trap: a fact the Team lead cannot run.** The Manager added its rule in Examine: it is checked against the system's documentation, cited in the clause, and recorded in the Milestone Notes as not run. Only the Team lead carries it from there to the Proof Walk's brief or to whoever makes the real call.
 - **How the work is proven:** TASK-88 by its Behaviour Check, in [rulings-milestone-1.md](rulings-milestone-1.md); TASK-87 by Observation, after its probe was ruled right.
