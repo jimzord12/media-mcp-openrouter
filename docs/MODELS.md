@@ -82,4 +82,4 @@ No model is verified for reference images, so there is no candidate for `VIDEO_D
 
 ## Mutation checks
 
-`shared/scripts/mutate.mjs` applies exact-string mutations one at a time in a scratch copy, runs the test projects for each, and prints the ones no test caught. Its header describes the file format and the options. How an agent uses it, and what must never be done in its scratch copy, is under "Mutation checks" in `.claude/agents/reviewer.md`.
+`shared/scripts/mutate.mjs` applies exact-string mutations one at a time in a scratch copy, runs the tests for each (the test projects of `shared/`, or with `--root` the named root test files), and prints the ones no test caught. Its header describes the file format and the options. How an agent uses it, and what must never be done in its scratch copy, is under "Mutation checks" in `.claude/agents/reviewer.md`.

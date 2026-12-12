@@ -1,6 +1,6 @@
 # The mutation runner runs both test projects for every mutation, and its header does not say it stops at the first that fails
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026): done with the mutation runner's order, TASK-71; Machinery Improvement Order TASK-89
+- **State:** Closed, fixed by Repair Milestone 2 of Pit Stop 5 (TASK-93, PR #120): Machinery Improvement Order TASK-89 is done. The runner takes `--integration-only` and `--tests <path>`, refuses a path that matches no test, leaves its own tests out of a whole-unit run, and its header says a kill by the unit project says nothing about the integration tests. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026): done with the mutation runner's order, TASK-71; Machinery Improvement Order TASK-89
 - **Written by:** Team lead, Milestone 2 of v1-video-submissions (TASK-66), 12 December 2026, from the reports of the Edge-case Tester (Edge-case Search) and the Reviewer (Round 1)
 - **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Major, Complexity Medium, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 3 of 5; the Manager recommends Fix Now
