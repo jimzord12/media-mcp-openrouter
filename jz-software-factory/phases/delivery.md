@@ -311,7 +311,7 @@ This is one Assignment. It writes the contract and no code.
 | Produces | The Task Contract, approved by the Team lead |
 | Run by | Team lead |
 | Contains | none: a Step has no children |
-| Done when | The contract passes the checks below, and the Team lead approves. A clause that a run shows wrong, the Team lead corrects; a contract that does not hold otherwise goes back to Step 1 |
+| Done when | The contract passes the checks below, and the Team lead approves. A clause that a run or the documentation shows wrong, the Team lead corrects; a contract that does not hold otherwise goes back to Step 1 |
 | Skills | none: the Step is reading the contract against the criteria, and running the facts its writer did not run |
 
 The Team lead checks that:
@@ -320,9 +320,9 @@ The Team lead checks that:
 - every clause gives the names and shapes a caller will use;
 - no clause asks for a cross product of inputs, or for a shared helper's failure matrix already pinned, as [Task Contract Writing](#task-contract-writing) says;
 - the contract cites by reference each earlier clause it changes or depends on, and restates none it leaves as it is, as [Task Contract Writing](#task-contract-writing) says;
-- each fact about an outside system that the writer's report marks as not run has been run by the Team lead, and its clause states what the run showed, as below.
+- each fact about an outside system that the writer's report marks as not run has been run by the Team lead, or checked against the system's documentation when it cannot be run, and its clause states what the run or the documentation showed, as below.
 
-**The Team lead runs each fact marked as not run, before it approves.** It runs the fact against the outside system, such as a statement against a test database or a call into the installed library. When the run shows the clause wrong, the Team lead corrects the clause to what the run showed. The reason: a fact about an outside system that nobody ran is not approved into a contract, and running it here costs one run, while a wrong fact found after code exists costs both Engineers a rework.
+**The Team lead runs each fact marked as not run, before it approves.** It runs the fact against the outside system, such as a statement against a test database or a call into the installed library. A fact it has no means to run, such as an answer of a paid service it may not call, it checks against the outside system's own documentation instead: the clause cites the page and the quote it rests on, read as the tool's mechanics file says documentation is read, and the Team lead records the fact in the Milestone Notes as not run, with that source, so that the Milestone's Proof Walk, or a real call, runs it later. When the run or the documentation shows the clause wrong, the Team lead corrects the clause to what it showed. The reason: a fact about an outside system that nobody checked is not approved into a contract, and running it here costs one run, while a wrong fact found after code exists costs both Engineers a rework.
 
 ### Blind Test Writing
 
