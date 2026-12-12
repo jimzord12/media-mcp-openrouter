@@ -28,7 +28,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **A ubiquitous language** (the DDD term for words that mean one thing everywhere), kept in [`glossary.md`](glossary.md). The glossary moves to the harness's root when the harness gets a home in the repository.
 - **Ports and adapters:** the harness defines what it accepts (its *ports*). The factory plugs in through an *adapter* of its own. The harness never reads the factory's internals.
 - **The knowledge-base port is the *Design Book*:** the documents that say what the project is, how it is designed and how it works, not how to build it. A later *Build Book* would say how to build it. An admission standard: the Design Book's first page names itself an *architecture description*, the ISO/IEC/IEEE 42010 term, so an agent reading it knows at once what kind of document it is.
-- **Exams have their own question schema, in JSON.** The human quizzes (`quiz.toml`) belong to the book's authors and are not reused as they are. They may seed exam questions, after rewriting.
+- **Exams have their own question schema, in JSON** ([proposal](question-schema.md)). The [admission standards](admission-standards.md) are proposed too. The human quizzes (`quiz.toml`) belong to the book's authors and are not reused as they are. They may seed exam questions, after rewriting.
 - **We write the questions.** The department owns the exam suites, as an examining board does, not the textbook's author. The source owner may suggest questions, but the department decides. This also keeps the held-out set honest.
 
 ## 2. The rounds (Proposed)
@@ -70,7 +70,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 ## 6. The interface (Proposed: a CLI)
 
-## 7. Recommended tools (Proposed, revised 12 Dec 2026 for subscriptions)
+## 7. Recommended tools (Runner Agreed 12 Dec 2026: Inspect AI)
 
 - **No framework runs subscription CLIs out of the box for Q&A.** So we use an off-the-shelf runner, and write only a thin wrapper that runs each CLI headless as "the model".
 - **The CLIs (headless on a subscription):**
@@ -136,6 +136,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 
 - What the admission standards require of each subject.
 - The merge rule for the judge panel: majority vote, or mean score.
+- **Where the held-out set lives.** This repository is public, so any agent that edits the book could read a held-out set kept here.
 - Where the harness lives in the repository (this repository isn't a workspace monorepo today).
 
 ## Later ideas (not now)
