@@ -1,10 +1,10 @@
 ---
 id: TASK-93.3
 title: A stopped mutation run leaves nothing behind in the checkout
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T07:27:12Z'
-updated_date: '2026-12-12T07:27:28Z'
+updated_date: '2026-12-12T07:59:57Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-93
@@ -24,3 +24,9 @@ Order TASK-71, the signal gap. File: shared/scripts/mutate.mjs; tests in a new f
 - [ ] #3 The checkout is unchanged by a stopped run: no file of it differs, and its node_modules is still there. Proof: the Task's tests
 - [ ] #4 The header says that a stopped integration run can leave a scratch database and roles on the test server, which the runner does not remove. Proof: the header's lines
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit c5fb6b7 on task-93-mutation-runner, 2026-12-12T08:20Z. Task Way: Contract First.
+<!-- SECTION:NOTES:END -->
