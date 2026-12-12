@@ -43,6 +43,13 @@
       "when": 1796401062749,
       "tag": "0005_upload_storage_namespace",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797037610561,
+      "tag": "0006_video_jobs",
+      "breakpoints": true
     }
   ]
 }

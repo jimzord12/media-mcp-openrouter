@@ -4,7 +4,7 @@ title: Video jobs have a table
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:43Z'
-updated_date: '2026-12-12T01:05:49Z'
+updated_date: '2026-12-12T01:10:17Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -171,4 +171,6 @@ Must pass unchanged, with no existing test file edited: every file of `pnpm test
 - #3 (code health): C6, C7; `pg-error-code.spec.ts`, and the users and observability tests unchanged.
 
 Contract corrected by the Team lead on 2026-12-12, before any code: C3's foreign key row said a delete of a user who has a job raises 23503. PostgreSQL 18 raises 23001 for ON DELETE RESTRICT (the Tester's stand-in showed it, and the Team lead ran the delete itself: ERROR 23001). The row above is the corrected one. pgErrorCodes keeps its four names: nothing maps 23001 yet.
+
+Task Check, 2026-12-12: Referee Rounds: 1 (green). The Team lead read the code's diff and the tests, and ran on the joined work, from shared/: format (no fixes), lint (passed), typecheck (passed), pnpm test 1005 of 1005 in 24 files (981 before), test:integration 265 of 265 in 19 files (231 before), on PostgreSQL 18.7 (postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328). Proofs: criteria 1 and 2 by tests/integration/video-jobs-schema.spec.ts (34 tests), criterion 3 by tests/unit/pg-error-code.spec.ts (24 tests) and the unchanged users and observability tests.
 <!-- SECTION:NOTES:END -->

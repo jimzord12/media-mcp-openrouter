@@ -21,7 +21,10 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **The real client's `submitVideo` is a placeholder** that sends nothing. A request while the provider is `openrouter` is refused before any reservation, so no real job is ever reserved by it (decision 19, MR1-2). Seeded `openrouter` rows are how the tests reach real jobs.
 - **Check 5 of the live smoke script asserts an exact tool count,** and `tests/unit/app.spec.ts` an exact ordered list. Both change in the Task that registers the tool, or the suite goes red.
 - **`readForJob` checks neither the user's status nor a token,** on purpose. The reservation refuses a revoked user by its row lock.
-- **drizzle wraps a query error,** with the pg error as its `cause`.
+- **drizzle wraps a query error,** with the pg error as its `cause`. `pgErrorCode` (`shared/src/db/errors.ts`) walks that chain and answers only for a `pg.DatabaseError`. The logger uses `errorField` instead, because it logs one link's own code of any origin.
+- **`video_jobs` has no database default,** not for `id`, `status` or a time: the application writes every value, and every time from its own clock.
+- **The table's checks tie the columns to the status:** `provider_job_id` and `submitted_at` exactly with `submitted` or `completed`, `rejection` exactly with `rejected`, `finished_at` exactly with `completed` or `rejected`. A row seeded for a test must satisfy them. A `rejection` is one of the three named reasons or a 4xx status.
+- **Deleting a user who has a job raises `23001`,** PostgreSQL's code for a RESTRICT foreign key, not `23503`.
 
 ## Left out on purpose
 

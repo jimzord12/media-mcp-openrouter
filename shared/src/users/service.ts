@@ -2,6 +2,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { hashToken, issueToken, isWellFormedToken } from '../auth/secrets.ts';
 import type { Database } from '../db/client.ts';
+import { pgErrorCode, pgErrorCodes } from '../db/errors.ts';
 import { type User, users } from '../db/schema.ts';
 import { AppError } from '../errors.ts';
 
@@ -40,12 +41,6 @@ function summarize(user: User): UserSummary {
   };
 }
 
-const uniqueViolation = '23505';
-const isUniqueViolation = (error: unknown): boolean =>
-  [error, (error as { cause?: unknown } | null)?.cause].some(
-    (candidate) => (candidate as { code?: unknown } | null | undefined)?.code === uniqueViolation,
-  );
-
 export interface UserService {
   create(label: string): Promise<{ user: UserSummary; token: string }>;
   list(): Promise<UserSummary[]>;
@@ -72,7 +67,7 @@ export function createUserService(db: Database): UserService {
         if (!user) throw new AppError('internal', 'User insert returned no row');
         return { user: summarize(user), token: issued.token };
       } catch (error) {
-        if (isUniqueViolation(error)) {
+        if (pgErrorCode(error) === pgErrorCodes.uniqueViolation) {
           throw new AppError('conflict', 'A user with this label already exists', { status: 409, expose: true });
         }
         throw error;
