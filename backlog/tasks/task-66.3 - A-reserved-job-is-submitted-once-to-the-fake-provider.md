@@ -1,9 +1,10 @@
 ---
 id: TASK-66.3
 title: A reserved job is submitted once to the fake provider
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:45Z'
+updated_date: '2026-12-12T01:32:14Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -28,3 +29,9 @@ Way Signals: 1 yes: the OpenRouterClient seam, which Milestone 3's real submitVi
 - [ ] #4 V8 (spec 5): a crash after the reservation leaves the job reserved, active, and never resubmitted. Proof: integration: the fake throws a non-provider error after the reservation; the row stays reserved; a retry sends nothing
 - [ ] #5 Step 6 (spec 4.2): when the key revision the job was accepted under is gone, the job is rejected with key_changed and nothing is sent. Proof: integration, with the key store's read made to return nothing for that revision
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 5b8a248 on task-66-fake-text-video-jobs, 2026-12-12T01:32:13Z.
+<!-- SECTION:NOTES:END -->
