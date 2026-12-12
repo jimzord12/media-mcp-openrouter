@@ -3,8 +3,9 @@ import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSettingsAccess, type SettingsAccess } from '../../src/auth/settings-access.ts';
 import { runMigrations } from '../../src/db/client.ts';
-import { createKeyStore, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
+import { createKeyStore, type KeyStore } from '../../src/openrouter/key-store.ts';
 import { createUserService, type UserService } from '../../src/users/service.ts';
+import { hasActiveVideoJobs } from '../../src/videos/active-jobs.ts';
 import { buildTestApp, type TestApp } from '../support/app.ts';
 import type { CapturedLog } from '../support/log.ts';
 import { connectClient, postMcp } from '../support/mcp.ts';
@@ -28,7 +29,10 @@ describe('OpenRouter key tools', () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
     users = createUserService(database.handle.db);
-    keyStore = createKeyStore(database.handle.db, { encryptionSecret, hasActiveJobs: noActiveJobs });
+    keyStore = createKeyStore(database.handle.db, {
+      encryptionSecret,
+      hasActiveJobs: hasActiveVideoJobs(() => new Date()),
+    });
     settingsAccess = createSettingsAccess(database.handle.db);
     ({ app, log } = buildTestApp({ config: secureConfig, users, keyStore, settingsAccess }));
   });
@@ -136,7 +140,7 @@ describe('OpenRouter key tools', () => {
       settingsAccess,
       keyStore: createKeyStore(database.handle.db, {
         encryptionSecret: randomBytes(32).toString('base64'),
-        hasActiveJobs: noActiveJobs,
+        hasActiveJobs: hasActiveVideoJobs(() => new Date()),
       }),
     });
     const { client } = await connectClient(rekeyed.app, user.token, 'auto');

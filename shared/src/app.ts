@@ -10,6 +10,7 @@ import { AppError } from './errors.ts';
 import type { AppEnv, UserEnv } from './http/env.ts';
 import type { Logger } from './logger.ts';
 import { createMcpEndpoint, principalAuthInfo } from './mcp/server.ts';
+import type { ModelCatalog } from './openrouter/catalog-cache.ts';
 import type { OpenRouterClient } from './openrouter/client.ts';
 import type { KeyStore } from './openrouter/key-store.ts';
 import { createSettingsRoutes } from './openrouter/settings-routes.ts';
@@ -17,9 +18,11 @@ import type { UploadStorageKind } from './uploads/objects.ts';
 import { createUploadRoutes } from './uploads/routes.ts';
 import type { UploadService } from './uploads/service.ts';
 import type { UserService } from './users/service.ts';
+import type { ModelPolicy } from './videos/capabilities.ts';
 import type { FixtureJobService } from './videos/fixture-jobs.ts';
 import type { PlaybackSigner } from './videos/playback-links.ts';
 import { createPlaybackRoutes } from './videos/playback-routes.ts';
+import type { VideoJobService } from './videos/video-jobs.ts';
 
 export interface AppDependencies {
   config: Pick<Config, 'mediaProvider' | 'adminBearerToken' | 'publicOrigin'>;
@@ -35,6 +38,9 @@ export interface AppDependencies {
   uploadStorage: UploadStorageKind;
   playbackSigner: PlaybackSigner;
   fixtureVideo: Uint8Array<ArrayBuffer>;
+  videoJobs: VideoJobService;
+  modelCatalog: ModelCatalog;
+  modelPolicy: ModelPolicy;
   /** The clock playback links are issued and checked against. The real one unless a test stops it. */
   now?: () => Date;
 }
@@ -56,6 +62,9 @@ export function createApp(deps: AppDependencies) {
     uploadStorage: deps.uploadStorage,
     playbackSigner: deps.playbackSigner,
     now,
+    videoJobs: deps.videoJobs,
+    modelCatalog: deps.modelCatalog,
+    modelPolicy: deps.modelPolicy,
   });
 
   // Hono's defaults, all response headers that only browsers act on, so MCP clients are unaffected.

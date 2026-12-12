@@ -111,6 +111,7 @@ describe('MCP endpoint', () => {
       'clear_openrouter_key',
       'create_upload_link',
       'inspect_upload',
+      'generate_video',
     ]);
     await client.close();
   });

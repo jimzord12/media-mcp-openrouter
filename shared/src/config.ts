@@ -62,6 +62,9 @@ const serviceVariables = {
     .describe('Owner administration credential: 256 random bits, base64url or hex. Independent of user tokens.'),
   // Live generation stays off until the owner approves a model and spend limit.
   MEDIA_PROVIDER: z.enum(['fake', 'openrouter']).default('fake'),
+  // Active video jobs at once, for one user and for all users. The total must be at least the per-user limit.
+  GENERATION_LIMIT_PER_USER: z.coerce.number().int().min(1).default(1),
+  GENERATION_LIMIT_TOTAL: z.coerce.number().int().min(1).default(5),
   // Canonical standard base64 of exactly 32 bytes: 43 characters and one `=`.
   OPENROUTER_KEY_ENCRYPTION_SECRET: z
     .string()
@@ -283,6 +286,13 @@ const serviceSchema = z
         message: 'Must be at least MODEL_CATALOG_TTL_SECONDS',
       });
     }
+    if (value.GENERATION_LIMIT_PER_USER > value.GENERATION_LIMIT_TOTAL) {
+      context.addIssue({
+        code: 'custom',
+        path: ['GENERATION_LIMIT_TOTAL'],
+        message: 'Must be at least GENERATION_LIMIT_PER_USER',
+      });
+    }
   })
   .transform((value) => ({
     ...mapBase(value),
@@ -293,6 +303,8 @@ const serviceSchema = z
     playbackSigningSecret: value.PLAYBACK_SIGNING_SECRET,
     publicOrigin: value.PUBLIC_ORIGIN,
     mediaProvider: value.MEDIA_PROVIDER,
+    generationLimitPerUser: value.GENERATION_LIMIT_PER_USER,
+    generationLimitTotal: value.GENERATION_LIMIT_TOTAL,
     modelCatalogTtlSeconds: value.MODEL_CATALOG_TTL_SECONDS,
     modelCatalogMaxStaleSeconds: value.MODEL_CATALOG_MAX_STALE_SECONDS,
     uploadUnclaimedTtlMs: value.UPLOAD_UNCLAIMED_TTL_SECONDS * 1000,

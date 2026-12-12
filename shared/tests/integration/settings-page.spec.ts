@@ -4,8 +4,9 @@ import type { AppDependencies } from '../../src/app.ts';
 import { createSettingsAccess, csrfTokenFor, type SettingsAccess } from '../../src/auth/settings-access.ts';
 import { runMigrations } from '../../src/db/client.ts';
 import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
-import { createKeyStore, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
+import { createKeyStore, type KeyStore } from '../../src/openrouter/key-store.ts';
 import { createUserService, type UserService } from '../../src/users/service.ts';
+import { hasActiveVideoJobs } from '../../src/videos/active-jobs.ts';
 import { buildTestApp, type TestApp } from '../support/app.ts';
 import type { CapturedLog } from '../support/log.ts';
 import { connectClient } from '../support/mcp.ts';
@@ -46,7 +47,10 @@ describe('OpenRouter settings pages', () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
     users = createUserService(database.handle.db);
-    keyStore = createKeyStore(database.handle.db, { encryptionSecret, hasActiveJobs: noActiveJobs });
+    keyStore = createKeyStore(database.handle.db, {
+      encryptionSecret,
+      hasActiveJobs: hasActiveVideoJobs(() => new Date()),
+    });
     settingsAccess = createSettingsAccess(database.handle.db, { now: () => new Date(Date.now() + offsetMs) });
     ({ app, log } = buildApp(keyStore));
   });

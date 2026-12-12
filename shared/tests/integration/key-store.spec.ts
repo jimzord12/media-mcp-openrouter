@@ -3,8 +3,9 @@ import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
 import { AppError } from '../../src/errors.ts';
-import { createKeyStore, type HasActiveJobs, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
+import { createKeyStore, type HasActiveJobs, type KeyStore } from '../../src/openrouter/key-store.ts';
 import { createUserService, type UserService } from '../../src/users/service.ts';
+import { hasActiveVideoJobs } from '../../src/videos/active-jobs.ts';
 import { createTestDatabase } from './helpers.ts';
 
 const syntheticKey = (letter: string) => `sk-or-v1-${letter.repeat(64)}`;
@@ -19,7 +20,10 @@ describe('OpenRouter key store', () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
     users = createUserService(database.handle.db);
-    store = createKeyStore(database.handle.db, { encryptionSecret, hasActiveJobs: noActiveJobs });
+    store = createKeyStore(database.handle.db, {
+      encryptionSecret,
+      hasActiveJobs: hasActiveVideoJobs(() => new Date()),
+    });
   });
   afterAll(() => database?.drop());
 
@@ -198,7 +202,7 @@ describe('OpenRouter key store', () => {
     const set = await store.change(userId, 'initial', apiKey);
     const other = createKeyStore(database.handle.db, {
       encryptionSecret: randomBytes(32).toString('base64'),
-      hasActiveJobs: noActiveJobs,
+      hasActiveJobs: hasActiveVideoJobs(() => new Date()),
     });
 
     expect(await other.status(userId)).toEqual(set);
@@ -208,9 +212,12 @@ describe('OpenRouter key store', () => {
 
   it('refuses to start with a secret that is not 32 bytes', () => {
     const short = randomBytes(31).toString('base64');
-    expect(() => createKeyStore(database.handle.db, { encryptionSecret: short, hasActiveJobs: noActiveJobs })).toThrow(
-      AppError,
-    );
+    expect(() =>
+      createKeyStore(database.handle.db, {
+        encryptionSecret: short,
+        hasActiveJobs: hasActiveVideoJobs(() => new Date()),
+      }),
+    ).toThrow(AppError);
   });
 
   it('lets exactly one of two concurrent changes from the same form win', async () => {

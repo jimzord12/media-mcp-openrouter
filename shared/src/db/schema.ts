@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
@@ -172,3 +172,73 @@ export const uploads = pgTable(
     ),
   ],
 );
+
+export const videoJobStatuses = ['reserved', 'submitted', 'submit_unknown', 'rejected', 'completed'] as const;
+export type VideoJobStatus = (typeof videoJobStatuses)[number];
+export const videoJobProviders = ['fake', 'openrouter'] as const;
+export type VideoJobProvider = (typeof videoJobProviders)[number];
+/** The rejections that are not a provider HTTP status. */
+export const videoJobRejectionReasons = ['input_unavailable', 'key_changed', 'interrupted'] as const;
+export type VideoJobRejectionReason = (typeof videoJobRejectionReasons)[number];
+
+/**
+ * Video generation jobs, reserved before anything reaches a provider. Request IDs are scoped to their owner.
+ * No column has a database default: the application writes every value, and every time from its own clock.
+ */
+export const videoJobs = pgTable(
+  'video_jobs',
+  {
+    id: uuid('id').primaryKey(),
+    // Dropping an account must not orphan a job the provider may still be running or billing.
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    requestId: text('request_id').notNull(),
+    // Lowercase hex SHA-256 of the inputs the user gave. A retry with another fingerprint is a conflict.
+    fingerprint: text('fingerprint').notNull(),
+    provider: text('provider', { enum: videoJobProviders }).notNull(),
+    status: text('status', { enum: videoJobStatuses }).notNull(),
+    // The `openrouter_keys.revision` the job was accepted under. No foreign key: the revision changes.
+    keyRevision: uuid('key_revision').notNull(),
+    prompt: text('prompt').notNull(),
+    model: text('model').notNull(),
+    settings: jsonb('settings').notNull(),
+    providerJobId: text('provider_job_id'),
+    // A provider HTTP status such as '402', or one of `videoJobRejectionReasons`.
+    rejection: text('rejection'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (table) => [
+    // Leads with `user_id`, so the foreign key needs no index of its own.
+    unique('video_jobs_user_request_unique').on(table.userId, table.requestId),
+    index('video_jobs_status_idx').on(table.status),
+    check(
+      'video_jobs_status_known',
+      sql`${table.status} in ('reserved', 'submitted', 'submit_unknown', 'rejected', 'completed')`,
+    ),
+    check('video_jobs_provider_known', sql`${table.provider} in ('fake', 'openrouter')`),
+    check('video_jobs_fingerprint_hex', sql`${table.fingerprint} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'video_jobs_accepted_has_provider_job',
+      sql`(${table.status} in ('submitted', 'completed')) = (${table.providerJobId} is not null)`,
+    ),
+    check(
+      'video_jobs_accepted_has_submitted_at',
+      sql`(${table.status} in ('submitted', 'completed')) = (${table.submittedAt} is not null)`,
+    ),
+    check('video_jobs_rejected_has_rejection', sql`(${table.status} = 'rejected') = (${table.rejection} is not null)`),
+    check(
+      'video_jobs_rejection_known',
+      sql`${table.rejection} is null or ${table.rejection} in ('input_unavailable', 'key_changed', 'interrupted') or ${table.rejection} ~ '^4[0-9]{2}$'`,
+    ),
+    check(
+      'video_jobs_finished_has_time',
+      sql`(${table.status} in ('completed', 'rejected')) = (${table.finishedAt} is not null)`,
+    ),
+  ],
+);
+
+export type VideoJob = typeof videoJobs.$inferSelect;
+export type NewVideoJob = typeof videoJobs.$inferInsert;

@@ -43,6 +43,8 @@ describe('loadConfig', () => {
       modelCatalogMaxStaleSeconds: 86400,
       videoDefaultModels: { text: null, image: null, reference: null },
       videoReferenceModels: [],
+      generationLimitPerUser: 1,
+      generationLimitTotal: 5,
     });
   });
 

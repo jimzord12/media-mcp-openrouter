@@ -2,12 +2,15 @@ import type { Config, ReferenceModel } from '../config.ts';
 import { createOpenRouterClient, type OpenRouterClient } from './client.ts';
 import { createFakeOpenRouterClient, fakeModelIds } from './fake.ts';
 
-/** The fake never uses `fetch`. Live calls stay off until MEDIA_PROVIDER=openrouter. */
+/**
+ * The fake never uses `fetch`, and records no submission: it runs for the life of the service, and a submission
+ * holds the user's key. Live calls stay off until MEDIA_PROVIDER=openrouter.
+ */
 export function selectOpenRouterClient(
   provider: Config['mediaProvider'],
   fetch: typeof globalThis.fetch,
 ): OpenRouterClient {
-  return provider === 'openrouter' ? createOpenRouterClient({ fetch }) : createFakeOpenRouterClient();
+  return provider === 'openrouter' ? createOpenRouterClient({ fetch }) : createFakeOpenRouterClient({ record: false });
 }
 
 /** Which model a request without one uses, and which models accept reference images. */

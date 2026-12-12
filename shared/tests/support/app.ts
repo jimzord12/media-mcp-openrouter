@@ -1,12 +1,15 @@
 import { type AppDependencies, createApp } from '../../src/app.ts';
 import { issueToken } from '../../src/auth/secrets.ts';
 import type { SettingsAccess } from '../../src/auth/settings-access.ts';
+import type { ModelCatalog } from '../../src/openrouter/catalog-cache.ts';
 import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import type { KeyStore } from '../../src/openrouter/key-store.ts';
+import { type ModelPolicy, selectModelPolicy } from '../../src/openrouter/provider.ts';
 import type { UploadService } from '../../src/uploads/service.ts';
 import type { UserService } from '../../src/users/service.ts';
 import type { FixtureJobService } from '../../src/videos/fixture-jobs.ts';
 import { createPlaybackSigner } from '../../src/videos/playback-links.ts';
+import type { VideoJobService } from '../../src/videos/video-jobs.ts';
 import { type CapturedLog, captureLog } from './log.ts';
 
 export type TestApp = ReturnType<typeof createApp>;
@@ -38,10 +41,22 @@ export const stubUploads: UploadService = {
   claim: unused,
   readClaimed: unused,
   releaseConsumed: unused,
+  releaseClaimConsumed: unused,
   cleanup: unused,
 };
 
 export const stubKeyStore: KeyStore = { status: unused, readCurrent: unused, change: unused, readForJob: unused };
+
+export const stubVideoJobs: VideoJobService = { lookup: unused, reserve: unused, start: unused };
+
+export const stubModelCatalog: ModelCatalog = { models: unused };
+
+/** The fake's model policy with nothing configured: the fixture defaults and the fixture reference model. */
+export const testModelPolicy: ModelPolicy = selectModelPolicy({
+  mediaProvider: 'fake',
+  videoDefaultModels: { text: null, image: null, reference: null },
+  videoReferenceModels: [],
+});
 
 export const stubSettingsAccess: SettingsAccess = {
   issueGrant: unused,
@@ -78,6 +93,9 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}): { app: T
     fixtureVideo: testFixtureVideo,
     // The config above is fixture mode without storage settings, so uploads live in memory.
     uploadStorage: 'memory',
+    videoJobs: stubVideoJobs,
+    modelCatalog: stubModelCatalog,
+    modelPolicy: testModelPolicy,
     ...overrides,
   });
   return { app, log };

@@ -4,6 +4,7 @@ import type { SettingsAccess } from '../auth/settings-access.ts';
 import type { Config } from '../config.ts';
 import { AppError } from '../errors.ts';
 import type { Logger } from '../logger.ts';
+import type { ModelCatalog } from '../openrouter/catalog-cache.ts';
 import type { OpenRouterClient } from '../openrouter/client.ts';
 import type { KeyStore } from '../openrouter/key-store.ts';
 import { registerKeyTools } from '../openrouter/tools.ts';
@@ -11,9 +12,12 @@ import type { UploadStorageKind } from '../uploads/objects.ts';
 import type { UploadService } from '../uploads/service.ts';
 import { registerUploadTools } from '../uploads/tools.ts';
 import type { Principal } from '../users/service.ts';
+import type { ModelPolicy } from '../videos/capabilities.ts';
 import type { FixtureJobService } from '../videos/fixture-jobs.ts';
+import { registerGenerateVideoTool } from '../videos/generate-tool.ts';
 import type { PlaybackSigner } from '../videos/playback-links.ts';
 import { registerVideoTools } from '../videos/tools.ts';
+import type { VideoJobService } from '../videos/video-jobs.ts';
 import { guarded, jsonResult } from './tools.ts';
 
 export const serverInfo = { name: 'media-mcp-shared', version: '0.1.0' } as const;
@@ -30,6 +34,9 @@ export interface McpDependencies {
   playbackSigner: PlaybackSigner;
   /** The clock playback links are issued against, shared with the playback route. */
   now: () => Date;
+  videoJobs: VideoJobService;
+  modelCatalog: ModelCatalog;
+  modelPolicy: ModelPolicy;
 }
 
 const callerSchema = z.object({
@@ -111,6 +118,13 @@ function buildServer(deps: McpDependencies, { principal, requestId, mcpTokenHash
     logger,
     principal,
     mcpTokenHash,
+  });
+  registerGenerateVideoTool(server, {
+    videoJobs: deps.videoJobs,
+    modelCatalog: deps.modelCatalog,
+    modelPolicy: deps.modelPolicy,
+    logger,
+    principal,
   });
 
   return server;

@@ -1,0 +1,61 @@
+Proof Walk, Milestone 2 of v1-video-submissions: each proof shown able to fail.
+
+Each row is one break made in a scratch copy of the repository (never in the project's own files), with the walk
+run from that copy against the same disposable PostgreSQL. "Walk FAIL" lists the criteria the walk's Summary marked FAIL;
+the row holds when the criterion broken is among them. Made by the Edge-case Tester in Harden, 2026-12-12, on
+task-66-fake-text-video-jobs at a1ff3a4 with this walk added; each break was one exact text edit in the copy's
+shared/src, and the file was restored from the project's copy before the next. The walk run from the unbroken copy
+passed before and after the breaks; the copy's shared/src was compared with the project's afterwards (identical), and
+the copy was removed.
+
+| Criterion | Break | Walk exit | Walk FAIL | Its line went FAIL |
+|---|---|---|---|---|
+| V2 | the reservation's advisory lock (71381656, 2) removed: every call counts before any insert, 10 of 10 accepted | 1 | V2 | yes |
+| V2 | the reservation's users row lock (FOR UPDATE) removed: the advisory lock still serializes one user's calls (expected to stay green for V2) | 1 | V11 | no for V2, as expected; V11 went FAIL |
+| V2 | both of the reservation's locks removed: 3 of 3 of one user's calls accepted | 1 | V2, V11 | yes |
+| V2 | the total limit checked with > instead of >= (6 of 10 accepted) | 1 | V2, V3 | yes |
+| V3 | the config's rule "total at least the per-user limit" removed (the entry starts with 3 and 2) | 1 | V3 | yes |
+| V3 | the per-user count compared with 1 instead of GENERATION_LIMIT_PER_USER | 1 | V3 | yes |
+| V5 | start submits a job its reservation found existing (the `existing` return removed): the tool's look-up still answers the retry first (expected to stay green) | 0 | none | no, as expected |
+| V5 | the tool's look-up result ignored: the reservation's own look-up still answers the retry (expected to stay green) | 0 | none | no, as expected |
+| V5 | both of the above: a retry is sent again | 1 | V5, V6, V7, V8, V13 | yes |
+| V5, V6 | the submit_unknown reply without "It will not be sent again, and it holds a generation slot." | 1 | V5, V6 | yes |
+| V5, V6 | an unknown outcome settled as rejected (interrupted), so the slot is freed | 1 | V5, V6, V11 | yes |
+| V6 | submit_unknown left out of the active predicate | 1 | V6, V11 | yes |
+| V7 | a refusal settled as submit_unknown | 1 | V5, V7 | yes |
+| V7 | the refusal reply without "did not accept this request as a job" | 1 | V5, V7 | yes |
+| V8 | a thrown submission caught and settled as rejected (400) | 1 | V5, V8, V11, V13 | yes |
+| V8 | a fake reserved job active for 1 s instead of 60 s | 1 | V8, V11, V13 | yes |
+| V9 | the options reply only when both duration and resolution are missing (a request without a resolution is reserved) | 1 | V9 | yes |
+| V9 | the refusal of a model that declares no resolutions removed | 1 | V9 | yes |
+| V10 | the warning only when the catalog's audio flag is true (not when it is null) | 1 | V10 | yes |
+| V10 | `audio: false` counted as audio requested (no warning) | 1 | V10 | yes |
+| V11 | the key change's active-jobs check removed | 1 | V11 | yes |
+| V11 | the key change's users row lock (FOR UPDATE) removed: neither order waits, and each ends the other way round | 1 | V11 | yes |
+| V11 | createService gives the key store the real clock instead of its own | 1 | V11 | yes |
+| V12 | a cleared key (ciphertext NULL) reserves: the job is then rejected (key_changed) instead of refused | 1 | V12 | yes |
+| V12 | no key row not refused: the reservation fails on the missing row (the generic failure) | 1 | V12 | yes |
+| V13 | a fake submitted job active for 6 s instead of 5 s | 1 | V2, V5, V11, V13, V14, V22 | yes |
+| V13 | a fake submitted job still active at exactly 5 s (gt changed to gte) | 1 | V2, V5, V11, V13, V14, V22 | yes |
+| V13 | a fake reserved job no longer active at exactly 60 s (gte changed to gt) | 1 | V13 | yes |
+| V13 | an openrouter submitted job inactive after 5 s in the active predicate (the completer still leaves it: the slot is freed) | 1 | V13 | yes |
+| V13 | the above and the completer's provider filter on `completed` removed: the openrouter job is moved | 1 | V13 | yes |
+| V13 | the completer's provider filter on `completed` removed alone: the active predicate still keeps an openrouter job active, so the completer never moves it (expected to stay green) | 0 | none | no, as expected |
+| V14 | a job read (lookup) runs no completer | 1 | V13, V14, V22 | yes |
+| V14 | createService gives the job service no clock (the real one) | 1 | V11, V13, V14, V16, V22 | yes |
+| V16 | the job look-up ignores the user (only the request ID): another user's job is found | 1 | V2, V16 | yes |
+| V22 | the migrator grants the service role SELECT only on every table | 1 | V22 | yes |
+| V22 | the migrator revokes INSERT, UPDATE and DELETE on video_jobs from the service role after its grant | 1 | V22 | yes |
+
+The rows marked "expected to stay green" each break one of two layers:
+- V2's per-user limit is held by the users row lock and by the advisory lock, which every reservation takes. With one
+  left the walk's V2 stays green; with both gone it goes FAIL. The row lock alone is what V11's serialization needs, so
+  that break turns V11 FAIL.
+- V5's "a retry never sends again" is held by the tool's look-up (step 1) and by the reservation's look-up under its
+  locks, which makes start return the job without sending. With one left the walk stays green; with both gone V5 goes
+  FAIL. Only concurrent identical calls (V4, Milestone 3's) reach the second layer alone.
+- V13's "a real job is never moved" is held by the completer's `provider = 'fake'` and by the active predicate, which
+  never ends an openrouter job. With one left no openrouter row moves; the predicate's break alone still frees the slot,
+  which the walk's capacity check catches.
+
+Every criterion V2, V3, V5 to V14, V16 and V22 went FAIL on at least one break: yes.

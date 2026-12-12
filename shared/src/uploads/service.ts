@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, gt, isNull, lte, sql, sum } from 'drizzle-orm';
 import { hashToken, issueSecret } from '../auth/secrets.ts';
 import { defaultUploadTempByteLimit, defaultUploadUnclaimedTtlSeconds } from '../config.ts';
-import type { Database } from '../db/client.ts';
+import type { Database, DatabaseTransaction } from '../db/client.ts';
 import { type UploadRole, uploadGrants, uploadRoles, uploads, users } from '../db/schema.ts';
 import { AppError } from '../errors.ts';
 import type { UploadImageMimeType, ValidatedUploadImage } from './image.ts';
@@ -42,6 +42,11 @@ export interface UploadService {
   readClaimed(userId: string, reference: string, claimId: string): Promise<UploadMetadata & { bytes: Buffer }>;
   /** Only call after the durable job no longer needs the upload. Safe to repeat after cleanup. */
   releaseConsumed(userId: string, reference: string, claimId: string): Promise<void>;
+  /**
+   * Releases as consumed every upload `userId` owns that is claimed by `claimId` and not yet consumed, on the
+   * caller's transaction, at the caller's `at`. Returns how many it released; 0 is not an error.
+   */
+  releaseClaimConsumed(userId: string, claimId: string, at: Date, tx: DatabaseTransaction): Promise<number>;
   cleanup(): Promise<{ reclaimed: number; failed: number }>;
 }
 
@@ -283,6 +288,15 @@ export function createUploadService(
         .update(uploads)
         .set({ consumedAt: at, cleanupAfter: at })
         .where(and(ownedUpload(userId, reference), eq(uploads.claimId, claimId), isNull(uploads.consumedAt)));
+    },
+
+    // The caller's instant and transaction, so the job's move and its uploads' release commit or roll back together.
+    async releaseClaimConsumed(userId, claimId, at, tx) {
+      const released = await tx
+        .update(uploads)
+        .set({ consumedAt: at, cleanupAfter: at })
+        .where(and(eq(uploads.userId, userId), eq(uploads.claimId, claimId), isNull(uploads.consumedAt)));
+      return released.rowCount ?? 0;
     },
 
     async cleanup() {

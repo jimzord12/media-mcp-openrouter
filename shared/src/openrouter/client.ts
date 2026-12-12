@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AppError } from '../errors.ts';
 import { parseVideoModels, type VideoModel } from './catalog.ts';
 
 // Why this is our own fetch client and not @openrouter/sdk: docs/decisions/0001-openrouter-http-client.md.
@@ -57,12 +58,55 @@ export type KeyVerification =
   | { status: 'management_key' }
   | { status: 'unavailable' };
 
-/** The provider seam. The real client and the fake share it. Video calls join it in later tasks. */
+/** One image of a submission, from a claimed upload. The video job service passes [] until Milestone 3. */
+export interface VideoSubmissionImage {
+  /** The upload's recorded role. */
+  role: 'first_frame' | 'last_frame' | 'reference';
+  /** The upload's recorded content type. */
+  contentType: string;
+  /** The length the upload recorded. */
+  byteLength: number;
+  /** As read back from storage. */
+  bytes: Uint8Array;
+}
+
+export interface VideoSubmissionSettings {
+  duration: number;
+  resolution: string;
+  aspectRatio?: string;
+  generateAudio: boolean;
+}
+
+export interface VideoSubmission {
+  apiKey: string;
+  model: string;
+  prompt: string;
+  settings: VideoSubmissionSettings;
+  images: readonly VideoSubmissionImage[];
+}
+
+/** For logs and tests only; nothing stores it. */
+export type VideoSubmissionUnknownCause = 'timeout' | 'connection' | 'redirect' | 'status' | 'unreadable';
+
+/**
+ * What the provider made of one submission. A thrown error is not an outcome: it means the call failed for a
+ * reason that is not a provider answer, and the caller treats it as nothing known. The key never appears in either.
+ */
+export type VideoSubmissionOutcome =
+  /** `providerJobId` is non-empty and at most 256 characters. */
+  | { outcome: 'accepted'; providerJobId: string }
+  /** An HTTP status, 400 to 499. */
+  | { outcome: 'refused'; status: number }
+  | { outcome: 'unknown'; cause: VideoSubmissionUnknownCause };
+
+/** The provider seam. The real client and the fake share it. */
 export interface OpenRouterClient {
   /** Checks a key before it is stored. Never throws for a provider failure. */
   verifyKey(apiKey: string, now: Date): Promise<KeyVerification>;
   /** Reads the public video model catalog, without a key. Throws `OpenRouterError`. */
   listVideoModels(): Promise<VideoModel[]>;
+  /** Sends one video job. Every provider answer, timeout, lost connection and redirect is an outcome, never a throw. */
+  submitVideo(submission: VideoSubmission): Promise<VideoSubmissionOutcome>;
 }
 
 export interface OpenRouterClientOptions {
@@ -157,6 +201,11 @@ export function createOpenRouterClient(options: OpenRouterClientOptions): RealOp
         return { status: status === 401 || status === 403 ? 'invalid' : 'unavailable' };
       }
       return classifyKey(info, now);
+    },
+    // Milestone 3 replaces it with the real POST /videos. Unreachable until then: the video job service refuses
+    // every request while the provider is openrouter, and a throw leaves a job reserved, its safe state.
+    async submitVideo() {
+      throw new AppError('internal', 'submitVideo is not implemented yet; nothing was sent');
     },
   };
 }

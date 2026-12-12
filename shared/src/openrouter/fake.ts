@@ -1,5 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import type { VideoModel } from './catalog.ts';
-import { classifyKey, type KeyVerification, type OpenRouterClient } from './client.ts';
+import {
+  classifyKey,
+  type KeyVerification,
+  type OpenRouterClient,
+  type VideoSubmission,
+  type VideoSubmissionOutcome,
+} from './client.ts';
 
 // The fake for MEDIA_PROVIDER=fake never touches the network. A key is well formed when it is `sk-or-v1-`
 // followed by at least 16 letters or digits. A well-formed key is connected with a fixed allowance, unless
@@ -81,8 +88,52 @@ export const fakeVideoModels: readonly VideoModel[] = [
   },
 ];
 
-export function createFakeOpenRouterClient(): OpenRouterClient {
+/** Test-only: how every submitVideo call of this fake answers. Default { answer: 'accept' }. */
+export type FakeSubmitAnswer =
+  | { answer: 'accept' }
+  /** A 4xx; not checked at run time. */
+  | { answer: 'refuse'; status: number }
+  | { answer: 'timeout' }
+  | { answer: 'unreadable' }
+  | { answer: 'throw'; error: Error };
+
+export interface FakeOpenRouterOptions {
+  submitVideo?: FakeSubmitAnswer;
+  /**
+   * Whether `submissions` keeps each submission. Default true, for a test that reads them. The service's fake
+   * turns it off: a submission holds the user's key and the prompt, so a long-running fake must keep none.
+   */
+  record?: boolean;
+}
+
+export interface FakeOpenRouterClient extends OpenRouterClient {
+  /** Every submitVideo argument, as received, in call order, also for a call that then throws. Empty with record off. */
+  readonly submissions: readonly VideoSubmission[];
+}
+
+export function createFakeOpenRouterClient(options: FakeOpenRouterOptions = {}): FakeOpenRouterClient {
+  const submitAnswer = options.submitVideo ?? { answer: 'accept' };
+  const record = options.record ?? true;
+  const submissions: VideoSubmission[] = [];
   return {
+    submissions,
+    // It does not inspect `images` yet: Milestone 3 adds the byte check.
+    async submitVideo(submission): Promise<VideoSubmissionOutcome> {
+      if (record) submissions.push(submission);
+      switch (submitAnswer.answer) {
+        case 'accept':
+          return { outcome: 'accepted', providerJobId: `fixture-job-${randomUUID()}` };
+        case 'refuse':
+          return { outcome: 'refused', status: submitAnswer.status };
+        case 'timeout':
+          // At once: a fake timeout does not wait.
+          return { outcome: 'unknown', cause: 'timeout' };
+        case 'unreadable':
+          return { outcome: 'unknown', cause: 'unreadable' };
+        case 'throw':
+          throw submitAnswer.error;
+      }
+    },
     // A fresh copy each time, so a caller cannot change the shared list.
     async listVideoModels() {
       return structuredClone(fakeVideoModels) as VideoModel[];
