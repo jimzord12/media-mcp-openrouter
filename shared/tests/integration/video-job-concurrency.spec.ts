@@ -3,6 +3,7 @@ import { loadConfig } from '../../src/config.ts';
 import { connectDatabase, type DatabaseHandle, runMigrations } from '../../src/db/client.ts';
 import { pgErrorCode } from '../../src/db/errors.ts';
 import { videoJobs } from '../../src/db/schema.ts';
+import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import {
   createVideoJobService,
   type VideoJobReservation,
@@ -10,7 +11,13 @@ import {
   type VideoJobTestHooks,
 } from '../../src/videos/video-jobs.ts';
 import { required } from '../support/config.ts';
-import { createLockBarrier, createUserWithKey, textReservation, videoJobRefusals } from '../support/video-jobs.ts';
+import {
+  createLockBarrier,
+  createUserWithKey,
+  textReservation,
+  videoJobRefusals,
+  videoKeyStore,
+} from '../support/video-jobs.ts';
 import { createTestDatabase, testConnectionConfig } from './helpers.ts';
 
 // Each case holds every concurrent reservation at a test hook until the others have reached it or wait on a lock.
@@ -55,7 +62,13 @@ describe('video job reservations under concurrency', () => {
     try {
       const hooks: VideoJobTestHooks =
         hook === 'afterCount' ? { afterCount: barrier.arrive } : { afterUserLock: barrier.arrive };
-      const service = createVideoJobService(handle.db, { config: loadConfig(required), now: () => clock, hooks });
+      const service = createVideoJobService(handle.db, {
+        config: loadConfig(required),
+        now: () => clock,
+        hooks,
+        openRouter: createFakeOpenRouterClient(),
+        keyStore: videoKeyStore(handle.db),
+      });
       const settled = await Promise.allSettled(reservations.map((reservation) => service.reserve(reservation)));
       for (const result of settled) {
         if (result.status === 'rejected') expect(pgErrorCode(result.reason)).not.toBe('40P01');

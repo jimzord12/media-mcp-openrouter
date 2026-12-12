@@ -4,6 +4,7 @@ import { expect } from 'vitest';
 import type { Database } from '../../src/db/client.ts';
 import { type NewVideoJob, type VideoJob, type VideoJobStatus, videoJobs } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
+import type { VideoSubmission } from '../../src/openrouter/client.ts';
 import { createKeyStore, type KeyStore, noActiveJobs } from '../../src/openrouter/key-store.ts';
 import { createUserService } from '../../src/users/service.ts';
 import type { VideoRequestInput } from '../../src/videos/fingerprint.ts';
@@ -64,6 +65,23 @@ export function textReservation(
     settings: textVideoSettings,
   };
 }
+
+/** A provider job ID the fake gives an accepted submission: `fixture-job-` and a v4 UUID. */
+export const fixtureProviderJobId = /^fixture-job-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/** What the job of `textReservation` sends: the stored synthetic key, its model, prompt and settings, no images. */
+export const expectedTextSubmission: VideoSubmission = {
+  apiKey: syntheticOpenRouterKey,
+  model: textVideoModel,
+  prompt: textVideoPrompt,
+  settings: {
+    duration: textVideoSettings.duration,
+    resolution: textVideoSettings.resolution,
+    ...(textVideoSettings.aspectRatio === undefined ? {} : { aspectRatio: textVideoSettings.aspectRatio }),
+    generateAudio: textVideoSettings.generateAudio,
+  },
+  images: [],
+};
 
 /** Each refusal of the video job service, as the fields of the `AppError` it throws. */
 export const videoJobRefusals = {

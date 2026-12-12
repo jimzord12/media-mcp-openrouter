@@ -4,7 +4,7 @@ title: A reserved job is submitted once to the fake provider
 status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:45Z'
-updated_date: '2026-12-12T01:37:44Z'
+updated_date: '2026-12-12T01:48:10Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -23,11 +23,11 @@ Way Signals: 1 yes: the OpenRouterClient seam, which Milestone 3's real submitVi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V5 (spec 5): a retry never sends again, in every state. Proof: integration: a job seeded in each of reserved, submitted, submit_unknown, rejected and completed; the retry returns it with the reply section 4.3 gives for that state, and the fake records no call
-- [ ] #2 V6 (spec 5): a lost answer leaves the job submit_unknown, holding the slot, never resubmitted. Proof: integration with the fake set to time out: the job is submit_unknown, a new request is at capacity, the retry sends nothing
-- [ ] #3 V7 (spec 5): a provider refusal leaves the job rejected with the status, frees the slot, and its reply says the provider did not accept it. Proof: integration with the fake set to refuse with 402
-- [ ] #4 V8 (spec 5): a crash after the reservation leaves the job reserved, active, and never resubmitted. Proof: integration: the fake throws a non-provider error after the reservation; the row stays reserved; a retry sends nothing
-- [ ] #5 Step 6 (spec 4.2): when the key revision the job was accepted under is gone, the job is rejected with key_changed and nothing is sent. Proof: integration, with the key store's read made to return nothing for that revision
+- [x] #1 V5 (spec 5): a retry never sends again, in every state. Proof: integration: a job seeded in each of reserved, submitted, submit_unknown, rejected and completed; the retry returns it with the reply section 4.3 gives for that state, and the fake records no call
+- [x] #2 V6 (spec 5): a lost answer leaves the job submit_unknown, holding the slot, never resubmitted. Proof: integration with the fake set to time out: the job is submit_unknown, a new request is at capacity, the retry sends nothing
+- [x] #3 V7 (spec 5): a provider refusal leaves the job rejected with the status, frees the slot, and its reply says the provider did not accept it. Proof: integration with the fake set to refuse with 402
+- [x] #4 V8 (spec 5): a crash after the reservation leaves the job reserved, active, and never resubmitted. Proof: integration: the fake throws a non-provider error after the reservation; the row stays reserved; a retry sends nothing
+- [x] #5 Step 6 (spec 4.2): when the key revision the job was accepted under is gone, the job is rejected with key_changed and nothing is sent. Proof: integration, with the key store's read made to return nothing for that revision
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -218,4 +218,8 @@ Approved as drafted, with these additions:
 - F1 was run again by the Team lead on PostgreSQL 18.7 and holds: the guarded update that waited on a transaction which changed the status returned 0 rows. F2 is shown by C8's "still reserved" case.
 - `readForJob(userId, revision): Promise<string | null>` and "the aspect ratio is stored only when the user chose it" were checked in `key-store.ts` and `capabilities.ts`.
 - The Tester makes the allowed edits to the two existing test files (C8). Until the branches are joined, the Implementer's worktree fails `typecheck` in exactly those two files, for the two required options, and nowhere else.
+
+Task Check (Team lead, 2026-12-12). Referee Rounds: 1, green (joined work 1890ac7 on the local branch task-66.3-referee). The Team lead's own run on the Milestone's branch after the squash: format no fixes; lint passed (124 files, 112 rules, 5 planted violations reported); typecheck passed; pnpm test 1070 of 1070 (28 files); test:integration 333 of 333 (25 files) on PostgreSQL 18.7.
+
+Not tested, by the Tester's report: a throw from the state write itself (it would need drizzle's internals mocked); throws from the key read and from submitVideo are tested.
 <!-- SECTION:NOTES:END -->

@@ -5,6 +5,8 @@ import type { Database } from '../db/client.ts';
 import { openrouterKeys, users, type VideoJob, videoJobs } from '../db/schema.ts';
 import { AppError, type AppErrorCode, type AppErrorStatus } from '../errors.ts';
 import type { FrameRole } from '../openrouter/catalog.ts';
+import type { OpenRouterClient, VideoSubmissionSettings } from '../openrouter/client.ts';
+import type { KeyStore } from '../openrouter/key-store.ts';
 import { activeVideoJob } from './active-jobs.ts';
 import type { InputMode } from './capabilities.ts';
 import { type VideoRequestInput, videoRequestFingerprint } from './fingerprint.ts';
@@ -39,6 +41,18 @@ export type VideoJobReservationResult =
   /** The user's job with this request ID and fingerprint, in any state, unchanged. */
   | { outcome: 'existing'; job: VideoJob };
 
+export type VideoJobStartResult =
+  /** This call reserved it; the row as it stands after the key read and the submission. */
+  | { outcome: 'created'; job: VideoJob }
+  /** As reserve's 'existing': unchanged, nothing read or sent. */
+  | { outcome: 'existing'; job: VideoJob };
+
+/** A move out of 'reserved'. */
+type VideoJobSettlement =
+  | { status: 'submitted'; providerJobId: string; submittedAt: Date }
+  | { status: 'rejected'; rejection: string; finishedAt: Date }
+  | { status: 'submit_unknown' };
+
 export interface VideoJobHookContext {
   userId: string;
   requestId: string;
@@ -53,8 +67,10 @@ export interface VideoJobTestHooks {
 export interface VideoJobService {
   /** Step 1: the user's job with this request ID and the same fingerprint, or null when the user has none. */
   lookup(userId: string, requestId: string, input: VideoRequestInput): Promise<VideoJob | null>;
-  /** Step 4. */
+  /** Step 4. No production code calls it alone: a job reserved and never started holds its slot. */
   reserve(reservation: VideoJobReservation): Promise<VideoJobReservationResult>;
+  /** Steps 4, 6 and 7, in that order. The tool calls lookup (step 1), resolves (steps 2, 3), then start. */
+  start(reservation: VideoJobReservation): Promise<VideoJobStartResult>;
 }
 
 function refuse(code: AppErrorCode, message: string, status: AppErrorStatus): AppError {
@@ -69,11 +85,13 @@ export function createVideoJobService(
   db: Database,
   options: {
     config: Pick<Config, 'mediaProvider' | 'generationLimitPerUser' | 'generationLimitTotal'>;
+    openRouter: Pick<OpenRouterClient, 'submitVideo'>;
+    keyStore: Pick<KeyStore, 'readForJob'>;
     now?: () => Date;
     hooks?: VideoJobTestHooks;
   },
 ): VideoJobService {
-  const { config, hooks } = options;
+  const { config, openRouter, keyStore, hooks } = options;
   const now = options.now ?? (() => new Date());
 
   // The real submission sends nothing yet, so nothing is reserved for it.
@@ -104,7 +122,24 @@ export function createVideoJobService(
     return job;
   }
 
-  return {
+  // Every move out of 'reserved' goes through here. Milestone 3 opens one transaction here for the state write and
+  // the uploads' release. The guard on 'reserved' makes it lose to any move that committed first: under read
+  // committed, a write that waited on one re-checks its `where` on the new row and updates nothing.
+  // https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED
+  async function settle(jobId: string, change: VideoJobSettlement): Promise<VideoJob> {
+    const [moved] = await db
+      .update(videoJobs)
+      .set(change)
+      .where(and(eq(videoJobs.id, jobId), eq(videoJobs.status, 'reserved')))
+      .returning();
+    if (moved) return moved;
+    // Something else moved it first: report the row as it stands, and write nothing more.
+    const [current] = await db.select().from(videoJobs).where(eq(videoJobs.id, jobId));
+    if (!current) throw new AppError('internal', 'Video job vanished after its reservation');
+    return current;
+  }
+
+  const service: VideoJobService = {
     async lookup(userId, requestId, input) {
       requireProvider();
       return find(db, userId, requestId, input);
@@ -191,5 +226,50 @@ export function createVideoJobService(
         { isolationLevel: 'read committed' },
       );
     },
+
+    // One entry point, so a submission cannot run without its committed reservation, or twice. A throw from the key
+    // read, the provider call or the write leaves the job reserved and is rethrown as is: a retry under the same
+    // request ID then finds it existing and sends nothing.
+    async start(reservation) {
+      const reserved = await service.reserve(reservation);
+      if (reserved.outcome === 'existing') return reserved;
+      const { job } = reserved;
+
+      // Step 6: the key the job was accepted under, or null once it was replaced or cleared.
+      const apiKey = await keyStore.readForJob(job.userId, job.keyRevision);
+      if (apiKey === null) {
+        return {
+          outcome: 'created',
+          job: await settle(job.id, { status: 'rejected', rejection: 'key_changed', finishedAt: now() }),
+        };
+      }
+
+      // Step 7: exactly one submission, never retried, whatever it answers.
+      const { duration, resolution, aspectRatio, generateAudio } = reservation.settings;
+      const settings: VideoSubmissionSettings = { duration, resolution, generateAudio };
+      if (aspectRatio !== undefined) settings.aspectRatio = aspectRatio;
+      const submitted = await openRouter.submitVideo({
+        apiKey,
+        model: job.model,
+        prompt: job.prompt,
+        settings,
+        images: [],
+      });
+      const at = now();
+      let change: VideoJobSettlement;
+      switch (submitted.outcome) {
+        case 'accepted':
+          change = { status: 'submitted', providerJobId: submitted.providerJobId, submittedAt: at };
+          break;
+        case 'refused':
+          change = { status: 'rejected', rejection: String(submitted.status), finishedAt: at };
+          break;
+        case 'unknown':
+          change = { status: 'submit_unknown' };
+          break;
+      }
+      return { outcome: 'created', job: await settle(job.id, change) };
+    },
   };
+  return service;
 }

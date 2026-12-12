@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { type Config, loadConfig } from '../../src/config.ts';
 import { runMigrations } from '../../src/db/client.ts';
 import { type NewVideoJob, type VideoJob, videoJobs } from '../../src/db/schema.ts';
+import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import { createUserService } from '../../src/users/service.ts';
 import { type VideoRequestInput, videoRequestFingerprint } from '../../src/videos/fingerprint.ts';
 import { createVideoJobService, type VideoJobService, type VideoJobTestHooks } from '../../src/videos/video-jobs.ts';
@@ -60,6 +61,8 @@ describe('createVideoJobService', () => {
     return createVideoJobService(database.handle.db, {
       config,
       now: () => clock,
+      openRouter: createFakeOpenRouterClient(),
+      keyStore: videoKeyStore(database.handle.db),
       ...(hooks === undefined ? {} : { hooks }),
     });
   }

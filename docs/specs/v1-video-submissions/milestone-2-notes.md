@@ -33,6 +33,12 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **The upload reservation takes its advisory lock before the users row; the job reservation takes the row first.** They use different advisory keys, so no cycle forms. A Task that makes one transaction take both keys must fix one order.
 - **At capacity is `not_ready` with status 429; no key is `invalid_request` with 400; the gate is `not_ready` with 503.** No new error code.
 - **Concurrency tests use the barrier in `shared/tests/support/video-jobs.ts`** (`createLockBarrier`): it opens once the calls that reached the hook plus the sessions waiting on a lock number N, and fails with a message if it does not open in 10 seconds. They need a handle with more connections than `createTestDatabase` gives (4).
+- **`start` is the one entry point that submits.** It reserves, and only for a job this call reserved does it read the key and call `submitVideo` once. `reserve` alone leaves a job that holds its slot; no production code calls it alone.
+- **Every move out of `reserved` goes through `settle` in `video-jobs.ts`,** one update guarded by `status = 'reserved'`. Milestone 3 opens the transaction there that also releases the uploads. A write that finds the job already moved returns the row as it stands.
+- **A throw is not an outcome.** `submitVideo` returns accepted, refused or unknown; a thrown error leaves the job `reserved` and `start` rethrows the same instance. The real client's placeholder throws, so it could never mark a job as sent.
+- **`createVideoJobService` requires `openRouter` and `keyStore`,** with no default, so production cannot get the fake by omission.
+- **The reply (`videoJobReply`) takes two facts the row does not hold:** whether the model was the default, and the audio warning. A retry has the same inputs, so the caller computes them again. That the aspect ratio was left out is read from the row: it is stored only when the user chose it.
+- **The fake's test-only answers** are an option of `createFakeOpenRouterClient` (`accept`, `refuse`, `timeout`, `unreadable`, `throw`), and it records every call in `submissions`. `selectOpenRouterClient` passes no option.
 
 ## Left out on purpose
 
