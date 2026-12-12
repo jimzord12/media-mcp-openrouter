@@ -1,9 +1,10 @@
 ---
 id: TASK-66.1
 title: Video jobs have a table
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-12T00:53:43Z'
+updated_date: '2026-12-12T00:56:27Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -25,3 +26,9 @@ Way Signals: 1 yes: a database schema that every later Task of this Milestone an
 - [ ] #2 Additive (spec 4.2, D13): the migration only creates the table and its indexes and changes no existing table, and the service is ready once it is applied. Proof: the same integration file compares the other tables' columns before and after the migration and reads readiness; the existing integration suites pass unchanged
 - [ ] #3 Code health (spec 4.2): pgErrorCode returns the PostgreSQL error code of an error or of any cause in its chain, and null when there is none; users/service.ts and logger.ts use it in place of their hand casts, with their behaviour unchanged. Proof: a new unit test file for pgErrorCode; the existing users and observability tests pass unchanged
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Task start: commit 10429c1 on task-66-fake-text-video-jobs, 2026-12-12T00:56:27Z.
+<!-- SECTION:NOTES:END -->
