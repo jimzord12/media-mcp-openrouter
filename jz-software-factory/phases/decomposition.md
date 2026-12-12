@@ -137,7 +137,7 @@ The riskiest Milestone comes first, as far as the dependencies allow. The reason
 | Purpose | Have someone who did not cut the Milestones check them against the spec |
 | Accepts | The Draft Milestone Map |
 | Produces | The Draft Milestone Map, with the Reviewer's findings |
-| Run by | A fresh Reviewer, started by the Manager |
+| Run by | A fresh Reviewer, started by the Manager and briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed) |
 | Contains | none: a Step has no children |
 | Done when | The Reviewer's report says, for every success criterion of the Approved Spec, which one Milestone it belongs to, and says whether the order has a cycle. It lists each criterion with no Milestone or with more than one |
 | Skills | none: the two checks are the whole review |

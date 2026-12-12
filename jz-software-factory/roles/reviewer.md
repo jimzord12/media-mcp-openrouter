@@ -18,6 +18,7 @@ Whoever starts a Reviewer keeps the review neutral.
 
 - **The brief holds only what makes the Reviewer efficient:** what is to be reviewed and where it is, what it is reviewed against, the number of the Round or pass, and the findings of the earlier ones. It may also point at code far from the change that the change depends on or affects, and carry the output of a script the project's conventions run before the Round or pass, which is not a claim about the work.
 - **The brief never holds** an opinion of the work, a claim that something is correct or already checked, a list of what to look at first, or the verdict hoped for.
+- **The brief never writes out the verdict's words or a report format of its own.** The Reviewer's agent profile gives the report's form and its verdict words, and whoever reads the report reads the verdict by those words. The brief may say what the review must establish, as part of what the work is reviewed against, and that the report follows the profile's format. The reason: words another role matches by text have one source, and a second wording lets one report be misread.
 - **When in doubt, leave it out.** The Reviewer can see the change itself.
 
 ## What it decides

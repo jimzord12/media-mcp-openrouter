@@ -337,7 +337,7 @@ Capability Mapping runs only when the batch holds several independent capabiliti
 | Purpose | Have someone who did not write the spec look for what its writer cannot see |
 | Accepts | The Draft Spec, of a size that fits one Release Batch |
 | Produces | The Draft Spec, with the Reviewer's findings |
-| Run by | A fresh Reviewer, started by the Manager |
+| Run by | A fresh Reviewer, started by the Manager and briefed by [the rules for briefing a Reviewer](../roles/reviewer.md#how-a-reviewer-is-briefed) |
 | Contains | none: a Step has no children |
 | Done when | The Reviewer's report lists each gap and each success criterion that cannot be tested, or says that it found none |
 | Skills | none: the two questions are the whole review |

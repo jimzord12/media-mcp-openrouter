@@ -1,6 +1,6 @@
 # The Reviewer's profile asks it to compare with evidence that Review comes before
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-80
+- **State:** Closed, fixed by Repair Milestone 3 of Pit Stop 4 (TASK-86, PR #115): Machinery Improvement Order TASK-80 is done, and its Behaviour Check proved the change. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 1 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-80
 - **Written by:** Team lead, from the Round 1 Reviewer's report, Milestone 1 of batch v1-deploy-fix (TASK-64), 2026-12-11
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 13 of 16; the Manager recommends Fix Now
