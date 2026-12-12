@@ -29,10 +29,22 @@
 // dist and .review-* entry, links the root node_modules into it, and removes the copy at the end.
 // --root does not build the Worker, so a test that reads dist/ (such as tests/t01.test.mjs) is not for it and fails
 // the baseline; nor does a test that needs .git. Name only test files that need neither.
+// A stop: on SIGINT (Ctrl+C) or SIGTERM the script stops the test run it started (SIGTERM to it, SIGKILL after
+// 10 seconds), removes its copy as at a normal end, prints "Stopped by <signal> after <k> of <n> mutations." on stderr
+// and no summary, and exits with 130 after SIGINT or 143 after SIGTERM.
+// What a stop leaves: a stopped integration run can leave on the TEST_DATABASE_URL server what its tests had created
+// and not yet dropped: scratch databases (media_test_<hex>, made by createTestDatabase in
+// tests/integration/helpers.ts, and media_roles_<hex>, made by createRoleDatabase in tests/support/database-roles.ts)
+// and that helper's login roles (media_migrator_<hex>, and media_service_<hex> or the prefix a test gives). The script
+// does not remove them; drop them by hand.
+// Windows: only Ctrl+C is handled there. A SIGTERM or a kill from another process ends the script at once and leaves
+// the copy, to be removed by hand: remove its node_modules junction first, never what it points to.
 // Exit code: 0 when every mutation was killed, 1 when one survived, was invalid or could not be tested, 2 on a failed
 // baseline, invalid command-line arguments (--root with --unit-only, --integration-only or --skip-test, or without
-// --tests, among them) or a --tests path that matches no test file.
-import { spawnSync } from 'node:child_process';
+// --tests, among them) or a --tests path that matches no test file, and 2 also when the copy is left in place because
+// its node_modules link could not be removed safely, a stopped run included. 130 after a stop by SIGINT, 143 after a
+// stop by SIGTERM.
+import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,6 +102,21 @@ function commandLine() {
 const { listFile, root, allowed, tests, skipPattern } = commandLine();
 const mutations = JSON.parse(fs.readFileSync(path.resolve(listFile), 'utf8'));
 if (!Array.isArray(mutations)) throw new Error('The mutations file must hold a JSON array.');
+
+// From here to the exit a stop signal never ends the script by Node's default. The first one, while a test process
+// runs or is still to start, stops the run: its test process is stopped, and the wait for it throws `stopped`. Once
+// the last test process has ended (`over`), a stop signal changes nothing.
+const stopped = new Error('Stopped by a signal.');
+let stopSignal;
+let over = false;
+let running; // The test process being waited for, and how to end its wait.
+function onStop(signal) {
+  if (stopSignal || over) return;
+  stopSignal = signal;
+  running?.stop();
+}
+process.on('SIGINT', onStop);
+process.on('SIGTERM', onStop);
 // The projects the baseline and each mutation run, in order, and, with --tests, the test files each runs.
 let projects = allowed;
 const filesOf = new Map();
@@ -122,8 +149,51 @@ function makeCopy() {
   realScratch = fs.realpathSync(scratch);
 }
 
-// Every test process starts here: Node with the copy as its working directory.
-const nodeIn = (args, env) => spawnSync(process.execPath, args, { cwd: scratch, encoding: 'utf8', env });
+// Every test process starts here: Node with the copy as its working directory. It resolves with what spawnSync with
+// utf8 encoding gives (error, stdout, stderr, status) once the process has ended and its output is read, or, in a
+// stopped run, rejects with `stopped` once the process has exited, its output unread.
+function nodeIn(args, env) {
+  if (stopSignal) return Promise.reject(stopped);
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, args, { cwd: scratch, env });
+    let stdout = '';
+    let stderr = '';
+    let error;
+    let killer;
+    let ended = false;
+    const exited = () => child.exitCode !== null || child.signalCode !== null;
+    const end = (status) => {
+      if (ended) return;
+      ended = true;
+      running = undefined;
+      clearTimeout(killer);
+      if (stopSignal) {
+        child.stdout.destroy();
+        child.stderr.destroy();
+        reject(stopped);
+      } else {
+        resolve({ error, stdout, stderr, status });
+      }
+    };
+    child.stdout.setEncoding('utf8').on('data', (chunk) => (stdout += chunk));
+    child.stderr.setEncoding('utf8').on('data', (chunk) => (stderr += chunk));
+    child.on('error', (failure) => {
+      error = failure;
+      if (child.pid === undefined) end(null);
+    });
+    child.on('exit', () => {
+      if (stopSignal) end(null);
+    });
+    child.on('close', (code) => end(code));
+    // The SIGTERM goes to the test process alone; it ends its own workers. SIGKILL only if it has not exited in 10 s.
+    const stop = () => {
+      if (exited() || child.pid === undefined) return end(null);
+      child.kill('SIGTERM');
+      killer = setTimeout(() => child.kill('SIGKILL'), 10_000);
+    };
+    running = { stop };
+  });
+}
 const outputOf = (run) => `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? ''}`.trim();
 
 // Runs one project in the copy. The JSON report tells a test failure apart from a command that never ran.
@@ -132,14 +202,14 @@ const outputOf = (run) => `${run.error ?? ''}${run.stdout ?? ''}${run.stderr ?? 
 const reportFile = path.join(scratch, '.mutate-report.json');
 const caches = ['--no-cache', '--no-fsModuleCache', '--fsModuleCachePath=.mutate-cache', '--configLoader=native'];
 const vitestIn = (vitestArgs) => nodeIn([path.join(junction, 'vitest', 'vitest.mjs'), ...vitestArgs]);
-function runProject(project) {
+async function runProject(project) {
   if (root) return runRootTests();
   fs.rmSync(reportFile, { force: true });
   // The --tests files go first, as positional file filters, so no option can take one as its value.
   const options = [...caches, '--reporter=json', '--outputFile=.mutate-report.json'];
   const vitestArgs = ['run', ...(filesOf.get(project) ?? []), '--project', project, ...options];
   if (skipPattern) vitestArgs.push('-t', skipPattern);
-  const run = vitestIn(vitestArgs);
+  const run = await vitestIn(vitestArgs);
   let report;
   try {
     report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
@@ -185,13 +255,13 @@ const rootReporter = `export default async function* (source) {
 }
 `;
 const rootReportFile = path.join(scratch, '.mutate-report.jsonl');
-function runRootTests() {
+async function runRootTests() {
   fs.rmSync(rootReportFile, { force: true });
   // A test process started by node --test carries NODE_TEST_CONTEXT, and with it node --test runs no file and passes.
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const reporter = `--test-reporter=data:text/javascript,${encodeURIComponent(rootReporter)}`;
-  const run = nodeIn(
+  const run = await nodeIn(
     ['--test', reporter, `--test-reporter-destination=${rootReportFile}`, ...(filesOf.get('root') ?? [])],
     env,
   );
@@ -257,13 +327,13 @@ function targetOf(file) {
 // the lines that refuse the run, or none. A named path must equal a listed file, so a mistyped one cannot narrow the
 // run silently and turn a kill by the intended file into a survivor.
 const testListFile = path.join(scratch, '.mutate-list.json');
-function narrowToTests() {
+async function narrowToTests() {
   if (!tests) return [];
   if (root) return narrowToRootTests();
   fs.rmSync(testListFile, { force: true });
   const projectArgs = allowed.flatMap((project) => ['--project', project]);
   // --json takes an optional value, so it must be joined with "=": with a space it takes the next argument instead.
-  const run = vitestIn(['list', '--filesOnly', ...projectArgs, ...caches, '--json=.mutate-list.json']);
+  const run = await vitestIn(['list', '--filesOnly', ...projectArgs, ...caches, '--json=.mutate-list.json']);
   let listed;
   try {
     listed = JSON.parse(fs.readFileSync(testListFile, 'utf8'));
@@ -301,7 +371,7 @@ function narrowToRootTests() {
   return [...refused].map((given) => `No test file of the root project matches --tests ${given}.`);
 }
 
-function check(mutation) {
+async function check(mutation) {
   const file = root && typeof mutation?.file === 'string' ? normalised(mutation.file) : mutation?.file;
   const outside = { result: 'invalid', detail: 'file is missing or outside the copy' };
   if (escapes(file)) return outside;
@@ -321,7 +391,7 @@ function check(mutation) {
   );
   let outcome;
   try {
-    outcome = runMutated();
+    outcome = await runMutated();
   } finally {
     fs.writeFileSync(target, original);
   }
@@ -330,9 +400,9 @@ function check(mutation) {
 }
 
 // Stops at the first project that fails. A project that could not run is an error, never a kill.
-function runMutated() {
+async function runMutated() {
   for (const project of projects) {
-    const run = runProject(project);
+    const run = await runProject(project);
     if (run.outcome === 'failed') return { result: 'killed', detail: `${project}: ${run.output}` };
     if (run.outcome === 'error') return { result: 'error', detail: `${project} did not run: ${tail(run.output)}` };
   }
@@ -342,13 +412,14 @@ function runMutated() {
 const tail = (text) => text.split('\n').slice(-5).join(' | ');
 const label = (mutation) => mutation?.note ?? JSON.stringify(String(mutation?.find ?? '').slice(0, 50));
 let exitCode = 0;
+const results = [];
 try {
   makeCopy();
-  const refusal = narrowToTests();
+  const refusal = await narrowToTests();
   for (const line of refusal) console.error(line);
   if (refusal.length) exitCode = 2;
   for (const project of exitCode === 0 ? projects : []) {
-    const run = runProject(project);
+    const run = await runProject(project);
     if (run.outcome !== 'passed') {
       console.error(`Baseline failed: the ${project} project does not pass without mutations.`);
       console.error(run.output);
@@ -357,12 +428,12 @@ try {
     }
   }
   if (exitCode === 0) {
-    const results = mutations.map((mutation) => {
-      const { result, detail } = check(mutation);
+    for (const mutation of mutations) {
+      const { result, detail } = await check(mutation);
       const line = `${result.padEnd(8)} ${mutation?.file}: ${label(mutation)} (${detail})`;
       console.log(line.replace(/\r?\n/g, '\\n'));
-      return { mutation, result };
-    });
+      results.push({ mutation, result });
+    }
     const count = (name) => results.filter((entry) => entry.result === name).length;
     console.log(
       `\n${results.length} mutations: ${count('killed')} killed, ${count('SURVIVED')} survived, ${count('invalid')} invalid, ${count('error')} errors.`,
@@ -372,7 +443,13 @@ try {
     }
     exitCode = count('killed') === results.length ? 0 : 1;
   }
+} catch (error) {
+  if (error !== stopped) throw error;
+  // The stopped test process has exited: no line about it, no summary, only the stop line, before the removal.
+  console.error(`Stopped by ${stopSignal} after ${results.length} of ${mutations.length} mutations.`);
+  exitCode = stopSignal === 'SIGINT' ? 130 : 143;
 } finally {
+  over = true;
   // Remove the junction itself first, never what it points to, then the copy. Stop if the junction is still there.
   if (linked && fs.lstatSync(junction, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(junction);
   if (fs.lstatSync(junction, { throwIfNoEntry: false }) || (linked && !fs.existsSync(linkedFrom))) {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  copiesIn,
   fixturePackageName,
   fixturePackageValue,
   type MutateFixture,
@@ -55,10 +56,6 @@ const useRootFixture = (files: Record<string, string>, { rootPackage = false } =
   if (rootPackage) fixture.writeRootPackage();
   return fixture;
 };
-
-/** The entries of the fixture repository that are the runner's scratch copies. */
-const copiesIn = (fixture: MutateFixture): string[] =>
-  fs.readdirSync(fixture.repo).filter((name) => name.startsWith('.review-mutate-'));
 
 /**
  * Runs the runner with --root, these mutations and these options, and checks that the fixture repository holds

@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,7 +14,7 @@ import { onTestFinished } from 'vitest';
 /** The runner under test, in this checkout. */
 export const mutateScriptFile = fileURLToPath(new URL('../../scripts/mutate.mjs', import.meta.url));
 /** The real shared/node_modules, which a fixture links and never writes into. */
-const realNodeModules = fileURLToPath(new URL('../../node_modules', import.meta.url));
+export const realNodeModules = fileURLToPath(new URL('../../node_modules', import.meta.url));
 
 /**
  * A Vitest config with the two projects the runner knows, `unit` and `integration`, loadable by Node's own
@@ -56,6 +56,30 @@ export interface MutateRun {
   stderrLines: string[];
 }
 
+/** The end of a runner started with {@link MutateFixture.start}: {@link MutateRun}, and the signal that ended it. */
+export interface MutateEnd extends MutateRun {
+  /** The signal that ended the process, or null when it exited with a code. */
+  signal: NodeJS.Signals | null;
+}
+
+/** A runner started with {@link MutateFixture.start}, still running or ended. */
+export interface MutateRunning {
+  /** The runner's process id. */
+  pid: number;
+  /** Sends `signal` to the runner's process alone, never to its group. */
+  kill(signal: NodeJS.Signals): void;
+  /** Settles when the runner has ended and its output is closed. */
+  end: Promise<MutateEnd>;
+}
+
+/** What a waiting fixture test writes to the marker file: its own process and that process's parent. */
+export interface MutateMarker {
+  /** The process running the test file: Vitest's worker, or the file process of node --test. */
+  pid: number;
+  /** The test process the runner started: Vitest, or node --test. */
+  ppid: number;
+}
+
 export interface MutateFixture {
   /** The temp folder: it holds `repo/` and the mutations files, and is the runner's current directory. */
   tmp: string;
@@ -78,6 +102,15 @@ export interface MutateFixture {
   writeMutations(mutations: readonly unknown[], name?: string): string;
   /** Starts the runner with these arguments, from `tmp`, with `env` added to this process's environment, and waits. */
   run(args: readonly string[], env?: Readonly<Record<string, string>>): MutateRun;
+  /** `<tmp>/marker.json`, outside the repository: the file {@link markerAndWait} writes. */
+  marker: string;
+  /** Starts the runner as {@link MutateFixture.run} does, without waiting for it: the spec signals it mid-run. */
+  start(args: readonly string[], env?: Readonly<Record<string, string>>): MutateRunning;
+  /**
+   * Sends SIGKILL to each runner {@link MutateFixture.start} started that has not exited, and to the marker's `pid`
+   * and `ppid` that have not ended: what a failed stop test would otherwise leave running.
+   */
+  stopLeftovers(): void;
   /** Every entry under `repo`, sorted, with each file's hash and each link's target; a link is not followed. */
   snapshot(): string[];
   /** Removes the temp folder; the link is removed as a link, never what it points to. */
@@ -97,6 +130,90 @@ const lines = (text: string): string[] => {
   const all = text.split('\n');
   if (all.at(-1) === '') all.pop();
   return all;
+};
+
+const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Statements for an async test body, in a Vitest spec or a node --test file alike: they write `marker` (to a
+ * temporary name, then renamed, so it is never read half written) with {@link MutateMarker}, and then wait forever,
+ * a timer keeping the process alive. The test that holds them needs a timeout far above the spec's.
+ */
+export const markerAndWait = (marker: string): string =>
+  [
+    "const { default: markerFs } = await import('node:fs');",
+    `const marker = ${JSON.stringify(marker)};`,
+    'markerFs.writeFileSync(`${marker}.tmp`, JSON.stringify({ pid: process.pid, ppid: process.ppid }));',
+    'markerFs.renameSync(`${marker}.tmp`, marker);',
+    'await new Promise(() => {',
+    '  setInterval(() => {}, 60_000);',
+    '});',
+  ].join('\n');
+
+/** Reads the marker file, or undefined while there is none. */
+const readMarker = (marker: string): MutateMarker | undefined =>
+  fs.existsSync(marker) ? (JSON.parse(fs.readFileSync(marker, 'utf8')) as MutateMarker) : undefined;
+
+/**
+ * Waits for `marker` to exist, polling every 50 ms, and returns it. Fails when the runner ends first, with its output,
+ * or when no marker exists after `limit` ms.
+ */
+export async function waitForMarker(marker: string, running: MutateRunning, limit = 40_000): Promise<MutateMarker> {
+  let ended: MutateEnd | undefined;
+  running.end.then(
+    (end) => {
+      ended = end;
+    },
+    () => {},
+  );
+  for (const start = Date.now(); Date.now() - start < limit; await pause(50)) {
+    const found = readMarker(marker);
+    if (found) return found;
+    if (ended) {
+      throw new Error(
+        `The runner ended before the marker existed (status ${ended.status}):\n${ended.stdout}${ended.stderr}`,
+      );
+    }
+  }
+  throw new Error(`No marker at ${marker} after ${limit} ms.`);
+}
+
+/**
+ * Whether the process has ended: `process.kill(pid, 0)` throws ESRCH, or `/proc/<pid>/stat` shows state Z, as an
+ * orphaned process stays a zombie until the system reaps it.
+ */
+export function hasEnded(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ESRCH') return true;
+    throw error;
+  }
+  let stat: string;
+  try {
+    stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+  } catch {
+    // Gone since the check above, where /proc exists; without /proc only the check above tells.
+    return fs.existsSync('/proc/self/stat');
+  }
+  // The state follows the command name, which is in parentheses and may hold any character.
+  return stat.slice(stat.lastIndexOf(') ') + 2).startsWith('Z');
+}
+
+/** Waits until {@link hasEnded} holds for `pid`, polling every 50 ms, up to `limit` ms; returns whether it did. */
+export async function waitUntilEnded(pid: number, limit = 10_000): Promise<boolean> {
+  for (const start = Date.now(); Date.now() - start < limit; await pause(50)) if (hasEnded(pid)) return true;
+  return hasEnded(pid);
+}
+
+/** Sends SIGKILL to `pid` unless it has ended. */
+const killIfAlive = (pid: number): void => {
+  if (hasEnded(pid)) return;
+  try {
+    process.kill(pid, 'SIGKILL');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
+  }
 };
 
 /**
@@ -123,6 +240,48 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
   write('package.json', `${JSON.stringify({ name: 'mutate-fixture', private: true, type: 'module' })}\n`);
   write('vitest.config.ts', fixtureVitestConfig);
   for (const [file, text] of Object.entries(files)) write(file, text);
+  const marker = path.join(tmp, 'marker.json');
+  /** The runners `start` started, and whether each has exited. */
+  const started: { pid: number; exited: boolean }[] = [];
+
+  const start = (args: readonly string[], env: Readonly<Record<string, string>> = {}): MutateRunning => {
+    const child = spawn(process.execPath, [runner, ...args], { cwd: tmp, env: { ...process.env, ...env } });
+    const { pid } = child;
+    if (pid === undefined) throw new Error('The runner did not start.');
+    const entry = { pid, exited: false };
+    started.push(entry);
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      stdout += chunk;
+    });
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => {
+      stderr += chunk;
+    });
+    child.on('exit', () => {
+      entry.exited = true;
+    });
+    const end = new Promise<MutateEnd>((resolve, reject) => {
+      child.on('error', reject);
+      child.on('close', (status, signal) =>
+        resolve({ status, signal, stdout, stderr, stdoutLines: lines(stdout), stderrLines: lines(stderr) }),
+      );
+    });
+    return {
+      pid,
+      kill(signal) {
+        process.kill(pid, signal);
+      },
+      end,
+    };
+  };
+
+  const stopLeftovers = (): void => {
+    const found = readMarker(marker);
+    // The file process first: after a SIGKILL of node --test, its file process keeps running.
+    if (found) for (const pid of [found.pid, found.ppid]) killIfAlive(pid);
+    for (const entry of started) if (!entry.exited) killIfAlive(entry.pid);
+  };
 
   const snapshot = (): string[] => {
     const entries: string[] = [];
@@ -176,6 +335,9 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
         stderrLines: lines(child.stderr),
       };
     },
+    marker,
+    start,
+    stopLeftovers,
     snapshot,
     remove() {
       // Remove the link first, as a link, so the recursive removal can never reach the real node_modules.
@@ -185,9 +347,29 @@ export function createMutateFixture(files: Record<string, string>): MutateFixtur
   };
 }
 
+/** The entries of the fixture repository that are the runner's scratch copies. */
+export const copiesIn = (fixture: MutateFixture): string[] =>
+  fs.readdirSync(fixture.repo).filter((name) => name.startsWith('.review-mutate-'));
+
 /** {@link createMutateFixture}, removed when the current test finishes. Call it inside a test. */
 export function useMutateFixture(files: Record<string, string>): MutateFixture {
   const fixture = createMutateFixture(files);
   onTestFinished(() => fixture.remove());
+  return fixture;
+}
+
+/**
+ * {@link createMutateFixture} for a stop test: when the current test finishes, passed, failed or timed out, it stops
+ * what the test left running ({@link MutateFixture.stopLeftovers}) and then removes the fixture.
+ */
+export function useMutateStopFixture(files: Record<string, string>): MutateFixture {
+  const fixture = createMutateFixture(files);
+  onTestFinished(() => {
+    try {
+      fixture.stopLeftovers();
+    } finally {
+      fixture.remove();
+    }
+  });
   return fixture;
 }
