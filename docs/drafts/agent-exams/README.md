@@ -27,6 +27,8 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **Names:** *Agent Exams* is the department, and the *exam harness* is its machinery. It is modular and pluggable.
 - **A ubiquitous language** (the DDD term for words that mean one thing everywhere), kept in [`glossary.md`](glossary.md). The glossary moves to the harness's root when the harness gets a home in the repository.
 - **Ports and adapters:** the harness defines what it accepts (its *ports*). The factory plugs in through an *adapter* of its own. The harness never reads the factory's internals.
+- **The knowledge-base port is the *Design Book*:** the documents that say what the project is, how it is designed and how it works, not how to build it. A later *Build Book* would say how to build it. An admission standard: the Design Book's first page names itself an *architecture description*, the ISO/IEC/IEEE 42010 term, so an agent reading it knows at once what kind of document it is.
+- **Exams have their own question schema, in JSON.** The human quizzes (`quiz.toml`) belong to the book's authors and are not reused as they are. They may seed exam questions, after rewriting.
 - **We write the questions.** The department owns the exam suites, as an examining board does, not the textbook's author. The source owner may suggest questions, but the department decides. This also keeps the held-out set honest.
 
 ## 2. The rounds (Proposed)
@@ -91,7 +93,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
   - Anthropic: the plain `claude -p` with your own token, for your own evals, is fine (the docs name scripts). The Agent SDK on a plan login is grey.
   - OpenAI: tolerated (it has a guide for CI with a ChatGPT login), not stated as allowed.
   - Google: the highest risk. Its terms and FAQ conflict, and the penalty is suspension.
-- Caveat: several official pages couldn't be fetched (OpenAI, Google, promptfoo, inspect_swe). Check the exact flags and terms before building.
+- Caveat: several official pages couldn't be fetched. [`research-gaps.md`](research-gaps.md) lists them, and the topics still unsettled, for a retry with a better web-research service.
 
 ### First research (12 Dec 2026, before the subscription constraint)
 
@@ -132,7 +134,6 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 ## 9. Open questions
 
 - What the admission standards require of each subject.
-- The name of the knowledge-base contract (the port for "what the project is and how it works").
 - The merge rule for the judge panel: majority vote, or mean score.
 - Where the harness lives in the repository (this repository isn't a workspace monorepo today).
 

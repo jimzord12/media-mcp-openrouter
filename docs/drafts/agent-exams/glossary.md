@@ -6,6 +6,8 @@ The ubiquitous language of the Agent Exams department: each word means one thing
 |---|---|
 | Agent Exams | The department that examines a project's sources and agents. It is loosely coupled to the factory |
 | Exam harness | The department's machinery: runs exams, grades them and keeps the traces. Modular and pluggable |
+| Design Book | The knowledge-base port: documents that say what the project is, how it is designed and how it works, not how to build it. An *architecture description* in the ISO/IEC/IEEE 42010 sense |
+| Build Book *(later idea)* | Documents that say how to build the project |
 | Subject | What is examined: a knowledge base, an agent, a protocol or a playbook |
 | Admission standard | What a subject must meet before it is examined |
 | Examinee | An agent sitting an exam: one harness (e.g. Claude Code), model and effort level |
