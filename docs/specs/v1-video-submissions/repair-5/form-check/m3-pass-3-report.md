@@ -1,6 +1,6 @@
 # Form Check of Repair Milestone 3, pass 3: the report
 
-Reviewed commit b84ff2b. Agent cost: 108,324 tokens, 33 tool uses. The Team lead's answer to each finding is at the end.
+Reviewed commit b84ff2b. Agent cost: 108,324 tokens, 33 tool uses. The Team lead's answer to each finding is at the end. In R3-1, the reviewer's sample link is put in code marks, so that the link check does not read it as a link.
 
 > **Form Check, round 3, TASK-94 (commit b84ff2b)**
 >
@@ -28,7 +28,7 @@ Reviewed commit b84ff2b. Agent cost: 108,324 tokens, 33 tool uses. The Team lead
 > **R3-1** `.claude/agents/reviewer.md:48` against `docs/project/claude-code.md:61,70`
 > - **What is wrong:** "In Bash, no prefix is needed where `node` is on PATH" tests the wrong condition. In a cloud session where the setup script failed, Node 22 is still on PATH, at `/opt/node22/bin`. The owner of that state is `claude-code.md:70`: check `node --version` for v26, and otherwise prefix `export PATH=…`. Line 48 half-repeats that rule and differs from it. This is not R2-5's "no path given": here the condition itself misleads.
 > - **Why it matters:** A cloud Reviewer can run the `shared/` checks on the wrong Node and report environment failures as results.
-> - **Smallest fix:** "In Bash, no prefix is needed; in a cloud session, first check `node --version` as [In a cloud session](…) says."
+> - **Smallest fix:** "In Bash, no prefix is needed; in a cloud session, first check `node --version` as `[In a cloud session](…)` says."
 >
 > **R3-2** `.claude/agents/reviewer.md:79` against `shared/scripts/mutate.mjs:44-50`
 > - **What is wrong:** The R2-1 fix names only "such database". The header it points to also lists login roles (`media_migrator_<hex>`, `media_service_<hex>`) and `mutate-fixture-*` folders, and says "drop them by hand".
