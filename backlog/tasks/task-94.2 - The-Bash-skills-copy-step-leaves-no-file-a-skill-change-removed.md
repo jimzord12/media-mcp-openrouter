@@ -4,7 +4,7 @@ title: The Bash skills copy step leaves no file a skill change removed
 status: Done
 assignee: []
 created_date: '2026-12-12T10:37:59Z'
-updated_date: '2026-12-12T10:44:12Z'
+updated_date: '2026-12-12T10:53:01Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-94
@@ -29,4 +29,6 @@ Order TASK-83, Risk High: every agent loads the skills. One principle: the copy 
 
 <!-- SECTION:NOTES:BEGIN -->
 Built by one Implementer (30,937 tokens, 7 tool uses). The Bash form in CLAUDE.md Skills is now one line that stops when .agents/skills is missing, removes the copy, and copies again; a paragraph gives the reason and says the PowerShell form still merges. docs/project/claude-code.md, row 'Run a side of a Behaviour Check', limits its remove-the-folder-first step to the PowerShell form. New Friction Report 2026-12-12-powershell-skills-copy-step-still-merges.md (Open). Proof by the Team lead, with the line taken from CLAUDE.md as committed, in a scratch copy of the repository (git archive of HEAD plus .agents/skills, not a worktree): after the old form the two trees were equal; one skill file and one skill folder were removed from the source; the new form exited 0, diff -r showed the trees equal, and sha1 sums of the 1151 files outside .claude/skills were identical before and after. Run from a folder with no .agents/skills it exited 1 and the existing .claude/skills file stayed. With .agents/skills moved aside it exited 1 and .claude/skills kept every entry. The PowerShell form was not run: no session here can. Checks: check-links all resolve, sync-agents --check up to date, root npm test 2260 of 2260.
+
+Form Check pass 1 (R1-1): the guard test -d .agents/skills passed in a checkout whose skills were not restored, because one skill is committed. The guard is now test -d .agents/skills/using-agent-skills. Proved again by the Team lead in a fresh scratch copy: skills not restored, exit 1 and the copy untouched; skills restored with one file and one folder removed, exit 0, trees equal, 1153 files outside identical; wrong folder, exit 1, nothing removed.
 <!-- SECTION:NOTES:END -->
