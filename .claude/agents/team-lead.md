@@ -68,7 +68,7 @@ The Cleanup Step says what you remove. In this project:
 1. Remove each worktree you created from the main checkout: `git -C <main checkout> worktree remove <path>`, then `git worktree prune`. In the worktree you stand in, which you cannot remove, switch off the Milestone's branch with `git switch --detach`. Run the remaining steps from the main checkout.
 2. Delete the local branches with `git branch -D <branch>`. A merge commit keeps the Milestone's branch merged, but the branch of an Engineer's worktree may not be, and `-d` refuses an unmerged branch.
 3. Remove stale remote references with `git fetch --prune`.
-4. Delete test reports, scratch copies and each scratch folder an agent's report named, and stop and remove each container and database you started. A `.review-mutate-*` copy is removed in the two steps that "Mutation checks" in `.claude/agents/reviewer.md` gives, never in one.
+4. Delete test reports, scratch copies, each scratch folder an agent's report named and your own folder for throwaway files, and stop and remove each container and database you started. A `.review-mutate-*` copy is removed in the two steps that "Mutation checks" in `.claude/agents/reviewer.md` gives, never in one.
 5. Show the Manager the output of `git worktree list` and `git branch --all`, and say the cleanup is done.
 
 ## Report format
