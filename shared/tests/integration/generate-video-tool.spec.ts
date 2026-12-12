@@ -545,5 +545,25 @@ describe('generate_video tool', () => {
       expect(fake.submissions).toHaveLength(1);
       expect(log.records()).toContainEqual(expect.objectContaining({ tool: 'generate_video', msg: 'tool failed' }));
     });
+
+    it('refuses a prompt the database cannot store, reserving and sending nothing, and keeps it out of the reply and the log', async () => {
+      const { app, fake, log } = videoToolApp(db());
+      const { userId, token } = await createToolUser(db());
+      // PostgreSQL text cannot hold a NUL character, so the job's insert fails with the prompt among its parameters.
+      const marker = 'private-prompt-marker';
+      const prompt = `A red fox \u0000 ${marker}`;
+
+      const result = await callGenerateVideo(app, token, completeTextArgs(newRequestId(), { prompt }));
+
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result)).not.toContain(marker);
+      expect(await videoJobRowCount(db(), userId)).toBe(0);
+      expect(fake.submissions).toHaveLength(0);
+      // The failed insert is logged for the operator: its query text and the database's code, never its parameters.
+      expect(log.records()).toContainEqual(expect.objectContaining({ tool: 'generate_video', msg: 'tool failed' }));
+      const logged = JSON.stringify(log.records());
+      expect(logged).not.toContain(marker);
+      expect(logged).not.toContain(syntheticOpenRouterKey);
+    });
   });
 });

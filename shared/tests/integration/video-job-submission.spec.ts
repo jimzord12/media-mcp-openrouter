@@ -2,7 +2,9 @@ import { and, count, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Config, loadConfig } from '../../src/config.ts';
 import { runMigrations } from '../../src/db/client.ts';
+import { pgErrorCode } from '../../src/db/errors.ts';
 import { type VideoJob, videoJobs } from '../../src/db/schema.ts';
+import { AppError } from '../../src/errors.ts';
 import type { OpenRouterClient, VideoSubmission } from '../../src/openrouter/client.ts';
 import { createFakeOpenRouterClient, type FakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import type { KeyStore } from '../../src/openrouter/key-store.ts';
@@ -206,6 +208,37 @@ describe('VideoJobService start', () => {
       );
       expect(await onlyRowOf(userId)).toMatchObject({ status: 'reserved', finishedAt: null });
       expect(fake.submissions).toEqual([]);
+    });
+
+    it("rethrows the database's error when the write after an accepted submission fails, and a retry sends nothing", async () => {
+      const { userId } = await createUserWithKey(database.handle.db);
+      const fake = createFakeOpenRouterClient();
+      const service = serviceWith(fake);
+      const reservation = textReservation(userId, 'write-fault');
+      // The database refuses this one job's move to submitted, so the write after the provider accepted it fails.
+      const { pool } = database.handle;
+      await pool.query(
+        `alter table video_jobs add constraint write_fault_probe check (status <> 'submitted' or request_id <> 'write-fault')`,
+      );
+      try {
+        const failure = await rejectionOf(service.start(reservation));
+
+        expect(pgErrorCode(failure)).toBe('23514');
+        expect(failure).not.toBeInstanceOf(AppError);
+        expect(fake.submissions).toEqual([expectedTextSubmission]);
+        const row = await onlyRowOf(userId);
+        expect(row).toMatchObject({ status: 'reserved', providerJobId: null, submittedAt: null, finishedAt: null });
+        const [active] = await database.handle.db
+          .select({ count: count() })
+          .from(videoJobs)
+          .where(and(eq(videoJobs.id, row.id), activeVideoJob(clock)));
+        expect(active?.count).toBe(1);
+
+        expect(await service.start(reservation)).toEqual({ outcome: 'existing', job: row });
+        expect(fake.submissions).toHaveLength(1);
+      } finally {
+        await pool.query('alter table video_jobs drop constraint write_fault_probe');
+      }
     });
   });
 

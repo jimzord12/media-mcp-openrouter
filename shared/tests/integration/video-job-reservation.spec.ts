@@ -210,6 +210,34 @@ describe('createVideoJobService', () => {
       expect(await rowsOf(userId)).toEqual([active]);
     });
 
+    it('reserves up to a configured per-user limit of 2, then refuses at it', async () => {
+      const config = loadConfig({ ...required, GENERATION_LIMIT_PER_USER: '2', GENERATION_LIMIT_TOTAL: '5' });
+      const { userId } = await createUserWithKey(database.handle.db);
+      await seedVideoJob(database.handle.db, { userId, createdAt: secondsAgo(1) });
+      const service = serviceWith(config);
+
+      const second = await service.reserve(textReservation(userId, 'second-of-two'));
+      expect(second.outcome).toBe('reserved');
+      await expectRefusal(service.reserve(textReservation(userId, 'third-of-two')), videoJobRefusals.perUserLimit(2));
+      expect(await rowsOf(userId)).toHaveLength(2);
+    });
+
+    it("counts the user's own OpenRouter job toward the per-user limit", async () => {
+      const { userId } = await createUserWithKey(database.handle.db);
+      const real = await seedVideoJob(database.handle.db, {
+        userId,
+        provider: 'openrouter',
+        status: 'submit_unknown',
+        createdAt: secondsAgo(3600),
+      });
+
+      await expectRefusal(
+        serviceWith().reserve(textReservation(userId, 'after-real-job')),
+        videoJobRefusals.perUserLimit(1),
+      );
+      expect(await rowsOf(userId)).toEqual([real]);
+    });
+
     it('checks the per-user limit before the total', async () => {
       const { userId } = await createUserWithKey(database.handle.db);
       await seedVideoJob(database.handle.db, { userId, createdAt: secondsAgo(1) });

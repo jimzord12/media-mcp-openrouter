@@ -385,6 +385,30 @@ describe('a key change while the user has video jobs', () => {
     expect(Object.keys(keyStoreModule)).not.toContain('noActiveJobs');
   });
 
+  /** Clears the user's key through `app`'s settings page, as a browser would, and returns the clear's response. */
+  async function clearThroughSettingsPage(
+    app: Awaited<ReturnType<typeof createService>>['app'],
+    userId: string,
+  ): Promise<Response> {
+    const grant = await createSettingsAccess(db).issueGrant(userId);
+    const opened = await app.request(`${secureOrigin}/settings/open`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: secureOrigin },
+      body: new URLSearchParams({ grant }).toString(),
+    });
+    const session = new RegExp(`^${settingsCookie}=([^;]+);`).exec(opened.headers.get('set-cookie') ?? '')?.[1];
+    expect(session).toBeDefined();
+    const cookie = `${settingsCookie}=${session}`;
+    const form = await (await app.request(`${secureOrigin}/settings?action=clear`, { headers: { cookie } })).text();
+    const fields = { revision: hiddenField(form, 'revision') ?? '', csrf: hiddenField(form, 'csrf') ?? '' };
+
+    return app.request(`${secureOrigin}/settings?action=clear`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: secureOrigin, cookie },
+      body: new URLSearchParams(fields).toString(),
+    });
+  }
+
   it("refuses a change through the service's settings page while the user has an active fake job", async () => {
     const service = await createService(loadConfig(required), {
       logger: captureLog().logger,
@@ -396,25 +420,34 @@ describe('a key change while the user has video jobs', () => {
       await seedVideoJob(db, { userId, status: 'reserved' });
       const before = await videoKeyStore(db).status(userId);
 
-      const grant = await createSettingsAccess(db).issueGrant(userId);
-      const opened = await service.app.request(`${secureOrigin}/settings/open`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: secureOrigin },
-        body: new URLSearchParams({ grant }).toString(),
-      });
-      const session = new RegExp(`^${settingsCookie}=([^;]+);`).exec(opened.headers.get('set-cookie') ?? '')?.[1];
-      expect(session).toBeDefined();
-      const cookie = `${settingsCookie}=${session}`;
-      const form = await (
-        await service.app.request(`${secureOrigin}/settings?action=clear`, { headers: { cookie } })
-      ).text();
-      const fields = { revision: hiddenField(form, 'revision') ?? '', csrf: hiddenField(form, 'csrf') ?? '' };
+      const cleared = await clearThroughSettingsPage(service.app, userId);
+      expect(cleared.status).toBe(409);
+      expect(await cleared.text()).toContain('A video is still in progress');
+      expect(await videoKeyStore(db).status(userId)).toEqual(before);
+    } finally {
+      await service.app.closeMcp();
+    }
+  });
 
-      const cleared = await service.app.request(`${secureOrigin}/settings?action=clear`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: secureOrigin, cookie },
-        body: new URLSearchParams(fields).toString(),
+  it("judges the user's jobs active at the clock the service is given, not the real one", async () => {
+    // Years before the real clock: a fake job submitted 1 s before it is active at this clock and at no later one.
+    const serviceClock = new Date('2020-01-01T00:00:00.000Z');
+    const service = await createService(loadConfig(required), {
+      logger: captureLog().logger,
+      database: database.handle,
+      now: () => serviceClock,
+    });
+    try {
+      const { userId } = await createUserWithKey(db);
+      await seedVideoJob(db, {
+        userId,
+        status: 'submitted',
+        createdAt: new Date(serviceClock.getTime() - 2_000),
+        submittedAt: new Date(serviceClock.getTime() - 1_000),
       });
+      const before = await videoKeyStore(db).status(userId);
+
+      const cleared = await clearThroughSettingsPage(service.app, userId);
       expect(cleared.status).toBe(409);
       expect(await cleared.text()).toContain('A video is still in progress');
       expect(await videoKeyStore(db).status(userId)).toEqual(before);
