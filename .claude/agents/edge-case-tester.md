@@ -35,7 +35,7 @@ Read "What the Rigor Level means here" in `docs/project/project-choices.md` and 
 
 - **A script that can be run again,** with its text output, both kept where your brief says, for the Team lead to commit.
 - **Synthetic data only:** fake providers, mocked provider calls and synthetic media.
-- **Each proof is shown able to fail:** break the feature in a scratch copy, never in the project's own files, and see the proof go red there. Unless your brief says to keep it, the scratch copy is a throwaway file: make it in your own folder (see Rules) and remove it afterwards.
+- **Each proof is shown able to fail:** break the feature in a scratch copy, never in the project's own files, and see the proof go red there. Unless your brief says to keep it, the scratch copy is a throwaway file: make it in your own folder (see Rules) and remove it afterwards. The worked example is `docs/specs/v1-video-submissions/proof-walk-milestone-1/`: its `walk.mjs` with `able-to-fail.txt` shows each break made in a scratch copy, one at a time, the walk run from that copy, and a table of the break, the walk's exit and the criteria that went FAIL. Follow it in form and never edit it: it is a record of its batch, and no agent changes it.
 - **Pictures and videos** are never committed. Hand each to the Team lead with its path. Before you do, read its readable strings and its metadata (`ffprobe -show_format -show_streams` for media), as the factory's rule "Nothing secret or private is published" in Delivery says, and report anything secret or private you find instead of handing the file over.
 
 ## Rules
