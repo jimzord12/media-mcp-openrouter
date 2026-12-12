@@ -1,6 +1,6 @@
 # Small Behaviour Check scenarios did not reproduce friction that came from long Assignments
 
-- **State:** Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-88
+- **State:** Closed, fixed by Repair Milestone 1 of Pit Stop 5 (TASK-92, PR #118): Machinery Improvement Order TASK-88 is done, and its Behaviour Check proved the change. Before that: Ordered: the Manager decided Fix Now on the owner's behalf (Pit Stop after Milestone 2 of v1-video-submissions, experiment package the owner approved on 11 December 2026); Machinery Improvement Order TASK-88
 - **Written by:** Team lead, Repair of Pit Stop 4 of batch v1-video-submissions (TASK-85), 2026-12-12
 - **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Major, Complexity Small, Risk Low. Skips: 0
 - **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 2 of 5; the Manager recommends Fix Now

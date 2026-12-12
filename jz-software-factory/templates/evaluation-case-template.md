@@ -75,9 +75,9 @@ The form for one Evaluation Case's file. [Factory evaluation](../factory-evaluat
 |---|---|
 | New side's commit | <the commit> |
 | Rulings | <their path> |
-| Runs on each side | <how many> |
+| Runs on each side | <how many on the old side, and how many on the new> |
 | Old side red | <yes or no> |
-| New side green | <yes or no> |
+| New side green | <yes, no, or not run> |
 | Attempts | <how many runs of the Behaviour Check this order took in this Repair Milestone> |
 | How it ended | <proven, Proven by Observation, or left for the next Pit Stop> |
 
