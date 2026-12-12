@@ -26,7 +26,7 @@ On Linux, in Bash:
 test -d .agents/skills/using-agent-skills && rm -rf .claude/skills && mkdir -p .claude/skills && cp -r .agents/skills/. .claude/skills/
 ```
 
-The copy must hold exactly what `.agents/skills/` holds, because Claude Code loads every file in it, a file a skill change removed too. So the Bash form removes the copy first, and stops, removing nothing, when the installed skills are not there (the wrong folder, or the skills not restored). The PowerShell form merges, so a removed file stays in the copy.
+The copy must hold exactly what `.agents/skills/` holds, because Claude Code can load any file in it, a file a skill change removed too. So the Bash form removes the copy first, and stops, removing nothing, when the installed skills are not there (the wrong folder, or the skills not restored). The PowerShell form merges, so a removed file stays in the copy.
 
 ## Editing
 
