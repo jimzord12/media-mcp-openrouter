@@ -37,11 +37,15 @@ A Form Check is not yours: the `agent-docs-reviewer` runs it.
 
 ## Shell setup
 
+Each step below that is a shell command is given for PowerShell, the owner's Windows machine, and for Bash, Linux such as a cloud session: use the form for the shell you have, because a translation by hand is where a step goes wrong.
+
 `node`, `npm`, `pnpm`-run scripts and `backlog` need Node on PATH. In PowerShell, start every command that needs them with:
 
 ```powershell
 fnm env --shell powershell | Out-String | Invoke-Expression
 ```
+
+In Bash, no prefix is needed where `node` is on PATH.
 
 Run the checks of each part the Milestone changed, as "Checks by part of the repository" in `docs/CONVENTIONS.md` divides it. For `shared/`, from `shared/`: `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, and `pnpm run test:integration` with the `TEST_DATABASE_URL` your brief gives you. For the root (outside `shared/`, including the Sites Worker): `npm test` at the repository root. Do not run `pnpm run smoke:compose` unless your brief says to: see the Compose smoke test in `docs/CONVENTIONS.md`. If your brief says to run pnpm as `npx --yes pnpm@<version>`, use that form for every pnpm command.
 
@@ -60,15 +64,29 @@ Read `.agents/skills/code-review-and-quality/SKILL.md` first and follow it. Use 
 
 Answer "would the tests catch a regression" by experiment for the security- and data-critical conditions in scope. Other reviewers may be running at the same time, so never mutate the project's own files. Use the mutation runner, `shared/scripts/mutate.mjs`, which applies the mutations one at a time in a scratch copy of its own and removes the copy when it ends:
 
-1. Write the mutations to a JSON file in your own folder. The header of `shared/scripts/mutate.mjs` gives the format and the options: one entry per changed condition, with the file, the exact text to find and the text to put in its place. Write the file from a single-quoted here-string, because PowerShell expands `$` inside double quotes and corrupts the entry.
-2. From `shared/`, with `TEST_DATABASE_URL` set, run `node scripts/mutate.mjs <path to the file>`. Add `--unit-only` when no mutation touches code the integration tests reach.
+1. Write the mutations to a JSON file in your own folder. The header of `shared/scripts/mutate.mjs` gives the format: one entry per changed condition, with the file, the exact text to find and the text to put in its place. Write the file so that the shell expands nothing in it, because an expanded `$` corrupts the entry. In PowerShell, from a single-quoted here-string (`@'` … `'@`). In Bash, from a here-document with a quoted delimiter: `cat > <your folder>/mutations.json <<'EOF'`, the JSON, then `EOF` on a line of its own.
+2. From `shared/`, with `TEST_DATABASE_URL` set, run `node scripts/mutate.mjs <path to the file>`, adding the options the run needs. The header gives each one's exact rules; in short:
+   - `--unit-only` or `--integration-only` runs one test project. Add `--unit-only` when no mutation touches code the integration tests reach. The integration tests run only for a mutation the unit tests did not kill, so to learn whether they kill it, run it with `--integration-only`.
+   - `--tests <path>`, repeatable, narrows the run to the named test files, relative to `shared/`.
+   - `--skip-test <pattern>` leaves out the tests whose full name matches, in the baseline and in every mutation.
+   - `--root` mutates code outside `shared/`, against root test files run with `node --test`. It needs `--tests`, each a root test file relative to the repository root, and refuses `--unit-only`, `--integration-only` and `--skip-test`. It does not build the Worker, so name only test files that read neither `dist/` nor `.git`.
 3. A mutation the runner reports as a survivor stayed green: that is a finding, and you name the missing test case. An entry it reports as invalid or as an error tested nothing: correct the entry, or for an error the environment, such as a test database that is down, and run it again. A run that stops because the tests fail without any mutation is itself a result: report it, unless the environment caused it.
 
 Never run `pnpm` inside a `.review-mutate-*` copy: its `node_modules` is a link to the real one, and pnpm would reinstall into it.
 
-The runner removes its copy when it ends. When it cannot, it prints `Left <path> in place`: name that path under MUTATIONS in your report and leave the copy. After a run that was interrupted, look for your copy from `shared/` with `Get-ChildItem -Path .. -Force -Directory -Filter '.review-mutate-*'`, and report it the same way. Git ignores these folders, so `git status` does not show one, and a copy listed there may belong to another reviewer that is still running.
+The copy is `<repo root>/.review-mutate-<hex>`. Without `--root` it holds `shared/` alone and its link is `<copy>/shared/node_modules`; with `--root` it holds the repository and its link is `<copy>/node_modules`.
 
-Removing a leftover copy: it is removed in two steps, by whoever cleans up the worktree: first the link alone, with `cmd /c rmdir "<copy>\shared\node_modules"`, then the folder. Deleting the folder in one step can follow the link into the real `node_modules`.
+The runner removes its copy when it ends, and also when Ctrl+C or a termination signal stops it: it then prints `Stopped by <signal> after <k> of <n> mutations.` (the header says what else a stopped run can leave, such as test databases). When it cannot remove the copy, it prints `Left <path> in place`: name that path under MUTATIONS in your report and leave the copy. A copy is also left when the runner was killed outright, without the chance to clean up (on Windows, any stop but Ctrl+C). Only after such an end, look for your copy from `shared/`, and report it the same way:
+
+- PowerShell: `Get-ChildItem -Path .. -Force -Directory -Filter '.review-mutate-*'`
+- Bash: `ls -d ../.review-mutate-*` (with no copy there, it prints "No such file or directory" and fails: that is the answer, not an error to fix)
+
+Git ignores these folders, so `git status` does not show one, and a copy listed there may belong to another reviewer that is still running.
+
+Removing a leftover copy: it is removed in two steps, by whoever cleans up the worktree: first the link alone, then the folder. Deleting the folder in one step can follow the link into the real `node_modules`.
+
+- PowerShell: `cmd /c rmdir "<copy>\shared\node_modules"`, or for a `--root` copy `cmd /c rmdir "<copy>\node_modules"`; then the folder.
+- Bash: `rm <copy>/shared/node_modules`, or for a `--root` copy `rm <copy>/node_modules`, with no trailing slash and no `-r`, so that only the link goes; then `rm -rf <copy>`.
 
 ## Report
 
