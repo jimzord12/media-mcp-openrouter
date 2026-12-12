@@ -18,3 +18,11 @@
 ## How the work is proven
 
 Each Repair Milestone's evidence file names its proof, as [plan.md](plan.md) planned it: Behaviour Checks with their scenarios, runs and rulings; Proven by Observation for TASK-68, TASK-73 and TASK-77; the Form Check for form, in `form-check/`.
+
+## Repair Milestone 2 (TASK-85)
+
+- **Rejected:** rewriting the five scenarios until the old side failed. The Manager ruled TASK-69, 75, 78, 79 and 81 Proven by Observation after 15 old-side runs showed no failure: an agent handed only the question finds the right behaviour on the old Machinery.
+- **Trap: the dot reporter prints no counts.** `node --test --test-reporter=dot` prints dots and the failed tests with their reasons; counts come from `npm test`.
+- **Trap: a side's path can leak.** A Behaviour Check side inside a folder named `team-lead-<ID>` shows a run that name; the side for TASK-75's scenario was moved to a folder with a neutral name.
+- **Trap: a worker restart loses containers.** After the session's worker restarted, `dockerd` and the test database were gone and were started again.
+- **Left out on purpose:** a PowerShell form of the stand-in copy's link, and the integration project's form in a linked copy: neither was run here.
