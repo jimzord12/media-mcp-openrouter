@@ -2,7 +2,7 @@
 
 Started 13 December 2026, in a design session with the owner (Claude as co-founder).
 
-**Status: draft, sections 0 to 3 written; sections 4 to 9 to come. Not approved.** Nothing here is in force. The book stays version 1's design until this document is approved and its changes are written into the book.
+**Status: paused on 13 December 2026, after sections 0 to 3. Not approved.** The owner chose to use [Mastra](https://mastra.ai)'s workflows as the factory's flow engine instead of designing one, so most of the primitives below are Mastra's now. See [the new direction](factory-mastra-direction-2026-12-13.md). This document stays as a record. Its safety parts (capabilities and container kinds, the owner's controls, the engine interface) may still feed the slim HQ's design.
 
 ## 0. Read this first
 
