@@ -1,0 +1,26 @@
+# Fails when the factory names outside content it must not know about.
+# The factory runs anyone's workflows; it never knows a specific one.
+name: no-coupling
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Search for forbidden names
+        run: |
+          # Names of outside content repositories, one per line. Add more as they appear.
+          forbidden='jz-way'
+          if grep -rniI --exclude-dir=.git --exclude=no-coupling.yml -e "$forbidden" .; then
+            echo "::error::The factory must not name outside content (found above)."
+            exit 1
+          fi
+          echo "No forbidden names found."
