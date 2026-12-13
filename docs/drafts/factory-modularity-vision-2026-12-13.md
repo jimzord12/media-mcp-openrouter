@@ -49,12 +49,35 @@ The book has more seeds of this than it looks:
 
 ### The core: what never changes and is not a package
 
-- **The state and the event log** (HQ, SQLite, the work records in Git).
-- **The safety guarantees**, enforced by HQ: only the Git keeper pushes, no secret reaches an agent, agents cannot change CI, the `main` guard.
-- **The Step contract**: what a Step accepts, what it hands over, its Done when, its one skill, its Owner Needed Marker. This is the stacking rule. Nobody goes below it.
-- **The runner**: containers, the harness adapter, waking agents.
-- **The loader**: reads the installed packages, checks they fit together, and produces the one resolved setup a batch runs on.
-- **Pins and versions**: every run is described exactly by its resolved setup.
+The Playbook and the Company Protocol are not the core. They are the first packages, built into the factory before there was a way to install them. The core plus the packages the factory ships by default is a **distribution** (as Linux is a kernel and a distribution is the kernel plus chosen packages): "the JZ distribution" is the core, the default Playbook, the Company Protocol and the web app template.
+
+**What earns a place in the core.** A thing is core only if one of these holds:
+
+1. **Every package needs it to fit with the others**: the shared language parts compose through.
+2. **It protects a guarantee that must hold whatever is installed**: safety, the owner's control, the truth of the record.
+3. **It makes runs reproducible and comparable**: without it, no experiment.
+
+Everything else is a package, even what we ship by default. **The litmus test:** the core holds no opinion about software development. It should be able to run a flow that writes a book as well as one that builds a web app. If it could not, something opinionated leaked into it.
+
+**The core, from the 13 December conversation (the owner named the first two):**
+
+| # | Part | Why core | What stays out of it |
+|---|---|---|---|
+| 1 | **The orchestrator**: deterministic code that runs a declared graph of Steps. Given the same state and the same recorded event, it always makes the same transition | Rule 3, and every flow needs one | What the graph is: that is the Playbook's. Who decides a branch: an agent may, but its decision enters as a recorded Step outcome, so the run can be replayed |
+| 2 | **The Step contract**: what a Step accepts, its outcomes and what each hands over, a Done when the orchestrator can check, the slot that does it, at most one skill, the capabilities it needs, its limits (time, tokens, retries), its Owner Needed Marker | Rule 1: it is the stacking rule. Nobody goes below it | The Steps themselves |
+| 3 | **One recursive grouping**: a group holds Steps or other groups, in an order or a graph, with one Handover in and one out | Rule 1 | The names Phase, Stage and Flow: those are labels a Playbook gives its levels, so a Playbook can add a level above Phase without the core knowing |
+| 4 | **State, the event log and the artifact store**: append-only events, the Handovers each Step produced (in Git), recovery after a crash | Rules 2 and 3 | What the artifacts mean |
+| 5 | **Actors and slots**: the core knows three kinds of actor (deterministic code, an agent, a human) and binds the slots a Step names to them through the installed protocol | Rule 1 | Roles: a role is a protocol's bundle of slots and rules |
+| 6 | **Asking a human**: ask, wait, remind, time out, take the default, record the answer | Rules 1 and 2; every flow needs it | Which questions, and to whom |
+| 7 | **Capabilities and the sandbox**: a Step declares what it needs (read the repository, push through the Git keeper, run code, reach the network) and the core grants or refuses it. No secret reaches an agent. Only the Git keeper pushes. Agents cannot change CI. | Rule 2 | Git branching, review loops, separations that are quality opinions (the blind Tester) |
+| 8 | **The owner's controls and budgets**: pause, resume, abandon, spending caps, a kill switch | Rule 2: they must work whatever is installed | How a flow reacts to a pause |
+| 9 | **Interfaces for the outside**: the engine interface (start, prompt, wait, status, stop an agent) and the event stream and API that UIs read | Rule 1 | Claude Code, Codex, Herdr (adapters), the Web App, Pushover (packages) |
+| 10 | **The extension system**: the kinds of part, the manifest format, the loader that checks fit and renders the resolved factory, the named hook points and their payloads, the core's own version and what it promises to packages | Rule 1 | Any particular package |
+| 11 | **Resolution and pins**: one lockfile per run that names every package version and every choice | Rule 3 | |
+
+**The core grows by promotion, not by guessing.** A thing moves into the core only when two packages need it and cannot share it any other way, or when a guarantee would break without it. Until then it stays in a package.
+
+**The cost of a small core.** Every promise the core makes to packages is hard to change later, so the core's interfaces (the Step contract, the manifest, the hook names) need the most care of anything in the factory, and their own version.
 
 ### The kinds of part (each one a package or part of one)
 
@@ -114,6 +137,7 @@ Then an experiment is: the same cases × N setups, compared on cost (tokens), ti
 - Keep this vision written down (this file), and link it from the Later list.
 - When a version 1 choice would make one of the gaps above worse (for example a new rule that hard-codes a role name where a slot would do), say so at the time and prefer the open option when it costs about the same.
 - Make D52's pins cover everything a run depends on, so experiments can start from them later.
+- **Slice 2 is where the core is born.** It builds the event log, the states and guards, and "Step outcomes and the Playbook graph in HQ" (D58: HQ already derives the next Step from the graph and the outcome). The one cheap seam that matters most: HQ reads the graph and each Step's outcomes from the Playbook's files as data, and HQ's code names no Phase, Stage, Step or role. Done that way from the start it costs about the same; retrofitted later it is a rewrite of HQ's core.
 
 **After the two apps and the Golden Example (a roadmap track, order to decide):**
 
