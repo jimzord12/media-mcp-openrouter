@@ -108,7 +108,7 @@ Research done on 13 December 2026 by a research agent of the factory design sess
 - **Playbooks** run as `/skill-name` prompts.
 - **Safety:**
   - branch protection keeps `main` safe;
-  - GitHub environments with required reviewers give approval steps;
+  - GitHub environments with required reviewers give approval steps. **Corrected by [the workflow engines research](workflow-engines-research-2026-12-13.md#3-a-general-engine-with-cli-steps-or-the-tools-built-for-coding-agents):** on the Free, Pro and Team plans, required reviewers work only on public repositories, and a queued self-hosted job is cancelled after 24 hours;
   - the GitHub mobile app is the view.
 - **The owner would build:**
   - a containerised, ephemeral runner image with `claude` and `codex`;
