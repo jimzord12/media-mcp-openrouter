@@ -1,163 +1,194 @@
-# The factory as a core plus packages: the long-term vision
+# The factory as a core plus packages
 
-Started 13 December 2026, from a design conversation between the owner and Claude as co-founder. Status: **vision, not a decision.** Nothing here changes version 1. It is the direction the Later list row "Lighter mode for small projects; a modular factory the init agent configures" ([chapter 9](jz-factory-book/09-version-1-scope.md)) points at, written down so that version 1's choices do not close the door on it.
+Started 13 December 2026, from a design conversation between the owner and Claude as co-founder.
 
-"pi" below is the open-source coding-agent harness (pi.dev), not the Raspberry Pi the book runs on.
+**Status: vision, agreed in direction, not decided in detail.** Nothing here changes version 1 of the factory. One proposal touches version 1 (see [A proposal for version 1](#a-proposal-for-version-1)); it is not decided.
+
+## Read this first
+
+**Who this is for.** The agent, or the owner, who plans the factory's work after version 1. Version 1 is the plan in [the book's chapter 18](jz-factory-book/18-roadmap.md): slices 0 to 9, ending when two apps are built and hosted (decision D7).
+
+**When to act on it.** Not before version 1's roadmap is finished. Until then this file is a note, and an idea that belongs here waits here, not in a version 1 slice.
+
+**How to use it when that time comes:**
+
+1. Check what changed since 13 December 2026. The factory may have moved to its own repository. Find the factory's glossary, its Phase files, HQ's code and the book's decision list (`decisions.md`) in their current place.
+2. Check whether the proposal for version 1 was taken: does HQ's code name any Phase, Stage, Step or role? The answer changes the size of milestone 3.
+3. Read [the glossary](#glossary) below. Its terms are fixed; use them.
+4. Your next milestone is the first one in [the milestones](#the-milestones) whose "done when" is not yet true. Plan it the way factory work is planned at that time.
 
 ## The problem
 
-Today the factory is fixed on purpose: "the roles, the Phases and the shape of every instruction are fixed", and a project changes only its Project Choices ([factory README](../../jz-software-factory/README.md)). That is right for proving one design on two apps and the Golden Example. But the owner wants, later, to:
+Version 1 of the factory is fixed on purpose. Its README says "the roles, the Phases and the shape of every instruction are fixed", and a project changes only its Project Choices ([factory README](../../jz-software-factory/README.md)). That is right for proving one design on two apps and the Golden Example. In version 1, the Playbook (the flow) and the Company Protocol (the roles) are nailed into the factory: they are its only flow and its only roles.
 
-- swap, upgrade or remove any part of the factory (a Phase, a check, a role, the whole Company Protocol),
-- add new parts from outside (for example the Examination System below),
-- run matrix experiments: the same work through different setups, compared,
-- share parts with other people,
+The owner wants, after version 1, to:
 
-and do each of these **without a new architectural decision each time**. A change of parts should be a package change, not a design change.
+- swap, upgrade or remove any part of the factory: a Phase, a check, a role, the whole Company Protocol;
+- add parts from outside, such as [the Examination System](#the-acceptance-test-the-examination-system);
+- run matrix experiments: the same work through different setups, compared on cost, time and quality;
+- share parts with other people;
 
-## The test of success
+and do each of these **without a new architectural decision each time**.
 
-One question decides whether the architecture works:
+## The rule that decides success
 
-> To add, swap, upgrade or remove a part, do we only install, configure or remove a package? Or do we have to edit HQ, edit other parts, or write a new decision?
+> Adding, swapping, upgrading or removing a part is a package change: install, configure, remove. If it needs an edit to the core, an edit to another package, or a new design decision, the architecture failed for that part.
 
-If it is the second, the architecture failed for that part.
+Every milestone below is checked against this rule.
 
-## The model to copy: pi
+## The model we copy: pi
 
-pi keeps a tiny core: the agent loop and four tools (read, write, edit, bash). Everything else comes as one of a few **kinds** of resource: extensions (code that registers tools and commands and reacts to events), skills, prompt templates and themes. A **package** bundles any of these, is published to npm or git, is installed with `pi install`, and is recorded in global or project settings. The core knows no package by name.
+The factory copies the architecture and the vocabulary of **pi**, the open-source coding-agent harness (pi.dev; npm package `@earendil-works/pi-coding-agent`, formerly `@mariozechner/pi-coding-agent`). In this file "pi" always means that harness, never the Raspberry Pi the book runs on.
 
-Why that works: the set of kinds is small and fixed, each kind has a contract and a loader, and composition happens through the contract. That is the "Lego" the owner described: a few fixed shapes, one stacking rule, anything built from them.
+**How pi works.** pi has a small core: the agent loop and four tools (read, write, edit, bash). Everything else is a **resource** of a few fixed types: extensions, skills, prompt templates and themes. A **package** bundles resources. It declares them in `package.json` under a `pi` key, or in conventional folders (`extensions/`, `skills/`, `prompts/`, `themes/`). A package comes from npm, from git or from a local path. `pi install` and `pi remove` record it in **settings**: global settings for the machine, or project settings, which win when both name the same package. A versioned package is **pinned** and left alone by `pi update`. An **extension** is a code module that subscribes to **events** in the core's lifecycle. Some events can be **blocked**: the extension returns `{ block: true, reason }`. `pi config` turns single resources on and off.
 
-Hermes Agent (Nous Research) shows the same pattern with different names: plugins with lifecycle hooks, skills, toolsets, MCP servers, a Skills Hub for sharing.
+**Why pi, and not VS Code, Vite or Hermes Agent.**
 
-## What the factory already has
+- pi's domain is closest: it is an agent harness, and its parts (skills, prompts, extensions that steer agents) are the factory's parts.
+- pi has the two levels we need, and only those: the package (how a part travels) and the resource type (what a part is).
+- pi's blocking events are exactly the factory's checks: a part that runs at a moment and can stop the flow.
+- VS Code has the same shape (extensions, contribution points, activation events, extension packs) but a much larger surface built for an editor. Vite's plugins are hooks on a build pipeline. Hermes Agent (Nous Research) has plugins with lifecycle hooks, skills and toolsets, but splits them less cleanly. We borrow from these only where pi has no word.
 
-The book has more seeds of this than it looks:
+## Glossary
 
-| Seed | Where | What it gives |
+**The naming rule.** Use pi's word. Where pi has none, use the most established word from a named source, and say which. Coin our own word only when neither exists, and mark it "ours". Terms that the factory already defines (Step, Phase, Stage, Handover, Playbook, Company Protocol, HQ, Release Batch, Evaluation Case, Overlay Skill) keep the meaning in the factory's glossary.
+
+| Term | Meaning here | Source |
 |---|---|---|
-| The Playbook and the Company Protocol are separate folders; a playbook names the protocol it runs on | D64 | Two swappable kinds already |
-| HQ enforces the safety guarantees, not the files | D64 | A swapped protocol cannot remove them: the core/package line, already drawn for safety |
-| Pins per batch, upgrades at Milestone boundaries | D52 | The start of a lockfile, so a run's setup is known |
-| Overlay Skills | [Step Template](../../jz-software-factory/templates/step-template.md#changing-or-adapting-a-skill) | A way to change a part without editing the installed original |
-| The engines file | [chapter 4](jz-factory-book/04-running-agents.md) | Engines as a swappable kind |
-| A Step is the smallest unit: no children, at most one skill, a "without it" line | Step Template | The locked atom |
-| Evaluation Cases and the Evaluation Benchmark | [factory-evaluation.md](../../jz-software-factory/factory-evaluation.md) | The fixed input that matrix experiments need |
+| **Core** | What every installation has and no package can change. See [the core](#the-core) | pi ("core") |
+| **Package** | The unit a part travels in: versioned, from npm, git or a local path, with a manifest that lists its resources | pi |
+| **Resource** | One thing a package provides, of one resource type | pi |
+| **Resource type** | A kind of resource the core knows how to load. pi's are extension, skill, prompt template, theme. The factory's are listed in [the resource types](#the-resource-types) | pi |
+| **Manifest** | The part of a package that lists its resources and what it requires | pi ("a `pi` manifest") |
+| **Extension** | A code module that subscribes to events, and may block them, add commands, or provide an engine. A check and a hook are both extensions; the factory has no separate words for them | pi |
+| **Event** | A named moment the core announces, with a stated payload. An event that happens before an action can be blocked | pi |
+| **Block** | What an extension returns to stop an action, with a reason | pi |
+| **Settings** | The list of installed packages and their choices. Global settings cover every project on one factory installation; project settings (in the project's `.factory/` folder) win where both name the same package | pi |
+| **Install, remove, update** | Adding a package to settings, taking it out, moving an unpinned package to its newest version | pi |
+| **Pin** | Fixing a package to one version so that updates leave it alone | pi |
+| **Enable, disable** | Turning one resource of an installed package on or off without removing the package | pi |
+| **Lockfile** | One file per Release Batch that names the exact version of the core and of every package, and every choice. It grows out of D52's batch pins | npm |
+| **Preset** | A package whose job is to bundle other packages and their settings into a ready start, such as "web app, defaults" | Babel |
+| **Default packages** | The packages a new project gets when it names none: in the factory's case the default Playbook, the Company Protocol and the web app template | Plain words |
+| **Matrix experiment** | The same Evaluation Cases run once per lockfile in a list, and the results compared | GitHub Actions ("matrix") |
+| **Actor** | Who or what does a Step: deterministic code, an agent, or a human | Plain words |
+| **Slot** | A named place in a Step ("approver", "builder", "blind tester") that the installed protocol fills with one of its roles | Ours: pi has no roles |
+| **Resolved factory** | The one view of the factory in force for a Release Batch, produced from the core, the installed packages and the lockfile. It is what agents read | Ours |
 
-## Sketch of the target
+## The target
 
-### The core: what never changes and is not a package
-
-The Playbook and the Company Protocol are not the core. They are the first packages, built into the factory before there was a way to install them. The core plus the packages the factory ships by default is a **distribution** (as Linux is a kernel and a distribution is the kernel plus chosen packages): "the JZ distribution" is the core, the default Playbook, the Company Protocol and the web app template.
+### The core
 
 **What earns a place in the core.** A thing is core only if one of these holds:
 
-1. **Every package needs it to fit with the others**: the shared language parts compose through.
-2. **It protects a guarantee that must hold whatever is installed**: safety, the owner's control, the truth of the record.
-3. **It makes runs reproducible and comparable**: without it, no experiment.
+1. Every package needs it to fit with the others.
+2. It protects a guarantee that must hold whatever is installed: safety, the owner's control, the truth of the record.
+3. It makes runs reproducible and comparable.
 
-Everything else is a package, even what we ship by default. **The litmus test:** the core holds no opinion about software development. It should be able to run a flow that writes a book as well as one that builds a web app. If it could not, something opinionated leaked into it.
+Everything else is a package, including what the factory installs by default.
 
-**The core, from the 13 December conversation (the owner named the first two):**
+**The test:** the core holds no opinion about how software is made. It should run a flow that writes a book as well as one that builds a web app. If it could not, an opinion has leaked into it.
 
-| # | Part | Why core | What stays out of it |
+**The core grows by promotion.** A thing moves into the core only when two packages need it and cannot share it any other way, or when a guarantee would break without it.
+
+**The core's interfaces cost the most to change.** The Step contract, the manifest format and the event names are promises to every package. They get the most care of anything in the factory, and a version of their own.
+
+| # | Part of the core | Why it is core | What stays out of it |
 |---|---|---|---|
-| 1 | **The orchestrator**: deterministic code that runs a declared graph of Steps. Given the same state and the same recorded event, it always makes the same transition | Rule 3, and every flow needs one | What the graph is: that is the Playbook's. Who decides a branch: an agent may, but its decision enters as a recorded Step outcome, so the run can be replayed |
-| 2 | **The Step contract**: what a Step accepts, its outcomes and what each hands over, a Done when the orchestrator can check, the slot that does it, at most one skill, the capabilities it needs, its limits (time, tokens, retries), its Owner Needed Marker | Rule 1: it is the stacking rule. Nobody goes below it | The Steps themselves |
-| 3 | **One recursive grouping**: a group holds Steps or other groups, in an order or a graph, with one Handover in and one out | Rule 1 | The names Phase, Stage and Flow: those are labels a Playbook gives its levels, so a Playbook can add a level above Phase without the core knowing |
-| 4 | **State, the event log and the artifact store**: append-only events, the Handovers each Step produced (in Git), recovery after a crash | Rules 2 and 3 | What the artifacts mean |
-| 5 | **Actors and slots**: the core knows three kinds of actor (deterministic code, an agent, a human) and binds the slots a Step names to them through the installed protocol | Rule 1 | Roles: a role is a protocol's bundle of slots and rules |
-| 6 | **Asking a human**: ask, wait, remind, time out, take the default, record the answer | Rules 1 and 2; every flow needs it | Which questions, and to whom |
-| 7 | **Capabilities and the sandbox**: a Step declares what it needs (read the repository, push through the Git keeper, run code, reach the network) and the core grants or refuses it. No secret reaches an agent. Only the Git keeper pushes. Agents cannot change CI. | Rule 2 | Git branching, review loops, separations that are quality opinions (the blind Tester) |
-| 8 | **The owner's controls and budgets**: pause, resume, abandon, spending caps, a kill switch | Rule 2: they must work whatever is installed | How a flow reacts to a pause |
-| 9 | **Interfaces for the outside**: the engine interface (start, prompt, wait, status, stop an agent) and the event stream and API that UIs read | Rule 1 | Claude Code, Codex, Herdr (adapters), the Web App, Pushover (packages) |
-| 10 | **The extension system**: the kinds of part, the manifest format, the loader that checks fit and renders the resolved factory, the named hook points and their payloads, the core's own version and what it promises to packages | Rule 1 | Any particular package |
-| 11 | **Resolution and pins**: one lockfile per run that names every package version and every choice | Rule 3 | |
+| 1 | **The orchestrator**: deterministic code in HQ that runs the graph of Steps a Playbook declares. Given the same state and the same recorded event, it makes the same transition | Rules 1 and 3 | What the graph is: the Playbook's. Who chooses a branch: an agent may, but its choice enters as a recorded Step outcome, so the run can be replayed |
+| 2 | **The Step contract**: what a Step accepts; its outcomes and what each hands over; a Done when the orchestrator can check; the slot that does it; at most one skill; the capabilities it needs; its limits (time, tokens, retries); its Owner Needed Marker. A Step is the smallest unit, and nobody goes below it | Rule 1 | The Steps themselves |
+| 3 | **One recursive group**: a group holds Steps or other groups, in an order or a graph, with one Handover in and one out | Rule 1 | The names Phase, Stage and Flow: those are labels a Playbook gives its levels, so a Playbook can add a level above Phase without the core knowing |
+| 4 | **State, the event log and the artifact store**: append-only events, each Step's Handovers in Git, recovery after a crash | Rules 2 and 3 | What the artifacts mean |
+| 5 | **Actors and slots**: the core knows the three kinds of actor and fills each slot through the installed protocol | Rule 1 | Roles: a role is the protocol's |
+| 6 | **Asking a human**: ask, wait, remind, time out, take the default, record the answer | Rules 1 and 2 | Which questions, and to whom |
+| 7 | **Capabilities and the sandbox**: a Step declares what it needs (read the repository, run code, reach the network, push through the Git keeper) and the core grants or refuses it. The safety guarantees D64 gives to HQ: only the Git keeper pushes, no secret reaches an agent, agents cannot change CI, the `main` guard | Rule 2 | Git branching, review loops, and separations that are quality opinions, such as the blind Tester |
+| 8 | **The owner's controls and budgets**: pause, resume, abandon, spending caps | Rule 2: they work whatever is installed | How a flow reacts to a pause |
+| 9 | **Interfaces for the outside**: the engine interface (start, prompt, wait, status, stop an agent) and the event stream and API that user interfaces read | Rule 1 | Claude Code, Codex and Herdr adapters, the Web App, Pushover: all packages |
+| 10 | **The package system**: the resource types, the manifest format, settings, the loader that checks that packages fit and renders the resolved factory, the events and their payloads, the core's own version | Rule 1 | Any particular package |
+| 11 | **The lockfile** | Rule 3 | |
 
-**The core grows by promotion, not by guessing.** A thing moves into the core only when two packages need it and cannot share it any other way, or when a guarantee would break without it. Until then it stays in a package.
+### The resource types
 
-**The cost of a small core.** Every promise the core makes to packages is hard to change later, so the core's interfaces (the Step contract, the manifest, the hook names) need the most care of anything in the factory, and their own version.
-
-### The kinds of part (each one a package or part of one)
-
-| Kind | Holds | Example |
+| Resource type | Holds | First example |
 |---|---|---|
-| Playbook | The flow: Flows, Phases, Stages, Steps and their Handovers | `playbooks/default/`, or a lighter one for small projects |
-| Protocol | The roles, what each may do, the separations | `protocols/company/`, or a solo protocol |
-| Skill | One skill a Step names | An Overlay Skill |
-| Engine | How an agent runs | Claude Code, Codex |
-| Check | Work that runs at a named point and passes, warns or blocks | The book Examination below |
-| Hook | Work that reacts to an event without blocking | Post a summary when a Milestone merges |
-| Product template | The kind of product built: a golden path | Web app on Vercel and Neon; later CLI, MCP server, mobile |
-| Preset | A named bundle of choices from the above, with defaults | "Web app, defaults": the zero-config start |
-
-A **package** bundles any of these, with a version and what it requires (for example "needs a protocol that has an approver slot").
+| Playbook | The flow: groups and Steps, their Handovers and outcomes, the slots they name | The default Playbook (version 1's `playbooks/default/`) |
+| Protocol | The roles, which slots each fills, what each may do, the separations that are quality opinions | The Company Protocol (version 1's `protocols/company/`) |
+| Skill | One skill a Step can name | A former Overlay Skill |
+| Prompt template | A brief or prompt a Step gives its agent | The Playbook's briefs |
+| Extension | Code: checks and hooks on events, commands, engine adapters | The book Examination's check |
+| Product template | A golden path: the kind of product built and where it runs | The web app template on Vercel and Neon |
 
 ### Three ways in, by depth
 
-These replace the "three dimensions" picture from the conversation, which was a way to say this, not the design:
-
 1. **Use a preset.** "I want a web app." No choices beyond the Init Questions.
-2. **Change parts.** Add a check, swap an engine for one role, replace a Phase, install someone's package.
-3. **Replace whole layers.** A different protocol, a different playbook, a new product template.
+2. **Change parts.** Install an extension, swap the engine for one role, disable a resource, replace one Playbook.
+3. **Replace whole layers.** A different protocol, a different Playbook, a new product template.
 
-## A worked example: the Examination System
+### What already points this way
 
-The owner's idea: agents sit an exam on the book (the project's source of truth). If they cannot answer from it, the book is rewritten. As a side effect we learn which agent or model is best at each role.
+| Version 1 seed | Where | What it gives |
+|---|---|---|
+| The Playbook and the Company Protocol are separate folders; a Playbook names the protocol it runs on | D64 | Two resource types already |
+| HQ enforces the safety guarantees, not the files | D64 | The core's line, already drawn for safety |
+| HQ derives the next Step from the Playbook graph and the Step's outcome | D58 | The orchestrator |
+| Pins per batch, upgrades at Milestone boundaries | D52 | The start of the lockfile |
+| Overlay Skills | [Step Template](../../jz-software-factory/templates/step-template.md#changing-or-adapting-a-skill) | Changing a part without editing the installed original |
+| The engines file | [chapter 4](jz-factory-book/04-running-agents.md) | Engines as a swappable part |
+| A Step has no children and at most one skill | Step Template | The smallest unit |
+| Evaluation Cases and the Evaluation Benchmark | [factory-evaluation.md](../../jz-software-factory/factory-evaluation.md) | The fixed input of matrix experiments |
 
-As packages, that is two parts:
+### The acceptance test: the Examination System
 
-- **A Check** at the point "the book changed" (or before Planning): N agents answer questions written from the book; below a set score it blocks and opens a Work Request to rewrite the unclear sections.
-- **An experiment**: the same exam across engines and models, scored, so the engines file can be set from evidence.
+The owner's idea. Agents sit an exam on the book, the project's source of truth. If they cannot answer from it, the book is rewritten. As a side effect, the factory learns which engine and model is best for each role.
 
-Neither part touches HQ, the Playbook or the Protocol. If the factory cannot take it that way, a named extension point is missing.
+As packages it is two things:
 
-## What matrix experiments need
+- **An extension** on the event "the book changed": several agents answer questions written from the book. Below a set score it blocks, and opens a Work Request to rewrite the unclear sections.
+- **A matrix experiment**: the same exam under several lockfiles that differ only in engine and model, so the engines setting is chosen from evidence.
 
-1. **A run is fully described by its resolved setup** (package versions plus choices). D52's pins are the start; they need to cover every package.
-2. **A fixed input**: Evaluation Cases and the Benchmark.
-3. **Results tied to the setup** that produced them, in the event log.
+When this package installs and works with no change to the core or to the default packages, the architecture passes.
 
-Then an experiment is: the same cases × N setups, compared on cost (tokens), time and quality.
+## The gaps between version 1 and the target
 
-## Gaps found so far
+1. **Roles are named everywhere.** Every Phase and Step file names a role (Manager, Team lead, Tester). Removing the Company Protocol would mean editing every Phase file. The fix: Steps name slots, and a protocol fills them.
+2. **Safety and opinion are mixed.** "No agent sees a secret" is safety and belongs in the core. "The Tester never sees the Implementer's code" is an opinion of the Company Protocol. Each separation and guard has to be sorted into one or the other.
+3. **No part states its contract in a form a loader can check.** The factory is "instructions that agents read", with "no configuration parser". Each part needs a small manifest: what it accepts, hands over, requires and provides. The prose stays what agents read.
+4. **Agents would read N packages.** They should read one resolved factory per Release Batch, as easy to read as version 1's files.
+5. **Events have no stable names.** HQ already records events (D30), but outside parts cannot subscribe until each event has a fixed name and payload. pi's naming style fits: `step_start`, `step_end`, and `before_` events that can be blocked.
+6. **This is not an agent harness of our own.** D1 (no harness of our own) still holds. The packages live in the factory's process layer, above Herdr and the engines.
 
-1. **Roles are named everywhere.** Every Phase and Step names a role (Manager, Team lead, Tester). Removing or replacing the Company Protocol would mean editing every Phase file: exactly the "new decision every time" the owner wants to avoid. The likely fix: a Step names a **slot** (for example "approver", "builder", "independent checker", "blind tester"), and a protocol binds each slot to a role. A playbook says which slots it needs; the loader checks that the protocol fills them.
-2. **Which separations are core, and which are the protocol's opinion?** "The Tester never sees the Implementer's code" is a quality opinion of this protocol. "No agent sees a secret" is safety. Only safety belongs in the core. Each separation needs to be sorted into one of the two.
-3. **Prose has no machine-checked contract yet.** The factory is "instructions agents read, no scripts, no configuration parser". A loader needs each part to state, in a form it can check, what it accepts, hands over, requires and provides. That is a real change: prose plus a small manifest per part. The prose stays what agents read.
-4. **Agents should read the resolved factory, not N packages.** The loader should produce one rendered view per batch (the Phases, Steps and roles in force), so an agent reads a factory as easily as today, however many packages built it.
-5. **Extension points have no names yet.** "The book changed", "before Planning", "a Milestone merged", "a Step finished" are events HQ already sees (D30). They need stable names and a stated payload before outside parts can hook into them.
-6. **This does not mean building our own agent harness.** D1 (no harness of our own) still holds. The modularity is in the factory's process layer, above the harness.
+## The milestones
 
-## What to do now and what to do later
+In order. Each one ends with something that works, and none starts before the one above it is done. Each is also checked against [the rule that decides success](#the-rule-that-decides-success).
 
-**Now, during version 1 (cheap, keeps the door open):**
+| # | Milestone | Done when |
+|---|---|---|
+| 1 | **Sort the rules.** List every guard, separation and limit in the factory and HQ, and mark each core (safety, the owner's control, the truth of the record) or package opinion (Playbook or protocol) | The list covers every rule, and the owner has approved it |
+| 2 | **Write the core's contract.** The Step contract, the recursive group, actors and slots, the events and their payloads, the manifest format, settings and the lockfile | The owner has approved it after review, and the Examination System can be described in it with nothing missing |
+| 3 | **Slots instead of role names.** The default Playbook names only slots; the Company Protocol fills them; HQ's code names no Phase, Stage, Step or role | A check finds no role name in the Playbook and none of these names in HQ's code, and an Evaluation Case run on the old and the new version gives the same result |
+| 4 | **Packages and the loader.** The default Playbook, the Company Protocol, the skills and the web app template become packages; settings, the lockfile and install, remove and update work; the loader renders the resolved factory | The factory runs from installed default packages, with nothing nailed in; removing the protocol fails at load time with a clear message naming the empty slots, not in the middle of a run |
+| 5 | **Extensions and events.** HQ announces the events of milestone 2; an extension can subscribe and block | A sample extension blocks a Step, and HQ's code did not change to allow it |
+| 6 | **Matrix experiments.** Run Evaluation Cases once per lockfile and compare cost, time and quality | One case has run under two lockfiles, and the comparison is recorded |
+| 7 | **The first outside package: the Examination System** | It installs and works with no change to the core or to the default packages |
+| 8 | **A second protocol or Playbook**, such as the lighter mode for small projects on the book's Later list | A project runs on it, installed as a package |
 
-- Keep this vision written down (this file), and link it from the Later list.
-- When a version 1 choice would make one of the gaps above worse (for example a new rule that hard-codes a role name where a slot would do), say so at the time and prefer the open option when it costs about the same.
-- Make D52's pins cover everything a run depends on, so experiments can start from them later.
-- **Slice 2 is where the core is born.** It builds the event log, the states and guards, and "Step outcomes and the Playbook graph in HQ" (D58: HQ already derives the next Step from the graph and the outcome). The one cheap seam that matters most: HQ reads the graph and each Step's outcomes from the Playbook's files as data, and HQ's code names no Phase, Stage, Step or role. Done that way from the start it costs about the same; retrofitted later it is a rewrite of HQ's core.
+## A proposal for version 1
 
-**After the two apps and the Golden Example (a roadmap track, order to decide):**
+**Not decided.** Proposed to the owner on 13 December 2026.
 
-1. Sort the separations into core and protocol (gap 2).
-2. Slots instead of role names in the Playbook (gap 1).
-3. A small manifest per part and a loader that checks fit and renders the resolved factory (gaps 3, 4).
-4. Named extension points for Checks and Hooks (gap 5).
-5. Packages: install, pin, upgrade and remove; presets.
-6. The matrix runner over Evaluation Cases.
-7. The first outside package: the Examination System.
+Slice 2 of the version 1 roadmap builds HQ's core: the event log, the states and guards, and "Step outcomes and the Playbook graph in HQ" (D58). The proposal: HQ reads the graph, each Step's outcomes and the roles from the Playbook's and the protocol's files as data, and HQ's code names no Phase, Stage, Step or role. Built that way from the start it costs about the same. Added later, it means rewriting HQ's core, and it is the largest part of milestone 3.
+
+Apart from this, version 1 takes nothing from this file. When a version 1 choice would make one of [the gaps](#the-gaps-between-version-1-and-the-target) wider at no gain, say so at the time.
 
 ## Open questions
 
-- What is a "Flow" exactly: a named run of Phases (for example a hotfix flow that skips Planning), or something else?
-- Is the product template (web app, CLI, mobile) its own kind, or a kind of preset?
-- Where do packages live and how are they trusted? pi and Hermes both warn that a package can run code and steer agents.
-- How much of the loader is HQ, and how much is a build step run before a batch starts?
+- What is a Flow: a named run of Phases (a hotfix flow that skips Planning), or something else? Under the recursive group, it may need no core support at all.
+- Is a product template a resource type of its own, or a kind of preset?
+- Where do packages come from, and how is one trusted? pi warns that a package runs with full system access. A factory package steers unattended agents, so the bar is higher.
+- How much of the loader is HQ, and how much is a step run before a Release Batch starts?
 
 ## Sources
 
-- [pi: packages documentation](https://unpkg.com/@mariozechner/pi-coding-agent@0.68.0/docs/packages.md)
+- [pi: packages](https://unpkg.com/@mariozechner/pi-coding-agent@0.73.1/docs/packages.md) and [pi: extensions](https://unpkg.com/@mariozechner/pi-coding-agent@0.73.1/docs/extensions.md), version 0.73.1
 - [A deep dive into Pi](https://flaviocopes.com/pi/)
 - [Hermes Agent documentation](https://hermes-agent.nousresearch.com/docs)
