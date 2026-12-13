@@ -71,7 +71,7 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
 - **Two kinds of fault, two owners:**
   - A **source fault** goes back to the book's author role, through the Playbook's "send back" result.
   - A **question fault** goes back to the Examiner. Signs of one: the judges disagree, the runs are inconsistent with no pattern, or the no-book baseline passes.
-- **What the author sees:** for public questions, the question and the wrong answers. For held-out questions, only the section and the kind of failure (e.g. "1.8: invented a fact"), so the book isn't fixed to the test.
+- **What the author sees (Agreed, 13 Dec 2026):** for public questions, the question and the wrong answers. For held-out questions, only the section and the kind of failure (e.g. "1.8: invented a fact"), so the book isn't fixed to the test.
 - **Pass criteria are configured,** not hard-coded. Example: no section with a source fault, and no invented fact on an unanswerable trap.
 - **Rounds are limited** (e.g. 3), as the factory's other loops are. Then the owner decides at Verdict Review: accept, accept with known issues, or keep working.
 
@@ -147,12 +147,25 @@ Status of each part: **Agreed** (the owner said yes), **Proposed** (on the table
   - The matrix gets expensive.
 - Caveat: some of the official docs couldn't be opened during the research. Check the exact API names before building.
 
-## 8. Cost and timing (Open)
+## 8. Cost and timing (Proposed, 13 Dec 2026)
 
 - The consolidation session's view: **design all of it now, build only Round 1 soon.** Round 1 needs no factory, because the teaching book's `quiz.toml` files can be converted. The `hq exam` gate, the Round 2 role exams and the Round 3 scenarios wait until after the walking skeleton, because they need HQ and real roles.
 - Its tool lean, still to verify: one runner if one fits. Otherwise promptfoo for Rounds 1–2 and Inspect AI for Round 3, plus Langfuse or the OpenTelemetry GenAI conventions for traces. Claude Code's `claude plugin eval` is worth a look for the skills side.
 
-- A rule is needed (e.g. run once per source version). We still have to decide whether version 1 of the factory needs this, or whether it is designed now and built after the walking skeleton.
+- **On subscriptions, the cost is usage windows, not money.** A rough size for one full exam:
+  - 40 questions × 9 settings (7 Claude, 2 Codex) × 3 runs ≈ 1,080 examinee runs.
+  - The no-book baseline on 2 settings ≈ 240 more.
+  - About 13 short answers × 11 settings × 3 runs × 3 judges ≈ 1,300 judge calls.
+  - About 2,600 headless calls in all: days of 5-hour windows, not hours.
+- **So the rule (Proposed, 13 Dec 2026): three run profiles, configured.**
+
+  | Profile | When | What runs |
+  |---|---|---|
+  | **Full** | Once per Design Book version sent to Verdict Review | The whole matrix, 3 runs, every question |
+  | **Quick** | Between rounds of fixes | Only the failed sections' questions, on 1 strong and 1 cheap setting, 3 runs |
+  | **Baseline** | Once per question version (the result is kept) | The questions without the book |
+
+- **A throttle per subscription:** a cap on calls per window. The harness pauses when it is reached and resumes in the next window. Check that Inspect's eval sets resume only unfinished work.
 
 ## 9. Open questions
 
