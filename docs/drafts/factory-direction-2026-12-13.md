@@ -47,6 +47,13 @@ This differs from the vision note, which made Playbook and protocol resource typ
 - **A bad example:** stopping everything to build Agent Exams now. It will be built, but nothing gets more expensive by waiting, so it takes its place further along the roadmap.
 - **An accepted change is recorded** like any decision, and the roadmap is updated in the same change, so the roadmap never disagrees with what was decided.
 
+**Proposed, not yet agreed: two views, and "you are here".** The owner's idea, 13 December 2026, after Matt Pocock's Wayfinder skill (a map of decisions, worked one ticket at a time, where a ticket is research, a prototype, a grilling or a task, and the route is planned only as far as it can be seen). The problem: the owner loses the thread between sessions and has to rebuild the whole picture in their head. The proposal for the roadmap session:
+
+- **Two levels, two audiences.** The owner's level is the roadmap, its milestones (each with its input, its output and its "done when"), and the sessions each milestone needs. The agents' level is the tasks inside a session (in this repository, Backlog.md). A session is where the two meet. Not two backlogs that can drift apart: the owner's items are sessions, and each session owns its tasks.
+- **Plan only as far as you can see.** Only the next milestone is broken into sessions. Later milestones have only their input, their output and their "done when".
+- **One "you are here".** One place the owner opens first, which says the current milestone, the checkpoint reached and the next session to start. Every session updates it when it ends, as the Handoff Note does for agents.
+- **Reuse before inventing.** Check whether Wayfinder itself fits before designing our own. It keeps its map on the repository's issue tracker, and this repository uses Backlog.md.
+
 ## Open questions
 
 - **How changes reach the book**, which another agent is working on. Proposed: the book has one writer at a time. This session produces its design as its own document, and at the end a short brief that lists each chapter and decision to change. The owner gives the brief to the book's writer, or this session opens a pull request against the book's branch while that branch is idle. The owner decides.
