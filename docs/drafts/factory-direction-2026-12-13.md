@@ -32,7 +32,8 @@ This differs from the vision note, which made Playbook and protocol resource typ
 
 1. **Design the core's version 1 and sketch The JZ Way on it,** in a design document of its own, not in the book. Test the core against three consumers: The JZ Way, a deliberately different small package (for example a solo Playbook with two Phases), and Agent Exams. All three on paper. Close it with a review loop and the owner's approval. A cap on the effort is set at its start; if the core is not approved within it, version 1 is built as the book has it now.
 2. **Bring the result into the book,** with the book's writer, as the owner decides (see the open question below). This includes the V0 paragraph and new decision numbers.
-3. **The global roadmap,** in a fresh session started from this one, after step 2.
+3. **The factory in 10 minutes.** A fresh session, whose agent designed none of this, reads the documents only and writes one page the owner can read in about 10 minutes: what version 1 builds (the core and The JZ Way), what it deliberately does not build yet, the few bets everything rests on, the main risks, what is still open, and one diagram. It is also a check on the documents: if the page surprises the owner, the documents are unclear or the direction is wrong, and that is fixed before the roadmap. Once the owner approves it, it replaces "The factory in one picture" in [the book's chapter 1](jz-factory-book/01-vision.md#the-factory-in-one-picture), so there is one summary, not two. Its one gate is the owner's "yes, this feels right".
+4. **The global roadmap,** in a fresh session started from this one, after step 3.
 
 ## For the roadmap session
 
