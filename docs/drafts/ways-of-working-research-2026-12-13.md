@@ -1,6 +1,6 @@
 # Skill collections for a personal way of working: research
 
-Research done on 13 December 2026 by a research agent of the factory design session, for the owner. Nothing here is a rule. It compares four public skill collections to pick skills and a flow for the owner's own playbooks (greenfield, brownfield, bug, feature) and the golden path on top of them.
+Research done on 13 December 2026 by a research agent of the factory design session, for the owner. Nothing here is a rule. It compares four public skill collections, and a fifth (gstack, [section 5](#5-gstack-garrytangstack)) added later the same day, to pick skills and a flow for the owner's own playbooks (greenfield, brownfield, bug, feature) and the golden path on top of them.
 
 **Method.** All four repositories were cloned and their READMEs, SKILL.md files, manifests and latest commits read. Star counts come from shields.io, because the GitHub API was blocked in that session. All four URLs are correct; pstack lives at `cursor/plugins/pstack`, and Claude Code installs a generated copy from `cursor/plugins/harness/pstack`.
 
@@ -201,6 +201,127 @@ Research done on 13 December 2026 by a research agent of the factory design sess
   - The benny automation pack is Cursor-only.
 - **License, activity, maturity:** MIT. The parent repository cursor/plugins has 24k stars (there is no per-plugin count). Last pstack commit 2026-12-03, v0.15.51. Fast-moving, in a single-author style.
 
+## 5. gstack ([garrytan/gstack](https://github.com/garrytan/gstack))
+
+Added later the same day, at the owner's request, by a second research agent. Method: a full clone of gstack and a shallow clone of [gstack-evals](https://github.com/garrytan/gstack-evals). Read: the README, `docs/skills.md`, `docs/hosts.md`, `docs/unattended.md`, `docs/skill-routing-and-contracts.md`, `docs/cut-skills.md`, `docs/support-tiers.md`, `docs/ship-policy.md`, `docs/releases.md`, `CONTRIBUTING.md`, the main SKILL.md files, `bin/gstack-session-kind` and the CHANGELOG.
+
+- **Flow** (README, "How it works"): `/office-hours` (writes a design doc) → `/autoplan` (CEO, design, DX, then engineering plan reviews) → "your agent builds" → `/review` → `/qa` → `/gstack-ship` (opens the PR) → `/land-and-deploy` → `/retro`.
+  - **There is no implementation skill.** The build step is the plain agent.
+  - The README's advice: "Start with four skills" (`/review`, `/gstack-ship`, `/qa`, `/office-hours`), then "Stop there."
+- **Coupling: high to its own runtime, medium between skills.**
+  - **The runtime.** Every SKILL.md starts with a preamble that runs a compiled helper (`~/.claude/skills/gstack/bin/gstack-skill-start`, built with Bun) and loads shared sections by absolute path. So **gstack cannot be vendored skill by skill** with `npx skills add`, unlike the other four: it is all or nothing.
+  - **Between skills.**
+    - The office-hours design doc feeds the plan reviews.
+    - `/gstack-ship` runs the review panel, QA exploration and a release-docs subagent itself.
+    - `/review` and `/qa` work alone.
+  - **Hooks.** Setup writes hooks into the user-global `~/.claude/settings.json`: a destructive-command guard (PreToolUse) and a Stop hook. Optional hooks add skill contracts, skill routing on every prompt, and plan gates.
+- **Skills (63 user skills).** "Core-10" is the default install; the rest come in opt-in packs (design, ios, browser, release, ops, dev-tools, gbrain, full).
+  - Design and interview:
+    - office-hours (Core): YC-style forcing questions;
+    - spec: files a GitHub issue;
+    - five design skills.
+  - Planning: autoplan, plan-ceo-review and plan-eng-review (Core), plus design, devex and tuning reviews.
+  - Implementation: none. The closest are build-check (checks, fix, rerun until green) and port.
+  - Review:
+    - review (Core): bugs that pass CI; fixes the obvious ones and asks about the rest; a second-model pass through the Codex or Claude CLI; `--army` for specialist reviewers;
+    - codex and claude-code: second opinions;
+    - design, devex and test-audit reviews.
+  - QA:
+    - qa (Core): web, API, CLI, jobs, webhooks; reproduces, fixes, adds a regression test;
+    - qa-only, digital-twin, benchmark, canary, and iOS skills.
+  - Debugging: none. `/investigate` was cut on 2026-11-07, after its eval showed +2.8 points (not significant) at 43% more cost per fix.
+  - Shipping:
+    - gstack-ship (Core): merges the base in, tests, runs the review panel, audits coverage and docs, bumps VERSION and CHANGELOG, updates TODOS.md, pushes, and opens a PR with a receipt;
+    - land-and-deploy, setup-deploy, document-release.
+  - Learning:
+    - learn (also logs learnings automatically);
+    - retro (weekly);
+    - context-save and context-restore.
+  - Safety guards:
+    - careful (Core; also an always-on hook): asks before `rm -rf`, `DROP`, force-push or `git reset --hard`; hard-denies deleting root or home and force-pushing to the default branch;
+    - freeze and unfreeze: an edit lock to one directory;
+    - guard: both.
+  - Other: browser tools, PDF and diagram generation, health and CI audits, skill writing, a `gstack` router skill.
+- **Harnesses:**
+  - Claude Code and Codex CLI: full support.
+  - OpenCode, Cursor, Factory Droid, Kiro, Copilot CLI, Antigravity, Gemini CLI, OpenClaw, Hermes: experimental.
+  - macOS and Linux are fully supported; Windows minimally.
+- **Install:**
+  - Claude Code: a clone into `~/.claude/skills/gstack` plus `./setup`, or the plugin (`/plugin marketplace add garrytan/gstack`).
+  - Codex: `./setup --host codex`.
+  - Needs Git and Bun 1.4.2 or later.
+  - Installs user-global by default; `./setup --local` for one project (not tested).
+- **Clashes with the golden path:**
+  - **Versioning on every ship.** `/gstack-ship` bumps a 4-part VERSION and the CHANGELOG on every ship. It skips the bump when there is no VERSION file. It merges the base in rather than rebasing.
+  - **Its own task file.** It writes deferrals and test failures to a root `TODOS.md`, which clashes with Backlog.md.
+  - **Its own state outside the repository.** Design docs, learnings and the timeline go to `~/.gstack/projects/<slug>/`, so they are not pushed (`GSTACK_STATE_ROOT` moves them). `/spec` files GitHub issues, not Backlog.md tasks.
+  - **No feature-flag lifecycle.** Addy's shipping-and-launch stays.
+  - **A protected `main` fits well.**
+    - `/gstack-ship` refuses to run on the base branch and never force-pushes.
+    - Unattended runs never merge.
+    - `/land-and-deploy` merges, interactively and opt-in.
+  - **Browser tooling.** `/qa` and `/browse` need gstack's own headless Chromium on Linux (the opt-in `browser` pack).
+  - **Defaults that reach the network.** The update check and the second-model reviews are on by default. The second-model review sends code to the other CLI under the owner's login, which doubles subscription use. Telemetry is off unless opted in.
+- **Unattended: the most explicit contract of the five, but you opt in** (`docs/unattended.md`).
+  - **How it detects the session.**
+    - `codex exec`, or `CI` or `GITHUB_ACTIONS` being set: `headless`. Any question ends the skill as BLOCKED.
+    - Plain `claude -p` with no CI marker reads as `interactive`, on purpose.
+  - **With `GSTACK_SESSION_KIND=unattended`:**
+    - questions with a recommended option decide themselves and are logged to `decisions.jsonl`;
+    - consent, destructive choices and the final approval gate stay pending, and the skill ends at the gate;
+    - each run ends with a greppable `GSTACK_RESULT: skill=… status=complete|gate_pending|…` line;
+    - it never merges, and `/gstack-ship` opens no PR (it writes a receipt instead);
+    - `GSTACK_DEADLINE_EPOCH` gives a time budget.
+- **Evals** ([gstack-evals](https://github.com/garrytan/gstack-evals), MIT): preregistered paired experiments against the same model without gstack, publishing wins, nulls and deletions.
+  - **`/review`:** +22.6 points of blocking-bug recall on Opus 5.5 (26.2% against 3.6%), at 8.9 times the cost.
+    - A tuned version: 33.3% against 0% on 30 sealed PRs, with false blockers up to 0.63 per PR.
+    - In a 2026-11-27 pilot, Opus completed the full procedure in 0 of 20 runs; the fixes since have not been re-measured.
+  - **The ship review panel:** 78.9% against 42.2% of planted bugs, at 2.4 times the cost. It did not beat two plain reads plus a second model.
+  - **The guard:** caught 98.1% of 948 destructive commands, and wrongly stopped 0.39% of harmless ones.
+  - **The plan skills:** no measurable gain.
+  - **Deleted** for losing to a plain prompt: `/investigate` and `/cso`.
+  - **Limit:** the judges were calibrated against other models, not against people.
+- **License, activity, maturity:**
+  - MIT, 144k stars.
+  - First commit 2026-03-11. Last commit 2026-12-13 (v1.111.1.0); 709 commits in the last 30 days.
+  - A stable channel releases twice a week. Very fast-moving and heavy (about 73 MiB).
+  - External PRs are treated as bug reports and re-implemented internally.
+
+### What gstack changes
+
+**Mostly no change to the recommendation.** Addy stays the backbone, Matt the interview and tickets, and Superpowers the debugging. gstack cannot be vendored skill by skill, its plan skills measured no gain, it has no implement or debug skill, and its ship step brings VERSION, CHANGELOG and TODOS.md conventions the golden path does not use. One inference worth keeping: gstack cut its own debugging skill after it showed no measurable gain, so the value of Superpowers' systematic-debugging should be measured, not assumed.
+
+| Playbook | Change | Why |
+|---|---|---|
+| All four | **Add gstack's destructive-command guard** (the `careful` hook) to the factory server, or copy its rules into a golden-path hook | None of the other four covers it; measured at 98.1% recall. Headless, its asks become warnings and the hard denies stay; set `GSTACK_SESSION_KIND=unattended` so the behaviour is explicit |
+| Feature, bug, greenfield (review) | **Trial gstack `/review` against Matt's `code-review`**, with Addy's `code-review-and-quality` as the fallback | The only review skill of the five with a published gain over a plain model; its second-model pass uses the owner's Claude and Codex subscriptions. Caveats: 3 to 9 times the cost, rising false blockers, an unreliable full procedure in the pilot. An experiment, not the default |
+| Feature, greenfield (verification of web or API work) | **Optional:** gstack `/qa` in place of Addy's browser-testing-with-devtools | It reproduces, fixes and adds a regression test across web, API and CLI. Needs the browser pack |
+| Feature, bug (ship) | **Keep `gp-ship`**, and take gstack's ideas into it: a PR receipt bound to the commit SHA, the unattended handoff contract (`GSTACK_RESULT` line, `decisions.jsonl`, pending gates) and "never merge from a lane" | `/gstack-ship` as it is writes VERSION, CHANGELOG and TODOS.md, and opens no PR unattended |
+| Greenfield (interview) | No swap; office-hours is an optional "is this worth building" pass before grilling | Untested, writes outside the repository, interactive by nature |
+| Brownfield | No change | Nothing for onboarding an existing codebase beyond `/health` and `/ci-audit` |
+
+**For the factory:** gstack's `docs/unattended.md` is the best reference of the five for the factory's contract with an agent: session kinds, a greppable result line, pending approval gates, a time budget, and what an unattended run may do. It is worth borrowing even if no gstack skill is installed.
+
+**Name collisions and routers with the other four:**
+
+- **Name collisions:**
+  - `retro` is in both gstack and Matt.
+  - gstack `/spec` and `/review` against Addy's `/spec` and `/review`. Addy's plugin commands are namespaced; bare-name lookups are not.
+  - gstack renamed `/ship` to `/gstack-ship` after Claude Code's built-in `/ship` shadowed it.
+- **Overlapping triggers:**
+  - Review: gstack `/review` overlaps Matt's and Addy's review skills.
+  - Ship: `/gstack-ship` overlaps Superpowers' finishing, pstack's opening-a-pr and the planned `gp-ship`.
+- **Routers.** Its optional skill-routing hook competes with the other routers: leave it off. Its guard and Stop hooks do not route, so they coexist.
+- **Global hooks.** Its setup edits user-global settings, unlike this repository's pinned, per-repository `skills-lock.json` model.
+
+**Not verified:**
+
+- The exact publish date of v1.111.1.0.
+- Whether an unattended `/gstack-ship` stops on "create TODOS.md?".
+- `./setup --local`.
+- Whether gstack `/review` collides with Claude Code's current built-in commands.
+- `/qa` on the Linux Chromium fallback in a headless container.
+
 ## Comparison
 
 | | Superpowers | Addy agent-skills | Matt Pocock | pstack |
@@ -218,6 +339,24 @@ Research done on 13 December 2026 by a research agent of the factory design sess
 | Headless | After the plan is approved | Documented non-interactive fallbacks | Grilling is human-only; implement is fine | Designed for it |
 | Fit with the golden path | Its own docs paths, worktrees, a local-merge option | The closest (trunk, flags, deployable `main`) | The tracker's "Other" field for Backlog.md | Conventional commits, stacks, model routing |
 | License · stars · last commit | MIT · 337k · 2026-12-11 | MIT · 124k · 2026-12-02 | MIT · 346k · 2026-12-13 | MIT · 24k (the whole repository) · 2026-12-03 |
+
+gstack, in the same columns:
+
+| | gstack |
+|---|---|
+| Shape | Role-based slash commands on a compiled runtime (Core-10 plus opt-in packs) |
+| Coupling | High to its runtime (helper binary, hooks, `~/.gstack`); medium between skills (ship runs review, QA and docs) |
+| Interview | office-hours (YC forcing questions; untested) |
+| Plan and tickets | autoplan, plan-ceo-review, plan-eng-review (measured no gain); spec (GitHub issues) |
+| Implement | None (the plain agent); build-check loops checks to green |
+| Review | review, with a second-model panel (the only one of the five with a measured gain, at 3 to 9 times the cost) |
+| Debug | None (`/investigate` cut after its eval) |
+| Ship and PR | gstack-ship (receipt in the PR, VERSION and CHANGELOG, TODOS.md), land-and-deploy, document-release |
+| Learn | learn (automatic learnings), retro, context-save and context-restore |
+| Harnesses | Claude Code and Codex (full); 9 experimental; macOS and Linux |
+| Headless | The fullest contract (`GSTACK_SESSION_KIND=unattended`, a `GSTACK_RESULT` line), but it never merges and opens no PR unattended |
+| Fit with the golden path | A protected `main` fits; VERSION and CHANGELOG bumps, TODOS.md, docs in `~/.gstack` and no flags clash |
+| License · stars · last commit | MIT · 144k · 2026-12-13 |
 
 ## Mixing collections
 
@@ -270,10 +409,7 @@ Research done on 13 December 2026 by a research agent of the factory design sess
   - A fast lane (`bmad-build`) and full depth.
   - Customisation in `_bmad/custom/`.
   - Heavy ceremony.
-- **[gstack](https://github.com/garrytan/gstack)** by Garry Tan (MIT, 144k, 2026-12-13): a strong candidate for the review and ship stages.
-  - Commands: `/office-hours`, `/autoplan`, `/review`, `/qa` (in a real browser), `/gstack-ship`, plus a guard against destructive commands.
-  - Publishes its evals.
-  - Supports Claude Code and Codex.
+- **gstack** is now covered in full in [section 5](#5-gstack-garrytangstack).
 
 ## Not verified
 
