@@ -21,7 +21,7 @@ Started 13 December 2026, from a design conversation between the owner and Claud
 **How to use it when that time comes:**
 
 1. Check what changed since 13 December 2026. The factory may have moved to its own repository: find the book's glossary, its decisions, the Playbook and protocol folders, and HQ's code in their current place.
-2. Check whether the proposal for version 1 was taken: does HQ's code name any Phase, Stage, Step or role? The answer changes the size of milestone 3.
+2. Check whether the proposal for version 1 was taken: does HQ's code contain the default Playbook's Step or role names, or the level words Phase or Stage? The answer changes the size of milestone 3.
 3. Read [the glossary](#glossary) below.
 4. Your next milestone is the first one in [the milestones](#the-milestones) whose "done when" is not yet true. Plan it the way factory work is planned at that time.
 
@@ -59,7 +59,13 @@ The target copies the architecture and the vocabulary of **pi**, the open-source
 
 ## Glossary
 
-**The naming rule.** Use pi's word. Where pi has none, use a word the book already defines, then the most established word from a named source. Coin a word only when none of these exists, and mark it "ours". Terms the book already defines (Phase, Stage, Step, Playbook, Company Protocol, Factory HQ, golden path, Golden Example, Git keeper, Engine, Examination, Init Questions, Login slot, Provider slot) keep the meaning in [the book's glossary](jz-factory-book/glossary.md), which wins over [the first factory's glossary](../../jz-software-factory/GLOSSARY.md) wherever the two differ.
+**The naming rule.**
+
+1. A thing the book already names keeps the book's name, so nothing built in version 1 is renamed. Examples: Phase, Stage, Step, Playbook, Company Protocol, Factory HQ, golden path, Golden Example, Git keeper, Engine, Examination, Init Questions, Login slot, Provider slot, and the events `step.ready`, `step.started`, `step.finished`. Their meaning is in [the book's glossary](jz-factory-book/glossary.md) and chapters.
+2. A term only [the first factory's glossary](../../jz-software-factory/GLOSSARY.md) defines (Handover, Done when) keeps that meaning. Where the two glossaries differ (the first factory has five Phases, the book four), the book wins.
+3. A new thing takes pi's word.
+4. Where pi has none, it takes the most established word from a named source.
+5. A word is coined only when none of these exists, and marked "ours".
 
 | Term | Meaning here | Source |
 |---|---|---|
@@ -77,10 +83,13 @@ The target copies the architecture and the vocabulary of **pi**, the open-source
 | **Enable, disable** | Turning one resource of an installed package on or off, without removing the package | pi |
 | **Lockfile** | One file per Release Batch that names the exact version of the core, of every package and of each tool D52 pins (the image, Claude Code), and every choice. It replaces D52's batch pins | npm |
 | **Preset** | A package whose job is to bundle other packages and their settings into a ready start, such as "web app, defaults" | Babel |
-| **Default packages** | The packages a new project gets when it names none: the default Playbook, the Company Protocol and the web app golden path | Plain words |
+| **Default packages** | The packages a new project gets when it names none: the default Playbook (with its briefs as prompt templates), the Company Protocol, the default skills (the pinned skill copies version 1 ships, [chapter 14](jz-factory-book/14-know-how.md)) and the web app golden path | Plain words |
 | **Protocol** | A resource type: a set of roles, which role slots each fills, what each may do, and the separations that are quality opinions. The Company Protocol is the first one (D64 names "other protocols") | The book |
 | **Golden path** | Also a resource type: one kind of product and its proven technical options | The book |
-| **Orchestrator** | The deterministic part of Factory HQ that runs a Playbook's graph of Steps | Plain words |
+| **Orchestrator** | The deterministic part of Factory HQ that holds a Playbook's graph of Steps and derives the next Step from each recorded outcome (D58). Who starts that Step is not the orchestrator's choice: in version 1 an agent does (D2); "HQ drives the flow" is a separate row of [chapter 9](jz-factory-book/09-version-1-scope.md)'s Later list, and the target does not decide it | Plain words |
+| **Handover** | What a Step or a group produces for the next one | The first factory |
+| **Done when** | The condition, written in a Step's description, that says the Step is finished. In the target, the orchestrator checks it | The first factory |
+| **Design book** | A project's design document that is its source of truth, as the book is for the factory itself | Plain words |
 | **Group** | A part of a Playbook that holds Steps or other groups. Phase and Stage are the names the default Playbook gives its two levels of group | Plain words |
 | **Actor** | Who or what does a Step: deterministic code, an agent, or a human | Plain words |
 | **Role slot** | A named place in a Step ("approver", "builder", "blind tester") that the installed protocol fills with one of its roles. The same pattern as the book's Provider slot, which the golden path fills with a provider | The book's "slot"; Web Components and Vue |
@@ -88,7 +97,7 @@ The target copies the architecture and the vocabulary of **pi**, the open-source
 | **Engine interface** | What the core asks of any engine adapter: start an agent, prompt it, wait, report its status, stop it | Plain words |
 | **Matrix experiment** | The same fixed input run once per lockfile in a list, and the results compared | GitHub Actions ("matrix") |
 | **Resolved factory** | The one view of the factory in force for a Release Batch, produced from the core, the installed packages and the lockfile. It is what agents read | Ours |
-| **Comprehension Exam** | The owner's "examination system", described [below](#the-acceptance-test-the-comprehension-exam). Not the book's Examination, which is a role checking another role's work | Ours |
+| **Comprehension Exam** | The owner's "examination system", described [below](#the-acceptance-test-the-comprehension-exam). Not the book's Examination, which is a role checking another role's work. The owner's earlier note calls it a "comprehension gate" ([book-playbook-notes.md](book-playbook-notes.md), "Agents as readers too") | Ours |
 
 ## The target
 
@@ -110,19 +119,19 @@ Everything else is a package, including what the factory installs by default.
 
 **The core is not an agent harness.** D1 (no harness of our own) still holds. The core sits above Herdr and the engines, as Factory HQ does in version 1.
 
-| # | Part of the core | Why it is core | What stays out of it |
-|---|---|---|---|
-| 1 | **The orchestrator.** Given the same state and the same recorded event, it makes the same transition | Rules 1 and 3 | What the graph is: the Playbook's. Who chooses a branch: an agent may, but its choice enters as a recorded Step outcome, so the run can be replayed |
-| 2 | **The Step contract**: what a Step accepts; its possible outcomes; the Handover it produces; a Done when the orchestrator can check; the role slot that does it; at most one skill; the capabilities it needs; its limits (time, tokens, retries); whether the owner is needed. A Step is the smallest unit, and nobody goes below it | Rule 1 | The Steps themselves |
-| 3 | **Groups**: a group holds Steps or other groups, in an order or a graph, and accepts one Handover and produces one | Rule 1 | The names of the levels: a Playbook names them, so it can add a level above Phase without the core knowing |
-| 4 | **State, the event log and the artifact store**: append-only events, each Step's Handover in Git, recovery after a crash | Rules 2 and 3 | What the artifacts mean |
-| 5 | **Actors and role slots**: the core knows the three kinds of actor, and fills each role slot through the installed protocol | Rule 1 | Roles: they are the protocol's |
-| 6 | **Asking a human**: ask, wait, remind, time out, take the default, record the answer | Rules 1 and 2 | Which questions, and to whom |
-| 7 | **Capabilities and the sandbox**: the core grants or refuses each capability a Step declares, and keeps the safety guarantees D64 gives to HQ: only the Git keeper pushes, no secret reaches an agent, agents cannot change CI, the `main` guard | Rule 2 | Git branching, review loops, and separations that are quality opinions, such as the blind Tester |
-| 8 | **The owner's controls and budgets**: pause, resume, abandon, spending caps | Rule 2: they work whatever is installed | How a flow reacts to a pause |
-| 9 | **Interfaces for the outside**: the engine interface, and the event stream and API that user interfaces read | Rule 1 | Claude Code, Codex and Herdr adapters, the Web App, Pushover: all packages |
-| 10 | **The package system**: the resource types, the manifest format, settings, the loader that checks that packages fit and renders the resolved factory, the events and their payloads, the core's own version | Rule 1 | Any particular package |
-| 11 | **The lockfile** | Rule 3 | |
+| # | Part of the core | Why it is core | What stays out of it | In version 1, and what is left |
+|---|---|---|---|---|
+| 1 | **The orchestrator.** Given the same state and the same recorded event, it makes the same transition | Rules 1 and 3 | What the graph is: the Playbook's. Who chooses a branch: an agent may, but its choice enters as a recorded Step outcome, so the run can be replayed | Yes (D58). Left: reading the graph as data (milestone 3) |
+| 2 | **The Step contract**: what a Step accepts; its possible outcomes; the Handover it produces; a Done when the orchestrator can check; the role slot that does it; at most one skill; the capabilities it needs; its limits (time, tokens, retries); whether the owner is needed. A Step is the smallest unit, and nobody goes below it | Rule 1 | The Steps themselves | In prose, with outcomes in each brief (D58). Left: a contract a loader can check (milestones 2 and 4) |
+| 3 | **Groups**: a group holds Steps or other groups, in an order or a graph, and accepts one Handover and produces one | Rule 1 | The names of the levels: a Playbook names them, so it can add a level above Phase without the core knowing | No: Phase and Stage are fixed. Milestones 3 and 4 |
+| 4 | **State, the event log and the artifact store**: append-only events, each Step's Handover in Git, recovery after a crash | Rules 2 and 3 | What the artifacts mean | Yes (D30, slice 2) |
+| 5 | **Actors and role slots**: the core knows the three kinds of actor, and fills each role slot through the installed protocol | Rule 1 | Roles: they are the protocol's | No. Milestone 3 |
+| 6 | **Asking a human**: ask, wait, remind, time out, take the default, record the answer | Rules 1 and 2 | Which questions, and to whom | Asking, waiting and recording, yes (D37). Left: time out and take the default ("Notify and wait" on the Later list). Milestone 5 |
+| 7 | **Capabilities and the sandbox**: the core grants or refuses each capability a Step declares, and keeps the safety guarantees D64 gives to HQ: only the Git keeper pushes, no secret reaches an agent, agents cannot change CI, the `main` guard | Rule 2 | Git branching, review loops, and separations that are quality opinions, such as the blind Tester | The safety guarantees, yes (D64, [chapter 20](jz-factory-book/20-pi-infrastructure.md)). Left: capabilities declared per Step. Milestone 5 |
+| 8 | **The owner's controls and budgets**: pause, resume, abandon, spending caps | Rule 2: they work whatever is installed | How a flow reacts to a pause | Pause, resume and abandon, yes (D50). Left: spending caps (the budget-cap guard, D42, on the Later list). Milestone 5 |
+| 9 | **Interfaces for the outside**: the engine interface, and the event stream and API that user interfaces read | Rule 1 | Claude Code, Codex and Herdr adapters, the Web App, Pushover: all packages | Yes: the engine interface ([chapter 9](jz-factory-book/09-version-1-scope.md), the Codex row) and the Web App's event stream ([chapter 3](jz-factory-book/03-components.md)) |
+| 10 | **The package system**: the resource types, the manifest format, settings, the loader that checks that packages fit and renders the resolved factory, the events and their payloads, the core's own version | Rule 1 | Any particular package | No. Milestones 2, 4 and 6 |
+| 11 | **The lockfile** | Rule 3 | | Batch pins (D52). Milestone 4 |
 
 ### The resource types
 
@@ -130,7 +139,7 @@ Everything else is a package, including what the factory installs by default.
 |---|---|---|
 | Playbook | The flow: groups and Steps, their Handovers and outcomes, the role slots they name | The default Playbook (version 1's `playbooks/default/`) |
 | Protocol | The roles, which role slots each fills, what each may do, the separations that are quality opinions | The Company Protocol (version 1's `protocols/company/`) |
-| Skill | One skill a Step can name | A first-factory Overlay Skill |
+| Skill | One skill a Step can name | A pinned skill copy version 1 ships ([chapter 14](jz-factory-book/14-know-how.md)) |
 | Prompt template | A brief or prompt a Step gives its agent | The Playbook's briefs |
 | Extension | Code: checks and hooks on events, commands, engine adapters | The Comprehension Exam's check |
 | Golden path | One kind of product and its proven technical options | The web app golden path (Vercel and Neon) |
@@ -157,11 +166,11 @@ Everything else is a package, including what the factory installs by default.
 
 ### The acceptance test: the Comprehension Exam
 
-The owner's idea. Each project has a book: the design document that is its source of truth, as `docs/drafts/jz-factory-book/` is for the factory itself. Agents sit an exam on it. If they cannot answer from the book, the book is rewritten. As a side effect, the factory learns which engine and model is best for each role.
+The owner's idea. Agents sit an exam on a project's design book. If they cannot answer from it, the design book is rewritten. As a side effect, the factory learns which engine and model is best for each role.
 
 As packages it is two things:
 
-- **An extension** on the event before a change to the book is merged: several agents answer questions written from the book. Below a set score it blocks the merge and opens a Work Request to rewrite the unclear sections.
+- **An extension** on the event before a change to the design book is merged: several agents answer questions written from the design book. Below a set score it blocks the merge and opens a Work Request to rewrite the unclear sections.
 - **A matrix experiment**: the same exam under several lockfiles that differ only in engine and model, so the engines setting is chosen from evidence.
 
 ## The gaps between version 1 and the target
@@ -170,7 +179,7 @@ As packages it is two things:
 2. **Safety and opinion are mixed.** "No agent sees a secret" is safety and belongs in the core. "The Tester never sees the Implementer's code" is an opinion of the Company Protocol. Each separation and guard has to be sorted into one or the other.
 3. **No part states its contract in a form a loader can check.** The Playbook and protocol are prose that agents read. Each part needs a small manifest: what it accepts, produces, requires and provides. The prose stays what agents read.
 4. **Agents would read many packages.** They should read one resolved factory per Release Batch, as easy to read as version 1's Playbook.
-5. **Events have no stable names.** HQ records events (D30), but an outside part cannot subscribe until each event has a fixed name and payload. pi's style fits: `step_start`, `step_end`, and a `before_` name for each event an extension can block.
+5. **Events are not a contract yet.** Version 1 names its events (`step.ready`, `step.started`, `step.finished` and others, [chapter 12](jz-factory-book/12-states.md), D58), and they keep those names. But they are HQ's internal record: their names and payloads are not published or versioned, no event comes before an action so that an extension could block it, and none covers a change to a design book.
 
 ## The milestones
 
@@ -180,12 +189,13 @@ In order. Each one ends with something that works, and none starts before the on
 |---|---|---|
 | 1 | **Sort the rules.** List every guard, separation and limit in the Playbook, the Company Protocol and HQ, and mark each core (safety, the owner's control, the truth of the record) or package opinion (Playbook or protocol) | The list covers every rule, and the owner has approved it |
 | 2 | **Write the core's contract.** The Step contract, groups, actors and role slots, the events and their payloads, the manifest format, settings and the lockfile | The owner has approved it after review, and the Comprehension Exam can be described in it with nothing missing |
-| 3 | **Role slots instead of role names.** The default Playbook names only role slots; the Company Protocol fills them; HQ's code names no Phase, Stage, Step or role | A search finds no role name in the Playbook and none of these names in HQ's code; the resolved factory renders the same Steps, in the same order, with the same roles, as before the change; one Golden Example run finishes on it |
-| 4 | **Packages and the loader.** The default Playbook, the Company Protocol, the skills and the web app golden path become packages; settings, the lockfile, install, remove and update work; the loader renders the resolved factory | No Playbook, protocol, skill, prompt template or golden path file is read from outside an installed package; removing the protocol fails at load time with a message naming the empty role slots, not in the middle of a run |
-| 5 | **Extensions and events.** HQ announces the events of milestone 2; an extension can subscribe and block | A sample extension blocks a Step, and HQ's code did not change to allow it |
-| 6 | **Matrix experiments.** Run the fixed input once per lockfile and compare cost, time and quality. The fixed input is the Golden Example, plus Evaluation Cases if they are back from the Later list by then | The Golden Example has run under two lockfiles, and the comparison is recorded |
-| 7 | **The first outside package: the Comprehension Exam** | It installs and works with no change to the core or to the default packages |
-| 8 | **A second protocol or Playbook**, such as the lighter mode for small projects on [chapter 9](jz-factory-book/09-version-1-scope.md)'s Later list | One Release Batch runs on it from Planning to Release, installed as a package |
+| 3 | **Role slots instead of role names, and the graph as data.** The default Playbook names only role slots and gives its levels their names; the Company Protocol fills the role slots; HQ reads the graph, the level names and the roles from those files | A search of HQ's code finds none of the Step and role names the default Playbook and the Company Protocol define, and not the level words Phase or Stage; a search of the Playbook finds no role name; the Step graph HQ loads, with each Step's role, is the same before and after the change; one Golden Example run finishes on it |
+| 4 | **Packages and the loader.** The default packages become packages; settings, the lockfile, install, remove and update work; the loader renders the resolved factory | No Playbook, protocol, skill, prompt template or golden path file is read from outside an installed package; removing the protocol fails at load time with a message naming the empty role slots, not in the middle of a run |
+| 5 | **Complete the core.** The parts version 1 left out: capabilities declared per Step and granted by the core; asking a human with a time-out and a default; spending caps | A Step that asks for a capability it did not declare is refused; an owner question with a time-out takes its default and records it; a run that reaches its cap starts no new Step |
+| 6 | **Extensions and events.** HQ announces the events of milestone 2, as a published and versioned contract, including the events before an action; an extension can subscribe and block | A sample extension blocks a Step, and HQ's code did not change to allow it |
+| 7 | **Matrix experiments.** Run the fixed input once per lockfile and compare cost, time and quality. The fixed input is the Golden Example, plus Evaluation Cases if they are back from the Later list by then | The Golden Example has run under two lockfiles, and the comparison is recorded |
+| 8 | **The first outside package: the Comprehension Exam** | It installs and works with no change to the core or to the default packages |
+| 9 | **A second protocol or Playbook**, such as the lighter mode for small projects on [chapter 9](jz-factory-book/09-version-1-scope.md)'s Later list | One Release Batch runs on it from Planning to Release, installed as a package |
 
 ## A proposal for version 1
 

@@ -60,7 +60,7 @@ Nothing cut is forgotten: when the factory's backlog is set up (bootstrap step 3
 | A Spike Step in the product flow | Products already get the walking skeleton, which flushes out the same unknowns | Weighed in D45 |
 | Brownfield (the Survey part of Discovery) | Mapping foreign code is a project of its own | [Chapter 8](08-lifecycle.md) keeps the Survey row |
 | HQ drives the flow (weighed in D2) | The agent-driven flow must work first | Resumes by itself; same input, same next step |
-| Lighter mode for small projects; a modular factory the init agent configures | The owner's long-term picture ([chapter 1](01-vision.md)); needs the rigid version working and measured first | |
+| Lighter mode for small projects; a modular factory the init agent configures | The owner's long-term picture ([chapter 1](01-vision.md)); needs the rigid version working and measured first | The vision, its glossary and its milestones: [the factory as a core plus packages](../factory-modularity-vision-2026-12-13.md) |
 
 #### Agents and engines
 
