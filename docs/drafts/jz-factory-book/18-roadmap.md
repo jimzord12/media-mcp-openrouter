@@ -88,7 +88,7 @@ Ways to shorten it:
 
 ### Slice 2: event log and HQ core
 
-- Before it starts: the owner decides the open proposal in [the factory as a core plus packages](../factory-modularity-vision-2026-12-13.md#a-proposal-for-version-1) (HQ reads the Playbook graph and the roles as data, and its code names no Phase, Stage, Step or role), and it is recorded in [decisions.md](decisions.md).
+- Before it starts: the owner decides the open proposal in [the factory as a core plus packages](../factory-modularity-vision-2026-12-13.md#a-proposal-for-version-1) (HQ reads the Playbook graph, the Steps' outcomes and the roles as data), and it is recorded in [decisions.md](decisions.md).
 - Builds:
   - the event format; work records in Git and their cache; HQ's runtime SQLite (D30);
   - the two CLIs over one shared library (D63): `hq` for agents, through the mailbox, and `jzf` for the owner, through the host socket;
