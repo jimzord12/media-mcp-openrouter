@@ -67,7 +67,7 @@ describe('generate_video tool', () => {
   afterAll(() => database?.drop());
 
   describe('listing', () => {
-    it('is listed tenth, with a strict seven-field input schema, its title, annotations and description', async () => {
+    it('is listed tenth, with a strict eight-field input schema, its title, annotations and description', async () => {
       const { app } = videoToolApp(db());
       const { token } = await createToolUser(db());
       const { client } = await connectClient(app, token, 'auto');
@@ -79,8 +79,13 @@ describe('generate_video tool', () => {
       expect(tool?.name).toBe('generate_video');
       const schema = tool?.inputSchema as Record<string, unknown>;
       expect(Object.keys(schema.properties as object).sort()).toEqual(
-        ['aspect_ratio', 'audio', 'duration', 'model', 'prompt', 'request_id', 'resolution'].sort(),
+        ['aspect_ratio', 'audio', 'duration', 'images', 'model', 'prompt', 'request_id', 'resolution'].sort(),
       );
+      expect((schema.properties as Record<string, unknown>).images).toEqual({
+        type: 'array',
+        maxItems: 18,
+        items: { type: 'string', maxLength: 512 },
+      });
       expect(schema.required).toEqual(['request_id', 'prompt']);
       expect(schema.additionalProperties).toBe(false);
       expect(JSON.stringify(schema)).not.toContain('anyOf');
@@ -91,7 +96,20 @@ describe('generate_video tool', () => {
         idempotentHint: true,
         openWorldHint: true,
       });
-      for (const part of ['request ID', 'new request ID', '5 seconds', 'no video', 'no credits', 'reserved nothing']) {
+      for (const part of [
+        'request ID',
+        'new request ID',
+        '5 seconds',
+        'no video',
+        'no credits',
+        'reserved nothing',
+        'up to 18 images',
+        'upload references',
+        'create_upload_link',
+        'first frame, last frame or reference',
+        'same order',
+        'one job only',
+      ]) {
         expect(tool?.description).toContain(part);
       }
     });
@@ -339,7 +357,6 @@ describe('generate_video tool', () => {
 
   describe('refusals', () => {
     it.each([
-      ['an images field', { images: ['x'] }],
       ['an unknown key', { seed: 7 }],
       ['a duration of the wrong type', { duration: '5' }],
       ['a duration that is not whole', { duration: 2.5 }],

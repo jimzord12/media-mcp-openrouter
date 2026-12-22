@@ -121,6 +121,7 @@ function buildServer(deps: McpDependencies, { principal, requestId, mcpTokenHash
   });
   registerGenerateVideoTool(server, {
     videoJobs: deps.videoJobs,
+    uploads: deps.uploads,
     modelCatalog: deps.modelCatalog,
     modelPolicy: deps.modelPolicy,
     logger,

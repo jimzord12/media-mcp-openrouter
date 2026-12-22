@@ -5,6 +5,7 @@ import { AppError } from '../errors.ts';
 import type { Logger } from '../logger.ts';
 import { guarded, jsonResult } from '../mcp/tools.ts';
 import type { ModelCatalog } from '../openrouter/catalog-cache.ts';
+import type { UploadRole, UploadService } from '../uploads/service.ts';
 import type { Principal } from '../users/service.ts';
 import { compatibleModels, type ModelPolicy, resolveVideoRequest, type VideoRequest } from './capabilities.ts';
 import type { VideoRequestInput } from './fingerprint.ts';
@@ -20,6 +21,8 @@ const generateInputSchema = z.strictObject({
   resolution: z.string().min(1).max(32).optional(),
   aspect_ratio: z.string().min(1).max(32).optional(),
   audio: z.boolean().optional(),
+  // No minimum length: an empty reference is refused as unavailable, as `inspect_upload` does.
+  images: z.array(z.string().max(512)).max(18).optional(),
 });
 type GenerateInput = z.infer<typeof generateInputSchema>;
 
@@ -40,6 +43,7 @@ interface VideoOptionsReply {
 
 export interface GenerateVideoToolDependencies {
   videoJobs: Pick<VideoJobService, 'lookup' | 'start'>;
+  uploads: Pick<UploadService, 'inspect'>;
   modelCatalog: ModelCatalog;
   modelPolicy: ModelPolicy;
   logger: Logger;
@@ -47,6 +51,12 @@ export interface GenerateVideoToolDependencies {
 }
 
 const refuse = (message: string) => new AppError('invalid_request', message, { status: 400, expose: true });
+
+/** The same refusal with `suffix` as its last sentence. An upload refusal's text has no full stop: it gets one. */
+function extended(error: AppError, suffix: string): AppError {
+  const sentence = error.message.endsWith('.') ? error.message : `${error.message}.`;
+  return new AppError(error.code, `${sentence} ${suffix}`, { status: error.status, expose: true });
+}
 
 /**
  * Adds the half of "nothing was reserved or submitted" a lower layer's refusal leaves out, keeping its code and
@@ -63,7 +73,7 @@ async function withSuffix<Result>(
     if (!(error instanceof AppError) || !error.expose) throw error;
     const suffix = suffixes[error.code];
     if (suffix === undefined) throw error;
-    throw new AppError(error.code, `${error.message} ${suffix}`, { status: error.status, expose: true });
+    throw extended(error, suffix);
   }
 }
 
@@ -84,14 +94,16 @@ function requestInput(args: GenerateInput): VideoRequestInput {
     ...(args.resolution === undefined ? {} : { resolution: args.resolution }),
     ...(args.aspect_ratio === undefined ? {} : { aspectRatio: args.aspect_ratio }),
     ...(args.audio === undefined ? {} : { audio: args.audio }),
+    ...(args.images === undefined ? {} : { images: args.images }),
   };
 }
 
-function videoRequest(input: VideoRequestInput): VideoRequest {
+/** `roles` are the uploads' recorded ones. A repeated frame role is kept, so the resolver refuses it. */
+function videoRequest(input: VideoRequestInput, roles: readonly UploadRole[]): VideoRequest {
   return {
     ...(input.model === undefined ? {} : { model: input.model }),
-    frameImages: [],
-    referenceImages: 0,
+    frameImages: roles.filter((role) => role !== 'reference'),
+    referenceImages: roles.filter((role) => role === 'reference').length,
     ...(input.duration === undefined ? {} : { duration: input.duration }),
     ...(input.resolution === undefined ? {} : { resolution: input.resolution }),
     ...(input.aspectRatio === undefined ? {} : { aspectRatio: input.aspectRatio }),
@@ -104,7 +116,7 @@ const audioWarning = (input: VideoRequestInput, flag: boolean | null) => input.a
 
 export function registerGenerateVideoTool(
   server: McpServer,
-  { videoJobs, modelCatalog, modelPolicy, logger, principal }: GenerateVideoToolDependencies,
+  { videoJobs, uploads, modelCatalog, modelPolicy, logger, principal }: GenerateVideoToolDependencies,
 ): void {
   const reply = (job: VideoJob, input: VideoRequestInput, flag: boolean | null) =>
     jsonResult({
@@ -126,7 +138,7 @@ export function registerGenerateVideoTool(
     {
       title: 'Generate a video',
       description:
-        'Start a video job from a text prompt. Give each new request a request ID of your own: the same request ID with the same inputs returns the same job and never starts another, and the same request ID with other inputs is refused. Without a duration or a resolution the reply lists the model options and starts nothing: choose from them, then send the confirmed request under a new request ID. Without a model the configured default model is used. In fake mode the job is a fixture job that completes 5 seconds after acceptance, makes no video and spends no credits. A refused request or an options reply reserved nothing.',
+        "Start a video job from a text prompt, with up to 18 images if wanted. Give images as the upload references that create_upload_link's page returns: each image is used in the role chosen at its upload (first frame, last frame or reference), and an upload serves one job only. Give each new request a request ID of your own: the same request ID with the same inputs, images in the same order included, returns the same job and never starts another, and the same request ID with other inputs is refused. Without a duration or a resolution the reply lists the model options and starts nothing: choose from them, then send the confirmed request under a new request ID. Without a model the configured default model for the kind of input is used. In fake mode the job is a fixture job that completes 5 seconds after acceptance, makes no video and spends no credits. A refused request or an options reply reserved nothing.",
       inputSchema: generateInputSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
@@ -136,16 +148,36 @@ export function registerGenerateVideoTool(
       if (args.prompt.includes('\u0000')) {
         throw refuse(`The prompt must not contain a NUL character (U+0000). ${nothingReservedOrSubmitted}`);
       }
+      // The job service would claim a repeated upload once and send it twice, in a paid request.
+      if (new Set(args.images).size !== (args.images?.length ?? 0)) {
+        throw refuse(`An upload reference is given more than once. ${nothingReservedOrSubmitted}`);
+      }
       const input = requestInput(args);
+      const lookup = () =>
+        withSuffix(() => videoJobs.lookup(principal.userId, args.request_id, input), {
+          conflict: nothingReservedOrSubmitted,
+        });
 
-      // Step 1: an existing job is returned as it stands, whatever the catalog now says.
-      const found = await withSuffix(() => videoJobs.lookup(principal.userId, args.request_id, input), {
-        conflict: nothingReservedOrSubmitted,
-      });
+      // Step 1: an existing job is returned as it stands, whatever the catalog now says. It comes before the uploads
+      // are inspected, because that job has consumed them.
+      const found = await lookup();
       if (found) return reply(found, input, await existingJobFlag(found));
 
       // Step 2.
-      const request = videoRequest(input);
+      const roles: UploadRole[] = [];
+      try {
+        for (const reference of input.images ?? []) {
+          roles.push((await uploads.inspect(principal.userId, reference)).role);
+        }
+      } catch (error) {
+        if (!(error instanceof AppError) || !error.expose || error.code !== 'not_found') throw error;
+        // A concurrent call under this request ID may have taken the upload since step 1. Its job and its claims
+        // commit together, so its job is visible by now.
+        const concurrent = await lookup();
+        if (concurrent) return reply(concurrent, input, await existingJobFlag(concurrent));
+        throw extended(error, nothingReservedOrSubmitted);
+      }
+      const request = videoRequest(input, roles);
       const models = await withSuffix(() => modelCatalog.models(), { catalog_unavailable: 'Nothing was reserved.' });
       const resolved = await withSuffix(async () => resolveVideoRequest(models, modelPolicy, request), {
         invalid_request: 'Nothing was reserved.',
@@ -187,8 +219,8 @@ export function registerGenerateVideoTool(
       // Steps 4 to 8. A concurrent identical call's job is replied as this call's own.
       const settings: VideoJobSettings = {
         mode: resolved.mode,
-        frameImages: [],
-        referenceImages: 0,
+        frameImages: resolved.frameImages,
+        referenceImages: resolved.referenceImages,
         duration,
         resolution,
         ...(resolved.aspectRatio === undefined ? {} : { aspectRatio: resolved.aspectRatio }),
@@ -201,8 +233,11 @@ export function registerGenerateVideoTool(
         model: resolved.model,
         settings,
       };
+      // An upload refused here was taken by another request or expired: the reservation looks the request ID up again
+      // before it claims, so an identical call's job is returned and needs no look-up after this.
       const { job } = await withSuffix(() => videoJobs.start(reservation), {
         conflict: nothingReservedOrSubmitted,
+        not_found: nothingReservedOrSubmitted,
         invalid_request: 'Nothing was submitted.',
       });
       return reply(job, input, entry.audio);
