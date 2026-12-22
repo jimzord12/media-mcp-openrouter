@@ -9,6 +9,7 @@
 - **Ratings (Pit Stop after Milestone 1 of v1-video-submissions):** Impact Major, Complexity Medium, Risk High. Skips: 0
 - **Triage Card (Pit Stop after Milestone 1 of v1-video-submissions):** card 5 of 16; the Manager recommends Schedule
 - **Seen again:** 12 December 2026, in Milestone 2 of v1-video-submissions (TASK-66): the Tester of TASK-66.6 changed its stand-in's wiring, in a throwaway copy, with a short Python replace script, and the rule does not say whether a throwaway copy is covered (2026-12-12-testers-write-a-whole-stand-in-to-show-their-tests-can-fail.md).
+- **Seen again:** 22 December 2026, the successor Manager of v1-video-submissions, before Milestone 3's Brief: it added four rows to `docs/specs/v1-video-submissions/manager-decisions.md` with a Python script, and appended a section to `openrouter-video-api-notes.md` with a shell heredoc, about ten minutes after reading `CLAUDE.md`'s rule. It noticed itself, checked that both diffs only add lines, and made the later changes with the Edit and Write tools. The rule as TASK-72 reworded it was known and still did not hold.
 
 ## What happened
 
