@@ -25,7 +25,7 @@ This batch runs unattended, as the owner's experiment: the Manager decides on th
 - **The Approved Spec:** `docs/specs/v1-video-submissions/spec.md`. This Milestone delivers what the Milestone Map's row 3 names: from section 4.2, step 2's re-lookup, steps 5 and 8 with images, the one-transaction release and the real `submitVideo`; from section 4.3, `generate_video` with images, `list_video_models` (11 tools), smoke checks 12 to 17 and the deploy's run summary; from section 4.4, the runbook's smoke-user key sentence and the phone check. Its criteria: V1, V4, V15 and V17 to V21. V20 is proven in Release: this Milestone writes the phone-check text, and its evidence lists V20 as open.
 - **The Milestone Map:** `docs/specs/v1-video-submissions/milestone-map.md`: row 3's proof idea and risks, the expected Tasks (about 5), and the shared files. The final cut of the Tasks is yours, in Research.
 - **The Batch Branch:** `batch/v1-video-submissions`. Cut the Milestone's branch from it. Its pull request goes into the Batch Branch.
-- **The Manager's model,** which each Task's Evaluation Case records: `claude-opus-5-6`.
+- **The Manager's model,** which each Task's Evaluation Case asks for: not reported in the repository, because the session's rules keep it out of pushed files.
 
 ## Also part of this Milestone
 
