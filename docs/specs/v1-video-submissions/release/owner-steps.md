@@ -6,7 +6,7 @@ Written by the Release Engineer on 22 December 2026. In this order. The Manager 
 
 | # | Step | When | What it unblocks |
 |---|---|---|---|
-| 1 | Link the migration connection string | Now | The connection check, and with it the deploy's yes |
+| 1 | Link the migration connection string | ✅ Done on 22 December 2026 | The connection check, and with it the deploy's yes |
 | 2 | Push the tag | After the deploy's yes | The merge |
 | 3 | Merge into `main` | After the tag | The deploy |
 | 4 | Start the runs | Only if the Manager asks | The deploy, if an agent may not start it |
@@ -137,5 +137,5 @@ The spend reading that the runbook lists here needs nothing from you: an agent r
 | The job and the paused service | Confirmed today |
 | The `production` Environment, `RELEASE_ACTORS`, the five secrets | Worked on 11 December. A cloud session cannot read them today |
 | The service's own secrets and settings | Entered in December, per the records. Not read |
-| `MIGRATION_DATABASE_URL` on the job | No record that it was linked. Not read. Step 1 |
+| `MIGRATION_DATABASE_URL` on the job | Linked by you today (step 1). The connection check passed with it |
 | `SMOKE_MCP_TOKEN`, the two users | Not there: no version has been live |
