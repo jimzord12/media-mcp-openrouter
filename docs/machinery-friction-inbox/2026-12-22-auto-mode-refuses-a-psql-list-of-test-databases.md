@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Team lead, Milestone 3 of v1-video-submissions (TASK-67), 22 December 2026, from the Implementer's report of TASK-67.3's Task Contract
+- **Ratings (Pit Stop after Milestone 3 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 1
+- **Triage Card (Pit Stop after Milestone 3 of v1-video-submissions):** card 4 of 5; Skip, decided by the Manager on the owner's behalf (decision 38)
 - **Related:** `2026-12-07-auto-mode-refuses-ordinary-commands.md` (Closed, fixed). That report was about a `curl`, a force push and a branch delete; this is another command of the same kind.
 
 - **Seen again:** 2026-12-22, Team lead, Task Contract Examination of TASK-67.5. A contract stated a fact about Node 20, which the release runner uses and this session does not have. The Team lead tried to run the fact on a Node 20 fetched from the package registry (`npx --yes node@20.19.0 -e ...`, the pinned form the conventions give for a tool the project does not install). The safety check denied it. The fact was checked against Node's documentation instead, through the web-scraping connector, and the clause was corrected to avoid the one API the page does not name. A fact about another Node version therefore cannot be run in a cloud session.

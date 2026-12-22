@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Team lead, Repair Milestone 3 of Pit Stop 5 of batch v1-video-submissions (TASK-94), 2026-12-12, at the Manager's word in Examine
+- **Ratings (Pit Stop after Milestone 3 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
+- **Left to wait (Pit Stop after Milestone 3 of v1-video-submissions):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip
 
 ## What happened
 
