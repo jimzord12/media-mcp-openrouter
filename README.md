@@ -42,13 +42,27 @@ Keep it with the database, because losing it makes every stored OpenRouter key u
 
 1. In your connected chat, ask for a private image upload link (`create_upload_link`). Ask for one link for each image you want to send.
 2. Open each link in your browser within 10 minutes. Choose **First frame**, **Last frame**, or **Reference**, pick a static PNG, JPEG, or WebP up to 4 MiB, and tap **Upload image**. The image may have up to 16 million pixels, with sides up to 8,192 pixels. Keep the link private. It authorizes one upload to your account.
-3. Copy the upload reference and paste it back into the same chat. `inspect_upload` checks the role, format, size, and dimensions for your account. Video submission using those references is tracked in TASK-9. TASK-9 will let the durable job claim the input and release it for cleanup once the job no longer needs it.
+3. Copy the upload reference and paste it back into the same chat. `inspect_upload` checks the role, format, size, and dimensions for your account. Then use the reference to [start a video](#start-a-video-from-the-chat). The job claims the image and releases it for cleanup once it no longer needs it.
 
 Unclaimed references expire after one hour by default (`UPLOAD_UNCLAIMED_TTL_SECONDS`). Cleanup runs at startup and then waits `UPLOAD_CLEANUP_INTERVAL_SECONDS` between sweeps (30 seconds by default). `UPLOAD_TEMP_BYTE_LIMIT` caps temporary upload reservations across accounts (64 MiB by default). With the storage settings, uploads go to private S3-compatible storage with object versioning, in either provider mode. Without them, fake mode keeps image bytes in the service process, so re-upload after a restart, and OpenRouter mode refuses uploads. In production, the default `NODE_ENV`, the service refuses to start without the storage settings unless `UPLOAD_STORAGE_ALLOW_MEMORY=true`, which only the local Compose stack sets. The [example environment file](shared/.env.example) lists the storage settings.
 
 The upload reservation records its storage target before writing bytes. Changing the S3 endpoint or bucket, or removing the storage settings, leaves existing reservations counted against the temporary byte limit. Restore the original target so the service can use its references and reclaim eligible uploads. You can rotate S3 credentials while keeping the same endpoint and bucket. Stop earlier upload development builds before applying the storage namespace migration. Their existing uploads stay reserved until an operator verifies their original storage and reconciles them.
 
 The owner's personal Claude Max account sent `x-api-key` on web and Android. Native image attachment transfer on the shared connector still needs verification in TASK-2. The existing private Sites connector has verified native first-frame transfer on Android. [Claude header evidence](https://github.com/jimzord12/media-mcp-openrouter/pull/21) · [Sites Android evidence](docs/HANDOFF.md#verification-and-known-limits)
+
+### Start a video from the chat
+
+1. Store an OpenRouter key on the [settings page](docs/SETTINGS.md) first: `generate_video` refuses without one. In fake mode, use a made-up key of [the test form](docs/SETTINGS.md#test-mode), not a real one.
+2. Ask for the video models. `list_video_models` lists the models you can use for a prompt, each with its durations, resolutions, aspect ratios, audio, frame roles and reference images, and the kinds of input it is the default for. It starts nothing and shows no prices.
+3. Ask for a video with a prompt, a duration and a resolution. `generate_video` also takes a model, an aspect ratio, audio, and up to 18 images, each given as the upload reference from the section above. Each image is used in the role you chose at its upload (first frame, last frame or reference), if the model accepts that role. An upload serves one job only.
+
+Without a duration or a resolution, the reply lists the model's options and starts nothing. Choose from them, and send the confirmed request under a new request ID.
+
+Every request carries a request ID. The same request ID with the same inputs returns the same job and never starts another, so repeating a call is safe when its answer was lost. The same request ID with other inputs is refused.
+
+By default you may have one active job, and the service five in all (`GENERATION_LIMIT_PER_USER` and `GENERATION_LIMIT_TOTAL`). A request over a limit is refused as at capacity.
+
+In fake mode the job is a fixture job: it completes 5 seconds after acceptance, makes no video and spends no credits. The live service stays in fake mode. With `MEDIA_PROVIDER=openrouter`, a request is submitted to OpenRouter once, on your own key and credits, and never resent. A real job's video cannot be retrieved yet, and the job keeps its place in the limits. [Video models](docs/MODELS.md) says how a request is checked first.
 
 ### Play the fixture video
 

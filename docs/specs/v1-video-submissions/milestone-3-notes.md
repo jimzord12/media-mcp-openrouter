@@ -51,6 +51,8 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **Check 11's request ID stays `smoke-run-<run>`,** without the attempt: a re-run gets its job back on purpose. The new checks' IDs are `smoke-video-<run>-<attempt>-<suffix>`.
 - **A re-run with the same run ID and the same attempt fails check 15,** rightly: its new upload makes the inputs differ under the same request ID.
 - **Check 15's upload is consumed by the time checks 16 and 17 run,** so their requests carry no images.
+- **Under `openrouter` with the default limits, a user's first accepted real job holds their only slot and blocks every key change, with no end,** until DRAFT-8 follows real jobs. The live service stays fake, so nobody meets it; the README and `docs/SETTINGS.md` say so. The settings page's "Try again when it finishes" would mislead there.
+- **The deploy script's tests take their reference full run from shared fixtures** (`CHECK_NAMES`, `checkLines`, `rowsFor`), so a change to the number of checks moves most of the file's summary tests at once: 156 failed before the two-line change.
 - **The deploy script's test file has 6,770 lines.** One test is run with `node --test --test-reporter=dot --test-name-pattern=...`.
 
 ## Facts recorded as not run

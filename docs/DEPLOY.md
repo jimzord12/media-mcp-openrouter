@@ -165,7 +165,7 @@ On **the service only:**
 | `OPENROUTER_KEY_ENCRYPTION_SECRET` | 32 random bytes in standard base64, generated separately, entered through a private flow ([the service settings](ADMIN.md#service-settings)) |
 | `PLAYBACK_SIGNING_SECRET` | 32 random bytes in base64url, generated separately, entered through a private flow |
 | `MEDIA_PROVIDER` | `fake`. The live service makes no OpenRouter call |
-| `PUBLIC_ORIGIN` | `https://<service host>`, with no path. **The same origin as the Environment secret `SERVICE_PUBLIC_ORIGIN`:** a link on another origin fails smoke checks 8, 9 and 11 |
+| `PUBLIC_ORIGIN` | `https://<service host>`, with no path. **The same origin as the Environment secret `SERVICE_PUBLIC_ORIGIN`:** a link on another origin fails smoke checks 8, 9, 11 and 15, and with them checks 16 and 17, which depend on 15. It also fails check 13 when the smoke user has no stored key |
 
 Leave `NODE_ENV`, `HOST` and `PORT` as the image sets them.
 
@@ -246,9 +246,18 @@ Any failure goes to the Manager, with its class only. If full verification canno
      curl -sS -X POST "https://<service host>/admin/users" -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' -d '{"label":"smoke"}'
      ```
 
-   Each `201` answer holds the user's token once. The smoke user needs no OpenRouter key.
+   Each `201` answer holds the user's token once. The smoke user needs no real OpenRouter key: smoke check 13 stores a fake-format one.
 2. **The smoke token:** enter the smoke user's token as the Environment secret `SMOKE_MCP_TOKEN` (`gh secret set SMOKE_MCP_TOKEN --env production`, at its hidden prompt). It is kept nowhere else.
-3. **The phone check (L7),** with Claude connected straight to `https://<service host>/mcp`, the owner's own user's token as the API key ([connecting the shared service](CLAUDE-CLIENTS.md#connecting-the-shared-service)). On the phone: the account answers; the key page opens from its link; an image goes up through an upload link and `inspect_upload` sees it; the fixture video link plays. The owner tells the Manager which parts passed.
+3. **The phone check (L7),** with Claude connected straight to `https://<service host>/mcp`, the owner's own user's token as the API key ([connecting the shared service](CLAUDE-CLIENTS.md#connecting-the-shared-service)). On the phone, in this order:
+   - the account answers;
+   - the key page opens from its link;
+   - an image goes up through an upload link and `inspect_upload` sees it;
+   - store a fake-format key (`sk-or-v1-` and 16 letters or digits, never a real key) on the owner's own user through the settings link;
+   - ask Claude to call `generate_video` with a short prompt, a duration and a resolution from `list_video_models`, and see it accepted;
+   - ask Claude to call it again with the same `request_id` and nothing else changed, and see the same job returned (the same `created_at`);
+   - the fixture video link plays.
+
+   The owner tells the Manager which of these passed.
 4. **The spend (L8):** read the spend Northflank shows for the period, and tell the Manager the amount and the date. No identifier goes with it.
 
 The Release Engineer then dispatches `mode: smoke`, `checks: full`; then `mode: restart`; then `mode: smoke`, `checks: full`, `persist_from: <this version>`. A failing run, or a failing phone check, is a failing proof.
