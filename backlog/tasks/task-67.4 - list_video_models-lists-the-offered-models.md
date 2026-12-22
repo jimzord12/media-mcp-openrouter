@@ -1,10 +1,10 @@
 ---
 id: TASK-67.4
 title: list_video_models lists the offered models
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T10:31:36Z'
-updated_date: '2026-12-22T11:40:53Z'
+updated_date: '2026-12-22T14:28:10Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,9 +22,9 @@ Way Signals: 1 yes: a new tool schema and reply, which outside clients and the p
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V18, the list (spec 5): the tool lists exactly the models generate_video accepts for prompt-to-video, each with its options, its reference capability and the input modes it is the default for, and no price. Proof: unit on the fake catalog and on the recorded fixture openrouter-video-models.json; tool-level integration through MCP
-- [ ] #2 V18, one model (spec 5): with model, only that model; a model that is not offered is refused; with no usable catalog copy, the existing 503 refusal. Proof: tool-level integration
-- [ ] #3 Both tools are listed (V19's first half): list_video_models is the eleventh tool, read-only (readOnlyHint true), with one flat input. Proof: app.spec.ts's ordered list and smoke-live.spec.ts's check 5 pass with 11 tools
+- [x] #1 V18, the list (spec 5): the tool lists exactly the models generate_video accepts for prompt-to-video, each with its options, its reference capability and the input modes it is the default for, and no price. Proof: unit on the fake catalog and on the recorded fixture openrouter-video-models.json; tool-level integration through MCP
+- [x] #2 V18, one model (spec 5): with model, only that model; a model that is not offered is refused; with no usable catalog copy, the existing 503 refusal. Proof: tool-level integration
+- [x] #3 Both tools are listed (V19's first half): list_video_models is the eleventh tool, read-only (readOnlyHint true), with one flat input. Proof: app.spec.ts's ordered list and smoke-live.spec.ts's check 5 pass with 11 tools
 <!-- AC:END -->
 
 ## Implementation Notes

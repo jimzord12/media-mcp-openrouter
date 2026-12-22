@@ -3,10 +3,10 @@ id: TASK-67
 title: >-
   Milestone 3 of v1-video-submissions: Image requests, the real provider, and
   the live checks
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11T19:48:38Z'
-updated_date: '2026-12-22T12:27:30Z'
+updated_date: '2026-12-22T14:28:12Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -25,14 +25,14 @@ Milestone 3 of 3 of Release Batch v1-video-submissions (DRAFT-7), from the appro
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V1 (spec §5): text, frames and references reach the fake with the right roles and bytes; unsupported requests are refused before any reservation
-- [ ] #2 V4 (spec §5): concurrent identical requests, with and without images, converge on one job; a reused ID with other inputs is refused
-- [ ] #3 V15 (spec §5): uploads are claimed, read back, and released in the same transaction as the job's final state; an unreadable upload sends nothing
-- [ ] #4 V17 (spec §5): the real submitVideo sends exactly the documented request and maps each answer as section 4.2 says
-- [ ] #5 V18 (spec §5): list_video_models lists the offered models with their options and defaults, and refuses an unknown model
-- [ ] #6 V19 (spec §5): both tools are listed; smoke checks 12 to 17 pass locally and each fails when its behaviour breaks
+- [x] #1 V1 (spec §5): text, frames and references reach the fake with the right roles and bytes; unsupported requests are refused before any reservation
+- [x] #2 V4 (spec §5): concurrent identical requests, with and without images, converge on one job; a reused ID with other inputs is refused
+- [x] #3 V15 (spec §5): uploads are claimed, read back, and released in the same transaction as the job's final state; an unreadable upload sends nothing
+- [x] #4 V17 (spec §5): the real submitVideo sends exactly the documented request and maps each answer as section 4.2 says
+- [x] #5 V18 (spec §5): list_video_models lists the offered models with their options and defaults, and refuses an unknown model
+- [x] #6 V19 (spec §5): both tools are listed; smoke checks 12 to 17 pass locally and each fails when its behaviour breaks
 - [ ] #7 V20 (spec §5, proven in Release): live, from the phone, a fake request is accepted and a retry returns the same job
-- [ ] #8 V21 (spec §5): a full deploy run's summary lists checks 1 to 17, and a failing check shows as failed
+- [x] #8 V21 (spec §5): a full deploy run's summary lists checks 1 to 17, and a failing check shows as failed
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -76,3 +76,11 @@ Cost of each agent (model: the profile's; money not reported):
 | Referee | TASK-67.6 Round 1 | 37,697 | 7 | 51 s | 4.3 KB |
 | Implementer | TASK-67.7 text and tests | 138,937 | 40 | 154 s | 9.4 KB |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Manager's summary, at its approval of pull request #126 at 5435a7f on 22 December 2026: Milestone 3 delivers generate_video with images (up to 18 upload references, held by the job and released with its final state), the real OpenRouter submit (one POST, never resent, seven refusal statuses, everything else unknown), list_video_models as the eleventh tool, live smoke checks 12 to 17, the deploy summary of 17 checks, and the runbook and README text. The live service stays in fake mode. Open: V20, for Release. Before real mode is enabled: following a real job to its end (DRAFT-8) and the memory one large image request needs.
+
+Criterion 7 (V20) stays unticked: it is proven in Release. The milestone evidence is docs/specs/v1-video-submissions/milestone-3-evidence.md; the Evaluation Cases are docs/evaluation-cases/TASK-67.1.md to TASK-67.7.md.
+<!-- SECTION:FINAL_SUMMARY:END -->

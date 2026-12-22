@@ -1,10 +1,10 @@
 ---
 id: TASK-67.5
 title: Smoke checks 12 to 17 prove a fake job live
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T10:31:37Z'
-updated_date: '2026-12-22T12:17:05Z'
+updated_date: '2026-12-22T14:28:10Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -24,10 +24,10 @@ Way Signals: 1 yes: the script's variables and output lines are an interface rel
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V19, pass (spec 5): against a local service in fake mode, checks 1 to 17 pass, in the output form of today's script, and nothing read is printed. Proof: tests/integration/smoke-live.spec.ts
-- [ ] #2 V19, each can fail (spec 5): with today's stub that breaks one check at a time extended to checks 12 to 17, each fails when its behaviour breaks; on a provider other than fake, checks 13 to 17 fail and send nothing. Proof: smoke-live.spec.ts
-- [ ] #3 V19, dependence and timing (spec 5): when check 15 fails, checks 16 and 17 fail and the stub records no request from them; with an injected clock more than 4 seconds past check 15's acceptance, check 16 sends nothing and fails with value; checks 16 and 17's new requests carry no images. Proof: smoke-live.spec.ts
-- [ ] #4 V19, re-runs (spec 5): a re-run with the same SMOKE_RUN_ID and another SMOKE_RUN_ATTEMPT passes check 16 again; without SMOKE_RUN_ATTEMPT the script refuses to start; release.yml passes SMOKE_RUN_ATTEMPT at each of the three places it passes SMOKE_RUN_ID. Proof: smoke-live.spec.ts, and a root test that reads release.yml
+- [x] #1 V19, pass (spec 5): against a local service in fake mode, checks 1 to 17 pass, in the output form of today's script, and nothing read is printed. Proof: tests/integration/smoke-live.spec.ts
+- [x] #2 V19, each can fail (spec 5): with today's stub that breaks one check at a time extended to checks 12 to 17, each fails when its behaviour breaks; on a provider other than fake, checks 13 to 17 fail and send nothing. Proof: smoke-live.spec.ts
+- [x] #3 V19, dependence and timing (spec 5): when check 15 fails, checks 16 and 17 fail and the stub records no request from them; with an injected clock more than 4 seconds past check 15's acceptance, check 16 sends nothing and fails with value; checks 16 and 17's new requests carry no images. Proof: smoke-live.spec.ts
+- [x] #4 V19, re-runs (spec 5): a re-run with the same SMOKE_RUN_ID and another SMOKE_RUN_ATTEMPT passes check 16 again; without SMOKE_RUN_ATTEMPT the script refuses to start; release.yml passes SMOKE_RUN_ATTEMPT at each of the three places it passes SMOKE_RUN_ID. Proof: smoke-live.spec.ts, and a root test that reads release.yml
 <!-- AC:END -->
 
 ## Implementation Notes

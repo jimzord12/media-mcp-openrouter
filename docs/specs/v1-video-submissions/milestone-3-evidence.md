@@ -225,7 +225,7 @@ No break of a rule of the Machinery was found in the agents' work. One Tester na
 - **Known limits for the release notes,** from "What a test cannot show": the refusal statuses and the data URL for `last_frame` and references are documented, not run; the smoke script was not run on Node 20.
 - **For DRAFT-8:** under `MEDIA_PROVIDER=openrouter` with the default limits, a user's first accepted real job holds their only slot and blocks every key change, with no end. The settings page's "Try again when it finishes" would mislead there. The live service stays fake.
 - **`createService` takes no test hook,** so two proofs of Milestone 2's walk (V2 and V11) keep service wiring of their own.
-- **A failed image read leaves no log:** the job service has no logger, so `input_unavailable` does not tell a storage outage from a length mismatch.
+- **A failed image read is not logged:** the job service logs only an unknown outcome and a paid job whose state could not be written, so `input_unavailable` does not tell a storage outage from a length mismatch.
 - **`releaseConsumed` (one upload) has no caller in `shared/src`,** only tests; jobs use `releaseClaimConsumed`. Left as it is.
 - **`docs/HANDOFF.md`** is dated 2 December 2026 and was already overtaken by Milestone 2. Not changed.
 - **Not run in this session:** the image build and the Compose smoke test.

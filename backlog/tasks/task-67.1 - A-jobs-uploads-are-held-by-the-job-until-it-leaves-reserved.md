@@ -1,10 +1,10 @@
 ---
 id: TASK-67.1
 title: A job's uploads are held by the job until it leaves reserved
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T10:31:34Z'
-updated_date: '2026-12-22T10:51:17Z'
+updated_date: '2026-12-22T14:28:09Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,11 +22,11 @@ Way Signals: 1 yes: the reservation's input, the stored settings and the fingerp
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Claimed with the reservation (V15, spec 4.2 step 4.7): a reserved job's uploads carry the job's ID as their claim, in the reservation's transaction; a reservation that is refused or returns an existing job claims nothing; an upload that is not the user's own, unclaimed and unexpired refuses the reservation with no row. Proof: integration against PostgreSQL 18 with the S3 double
-- [ ] #2 Read back and sent (V15, the service half of V1): each claimed upload's bytes are read from storage and reach submitVideo with the upload's role, content type, recorded length and bytes, in the order given; the fake accepts only when each image has the bytes the upload recorded. Proof: integration, asserting what a recording fake received; unit for the fake's byte check
-- [ ] #3 An unreadable upload sends nothing (V15, step 5): a failing read leaves the job rejected with input_unavailable, no submitVideo call, and the job's uploads consumed (cleanup_after set), as after an accepted job. Proof: integration with the S3 double failing the read
-- [ ] #4 One transaction (V15, spec 4.2): every write that moves a job out of reserved (steps 5, 6, 7, and the completer's interrupted) sets the state and releases its uploads as consumed together; a test-only fault between the state write and the release, injected at each of the four, leaves the job reserved with its uploads claimed. Proof: integration, one case per step
-- [ ] #5 The fingerprint holds the upload references in the order given, only when there are any, so a text request's fingerprint is unchanged and another order or another image is a conflict. Proof: unit (video-fingerprint.spec.ts) and one integration conflict case
+- [x] #1 Claimed with the reservation (V15, spec 4.2 step 4.7): a reserved job's uploads carry the job's ID as their claim, in the reservation's transaction; a reservation that is refused or returns an existing job claims nothing; an upload that is not the user's own, unclaimed and unexpired refuses the reservation with no row. Proof: integration against PostgreSQL 18 with the S3 double
+- [x] #2 Read back and sent (V15, the service half of V1): each claimed upload's bytes are read from storage and reach submitVideo with the upload's role, content type, recorded length and bytes, in the order given; the fake accepts only when each image has the bytes the upload recorded. Proof: integration, asserting what a recording fake received; unit for the fake's byte check
+- [x] #3 An unreadable upload sends nothing (V15, step 5): a failing read leaves the job rejected with input_unavailable, no submitVideo call, and the job's uploads consumed (cleanup_after set), as after an accepted job. Proof: integration with the S3 double failing the read
+- [x] #4 One transaction (V15, spec 4.2): every write that moves a job out of reserved (steps 5, 6, 7, and the completer's interrupted) sets the state and releases its uploads as consumed together; a test-only fault between the state write and the release, injected at each of the four, leaves the job reserved with its uploads claimed. Proof: integration, one case per step
+- [x] #5 The fingerprint holds the upload references in the order given, only when there are any, so a text request's fingerprint is unchanged and another order or another image is a conflict. Proof: unit (video-fingerprint.spec.ts) and one integration conflict case
 <!-- AC:END -->
 
 ## Implementation Notes

@@ -1,10 +1,10 @@
 ---
 id: TASK-67.6
 title: A full deploy run's summary lists checks 1 to 17
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T10:31:37Z'
-updated_date: '2026-12-22T12:22:59Z'
+updated_date: '2026-12-22T14:28:11Z'
 labels:
   - batch:v1-video-submissions
 dependencies: []
@@ -22,7 +22,7 @@ Way Signals: 1 no: the smoke lines' form and the summary's form stay as they are
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 V21 (spec 5): a full run's summary fed 17 passing lines lists 17 rows; with check 15 failing, that row shows as failed; basic still counts 3. Proof: tests/northflank-deploy.test.mjs, the C21 and summary tests; they fail on today's script, which drops lines 12 to 17
+- [x] #1 V21 (spec 5): a full run's summary fed 17 passing lines lists 17 rows; with check 15 failing, that row shows as failed; basic still counts 3. Proof: tests/northflank-deploy.test.mjs, the C21 and summary tests; they fail on today's script, which drops lines 12 to 17
 <!-- AC:END -->
 
 ## Implementation Notes

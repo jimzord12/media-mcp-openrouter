@@ -1,10 +1,10 @@
 ---
 id: TASK-67.7
 title: The docs say how the video tools are used
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T10:31:38Z'
-updated_date: '2026-12-22T12:27:09Z'
+updated_date: '2026-12-22T14:28:11Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
@@ -24,9 +24,9 @@ Way Signals: 1 no: documents, read by people. 2 no: the phone check's key is a f
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The runbook's smoke-user sentence is the spec's (4.4), and the old sentence is gone. Proof: tests/deploy-runbook.test.mjs
-- [ ] #2 The phone check (L7) has the three new steps after the upload: store a fake-format key on the owner's own user through the settings link, never a real key; generate_video with a short prompt, a duration and a resolution from list_video_models is accepted; the same request_id returns the same job; the owner tells the Manager which passed. Proof: tests/deploy-runbook.test.mjs
-- [ ] #3 README.md tells a user what generate_video and list_video_models do, as the tools now behave: the request ID, images by upload reference, the options reply, fake mode, and that a real job's video cannot be retrieved yet. Proof: a root test that asserts both tool names and those facts; node scripts/check-links.mjs
+- [x] #1 The runbook's smoke-user sentence is the spec's (4.4), and the old sentence is gone. Proof: tests/deploy-runbook.test.mjs
+- [x] #2 The phone check (L7) has the three new steps after the upload: store a fake-format key on the owner's own user through the settings link, never a real key; generate_video with a short prompt, a duration and a resolution from list_video_models is accepted; the same request_id returns the same job; the owner tells the Manager which passed. Proof: tests/deploy-runbook.test.mjs
+- [x] #3 README.md tells a user what generate_video and list_video_models do, as the tools now behave: the request ID, images by upload reference, the options reply, fake mode, and that a real job's video cannot be retrieved yet. Proof: a root test that asserts both tool names and those facts; node scripts/check-links.mjs
 <!-- AC:END -->
 
 ## Implementation Notes
