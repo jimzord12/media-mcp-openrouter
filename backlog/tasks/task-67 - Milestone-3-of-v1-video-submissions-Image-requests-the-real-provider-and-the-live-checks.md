@@ -3,9 +3,10 @@ id: TASK-67
 title: >-
   Milestone 3 of v1-video-submissions: Image requests, the real provider, and
   the live checks
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T19:48:38Z'
+updated_date: '2026-12-22T10:31:34Z'
 labels:
   - batch:v1-video-submissions
 dependencies:
