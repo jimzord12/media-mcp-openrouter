@@ -6,92 +6,53 @@ import { runMigrations } from '../../src/db/client.ts';
 import { connectClient } from '../support/mcp.ts';
 import {
   countingServer,
+  createSmokeBench,
   createUser,
-  expectedResultLines,
+  expectAllPass,
+  expectChecksFail,
+  expectOnlyCheckFails,
   expectOutputRules,
   marker,
+  maskedPathsByCheck,
   maskedValues,
   mcpMethod,
+  onReply,
+  onRoute,
   resultLines,
   rewriteMessages,
-  rewritePayload,
   runSmoke,
+  type SmokeBench,
   type SmokeEnv,
   type SmokeRun,
   type SmokeService,
   smokePrompt,
   smokeScriptFile,
-  startSmokeService,
-  stderrLines,
-  stdoutLines,
   stubJson,
   withHeaders,
 } from '../support/smoke.ts';
 import { createTestDatabase } from './helpers.ts';
 
 // The live smoke script (TASK-25.7), run as a child process the way release.yml runs it, against the
-// service built in this process on a fresh database. The smoke user's label is fixed to `smoke` and
-// labels are unique in a database, so the file creates its own database and drops it afterwards.
-
-const stderrFailure = (n: number) => new RegExp(`^smoke-live: check ${n} (timeout|network|status|reply|value|link)$`);
+// service built in this process on a fresh database: checks 1 to 11, the refusals and the script's text. The
+// smoke user has a stored fake key, so checks 12 to 17 pass beside them; their own cases are in
+// smoke-live-video.spec.ts. The smoke user's label is fixed to `smoke` and labels are unique in a database, so
+// the file creates its own database and drops it afterwards.
 
 describe('the live smoke script', () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
+  let bench: SmokeBench;
   let service: SmokeService;
   let token: string;
   let userId: string;
-  const extraServices: SmokeService[] = [];
-  let runCounter = 0;
-
-  const nextRunId = () => String(1000 + ++runCounter);
-
-  /** C10 a's values, against the main service; `overrides` changes some. */
-  function env(overrides: Partial<SmokeEnv> = {}): SmokeEnv {
-    return {
-      SMOKE_ORIGIN: service.origin,
-      SMOKE_MCP_TOKEN: token,
-      SMOKE_CHECKS: 'full',
-      SMOKE_PERSIST_FROM: '',
-      SMOKE_VERSION: 'v1.0.0',
-      SMOKE_RUN_ID: nextRunId(),
-      SMOKE_ALLOW_LOOPBACK_HTTP: '1',
-      ...overrides,
-    };
-  }
-
-  /** Runs the script and checks the rules every run keeps (H4), with the reply values that must not show. */
-  async function run(values: SmokeEnv, secrets: string[] = []): Promise<SmokeRun> {
-    const result = await runSmoke(values);
-    expectOutputRules(result, {
-      token: values.SMOKE_MCP_TOKEN || token,
-      origin: values.SMOKE_ORIGIN,
-      secrets: [userId, smokePrompt, ...secrets],
-    });
-    return result;
-  }
-
-  /** A full run in which exactly check `n` fails (C12). */
-  function expectOnlyCheckFails(result: SmokeRun, n: number) {
-    expect(resultLines(result)).toEqual(expectedResultLines('full', [n]));
-    expect(result.code).toBe(1);
-    const errors = stderrLines(result);
-    expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(stderrFailure(n));
-  }
-
-  function expectAllPass(result: SmokeRun, mode: 'basic' | 'full' = 'full') {
-    expect(resultLines(result)).toEqual(expectedResultLines(mode));
-    expect(result.stderr).toBe('');
-    expect(result.code).toBe(0);
-  }
+  let env: SmokeBench['env'];
+  let run: SmokeBench['run'];
 
   beforeAll(async () => {
     database = await createTestDatabase();
     await runMigrations(database.handle.db);
-    service = await startSmokeService(database.handle);
-    const smoke = await createUser(service.app, 'smoke');
-    token = smoke.token;
-    userId = smoke.user.id;
+    bench = await createSmokeBench(database.handle);
+    ({ service, token, userId, env, run } = bench);
+    await bench.storeKey();
   });
 
   afterEach(() => {
@@ -99,31 +60,35 @@ describe('the live smoke script', () => {
   });
 
   afterAll(async () => {
-    for (const extra of extraServices) await extra.close();
-    await service?.close();
+    await bench?.close();
     await database?.drop();
   });
 
   describe('passing runs (C10) and their masking (C11)', () => {
+    const runIdA = '501';
+    const runIdB = '502';
     let runA: SmokeRun;
     let runB: SmokeRun;
-    let runIdA: string;
-    let runIdB: string;
 
-    it('a. full, v1.0.0, no persist_from: all eleven checks pass, exit 0, empty stderr', async () => {
-      runIdA = nextRunId();
+    it('a. full, v1.0.0, no persist_from: all seventeen checks pass, exit 0, empty stderr', async () => {
       runA = await run(env({ SMOKE_VERSION: 'v1.0.0', SMOKE_PERSIST_FROM: '', SMOKE_RUN_ID: runIdA }));
       expectAllPass(runA);
     });
 
     it('b. full, v1.0.1, persist_from v1.0.0: the lookup finds run a’s job and all pass', async () => {
-      runIdB = nextRunId();
       runB = await run(env({ SMOKE_VERSION: 'v1.0.1', SMOKE_PERSIST_FROM: 'v1.0.0', SMOKE_RUN_ID: runIdB }));
       expectAllPass(runB);
     });
 
-    it('c. a rerun or rollback: v1.0.1 from v1.0.1 with run a’s run ID passes', async () => {
-      const result = await run(env({ SMOKE_VERSION: 'v1.0.1', SMOKE_PERSIST_FROM: 'v1.0.1', SMOKE_RUN_ID: runIdA }));
+    it('c. a rerun or rollback: v1.0.1 from v1.0.1 with run a’s run ID and another attempt passes', async () => {
+      const result = await run(
+        env({
+          SMOKE_VERSION: 'v1.0.1',
+          SMOKE_PERSIST_FROM: 'v1.0.1',
+          SMOKE_RUN_ID: runIdA,
+          SMOKE_RUN_ATTEMPT: '2',
+        }),
+      );
       expectAllPass(result);
     });
 
@@ -134,28 +99,11 @@ describe('the live smoke script', () => {
       expectAllPass(malformed, 'basic');
     });
 
-    /** The check whose reply holds a masked link, by the link's path. */
-    function checkOf(pathname: string): number {
-      if (pathname === '/settings/open') return 8;
-      if (pathname === '/uploads/open') return 9;
-      if (pathname.startsWith('/playback/fixture/smoke-persist-')) return 10;
-      if (pathname.startsWith('/playback/fixture/smoke-run-')) return 11;
-      throw new Error('A masked value that is none of the links the checks receive');
-    }
-
-    /** C11 on one run: exactly `expectedPaths` masked, each on the origin and before its check line, and no leak. */
-    function expectMasking(result: SmokeRun, expectedPaths: string[]) {
+    /** C11 on one run: exactly `expected` masked, each on the origin and just before its check's line, and no leak. */
+    function expectMasking(result: SmokeRun, expected: Record<number, string[]>) {
+      expect(maskedPathsByCheck(result)).toEqual(expected);
       const masked = maskedValues(result);
-      expect(masked.map((link) => new URL(link).pathname).sort()).toEqual([...expectedPaths].sort());
-      const lines = stdoutLines(result);
-      for (const link of masked) {
-        expect(link.startsWith(`${service.origin}/`)).toBe(true);
-        const n = checkOf(new URL(link).pathname);
-        const maskAt = lines.indexOf(`::add-mask::${link}`);
-        const checkAt = lines.findIndex((line) => line.startsWith(`smoke: check ${n} `));
-        expect(maskAt).toBeGreaterThanOrEqual(0);
-        expect(maskAt).toBeLessThan(checkAt);
-      }
+      for (const link of masked) expect(link.startsWith(`${service.origin}/`)).toBe(true);
       expect(masked.find((link) => new URL(link).pathname === '/settings/open')).toMatch(/[?&]grant=[^&]+/);
       expect(masked.find((link) => new URL(link).pathname === '/uploads/open')).toMatch(/#grant=/);
       const leaks = [
@@ -174,26 +122,31 @@ describe('the live smoke script', () => {
       }
     }
 
-    it('C11: run a masks its four links, each before its check line, and prints them nowhere else', () => {
-      expectMasking(runA, [
-        '/settings/open',
-        '/uploads/open',
-        '/playback/fixture/smoke-persist-v1_0_0',
-        `/playback/fixture/smoke-run-${runIdA}`,
-      ]);
+    it('C11: run a masks its six links, each before its check line, and prints them nowhere else', () => {
+      expectMasking(runA, {
+        8: ['/settings/open'],
+        9: ['/uploads/open'],
+        10: ['/playback/fixture/smoke-persist-v1_0_0'],
+        11: [`/playback/fixture/smoke-run-${runIdA}`],
+        13: ['/settings/open'],
+        15: ['/uploads/open'],
+      });
     });
 
-    it('C11: run b masks five links, check 10’s lookup among them', () => {
-      expectMasking(runB, [
-        '/settings/open',
-        '/uploads/open',
-        '/playback/fixture/smoke-persist-v1_0_0',
-        '/playback/fixture/smoke-persist-v1_0_1',
-        `/playback/fixture/smoke-run-${runIdB}`,
-      ]);
+    it('C11: run b masks seven links, check 10’s lookup among them', () => {
+      expectMasking(runB, {
+        8: ['/settings/open'],
+        9: ['/uploads/open'],
+        10: ['/playback/fixture/smoke-persist-v1_0_0', '/playback/fixture/smoke-persist-v1_0_1'],
+        11: [`/playback/fixture/smoke-run-${runIdB}`],
+        13: ['/settings/open'],
+        15: ['/uploads/open'],
+      });
     });
   });
 
+  // Checks 12, 13 and 15 call the tools and routes of checks 6, 8 and 9 again, later in the run. So a stub for
+  // one of those three changes only the first such call, which is that check's own.
   describe('each broken case fails exactly its check (C12)', () => {
     it('1: /readyz answering with a reason', async () => {
       service.serveStub((request, app) => {
@@ -260,89 +213,66 @@ describe('the live smoke script', () => {
     });
 
     it('6: upload_storage memory (a service built without the injected store)', async () => {
-      const memory = await startSmokeService(database.handle, { uploadObjects: null });
-      extraServices.push(memory);
+      const memory = await bench.startService({ uploadObjects: null });
       expectOnlyCheckFails(await run(env({ SMOKE_ORIGIN: memory.origin, SMOKE_VERSION: 'v1.6.0' })), 6);
     });
 
     it('6: provider_mode openrouter, upload_storage still s3', async () => {
-      service.serveStub(async (request, app) => {
-        const { tool } = await mcpMethod(request);
-        const response = await app(request);
-        if (tool !== 'get_service_info') return response;
-        return rewritePayload(response, (payload) => ({
+      service.serveStub(
+        onReply({ tool: 'get_service_info' }, (payload) => ({
           ...payload,
           provider_mode: 'openrouter',
           upload_storage: 's3',
-        }));
-      });
+        })),
+      );
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.6.1' })), 6);
     });
 
     it('7: a wrong account (a user labelled other than smoke)', async () => {
       const other = await createUser(service.app, 'smoke-other');
-      const result = await runSmoke(env({ SMOKE_MCP_TOKEN: other.token, SMOKE_VERSION: 'v1.7.0' }));
-      expectOutputRules(result, {
-        token: other.token,
-        origin: service.origin,
-        secrets: [token, userId, other.user.id, smokePrompt],
-      });
+      await bench.storeKey(other.user.id);
+      const result = await run(env({ SMOKE_MCP_TOKEN: other.token, SMOKE_VERSION: 'v1.7.0' }), [token, other.user.id]);
       expectOnlyCheckFails(result, 7);
     });
 
     it('8: no settings link', async () => {
-      service.serveStub(async (request, app) => {
-        const { tool } = await mcpMethod(request);
-        const response = await app(request);
-        if (tool !== 'get_openrouter_key_status') return response;
-        return rewritePayload(response, ({ settings_url: _removed, ...rest }) => rest);
-      });
+      service.serveStub(onReply({ tool: 'get_openrouter_key_status' }, ({ settings_url: _removed, ...rest }) => rest));
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.8.0' })), 8);
     });
 
     it('9: an upload that inspect_upload does not see', async () => {
       const unknown = `mmup_${randomUUID()}`;
-      service.serveStub(async (request, app) => {
-        const { pathname } = new URL(request.url);
-        const response = await app(request);
-        if (request.method !== 'POST' || pathname !== '/uploads/open' || response.status !== 201) return response;
-        await response.body?.cancel();
-        return stubJson(201, { reference: unknown });
-      });
+      service.serveStub(
+        onRoute('POST', '/uploads/open', async (request, app) => {
+          const response = await app(request);
+          await response.body?.cancel();
+          return stubJson(response.status, { reference: unknown });
+        }),
+      );
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.0' }), [unknown]), 9);
     });
 
     it('9: inspect_upload reporting another byte length', async () => {
-      service.serveStub(async (request, app) => {
-        const { tool } = await mcpMethod(request);
-        const response = await app(request);
-        if (tool !== 'inspect_upload') return response;
-        return rewritePayload(response, (payload) => ({ ...payload, byte_length: 108 }));
-      });
+      service.serveStub(onReply({ tool: 'inspect_upload' }, (payload) => ({ ...payload, byte_length: 108 })));
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.1' })), 9);
     });
 
     it('9: inspect_upload reporting another reference', async () => {
       const other = `mmup_${randomUUID()}`;
-      service.serveStub(async (request, app) => {
-        const { tool } = await mcpMethod(request);
-        const response = await app(request);
-        if (tool !== 'inspect_upload') return response;
-        return rewritePayload(response, (payload) => ({ ...payload, reference: other }));
-      });
+      service.serveStub(onReply({ tool: 'inspect_upload' }, (payload) => ({ ...payload, reference: other })));
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.2' }), [other]), 9);
     });
 
     it('9: the upload page answering as text/plain', async () => {
-      service.serveStub(async (request, app) => {
-        const { pathname } = new URL(request.url);
-        const response = await app(request);
-        if (request.method !== 'GET' || pathname !== '/uploads/open' || response.status !== 200) return response;
-        const headers = new Headers(response.headers);
-        headers.set('content-type', 'text/plain; charset=utf-8');
-        headers.set('x-smoke-marker', marker);
-        return new Response(response.body, { status: 200, headers });
-      });
+      service.serveStub(
+        onRoute('GET', '/uploads/open', async (request, app) => {
+          const response = await app(request);
+          const headers = new Headers(response.headers);
+          headers.set('content-type', 'text/plain; charset=utf-8');
+          headers.set('x-smoke-marker', marker);
+          return new Response(response.body, { status: response.status, headers });
+        }),
+      );
       expectOnlyCheckFails(await run(env({ SMOKE_VERSION: 'v1.9.3' })), 9);
     });
 
@@ -415,20 +345,20 @@ describe('the live smoke script', () => {
     });
   });
 
-  it('C14: links off the origin fail checks 8, 9 and 11 with link, and no request reaches that origin', async () => {
+  // Check 13 passes: the key is stored, so its one link is masked and not judged.
+  it('C14: links off the origin fail checks 8, 9, 11 and 15 with link, and no request reaches that origin', async () => {
     const elsewhere = await countingServer();
     try {
-      const offOrigin = await startSmokeService(database.handle, { publicOrigin: elsewhere.origin });
-      extraServices.push(offOrigin);
-      const result = await runSmoke(env({ SMOKE_ORIGIN: offOrigin.origin, SMOKE_VERSION: 'v2.4.0' }));
-      expectOutputRules(result, { token, origin: offOrigin.origin, secrets: [userId, smokePrompt] });
-      expect(resultLines(result)).toEqual(expectedResultLines('full', [8, 9, 11]));
-      expect(result.code).toBe(1);
-      expect(stderrLines(result)).toEqual([
-        'smoke-live: check 8 link',
-        'smoke-live: check 9 link',
-        'smoke-live: check 11 link',
-      ]);
+      const offOrigin = await bench.startService({ publicOrigin: elsewhere.origin });
+      const result = await run(env({ SMOKE_ORIGIN: offOrigin.origin, SMOKE_VERSION: 'v2.4.0' }));
+      expectChecksFail(result, {
+        8: 'link',
+        9: 'link',
+        11: 'link',
+        15: 'link',
+        16: 'dependency',
+        17: 'dependency',
+      });
       expect(elsewhere.count()).toBe(0);
     } finally {
       await elsewhere.close();
@@ -447,10 +377,9 @@ describe('the live smoke script', () => {
           return new Response(null, { status: 307, headers: { location, 'x-smoke-marker': marker } });
         });
         const result = await run(env({ SMOKE_VERSION: 'v2.5.0' }));
-        const failing = [4, 5, 6, 7, 8, 9, 10, 11];
-        expect(resultLines(result)).toEqual(expectedResultLines('full', failing));
-        expect(stderrLines(result)).toEqual(failing.map((n) => `smoke-live: check ${n} status`));
-        expect(result.code).toBe(1);
+        const byRedirect = [4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => [n, 'status'] as const);
+        const byCheck12 = [13, 14, 15, 16, 17].map((n) => [n, 'dependency'] as const);
+        expectChecksFail(result, Object.fromEntries([...byRedirect, ...byCheck12]));
         expect(elsewhere.count()).toBe(0);
       } finally {
         await elsewhere.close();
@@ -461,35 +390,28 @@ describe('the live smoke script', () => {
       ['a line break', '\n::warning::smoke-injected'],
       ['a space', ' smoke-injected'],
     ])('a settings link holding %s is neither masked nor printed, and fails only check 8', async (_name, tail) => {
-      service.serveStub(async (request, app) => {
-        const { tool } = await mcpMethod(request);
-        const response = await app(request);
-        if (tool !== 'get_openrouter_key_status') return response;
-        return rewritePayload(response, (payload) => ({
+      service.serveStub(
+        onReply({ tool: 'get_openrouter_key_status' }, (payload) => ({
           ...payload,
           settings_url: String(payload.settings_url) + tail,
-        }));
-      });
+        })),
+      );
       const result = await run(env({ SMOKE_VERSION: 'v2.6.0' }), ['smoke-injected']);
-      expectOnlyCheckFails(result, 8);
-      expect(stderrLines(result)).toEqual(['smoke-live: check 8 link']);
-      expect(maskedValues(result).some((link) => new URL(link).pathname === '/settings/open')).toBe(false);
+      expectChecksFail(result, { 8: 'link' });
+      expect(maskedPathsByCheck(result)[8]).toBeUndefined();
     });
 
     it.each([
       ['a username', 'smoke-user@'],
       ['a password', ':smoke-pass@'],
     ])('a settings link holding %s fails only check 8 with link', async (_name, userinfo) => {
-      service.serveStub(async (request, app) => {
-        const { tool } = await mcpMethod(request);
-        const response = await app(request);
-        if (tool !== 'get_openrouter_key_status') return response;
-        return rewritePayload(response, (payload) => ({
+      service.serveStub(
+        onReply({ tool: 'get_openrouter_key_status' }, (payload) => ({
           ...payload,
           settings_url: String(payload.settings_url).replace('http://', `http://${userinfo}`),
-        }));
-      });
-      const result = await runSmoke(env({ SMOKE_VERSION: 'v2.6.1' }));
+        })),
+      );
+      const result = await bench.runUnchecked(env({ SMOKE_VERSION: 'v2.6.1' }));
       // The link is masked before it is judged, and the masked-link rule admits no credentials, so its one mask
       // line is pinned here and the rules are checked on the rest.
       const credentialed = maskedValues(result).filter((link) => link.includes(userinfo));
@@ -507,8 +429,7 @@ describe('the live smoke script', () => {
         origin: service.origin,
         secrets: [userId, smokePrompt, 'smoke-user', 'smoke-pass'],
       });
-      expectOnlyCheckFails(rest, 8);
-      expect(stderrLines(result)).toEqual(['smoke-live: check 8 link']);
+      expectChecksFail(rest, { 8: 'link' });
     });
   });
 
@@ -517,7 +438,8 @@ describe('the live smoke script', () => {
       input: string;
       word: string;
       values: (port: number, origin: string) => Partial<SmokeEnv>;
-      withoutAllowance?: true;
+      /** A name the child's env does not hold at all. */
+      unset?: keyof SmokeEnv;
     };
     const rows: Row[] = [
       { input: 'SMOKE_CHECKS all', word: 'bad-checks', values: () => ({ SMOKE_CHECKS: 'all' }) },
@@ -531,7 +453,7 @@ describe('the live smoke script', () => {
         input: 'loopback http without the allowance',
         word: 'origin-not-https',
         values: (_port, origin) => ({ SMOKE_ORIGIN: origin }),
-        withoutAllowance: true,
+        unset: 'SMOKE_ALLOW_LOOPBACK_HTTP',
       },
       {
         input: 'loopback http with the allowance set to true instead of 1',
@@ -551,6 +473,29 @@ describe('the live smoke script', () => {
       { input: 'SMOKE_VERSION 1.0.0', word: 'bad-version', values: () => ({ SMOKE_VERSION: '1.0.0' }) },
       { input: 'SMOKE_PERSIST_FROM v1.0', word: 'bad-persist-from', values: () => ({ SMOKE_PERSIST_FROM: 'v1.0' }) },
       { input: 'SMOKE_RUN_ID 12a', word: 'bad-run-id', values: () => ({ SMOKE_RUN_ID: '12a' }) },
+      { input: 'SMOKE_RUN_ATTEMPT unset', word: 'bad-run-attempt', values: () => ({}), unset: 'SMOKE_RUN_ATTEMPT' },
+      { input: 'SMOKE_RUN_ATTEMPT empty', word: 'bad-run-attempt', values: () => ({ SMOKE_RUN_ATTEMPT: '' }) },
+      { input: 'SMOKE_RUN_ATTEMPT 1a', word: 'bad-run-attempt', values: () => ({ SMOKE_RUN_ATTEMPT: '1a' }) },
+      {
+        input: 'SMOKE_RUN_ATTEMPT of eleven digits',
+        word: 'bad-run-attempt',
+        values: () => ({ SMOKE_RUN_ATTEMPT: '12345678901' }),
+      },
+      {
+        input: 'basic with SMOKE_RUN_ATTEMPT 1a',
+        word: 'bad-run-attempt',
+        values: () => ({ SMOKE_CHECKS: 'basic', SMOKE_RUN_ATTEMPT: '1a' }),
+      },
+      {
+        input: 'a wrong run ID and a wrong attempt',
+        word: 'bad-run-id',
+        values: () => ({ SMOKE_RUN_ID: '12a', SMOKE_RUN_ATTEMPT: '1a' }),
+      },
+      {
+        input: 'a wrong attempt and an empty token',
+        word: 'bad-run-attempt',
+        values: () => ({ SMOKE_RUN_ATTEMPT: '1a', SMOKE_MCP_TOKEN: '' }),
+      },
       { input: 'full with an empty token', word: 'no-smoke-token', values: () => ({ SMOKE_MCP_TOKEN: '' }) },
       {
         input: 'full with a malformed token',
@@ -559,12 +504,12 @@ describe('the live smoke script', () => {
       },
     ];
 
-    it.each(rows)('$input: refused with $word, exit 2, no request', async ({ word, values, withoutAllowance }) => {
+    it.each(rows)('$input: refused with $word, exit 2, no request', async ({ word, values, unset }) => {
       const counting = await countingServer();
       try {
         // C10 a's values, with the counting server as the origin, and then the row's one wrong value.
         const merged = env({ SMOKE_ORIGIN: counting.origin, ...values(counting.port, counting.origin) });
-        if (withoutAllowance) delete merged.SMOKE_ALLOW_LOOPBACK_HTTP;
+        if (unset) delete (merged as Partial<SmokeEnv>)[unset];
         const result = await runSmoke(merged);
         expect(result.stdout).toBe(`smoke: refused: ${word}\n`);
         expect(result.stderr).toBe('');
@@ -634,7 +579,7 @@ describe('the live smoke script', () => {
       for (const api of newerApis) expect(source).not.toContain(api);
     });
 
-    it('reads exactly the seven smoke env names', () => {
+    it('reads exactly the nine smoke env names', () => {
       const names = new Set(text().match(/SMOKE_[A-Z_]+/g) ?? []);
       expect([...names].sort()).toEqual(
         [
@@ -643,7 +588,9 @@ describe('the live smoke script', () => {
           'SMOKE_MCP_TOKEN',
           'SMOKE_ORIGIN',
           'SMOKE_PERSIST_FROM',
+          'SMOKE_RUN_ATTEMPT',
           'SMOKE_RUN_ID',
+          'SMOKE_TEST_CLOCK_SKIP_MS',
           'SMOKE_VERSION',
         ].sort(),
       );
