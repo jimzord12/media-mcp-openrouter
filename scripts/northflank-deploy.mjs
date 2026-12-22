@@ -103,7 +103,7 @@ export const STEPS = Object.freeze([
 ]);
 export const JOURNAL_PATH = 'shared/migrations/meta/_journal.json';
 export const MAX_INPUT_CHARS = 1048576;
-export const SMOKE_CHECK_COUNTS = Object.freeze({ basic: 3, full: 11 });
+export const SMOKE_CHECK_COUNTS = Object.freeze({ basic: 3, full: 17 });
 // Fixed: no env name can point the rollback's registry reads elsewhere.
 export const REGISTRY_URL = 'https://ghcr.io';
 export const MAX_REGISTRY_BYTES = 4194304;
@@ -597,7 +597,7 @@ const SMOKE_EXIT = /^[0-9]{1,3}$/;
 const PREVIOUS_DIGEST_LINE = /^northflank-deploy: previous digest: (sha256:[0-9a-f]{64})$/;
 const NEW_DIGEST_LINE = /^northflank-deploy: new digest: (sha256:[0-9a-f]{64})$/;
 const JOURNAL_TAG = /^[0-9]{4}_[a-z0-9_]{1,60}$/;
-const SMOKE_CHECK_LINE = /^smoke: check ([1-9]|1[01]) ([a-z0-9-]{1,40}): (pass|fail)$/;
+const SMOKE_CHECK_LINE = /^smoke: check ([1-9]|1[0-7]) ([a-z0-9-]{1,40}): (pass|fail)$/;
 const SMOKE_FINAL_LINE = /^smoke: (passed|failed)$/;
 const SMOKE_REFUSED_LINE = /^smoke: refused: [a-z0-9-]{1,40}$/;
 

@@ -29,6 +29,7 @@ import { checkWorkflows } from './support/check-workflows.mjs';
 // TASK-24.8's Task Contract amends C5, C14a, C14e, D1, D2, D3, D8, D9, S2, S7 and S11, removes V5, and, through
 // their constants only, W1, D5, D10, D11, D12 and S1, and adds clauses L1 to L4: a logs job of its own runs the
 // log watch; operate and its placeholder are removed.
+// TASK-67.5's Task Contract amends S4, S5, S6 and R4: the smoke step gets a seventh name, SMOKE_RUN_ATTEMPT.
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const workflowPath = join(repoRoot, '.github', 'workflows', 'release.yml');
@@ -113,7 +114,7 @@ const DEPLOY_STEP = {
   },
   run: `set -euo pipefail\nnode ${DEPLOY_SCRIPT} deploy | tee "\${RUNNER_TEMP}/deploy-output.txt"\n`,
 };
-const SMOKE_ENV_NAMES = ['SMOKE_ORIGIN', 'SMOKE_MCP_TOKEN', 'SMOKE_CHECKS', 'SMOKE_PERSIST_FROM', 'SMOKE_VERSION', 'SMOKE_RUN_ID'];
+const SMOKE_ENV_NAMES = ['SMOKE_ORIGIN', 'SMOKE_MCP_TOKEN', 'SMOKE_CHECKS', 'SMOKE_PERSIST_FROM', 'SMOKE_VERSION', 'SMOKE_RUN_ID', 'SMOKE_RUN_ATTEMPT'];
 const SMOKE_NODE_LINE = `node ${SMOKE_SCRIPT} | tee "\${RUNNER_TEMP}/smoke-output.txt"`;
 const SMOKE_STEP = {
   id: 'smoke',
@@ -124,6 +125,7 @@ const SMOKE_STEP = {
     SMOKE_PERSIST_FROM: E('inputs.persist_from'),
     SMOKE_VERSION: E('github.ref_name'),
     SMOKE_RUN_ID: E('github.run_id'),
+    SMOKE_RUN_ATTEMPT: E('github.run_attempt'),
   },
   run: `set +e\n${SMOKE_NODE_LINE}\nstatus="\${PIPESTATUS[0]}"\necho "exit=\${status}" >> "\${GITHUB_OUTPUT}"\nexit 0\n`,
 };
@@ -183,6 +185,7 @@ const ROLLBACK_SMOKE_STEP = {
     SMOKE_PERSIST_FROM: E('github.ref_name'),
     SMOKE_VERSION: E('github.ref_name'),
     SMOKE_RUN_ID: E('github.run_id'),
+    SMOKE_RUN_ATTEMPT: E('github.run_attempt'),
   },
   run: SMOKE_STEP.run,
 };
@@ -1332,7 +1335,7 @@ test("S5: smoke's started, precheck and smoke steps equal the deploy job's, and 
 
 // S6, as TASK-24.5 amends it: the three per-job tests cover rollback too.
 for (const name of SMOKED_JOBS) {
-  test(`S6: ${name}'s smoke step gives the smoke script exactly the six names, in order`, () => {
+  test(`S6: ${name}'s smoke step gives the smoke script exactly the seven names, in order`, () => {
     assert.deepEqual(Object.keys(stepOf(name, 'smoke').env ?? {}), SMOKE_ENV_NAMES);
   });
 
@@ -1361,10 +1364,10 @@ test("S6: rollback's summary reads rollback-output.txt, the file its rollback st
   assert.deepEqual(teeLines, [`node ${DEPLOY_SCRIPT} rollback | tee "\${RUNNER_TEMP}/rollback-output.txt"`]);
 });
 
-test('S6: release.yml never sets SMOKE_ALLOW_LOOPBACK_HTTP', () => {
+test("S6: release.yml never sets the smoke tests' own names, SMOKE_ALLOW_LOOPBACK_HTTP and SMOKE_TEST_CLOCK_SKIP_MS", () => {
   const { text } = load();
   stepOf('smoke', 'smoke');
-  assert.ok(!text.includes('SMOKE_ALLOW_LOOPBACK_HTTP'));
+  for (const name of ['SMOKE_ALLOW_LOOPBACK_HTTP', 'SMOKE_TEST_CLOCK_SKIP_MS']) assert.ok(!text.includes(name), name);
 });
 
 // S7

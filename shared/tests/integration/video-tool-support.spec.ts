@@ -1,13 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
 import { fakeVideoModels } from '../../src/openrouter/fake.ts';
 import { createUserService } from '../../src/users/service.ts';
-import { rejectionOf, seedVideoJob, videoKeyStore } from '../support/video-jobs.ts';
+import {
+  rejectionOf,
+  seedUpload,
+  seedVideoJob,
+  videoJobRefusals,
+  videoKeyStore,
+  videoUploads,
+} from '../support/video-jobs.ts';
 import {
   countingModelCatalog,
   createToolUser,
   failingModelCatalog,
   generateVideoRefusals,
+  holdInspect,
   videoJobRowCount,
 } from '../support/video-tool.ts';
 import { createTestDatabase } from './helpers.ts';
@@ -51,6 +60,31 @@ describe('generate_video test support', () => {
     expect(await counting.catalog.models()).toEqual(fakeVideoModels);
     await counting.catalog.models();
     expect(counting.reads()).toBe(2);
+  });
+
+  it.each([
+    ['before', 'refused, as the read comes after the claim'],
+    ['after', 'answered, as the read came before the claim'],
+  ] as const)('holdInspect holds %s the read: an upload claimed meanwhile is %s', async (when, _outcome) => {
+    const { userId } = await createToolUser(db());
+    const uploads = videoUploads(db());
+    const upload = await seedUpload(db(), uploads, userId);
+    const held = holdInspect(uploads, when);
+
+    const inspected = Promise.allSettled([held.uploads.inspect(userId, upload.reference)]);
+    try {
+      await held.arrived;
+      await uploads.claim(userId, upload.reference, randomUUID());
+    } finally {
+      held.release();
+    }
+
+    const [result] = await inspected;
+    if (when === 'before') {
+      expect(result).toMatchObject({ status: 'rejected', reason: videoJobRefusals.uploadUnavailable });
+    } else {
+      expect(result).toEqual({ status: 'fulfilled', value: upload });
+    }
   });
 
   it('failingModelCatalog refuses as unavailable, with the text the tool extends', async () => {

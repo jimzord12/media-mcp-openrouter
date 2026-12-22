@@ -4,6 +4,7 @@ import type { Config } from './config.ts';
 import { createReadinessCheck, type DatabaseHandle, expectedMigrationCount } from './db/client.ts';
 import type { Logger } from './logger.ts';
 import { createModelCatalog } from './openrouter/catalog-cache.ts';
+import type { OpenRouterClient } from './openrouter/client.ts';
 import { createKeyStore } from './openrouter/key-store.ts';
 import { selectModelPolicy, selectOpenRouterClient } from './openrouter/provider.ts';
 import { createUploadObjectStore, type UploadObjectStore } from './uploads/objects.ts';
@@ -20,6 +21,8 @@ export interface ServiceResources {
   database: DatabaseHandle;
   /** The fetch the real OpenRouter client calls. The global one unless a test replaces it. */
   fetch?: typeof globalThis.fetch;
+  /** The OpenRouter client every service uses, in place of the one the config selects. Only a test or a walk gives one. */
+  openRouter?: OpenRouterClient;
   /** The store uploads keep their bytes in. Built from the config unless a test injects one. */
   uploadObjects?: UploadObjectStore;
   /** The clock every service reads. The real one unless a test injects one. */
@@ -34,7 +37,14 @@ export interface ServiceResources {
  */
 export async function createService(
   config: Config,
-  { logger, database, fetch = globalThis.fetch, uploadObjects, now = () => new Date() }: ServiceResources,
+  {
+    logger,
+    database,
+    fetch = globalThis.fetch,
+    openRouter: givenOpenRouter,
+    uploadObjects,
+    now = () => new Date(),
+  }: ServiceResources,
 ) {
   const store = uploadObjects ?? createUploadObjectStore(config);
   const uploads = createUploadService(database.db, store, {
@@ -46,8 +56,8 @@ export async function createService(
     encryptionSecret: config.openrouterKeyEncryptionSecret,
     hasActiveJobs: hasActiveVideoJobs(now),
   });
-  const openRouter = selectOpenRouterClient(config.mediaProvider, fetch);
-  const videoJobs = createVideoJobService(database.db, { config, openRouter, keyStore, uploads, now });
+  const openRouter = givenOpenRouter ?? selectOpenRouterClient(config.mediaProvider, fetch);
+  const videoJobs = createVideoJobService(database.db, { config, openRouter, keyStore, uploads, logger, now });
   // One cache per service, so every request shares its copy and its refresh cooldown.
   const modelCatalog = createModelCatalog({
     client: openRouter,

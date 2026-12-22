@@ -1,0 +1,506 @@
+Proof Walk, Milestone 3 of v1-video-submissions (TASK-67, Image requests, the real provider, and the live checks).
+The real service, built by createService, on the disposable PostgreSQL at 127.0.0.1:54330, one database of its own per criterion; the S3
+double; synthetic users, tokens, keys and images; the clock handed to the service, shown as +seconds from its start (V19: the real clock).
+No OpenRouter, Northflank or outside call: the real client gets a fetch of the walk's own. Lines marked `seam:` say where the walk uses a seam.
+
+== V1: text, first and last frames, and references reach the provider with their roles and bytes; refusals reserve nothing
+  seam: the recording fake is handed to createService as `openRouter`; it keeps what the service submits
+  saw:  video_jobs before: no rows
+  call: alice generate_video {"request_id":"v1-text","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v1-text","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":true,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  saw:  the fake received: model fixture/text-video, settings {"duration":5,"resolution":"720p","generateAudio":false,"aspectRatio":"16:9"}, key the user's stored key, no image
+  ok    a text request is accepted on the default text model, and the fake received no image
+  did:  bob uploaded bob's last_frame-5.jpeg through an upload link as last_frame: image/jpeg, 268 bytes, sha256 3896041a4d01
+  did:  bob uploaded bob's first_frame-6.png through an upload link as first_frame: image/png, 95 bytes, sha256 a155bc4dd70a
+  call: bob generate_video {"request_id":"v1-frames","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<bob's last_frame-5.jpeg>","<bob's first_frame-6.png>"]}
+  reply: {"request_id":"v1-frames","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  saw:  the fake received: model fixture/frame-video, settings {"duration":5,"resolution":"720p","generateAudio":false,"aspectRatio":"16:9"}, key the user's stored key, 2 images:
+          last_frame image/jpeg 268 bytes sha256 3896041a4d01 (the bytes of <bob's last_frame-5.jpeg>)
+          first_frame image/png 95 bytes sha256 a155bc4dd70a (the bytes of <bob's first_frame-6.png>)
+  ok    a request with a last and a first frame, given in that order, is accepted on the default image model, and the fake received each image with its role, type and bytes
+  did:  carol uploaded carol's reference-7.webp through an upload link as reference: image/webp, 64 bytes, sha256 c8b4108a66c6
+  did:  carol uploaded carol's reference-8.png through an upload link as reference: image/png, 95 bytes, sha256 dce059966ea6
+  call: carol generate_video {"request_id":"v1-references","prompt":"A red fox crossing a snowy field at dawn","duration":4,"resolution":"720p","aspect_ratio":"16:9","images":["<carol's reference-7.webp>","<carol's reference-8.png>"]}
+  reply: {"request_id":"v1-references","status":"submitted","provider":"fake","model":"fixture/reference-video","default_model":true,"settings":{"mode":"reference","duration":4,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  saw:  the fake received: model fixture/reference-video, settings {"duration":4,"resolution":"720p","generateAudio":false,"aspectRatio":"16:9"}, key the user's stored key, 2 images:
+          reference image/webp 64 bytes sha256 c8b4108a66c6 (the bytes of <carol's reference-7.webp>)
+          reference image/png 95 bytes sha256 dce059966ea6 (the bytes of <carol's reference-8.png>)
+  ok    a request with two references is accepted on the default reference model, and the fake received both as references with their bytes
+  saw:  video_jobs after the three: 3 rows
+          bob v1-frames: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          carol v1-references: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          alice v1-text: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+  did:  now what must be refused, by dave, who has a key and a free slot
+  did:  dave uploaded dave's last_frame-9.png through an upload link as last_frame: image/png, 95 bytes, sha256 c8101b909870
+  did:  dave uploaded dave's reference-10.png through an upload link as reference: image/png, 95 bytes, sha256 eb9d1ee6c2b6
+  call: dave generate_video {"request_id":"v1-bad-frame","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/first-frame-video","images":["<dave's last_frame-9.png>"]}
+  reply (error): fixture/first-frame-video does not accept a last_frame image. It accepts only: first_frame. Models in the catalog that support this request: fixture/frame-video. Nothing was submitted: choose a model and settings, then try again. Nothing was reserved.
+  ok    a last frame on a model that takes a first frame only is refused, naming the model that takes it
+  call: dave generate_video {"request_id":"v1-bad-reference","prompt":"A red fox crossing a snowy field at dawn","duration":4,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/frame-video","images":["<dave's reference-10.png>"]}
+  reply (error): The catalog cannot confirm that fixture/frame-video uses reference images, so they could be silently ignored, and fixture/frame-video is not on the configured list of models verified to accept them. Models in the catalog that support this request: fixture/reference-video. Nothing was submitted: choose a model and settings, then try again. Nothing was reserved.
+  ok    a reference on a model not verified to take one is refused, naming the model that is
+  call: dave generate_video {"request_id":"v1-bad-model","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/no-such-model"}
+  reply (error): fixture/no-such-model is not in OpenRouter's video model catalog. Models in the catalog that support this request: fixture/text-video, fixture/frame-video, fixture/first-frame-video. Nothing was submitted: choose a model and settings, then try again. Nothing was reserved.
+  ok    a model that is not in the catalog is refused, with the models that take the request
+  call: dave generate_video {"request_id":"v1-unknown-upload","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<a well-formed reference of no upload>"]}
+  reply (error): Upload reference is unavailable. Nothing was reserved or submitted.
+  call: bob generate_video {"request_id":"v1-consumed-upload","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<bob's first_frame-6.png>"]}
+  reply (error): Upload reference is unavailable. Nothing was reserved or submitted.
+  did:  alice uploaded alice's first_frame-11.png through an upload link as first_frame: image/png, 95 bytes, sha256 160d79c823e7
+  call: dave generate_video {"request_id":"v1-foreign-upload","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<alice's first_frame-11.png>"]}
+  reply (error): Upload reference is unavailable. Nothing was reserved or submitted.
+  ok    an unavailable upload is refused, with one text for all three: one that does not exist, bob's own that his job used, and alice's free one from dave
+  saw:  video_jobs after the six refusals: 3 rows
+          bob v1-frames: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          carol v1-references: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          alice v1-text: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+  saw:  uploads of the refused requests:
+          <dave's last_frame-9.png>: claim_id -, consumed_at -, cleanup_after +3600s
+          <dave's reference-10.png>: claim_id -, consumed_at -, cleanup_after +3600s
+          <alice's first_frame-11.png>: claim_id -, consumed_at -, cleanup_after +3600s
+  saw:  submissions the fake received in all: 3
+  ok    the refusals left no row, sent nothing, and claimed no upload
+  did:  control: dave's refused last frame, on a model that takes it
+  call: dave generate_video {"request_id":"v1-control","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/frame-video","images":["<dave's last_frame-9.png>"]}
+  reply: {"request_id":"v1-control","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":false,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  ok    the same upload is then accepted: the refusals left it usable
+RESULT V1: PASS
+
+== V4: concurrent identical calls end in one job and one submission; a reused request ID with another input is a conflict
+  saw:  video_jobs before: no rows
+  did:  erin makes 5 identical text calls at once: {"request_id":"v4-text","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  saw:  the 5 replies: 0 errors, 1 distinct job
+  saw:  video_jobs after them: 1 row
+          erin v4-text: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+  saw:  submissions: 1
+  ok    5 concurrent identical text calls: one row, one submission, and each reply is that job
+  did:  finn uploaded finn's first_frame-12.png through an upload link as first_frame: image/png, 95 bytes, sha256 44c527e19fba
+  did:  finn makes 5 identical calls with one image at once: {"request_id":"v4-image","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<finn's first_frame-12.png>"]}
+  saw:  the 5 replies: 0 errors, 1 distinct job
+  saw:  video_jobs after them: 2 rows
+          finn v4-image: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          erin v4-text: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+  saw:  submissions: 2
+  ok    5 concurrent identical image calls: one row, one submission with the image, and each reply is that job, never "upload unavailable"
+  seam: the two orders a race seldom gives, each forced: a second createService on the same database and storage (a replica), whose own
+  seam: connection pool holds its read of `uploads`. Its call has then found no job, and goes on only once the first call has claimed the upload
+  did:  gina uploaded gina's first_frame-13.png through an upload link as first_frame: image/png, 95 bytes, sha256 1a364d34862b
+  did:  gina calls through the replica, held just before its read of the upload; the same call through the first service runs to its end
+  call: gina generate_video {"request_id":"v4-held-before","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<gina's first_frame-13.png>"]}
+  reply: {"request_id":"v4-held-before","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  saw:  uploads when the held call goes on:
+          <gina's first_frame-13.png>: claim_id the ID of job v4-held-before, consumed_at +0s, cleanup_after +0s
+  saw:  the held call read 0 free upload rows, and replied: {"request_id":"v4-held-before","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  ok    the call that finds the upload already taken returns the first call's job instead of a refusal
+  did:  ivan uploaded ivan's first_frame-14.png through an upload link as first_frame: image/png, 95 bytes, sha256 c49a030dae0a
+  did:  ivan calls through the replica, held just after its read of the upload; the same call through the first service runs to its end
+  call: ivan generate_video {"request_id":"v4-held-after","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<ivan's first_frame-14.png>"]}
+  reply: {"request_id":"v4-held-after","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  saw:  uploads when the held call goes on:
+          <ivan's first_frame-14.png>: claim_id the ID of job v4-held-after, consumed_at +0s, cleanup_after +0s
+  saw:  the held call read 1 free upload row, and replied: {"request_id":"v4-held-after","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  ok    the call that saw the upload free, and reserves after the first call did, returns the first call's job too
+  saw:  video_jobs after: 4 rows
+          ivan v4-held-after: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          gina v4-held-before: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          finn v4-image: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+          erin v4-text: fake submitted, created +0s, submitted +0s, finished -, provider job fixture-job-<uuid>
+  saw:  submissions: 4
+  ok    one row and one submission for each pair
+  did:  finn uploaded finn's first_frame-15.png through an upload link as first_frame: image/png, 95 bytes, sha256 a9b75ea02f9e
+  call: erin generate_video {"request_id":"v4-text","prompt":"A lighthouse in fog, from the sea","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Request ID already has different inputs. Nothing was reserved or submitted.
+  call: finn generate_video {"request_id":"v4-image","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<finn's first_frame-15.png>"]}
+  reply (error): Request ID already has different inputs. Nothing was reserved or submitted.
+  call: finn generate_video {"request_id":"v4-image","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Request ID already has different inputs. Nothing was reserved or submitted.
+  saw:  uploads of finn's other image:
+          <finn's first_frame-15.png>: claim_id -, consumed_at -, cleanup_after +3600s
+  saw:  video_jobs rows: 4; submissions: 4
+  ok    another prompt, another image, or no image under a used request ID is refused as a conflict
+  ok    the conflicts changed no row, sent nothing and left the other image free
+RESULT V4: PASS
+
+== V15: uploads are claimed with the reservation, read back from storage, and consumed with the final state
+  seam: the S3 double and the fake are watched: at each storage read and at the submission the walk reads the job's and the uploads' rows
+  did:  hugo uploaded hugo's first_frame-16.png through an upload link as first_frame: image/png, 95 bytes, sha256 9185988c49de
+  did:  hugo uploaded hugo's last_frame-17.webp through an upload link as last_frame: image/webp, 66 bytes, sha256 a6bb3547bd6f
+  saw:  uploads before:
+          <hugo's first_frame-16.png>: claim_id -, consumed_at -, cleanup_after +3600s
+          <hugo's last_frame-17.webp>: claim_id -, consumed_at -, cleanup_after +3600s
+  call: hugo generate_video {"request_id":"v15-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<hugo's first_frame-16.png>","<hugo's last_frame-17.webp>"]}
+  reply: {"request_id":"v15-accepted","status":"submitted","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  saw:  at the first storage read: the job reserved; claimed by its ID: true, true; the job's row and the claims written by one transaction: true
+  saw:  at the submission: the job reserved; the uploads still held, not consumed: true, true; storage reads so far: 2
+  saw:  uploads after:
+          <hugo's first_frame-16.png>: claim_id the ID of job v15-accepted, consumed_at +1s, cleanup_after +1s
+          <hugo's last_frame-17.webp>: claim_id the ID of job v15-accepted, consumed_at +1s, cleanup_after +1s
+  saw:  video_jobs after: 1 row
+          hugo v15-accepted: fake submitted, created +1s, submitted +1s, finished -, provider job fixture-job-<uuid>
+  saw:  the job's final state and the uploads' release written by one transaction: true
+  ok    before the request both uploads are free
+  ok    both are claimed with the job's ID in the transaction that reserved the job
+  ok    both were read back from storage before the one submission, which carried what storage returned
+  ok    after it the job is submitted and both are consumed, due for cleanup at once, in the transaction that settled the job
+  did:  iris uploaded iris's first_frame-18.png through an upload link as first_frame: image/png, 95 bytes, sha256 3e51f0de1b3b
+  did:  iris uploaded iris's last_frame-19.png through an upload link as last_frame: image/png, 95 bytes, sha256 7e15250f1999
+  saw:  uploads before the failing read:
+          <iris's first_frame-18.png>: claim_id -, consumed_at -, cleanup_after +3601s
+          <iris's last_frame-19.png>: claim_id -, consumed_at -, cleanup_after +3601s
+  did:  from here the double fails to read <iris's last_frame-19.png>
+  call: iris generate_video {"request_id":"v15-unreadable","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<iris's first_frame-18.png>","<iris's last_frame-19.png>"]}
+  reply: {"request_id":"v15-unreadable","status":"rejected","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"Nothing was sent to the provider: an image of this job could not be read back from storage. It was not accepted as a job. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"input_unavailable"}
+  saw:  video_jobs after: 2 rows
+          hugo v15-accepted: fake submitted, created +1s, submitted +1s, finished -, provider job fixture-job-<uuid>
+          iris v15-unreadable: fake rejected (input_unavailable), created +1s, submitted -, finished +1s, provider job -
+  saw:  uploads after:
+          <iris's first_frame-18.png>: claim_id the ID of job v15-unreadable, consumed_at +1s, cleanup_after +1s
+          <iris's last_frame-19.png>: claim_id the ID of job v15-unreadable, consumed_at +1s, cleanup_after +1s
+  saw:  submissions: 1
+  ok    a failing read ends the job as rejected (input_unavailable), says nothing was sent, and sends nothing
+  ok    both of its uploads are consumed, the readable one too, in the transaction that rejected it
+  call: iris generate_video {"request_id":"v15-after-unreadable","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v15-after-unreadable","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":true,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  ok    and its slot is free: the next request is accepted
+  seam: a database trigger of the walk makes every release of an upload fail, so the fault falls between the state write and the release
+  did:  jack uploaded jack's first_frame-20.png through an upload link as first_frame: image/png, 95 bytes, sha256 d79f9c750cde
+  did:  kim uploaded kim's first_frame-21.png through an upload link as first_frame: image/png, 96 bytes, sha256 ac32f9ce10c5
+  call: jack generate_video {"request_id":"v15-fault-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<jack's first_frame-20.png>"]}
+  reply (error): Media service unavailable
+  call: kim generate_video {"request_id":"v15-fault-unreadable","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<kim's first_frame-21.png>"]}
+  reply (error): Media service unavailable
+  saw:  video_jobs after jack's accepted submission and kim's failed read, each with the fault: 5 rows
+          hugo v15-accepted: fake submitted, created +1s, submitted +1s, finished -, provider job fixture-job-<uuid>
+          iris v15-after-unreadable: fake submitted, created +1s, submitted +1s, finished -, provider job fixture-job-<uuid>
+          jack v15-fault-accepted: fake reserved, created +1s, submitted -, finished -, provider job -
+          kim v15-fault-unreadable: fake reserved, created +1s, submitted -, finished -, provider job -
+          iris v15-unreadable: fake rejected (input_unavailable), created +1s, submitted -, finished +1s, provider job -
+  saw:  uploads after:
+          <jack's first_frame-20.png>: claim_id the ID of job v15-fault-accepted, consumed_at -, cleanup_after -
+          <kim's first_frame-21.png>: claim_id the ID of job v15-fault-unreadable, consumed_at -, cleanup_after -
+  ok    with the fault both jobs stay reserved with their uploads claimed: no state without its release
+  call: jack generate_video {"request_id":"v15-fault-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<jack's first_frame-20.png>"]}
+  reply: {"request_id":"v15-fault-accepted","status":"reserved","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"The request may or may not have reached the provider. It will not be sent again, and it holds a generation slot. This fixture job ends as rejected (interrupted) 60 seconds after it was reserved.","notes":["Audio was not requested, but a silent result is not guaranteed."]}
+  saw:  submissions since the trigger: 1
+  ok    jack's retry returns the reserved job and is not sent again
+  did:  the clock moved to +62 s, past the 60 s of a fake reserved job, with the fault still there; jack retries
+  call: jack generate_video {"request_id":"v15-fault-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<jack's first_frame-20.png>"]}
+  reply (error): Media service unavailable
+  saw:  v15-fault-accepted reserved, v15-fault-unreadable reserved
+  ok    the completer's `interrupted` rolls back with its release too: both jobs still reserved, both uploads still claimed
+  did:  dropped the trigger; jack retries
+  call: jack generate_video {"request_id":"v15-fault-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","images":["<jack's first_frame-20.png>"]}
+  reply: {"request_id":"v15-fault-accepted","status":"rejected","provider":"fake","model":"fixture/frame-video","default_model":true,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:01.000Z","meaning":"The service stopped before this job was submitted. It was not accepted as a job. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"interrupted"}
+  saw:  video_jobs after: 5 rows
+          hugo v15-accepted: fake completed, created +1s, submitted +1s, finished +62s, provider job fixture-job-<uuid>
+          iris v15-after-unreadable: fake completed, created +1s, submitted +1s, finished +62s, provider job fixture-job-<uuid>
+          jack v15-fault-accepted: fake rejected (interrupted), created +1s, submitted -, finished +62s, provider job -
+          kim v15-fault-unreadable: fake rejected (interrupted), created +1s, submitted -, finished +62s, provider job -
+          iris v15-unreadable: fake rejected (input_unavailable), created +1s, submitted -, finished +1s, provider job -
+  saw:  uploads after:
+          <jack's first_frame-20.png>: claim_id the ID of job v15-fault-accepted, consumed_at +62s, cleanup_after +62s
+          <kim's first_frame-21.png>: claim_id the ID of job v15-fault-unreadable, consumed_at +62s, cleanup_after +62s
+  ok    both jobs end as rejected (interrupted) with their uploads consumed in the same transaction, and nothing was sent again
+RESULT V15: PASS
+
+== V17: the real client's one POST /videos and what it makes of each answer; the whole service on it
+   Every address below is the first argument of the walk's own fetch. Nothing is sent to it.
+  did:  createOpenRouterClient with the walk's fetch; submitVideo with a reference, a last frame and a first frame
+  saw:  the walk's fetch received: POST https://openrouter.ai/api/v1/videos
+          accept: application/json
+          authorization: Bearer <the user's key>
+          content-length: 1064
+          content-type: application/json
+          (redirect manual, credentials omit, body a stream sent once: true)
+          {"model":"fixture/live-path-video","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","generate_audio":false,"frame_images":[{"type":"image_url","image_url":{"url":"data:image/jpeg;base64,<368 characters: the base64 of last_frame.jpeg>"},"frame_type":"last_frame"},{"type":"image_url","image_url":{"url":"data:image/png;base64,<140 characters: the base64 of first_frame.png>"},"frame_type":"first_frame"}],"input_references":[{"type":"image_url","image_url":{"url":"data:image/webp;base64,<100 characters: the base64 of reference.webp>"}}]}
+  saw:  the time limit asked for: 60000 ms; the outcome: {"outcome":"accepted","providerJobId":"gen-vid-1700000000-SyntheticJob00000001"}
+  ok    one POST to https://openrouter.ai/api/v1/videos with the key, exactly four headers, no redirect followed, no credentials, a body that cannot be sent twice, and 60 seconds
+  ok    the body is exactly the documented one: model, prompt, duration, resolution, aspect_ratio, generate_audio, frame_images with their frame_type, input_references
+  did:  the same without images and without an aspect ratio
+          {"model":"fixture/live-path-video","prompt":"A red fox crossing a snowy field at dawn","duration":3,"resolution":"480p","generate_audio":false}
+  ok    a text submission leaves out aspect_ratio, frame_images and input_references
+  did:  one submission for each answer below; each answer that has a body echoes the key and the prompt in it
+          202 with a valid id and status: {"outcome":"accepted","providerJobId":"gen-vid-1700000000-SyntheticJob00000001"}, 1 request
+          200 with a valid id and status: {"outcome":"accepted","providerJobId":"gen-vid-1700000000-SyntheticJob00000001"}, 1 request
+          400: {"outcome":"refused","status":400}, 1 request
+          401: {"outcome":"refused","status":401}, 1 request
+          402: {"outcome":"refused","status":402}, 1 request
+          403: {"outcome":"refused","status":403}, 1 request
+          404: {"outcome":"refused","status":404}, 1 request
+          413: {"outcome":"refused","status":413}, 1 request
+          429: {"outcome":"refused","status":429}, 1 request
+          409, with a valid id and status in it: {"outcome":"unknown","cause":"status"}, 1 request
+          499, with a valid id and status in it: {"outcome":"unknown","cause":"status"}, 1 request
+          500, with a valid id and status in it: {"outcome":"unknown","cause":"status"}, 1 request
+          503, with a valid id and status in it: {"outcome":"unknown","cause":"status"}, 1 request
+          307 to another address: {"outcome":"unknown","cause":"redirect"}, 1 request
+          202 that is not JSON: {"outcome":"unknown","cause":"unreadable"}, 1 request
+          202 without an id: {"outcome":"unknown","cause":"unreadable"}, 1 request
+          202 with a 257-character id: {"outcome":"unknown","cause":"unreadable"}, 1 request
+          202 with an unknown status: {"outcome":"unknown","cause":"unreadable"}, 1 request
+          no answer within the time limit (set to 50 ms for this row): {"outcome":"unknown","cause":"timeout"}, 1 request
+          a lost connection: {"outcome":"unknown","cause":"connection"}, 1 request
+  ok    a 202 and a 200 are accepted; the seven refusal statuses are refused; 409, 499, 500, 503, a redirect, an answer that names no job, a timeout and a lost connection are unknown; each was sent once
+  saw:  of every status from 400 to 599, refused: 400, 401, 402, 403, 404, 413, 429; unknown: the other 193
+  ok    of all of 400 to 599 only 400, 401, 402, 403, 404, 413 and 429 are refusals; the other 193 are unknown
+  ok    no outcome holds the key or the prompt the answers echoed
+  did:  the whole service: createService with MEDIA_PROVIDER=openrouter, its real client on the walk's fetch, and the S3 double
+  did:  liam uploaded liam's first_frame-22.png through an upload link as first_frame: image/png, 96 bytes, sha256 545d0ebd6d87
+  saw:  video_jobs before: no rows
+  call: liam generate_video {"request_id":"v17-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video","images":["<liam's first_frame-22.png>"]}
+  reply: {"request_id":"v17-accepted","status":"submitted","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted by the provider. The video cannot be retrieved yet.","notes":[]}
+  saw:  the walk's fetch received: POST https://openrouter.ai/api/v1/videos
+          accept: application/json
+          authorization: Bearer <the user's key>
+          content-length: 403
+          content-type: application/json
+          (redirect manual, credentials omit, body a stream sent once: true)
+          {"model":"fixture/live-path-video","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","generate_audio":false,"frame_images":[{"type":"image_url","image_url":{"url":"data:image/png;base64,<128 characters: the base64 of liam's first_frame-22.png>"},"frame_type":"first_frame"}]}
+  saw:  video_jobs after: 1 row
+          liam v17-accepted: openrouter submitted, created +0s, submitted +0s, finished -, provider job gen-vid-1700000000-SyntheticJob00000001
+  saw:  uploads after:
+          <liam's first_frame-22.png>: claim_id the ID of job v17-accepted, consumed_at +0s, cleanup_after +0s
+  ok    the service reserved the job and sent one POST, with the user's stored key and the uploaded image as first_frame
+  ok    the job is submitted under openrouter with the provider's job ID, its upload consumed; the reply says the video cannot be retrieved yet
+  did:  the clock moved to +1 hour; the same call again, then a new request
+  call: liam generate_video {"request_id":"v17-accepted","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video","images":["<liam's first_frame-22.png>"]}
+  reply: {"request_id":"v17-accepted","status":"submitted","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"image","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:00:00.000Z","meaning":"Accepted by the provider. The video cannot be retrieved yet.","notes":[]}
+  call: liam generate_video {"request_id":"v17-another","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  POSTs in all: 1
+  ok    an hour later the retry returns the same job, still submitted, and a new request is at capacity: no second POST
+  did:  a 409 for mona, a 500 for nora, and a 402 for owen; each then retries, and sends a new request that would be accepted
+  call: mona generate_video {"request_id":"v17-409","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-409","status":"submit_unknown","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: mona generate_video {"request_id":"v17-409","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-409","status":"submit_unknown","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: mona generate_video {"request_id":"v17-409-next","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  POSTs for mona: 1 after the retry, 1 after the new request
+  call: nora generate_video {"request_id":"v17-500","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-500","status":"submit_unknown","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: nora generate_video {"request_id":"v17-500","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-500","status":"submit_unknown","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"The provider may have accepted the request. It will not be sent again, and it holds a generation slot.","notes":[]}
+  call: nora generate_video {"request_id":"v17-500-next","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
+  saw:  POSTs for nora: 1 after the retry, 1 after the new request
+  call: owen generate_video {"request_id":"v17-402","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-402","status":"rejected","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"The provider did not accept this request as a job (HTTP 402). There are not enough credits, or OpenRouter's in-flight budget is used up. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"402"}
+  call: owen generate_video {"request_id":"v17-402","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-402","status":"rejected","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"The provider did not accept this request as a job (HTTP 402). There are not enough credits, or OpenRouter's in-flight budget is used up. Its slot is free. To try again, use a new request ID.","notes":[],"rejection":"402"}
+  call: owen generate_video {"request_id":"v17-402-next","prompt":"A red fox crossing a snowy field at dawn","duration":5,"resolution":"720p","aspect_ratio":"16:9","model":"fixture/live-path-video"}
+  reply: {"request_id":"v17-402-next","status":"submitted","provider":"openrouter","model":"fixture/live-path-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T13:00:00.000Z","meaning":"Accepted by the provider. The video cannot be retrieved yet.","notes":[]}
+  saw:  POSTs for owen: 1 after the retry, 2 after the new request
+  saw:  video_jobs after: 5 rows
+          liam v17-accepted: openrouter submitted, created +0s, submitted +0s, finished -, provider job gen-vid-1700000000-SyntheticJob00000001
+          owen v17-402: openrouter rejected (402), created +3600s, submitted -, finished +3600s, provider job -
+          owen v17-402-next: openrouter submitted, created +3600s, submitted +3600s, finished -, provider job gen-vid-1700000000-SyntheticJob00000001
+          mona v17-409: openrouter submit_unknown, created +3600s, submitted -, finished -, provider job -
+          nora v17-500: openrouter submit_unknown, created +3600s, submitted -, finished -, provider job -
+  ok    a 409 may hide a paid job: submit_unknown, never sent again, and it holds the slot
+  ok    a 500 the same
+  ok    a 402 is a refusal: rejected (402), not sent again, and its slot is free for the new request
+  saw:  the addresses the service gave the walk's fetch: GET https://openrouter.ai/api/v1/key, GET https://openrouter.ai/api/v1/videos/models, POST https://openrouter.ai/api/v1/videos
+  ok    the service gave the fetch no other address than the catalog, the key check and the submission
+RESULT V17: PASS
+
+== V18: list_video_models lists the offered models with their options and defaults, and refuses an unknown one
+  did:  createService in fake mode; the tool needs no key, so pia has none
+  call: pia list_video_models {}
+  reply, its 4 models one to a line:
+          {"id":"fixture/text-video","name":"Fixture: Text Video","frame_roles":[],"durations":[3,5],"resolutions":["480p","720p"],"aspect_ratios":["16:9","9:16"],"audio":false,"reference_images":null,"default_for":["text"],"notes":[]}
+          {"id":"fixture/frame-video","name":"Fixture: Frame Video","frame_roles":["first_frame","last_frame"],"durations":[3,4,5,6,7,8],"resolutions":["480p","720p","1080p"],"aspect_ratios":["16:9","9:16","1:1"],"audio":true,"reference_images":null,"default_for":["image"],"notes":[]}
+          {"id":"fixture/first-frame-video","name":"Fixture: First Frame Video","frame_roles":["first_frame"],"durations":[5,10],"resolutions":["720p"],"aspect_ratios":["16:9"],"audio":null,"reference_images":null,"default_for":[],"notes":[]}
+          {"id":"fixture/reference-video","name":"Fixture: Reference Video","frame_roles":["first_frame"],"durations":[4,6,8],"resolutions":["720p","1080p"],"aspect_ratios":["16:9","9:16"],"audio":true,"reference_images":{"max_images":3,"with_frame_images":true},"default_for":["reference"],"notes":[]}
+  ok    the four fixture models that make video from a prompt, each with its frame roles, durations, resolutions, aspect ratios, audio flag, references and the inputs it is the default for
+  ok    the fifth, fixture/avatar, which declares no durations, is not offered
+  call: pia list_video_models {"model":"fixture/frame-video"}
+  reply: {"models":[{"id":"fixture/frame-video","name":"Fixture: Frame Video","frame_roles":["first_frame","last_frame"],"durations":[3,4,5,6,7,8],"resolutions":["480p","720p","1080p"],"aspect_ratios":["16:9","9:16","1:1"],"audio":true,"reference_images":null,"default_for":["image"],"notes":[]}]}
+  ok    asked for one model it lists that one only
+  call: pia list_video_models {"model":"fixture/no-such-model"}
+  reply (error): fixture/no-such-model is not in OpenRouter's video model catalog. Models in the catalog that support this request: fixture/text-video, fixture/frame-video, fixture/first-frame-video, fixture/reference-video. Nothing was submitted: choose a model and settings, then try again.
+  call: pia list_video_models {"model":"fixture/avatar"}
+  reply (error): fixture/avatar cannot be used: the catalog does not show that this model generates video from a prompt. Models in the catalog that support this request: fixture/text-video, fixture/frame-video, fixture/first-frame-video, fixture/reference-video. Nothing was submitted: choose a model and settings, then try again.
+  ok    an unknown model is refused with the offered ones, and so is fixture/avatar
+  did:  the recorded OpenRouter catalog (shared/tests/fixtures/openrouter-video-models.json), read by the real client through the walk's fetch
+  saw:  the recording has 30 models; 24 take a text prompt and declare durations; the tool lists 24, in the catalog's order: true
+          the first: {"id":"bytedance/seedance-2.5-flash","name":"ByteDance: Seedance 2.5 Flash","frame_roles":["first_frame","last_frame"],"durations":[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],"resolutions":["480p","720p"],"aspect_ratios":["16:9","4:3","1:1","3:4","9:16","21:9"],"audio":true,"reference_images":null,"default_for":[],"notes":[]}
+  ok    on the recorded catalog it lists exactly those, each with the durations, resolutions, aspect ratios and audio flag the catalog declares
+  ok    with no default configured under openrouter none is claimed, and no price is shown
+RESULT V18: PASS
+
+== V19: both tools are listed; the live smoke script passes checks 1 to 17 against the service on 127.0.0.1
+  did:  createService in fake mode with its own fake, the S3 double and the real clock, served on http://127.0.0.1:<port>
+  saw:  tools/list: 11 names: get_service_info, get_account, mobile_fixture, get_openrouter_key_status, set_openrouter_key, replace_openrouter_key, clear_openrouter_key, create_upload_link, inspect_upload, generate_video, list_video_models
+  ok    the tool list has 11 names, generate_video and list_video_models among them, list_video_models marked read-only
+  saw:  keys stored before: 0
+  did:  ran `node shared/scripts/smoke-live.mjs` from the repository root, its env only SMOKE_CHECKS=full, SMOKE_ORIGIN, the smoke user's token, SMOKE_VERSION=v1.0.0, SMOKE_PERSIST_FROM=, SMOKE_RUN_ID=6701, SMOKE_RUN_ATTEMPT=1 and SMOKE_ALLOW_LOOPBACK_HTTP=1
+  saw:  exit 0; stderr ""; stdout, each masked link cut to its path:
+          smoke: check 1 health-and-readiness: pass
+          smoke: check 2 mcp-refuses-bad-key: pass
+          smoke: check 3 admin-refuses-no-token: pass
+          smoke: check 4 admin-refuses-user-token: pass
+          smoke: check 5 mcp-tool-list: pass
+          smoke: check 6 service-info: pass
+          smoke: check 7 account: pass
+          ::add-mask::<a link to /settings/open>
+          smoke: check 8 openrouter-key-status: pass
+          ::add-mask::<a link to /uploads/open>
+          smoke: check 9 upload: pass
+          ::add-mask::<a link to /playback/fixture/smoke-persist-v1_0_0>
+          smoke: check 10 persistence: pass
+          ::add-mask::<a link to /playback/fixture/smoke-run-6701>
+          smoke: check 11 fixture-playback-range: pass
+          smoke: check 12 provider-is-fake: pass
+          ::add-mask::<a link to /settings/open>
+          ::add-mask::<a link to /settings/open>
+          ::add-mask::<a link to /settings/open>
+          smoke: check 13 fake-key: pass
+          smoke: check 14 generate-needs-price: pass
+          ::add-mask::<a link to /uploads/open>
+          smoke: check 15 generate-with-frame: pass
+          smoke: check 16 generate-retry-and-capacity: pass
+          smoke: check 17 generate-after-completion: pass
+          smoke: passed
+  saw:  keys stored after: 1; video_jobs: smoke-video-6701-1-frame: fake completed; smoke-video-6701-1-after: fake submitted
+  saw:  check 17's request came 6 seconds or more after check 15's: true
+  ok    checks 1 to 17 pass, exit 0
+  ok    its output holds only what its header allows: the check lines and masked links to this service, nothing on stderr, no token, key, session or upload reference
+  ok    check 13 stored a fake key for the smoke user, who had none; checks 15 and 17 left one job each, and checks 14 and 16 none
+  ok    check 17 waited its real 6 seconds
+  did:  a re-run 5 seconds later: the same SMOKE_RUN_ID, SMOKE_RUN_ATTEMPT=2
+  saw:  exit 0; stderr ""; stdout, each masked link cut to its path:
+          smoke: check 1 health-and-readiness: pass
+          smoke: check 2 mcp-refuses-bad-key: pass
+          smoke: check 3 admin-refuses-no-token: pass
+          smoke: check 4 admin-refuses-user-token: pass
+          smoke: check 5 mcp-tool-list: pass
+          smoke: check 6 service-info: pass
+          smoke: check 7 account: pass
+          ::add-mask::<a link to /settings/open>
+          smoke: check 8 openrouter-key-status: pass
+          ::add-mask::<a link to /uploads/open>
+          smoke: check 9 upload: pass
+          ::add-mask::<a link to /playback/fixture/smoke-persist-v1_0_0>
+          smoke: check 10 persistence: pass
+          ::add-mask::<a link to /playback/fixture/smoke-run-6701>
+          smoke: check 11 fixture-playback-range: pass
+          smoke: check 12 provider-is-fake: pass
+          ::add-mask::<a link to /settings/open>
+          smoke: check 13 fake-key: pass
+          smoke: check 14 generate-needs-price: pass
+          ::add-mask::<a link to /uploads/open>
+          smoke: check 15 generate-with-frame: pass
+          smoke: check 16 generate-retry-and-capacity: pass
+          smoke: check 17 generate-after-completion: pass
+          smoke: passed
+  saw:  video_jobs: smoke-video-6701-1-frame, smoke-video-6701-1-after, smoke-video-6701-2-frame, smoke-video-6701-2-after
+  ok    the re-run passes too, under request IDs of its own, with the same output rules
+  did:  the same without SMOKE_RUN_ATTEMPT
+  saw:  exit 2; stderr ""; stdout, each masked link cut to its path:
+          smoke: refused: bad-run-attempt
+  saw:  requests that reached the service: 0
+  ok    without SMOKE_RUN_ATTEMPT the script refuses to start: exit 2, no request sent
+RESULT V19: PASS
+
+== V21: a full deploy run's summary lists checks 1 to 17, and a failing one shows as failed
+  did:  ran `node scripts/northflank-deploy.mjs summary` from the repository root, as the workflow's Summary step does, on two synthetic digest lines and the stdout V19's first run just printed; the summary goes to a temporary file (this mode calls no network)
+  saw:  exit 0; its last line: northflank-deploy: summary passed; the summary file:
+          ## Release run summary
+          
+          - Mode: deploy
+          - Version: `v1.0.0`
+          - Started: `2026-03-01T12:00:00Z`
+          - Previous digest: `sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
+          - New digest: `sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`
+          - Schema state: `0006_video_jobs`
+          - Smoke checks: full
+          - Smoke result: passed
+          
+          | # | Check | Result |
+          |---|---|---|
+          | 1 | health-and-readiness | pass |
+          | 2 | mcp-refuses-bad-key | pass |
+          | 3 | admin-refuses-no-token | pass |
+          | 4 | admin-refuses-user-token | pass |
+          | 5 | mcp-tool-list | pass |
+          | 6 | service-info | pass |
+          | 7 | account | pass |
+          | 8 | openrouter-key-status | pass |
+          | 9 | upload | pass |
+          | 10 | persistence | pass |
+          | 11 | fixture-playback-range | pass |
+          | 12 | provider-is-fake | pass |
+          | 13 | fake-key | pass |
+          | 14 | generate-needs-price | pass |
+          | 15 | generate-with-frame | pass |
+          | 16 | generate-retry-and-capacity | pass |
+          | 17 | generate-after-completion | pass |
+  ok    the summary has 17 rows, checks 1 to 17 by name, each pass, and the script passes
+  did:  the same lines with check 15 failing, the end line `smoke: failed` and exit 1
+  saw:  exit 1; its last line: northflank-deploy: failed: summary (smoke); the summary file:
+          ## Release run summary
+          
+          - Mode: deploy
+          - Version: `v1.0.0`
+          - Started: `2026-03-01T12:00:00Z`
+          - Previous digest: `sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
+          - New digest: `sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`
+          - Schema state: `0006_video_jobs`
+          - Smoke checks: full
+          - Smoke result: failed
+          
+          | # | Check | Result |
+          |---|---|---|
+          | 1 | health-and-readiness | pass |
+          | 2 | mcp-refuses-bad-key | pass |
+          | 3 | admin-refuses-no-token | pass |
+          | 4 | admin-refuses-user-token | pass |
+          | 5 | mcp-tool-list | pass |
+          | 6 | service-info | pass |
+          | 7 | account | pass |
+          | 8 | openrouter-key-status | pass |
+          | 9 | upload | pass |
+          | 10 | persistence | pass |
+          | 11 | fixture-playback-range | pass |
+          | 12 | provider-is-fake | pass |
+          | 13 | fake-key | pass |
+          | 14 | generate-needs-price | pass |
+          | 15 | generate-with-frame | fail |
+          | 16 | generate-retry-and-capacity | pass |
+          | 17 | generate-after-completion | pass |
+  ok    still 17 rows: row 15 is fail, the others pass, and the script fails on the smoke checks
+  did:  checks: basic, on the first three lines
+  saw:  exit 0; its last line: northflank-deploy: summary passed; rows: 3
+  ok    a basic run still counts 3 checks
+RESULT V21: PASS
+
+== runbook: the text V20's live check follows, in docs/DEPLOY.md (V20 itself is proven in Release)
+  saw:  the runbook's sentence on the smoke user's key: The smoke user needs no real OpenRouter key: smoke check 13 stores a fake-format one.
+  saw:  the spec's: The smoke user needs no real OpenRouter key: smoke check 13 stores a fake-format one.
+  ok    the runbook holds the spec's sentence, once, and the replaced one nowhere
+  saw:  the phone check's steps, in order:
+          - the account answers;
+          - the key page opens from its link;
+          - an image goes up through an upload link and `inspect_upload` sees it;
+          - store a fake-format key (`sk-or-v1-` and 16 letters or digits, never a real key) on the owner's own user through the settings link;
+          - ask Claude to call `generate_video` with a short prompt, a duration and a resolution from `list_video_models`, and see it accepted;
+          - ask Claude to call it again with the same `request_id` and nothing else changed, and see the same job returned (the same `created_at`);
+          - the fixture video link plays.
+  ok    right after the upload: store a fake-format key through the settings link, never a real one
+  ok    then generate_video with a duration and a resolution from list_video_models, accepted
+  ok    then the same request_id again, and the same job returned
+RESULT runbook: PASS
+
+== Summary
+  V1: PASS
+  V4: PASS
+  V15: PASS
+  V17: PASS
+  V18: PASS
+  V19: PASS
+  V21: PASS
+  runbook: PASS
+  databases left behind: 0; calls of the global fetch to a host other than 127.0.0.1: none
+  a key, token, grant, session, reference or password in this output or the service logs, or a local path in this output: none
+  All proofs PASS.

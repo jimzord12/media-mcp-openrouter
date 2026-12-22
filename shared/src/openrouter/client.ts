@@ -6,6 +6,7 @@ import { parseVideoModels, type VideoModel } from './catalog.ts';
 // Every request goes to this fixed HTTPS base. Callers name a path, never a URL, so the key cannot be sent elsewhere.
 const apiBase = 'https://openrouter.ai/api/v1';
 const defaultTimeoutMs = 18_000;
+const defaultSubmitTimeoutMs = 60_000;
 // Printable ASCII without spaces. Anything else cannot travel in a header, and OpenRouter keys never contain it.
 const sendableKey = /^[\x21-\x7e]{1,512}$/;
 
@@ -38,6 +39,16 @@ const keyInfoSchema = z.object({
   }),
 });
 
+// The statuses OpenRouter documents as sent before a job exists, so no job was made and nothing is charged. Any other
+// 4xx, and every 5xx, may hide a job that runs and is charged.
+const refusedStatuses: ReadonlySet<number> = new Set([400, 401, 402, 403, 404, 413, 429]);
+
+// What makes a 2xx answer name a job. The length is `string.length`; Zod's own `max` counts code points.
+const submittedSchema = z.object({
+  id: z.string().refine((id) => id.length >= 1 && id.length <= 256),
+  status: z.enum(['pending', 'in_progress', 'completed', 'failed', 'cancelled', 'expired']),
+});
+
 /** What OpenRouter reports about a key, in USD. Null means the provider did not report the value. */
 export interface KeyAllowance {
   limit: number | null;
@@ -58,7 +69,7 @@ export type KeyVerification =
   | { status: 'management_key' }
   | { status: 'unavailable' };
 
-/** One image of a submission, from a claimed upload. The video job service passes [] until Milestone 3. */
+/** One image of a submission, from a claimed upload. */
 export interface VideoSubmissionImage {
   /** The upload's recorded role. */
   role: 'first_frame' | 'last_frame' | 'reference';
@@ -95,7 +106,7 @@ export type VideoSubmissionUnknownCause = 'timeout' | 'connection' | 'redirect' 
 export type VideoSubmissionOutcome =
   /** `providerJobId` is non-empty and at most 256 characters. */
   | { outcome: 'accepted'; providerJobId: string }
-  /** An HTTP status, 400 to 499. */
+  /** One of the seven HTTP statuses that mean no job was made: 400, 401, 402, 403, 404, 413 or 429. */
   | { outcome: 'refused'; status: number }
   | { outcome: 'unknown'; cause: VideoSubmissionUnknownCause };
 
@@ -111,7 +122,7 @@ export interface OpenRouterClient {
 
 export interface OpenRouterClientOptions {
   fetch: typeof fetch;
-  /** Abort a provider call after this long. Tests shorten it. */
+  /** Abort a provider call after this long: by default 60 seconds for a submission, 18 for a read. Tests shorten it. */
   timeoutMs?: number;
 }
 
@@ -134,8 +145,37 @@ export function classifyKey(info: KeyInfo, now: Date): KeyVerification {
   return { status: 'connected', allowance };
 }
 
+/** The JSON body of `POST /videos`. An optional field without a value is left out, never sent empty. */
+function submissionBody({ model, prompt, settings, images }: VideoSubmission): string {
+  const frameImages: object[] = [];
+  const inputReferences: object[] = [];
+  for (const { role, contentType, bytes } of images) {
+    const base64 = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+    const image = { type: 'image_url', image_url: { url: `data:${contentType};base64,${base64}` } };
+    if (role === 'reference') inputReferences.push(image);
+    else frameImages.push({ ...image, frame_type: role });
+  }
+  return JSON.stringify({
+    model,
+    prompt,
+    duration: settings.duration,
+    resolution: settings.resolution,
+    ...(settings.aspectRatio !== undefined && { aspect_ratio: settings.aspectRatio }),
+    // Always sent: without it some providers make audio.
+    generate_audio: settings.generateAudio,
+    ...(frameImages.length > 0 && { frame_images: frameImages }),
+    ...(inputReferences.length > 0 && { input_references: inputReferences }),
+  });
+}
+
 export function createOpenRouterClient(options: OpenRouterClientOptions): RealOpenRouterClient {
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
+  const submitTimeoutMs = options.timeoutMs ?? defaultSubmitTimeoutMs;
+
+  // Every call leaves through here: to the fixed base, never following a redirect, and always with a time limit.
+  async function send(path: `/${string}`, signal: AbortSignal, init: RequestInit): Promise<Response> {
+    return options.fetch(apiBase + path, { ...init, redirect: 'manual', credentials: 'omit', signal });
+  }
 
   // `apiKey` is null only for a public endpoint: a request that needs no key does not carry one.
   async function request(path: `/${string}`, apiKey: string | null): Promise<Response> {
@@ -143,13 +183,7 @@ export function createOpenRouterClient(options: OpenRouterClientOptions): RealOp
     if (apiKey !== null) headers.authorization = `Bearer ${apiKey}`;
     let response: Response;
     try {
-      response = await options.fetch(apiBase + path, {
-        method: 'GET',
-        headers,
-        redirect: 'manual',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      response = await send(path, AbortSignal.timeout(timeoutMs), { method: 'GET', headers });
     } catch {
       // The original error is dropped: it may quote the request.
       throw new OpenRouterError();
@@ -184,8 +218,63 @@ export function createOpenRouterClient(options: OpenRouterClientOptions): RealOp
     };
   }
 
+  // One POST, never repeated: a second one could be a second charge. Whatever fails, only the kind of failure is
+  // kept, because an error or a body can quote the key or the prompt.
+  async function submitVideo(submission: VideoSubmission): Promise<VideoSubmissionOutcome> {
+    const { apiKey } = submission;
+    // `fetch` would refuse such a header with an error that quotes it.
+    if (!sendableKey.test(apiKey)) {
+      throw new AppError('internal', 'The stored OpenRouter key cannot be sent in a header; nothing was sent');
+    }
+    // Built outside the `try`, so a fault here is thrown and never reported as a lost connection.
+    const body = new TextEncoder().encode(submissionBody(submission));
+    const signal = AbortSignal.timeout(submitTimeoutMs);
+    const init: RequestInit = {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        'content-type': 'application/json',
+        accept: 'application/json',
+        // Without it a stream is sent chunked.
+        'content-length': String(body.byteLength),
+      },
+      // A stream, because Node's `fetch` sends a string or bytes a second time, by itself, after a 421. A stream
+      // cannot be replayed.
+      body: ReadableStream.from([body]),
+      duplex: 'half',
+    };
+
+    let text: string;
+    try {
+      const response = await send('/videos', signal, init);
+      const { status } = response;
+      if (!response.ok) {
+        // The status alone decides. The cancel is not awaited: it may never settle.
+        response.body?.cancel().catch(() => undefined);
+        if (refusedStatuses.has(status)) return { outcome: 'refused', status };
+        // An opaque redirect has status 0.
+        const redirected = status === 0 || (status >= 300 && status <= 399);
+        return { outcome: 'unknown', cause: redirected ? 'redirect' : 'status' };
+      }
+      text = await response.text();
+    } catch {
+      return { outcome: 'unknown', cause: signal.aborted ? 'timeout' : 'connection' };
+    }
+
+    let answer: unknown;
+    try {
+      answer = JSON.parse(text);
+    } catch {
+      return { outcome: 'unknown', cause: 'unreadable' };
+    }
+    const parsed = submittedSchema.safeParse(answer);
+    if (!parsed.success) return { outcome: 'unknown', cause: 'unreadable' };
+    return { outcome: 'accepted', providerJobId: parsed.data.id };
+  }
+
   return {
     keyInfo,
+    submitVideo,
     async listVideoModels() {
       const models = parseVideoModels(await json('/videos/models', null));
       if (!models) throw new OpenRouterError();
@@ -201,11 +290,6 @@ export function createOpenRouterClient(options: OpenRouterClientOptions): RealOp
         return { status: status === 401 || status === 403 ? 'invalid' : 'unavailable' };
       }
       return classifyKey(info, now);
-    },
-    // Milestone 3 replaces it with the real POST /videos. Unreachable until then: the video job service refuses
-    // every request while the provider is openrouter, and a throw leaves a job reserved, its safe state.
-    async submitVideo() {
-      throw new AppError('internal', 'submitVideo is not implemented yet; nothing was sent');
     },
   };
 }

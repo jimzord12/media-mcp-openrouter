@@ -89,7 +89,10 @@ const meanings: [string, VideoJob, string][] = [
   [
     'a job rejected with 403',
     jobIn('rejected', { rejection: '403' }),
-    providerRefused(403, 'The OpenRouter key was refused: check your key in the settings.'),
+    providerRefused(
+      403,
+      'The OpenRouter key was refused, a spending limit is reached, or the prompt was flagged: check your key and its limits, or change the prompt.',
+    ),
   ],
   [
     'a job rejected with 402',
@@ -99,7 +102,10 @@ const meanings: [string, VideoJob, string][] = [
   [
     'a job rejected with 413',
     jobIn('rejected', { rejection: '413' }),
-    providerRefused(413, 'The images are too large.'),
+    providerRefused(
+      413,
+      'The request is too large, its prompt or its images: shorten the prompt, or use fewer or smaller images.',
+    ),
   ],
   [
     'a job rejected with 429',

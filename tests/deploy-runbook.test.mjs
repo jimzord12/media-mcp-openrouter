@@ -1,18 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { verifyAttestation } from '../scripts/northflank-deploy.mjs';
+import { read, section, sectionText } from './support/docs.mjs';
 
 // Tests for TASK-25.8: docs/DEPLOY.md, the setup runbook (spec 4.2). It copies names that release.yml and the
 // deploy script own, so each check below reads them from there, never from a list of its own. Each check is a
 // function of the runbook's text that returns its problems; the clean runbook has none, and each check is also
 // shown failing on a broken copy of the runbook's text.
-
-const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-const read = (...parts) => readFileSync(join(repoRoot, ...parts), 'utf8');
 
 const RUNBOOK = read('docs', 'DEPLOY.md');
 const WORKFLOW_TEXT = read('.github', 'workflows', 'release.yml');
@@ -37,21 +32,6 @@ const PRE_LAUNCH_COMMIT = '<Release Candidate commit>';
 const DOC_HOSTS = [];
 // Bare host names the runbook may hold: the registry, named only with a placeholder path.
 const BARE_HOSTS = ['ghcr.io'];
-
-// The lines of the section under the heading that equals `heading`, up to the next heading of the same or a
-// higher level.
-function section(text, heading) {
-  const lines = text.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.trim() === heading);
-  if (start < 0) return [];
-  const level = heading.match(/^#+/)[0].length;
-  const end = lines.findIndex((line, index) => {
-    if (index <= start) return false;
-    const match = /^(#+)\s/.exec(line);
-    return match !== null && match[1].length <= level;
-  });
-  return lines.slice(start + 1, end < 0 ? lines.length : end);
-}
 
 // The body rows of the first Markdown table in `lines`, each as its trimmed cells.
 function tableRows(lines) {
@@ -324,9 +304,6 @@ const VERIFY_SENTENCES = [
   'Once `main` has the fix, merging `main` is enough',
 ];
 
-// A section's lines joined with one space, every run of whitespace collapsed to one space.
-const sectionText = (text, heading) => section(text, heading).join(' ').replace(/\s+/g, ' ');
-
 function checkRetention(text) {
   const problems = [];
   const image = sectionText(text, IMAGE_HEADING);
@@ -397,6 +374,66 @@ function checkMigrationAdmin(text) {
   );
 }
 
+// --- The smoke user's key, the phone check's video steps, and a link on another origin ---
+
+const USERS_HEADING = '### The users, the smoke token, the phone check and the spend';
+const SMOKE_KEY_SENTENCE = 'The smoke user needs no real OpenRouter key: smoke check 13 stores a fake-format one.';
+const OLD_SMOKE_KEY_SENTENCE = 'The smoke user needs no OpenRouter key';
+// In the order the owner does them. The upload is the step before the three video steps.
+const PHONE_CHECK_PHRASES = [
+  '`inspect_upload` sees it',
+  'store a fake-format key (`sk-or-v1-` and 16 letters or digits, never a real key)',
+  "on the owner's own user through the settings link",
+  'call `generate_video` with a short prompt, a duration and a resolution from `list_video_models`, and see it accepted',
+  'call it again with the same `request_id`',
+  'see the same job returned',
+  'The owner tells the Manager which of these passed.',
+];
+const OTHER_ORIGIN_PHRASES = [
+  'fails smoke checks 8, 9, 11 and 15',
+  'checks 16 and 17, which depend on 15',
+  'check 13 when the smoke user has no stored key',
+];
+
+function checkSmokeUserKey(text) {
+  const problems = [];
+  const users = sectionText(text, USERS_HEADING);
+  if (!users.includes(SMOKE_KEY_SENTENCE)) problems.push(`missing: ${SMOKE_KEY_SENTENCE}`);
+  if (text.includes(OLD_SMOKE_KEY_SENTENCE)) problems.push(`still there: ${OLD_SMOKE_KEY_SENTENCE}`);
+  return problems;
+}
+
+// The phone check alone: from its own numbered item to the next one.
+function phoneCheck(text) {
+  const lines = section(text, USERS_HEADING);
+  const start = lines.findIndex((line) => /^\d+\. \*\*The phone check \(L7\),\*\*/.test(line));
+  if (start < 0) return '';
+  const end = lines.findIndex((line, index) => index > start && /^\d+\. /.test(line));
+  return lines.slice(start, end < 0 ? lines.length : end).join(' ').replace(/\s+/g, ' ');
+}
+
+function checkPhoneCheck(text) {
+  const problems = [];
+  const steps = phoneCheck(text);
+  let from = 0;
+  for (const phrase of PHONE_CHECK_PHRASES) {
+    const at = steps.indexOf(phrase, from);
+    if (at >= 0) from = at + phrase.length;
+    else problems.push(`${steps.includes(phrase) ? 'out of order' : 'missing'} in the phone check: ${phrase}`);
+  }
+  return problems;
+}
+
+function checkOtherOrigin(text) {
+  const row = tableRowNamed(text, 'PUBLIC_ORIGIN');
+  return OTHER_ORIGIN_PHRASES.filter((phrase) => !row.includes(phrase)).map(
+    (phrase) => `missing from the PUBLIC_ORIGIN row: ${phrase}`,
+  );
+}
+
+// The runbook's table row whose first cell is `name` as code.
+const tableRowNamed = (text, name) => text.split(/\r?\n/).find((line) => line.startsWith(`| \`${name}\` |`)) ?? '';
+
 // --- The runbook as it is ---
 
 test('C2: every secret and variable release.yml reads is in the runbook, and every one the runbook gives is in release.yml', () => {
@@ -447,6 +484,18 @@ test("Edge case (TASK-65, R4): the open-branch check's mark is the script header
 
 test('M7 (TASK-65.3): the owner links the admin string to the job alone, in a group of its own', () => {
   assert.deepEqual(checkMigrationAdmin(RUNBOOK), []);
+});
+
+test("the smoke user's step says it needs no real OpenRouter key, because smoke check 13 stores a fake-format one", () => {
+  assert.deepEqual(checkSmokeUserKey(RUNBOOK), []);
+});
+
+test('the phone check stores a fake-format key after the upload, has a video accepted, then has the same job returned', () => {
+  assert.deepEqual(checkPhoneCheck(RUNBOOK), []);
+});
+
+test('the PUBLIC_ORIGIN row names every smoke check a link on another origin fails', () => {
+  assert.deepEqual(checkOtherOrigin(RUNBOOK), []);
 });
 
 // --- Each check fails on a broken copy ---
@@ -617,6 +666,16 @@ test('a broken copy (Edge case, R4): the mark without its age, the rule stated w
   const oldHeader = PRUNE_SCRIPT.replace(RULE_PHRASE, 'beyond the newest five');
   assert.notEqual(oldHeader, PRUNE_SCRIPT);
   assert.ok(checkRuleMark(RUNBOOK, oldHeader).some((p) => p.includes("not in the script's header")), 'an old header');
+});
+
+test('a broken copy: the old smoke-user sentence, a real key on the phone, the video before the key, the old origin row', () => {
+  assert.equal(checkSmokeUserKey(broken(SMOKE_KEY_SENTENCE, `${OLD_SMOKE_KEY_SENTENCE}.`)).length, 2, 'the old sentence');
+  assert.ok(checkPhoneCheck(broken(', never a real key)', ')')).some((p) => p.startsWith('missing')), 'no "never a real key"');
+  const lines = RUNBOOK.split('\n');
+  const key = lines.findIndex((line) => line.includes('store a fake-format key'));
+  const swapped = [...lines.slice(0, key), lines[key + 1], lines[key], ...lines.slice(key + 2)].join('\n');
+  assert.ok(checkPhoneCheck(swapped).some((p) => p.startsWith('out of order')), 'the video before the key');
+  assert.ok(checkOtherOrigin(broken('8, 9, 11 and 15', '8, 9 and 11')).length > 0, 'the old checks');
 });
 
 test('a broken copy: a real host, a digest, a commit, tokens, a UUID, an address, a certificate', () => {

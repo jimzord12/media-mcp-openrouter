@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-/** What the user gave, before any default is resolved. Milestone 3 adds `images?: readonly string[]`. */
+/** What the user gave, before any default is resolved. */
 export interface VideoRequestInput {
   prompt: string;
   model?: string;
@@ -8,18 +8,21 @@ export interface VideoRequestInput {
   resolution?: string;
   aspectRatio?: string;
   audio?: boolean;
+  /** The upload references, in the order given. Absent and [] are the same: no images. */
+  images?: readonly string[];
 }
 
 /**
  * SHA-256, 64 lowercase hex, of the canonical JSON of `input`. Pure; never throws for a valid input.
- * The keys are the `generate_video` field names in sorted order. An absent field is left out and every given
- * value is kept exactly as given, so a retry matches only when the user sent the same inputs.
+ * The keys are the `generate_video` field names in sorted order. An absent field and an empty image list are left
+ * out and every given value is kept exactly as given, so a retry matches only when the user sent the same inputs.
  */
 export function videoRequestFingerprint(input: VideoRequestInput): string {
   const fields: [string, unknown][] = [
     ['aspect_ratio', input.aspectRatio],
     ['audio', input.audio],
     ['duration', input.duration],
+    ['images', input.images?.length ? input.images : undefined],
     ['model', input.model],
     ['prompt', input.prompt],
     ['resolution', input.resolution],

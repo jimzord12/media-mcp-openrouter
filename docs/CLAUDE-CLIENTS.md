@@ -22,7 +22,7 @@ iOS: not tested. No iOS device was available (2026-12-06).
 
 ## Images: native attachments do not reach the service (2026-12-06)
 
-No tool of the shared service takes an image argument, and Claude does not pass attachment bytes to a connector on its own.
+No tool of the shared service takes image bytes (`generate_video` takes upload references), and Claude does not pass attachment bytes to a connector on its own.
 
 - **One image.** A red PNG attached in the Android app, with a request to call `mobile_fixture` describing it: the stored job had `representation: none` and no image hash; the prompt was Claude's text description ("A solid red rectangle…"). Claude said plainly that it could not pass the file to any tool.
 - **Three images with roles.** A PNG, a JPEG and a WebP attached together, with first frame, last frame and reference named by colour: again no bytes arrived. Claude's prompt listed each file by its file name and colour with the right role, so Claude sees names and contents, but only text reaches the connector.

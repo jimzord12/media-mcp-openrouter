@@ -37,7 +37,7 @@ export interface UploadService {
   isGrantEligible(grant: string | undefined): Promise<boolean>;
   saveUpload(grant: string, role: UploadRole, image: ValidatedUploadImage): Promise<UploadMetadata>;
   inspect(userId: string, reference: string): Promise<UploadMetadata>;
-  /** TASK-9 can claim inside the same transaction that persists the job. */
+  /** With `tx`, on the caller's transaction: a video job claims its uploads in the transaction that inserts it. */
   claim(userId: string, reference: string, claimId: string, tx?: UploadTransaction): Promise<UploadMetadata>;
   readClaimed(userId: string, reference: string, claimId: string): Promise<UploadMetadata & { bytes: Buffer }>;
   /** Only call after the durable job no longer needs the upload. Safe to repeat after cleanup. */

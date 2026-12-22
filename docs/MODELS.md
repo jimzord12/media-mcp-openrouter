@@ -2,7 +2,7 @@
 
 How the shared service reads OpenRouter's video model catalog, what it checks before a paid request may be built, and what the catalog cannot say. Written for TASK-7 on 2 December 2026. The code is in [`shared/src/openrouter/catalog.ts`](../shared/src/openrouter/catalog.ts), [`catalog-cache.ts`](../shared/src/openrouter/catalog-cache.ts), [`provider.ts`](../shared/src/openrouter/provider.ts) and [`shared/src/videos/capabilities.ts`](../shared/src/videos/capabilities.ts).
 
-The `generate_video` tool ([`shared/src/videos/generate-tool.ts`](../shared/src/videos/generate-tool.ts)) reads the catalog through the service's one cache and checks each request with `resolveVideoRequest`. The model list tool, `list_video_models`, is still to come.
+The `generate_video` tool ([`shared/src/videos/generate-tool.ts`](../shared/src/videos/generate-tool.ts)) reads the catalog through the service's one cache and checks each request with `resolveVideoRequest`. The `list_video_models` tool ([`shared/src/videos/models-tool.ts`](../shared/src/videos/models-tool.ts)) reads the same cache and lists the models that `resolveVideoRequest` accepts for a prompt alone, with their options and no prices.
 
 ## The verified live contract
 

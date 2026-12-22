@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { AppError } from '../errors.ts';
 import type { VideoModel } from './catalog.ts';
 import {
   classifyKey,
@@ -117,9 +118,17 @@ export function createFakeOpenRouterClient(options: FakeOpenRouterOptions = {}):
   const submissions: VideoSubmission[] = [];
   return {
     submissions,
-    // It does not inspect `images` yet: Milestone 3 adds the byte check.
     async submitVideo(submission): Promise<VideoSubmissionOutcome> {
       if (record) submissions.push(submission);
+      // Whatever the answer: a wrong length is a fault of the service, not a provider's answer, so it is thrown.
+      for (const [index, image] of submission.images.entries()) {
+        if (image.bytes.length !== image.byteLength) {
+          throw new AppError(
+            'internal',
+            `Fixture submission image ${index + 1} does not have the length its upload recorded`,
+          );
+        }
+      }
       switch (submitAnswer.answer) {
         case 'accept':
           return { outcome: 'accepted', providerJobId: `fixture-job-${randomUUID()}` };

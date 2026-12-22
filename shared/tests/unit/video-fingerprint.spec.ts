@@ -75,6 +75,43 @@ describe('videoRequestFingerprint', () => {
     expect(videoRequestFingerprint({ prompt: unicode })).toBe(sha256(JSON.stringify({ prompt: unicode })));
   });
 
+  describe('with upload references', () => {
+    const a = 'mmup_11111111-1111-4111-8111-111111111111';
+    const b = 'mmup_22222222-2222-4222-8222-222222222222';
+
+    it.each<[string, VideoRequestInput, string]>([
+      [
+        'a prompt and two images',
+        { prompt, images: [a, b] },
+        'c9f733288e102d2022e2db677a4c22af15a5e25077c08b92b879d57f7f34f0fe',
+      ],
+      [
+        'the same images in the other order',
+        { prompt, images: [b, a] },
+        '5dce4164e85e7c5b95636156bd57f0c385fc05addce66f34ff423e029a732f87',
+      ],
+      [
+        'every field',
+        { ...full, model: 'fixture/frame-video', images: [a] },
+        'fe0363e88719ef3f49a0284e9d817f1e0f56de1949644ba015eddf141485245a',
+      ],
+    ])('hashes %s to its pinned value', (_name, input, fingerprint) => {
+      expect(videoRequestFingerprint(input)).toBe(fingerprint);
+    });
+
+    it('keeps a reference given twice', () => {
+      expect(videoRequestFingerprint({ prompt, images: [a, a] })).toBe(
+        sha256(`{"images":["${a}","${a}"],"prompt":"A red fox at dawn"}`),
+      );
+    });
+
+    it('leaves out an empty list and only an empty list', () => {
+      const promptAlone = '99f535a0b7ee931e3deeec14b7a62a84864e324343e1289a2b85f26321be5d21';
+      expect(videoRequestFingerprint({ prompt, images: [] })).toBe(promptAlone);
+      expect(videoRequestFingerprint({ prompt, images: [a] })).not.toBe(promptAlone);
+    });
+  });
+
   it.each<[string, VideoRequestInput]>([
     ['a prompt alone', { prompt }],
     ['every field', full],

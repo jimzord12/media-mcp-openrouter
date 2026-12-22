@@ -1,0 +1,64 @@
+Proof Walk, Milestone 3 of v1-video-submissions: each proof shown able to fail.
+
+Each row is one break made in a scratch copy of the repository (never in the project's own files), with the walk
+run from that copy against the same disposable PostgreSQL. "Walk FAIL" lists the criteria the walk's Summary marked FAIL;
+the row holds when the criterion broken is among them. Made by the Edge-case Tester in Harden, 2026-12-22, on
+task-67-images-real-provider at b8a3a58 with this walk added; each break was one exact text edit in the copy, and the
+file was restored before the next. The walk run from the unbroken copy passed before and after the breaks; the copy's
+shared/src, shared/scripts, scripts and docs/DEPLOY.md were compared with the project's afterwards (identical), and
+the copy was removed. In every run the walk's guard counted no call of the global fetch to a host other than 127.0.0.1.
+
+| Criterion | Break | Walk exit | Walk FAIL | Its line went FAIL |
+|---|---|---|---|---|
+| V1 | each image is handed to the provider as a reference, whatever its role | 1 | V1, V4, V15, V17 | yes |
+| V1 | each image is handed over with zero bytes of the right length | 1 | V1, V4, V15, V17 | yes |
+| V1 | the resolver's check of the model's frame roles removed (a last frame accepted on a model that takes a first frame only) | 1 | V1 | yes |
+| V1 | an upload is looked up without its owner (another user's upload is taken) | 1 | V1 | yes |
+| V1 | `inspect` answers a claimed or consumed upload: the claim still refuses it, but only behind the counts, so the caller is told "at capacity" | 1 | V1, V4 | yes |
+| V4 | the tool's second look-up, after an unavailable upload, removed (the held call is refused) | 1 | V4 | yes |
+| V4 | the reservation's look-up under its locks ignored | 1 | V4 | yes |
+| V4 | the tool's first look-up ignored: its second look-up and the reservation's still answer the retry (expected to stay green) | 0 | none | no, as expected |
+| V4 | the fingerprint leaves the images out | 1 | V4 | yes |
+| V4 | the fingerprint leaves the prompt out | 1 | V4 | yes |
+| V15, money | `settle` releases the uploads in a transaction of its own, before the state write commits | 1 | V15 | yes |
+| V15, money | `settle` releases the uploads in a transaction of its own, after the state write committed | 1 | V15 | yes |
+| V15 | `settle` does not release the uploads | 1 | V15, V17 | yes |
+| V15 | a failing storage read is passed over: the job is sent with the images read so far | 1 | V15 | yes |
+| V15 | the claims are made outside the reservation's transaction | 1 | V15 | yes |
+| V15 | the completer's `interrupted` does not release the uploads | 1 | V15 | yes |
+| V17, money | the real client reads a 409 as refused | 1 | V17 | yes |
+| V17 | the real client sends a second POST after a 5xx | 1 | V17 | yes |
+| V17 | a timeout or a lost connection is read as refused (400) | 1 | V17 | yes |
+| V17 | the body carries one field more (`user`) | 1 | V17 | yes |
+| V17 | a frame is sent without its `frame_type` | 1 | V17 | yes |
+| V17 | redirects are followed (`redirect: 'follow'`) | 1 | V17 | yes |
+| V17 | the body is bytes instead of a stream (Node sends bytes again by itself after a 421) | 1 | V17 | yes |
+| V18 | every catalog model is listed, offered or not | 1 | V18 | yes |
+| V18 | the defaults are left out (`default_for` always empty) | 1 | V18 | yes |
+| V18 | a model asked for is not checked (an unknown one gives an empty list) | 1 | V18 | yes |
+| V19 | `list_video_models` is not registered | 1 | V18, V19, V21 | yes |
+| V19 | the smoke request IDs leave the run attempt out (the re-run fails check 15) | 1 | V19 | yes |
+| V19 | the smoke script starts without SMOKE_RUN_ATTEMPT | 1 | V19 | yes |
+| V19 | check 17 waits 1 second instead of 6 | 1 | V19, V21 | yes |
+| V19 | the smoke script prints an upload reference | 1 | V19 | yes |
+| V21 | the deploy script counts 11 checks in a full run | 1 | V21 | yes |
+| V21 | its line pattern takes checks 1 to 11 only | 1 | V21 | yes |
+| V21 | a summary row shows pass whatever its line said | 1 | V21 | yes |
+| runbook | docs/DEPLOY.md keeps the sentence the spec replaces ("The smoke user needs no OpenRouter key.") | 1 | runbook | yes |
+| runbook | the phone check's repeated call removed from docs/DEPLOY.md | 1 | runbook | yes |
+
+The row marked "expected to stay green": "a retry returns the same job and sends nothing" is held by three look-ups of the
+request ID, the tool's first, the tool's second after an unavailable upload, and the reservation's under its locks. With
+the first gone, a retry with an image finds its upload consumed and meets the second, and a retry without one meets the
+third. Each of the other two goes FAIL when it is broken alone (the two rows before it).
+
+The two breaks of `settle` differ in what shows them. When the release commits first, only the transaction that wrote
+each row (PostgreSQL's `xmin`, which the walk compares) tells it from the real code, since the walk's fault still rolls
+the state write back. When the release comes after the commit, the walk's fault also leaves jobs in a final state with
+their uploads still claimed.
+
+V21's proof reads the lines V19's smoke run printed, so a break that fails a smoke check of the first run turns V21 FAIL
+too.
+
+Every criterion V1, V4, V15, V17, V18, V19, V21 and the runbook text went FAIL on at least one break: yes. V20 is open (live
+Release evidence).

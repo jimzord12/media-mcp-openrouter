@@ -29,6 +29,7 @@ import {
   fixtureSubmittedMeaning,
   generateVideoRefusals,
   newRequestId,
+  openrouterSubmittedMeaning,
   supportingModels,
   videoJobRowCount,
   videoToolApp,
@@ -49,6 +50,7 @@ const toolNames = [
   'create_upload_link',
   'inspect_upload',
   'generate_video',
+  'list_video_models',
 ];
 
 // The meaning of a fake job still reserved.
@@ -67,7 +69,7 @@ describe('generate_video tool', () => {
   afterAll(() => database?.drop());
 
   describe('listing', () => {
-    it('is listed tenth, with a strict seven-field input schema, its title, annotations and description', async () => {
+    it('is listed tenth, with a strict eight-field input schema, its title, annotations and description', async () => {
       const { app } = videoToolApp(db());
       const { token } = await createToolUser(db());
       const { client } = await connectClient(app, token, 'auto');
@@ -79,8 +81,13 @@ describe('generate_video tool', () => {
       expect(tool?.name).toBe('generate_video');
       const schema = tool?.inputSchema as Record<string, unknown>;
       expect(Object.keys(schema.properties as object).sort()).toEqual(
-        ['aspect_ratio', 'audio', 'duration', 'model', 'prompt', 'request_id', 'resolution'].sort(),
+        ['aspect_ratio', 'audio', 'duration', 'images', 'model', 'prompt', 'request_id', 'resolution'].sort(),
       );
+      expect((schema.properties as Record<string, unknown>).images).toEqual({
+        type: 'array',
+        maxItems: 18,
+        items: { type: 'string', maxLength: 512 },
+      });
       expect(schema.required).toEqual(['request_id', 'prompt']);
       expect(schema.additionalProperties).toBe(false);
       expect(JSON.stringify(schema)).not.toContain('anyOf');
@@ -91,7 +98,22 @@ describe('generate_video tool', () => {
         idempotentHint: true,
         openWorldHint: true,
       });
-      for (const part of ['request ID', 'new request ID', '5 seconds', 'no video', 'no credits', 'reserved nothing']) {
+      for (const part of [
+        'request ID',
+        'new request ID',
+        '5 seconds',
+        'no video',
+        'no credits',
+        "spends the user's credits",
+        'cannot be retrieved yet',
+        'reserved nothing',
+        'up to 18 images',
+        'upload references',
+        'create_upload_link',
+        'first frame, last frame or reference',
+        'same order',
+        'one job only',
+      ]) {
         expect(tool?.description).toContain(part);
       }
     });
@@ -301,6 +323,50 @@ describe('generate_video tool', () => {
     });
   });
 
+  describe('in openrouter mode', () => {
+    it('accepts a complete text request as an openrouter job, stored once and submitted once', async () => {
+      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter' });
+      const { userId, token } = await createToolUser(db());
+      const requestId = newRequestId();
+
+      const reply = expectToolReply(await callGenerateVideo(app, token, completeTextArgs(requestId)));
+
+      expect(reply).toMatchObject({
+        request_id: requestId,
+        status: 'submitted',
+        provider: 'openrouter',
+        meaning: openrouterSubmittedMeaning,
+      });
+      expect(await videoJobRowCount(db(), userId)).toBe(1);
+      expect(fake.submissions).toHaveLength(1);
+    });
+
+    it('returns the job that has the same request ID and inputs, and submits nothing', async () => {
+      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter' });
+      const { userId, token } = await createToolUser(db());
+      const requestId = newRequestId();
+      const seeded = await seedVideoJob(db(), {
+        userId,
+        requestId,
+        provider: 'openrouter',
+        status: 'submitted',
+        fingerprint: videoRequestFingerprint({
+          prompt: textVideoPrompt,
+          model: textVideoModel,
+          duration: 5,
+          resolution: '720p',
+          aspectRatio: '16:9',
+        }),
+      });
+
+      const reply = expectToolReply(await callGenerateVideo(app, token, completeTextArgs(requestId)));
+
+      expect(reply).toEqual({ ...videoJobReply(seeded, { usedDefaultModel: false, audioWarning: false }) });
+      expect(await videoJobRows(db(), userId)).toEqual([seeded]);
+      expect(fake.submissions).toHaveLength(0);
+    });
+  });
+
   describe('through createService', () => {
     it('accepts a complete text request with the fake catalog and policy wired in', async () => {
       // A total limit above the jobs the other cases of this file leave active.
@@ -339,7 +405,6 @@ describe('generate_video tool', () => {
 
   describe('refusals', () => {
     it.each([
-      ['an images field', { images: ['x'] }],
       ['an unknown key', { seed: 7 }],
       ['a duration of the wrong type', { duration: '5' }],
       ['a duration that is not whole', { duration: 2.5 }],
@@ -389,43 +454,6 @@ describe('generate_video tool', () => {
       expectToolRefusal(result, generateVideoRefusals.blankPrompt);
       expect(counting.reads()).toBe(0);
       expect(await videoJobRowCount(db(), userId)).toBe(0);
-      expect(fake.submissions).toHaveLength(0);
-    });
-
-    it('refuses in openrouter mode at the provider gate, before reading the catalog', async () => {
-      const counting = countingModelCatalog();
-      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter', modelCatalog: counting.catalog });
-      const { userId, token } = await createToolUser(db());
-
-      const result = await callGenerateVideo(app, token, completeTextArgs(newRequestId()));
-
-      expectToolRefusal(result, generateVideoRefusals.providerGate);
-      expect(counting.reads()).toBe(0);
-      expect(await videoJobRowCount(db(), userId)).toBe(0);
-      expect(fake.submissions).toHaveLength(0);
-    });
-
-    it('refuses in openrouter mode even when a job with the same request ID and inputs exists', async () => {
-      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter' });
-      const { userId, token } = await createToolUser(db());
-      const requestId = newRequestId();
-      await seedVideoJob(db(), {
-        userId,
-        requestId,
-        status: 'submitted',
-        fingerprint: videoRequestFingerprint({
-          prompt: textVideoPrompt,
-          model: textVideoModel,
-          duration: 5,
-          resolution: '720p',
-          aspectRatio: '16:9',
-        }),
-      });
-
-      const result = await callGenerateVideo(app, token, completeTextArgs(requestId));
-
-      expectToolRefusal(result, generateVideoRefusals.providerGate);
-      expect(await videoJobRowCount(db(), userId)).toBe(1);
       expect(fake.submissions).toHaveLength(0);
     });
 

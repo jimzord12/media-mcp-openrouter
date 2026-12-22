@@ -11,26 +11,37 @@
 //   from shared/src with Node's own type stripping, as `node src/main.ts` runs them, so no build is needed; it loads
 //   `pg` from shared/, and the MCP client from shared/tests/support/mcp.ts, as the integration tests do;
 // - TEST_DATABASE_URL: a disposable PostgreSQL 18 whose user may create roles and databases. The walk creates its
-//   own databases (one for each criterion, two for V13) and, for V22, two roles, all named `pw66_<...>`, and drops
-//   them before it ends.
+//   own databases (one for each criterion) and, for V22, two roles, all named `pw66_<...>`, and drops them before it
+//   ends.
 //
-// What is real: the service as `createService` builds it (or, where the fake must answer otherwise, the same wiring
-// with the fake handed in: see `composedApp`), the real migrations, the real Hono app, its admin route that creates
-// the users, its settings pages through which each user sets, replaces and clears an OpenRouter key, and its MCP
-// endpoint, reached by a real MCP client signed in with the user's token, which calls `generate_video`. V3 starts the
-// real entry, `node src/main.ts`, on 127.0.0.1; V22 runs the real migration entry, `node src/db/migrate.ts`.
+// What is real: the service as `createService` builds it (where the fake must be counted or answer otherwise, with a
+// fake of the walk's own handed in: see `serviceWithFake`), the real migrations, the real Hono app, its admin route
+// that creates the users, its settings pages through which each user sets, replaces and clears an OpenRouter key, and
+// its MCP endpoint, reached by a real MCP client signed in with the user's token, which calls `generate_video`. V3
+// starts the real entry, `node src/main.ts`, on 127.0.0.1; V22 runs the real migration entry, `node src/db/migrate.ts`.
 // What is synthetic: the users, their tokens, their OpenRouter keys (`sk-or-v1-` and letters and digits, which only
 // the fake accepts), the secrets, and the clock: each service is given a clock the walk moves (createService's `now`),
 // so "5 seconds later" takes no time; only V3's entry runs on the real clock, so its times differ from run to run. The
-// provider is always the fake (shared/src/openrouter/fake.ts). Where a
+// provider is the fake (shared/src/openrouter/fake.ts), but for one job of V13, which the real client submits to a
+// `fetch` of the walk's own that answers from memory. Where a
 // criterion needs what a user cannot do from outside, the walk uses the service's own seams and says which. It never
 // calls OpenRouter, Northflank or any outside service, sends nothing beyond 127.0.0.1, and prints no key, token,
 // password or local path (connection strings are never printed).
 //
+// Two proofs still build services of their own, because they hold a transaction at a test-only hook, and
+// createService takes no hook: V2's concurrent reservations (the job service's `afterCount`) and V11's forced orders
+// (`afterUserLock` of the job service and of the key store). Each builds the key store, the uploads and the job
+// service as shared/src/service.ts does, and no app.
+//
+// Changed in Milestone 3 (TASK-67): the walk used to repeat service.ts's wiring to hand in its fake, and now gives it
+// to createService (`openRouter`); and V13's two `openrouter` jobs are made through the service, whose provider gate
+// that Milestone opened, instead of being seeded.
+//
 // Each proof was shown able to fail: able-to-fail.txt beside this file lists each break made in a scratch copy of
-// the repository, and the criteria this walk marked FAIL there.
+// the repository, and the criteria this walk marked FAIL there. It is the record of Milestone 2, made before that
+// change.
 import { spawn } from 'node:child_process';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { createServer as createTcpServer } from 'node:net';
 import { join } from 'node:path';
@@ -48,22 +59,14 @@ if (!ADMIN_URL) {
 const load = (file) => import(pathToFileURL(join(SHARED, file)).href);
 
 const { loadConfig } = await load('src/config.ts');
-const { connectDatabase, runMigrations, createReadinessCheck, expectedMigrationCount } = await load('src/db/client.ts');
+const { connectDatabase, runMigrations } = await load('src/db/client.ts');
 const { createService } = await load('src/service.ts');
-const { createApp } = await load('src/app.ts');
 const { createLogger } = await load('src/logger.ts');
 const { createFakeOpenRouterClient, fakeVideoModels } = await load('src/openrouter/fake.ts');
 const { createKeyStore } = await load('src/openrouter/key-store.ts');
-const { createModelCatalog } = await load('src/openrouter/catalog-cache.ts');
-const { selectModelPolicy } = await load('src/openrouter/provider.ts');
 const { createUploadObjectStore } = await load('src/uploads/objects.ts');
 const { createUploadService } = await load('src/uploads/service.ts');
-const { createUserService } = await load('src/users/service.ts');
-const { createSettingsAccess } = await load('src/auth/settings-access.ts');
 const { hasActiveVideoJobs } = await load('src/videos/active-jobs.ts');
-const { createFixtureJobService } = await load('src/videos/fixture-jobs.ts');
-const { loadFixtureVideo } = await load('src/videos/fixture-video.ts');
-const { createPlaybackSigner } = await load('src/videos/playback-links.ts');
 const { createVideoJobService } = await load('src/videos/video-jobs.ts');
 const { connectClient } = await load('tests/support/mcp.ts');
 
@@ -195,69 +198,29 @@ async function dropAll() {
 const openApps = [];
 const openHandles = [];
 
-/** The service as production builds it: `createService`, with the walk's clock and a memory logger. */
-async function serviceApp(db, { config = configFor(db.url), now, handle = db.handle } = {}) {
-  const built = await createService(config, { logger: memoryLogger(), database: handle, now });
+/** The service's `fetch`, unless a section gives its own: no service of the walk may reach a network. */
+const noNetwork = async () => {
+  throw new Error('pw66: no network in the walk');
+};
+
+/**
+ * The service as production builds it: `createService`, with the walk's clock and a memory logger. `resources` are
+ * createService's own test-only options (`openRouter`, `fetch`).
+ */
+async function serviceApp(db, { config = configFor(db.url), now, handle = db.handle, ...resources } = {}) {
+  const built = await createService(config, { logger: memoryLogger(), database: handle, now, fetch: noNetwork, ...resources });
   openApps.push(built.app);
-  return { app: built.app, fake: null };
+  return { app: built.app };
 }
 
 /**
- * createService's wiring, line for line (shared/src/service.ts), with the one thing it cannot be given: the fake
- * OpenRouter client, so the walk can count what the fake received and set its test-only answer
- * (`createFakeOpenRouterClient({ submitVideo })`). `models` replaces the model catalog; `jobHooks` are the job
- * service's test-only hooks. Production passes neither.
+ * The same with a fake OpenRouter client of the walk's own, so the walk can count what the fake received and set its
+ * test-only answer (`createFakeOpenRouterClient({ submitVideo })`). `models` replaces the catalog the fake serves.
  */
-async function composedApp(db, { config = configFor(db.url), now, submitVideo, models, jobHooks } = {}) {
-  const logger = memoryLogger();
+async function serviceWithFake(db, { submitVideo, models, ...options } = {}) {
   const fake = createFakeOpenRouterClient(submitVideo === undefined ? {} : { submitVideo });
-  const store = createUploadObjectStore(config);
-  const uploads = createUploadService(db.handle.db, store, {
-    now,
-    unclaimedTtlMs: config.uploadUnclaimedTtlMs,
-    tempByteLimit: config.uploadTempByteLimit,
-  });
-  const keyStore = createKeyStore(db.handle.db, {
-    encryptionSecret: config.openrouterKeyEncryptionSecret,
-    hasActiveJobs: hasActiveVideoJobs(now),
-  });
-  const videoJobs = createVideoJobService(db.handle.db, {
-    config,
-    openRouter: fake,
-    keyStore,
-    uploads,
-    now,
-    ...(jobHooks === undefined ? {} : { hooks: jobHooks }),
-  });
-  const modelCatalog =
-    models === undefined
-      ? createModelCatalog({
-          client: fake,
-          ttlMs: config.modelCatalogTtlSeconds * 1000,
-          maxStaleMs: config.modelCatalogMaxStaleSeconds * 1000,
-          logger,
-          now: () => now().getTime(),
-        })
-      : { models: async () => models };
-  const app = createApp({
-    config,
-    logger,
-    checkReadiness: createReadinessCheck(db.handle.db, await expectedMigrationCount()),
-    users: createUserService(db.handle.db),
-    fixtureJobs: createFixtureJobService(db.handle.db),
-    keyStore,
-    settingsAccess: createSettingsAccess(db.handle.db),
-    openRouter: fake,
-    uploads,
-    uploadStorage: store.kind,
-    playbackSigner: createPlaybackSigner(config.playbackSigningSecret),
-    fixtureVideo: await loadFixtureVideo(),
-    videoJobs,
-    modelCatalog,
-    modelPolicy: selectModelPolicy(config),
-  });
-  openApps.push(app);
-  return { app, fake, videoJobs, keyStore };
+  const openRouter = models === undefined ? fake : { ...fake, listVideoModels: async () => models };
+  return { ...(await serviceApp(db, { ...options, openRouter })), fake };
 }
 
 async function closeApps() {
@@ -505,7 +468,7 @@ async function walkV2() {
   const db = await walkDatabase('v2', 20);
   const clock = makeClock();
   const config = configFor(db.url);
-  const front = await composedApp(db, { config, now: clock.now });
+  const front = await serviceWithFake(db, { config, now: clock.now });
   const target = inProcess(front.app);
   const users = [];
   for (let index = 1; index <= 10; index++) users.push(await newUser(target, `user${String(index).padStart(2, '0')}`));
@@ -666,10 +629,10 @@ async function walkV5() {
   const clock = makeClock();
   const config = configFor(db.url);
   seam("four copies of the service on one database (as replicas), each with a fake set by its test-only answer: accept, timeout, refuse with 429, throw");
-  const accept = await composedApp(db, { config, now: clock.now });
-  const timeout = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'timeout' } });
-  const refuse = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'refuse', status: 429 } });
-  const crash = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
+  const accept = await serviceWithFake(db, { config, now: clock.now });
+  const timeout = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'timeout' } });
+  const refuse = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'refuse', status: 429 } });
+  const crash = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
   const fakes = [accept.fake, timeout.fake, refuse.fake, crash.fake];
   const t = inProcess(accept.app);
   const u = {};
@@ -716,8 +679,8 @@ async function walkV6() {
   const clock = makeClock();
   const config = configFor(db.url);
   seam("the fake's test-only answer `timeout` (an unknown outcome); a second copy of the service on the same database whose fake accepts");
-  const lost = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'timeout' } });
-  const accept = await composedApp(db, { config, now: clock.now });
+  const lost = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'timeout' } });
+  const accept = await serviceWithFake(db, { config, now: clock.now });
   const t = inProcess(lost.app);
   const u = await newUser(t, 'dora');
   await showRows(db, 'before');
@@ -747,8 +710,8 @@ async function walkV7() {
   const clock = makeClock();
   const config = configFor(db.url);
   seam("the fake's test-only answer `refuse` with 402; a second copy of the service on the same database whose fake accepts");
-  const refuse = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'refuse', status: 402 } });
-  const accept = await composedApp(db, { config, now: clock.now });
+  const refuse = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'refuse', status: 402 } });
+  const accept = await serviceWithFake(db, { config, now: clock.now });
   const u = await newUser(inProcess(refuse.app), 'erin');
   await showRows(db, 'before');
   const first = await generate(inProcess(refuse.app), u, textArgs('v7-refused'));
@@ -771,8 +734,8 @@ async function walkV8() {
   const clock = makeClock();
   const config = configFor(db.url);
   seam("the fake's test-only answer `throw` (an Error that is not a provider outcome, thrown after the reservation committed); a second copy whose fake accepts");
-  const crash = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
-  const accept = await composedApp(db, { config, now: clock.now });
+  const crash = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
+  const accept = await serviceWithFake(db, { config, now: clock.now });
   const u = await newUser(inProcess(crash.app), 'finn');
   await showRows(db, 'before');
   const logStart = logLines.length;
@@ -812,7 +775,7 @@ async function walkV9() {
     audio: false,
   };
   seam('the model catalog handed to the service: the fake catalog and one more model whose entry declares no resolutions (the fake catalog has none)');
-  const svc = await composedApp(db, { now: clock.now, models: [...fakeVideoModels, noResolution] });
+  const svc = await serviceWithFake(db, { now: clock.now, models: [...fakeVideoModels, noResolution] });
   const t = inProcess(svc.app);
   const u = await newUser(t, 'gina');
   const noDuration = await generate(t, u, { request_id: 'v9-options', prompt: PROMPT, model: 'fixture/text-video' });
@@ -872,8 +835,8 @@ async function walkV11() {
   const svc = await serviceApp(db, { config, now: clock.now });
   const t = inProcess(svc.app);
   seam("two more copies of the service on the same database, whose fakes answer `throw` (a job left reserved) and `timeout` (submit_unknown)");
-  const crash = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
-  const lost = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'timeout' } });
+  const crash = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
+  const lost = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'timeout' } });
   const [mona, nick, olga] = [await newUser(t, 'mona'), await newUser(t, 'nick'), await newUser(t, 'olga')];
   await generate(t, mona, textArgs('v11-submitted'));
   await generate(inProcess(crash.app), nick, textArgs('v11-reserved'));
@@ -970,7 +933,7 @@ async function walkV12() {
   say('== V12: no stored key, no reservation (no key row; cleared key)');
   const db = await walkDatabase('v12');
   const clock = makeClock();
-  const svc = await composedApp(db, { now: clock.now });
+  const svc = await serviceWithFake(db, { now: clock.now });
   const t = inProcess(svc.app);
   const keyRows = async (user) => db.query('select ciphertext is null as cleared, last_four is null as no_last_four from openrouter_keys where user_id = $1', [user.id]);
   const rose = await newUser(t, 'rose', { withKey: false });
@@ -1018,7 +981,7 @@ async function walkV13() {
   check('V13', 'at +5.0 s it is completed, finished at +5.0 s, and the slot is free', isJob(r50, 'completed') && r50.json.meaning === meanings.completed && isJob(n50, 'submitted') && statusOf(rows50, 'v13-five').join() === 'completed' && when(rows50.find((r) => r.request_id === 'v13-five')?.finished_at) === '+5.000s');
 
   seam("a copy of the service on the same database whose fake answers `throw`, so a fake job is left reserved at +10 s");
-  const crash = await composedApp(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
+  const crash = await serviceWithFake(db, { config, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
   const uma = await newUser(t, 'uma');
   clock.set(10);
   await generate(inProcess(crash.app), uma, textArgs('v13-reserved'));
@@ -1036,41 +999,29 @@ async function walkV13() {
   check('V13', 'at 60.1 s it is rejected (interrupted), finished at +70.1 s, says the service stopped before it was submitted, and the slot is free', isJob(r601, 'rejected') && r601.json.rejection === 'interrupted' && r601.json.meaning === meanings.interrupted && isJob(n601, 'submitted') && when(rows601.find((r) => r.request_id === 'v13-reserved')?.finished_at) === '+70.100s');
   check('V13', 'the reserved job was sent once only (by the throwing fake)', crash.fake.submissions.length === 1);
 
-  did('why the real jobs are seeded: createService with MEDIA_PROVIDER=openrouter, whose fetch the walk replaces with one that records and refuses every call');
-  seam("the user's key row written as TEST_DATABASE_URL's user (a settings page would verify a key through that fetch), so the refusal is not for want of a key");
-  const gateDb = await walkDatabase('v13gate');
-  const calls = [];
-  const gate = await createService(configFor(gateDb.url, { MEDIA_PROVIDER: 'openrouter' }), {
-    logger: memoryLogger(),
-    database: gateDb.handle,
-    now: clock.now,
-    fetch: async (input) => {
-      calls.push(String(input));
-      throw new Error('pw66: no network in the walk');
-    },
-  });
-  openApps.push(gate.app);
-  const gateUser = await newUser(inProcess(gate.app), 'gate', { withKey: false });
-  await gateDb.query(`insert into openrouter_keys (user_id, revision, ciphertext, iv, last_four, updated_at) values ($1, $2, 'synthetic', 'synthetic', 'abcd', now())`, [gateUser.id, randomUUID()]);
-  const gated = await generate(inProcess(gate.app), gateUser, textArgs('v13-gate'));
-  const gateRows = await gateDb.query('select count(*)::int as n from video_jobs');
-  saw(`calls the replaced fetch received: ${calls.length}; video_jobs rows: ${gateRows[0].n}`);
-  check('V13', 'under openrouter a request is refused before any reservation, and the real client is never called: no real job can be reserved yet', isRefusal(gated, 'Video generation through OpenRouter is not available yet. Nothing was reserved or submitted.') && calls.length === 0 && gateRows[0].n === 0);
-
-  seam('two `openrouter` jobs written into video_jobs as TEST_DATABASE_URL\'s user, satisfying the table\'s checks: vera\'s submitted and wes\'s reserved, an hour before +0 s');
+  seam('the two `openrouter` jobs come from two more copies of the service on the same database, with MEDIA_PROVIDER=openrouter. The one vera uses');
+  seam("runs the real client on a fetch of the walk's own, which answers the catalog and a 202 from memory; the one wes uses is given a client that throws,");
+  seam('so his job is left reserved');
   const [vera, wes] = [await newUser(t, 'vera'), await newUser(t, 'wes')];
-  const seed = (user, requestId, status) =>
-    db.query(
-      `insert into video_jobs (id, user_id, request_id, fingerprint, provider, status, key_revision, prompt, model, settings, provider_job_id, rejection, created_at, submitted_at, finished_at)
-       values ($1, $2, $3, $4, 'openrouter', $5, $6, 'A seeded real job', 'fixture/text-video', $7, $8, null, $9, $10, null)`,
-      [randomUUID(), user.id, requestId, createHash('sha256').update(requestId).digest('hex'), status, randomUUID(), JSON.stringify(textReservation(user.id, requestId).settings), status === 'submitted' ? 'seeded-openrouter-job' : null, new Date(BASE - 3_600_000), status === 'submitted' ? new Date(BASE - 3_600_000) : null],
-    );
-  await seed(vera, 'v13-real-submitted', 'submitted');
-  await seed(wes, 'v13-real-reserved', 'reserved');
+  const openrouterConfig = configFor(db.url, { MEDIA_PROVIDER: 'openrouter' });
+  const catalog = { data: [{ id: 'fixture/text-video', name: 'Fixture: Text Video', supported_durations: [5], supported_resolutions: ['720p'], supported_aspect_ratios: ['16:9'], generate_audio: false, input_modalities: [{ type: 'text' }] }] };
+  const calls = [];
+  const memoryFetch = async (input, init) => {
+    calls.push(`${init?.method} ${String(input)}`);
+    if (calls.at(-1) === 'GET https://openrouter.ai/api/v1/videos/models') return Response.json(catalog);
+    if (calls.at(-1) === 'POST https://openrouter.ai/api/v1/videos') return Response.json({ id: 'synthetic-openrouter-job', status: 'pending' }, { status: 202 });
+    return noNetwork();
+  };
+  const real = await serviceApp(db, { config: openrouterConfig, now: clock.now, fetch: memoryFetch });
+  const realCrash = await serviceWithFake(db, { config: openrouterConfig, now: clock.now, submitVideo: { answer: 'throw', error: new Error('pw66 synthetic failure after the reservation') } });
+  const veraFirst = await generate(inProcess(real.app), vera, textArgs('v13-real-submitted'));
+  const wesFirst = await generate(inProcess(realCrash.app), wes, textArgs('v13-real-reserved'));
+  saw(`calls the walk's fetch received: ${calls.join(', ')}`);
   const realBefore = (await jobRows(db)).filter((r) => r.provider === 'openrouter');
   for (const row of realBefore) say(`          before: ${rowLine(row)}`);
+  check('V13', "vera's real job is submitted with one POST, and wes's is left reserved, both under openrouter", isJob(veraFirst, 'submitted') && veraFirst.json.provider === 'openrouter' && isRefusal(wesFirst, refusals.unavailable) && calls.filter((c) => c.startsWith('POST ')).length === 1 && statusOf(realBefore, 'v13-real-submitted').join() === 'submitted' && statusOf(realBefore, 'v13-real-reserved').join() === 'reserved');
   clock.set(86_400);
-  did('+1 day: vera and wes each send a new request (each runs the completer first)');
+  did('+1 day, through the service in fake mode: vera and wes each send a new request (each runs the completer first)');
   const vNew = await generate(t, vera, textArgs('v13-vera-new'));
   const wNew = await generate(t, wes, textArgs('v13-wes-new'));
   const realAfter = (await jobRows(db)).filter((r) => r.provider === 'openrouter');

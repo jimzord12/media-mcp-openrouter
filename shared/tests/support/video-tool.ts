@@ -10,8 +10,10 @@ import {
   createFakeOpenRouterClient,
   type FakeOpenRouterClient,
   type FakeSubmitAnswer,
+  fakeModelIds,
   fakeVideoModels,
 } from '../../src/openrouter/fake.ts';
+import type { UploadService } from '../../src/uploads/service.ts';
 import { createUserService } from '../../src/users/service.ts';
 import { createVideoJobService } from '../../src/videos/video-jobs.ts';
 import { adminToken, buildTestApp, type TestApp, testModelPolicy, testOrigin } from './app.ts';
@@ -26,9 +28,17 @@ import {
   videoUploads,
 } from './video-jobs.ts';
 
-// What the generate_video tool specs share: an app whose tool runs on a real video job service over a test
-// database and the fake provider, users signed in with a token, a call through a real MCP client, and the
-// refusal texts the caller sees. No value here is a real credential, and nothing calls a network.
+// What the specs of generate_video and list_video_models share: an app whose tools run on a real video job service
+// over a test database and the fake provider, users signed in with a token, calls through a real MCP client, and
+// the refusal texts the caller sees. No value here is a real credential, and nothing calls a network.
+
+/** The models of the fake catalog that list_video_models offers, in catalog order. */
+export const offeredFakeModelIds: readonly string[] = [
+  fakeModelIds.textVideo,
+  fakeModelIds.frameVideo,
+  fakeModelIds.firstFrameVideo,
+  fakeModelIds.referenceVideo,
+];
 
 /** A text model whose catalog entry declares durations but no resolutions. */
 export const nullResolutionModel: VideoModel = {
@@ -65,12 +75,14 @@ export interface VideoToolAppOptions {
   generationLimitTotal?: number;
   /** How the fake answers each submission. It accepts unless given. */
   submitVideo?: FakeSubmitAnswer;
+  /** The upload service the tool and the video job service share. `videoUploads(db)` unless given. */
+  uploads?: UploadService;
 }
 
 /**
  * The app over `db` with the generate_video tool on a real video job service: per-user limit 1, total limit
- * `generationLimitTotal` (100 unless given), the fake provider, the synthetic key store and in-memory uploads, and
- * the fixture model policy. `fake` records each submission; `log` is the app's own log.
+ * `generationLimitTotal` (100 unless given), the fake provider, the synthetic key store, `uploads` (in-memory ones
+ * unless given), and the fixture model policy. `fake` records each submission; `log` is the app's own log.
  */
 export function videoToolApp(
   db: Database,
@@ -82,22 +94,57 @@ export function videoToolApp(
   );
   const keyStore = videoKeyStore(db);
   const models = options.models ?? fakeVideoModels;
+  const uploads = options.uploads ?? videoUploads(db);
   const videoJobService = createVideoJobService(db, {
     config: { mediaProvider, generationLimitPerUser: 1, generationLimitTotal: options.generationLimitTotal ?? 100 },
     openRouter: fake,
     keyStore,
-    uploads: videoUploads(db),
+    uploads,
   });
   const { app, log } = buildTestApp({
     config: { mediaProvider, adminBearerToken: adminToken, publicOrigin: testOrigin },
     users: createUserService(db),
     keyStore,
     openRouter: fake,
+    uploads,
     videoJobs: videoJobService,
     modelCatalog: options.modelCatalog ?? { models: async () => models },
     modelPolicy: testModelPolicy,
   });
   return { app, fake, log };
+}
+
+/**
+ * `uploads`, whose `inspect` signals `arrived`, then waits for `release()`: before it reads, or after it has read.
+ * Held after the read, it answers what it read then, a refusal too. After the release every call passes at once.
+ */
+export function holdInspect(
+  uploads: UploadService,
+  when: 'before' | 'after',
+): { uploads: UploadService; arrived: Promise<void>; release: () => void } {
+  const arrival = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<void>();
+  const hold = async () => {
+    arrival.resolve();
+    await gate.promise;
+  };
+  return {
+    uploads: {
+      ...uploads,
+      inspect: async (userId, reference) => {
+        if (when === 'before') {
+          await hold();
+          return uploads.inspect(userId, reference);
+        }
+        const [read] = await Promise.allSettled([uploads.inspect(userId, reference)]);
+        await hold();
+        if (read.status === 'rejected') throw read.reason;
+        return read.value;
+      },
+    },
+    arrived: arrival.promise,
+    release: () => gate.resolve(),
+  };
 }
 
 /** A real model catalog whose every refresh fails, so it has no usable copy. Its own log is `log`. */
@@ -145,19 +192,27 @@ export async function createToolUser(
 
 export type ToolResult = Awaited<ReturnType<Client['callTool']>>;
 
-/** Calls generate_video with `args` through a real MCP client signed in with `token`, then closes the client. */
-export async function callGenerateVideo(
+/**
+ * Calls the tool `name` with `args` through a real MCP client signed in with `token`, then closes the client. Without
+ * `args` the call carries no `arguments` at all.
+ */
+export async function callTool(
   app: Pick<TestApp, 'fetch'>,
   token: string,
-  args: Record<string, unknown>,
+  name: string,
+  args?: Record<string, unknown>,
 ): Promise<ToolResult> {
   const { client } = await connectClient(app, token, 'auto');
   try {
-    return await client.callTool({ name: 'generate_video', arguments: args });
+    return await client.callTool({ name, ...(args === undefined ? {} : { arguments: args }) });
   } finally {
     await client.close();
   }
 }
+
+/** As `callTool`, for generate_video. */
+export const callGenerateVideo = (app: Pick<TestApp, 'fetch'>, token: string, args: Record<string, unknown>) =>
+  callTool(app, token, 'generate_video', args);
 
 /** How many `video_jobs` rows `userId` has. */
 export async function videoJobRowCount(db: Database, userId: string): Promise<number> {
@@ -174,6 +229,26 @@ export function completeTextArgs(requestId: string, overrides: Record<string, un
     request_id: requestId,
     prompt: textVideoPrompt,
     model: textVideoModel,
+    duration: 5,
+    resolution: '720p',
+    aspect_ratio: '16:9',
+    ...overrides,
+  };
+}
+
+/**
+ * A complete request that names `images`, in the order given: 5 seconds, 720p, 16:9, no audio field, and no model, so
+ * the default for the kind of input is used.
+ */
+export function completeImageArgs(
+  requestId: string,
+  images: readonly string[],
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    request_id: requestId,
+    prompt: textVideoPrompt,
+    images,
     duration: 5,
     resolution: '720p',
     aspect_ratio: '16:9',
@@ -208,12 +283,13 @@ export function expectToolRefusal(result: ToolResult, text: string | { startsWit
 export const generateVideoRefusals = {
   schema: { startsWith: 'Input validation error: Invalid arguments for tool generate_video:' },
   blankPrompt: 'The prompt must not be blank. Nothing was reserved or submitted.',
-  // The tool passes these three on unchanged.
-  providerGate: videoJobRefusals.providerGate.message,
+  duplicateReference: 'An upload reference is given more than once. Nothing was reserved or submitted.',
+  uploadUnavailable: 'Upload reference is unavailable. Nothing was reserved or submitted.',
   conflict: 'Request ID already has different inputs. Nothing was reserved or submitted.',
   catalogUnavailable:
     'The video model catalog is unavailable right now, so the request was not validated and nothing was submitted. Try again shortly. Nothing was reserved.',
   noKey: 'Set your OpenRouter key first. Nothing was reserved. Nothing was submitted.',
+  // The tool passes these two on unchanged.
   perUserLimit: (limit: number) => videoJobRefusals.perUserLimit(limit).message,
   totalLimit: (limit: number) => videoJobRefusals.totalLimit(limit).message,
   /** A refusal of `resolveVideoRequest`, whose text ends `Nothing was submitted: ...`, as the caller sees it. */
@@ -234,5 +310,6 @@ export const audioNote = 'Audio was not requested, but a silent result is not gu
 export const aspectRatioNote = 'The provider chooses the aspect ratio.';
 export const fixtureSubmittedMeaning =
   'Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.';
+export const openrouterSubmittedMeaning = 'Accepted by the provider. The video cannot be retrieved yet.';
 export const optionsMeaning =
   'Nothing was reserved or submitted. Choose a duration and a resolution from these options, then send the confirmed request under a new request ID.';

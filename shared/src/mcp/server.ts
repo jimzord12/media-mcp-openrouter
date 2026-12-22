@@ -15,6 +15,7 @@ import type { Principal } from '../users/service.ts';
 import type { ModelPolicy } from '../videos/capabilities.ts';
 import type { FixtureJobService } from '../videos/fixture-jobs.ts';
 import { registerGenerateVideoTool } from '../videos/generate-tool.ts';
+import { registerListVideoModelsTool } from '../videos/models-tool.ts';
 import type { PlaybackSigner } from '../videos/playback-links.ts';
 import { registerVideoTools } from '../videos/tools.ts';
 import type { VideoJobService } from '../videos/video-jobs.ts';
@@ -121,11 +122,13 @@ function buildServer(deps: McpDependencies, { principal, requestId, mcpTokenHash
   });
   registerGenerateVideoTool(server, {
     videoJobs: deps.videoJobs,
+    uploads: deps.uploads,
     modelCatalog: deps.modelCatalog,
     modelPolicy: deps.modelPolicy,
     logger,
     principal,
   });
+  registerListVideoModelsTool(server, { modelCatalog: deps.modelCatalog, modelPolicy: deps.modelPolicy, logger });
 
   return server;
 }
