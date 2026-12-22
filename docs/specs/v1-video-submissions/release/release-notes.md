@@ -92,11 +92,18 @@ gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatch
 
 ## Release Candidate Examination
 
-**First part, 22 December 2026, by the Manager, on `ceb0baa`: examined, with nothing to send back that blocks the owner's link.** It is not finished: rows 3.2 and 3.3 of the checklist are open. The Manager completes this section once the connection check has passed.
+**22 December 2026, by the Manager: the Release Candidate is examined, and there is nothing to send back.** Examined in two parts: on `ceb0baa`, before the owner's link, and on `12c5469`, after the connection check.
 
-- **Checked by the Manager itself:** the push run on `ceb0baa` (51085814261) succeeded and attested `sha256:d81fd5ff…`; the service reads paused with 0 instances; the job's last run is `v1.0.1`'s failed one; the product code is `9aa94d7`'s; `main` merges without a conflict; no other Batch Branch exists.
-- **One correction, for the Release Engineer's next commit of the checklist:** item 4's last bullet overstates check 16's risk. The script starts the 4 seconds when it has read check 15's reply, and sends at once, so a slow service does not use them up. What a slow service can do is let the job's 5 seconds, counted from its submission, end before the capacity request is counted. That needs a reply and a request that together take about 5 seconds.
+- **Checked by the Manager on `ceb0baa`:** the push run (51085814261) succeeded and attested `sha256:d81fd5ff…`; the service read paused with 0 instances; the product code is `9aa94d7`'s; `main` merges without a conflict; no other Batch Branch exists.
+- **Checked by the Manager on `12c5469`:** the connection check's run, read from Northflank, is `SUCCESS`, from 15:12:24 to 15:12:37 UTC, and no run of the job is active; the service has 0 instances; the commit changes only two of Release's files, and the product code is still `9aa94d7`'s.
+- **Taken from the Release Engineer's report:** the check's three printed lines, `connected`, `0 applied` and `migration rights: ok`.
+- **Resting on the owner's word:** that the service does not have `MIGRATION_DATABASE_URL`. No agent read the service's environment, because that read could return values.
 
 ## Deploy Decision
 
-Not yet written. What it is decided on is in [the checklist](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit).
+**Not yet given. It waits for the owner.** What it is decided on is in [the checklist](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit).
+
+The Release is paused here since 22 December 2026, while the owner is away. Nothing is deployed, tagged or merged into `main`, and nothing runs on Northflank. To resume:
+
+1. The owner tells the Manager whether `v1.1.0` may be deployed, with the runs listed above and the rollback plan.
+2. The Manager writes the yes here, waits for the green push run on that commit, and gives the owner its full SHA to tag ([the owner's step 2](owner-steps.md#2-push-the-tag)).
