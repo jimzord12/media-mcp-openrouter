@@ -20,6 +20,7 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **Node's `fetch` sends a `POST` with a string or byte body a second time, by itself, when the answer is `421`** (run on Node 26.15.1, undici 8.14.1, against a loopback server). A mocked `fetch` cannot show it. The submit's body is therefore a `ReadableStream` with `duplex: 'half'` and an explicit `content-length`: a stream cannot be replayed.
 - **The submit does not share the `GET`s' `request` helper,** which cannot tell a timeout, a lost connection and a redirect apart. It shares the base and the protections only.
 - **The body of an answer that is not 2xx is never read,** only cancelled: it can echo the key or the prompt. A 2xx body has no size cap: a cap could lose the ID of a paid job.
+- **The job service logs two things and no more:** an unknown outcome's cause, before the settling write, and the provider's job ID when the write after an accepted submission throws, since the row then keeps no trace of a paid job. Never the key, the prompt, an image or an error's text. A job that something else moved first is returned as it stands, and its provider job ID is then neither stored nor logged. Whoever reconciles from the error line checks the row first: a commit can go through although its answer was lost.
 - **The refusal statuses are exactly seven:** `400`, `401`, `402`, `403`, `404`, `413`, `429`. Any other status is unknown, another 4xx such as `409` or `499` too, though `VideoSubmissionOutcome`'s comment says "400 to 499" and the table's check takes any 4xx.
 - **The base is fixed and callers name a path** (`client.ts`). The submit is the client's first `POST` and its first body; `request` sends `GET` only today. The submit's timeout is 60 seconds, not the client's 18.
 - **The upload claim locks the upload's row,** inside the job's transaction, after the `users` row lock and the advisory lock `(71381656, 2)`. The upload reservation takes `(71381656, 1)` and then the grant and user rows. A Task that makes one transaction take both keys must fix one order.
@@ -72,6 +73,7 @@ Each fact a Task Contract states about an outside system that was not run before
 
 - **A second real call,** and any read of `openrouter.ai`.
 - **U5:** no page states a size limit for the submit. A request over a limit becomes `rejected` with `413`. A known limit for the release notes.
+- **A cap on one request's image bytes, or a body built in pieces.** The real client holds the images, each base64 string, the JSON string and its encoded copy at once: the Reviewer measured a peak of 174 MiB for 4 images of 4 MiB, 279 MiB for 9 and 461 MiB for 16, in a process holding nothing else, against the 256 MB instance the V1 specification proposes. Only real mode builds that body, and the live service stays fake. To settle before real mode is enabled: a known limit for the release notes, and for DRAFT-8.
 - **V20:** proven in Release. This Milestone writes the phone-check text only.
 - **Polling, download and reconciling a real job:** DRAFT-8.
 - **Building the image and the Compose smoke test:** a cloud session can do neither.

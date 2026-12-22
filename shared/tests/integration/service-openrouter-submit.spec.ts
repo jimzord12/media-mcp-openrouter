@@ -170,6 +170,7 @@ describe('generate_video through createService with the real OpenRouter client',
       expect(reply).toMatchObject({ request_id: args.request_id, status: 'submit_unknown', provider: 'openrouter' });
       const [row] = (await videoJobRows(db(), userId)) as [VideoJob];
       expect(row).toMatchObject({ provider: 'openrouter', status: 'submit_unknown', providerJobId: null });
+      expect(log.records()).toContainEqual(expect.objectContaining({ level: 40, jobId: row.id, cause: 'connection' }));
       expect(posts).toHaveLength(1);
 
       const again = await callGenerateVideo(service.app, token, args);

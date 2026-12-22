@@ -4,6 +4,7 @@ import type { Config } from '../config.ts';
 import type { Database } from '../db/client.ts';
 import { openrouterKeys, users, type VideoJob, videoJobs } from '../db/schema.ts';
 import { AppError, type AppErrorCode, type AppErrorStatus } from '../errors.ts';
+import type { Logger } from '../logger.ts';
 import type { FrameRole } from '../openrouter/catalog.ts';
 import type { OpenRouterClient, VideoSubmissionImage, VideoSubmissionSettings } from '../openrouter/client.ts';
 import type { KeyStore } from '../openrouter/key-store.ts';
@@ -106,11 +107,13 @@ export function createVideoJobService(
     keyStore: Pick<KeyStore, 'readForJob'>;
     /** Required, so no wiring can end a job and leave its uploads claimed. */
     uploads: VideoJobUploads;
+    /** Without one nothing is logged. It never gets the key, the prompt, an image or an error's text. */
+    logger?: Logger;
     now?: () => Date;
     hooks?: VideoJobTestHooks;
   },
 ): VideoJobService {
-  const { config, openRouter, keyStore, uploads, hooks } = options;
+  const { config, openRouter, keyStore, uploads, logger, hooks } = options;
   const now = options.now ?? (() => new Date());
 
   async function find(
@@ -331,11 +334,24 @@ export function createVideoJobService(
           change = { status: 'rejected', rejection: String(submitted.status) };
           break;
         case 'unknown':
+          // Before the write, so it is there also when the write fails. The row does not hold the cause.
+          logger?.warn({ jobId: job.id, cause: submitted.cause }, 'video submission outcome unknown');
           change = { status: 'submit_unknown' };
           break;
       }
       // Step 8 is part of step 7's write: the images went in the request, so the provider does not need them later.
-      return { outcome: 'created', job: await settle(job, change, at) };
+      try {
+        return { outcome: 'created', job: await settle(job, change, at) };
+      } catch (error) {
+        // The row keeps no trace of a paid job here, so the log is the only place its provider ID is left.
+        if (submitted.outcome === 'accepted') {
+          logger?.error(
+            { jobId: job.id, providerJobId: submitted.providerJobId },
+            'provider accepted the video job but its state could not be written',
+          );
+        }
+        throw error;
+      }
     },
   };
   return service;

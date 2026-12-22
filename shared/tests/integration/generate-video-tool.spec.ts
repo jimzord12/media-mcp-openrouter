@@ -104,6 +104,8 @@ describe('generate_video tool', () => {
         '5 seconds',
         'no video',
         'no credits',
+        "spends the user's credits",
+        'cannot be retrieved yet',
         'reserved nothing',
         'up to 18 images',
         'upload references',

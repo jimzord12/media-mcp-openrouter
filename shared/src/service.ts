@@ -57,7 +57,7 @@ export async function createService(
     hasActiveJobs: hasActiveVideoJobs(now),
   });
   const openRouter = givenOpenRouter ?? selectOpenRouterClient(config.mediaProvider, fetch);
-  const videoJobs = createVideoJobService(database.db, { config, openRouter, keyStore, uploads, now });
+  const videoJobs = createVideoJobService(database.db, { config, openRouter, keyStore, uploads, logger, now });
   // One cache per service, so every request shares its copy and its refresh cooldown.
   const modelCatalog = createModelCatalog({
     client: openRouter,
