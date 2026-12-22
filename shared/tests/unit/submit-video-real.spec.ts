@@ -219,8 +219,8 @@ describe('createOpenRouterClient submitVideo outcomes', () => {
     expect(await outcomeOf(acceptedResponse)).toStrictEqual({ outcome: 'accepted', providerJobId: jobId });
   });
 
-  it('accepts a 200 with an ID of 256 characters in another format, unchanged', async () => {
-    const id = 'j'.repeat(256);
+  it('accepts a 200 with an ID of 256 characters in another format, its outer spaces too, unchanged', async () => {
+    const id = ` ${'j'.repeat(254)} `;
     expect(await outcomeOf(() => jsonResponse({ id, status: 'pending' }, 200))).toStrictEqual({
       outcome: 'accepted',
       providerJobId: id,
@@ -256,6 +256,33 @@ describe('createOpenRouterClient submitVideo outcomes', () => {
     expect(await outcomeOf(respond)).toStrictEqual({ outcome: 'unknown', cause: 'status' });
   });
 
+  // The cases above name the statuses that matter most. This one leaves no status out: a refusal read where a job may
+  // run frees its slot, and the user pays twice.
+  it('refuses with exactly the seven statuses, accepts every 2xx that names a job, and calls the rest unknown', async () => {
+    const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
+    // A Response of these statuses can carry no body.
+    const bodiless = [204, 205, 304];
+    const read: Record<string, number[]> = {};
+    for (const status of range(200, 599)) {
+      const outcome = await outcomeOf(() =>
+        bodiless.includes(status)
+          ? new Response(null, { status })
+          : jsonResponse({ id: jobId, status: 'pending' }, status),
+      );
+      const kind = outcome.outcome === 'unknown' ? outcome.cause : outcome.outcome;
+      read[kind] = [...(read[kind] ?? []), status];
+    }
+
+    const refused = [400, 401, 402, 403, 404, 413, 429];
+    expect(read).toStrictEqual({
+      accepted: range(200, 299).filter((status) => !bodiless.includes(status)),
+      unreadable: [204, 205],
+      redirect: range(300, 399),
+      refused,
+      status: range(400, 599).filter((status) => !refused.includes(status)),
+    });
+  });
+
   it.each<[string, string]>([
     ['that is not JSON', '<html>accepted</html>'],
     ['of JSON null', 'null'],
@@ -263,6 +290,7 @@ describe('createOpenRouterClient submitVideo outcomes', () => {
     ['with an empty ID', JSON.stringify({ id: '', status: 'pending' })],
     ['with a number as its ID', JSON.stringify({ id: 17, status: 'pending' })],
     ['with an ID of 257 characters', JSON.stringify({ id: 'j'.repeat(257), status: 'pending' })],
+    ['with an ID of 129 emoji, 258 by its length', JSON.stringify({ id: '🦊'.repeat(129), status: 'pending' })],
     ['without a status', JSON.stringify({ id: jobId })],
     ['with an unknown status', JSON.stringify({ id: jobId, status: 'queued' })],
   ])('calls a 202 with a body %s unknown as unreadable', async (_name, body) => {

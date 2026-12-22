@@ -5,7 +5,7 @@ import { runMigrations } from '../../src/db/client.ts';
 import { pgErrorCode } from '../../src/db/errors.ts';
 import { type VideoJob, videoJobs } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
-import type { OpenRouterClient, VideoSubmission } from '../../src/openrouter/client.ts';
+import type { OpenRouterClient, VideoSubmission, VideoSubmissionUnknownCause } from '../../src/openrouter/client.ts';
 import { createFakeOpenRouterClient, type FakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import type { KeyStore } from '../../src/openrouter/key-store.ts';
 import { activeVideoJob } from '../../src/videos/active-jobs.ts';
@@ -130,6 +130,21 @@ describe('VideoJobService start', () => {
       expect(fake.submissions).toHaveLength(1);
       expect(await videoJobRows(database.handle.db, userId)).toEqual([result.job]);
     });
+
+    // The timeout is the case above. Read as a refusal, any of these would free the slot of a job that may be charged.
+    it.each<VideoSubmissionUnknownCause>(['connection', 'redirect', 'status', 'unreadable'])(
+      'records submit_unknown for the cause %s too',
+      async (cause) => {
+        const { userId } = await createUserWithKey(database.handle.db);
+        const submitVideo = vi.fn(async () => ({ outcome: 'unknown' as const, cause }));
+
+        const { job } = await serviceWith({ submitVideo }).start(textReservation(userId, 'unknown'));
+
+        expect(job).toMatchObject({ status: 'submit_unknown', rejection: null, finishedAt: null });
+        expect(await onlyRowOf(userId)).toEqual(job);
+        expect(submitVideo).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 
   describe('a refused submission', () => {

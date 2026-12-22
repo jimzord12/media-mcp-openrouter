@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
+import { AppError } from '../../src/errors.ts';
+import type { VideoModel } from '../../src/openrouter/catalog.ts';
+import { fakeVideoModels } from '../../src/openrouter/fake.ts';
 import type { UploadService } from '../../src/uploads/service.ts';
 import { claimedBy, seedUpload, uploadHolds, videoUploads } from '../support/video-jobs.ts';
 import {
@@ -60,7 +63,7 @@ describe('overlapping generate_video calls', () => {
 
     /**
      * Sends `args` through an app whose inspection is held, runs `compete` to its end while it is held, then releases
-     * it. Returns the held call's result and its app's fake.
+     * it. Returns the held call's result and how many submissions its app made. `models` replaces its catalog.
      */
     async function heldCall(
       uploads: UploadService,
@@ -68,9 +71,10 @@ describe('overlapping generate_video calls', () => {
       token: string,
       args: Record<string, unknown>,
       compete: () => Promise<unknown>,
+      models: readonly VideoModel[] = fakeVideoModels,
     ): Promise<{ result: ToolResult; submissions: number }> {
       const held = holdInspect(uploads, when);
-      const second = videoToolApp(db(), { uploads: held.uploads });
+      const second = videoToolApp(db(), { uploads: held.uploads, models });
       const call = callGenerateVideo(second.app, token, args);
       try {
         // A call that ends without inspecting never arrives: say so instead of waiting for ever.
@@ -128,20 +132,56 @@ describe('overlapping generate_video calls', () => {
       expect(await uploadHolds(db(), [reference])).toEqual([claimedBy(claimId)]);
     });
 
-    it('passes on a fault of the inspection, even when the first job could be found by then', async () => {
+    it('returns the first job without an audio warning when its model makes no audio', async () => {
+      const models = fakeVideoModels.map((model) =>
+        model.id === 'fixture/frame-video' ? { ...model, audio: false } : model,
+      );
+      const { uploads, token, args } = await imageRequest();
+      const first = videoToolApp(db(), { uploads, models });
+      let accepted: Record<string, unknown> = {};
+
+      const second = await heldCall(
+        uploads,
+        'before',
+        token,
+        args,
+        async () => {
+          accepted = expectToolReply(await callGenerateVideo(first.app, token, args));
+        },
+        models,
+      );
+
+      expect(accepted.notes).toEqual([]);
+      expect(expectToolReply(second.result)).toEqual(accepted);
+    });
+
+    // Only an exposed `not_found` means the upload may be the first job's. An unexposed one keeps its text private.
+    it.each<[string, Error, string]>([
+      ['a plain fault', new Error('injected inspection fault'), 'Media service unavailable'],
+      [
+        'an unexposed not_found',
+        new AppError('not_found', 'injected private detail', { status: 404 }),
+        'Media service unavailable',
+      ],
+      [
+        'an exposed refusal of another kind',
+        new AppError('not_ready', 'Upload storage is unavailable', { status: 503, expose: true }),
+        'Upload storage is unavailable',
+      ],
+    ])('passes on %s of the inspection, even when the first job could be found by then', async (_name, fault, text) => {
       const { uploads, userId, token, first, args } = await imageRequest();
       const faulty: UploadService = {
         ...uploads,
         inspect: async () => {
           expectToolReply(await callGenerateVideo(first.app, token, args));
-          throw new Error('injected inspection fault');
+          throw fault;
         },
       };
       const second = videoToolApp(db(), { uploads: faulty });
 
       const result = await callGenerateVideo(second.app, token, args);
 
-      expectToolRefusal(result, 'Media service unavailable');
+      expectToolRefusal(result, text);
       expect(await videoJobRowCount(db(), userId)).toBe(1);
       expect(first.fake.submissions).toHaveLength(1);
       expect(second.fake.submissions).toHaveLength(0);

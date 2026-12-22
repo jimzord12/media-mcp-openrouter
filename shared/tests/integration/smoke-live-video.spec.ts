@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/db/client.ts';
 import { hiddenField, settingsCookie } from '../support/settings.ts';
@@ -8,9 +11,11 @@ import {
   expectAllPass,
   expectChecksFail,
   type FailureReason,
+  listen,
   marker,
   maskedPathsByCheck,
   maskedValues,
+  mcpMethod,
   onCall,
   onReply,
   onRoute,
@@ -24,6 +29,7 @@ import {
   smokePrompt,
   stubJson,
 } from '../support/smoke.ts';
+import { createTestCertificates } from '../support/tls.ts';
 import { createTestDatabase } from './helpers.ts';
 
 // Checks 12 to 17 of the live smoke script (TASK-67.5): the fake provider, the stored fake key, and one fake video
@@ -270,6 +276,39 @@ describe('the live smoke script, checks 12 to 17', () => {
     const result = await run(env({ SMOKE_TEST_CLOCK_SKIP_MS: value }), [], stop.signal);
     expect(generateSuffixes(result)).toEqual(['-price', '-frame', '-capacity', '-frame']);
     expect(result.stderr).toBe('');
+  });
+
+  // Counted, it would have check 16 send nothing. The run is stopped at check 16's first request.
+  it('ignores the clock skip on an HTTPS origin, as a live one is, even with the loopback setting', async () => {
+    await bench.storeKey();
+    const { caPem, loopback } = createTestCertificates();
+    const folder = await mkdtemp(path.join(tmpdir(), 'smoke-live-ca-'));
+    const listener = await listen(undefined, loopback);
+    try {
+      const caFile = path.join(folder, 'ca.pem');
+      await writeFile(caFile, caPem);
+      const secure = await bench.startService({ publicOrigin: listener.origin });
+      const stop = new AbortController();
+      const asked: string[] = [];
+      listener.setHandler(async (request) => {
+        const { tool, args } = await mcpMethod(request);
+        if (tool === 'generate_video') asked.push(String(args?.request_id).replace(/^.*-/, '-'));
+        if (asked.at(-1) === '-capacity') stop.abort();
+        return secure.app.fetch(request);
+      });
+      const values = {
+        ...env({ SMOKE_ORIGIN: listener.origin, SMOKE_TEST_CLOCK_SKIP_MS: '4001,0' }),
+        NODE_EXTRA_CA_CERTS: caFile,
+      };
+
+      const result = await bench.runUnchecked(values, stop.signal);
+
+      expect(asked.slice(0, 3)).toEqual(['-price', '-frame', '-capacity']);
+      expect(result.stderr).toBe('');
+    } finally {
+      await listener.close();
+      await rm(folder, { recursive: true, force: true });
+    }
   });
 
   describe('check 12 failing', () => {

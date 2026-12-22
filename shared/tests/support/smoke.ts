@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
@@ -13,6 +14,7 @@ import { createFakeUploadObjectStore, type UploadObjectStore } from '../../src/u
 import type { UserSummary } from '../../src/users/service.ts';
 import { required } from './config.ts';
 import { captureLog } from './log.ts';
+import type { ServerCredentials } from './tls.ts';
 import { syntheticOpenRouterKey, videoKeyStore } from './video-jobs.ts';
 
 // Harness for the live smoke script, shared/scripts/smoke-live.mjs (TASK-25.7, TASK-67.5): the services it runs
@@ -253,14 +255,19 @@ export interface Listener {
   close: () => Promise<void>;
 }
 
-export async function listen(initial: Handler = () => new Response(null, { status: 503 })): Promise<Listener> {
+/** With `tls`, the server speaks HTTPS with those credentials. */
+export async function listen(
+  initial: Handler = () => new Response(null, { status: 503 }),
+  tls?: ServerCredentials,
+): Promise<Listener> {
   let handler = initial;
   let server: ReturnType<typeof serve> | undefined;
+  const options = { fetch: (request: Request) => handler(request), hostname: '127.0.0.1', port: 0 };
   const address = await new Promise<AddressInfo>((resolve) => {
-    server = serve({ fetch: (request: Request) => handler(request), hostname: '127.0.0.1', port: 0 }, resolve);
+    server = serve(tls ? { ...options, createServer: createHttpsServer, serverOptions: tls } : options, resolve);
   });
   return {
-    origin: `http://127.0.0.1:${address.port}`,
+    origin: `${tls ? 'https' : 'http'}://127.0.0.1:${address.port}`,
     port: address.port,
     setHandler: (next) => {
       handler = next;
