@@ -101,9 +101,8 @@ gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatch
 
 ## Deploy Decision
 
-**Not yet given. It waits for the owner.** What it is decided on is in [the checklist](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit).
+**Yes, from the owner, on 22 December 2026.** The Manager asked in its session: "May `v1.1.0` be deployed, with its rollback plan?" The owner answered: "Deploy v1.1.0".
 
-The Release is paused here since 22 December 2026, while the owner is away. Nothing is deployed, tagged or merged into `main`, and nothing runs on Northflank. To resume:
-
-1. The owner tells the Manager whether `v1.1.0` may be deployed, with the runs listed above and the rollback plan.
-2. The Manager writes the yes here, waits for the green push run on that commit, and gives the owner its full SHA to tag ([the owner's step 2](owner-steps.md#2-push-the-tag)).
+- **It covers** version `v1.1.0`, [every run listed above](#every-run-the-deploys-yes-covers) and [the rollback plan](rollback-plan.md), which runs without asking again.
+- **What it was decided on** is in [the checklist](pre-launch-checklist.md#for-the-deploys-yes-the-danger-tests-and-the-grants-limit).
+- **Still the owner's own:** the tag, on the commit the Manager names, and the merge into `main`.
