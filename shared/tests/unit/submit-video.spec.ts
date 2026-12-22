@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AppError } from '../../src/errors.ts';
-import { createOpenRouterClient, type VideoSubmission } from '../../src/openrouter/client.ts';
+import type { VideoSubmission } from '../../src/openrouter/client.ts';
 import {
   createFakeOpenRouterClient,
   type FakeOpenRouterClient,
@@ -15,8 +14,8 @@ import {
   syntheticOpenRouterKey,
 } from '../support/video-jobs.ts';
 
-// Every client here is the fake or the real client with a fetch that fails the test when called: nothing reaches
-// the network, and the key is synthetic.
+// Every client here is the fake, and a fetch it is given fails the test when called: nothing reaches the network, and
+// the key is synthetic.
 
 const otherSubmission: VideoSubmission = {
   ...expectedTextSubmission,
@@ -168,31 +167,5 @@ describe('selectOpenRouterClient submitVideo', () => {
 
     expect(outcome).toEqual({ outcome: 'accepted', providerJobId: expect.stringMatching(fixtureProviderJobId) });
     expect(client.submissions).toEqual([]);
-  });
-
-  it('rejects through the openrouter provider as an internal error, without calling fetch', async () => {
-    const fetch = forbiddenFetch();
-    const failure = await rejectionOf(selectOpenRouterClient('openrouter', fetch).submitVideo(expectedTextSubmission));
-
-    expect(failure).toBeInstanceOf(AppError);
-    expect(failure).toMatchObject({ code: 'internal', status: 500, expose: false });
-    expect(fetch).not.toHaveBeenCalled();
-  });
-});
-
-describe('createOpenRouterClient submitVideo', () => {
-  it('rejects as not implemented, sends nothing and leaves the key out of the message', async () => {
-    const fetch = forbiddenFetch();
-    const failure = await rejectionOf(createOpenRouterClient({ fetch }).submitVideo(expectedTextSubmission));
-
-    expect(failure).toBeInstanceOf(AppError);
-    expect(failure).toMatchObject({
-      code: 'internal',
-      status: 500,
-      expose: false,
-      message: 'submitVideo is not implemented yet; nothing was sent',
-    });
-    expect(String((failure as Error).message)).not.toContain(syntheticOpenRouterKey);
-    expect(fetch).not.toHaveBeenCalled();
   });
 });

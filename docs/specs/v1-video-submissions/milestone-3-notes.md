@@ -16,6 +16,10 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 - **Nothing goes to `openrouter.ai`.** The session's proxy adds a real, paid key to any request to that host, whatever key the request carries. Every test of the real client uses a mocked `fetch`, and the service runs with `MEDIA_PROVIDER=openrouter` only with one. Every brief of an agent that runs code says so.
 - **The one real submission is made** ([real-submission.md](real-submission.md)): `tbc/mischief-1`, 3 seconds, `480p`, `16:9`, no audio, one 854 by 480 PNG as `first_frame`; answered `202` with `id`, `polling_url` and `status` `pending`; 1.5 US cents. It is never made again.
+- **`createService` falls back to the global `fetch`.** A service built with `MEDIA_PROVIDER=openrouter` and no `fetch` or `openRouter` would reach the real host. Every test and walk that builds one passes a mocked `fetch` or a client.
+- **Node's `fetch` sends a `POST` with a string or byte body a second time, by itself, when the answer is `421`** (run on Node 26.15.1, undici 8.14.1, against a loopback server). A mocked `fetch` cannot show it. The submit's body is therefore a `ReadableStream` with `duplex: 'half'` and an explicit `content-length`: a stream cannot be replayed.
+- **The submit does not share the `GET`s' `request` helper,** which cannot tell a timeout, a lost connection and a redirect apart. It shares the base and the protections only.
+- **The body of an answer that is not 2xx is never read,** only cancelled: it can echo the key or the prompt. A 2xx body has no size cap: a cap could lose the ID of a paid job.
 - **The refusal statuses are exactly seven:** `400`, `401`, `402`, `403`, `404`, `413`, `429`. Any other status is unknown, another 4xx such as `409` or `499` too, though `VideoSubmissionOutcome`'s comment says "400 to 499" and the table's check takes any 4xx.
 - **The base is fixed and callers name a path** (`client.ts`). The submit is the client's first `POST` and its first body; `request` sends `GET` only today. The submit's timeout is 60 seconds, not the client's 18.
 - **The upload claim locks the upload's row,** inside the job's transaction, after the `users` row lock and the advisory lock `(71381656, 2)`. The upload reservation takes `(71381656, 1)` and then the grant and user rows. A Task that makes one transaction take both keys must fix one order.
@@ -29,6 +33,11 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **The fake throws on an image whose length is not the recorded one.** A throw is a service fault, not a provider answer, so the job stays `reserved`.
 - **The service accepts one reference twice** and would send that image twice. The tool decides whether to refuse it.
 - **A claim on an expired upload can wait for the cleanup's storage deletion** while it holds the total-limit lock. The tool's `inspect` refuses an expired upload first, so it takes a race to reach.
+- **The tool refuses a reference given twice,** before the first look-up: no job can have such inputs.
+- **The second look-up runs only on an exposed `not_found` from `inspect`.** A claim the reservation refuses needs none: the reservation looks the request ID up under its lock before it claims, so an identical call that won is `existing`.
+- **Holding the first call in `submitVideo` does not test the second look-up:** a second call that starts after the claim finds the job in step 1. The tests hold the second call's `inspect` instead (`holdInspect` in `tests/support/video-tool.ts`), before or after it reads.
+- **A repeated frame role is passed to the resolver, not merged,** so two first frames are refused and neither is dropped.
+- **A given `openRouter` is the one client of the whole service** (jobs, catalog, key checks); `config.mediaProvider` still decides the model policy.
 - **The fingerprint adds `images` only when the list is not empty,** in the order given, so a text request's fingerprint stays the same and the rows Milestone 2 wrote still match.
 - **The service's fake records nothing** (`record: false`). A test or walk that counts submissions hands `createService` a fake of its own, once decision 35's option exists.
 - **Opening the gate changes what `lookup` does under `openrouter`:** it reads the row and runs no completer. Nothing moves a real job.
@@ -42,6 +51,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 Each fact a Task Contract states about an outside system that was not run before the contract was approved is listed here, with its source, and goes to the Edge-case Tester or to the Manager.
 
+- **TASK-67.3, C1: OpenRouter accepts the submit's body sent as a stream with an explicit `content-length`,** and the `accept` header. No page says so. On a loopback server the request had the same headers and bytes as with a string body, and no chunked encoding. Only a real call could show it. Goes to the Manager, for the first real call of DRAFT-8.
+- **TASK-67.3, C4: OpenRouter answers each of the seven refusal statuses, and a `5xx`, as its pages say.** From the documentation notes, sections 1 and 8. The one real call was answered `202`. Goes to the Manager.
+- **TASK-67.3, C2: a data URL is accepted for `last_frame` and in `input_references`.** From the notes, sections 7 and 8. The real call sent a `first_frame` only. Goes to the Manager.
 - **TASK-67.1, C8: no lock cycle forms** between a reservation's claims, `settle`, the fixture completer, `readClaimed`, the upload cleanup and `saveUpload`. Argued from the lock order in the code, not shown by a forced interleaving. Goes to the Edge-case Search.
 
 ## Left out on purpose

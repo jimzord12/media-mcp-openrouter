@@ -50,11 +50,11 @@ describe('VideoJobService start', () => {
 
   function serviceWith(
     openRouter: Pick<OpenRouterClient, 'submitVideo'>,
-    options: { keyStore?: Pick<KeyStore, 'readForJob'>; config?: ServiceConfig } = {},
+    options: { keyStore?: Pick<KeyStore, 'readForJob'>; config?: ServiceConfig; now?: () => Date } = {},
   ): VideoJobService {
     return createVideoJobService(database.handle.db, {
       config: options.config ?? loadConfig(required),
-      now: () => clock,
+      now: options.now ?? (() => clock),
       openRouter,
       keyStore: options.keyStore ?? videoKeyStore(database.handle.db),
       uploads: videoUploads(database.handle.db),
@@ -281,20 +281,29 @@ describe('VideoJobService start', () => {
     });
   });
 
-  describe('a refused reservation', () => {
-    it('throws the provider gate refusal under openrouter and sends nothing', async () => {
+  describe('a job submitted while the provider is openrouter', () => {
+    it('is submitted once, and an hour later is unchanged, still holds its slot and is not sent again', async () => {
       const { userId } = await createUserWithKey(database.handle.db);
       const fake = createFakeOpenRouterClient();
       const config: ServiceConfig = { ...loadConfig(required), mediaProvider: 'openrouter' };
+      let at = clock;
+      const service = serviceWith(fake, { config, now: () => at });
+      const reservation = textReservation(userId, 'real');
 
-      await expectRefusal(
-        serviceWith(fake, { config }).start(textReservation(userId, 'gated')),
-        videoJobRefusals.providerGate,
-      );
-      expect(fake.submissions).toEqual([]);
-      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
+      const result = await service.start(reservation);
+
+      expect(result).toMatchObject({ outcome: 'created', job: { status: 'submitted', provider: 'openrouter' } });
+      expect(await onlyRowOf(userId)).toEqual(result.job);
+
+      at = new Date(clock.getTime() + 3_600_000);
+      expect(await service.start(reservation)).toEqual({ outcome: 'existing', job: result.job });
+      await expectRefusal(service.start(textReservation(userId, 'real-second')), videoJobRefusals.perUserLimit(1));
+      expect(await onlyRowOf(userId)).toEqual(result.job);
+      expect(fake.submissions).toEqual([expectedTextSubmission]);
     });
+  });
 
+  describe('a refused reservation', () => {
     it('throws the refusal as it is and reads no key for a user without one', async () => {
       const userId = await createVideoUser(database.handle.db);
       const fake: FakeOpenRouterClient = createFakeOpenRouterClient();

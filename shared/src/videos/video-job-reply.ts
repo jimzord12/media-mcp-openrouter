@@ -38,12 +38,13 @@ const reasonMeanings: Record<VideoJobRejectionReason, string> = {
 function refusalReason(status: string): string {
   switch (status) {
     case '401':
-    case '403':
       return 'The OpenRouter key was refused: check your key in the settings.';
     case '402':
       return "There are not enough credits, or OpenRouter's in-flight budget is used up.";
+    case '403':
+      return 'The OpenRouter key was refused, a spending limit is reached, or the prompt was flagged: check your key and its limits, or change the prompt.';
     case '413':
-      return 'The images are too large.';
+      return 'The request is too large, its prompt or its images: shorten the prompt, or use fewer or smaller images.';
     case '429':
       return 'Too many requests: wait before trying again.';
     default:

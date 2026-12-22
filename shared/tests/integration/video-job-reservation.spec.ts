@@ -9,6 +9,7 @@ import { createUserService } from '../../src/users/service.ts';
 import { type VideoRequestInput, videoRequestFingerprint } from '../../src/videos/fingerprint.ts';
 import { createVideoJobService, type VideoJobService, type VideoJobTestHooks } from '../../src/videos/video-jobs.ts';
 import { required } from '../support/config.ts';
+import { normalized, statementText } from '../support/query-spy.ts';
 import {
   createUserWithKey,
   createVideoUser,
@@ -328,39 +329,51 @@ describe('createVideoJobService', () => {
     });
   });
 
-  describe('provider gate', () => {
+  describe('while the provider is openrouter', () => {
     const openrouter = (): ServiceConfig => ({ ...loadConfig(required), mediaProvider: 'openrouter' });
 
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    it('refuses reserve and lookup while the provider is openrouter, before any statement', async () => {
+    it('finds nothing, then reserves an openrouter job, which lookup finds and another prompt conflicts with', async () => {
       const { userId } = await createUserWithKey(database.handle.db);
-      const reservation = textReservation(userId, 'gated');
+      const reservation = textReservation(userId, 'real');
       const service = serviceWith(openrouter());
-      const query = vi.spyOn(pg.Client.prototype, 'query');
 
-      await expectRefusal(service.reserve(reservation), videoJobRefusals.providerGate);
-      await expectRefusal(service.lookup(userId, 'gated', reservation.input), videoJobRefusals.providerGate);
+      expect(await service.lookup(userId, 'real', reservation.input)).toBeNull();
+      const result = await service.reserve(reservation);
 
-      expect(query).not.toHaveBeenCalled();
-      vi.restoreAllMocks();
-      expect(await videoJobRows(database.handle.db, userId)).toEqual([]);
+      expect(result).toMatchObject({ outcome: 'reserved', job: { provider: 'openrouter', status: 'reserved' } });
+      expect(await service.lookup(userId, 'real', reservation.input)).toEqual(result.job);
+      await expectRefusal(service.lookup(userId, 'real', { prompt: otherPrompt }), videoJobRefusals.conflict);
+      expect(await videoJobRows(database.handle.db, userId)).toEqual([result.job]);
     });
 
-    it('refuses reserve and lookup even for a matching job, which stays unchanged', async () => {
+    it('returns a matching job from lookup, and from reserve as existing, unchanged', async () => {
       const { userId } = await createUserWithKey(database.handle.db);
-      const reservation = textReservation(userId, 'gated-existing');
-      const seeded = await seedMatching(userId, 'gated-existing', reservation.input, {
+      const reservation = textReservation(userId, 'real-existing');
+      const seeded = await seedMatching(userId, 'real-existing', reservation.input, {
         status: 'completed',
         createdAt: secondsAgo(600),
       });
       const service = serviceWith(openrouter());
 
-      await expectRefusal(service.reserve(reservation), videoJobRefusals.providerGate);
-      await expectRefusal(service.lookup(userId, 'gated-existing', reservation.input), videoJobRefusals.providerGate);
+      expect(await service.lookup(userId, 'real-existing', reservation.input)).toEqual(seeded);
+      expect(await service.reserve(reservation)).toEqual({ outcome: 'existing', job: seeded });
       expect(await videoJobRows(database.handle.db, userId)).toEqual([seeded]);
+    });
+
+    it('looks a job up with one select, in no transaction and under no lock', async () => {
+      const { userId } = await createUserWithKey(database.handle.db);
+      const service = serviceWith(openrouter());
+      const query = vi.spyOn(pg.Client.prototype, 'query');
+
+      expect(await service.lookup(userId, 'real-select', { prompt: otherPrompt })).toBeNull();
+
+      const statements = query.mock.calls.map(([first]) => normalized(statementText(first)));
+      expect(statements).toEqual([expect.stringMatching(/^select .* from "video_jobs" where /)]);
+      expect(statements[0]).not.toMatch(/ for (update|share)|advisory/);
     });
   });
 

@@ -256,12 +256,6 @@ export const expectedTextSubmission: VideoSubmission = {
 
 /** Each refusal of the video job service, as the fields of the `AppError` it throws. */
 export const videoJobRefusals = {
-  providerGate: {
-    code: 'not_ready',
-    status: 503,
-    expose: true,
-    message: 'Video generation through OpenRouter is not available yet. Nothing was reserved or submitted.',
-  },
   unauthorized: { code: 'unauthorized', status: 401, expose: true, message: 'Unknown or revoked user' },
   conflict: { code: 'conflict', status: 409, expose: true, message: 'Request ID already has different inputs.' },
   noKey: {

@@ -268,12 +268,11 @@ export const generateVideoRefusals = {
   blankPrompt: 'The prompt must not be blank. Nothing was reserved or submitted.',
   duplicateReference: 'An upload reference is given more than once. Nothing was reserved or submitted.',
   uploadUnavailable: 'Upload reference is unavailable. Nothing was reserved or submitted.',
-  // The tool passes these three on unchanged.
-  providerGate: videoJobRefusals.providerGate.message,
   conflict: 'Request ID already has different inputs. Nothing was reserved or submitted.',
   catalogUnavailable:
     'The video model catalog is unavailable right now, so the request was not validated and nothing was submitted. Try again shortly. Nothing was reserved.',
   noKey: 'Set your OpenRouter key first. Nothing was reserved. Nothing was submitted.',
+  // The tool passes these two on unchanged.
   perUserLimit: (limit: number) => videoJobRefusals.perUserLimit(limit).message,
   totalLimit: (limit: number) => videoJobRefusals.totalLimit(limit).message,
   /** A refusal of `resolveVideoRequest`, whose text ends `Nothing was submitted: ...`, as the caller sees it. */
@@ -294,5 +293,6 @@ export const audioNote = 'Audio was not requested, but a silent result is not gu
 export const aspectRatioNote = 'The provider chooses the aspect ratio.';
 export const fixtureSubmittedMeaning =
   'Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.';
+export const openrouterSubmittedMeaning = 'Accepted by the provider. The video cannot be retrieved yet.';
 export const optionsMeaning =
   'Nothing was reserved or submitted. Choose a duration and a resolution from these options, then send the confirmed request under a new request ID.';

@@ -113,17 +113,6 @@ export function createVideoJobService(
   const { config, openRouter, keyStore, uploads, hooks } = options;
   const now = options.now ?? (() => new Date());
 
-  // The real submission sends nothing yet, so nothing is reserved for it.
-  function requireProvider(): void {
-    if (config.mediaProvider === 'openrouter') {
-      throw refuse(
-        'not_ready',
-        'Video generation through OpenRouter is not available yet. Nothing was reserved or submitted.',
-        503,
-      );
-    }
-  }
-
   async function find(
     database: Pick<Database, 'select'>,
     userId: string,
@@ -192,7 +181,6 @@ export function createVideoJobService(
 
   const service: VideoJobService = {
     async lookup(userId, requestId, input) {
-      requireProvider();
       if (config.mediaProvider !== 'fake') return find(db, userId, requestId, input);
       // The reservation's lock, so a read and a reservation never run the completer at once. A read therefore
       // waits behind a reservation in progress, and returns the job as the completer left it.
@@ -207,7 +195,6 @@ export function createVideoJobService(
     },
 
     async reserve({ userId, requestId, input, model, settings }) {
-      requireProvider();
       const context: VideoJobHookContext = { userId, requestId };
       // Read committed, so each statement after the locks sees what the previous holder committed.
       // https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED

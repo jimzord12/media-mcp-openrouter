@@ -243,13 +243,13 @@ describe('the fixture completer, through the video job service', () => {
     expect(await rowOf(reserved.id)).toEqual(reserved);
   });
 
-  it('moves nothing while the provider is openrouter: lookup and reserve are refused at the gate', async () => {
+  it('moves nothing while the provider is openrouter: lookup and reserve leave a stale fake job as it stands', async () => {
     const { userId } = await createUserWithKey(database.handle.db);
-    const stale = await seedReadable(userId, 'gated', { createdAt: atOffset(-120) });
-    const gated = serviceWith({ config: { ...loadConfig(required), mediaProvider: 'openrouter' } });
+    const stale = await seedReadable(userId, 'stale', { createdAt: atOffset(-120) });
+    const real = serviceWith({ config: { ...loadConfig(required), mediaProvider: 'openrouter' } });
 
-    await expectRefusal(gated.lookup(userId, 'gated', input), videoJobRefusals.providerGate);
-    await expectRefusal(gated.reserve(textReservation(userId, 'gated-new')), videoJobRefusals.providerGate);
+    expect(await real.lookup(userId, 'stale', input)).toEqual(stale);
+    await expect(real.reserve(textReservation(userId, 'beside-stale'))).resolves.toMatchObject({ outcome: 'reserved' });
 
     expect(await rowOf(stale.id)).toEqual(stale);
   });

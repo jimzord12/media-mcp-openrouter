@@ -8,17 +8,14 @@ import { createService } from '../../src/service.ts';
 import { required } from '../support/config.ts';
 import { captureLog } from '../support/log.ts';
 import { connectClient } from '../support/mcp.ts';
-import { seedUpload, syntheticOpenRouterKey } from '../support/video-jobs.ts';
+import { seedUpload, syntheticOpenRouterKey, videoJobRows } from '../support/video-jobs.ts';
 import {
   callGenerateVideo,
   completeImageArgs,
   completeTextArgs,
   createToolUser,
-  expectToolRefusal,
   expectToolReply,
-  generateVideoRefusals,
   newRequestId,
-  videoJobRowCount,
 } from '../support/video-tool.ts';
 import { createTestDatabase } from './helpers.ts';
 
@@ -102,16 +99,18 @@ describe('createService with a given OpenRouter client', () => {
     }
   });
 
-  it('leaves the provider gate to the config', async () => {
+  it('leaves the provider to the config', async () => {
     const { service, fake, fetch } = await serviceWithClient('openrouter');
     try {
       const { userId, token } = await createToolUser(db());
 
-      const result = await callGenerateVideo(service.app, token, completeTextArgs(newRequestId()));
+      const reply = expectToolReply(
+        await callGenerateVideo(service.app, token, completeTextArgs(newRequestId(), { model: givenModel.id })),
+      );
 
-      expectToolRefusal(result, generateVideoRefusals.providerGate);
-      expect(await videoJobRowCount(db(), userId)).toBe(0);
-      expect(fake.submissions).toHaveLength(0);
+      expect(reply).toMatchObject({ status: 'submitted', model: givenModel.id });
+      expect(await videoJobRows(db(), userId)).toMatchObject([{ provider: 'openrouter', status: 'submitted' }]);
+      expect(fake.submissions).toHaveLength(1);
       expect(fetch).not.toHaveBeenCalled();
     } finally {
       await service.app.closeMcp();

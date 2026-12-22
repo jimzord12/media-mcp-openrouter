@@ -29,6 +29,7 @@ import {
   fixtureSubmittedMeaning,
   generateVideoRefusals,
   newRequestId,
+  openrouterSubmittedMeaning,
   supportingModels,
   videoJobRowCount,
   videoToolApp,
@@ -319,6 +320,50 @@ describe('generate_video tool', () => {
     });
   });
 
+  describe('in openrouter mode', () => {
+    it('accepts a complete text request as an openrouter job, stored once and submitted once', async () => {
+      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter' });
+      const { userId, token } = await createToolUser(db());
+      const requestId = newRequestId();
+
+      const reply = expectToolReply(await callGenerateVideo(app, token, completeTextArgs(requestId)));
+
+      expect(reply).toMatchObject({
+        request_id: requestId,
+        status: 'submitted',
+        provider: 'openrouter',
+        meaning: openrouterSubmittedMeaning,
+      });
+      expect(await videoJobRowCount(db(), userId)).toBe(1);
+      expect(fake.submissions).toHaveLength(1);
+    });
+
+    it('returns the job that has the same request ID and inputs, and submits nothing', async () => {
+      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter' });
+      const { userId, token } = await createToolUser(db());
+      const requestId = newRequestId();
+      const seeded = await seedVideoJob(db(), {
+        userId,
+        requestId,
+        provider: 'openrouter',
+        status: 'submitted',
+        fingerprint: videoRequestFingerprint({
+          prompt: textVideoPrompt,
+          model: textVideoModel,
+          duration: 5,
+          resolution: '720p',
+          aspectRatio: '16:9',
+        }),
+      });
+
+      const reply = expectToolReply(await callGenerateVideo(app, token, completeTextArgs(requestId)));
+
+      expect(reply).toEqual({ ...videoJobReply(seeded, { usedDefaultModel: false, audioWarning: false }) });
+      expect(await videoJobRows(db(), userId)).toEqual([seeded]);
+      expect(fake.submissions).toHaveLength(0);
+    });
+  });
+
   describe('through createService', () => {
     it('accepts a complete text request with the fake catalog and policy wired in', async () => {
       // A total limit above the jobs the other cases of this file leave active.
@@ -406,43 +451,6 @@ describe('generate_video tool', () => {
       expectToolRefusal(result, generateVideoRefusals.blankPrompt);
       expect(counting.reads()).toBe(0);
       expect(await videoJobRowCount(db(), userId)).toBe(0);
-      expect(fake.submissions).toHaveLength(0);
-    });
-
-    it('refuses in openrouter mode at the provider gate, before reading the catalog', async () => {
-      const counting = countingModelCatalog();
-      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter', modelCatalog: counting.catalog });
-      const { userId, token } = await createToolUser(db());
-
-      const result = await callGenerateVideo(app, token, completeTextArgs(newRequestId()));
-
-      expectToolRefusal(result, generateVideoRefusals.providerGate);
-      expect(counting.reads()).toBe(0);
-      expect(await videoJobRowCount(db(), userId)).toBe(0);
-      expect(fake.submissions).toHaveLength(0);
-    });
-
-    it('refuses in openrouter mode even when a job with the same request ID and inputs exists', async () => {
-      const { app, fake } = videoToolApp(db(), { mediaProvider: 'openrouter' });
-      const { userId, token } = await createToolUser(db());
-      const requestId = newRequestId();
-      await seedVideoJob(db(), {
-        userId,
-        requestId,
-        status: 'submitted',
-        fingerprint: videoRequestFingerprint({
-          prompt: textVideoPrompt,
-          model: textVideoModel,
-          duration: 5,
-          resolution: '720p',
-          aspectRatio: '16:9',
-        }),
-      });
-
-      const result = await callGenerateVideo(app, token, completeTextArgs(requestId));
-
-      expectToolRefusal(result, generateVideoRefusals.providerGate);
-      expect(await videoJobRowCount(db(), userId)).toBe(1);
       expect(fake.submissions).toHaveLength(0);
     });
 
