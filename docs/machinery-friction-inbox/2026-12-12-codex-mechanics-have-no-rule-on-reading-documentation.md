@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Manager of batch v1-video-submissions, 2026-12-12, from Note R3-1 of the Form Check's third pass in Repair Milestone 1 of Pit Stop 5 (TASK-92, pull request #118)
+- **Ratings (Pit Stop after Milestone 3 of v1-video-submissions):** Impact Minor, Complexity Small, Risk Low. Skips: 0
+- **Left to wait (Pit Stop after Milestone 3 of v1-video-submissions):** by the Manager, below the Pit Stop Triage Card Limit of 5. Not a Skip
 
 ## What happened
 

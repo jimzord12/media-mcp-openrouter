@@ -2,6 +2,8 @@
 
 - **State:** Open
 - **Written by:** Team lead, Milestone 3 of v1-video-submissions (TASK-67), 22 December 2026, from the Edge-case Tester's report of Proof Walk Run
+- **Ratings (Pit Stop after Milestone 3 of v1-video-submissions):** Impact Major, Complexity Small, Risk Low. Skips: 1
+- **Triage Card (Pit Stop after Milestone 3 of v1-video-submissions):** card 1 of 5; Skip, decided by the Manager on the owner's behalf (decision 38)
 
 ## What happened
 
