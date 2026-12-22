@@ -25,7 +25,7 @@
 | The Milestone's Review | 1 Round; Round 1: 4 findings |
 | First Assignment started | 2026-12-22T11:07Z |
 | The Milestone's pull request | #126 |
-| The Manager's model | claude-opus-5-6 |
+| The Manager's model | not reported in the repository: the session's rules keep it out of pushed files |
 | The Team lead's model | not reported in the repository: the session's rules keep it out of pushed files; sent to the Manager by message |
 
 ## Agents started for the Task
