@@ -112,6 +112,7 @@ describe('MCP endpoint', () => {
       'create_upload_link',
       'inspect_upload',
       'generate_video',
+      'list_video_models',
     ]);
     await client.close();
   });

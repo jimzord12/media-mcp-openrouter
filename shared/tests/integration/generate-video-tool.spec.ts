@@ -50,6 +50,7 @@ const toolNames = [
   'create_upload_link',
   'inspect_upload',
   'generate_video',
+  'list_video_models',
 ];
 
 // The meaning of a fake job still reserved.

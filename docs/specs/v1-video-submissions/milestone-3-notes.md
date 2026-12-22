@@ -41,8 +41,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **The fingerprint adds `images` only when the list is not empty,** in the order given, so a text request's fingerprint stays the same and the rows Milestone 2 wrote still match.
 - **The service's fake records nothing** (`record: false`). A test or walk that counts submissions hands `createService` a fake of its own, once decision 35's option exists.
 - **Opening the gate changes what `lookup` does under `openrouter`:** it reads the row and runs no completer. Nothing moves a real job.
-- **Check 5 of the smoke script asserts an exact tool count,** and `app.spec.ts` an exact ordered list. Both change in the Task that registers `list_video_models`.
-- **`list_video_models` must list exactly what `generate_video` accepts.** "Offered" is text input and declared durations (`docs/MODELS.md`); the reference capability comes from the model policy, not the catalog.
+- **Three places pin the whole tool list:** `TOOL_NAMES` in the smoke script (check 5 asserts the exact count), the ordered list in `tests/unit/app.spec.ts`, and `toolNames` in `tests/integration/generate-video-tool.spec.ts`. All change in the commit that registers a tool.
+- **`list_video_models` has no rule of its own for "offered":** it asks `generate_video`'s resolver about a request that names the model and nothing else (`compatibleModels`, `resolveVideoRequest`). The reference capability and the defaults come from the model policy, not the catalog.
+- **A model that declares no resolutions is listed,** with `resolutions: null` and a note: the resolver accepts it, and it is `generate_video`'s price confirmation that refuses it. No offered model of the recorded catalog is such a model.
 - **Smoke checks 13 to 17 depend on check 12, and 16 and 17 on 15.** Today's `run` says no check depends on another. Check 16 is timed against check 15's acceptance: over 4 seconds, it sends nothing and fails with `value`.
 - **Check 15's upload is consumed by the time checks 16 and 17 run,** so their requests carry no images.
 - **The deploy script's test file has 6,770 lines.** One test is run with `node --test --test-reporter=dot --test-name-pattern=...`.
@@ -51,9 +52,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 Each fact a Task Contract states about an outside system that was not run before the contract was approved is listed here, with its source, and goes to the Edge-case Tester or to the Manager.
 
-- **TASK-67.3, C1: OpenRouter accepts the submit's body sent as a stream with an explicit `content-length`,** and the `accept` header. No page says so. On a loopback server the request had the same headers and bytes as with a string body, and no chunked encoding. Only a real call could show it. Goes to the Manager, for the first real call of DRAFT-8.
-- **TASK-67.3, C4: OpenRouter answers each of the seven refusal statuses, and a `5xx`, as its pages say.** From the documentation notes, sections 1 and 8. The one real call was answered `202`. Goes to the Manager.
-- **TASK-67.3, C2: a data URL is accepted for `last_frame` and in `input_references`.** From the notes, sections 7 and 8. The real call sent a `first_frame` only. Goes to the Manager.
+- **TASK-67.3, C1: OpenRouter accepts the submit's body sent as a stream with an explicit `content-length`,** and the `accept` header. No page says so. The Manager's answer: the one real call was `curl --data-binary @file` with `Content-Type: application/json`, one body with a `content-length` and no chunked encoding, which is the wire form the loopback run saw from the Node client. So: the same wire form as the real call, by the loopback run; the Node client itself was not run against OpenRouter. `submit-video-real.spec.ts` fails if the body becomes replayable again (it asserts a `ReadableStream`, `duplex` and the `content-length`).
+- **TASK-67.3, C4: OpenRouter answers each of the seven refusal statuses, and a `5xx`, as its pages say.** From the documentation notes, sections 1 and 8. The one real call was answered `202`. The Manager's answer: it stays not run, no second real call is planned; a known limit for the release notes.
+- **TASK-67.3, C2: a data URL is accepted for `last_frame` and in `input_references`.** From the notes, sections 7 and 8. The real call sent a `first_frame` only. The Manager's answer: the same, a known limit for the release notes.
 - **TASK-67.1, C8: no lock cycle forms** between a reservation's claims, `settle`, the fixture completer, `readClaimed`, the upload cleanup and `saveUpload`. Argued from the lock order in the code, not shown by a forced interleaving. Goes to the Edge-case Search.
 
 ## Left out on purpose
