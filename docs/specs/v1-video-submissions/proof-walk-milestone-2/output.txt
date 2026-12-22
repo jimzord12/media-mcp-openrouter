@@ -61,19 +61,19 @@ RESULT V2: PASS
   ok    with limits 2 and 3 the entry starts and listens
   did:  made alice, bob and carol over HTTP, each with a key stored through the settings pages; then, within a second:
   call: alice generate_video {"request_id":"v3-a1","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
-  reply: {"request_id":"v3-a1","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-12T05:38:26.429Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  reply: {"request_id":"v3-a1","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-22T13:24:24.986Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
   call: alice generate_video {"request_id":"v3-a2","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
-  reply: {"request_id":"v3-a2","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-12T05:38:26.457Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  reply: {"request_id":"v3-a2","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-22T13:24:25.015Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
   call: alice generate_video {"request_id":"v3-a3","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
   reply (error): At capacity: your limit of active video jobs (2) is reached. Nothing was reserved.
   call: bob generate_video {"request_id":"v3-b1","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
-  reply: {"request_id":"v3-b1","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-12T05:38:26.502Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
+  reply: {"request_id":"v3-b1","status":"submitted","provider":"fake","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-12-22T13:24:25.073Z","meaning":"Accepted. This is a fixture job: it completes 5 seconds after acceptance and makes no video.","notes":[]}
   call: carol generate_video {"request_id":"v3-c1","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
   reply (error): At capacity: the service's limit of active video jobs (3) is reached. Nothing was reserved.
   saw:  video_jobs after: 3 rows
-          alice v3-a1: fake submitted, created 2026-12-12T05:38:26.429Z, submitted 2026-12-12T05:38:26.439Z, finished -, provider job fixture-job-<uuid>
-          alice v3-a2: fake submitted, created 2026-12-12T05:38:26.457Z, submitted 2026-12-12T05:38:26.465Z, finished -, provider job fixture-job-<uuid>
-          bob v3-b1: fake submitted, created 2026-12-12T05:38:26.502Z, submitted 2026-12-12T05:38:26.509Z, finished -, provider job fixture-job-<uuid>
+          alice v3-a1: fake submitted, created 2026-12-22T13:24:24.986Z, submitted 2026-12-22T13:24:24.995Z, finished -, provider job fixture-job-<uuid>
+          alice v3-a2: fake submitted, created 2026-12-22T13:24:25.015Z, submitted 2026-12-22T13:24:25.023Z, finished -, provider job fixture-job-<uuid>
+          bob v3-b1: fake submitted, created 2026-12-22T13:24:25.073Z, submitted 2026-12-22T13:24:25.082Z, finished -, provider job fixture-job-<uuid>
   ok    alice's first two requests are accepted: the per-user limit is 2, not the default 1
   ok    alice's third is refused naming her limit (2)
   ok    bob's first is accepted (3 active), carol's refused naming the service's limit (3)
@@ -358,22 +358,24 @@ RESULT V12: PASS
   ok    at 60.0 s the fake reserved job is still reserved and still holds the slot
   ok    at 60.1 s it is rejected (interrupted), finished at +70.1 s, says the service stopped before it was submitted, and the slot is free
   ok    the reserved job was sent once only (by the throwing fake)
-  did:  why the real jobs are seeded: createService with MEDIA_PROVIDER=openrouter, whose fetch the walk replaces with one that records and refuses every call
-  seam: the user's key row written as TEST_DATABASE_URL's user (a settings page would verify a key through that fetch), so the refusal is not for want of a key
-  call: gate generate_video {"request_id":"v13-gate","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
-  reply (error): Video generation through OpenRouter is not available yet. Nothing was reserved or submitted.
-  saw:  calls the replaced fetch received: 0; video_jobs rows: 0
-  ok    under openrouter a request is refused before any reservation, and the real client is never called: no real job can be reserved yet
-  seam: two `openrouter` jobs written into video_jobs as TEST_DATABASE_URL's user, satisfying the table's checks: vera's submitted and wes's reserved, an hour before +0 s
-          before: wes v13-real-reserved: openrouter reserved, created -3600.000s, submitted -, finished -, provider job -
-          before: vera v13-real-submitted: openrouter submitted, created -3600.000s, submitted -3600.000s, finished -, provider job seeded-openrouter-job
-  did:  +1 day: vera and wes each send a new request (each runs the completer first)
+  seam: the two `openrouter` jobs come from two more copies of the service on the same database, with MEDIA_PROVIDER=openrouter. The one vera uses
+  seam: runs the real client on a fetch of the walk's own, which answers the catalog and a 202 from memory; the one wes uses is given a client that throws,
+  seam: so his job is left reserved
+  call: vera generate_video {"request_id":"v13-real-submitted","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply: {"request_id":"v13-real-submitted","status":"submitted","provider":"openrouter","model":"fixture/text-video","default_model":false,"settings":{"mode":"text","duration":5,"resolution":"720p","audio":false,"aspect_ratio":"16:9"},"created_at":"2026-03-01T12:01:10.100Z","meaning":"Accepted by the provider. The video cannot be retrieved yet.","notes":[]}
+  call: wes generate_video {"request_id":"v13-real-reserved","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
+  reply (error): Media service unavailable
+  saw:  calls the walk's fetch received: GET https://openrouter.ai/api/v1/videos/models, POST https://openrouter.ai/api/v1/videos
+          before: wes v13-real-reserved: openrouter reserved, created +70.100s, submitted -, finished -, provider job -
+          before: vera v13-real-submitted: openrouter submitted, created +70.100s, submitted +70.100s, finished -, provider job synthetic-openrouter-job
+  ok    vera's real job is submitted with one POST, and wes's is left reserved, both under openrouter
+  did:  +1 day, through the service in fake mode: vera and wes each send a new request (each runs the completer first)
   call: vera generate_video {"request_id":"v13-vera-new","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
   reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
   call: wes generate_video {"request_id":"v13-wes-new","prompt":"A red fox crossing a snowy field at dawn","model":"fixture/text-video","duration":5,"resolution":"720p","aspect_ratio":"16:9"}
   reply (error): At capacity: your limit of active video jobs (1) is reached. Nothing was reserved.
-          after:  wes v13-real-reserved: openrouter reserved, created -3600.000s, submitted -, finished -, provider job -
-          after:  vera v13-real-submitted: openrouter submitted, created -3600.000s, submitted -3600.000s, finished -, provider job seeded-openrouter-job
+          after:  wes v13-real-reserved: openrouter reserved, created +70.100s, submitted -, finished -, provider job -
+          after:  vera v13-real-submitted: openrouter submitted, created +70.100s, submitted +70.100s, finished -, provider job synthetic-openrouter-job
   ok    the openrouter jobs, submitted and reserved, are not moved a day later
   ok    and they still hold their slots: both new requests are refused at capacity
 RESULT V13: PASS

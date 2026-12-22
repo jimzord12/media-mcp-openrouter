@@ -87,4 +87,6 @@ Each fact a Task Contract states about an outside system that was not run before
 | V21 | `npm test` at the root |
 | The runbook and the README | `npm test` at the root (`tests/deploy-runbook.test.mjs`), `node scripts/check-links.mjs` |
 | V20 | Open: Release's smoke Proof Walk and the phone check |
-| The whole | `pnpm run format`, `lint`, `typecheck`, `test` and `test:integration` in `shared/`; `npm test` at the root; the Proof Walk |
+| The whole | `pnpm run format`, `lint`, `typecheck`, `test` and `test:integration` in `shared/`; `npm test` at the root; the Proof Walk, `proof-walk-milestone-3/walk.mjs` (its header gives the command), and Milestone 2's, which this Milestone changed |
+
+The Proof Walk builds every service with `createService`, hands it a recording fake as `openRouter`, and replaces the global `fetch` with one that refuses and counts any host but `127.0.0.1`. It shows V15's shared transactions by PostgreSQL's `xmin`, and its faults by a database trigger that makes every release fail. It cannot reach V15's fault at step 6 (`key_changed`) from outside: the key lock makes that step unreachable, so only the integration test with a stub key store shows it. Two proofs of Milestone 2's walk (V2 and V11, which need a job-service hook) keep wiring of their own, since `createService` takes no hook.
