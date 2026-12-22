@@ -92,7 +92,10 @@ gh api --method POST repos/<owner>/<repo>/actions/workflows/release.yml/dispatch
 
 ## Release Candidate Examination
 
-Not yet written: the Manager's.
+**First part, 22 December 2026, by the Manager, on `ceb0baa`: examined, with nothing to send back that blocks the owner's link.** It is not finished: rows 3.2 and 3.3 of the checklist are open. The Manager completes this section once the connection check has passed.
+
+- **Checked by the Manager itself:** the push run on `ceb0baa` (51085814261) succeeded and attested `sha256:d81fd5ff…`; the service reads paused with 0 instances; the job's last run is `v1.0.1`'s failed one; the product code is `9aa94d7`'s; `main` merges without a conflict; no other Batch Branch exists.
+- **One correction, for the Release Engineer's next commit of the checklist:** item 4's last bullet overstates check 16's risk. The script starts the 4 seconds when it has read check 15's reply, and sends at once, so a slow service does not use them up. What a slow service can do is let the job's 5 seconds, counted from its submission, end before the capacity request is counted. That needs a reply and a request that together take about 5 seconds.
 
 ## Deploy Decision
 
