@@ -78,7 +78,7 @@ const finish = (line, code) => {
 
 const env = (name) => process.env[name] ?? '';
 
-/** The parsed origin, or the refusal word for the first rule the env breaks. */
+/** The run's settings, or the refusal word for the first rule the env breaks. */
 function readSettings() {
   const checks = env('SMOKE_CHECKS');
   if (checks !== 'basic' && checks !== 'full') return { refusal: 'bad-checks' };

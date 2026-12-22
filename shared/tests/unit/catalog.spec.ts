@@ -1,12 +1,11 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { VideoModel } from '../../src/openrouter/catalog.ts';
 import { createOpenRouterClient, OpenRouterError } from '../../src/openrouter/client.ts';
 import { createFakeOpenRouterClient, fakeModelIds, fakeVideoModels } from '../../src/openrouter/fake.ts';
 import { selectOpenRouterClient } from '../../src/openrouter/provider.ts';
+import { recordedCatalogText } from '../support/recorded-catalog.ts';
 
-// The real catalog response of 2 December 2026, with the descriptions emptied. Nothing here reaches a network.
-const fixtureText = readFileSync(new URL('../fixtures/openrouter-video-models.json', import.meta.url), 'utf8');
+// The live catalog here is the recorded one, served by a mocked fetch. Nothing here reaches a network.
 
 interface RawModality {
   type: string;
@@ -23,7 +22,7 @@ interface RawRecord {
   output_modalities: Array<{ supported_parameters?: Record<string, { values?: unknown[] } | undefined> }>;
   [key: string]: unknown;
 }
-const fixture = () => JSON.parse(fixtureText) as { data: RawRecord[] };
+const fixture = () => JSON.parse(recordedCatalogText) as { data: RawRecord[] };
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -35,7 +34,7 @@ function listWith(respond: () => Response | Promise<Response>) {
 }
 
 const catalogOf = async (records: unknown[]) => listWith(() => jsonResponse({ data: records })).models;
-const liveCatalog = () => listWith(() => new Response(fixtureText, { status: 200 })).models;
+const liveCatalog = () => listWith(() => new Response(recordedCatalogText, { status: 200 })).models;
 
 // A minimal record that parses, with every capability declared. Each edge test changes one field.
 const record = (overrides: Record<string, unknown> = {}) => ({

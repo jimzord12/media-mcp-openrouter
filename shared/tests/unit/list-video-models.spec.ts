@@ -1,19 +1,16 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../src/errors.ts';
-import { parseVideoModels, type VideoModel } from '../../src/openrouter/catalog.ts';
+import type { VideoModel } from '../../src/openrouter/catalog.ts';
 import { fakeModelIds, fakeVideoModels } from '../../src/openrouter/fake.ts';
 import { type ModelPolicy, resolveVideoRequest } from '../../src/videos/capabilities.ts';
 import { offeredVideoModels } from '../../src/videos/models-tool.ts';
 import { testModelPolicy } from '../support/app.ts';
-import { nullAspectRatioModel, nullResolutionModel } from '../support/video-tool.ts';
+import { recordedVideoModels } from '../support/recorded-catalog.ts';
+import { nullAspectRatioModel, nullResolutionModel, offeredFakeModelIds } from '../support/video-tool.ts';
 
 // What list_video_models lists, on the recorded catalog and the fake one. Nothing here reaches a network.
 
-const recordedModels =
-  parseVideoModels(
-    JSON.parse(readFileSync(new URL('../fixtures/openrouter-video-models.json', import.meta.url), 'utf8')),
-  ) ?? [];
+const recordedModels = recordedVideoModels();
 
 /** The recorded models that do not make video from a prompt alone, in catalog order. */
 const notOffered = [
@@ -29,13 +26,6 @@ const emptyPolicy: ModelPolicy = { defaults: { text: null, image: null, referenc
 
 const noResolutionsNote =
   'The catalog declares no resolutions for this model, so generate_video cannot confirm one and refuses it.';
-
-const offeredFakeIds = [
-  fakeModelIds.textVideo,
-  fakeModelIds.frameVideo,
-  fakeModelIds.firstFrameVideo,
-  fakeModelIds.referenceVideo,
-];
 
 /** The one entry listed when `id` is asked for. */
 function entryOf(models: readonly VideoModel[], policy: ModelPolicy, id: string) {
@@ -192,7 +182,7 @@ describe('offeredVideoModels', () => {
       const policy: ModelPolicy = { defaults: { reference: id, image: id, text: id }, referenceModels: [] };
 
       expect(entryOf(fakeVideoModels, policy, id)?.default_for).toEqual(['text', 'image', 'reference']);
-      expect(offeredVideoModels(fakeVideoModels, policy).map((model) => model.id)).toEqual(offeredFakeIds);
+      expect(offeredVideoModels(fakeVideoModels, policy).map((model) => model.id)).toEqual(offeredFakeModelIds);
     });
 
     it('shows a default for image as configured, even on a model that accepts no frame image', () => {
@@ -213,7 +203,7 @@ describe('offeredVideoModels', () => {
 
       const listed = offeredVideoModels(fakeVideoModels, policy);
 
-      expect(listed.map((model) => model.id)).toEqual(offeredFakeIds);
+      expect(listed.map((model) => model.id)).toEqual(offeredFakeModelIds);
       for (const model of listed) expect(model).toMatchObject({ default_for: [], reference_images: null });
     });
 

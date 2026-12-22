@@ -10,6 +10,7 @@ import {
   createFakeOpenRouterClient,
   type FakeOpenRouterClient,
   type FakeSubmitAnswer,
+  fakeModelIds,
   fakeVideoModels,
 } from '../../src/openrouter/fake.ts';
 import type { UploadService } from '../../src/uploads/service.ts';
@@ -27,9 +28,17 @@ import {
   videoUploads,
 } from './video-jobs.ts';
 
-// What the generate_video tool specs share: an app whose tool runs on a real video job service over a test
-// database and the fake provider, users signed in with a token, a call through a real MCP client, and the
-// refusal texts the caller sees. No value here is a real credential, and nothing calls a network.
+// What the specs of generate_video and list_video_models share: an app whose tools run on a real video job service
+// over a test database and the fake provider, users signed in with a token, calls through a real MCP client, and
+// the refusal texts the caller sees. No value here is a real credential, and nothing calls a network.
+
+/** The models of the fake catalog that list_video_models offers, in catalog order. */
+export const offeredFakeModelIds: readonly string[] = [
+  fakeModelIds.textVideo,
+  fakeModelIds.frameVideo,
+  fakeModelIds.firstFrameVideo,
+  fakeModelIds.referenceVideo,
+];
 
 /** A text model whose catalog entry declares durations but no resolutions. */
 export const nullResolutionModel: VideoModel = {
@@ -183,19 +192,27 @@ export async function createToolUser(
 
 export type ToolResult = Awaited<ReturnType<Client['callTool']>>;
 
-/** Calls generate_video with `args` through a real MCP client signed in with `token`, then closes the client. */
-export async function callGenerateVideo(
+/**
+ * Calls the tool `name` with `args` through a real MCP client signed in with `token`, then closes the client. Without
+ * `args` the call carries no `arguments` at all.
+ */
+export async function callTool(
   app: Pick<TestApp, 'fetch'>,
   token: string,
-  args: Record<string, unknown>,
+  name: string,
+  args?: Record<string, unknown>,
 ): Promise<ToolResult> {
   const { client } = await connectClient(app, token, 'auto');
   try {
-    return await client.callTool({ name: 'generate_video', arguments: args });
+    return await client.callTool({ name, ...(args === undefined ? {} : { arguments: args }) });
   } finally {
     await client.close();
   }
 }
+
+/** As `callTool`, for generate_video. */
+export const callGenerateVideo = (app: Pick<TestApp, 'fetch'>, token: string, args: Record<string, unknown>) =>
+  callTool(app, token, 'generate_video', args);
 
 /** How many `video_jobs` rows `userId` has. */
 export async function videoJobRowCount(db: Database, userId: string): Promise<number> {

@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../src/errors.ts';
-import { type FrameRole, parseVideoModels, type VideoModel } from '../../src/openrouter/catalog.ts';
+import type { FrameRole, VideoModel } from '../../src/openrouter/catalog.ts';
 import { fakeModelIds, fakeVideoModels } from '../../src/openrouter/fake.ts';
 import {
   compatibleModels,
@@ -9,10 +8,10 @@ import {
   resolveVideoRequest,
   type VideoRequest,
 } from '../../src/videos/capabilities.ts';
+import { recordedVideoModels } from '../support/recorded-catalog.ts';
 
-// The real catalog response of 2 December 2026, with the descriptions emptied. Nothing here reaches a network.
-const fixtureText = readFileSync(new URL('../fixtures/openrouter-video-models.json', import.meta.url), 'utf8');
-const realModels = parseVideoModels(JSON.parse(fixtureText)) ?? [];
+// The real models are those of the recorded catalog. Nothing here reaches a network.
+const realModels = recordedVideoModels();
 
 const ids = fakeModelIds;
 const fakes = fakeVideoModels;

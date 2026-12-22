@@ -7,10 +7,10 @@ import { createFakeOpenRouterClient } from '../../src/openrouter/fake.ts';
 import { createService } from '../../src/service.ts';
 import { required } from '../support/config.ts';
 import { captureLog } from '../support/log.ts';
-import { connectClient } from '../support/mcp.ts';
 import { seedUpload, syntheticOpenRouterKey, videoJobRows } from '../support/video-jobs.ts';
 import {
   callGenerateVideo,
+  callTool,
   completeImageArgs,
   completeTextArgs,
   createToolUser,
@@ -87,11 +87,10 @@ describe('createService with a given OpenRouter client', () => {
     const { service, verifyKey, fetch } = await serviceWithClient('fake');
     try {
       const { token } = await createToolUser(db());
-      const { client } = await connectClient(service.app, token, 'auto');
-      const result = await client.callTool({ name: 'get_openrouter_key_status', arguments: {} });
-      await client.close();
 
-      expect(expectToolReply(result)).toMatchObject({ status: 'connected', provider: 'fake' });
+      const reply = expectToolReply(await callTool(service.app, token, 'get_openrouter_key_status', {}));
+
+      expect(reply).toMatchObject({ status: 'connected', provider: 'fake' });
       expect(verifyKey).toHaveBeenCalledExactlyOnceWith(syntheticOpenRouterKey, expect.any(Date));
       expect(fetch).not.toHaveBeenCalled();
     } finally {

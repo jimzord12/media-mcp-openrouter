@@ -12,11 +12,15 @@ import { type VideoRequestInput, videoRequestFingerprint } from '../../src/video
 import { createVideoJobService, type VideoJobService, type VideoJobUploads } from '../../src/videos/video-jobs.ts';
 import { required } from '../support/config.ts';
 import {
+  claimedBy,
+  consumedBy,
   createUserWithKey,
   expectRefusal,
   seedClaimedUpload,
   seedVideoJob,
   textReservation,
+  type UploadHold,
+  uploadHolds,
   videoJobRefusals,
   videoKeyStore,
   videoUploads,
@@ -30,12 +34,6 @@ const atOffset = (seconds: number) => new Date(T.getTime() + Math.round(seconds 
 const input: VideoRequestInput = { prompt: 'A red fox at dawn' };
 
 type ServiceConfig = Pick<Config, 'mediaProvider' | 'generationLimitPerUser' | 'generationLimitTotal'>;
-
-interface UploadState {
-  claim_id: string | null;
-  consumed_at: Date | null;
-  cleanup_after: Date | null;
-}
 
 describe('the fixture completer, through the video job service', () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -91,24 +89,10 @@ describe('the fixture completer, through the video job service', () => {
     return row;
   }
 
-  async function uploadState(upload: UploadMetadata): Promise<UploadState | undefined> {
-    const result = await database.handle.pool.query<UploadState>(
-      'select claim_id, consumed_at, cleanup_after from uploads where id = $1',
-      [upload.reference.replace(/^mmup_/, '')],
-    );
-    return result.rows[0];
+  async function holdOf(upload: UploadMetadata): Promise<UploadHold | undefined> {
+    const [hold] = await uploadHolds(database.handle.db, [upload.reference]);
+    return hold;
   }
-
-  const stillClaimed = (claimId: string): UploadState => ({
-    claim_id: claimId,
-    consumed_at: null,
-    cleanup_after: null,
-  });
-  const releasedAt = (claimId: string, at: Date): UploadState => ({
-    claim_id: claimId,
-    consumed_at: at,
-    cleanup_after: at,
-  });
 
   describe('completion of a submitted fake job', () => {
     it('keeps it active until 5 s after its submission, then completes it in the reservation and on a read', async () => {
@@ -168,16 +152,16 @@ describe('the fixture completer, through the video job service', () => {
 
       setClock(60);
       expect(await service.lookup(userId, 'stuck', input)).toEqual(job);
-      expect(await uploadState(upload)).toEqual(stillClaimed(job.id));
+      expect(await holdOf(upload)).toEqual(claimedBy(job.id));
 
       setClock(60.1);
       const interrupted = { ...job, status: 'rejected', rejection: 'interrupted', finishedAt: atOffset(60.1) };
       expect(await service.lookup(userId, 'stuck', input)).toEqual(interrupted);
       expect(await rowOf(job.id)).toEqual(interrupted);
-      expect(await uploadState(upload)).toEqual(releasedAt(job.id, atOffset(60.1)));
+      expect(await holdOf(upload)).toEqual(consumedBy(job.id, atOffset(60.1)));
 
       expect(await rowOf(activeJob.id)).toEqual(activeJob);
-      expect(await uploadState(activeUpload)).toEqual(stillClaimed(activeJob.id));
+      expect(await holdOf(activeUpload)).toEqual(claimedBy(activeJob.id));
     });
   });
 
@@ -202,7 +186,7 @@ describe('the fixture completer, through the video job service', () => {
       finishedAt: T,
     });
     expect(await rowOf(submitted.id)).toEqual({ ...submitted, status: 'completed', finishedAt: T });
-    expect(await uploadState(upload)).toEqual(releasedAt(reserved.id, T));
+    expect(await holdOf(upload)).toEqual(consumedBy(reserved.id, T));
   });
 
   it("rolls back every move when an upload release fails, and rejects with the release's own error", async () => {
@@ -340,7 +324,7 @@ describe('the fixture completer, through the video job service', () => {
         };
         await expect(read).resolves.toEqual(submitted);
         expect(await rowOf(job.id)).toEqual(submitted);
-        expect(await uploadState(upload)).toEqual(stillClaimed(job.id));
+        expect(await holdOf(upload)).toEqual(claimedBy(job.id));
       } finally {
         await mover.query('rollback').catch(() => {});
         await mover.end();

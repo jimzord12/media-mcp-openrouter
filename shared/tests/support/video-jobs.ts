@@ -29,9 +29,9 @@ import type { VideoRequestInput } from '../../src/videos/fingerprint.ts';
 import type { VideoJobReservation, VideoJobSettings } from '../../src/videos/video-jobs.ts';
 import { encryptionSecret } from './config.ts';
 
-// What the video job specs share: users with a stored synthetic key, a text reservation builder, the service's
-// refusals, seeded rows of every status and uploads, and a barrier that holds concurrent reservations at a test hook.
-// No value here is a real credential.
+// What the video job specs share: users with a stored synthetic key, builders of text and image reservations, the
+// service's refusals, seeded rows of every status, seeded uploads and what holds them, and a barrier that holds
+// concurrent calls at a test hook. No value here is a real credential.
 
 /** A synthetic OpenRouter key. It is stored encrypted and never sent anywhere. */
 export const syntheticOpenRouterKey = `sk-or-v1-fixture${'0'.repeat(48)}`;
@@ -300,6 +300,14 @@ export async function expectRefusal(
 /** Every `video_jobs` row of `userId`. */
 export async function videoJobRows(db: Database, userId: string): Promise<VideoJob[]> {
   return db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
+}
+
+/** The one `video_jobs` row of `userId`. Fails when the user has none, or more than one. */
+export async function onlyVideoJobRow(db: Database, userId: string): Promise<VideoJob> {
+  const [row, ...others] = await videoJobRows(db, userId);
+  expect(others).toEqual([]);
+  if (!row) throw new Error('The user has no video job');
+  return row;
 }
 
 const acceptedStatuses: readonly VideoJobStatus[] = ['submitted', 'completed'];

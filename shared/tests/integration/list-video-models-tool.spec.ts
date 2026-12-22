@@ -6,12 +6,14 @@ import { connectClient } from '../support/mcp.ts';
 import { textVideoPrompt } from '../support/video-jobs.ts';
 import {
   callGenerateVideo,
+  callTool,
   countingModelCatalog,
   createToolUser,
   expectToolRefusal,
   expectToolReply,
   failingModelCatalog,
   newRequestId,
+  offeredFakeModelIds,
   supportingModels,
   type ToolResult,
   videoToolApp,
@@ -21,18 +23,11 @@ import { createTestDatabase } from './helpers.ts';
 // The list_video_models tool through MCP, on the fake catalog: its listing, the list, one model, every refusal,
 // and that generate_video accepts what it lists. What each entry holds is pinned in the unit spec.
 
-const offeredIds = [
-  fakeModelIds.textVideo,
-  fakeModelIds.frameVideo,
-  fakeModelIds.firstFrameVideo,
-  fakeModelIds.referenceVideo,
-];
-
 const schemaRefusal = { startsWith: 'Input validation error: Invalid arguments for tool list_video_models:' };
 const catalogUnavailable =
   'The video model catalog is unavailable right now, so the request was not validated and nothing was submitted. Try again shortly.';
 const resolverRefusal = (reason: string) =>
-  `${reason} ${supportingModels(offeredIds)} Nothing was submitted: choose a model and settings, then try again.`;
+  `${reason} ${supportingModels(offeredFakeModelIds)} Nothing was submitted: choose a model and settings, then try again.`;
 
 interface ListedModel {
   id: string;
@@ -41,19 +36,8 @@ interface ListedModel {
   aspect_ratios: string[] | null;
 }
 
-/** Calls list_video_models through a real MCP client; without `args` the call carries no `arguments` at all. */
-async function callListVideoModels(
-  app: Pick<TestApp, 'fetch'>,
-  token: string,
-  args?: Record<string, unknown>,
-): Promise<ToolResult> {
-  const { client } = await connectClient(app, token, 'auto');
-  try {
-    return await client.callTool({ name: 'list_video_models', ...(args === undefined ? {} : { arguments: args }) });
-  } finally {
-    await client.close();
-  }
-}
+const callListVideoModels = (app: Pick<TestApp, 'fetch'>, token: string, args?: Record<string, unknown>) =>
+  callTool(app, token, 'list_video_models', args);
 
 /** The models of a successful reply, which holds nothing else. */
 function listedModels(result: ToolResult): ListedModel[] {
@@ -111,7 +95,7 @@ describe('list_video_models tool', () => {
 
     const models = listedModels(await callListVideoModels(app, token, {}));
 
-    expect(models.map((model) => model.id)).toEqual(offeredIds);
+    expect(models.map((model) => model.id)).toEqual(offeredFakeModelIds);
     expect(reads()).toBe(1);
   });
 
@@ -120,7 +104,7 @@ describe('list_video_models tool', () => {
 
     const withoutArguments = listedModels(await callListVideoModels(app, token));
 
-    expect(withoutArguments).toHaveLength(offeredIds.length);
+    expect(withoutArguments).toHaveLength(offeredFakeModelIds.length);
     expect(withoutArguments).toEqual(listedModels(await callListVideoModels(app, token, {})));
   });
 
@@ -148,7 +132,7 @@ describe('list_video_models tool', () => {
 
     const models = listedModels(await callListVideoModels(app, token, {}));
 
-    expect(models.map((model) => model.id)).toEqual(offeredIds);
+    expect(models.map((model) => model.id)).toEqual(offeredFakeModelIds);
   });
 
   it('lists options that generate_video accepts', async () => {

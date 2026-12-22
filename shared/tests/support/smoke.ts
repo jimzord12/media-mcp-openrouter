@@ -22,9 +22,9 @@ import { syntheticOpenRouterKey, videoKeyStore } from './video-jobs.ts';
 // child process, and the rules its output keeps.
 
 /** The repository root, the parent of `shared/`: the child runs from here, as release.yml runs it. */
-export const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
 /** The script path, relative to the repository root, exactly as the workflow passes it. */
-export const smokeScript = 'shared/scripts/smoke-live.mjs';
+const smokeScript = 'shared/scripts/smoke-live.mjs';
 /** The script's own file, for reading its text. */
 export const smokeScriptFile = fileURLToPath(new URL('../../scripts/smoke-live.mjs', import.meta.url));
 
@@ -78,7 +78,7 @@ export interface SmokeEnv {
 }
 
 /** The clock skip of a fast run: check 16 is on time, and check 17 does not wait its 6 seconds. */
-export const fastClock = '0,6000';
+const fastClock = '0,6000';
 
 export interface SmokeRun {
   stdout: string;
@@ -131,13 +131,13 @@ export function runSmoke(
 }
 
 /** Stdout's lines. Every line must end with `\n`, so a missing final newline fails here. */
-export function stdoutLines(run: SmokeRun): string[] {
+function stdoutLines(run: SmokeRun): string[] {
   expect(run.stdout.endsWith('\n'), 'stdout must end with a newline').toBe(true);
   return run.stdout.slice(0, -1).split('\n');
 }
 
 /** Stderr's lines, none when it is empty. */
-export function stderrLines(run: SmokeRun): string[] {
+function stderrLines(run: SmokeRun): string[] {
   if (run.stderr === '') return [];
   return run.stderr.replace(/\n$/, '').split('\n');
 }
@@ -174,7 +174,7 @@ export function maskedPathsByCheck(run: SmokeRun): Record<number, string[]> {
 }
 
 /** The C26 lines a run of `mode` prints when exactly the checks in `failing` fail. */
-export function expectedResultLines(mode: 'basic' | 'full', failing: number[] = []): string[] {
+function expectedResultLines(mode: 'basic' | 'full', failing: number[] = []): string[] {
   const count = mode === 'basic' ? 3 : checkNames.length;
   const lines = checkNames
     .slice(0, count)
@@ -662,7 +662,7 @@ export async function rewriteMessages(response: Response, edit: (message: Messag
 }
 
 /** Rewrites a tool call's payload: `structuredContent` and the JSON text content alike. */
-export function rewritePayload(
+function rewritePayload(
   response: Response,
   edit: (payload: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<Response> {

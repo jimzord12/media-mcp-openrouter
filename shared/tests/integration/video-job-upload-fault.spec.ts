@@ -14,10 +14,10 @@ import {
   createUserWithKey,
   faultBeforeRelease,
   imageReservation,
+  onlyVideoJobRow,
   rejectionOf,
   seedUpload,
   uploadHolds,
-  videoJobRows,
   videoKeyStore,
   videoUploads,
 } from '../support/video-jobs.ts';
@@ -75,9 +75,7 @@ describe("a fault between a job's move and the release of its uploads", () => {
 
   /** Asserts that the user's one job is still reserved with every upload claimed and not consumed; returns it. */
   async function expectStillReserved(userId: string, images: readonly UploadMetadata[]): Promise<VideoJob> {
-    const [row, ...others] = await videoJobRows(database.handle.db, userId);
-    expect(others).toEqual([]);
-    if (!row) throw new Error('The user has no video job');
+    const row = await onlyVideoJobRow(database.handle.db, userId);
     expect(row).toMatchObject({
       status: 'reserved',
       providerJobId: null,

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { type Config, loadConfig } from '../../src/config.ts';
 import { runMigrations } from '../../src/db/client.ts';
 import { pgErrorCode } from '../../src/db/errors.ts';
-import { type VideoJob, videoJobs } from '../../src/db/schema.ts';
+import { videoJobs } from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
 import type { OpenRouterClient, VideoSubmission, VideoSubmissionUnknownCause } from '../../src/openrouter/client.ts';
 import { createFakeOpenRouterClient, type FakeOpenRouterClient } from '../../src/openrouter/fake.ts';
@@ -18,6 +18,7 @@ import {
   expectedTextSubmission,
   expectRefusal,
   fixtureProviderJobId,
+  onlyVideoJobRow,
   rejectionOf,
   textReservation,
   textVideoSettings,
@@ -61,13 +62,7 @@ describe('VideoJobService start', () => {
     });
   }
 
-  async function onlyRowOf(userId: string): Promise<VideoJob> {
-    const rows = await videoJobRows(database.handle.db, userId);
-    expect(rows).toHaveLength(1);
-    const [row] = rows;
-    if (!row) throw new Error('The user has no video job');
-    return row;
-  }
+  const onlyRowOf = (userId: string) => onlyVideoJobRow(database.handle.db, userId);
 
   it('submits a reserved job once and records it as submitted with the provider job ID and the clock', async () => {
     const { userId, keyRevision } = await createUserWithKey(database.handle.db);

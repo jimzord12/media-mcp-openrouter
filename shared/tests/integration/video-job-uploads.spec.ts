@@ -23,6 +23,7 @@ import {
   expectRefusal,
   faultBeforeRelease,
   imageReservation,
+  onlyVideoJobRow,
   rejectionOf,
   seedUpload,
   syntheticUploadImage,
@@ -92,12 +93,7 @@ describe("a video job's uploads", () => {
 
   const holdsOf = (images: readonly UploadMetadata[]) => uploadHolds(database.handle.db, references(images));
 
-  async function onlyRowOf(userId: string): Promise<VideoJob> {
-    const [row, ...others] = await videoJobRows(database.handle.db, userId);
-    expect(others).toEqual([]);
-    if (!row) throw new Error('The user has no video job');
-    return row;
-  }
+  const onlyRowOf = (userId: string) => onlyVideoJobRow(database.handle.db, userId);
 
   describe('claimed by the reservation', () => {
     it("claims each upload for the job's ID and stores its reference and role, and no uploads key without images", async () => {

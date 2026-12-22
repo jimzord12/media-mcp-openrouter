@@ -1,4 +1,3 @@
-import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config.ts';
 import { connectDatabase, type DatabaseHandle, runMigrations } from '../../src/db/client.ts';
@@ -253,8 +252,7 @@ describe("locks on a video job's uploads", () => {
       expect(interrupted).toMatchObject({ status: 'rejected', rejection: 'interrupted', finishedAt: at });
       expect(await starting).toEqual({ outcome: 'created', job: interrupted });
       expect(opened).toBe(true);
-      const [row] = await handle.db.select().from(videoJobs).where(eq(videoJobs.userId, userId));
-      expect(row).toEqual(interrupted);
+      expect(await videoJobRows(handle.db, userId)).toEqual([interrupted]);
       expect(await uploadHolds(handle.db, [image.reference])).toEqual([consumedBy(interrupted?.id ?? '', at)]);
     });
 
