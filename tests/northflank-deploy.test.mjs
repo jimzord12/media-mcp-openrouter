@@ -2809,11 +2809,29 @@ const PREVIOUS_LINE = L('previous digest: sha256:' + A64);
 const NEW_LINE = L('new digest: sha256:' + B64);
 
 // C30: the smoke output.
-const CHECK_NAMES = ['health', 'mcp-key', 'admin-no-token', 'admin-smoke-token', 'tool-list', 'service-info', 'account', 'key-status', 'upload', 'persistence', 'playback'];
+const CHECK_NAMES = [
+  'health',
+  'mcp-key',
+  'admin-no-token',
+  'admin-smoke-token',
+  'tool-list',
+  'service-info',
+  'account',
+  'key-status',
+  'upload',
+  'persistence',
+  'playback',
+  'provider-is-fake',
+  'fake-key',
+  'generate-needs-price',
+  'generate-with-frame',
+  'generate-retry-and-capacity',
+  'generate-after-completion',
+];
 const SMOKE_MARKERS = ['::add-mask::zzmark-link-26', 'smoke: check 1 health: pass zzmark-27', 'smoke: check 01 zzmark: pass', 'smoke: check 4 ZZMARK: pass', 'smoke: note zzmark-28'];
 const checkLine = (n, outcome = 'pass', name = CHECK_NAMES[n - 1]) => `smoke: check ${n} ${name}: ${outcome}`;
 // Check lines 1 to count, all pass unless `outcomes` says otherwise, leaving out the numbers in `absent`.
-const checkLines = (count = 11, { outcomes = {}, absent = [] } = {}) =>
+const checkLines = (count = 17, { outcomes = {}, absent = [] } = {}) =>
   Array.from({ length: count }, (_, i) => i + 1)
     .filter((n) => !absent.includes(n))
     .map((n) => checkLine(n, outcomes[n] ?? 'pass'));
@@ -2827,7 +2845,7 @@ const smokeText = (lines, eol = '\n') => {
   all.push('smoke: passed zzmark-29');
   return all.join(eol) + eol;
 };
-const SMOKE_PASSED = () => [...checkLines(11), 'smoke: passed'];
+const SMOKE_PASSED = () => [...checkLines(17), 'smoke: passed'];
 
 const refFiles = () => ({ [P.deploy]: deployText(), [JOURNAL]: JOURNAL_DEPLOY, [P.smoke]: smokeText(SMOKE_PASSED()) });
 
@@ -2913,8 +2931,10 @@ const recordingEnv = (values) => {
 
 const WORDS = new Set(['missing', 'unreadable']);
 const VALID_MODES = ['deploy', 'rollback', 'smoke'];
-const rowsFor = (count = 11, { outcomes = {}, absent = [] } = {}) =>
+const rowsFor = (count = 17, { outcomes = {}, absent = [] } = {}) =>
   Array.from({ length: count }, (_, i) => i + 1).map((n) => (absent.includes(n) ? [n, null, null] : [n, CHECK_NAMES[n - 1], outcomes[n] ?? 'pass']));
+// The numbers of a full run's checks from `first` to the last, for `absent`.
+const checksFrom = (first) => Array.from({ length: 17 }, (_, i) => i + 1).filter((n) => n >= first);
 const REF_FACTS = Object.freeze({
   mode: 'deploy',
   version: 'v1.4.0',
@@ -2924,7 +2944,7 @@ const REF_FACTS = Object.freeze({
   next: 'sha256:' + B64,
   schema: '0002_settings_access',
   checks: 'full',
-  rows: rowsFor(11),
+  rows: rowsFor(17),
   result: 'passed',
 });
 const ROLLBACK_FACTS = Object.freeze({ ...REF_FACTS, mode: 'rollback', rolledBackFrom: 'v1.5.0', schema: '0003_upload_lifecycle' });
@@ -3044,7 +3064,7 @@ test('C21: JOURNAL_PATH, MAX_INPUT_CHARS and SMOKE_CHECK_COUNTS, frozen; summary
   const m = await load();
   assert.equal(m.JOURNAL_PATH, 'shared/migrations/meta/_journal.json');
   assert.equal(m.MAX_INPUT_CHARS, 1048576);
-  assert.deepEqual(m.SMOKE_CHECK_COUNTS, { basic: 3, full: 11 });
+  assert.deepEqual(m.SMOKE_CHECK_COUNTS, { basic: 3, full: 17 });
   assert.ok(Object.isFrozen(m.SMOKE_CHECK_COUNTS), 'SMOKE_CHECK_COUNTS is frozen');
   for (const name of ['summary', 'parseDigests', 'parseJournal', 'parseSmokeOutput']) assert.equal(typeof m[name], 'function', name);
 });
@@ -3088,7 +3108,7 @@ try {
   results.main = await mod.main(['summary'], ENV, mk());
   results.digests = mod.parseDigests(files[${JSON.stringify(P.deploy)}]);
   results.journal = mod.parseJournal(files[${JSON.stringify(JOURNAL)}]);
-  results.smoke = mod.parseSmokeOutput(files[${JSON.stringify(P.smoke)}], 11).ok;
+  results.smoke = mod.parseSmokeOutput(files[${JSON.stringify(P.smoke)}], 17).ok;
 } finally {
   restore();
 }
@@ -3227,59 +3247,60 @@ test('C25: parseJournal on a value that is not a string gives unreadable and nev
 
 // --- C26. parseSmokeOutput -----------------------------------------------------------------------------
 
-const checksOf = (count = 11, { outcomes = {}, absent = [] } = {}) =>
+const checksOf = (count = 17, { outcomes = {}, absent = [] } = {}) =>
   rowsFor(count, { outcomes, absent })
     .filter(([, name]) => name !== null)
     .map(([n, name, outcome]) => ({ n, name, outcome }));
 
 test('C26/C30: parseSmokeOutput reads the reference full output, ignoring every marker line', async () => {
   const m = await load();
-  const expected = { ok: true, checks: checksOf(11), final: 'passed' };
-  assert.deepEqual(m.parseSmokeOutput(smokeText(SMOKE_PASSED()), 11), expected);
-  assert.deepEqual(m.parseSmokeOutput(smokeText(SMOKE_PASSED(), '\r\n'), 11), expected);
+  const expected = { ok: true, checks: checksOf(17), final: 'passed' };
+  assert.deepEqual(m.parseSmokeOutput(smokeText(SMOKE_PASSED()), 17), expected);
+  assert.deepEqual(m.parseSmokeOutput(smokeText(SMOKE_PASSED(), '\r\n'), 17), expected);
 });
 
 test('C26: parseSmokeOutput lists only the checks present, in ascending n, with fail outcomes and final failed', async () => {
   const m = await load();
-  assert.deepEqual(m.parseSmokeOutput(smokeText([...checkLines(11, { absent: [7], outcomes: { 3: 'fail' } }), 'smoke: failed']), 11), {
+  assert.deepEqual(m.parseSmokeOutput(smokeText([...checkLines(17, { absent: [7], outcomes: { 3: 'fail' } }), 'smoke: failed']), 17), {
     ok: true,
-    checks: checksOf(11, { absent: [7], outcomes: { 3: 'fail' } }),
+    checks: checksOf(17, { absent: [7], outcomes: { 3: 'fail' } }),
     final: 'failed',
   });
   assert.deepEqual(m.parseSmokeOutput(smokeText(checkLines(3)), 3), { ok: true, checks: checksOf(3), final: null });
-  assert.deepEqual(m.parseSmokeOutput('', 11), { ok: true, checks: [], final: null });
+  assert.deepEqual(m.parseSmokeOutput('', 17), { ok: true, checks: [], final: null });
 });
 
 test('C26: a refusal gives final refused, and the refusal word is never returned', async () => {
   const m = await load();
-  const result = m.parseSmokeOutput(smokeText(['smoke: refused: zzmark-word']), 11);
+  const result = m.parseSmokeOutput(smokeText(['smoke: refused: zzmark-word']), 17);
   assert.deepEqual(result, { ok: true, checks: [], final: 'refused' });
   assert.ok(!JSON.stringify(result).includes('zzmark'));
 });
 
 for (const [label, lines] of [
-  ['a check numbered 12', [...checkLines(11), 'smoke: check 12 extra: pass', 'smoke: passed']],
-  ['a check numbered 0', ['smoke: check 0 zero: pass', ...checkLines(11), 'smoke: passed']],
-  ['a check with an upper-case name', [checkLine(1), 'smoke: check 2 Mcp-key: fail', ...checkLines(11).slice(1), 'smoke: passed']],
-  ['a name of 41 characters', ['smoke: check 1 ' + 'a'.repeat(41) + ': pass', ...checkLines(11), 'smoke: passed']],
-  ['an outcome PASS', [...checkLines(11), 'smoke: check 11 playback: PASS', 'smoke: passed']],
-  ['a refusal with an upper-case word', [...checkLines(11), 'smoke: passed', 'smoke: refused: ZZMARK']],
-  ['a final line with a trailing space', [...checkLines(11), 'smoke: passed ', 'smoke: passed']],
+  ['a check numbered 18', [...checkLines(17), 'smoke: check 18 extra: pass', 'smoke: passed']],
+  ['a check numbered 017', [...checkLines(17), checkLine('017', 'pass', 'generate-after-completion'), 'smoke: passed']],
+  ['a check numbered 0', ['smoke: check 0 zero: pass', ...checkLines(17), 'smoke: passed']],
+  ['a check with an upper-case name', [checkLine(1), 'smoke: check 2 Mcp-key: fail', ...checkLines(17).slice(1), 'smoke: passed']],
+  ['a name of 41 characters', ['smoke: check 1 ' + 'a'.repeat(41) + ': pass', ...checkLines(17), 'smoke: passed']],
+  ['an outcome PASS', [...checkLines(17), checkLine(17, 'PASS'), 'smoke: passed']],
+  ['a refusal with an upper-case word', [...checkLines(17), 'smoke: passed', 'smoke: refused: ZZMARK']],
+  ['a final line with a trailing space', [...checkLines(17), 'smoke: passed ', 'smoke: passed']],
 ]) {
   test(`C26: a line that does not match exactly is ignored: ${label}`, async () => {
     const m = await load();
-    assert.deepEqual(m.parseSmokeOutput(smokeText(lines), 11), { ok: true, checks: checksOf(11), final: 'passed' });
+    assert.deepEqual(m.parseSmokeOutput(smokeText(lines), 17), { ok: true, checks: checksOf(17), final: 'passed' });
   });
 }
 
 for (const [label, lines, count] of [
   ['basic with a check 4 line', [...checkLines(4), 'smoke: passed'], 3],
-  ['full with checks out of order', [checkLine(2), checkLine(1), ...checkLines(11).slice(2), 'smoke: passed'], 11],
-  ['a duplicate check number', [...checkLines(3), checkLine(3), 'smoke: passed'], 11],
-  ['two final lines', [...checkLines(11), 'smoke: passed', 'smoke: passed'], 11],
-  ['passed and failed', [...checkLines(11), 'smoke: failed', 'smoke: passed'], 11],
-  ['a final line and a refusal', [...checkLines(3), 'smoke: refused: no-token', 'smoke: failed'], 11],
-  ['a check after the final line', [...checkLines(10), 'smoke: passed', checkLine(11)], 11],
+  ['full with checks out of order', [checkLine(2), checkLine(1), ...checkLines(17).slice(2), 'smoke: passed'], 17],
+  ['a duplicate check number', [...checkLines(3), checkLine(3), 'smoke: passed'], 17],
+  ['two final lines', [...checkLines(17), 'smoke: passed', 'smoke: passed'], 17],
+  ['passed and failed', [...checkLines(17), 'smoke: failed', 'smoke: passed'], 17],
+  ['a final line and a refusal', [...checkLines(3), 'smoke: refused: no-token', 'smoke: failed'], 17],
+  ['a check after the final line', [...checkLines(16), 'smoke: passed', checkLine(17)], 17],
 ]) {
   test(`C26: parseSmokeOutput gives ok false for ${label}`, async () => {
     const m = await load();
@@ -3289,10 +3310,10 @@ for (const [label, lines, count] of [
 
 test('C26: parseSmokeOutput on text that is not a string, or longer than MAX_INPUT_CHARS, gives ok false and never throws', async () => {
   const m = await load();
-  for (const value of [undefined, null, 42, Buffer.from(smokeText(SMOKE_PASSED())), [smokeText(SMOKE_PASSED())]]) assert.deepEqual(m.parseSmokeOutput(value, 11), { ok: false });
+  for (const value of [undefined, null, 42, Buffer.from(smokeText(SMOKE_PASSED())), [smokeText(SMOKE_PASSED())]]) assert.deepEqual(m.parseSmokeOutput(value, 17), { ok: false });
   const text = smokeText(SMOKE_PASSED());
-  assert.deepEqual(m.parseSmokeOutput(text + '\n'.repeat(MAX_CHARS - text.length + 1), 11), { ok: false });
-  assert.deepEqual(m.parseSmokeOutput(text + '\n'.repeat(MAX_CHARS - text.length), 11), { ok: true, checks: checksOf(11), final: 'passed' });
+  assert.deepEqual(m.parseSmokeOutput(text + '\n'.repeat(MAX_CHARS - text.length + 1), 17), { ok: false });
+  assert.deepEqual(m.parseSmokeOutput(text + '\n'.repeat(MAX_CHARS - text.length), 17), { ok: true, checks: checksOf(17), final: 'passed' });
 });
 
 // --- C30. The reference runs ---------------------------------------------------------------------------
@@ -3333,6 +3354,12 @@ test('C28: the reference Markdown, written out in full', async () => {
     '| 9 | upload | pass |',
     '| 10 | persistence | pass |',
     '| 11 | playback | pass |',
+    '| 12 | provider-is-fake | pass |',
+    '| 13 | fake-key | pass |',
+    '| 14 | generate-needs-price | pass |',
+    '| 15 | generate-with-frame | pass |',
+    '| 16 | generate-retry-and-capacity | pass |',
+    '| 17 | generate-after-completion | pass |',
     '',
   ].join('\n');
   assert.deepEqual(r.appends(), [{ path: P.summary, text: expected }]);
@@ -3615,7 +3642,7 @@ const FILE_CASES = [
   ['the journal is the rollback fixture', { [JOURNAL]: JOURNAL_ROLLBACK }, { schema: '0003_upload_lifecycle' }, null],
   ['the deploy file and the journal both unreadable: previous-digest is named', { [P.deploy]: fileRejects(), [JOURNAL]: 'zzmark' }, { previous: 'unreadable', next: 'unreadable', schema: 'unreadable' }, ['summary', 'previous-digest']],
   ['the new digest and the journal both unreadable: new-digest is named', { [P.deploy]: deployText([...FULL_OUT, NEW_LINE]), [JOURNAL]: 'zzmark' }, { next: 'unreadable', schema: 'unreadable' }, ['summary', 'new-digest']],
-  ['the journal unreadable and the smoke failed: schema is named', { [JOURNAL]: 'zzmark', [P.smoke]: smokeText([...checkLines(11), 'smoke: failed']) }, { schema: 'unreadable', result: 'failed' }, ['summary', 'schema']],
+  ['the journal unreadable and the smoke failed: schema is named', { [JOURNAL]: 'zzmark', [P.smoke]: smokeText([...checkLines(17), 'smoke: failed']) }, { schema: 'unreadable', result: 'failed' }, ['summary', 'schema']],
 ];
 for (const [label, text] of MALFORMED_JOURNALS) FILE_CASES.push([`the journal is ${label}`, { [JOURNAL]: text }, { schema: 'unreadable' }, ['summary', 'schema']]);
 
@@ -3672,31 +3699,37 @@ const SMOKE_CASES = [
   {
     label: 'exit 1 with one fail line: failed, row fail',
     env: { SUMMARY_SMOKE_EXIT: '1' },
-    smoke: [...checkLines(11, { outcomes: { 5: 'fail' } }), 'smoke: failed'],
-    facts: { result: 'failed', rows: rowsFor(11, { outcomes: { 5: 'fail' } }) },
+    smoke: [...checkLines(17, { outcomes: { 5: 'fail' } }), 'smoke: failed'],
+    facts: { result: 'failed', rows: rowsFor(17, { outcomes: { 5: 'fail' } }) },
+  },
+  {
+    label: 'exit 1 with check 15 failing: failed, row 15 fail and the other 16 pass',
+    env: { SUMMARY_SMOKE_EXIT: '1' },
+    smoke: [...checkLines(17, { outcomes: { 15: 'fail' } }), 'smoke: failed'],
+    facts: { result: 'failed', rows: rowsFor(17, { outcomes: { 15: 'fail' } }) },
   },
   {
     label: 'exit 1 stopping after a failed check 3: the rest missing',
     env: { SUMMARY_SMOKE_EXIT: '1' },
     smoke: [...checkLines(3, { outcomes: { 3: 'fail' } }), 'smoke: failed'],
-    facts: { result: 'failed', rows: rowsFor(11, { outcomes: { 3: 'fail' }, absent: [4, 5, 6, 7, 8, 9, 10, 11] }) },
+    facts: { result: 'failed', rows: rowsFor(17, { outcomes: { 3: 'fail' }, absent: checksFrom(4) }) },
   },
-  { label: 'exit 0 but smoke: failed', smoke: [...checkLines(11), 'smoke: failed'], facts: { result: 'failed' } },
-  { label: 'exit 0, every check passed, no final line', smoke: checkLines(11), facts: { result: 'failed' } },
-  { label: 'exit 0, smoke: passed, check 7 absent', smoke: [...checkLines(11, { absent: [7] }), 'smoke: passed'], facts: { result: 'failed', rows: rowsFor(11, { absent: [7] }) } },
-  { label: 'exit 0, smoke: passed, one check fail', smoke: [...checkLines(11, { outcomes: { 11: 'fail' } }), 'smoke: passed'], facts: { result: 'failed', rows: rowsFor(11, { outcomes: { 11: 'fail' } }) } },
-  { label: 'exit 0 with an empty smoke file', files: { [P.smoke]: '' }, facts: { result: 'failed', rows: rowsFor(11, { absent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }) } },
-  { label: 'exit 0 with only marker lines', files: { [P.smoke]: SMOKE_MARKERS.join('\n') + '\nsmoke: passed zzmark-29\n' }, facts: { result: 'failed', rows: rowsFor(11, { absent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }) } },
+  { label: 'exit 0 but smoke: failed', smoke: [...checkLines(17), 'smoke: failed'], facts: { result: 'failed' } },
+  { label: 'exit 0, every check passed, no final line', smoke: checkLines(17), facts: { result: 'failed' } },
+  { label: 'exit 0, smoke: passed, check 7 absent', smoke: [...checkLines(17, { absent: [7] }), 'smoke: passed'], facts: { result: 'failed', rows: rowsFor(17, { absent: [7] }) } },
+  { label: 'exit 0, smoke: passed, one check fail', smoke: [...checkLines(17, { outcomes: { 17: 'fail' } }), 'smoke: passed'], facts: { result: 'failed', rows: rowsFor(17, { outcomes: { 17: 'fail' } }) } },
+  { label: 'exit 0 with an empty smoke file', files: { [P.smoke]: '' }, facts: { result: 'failed', rows: rowsFor(17, { absent: checksFrom(1) }) } },
+  { label: 'exit 0 with only marker lines', files: { [P.smoke]: SMOKE_MARKERS.join('\n') + '\nsmoke: passed zzmark-29\n' }, facts: { result: 'failed', rows: rowsFor(17, { absent: checksFrom(1) }) } },
   { label: 'exit 2 with a refusal: refused, no table', env: { SUMMARY_SMOKE_EXIT: '2' }, smoke: ['smoke: refused: zzmark-word'], facts: { result: 'refused' } },
   { label: 'exit 2 with every check passed: refused', env: { SUMMARY_SMOKE_EXIT: '2' }, smoke: SMOKE_PASSED(), facts: { result: 'refused' } },
-  { label: 'exit 0 with a refusal line: failed', smoke: ['smoke: refused: zzmark-word'], facts: { result: 'failed', rows: rowsFor(11, { absent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }) } },
+  { label: 'exit 0 with a refusal line: failed', smoke: ['smoke: refused: zzmark-word'], facts: { result: 'failed', rows: rowsFor(17, { absent: checksFrom(1) }) } },
   { label: 'basic with checks 1 to 3: passed', env: { SUMMARY_CHECKS: 'basic' }, smoke: [...checkLines(3), 'smoke: passed'], facts: { checks: 'basic', rows: rowsFor(3) }, pass: true },
   { label: 'basic with a check 4 line: unreadable', env: { SUMMARY_CHECKS: 'basic' }, smoke: [...checkLines(4), 'smoke: passed'], facts: { checks: 'basic', result: 'unreadable' } },
   { label: 'basic with check 2 absent: failed', env: { SUMMARY_CHECKS: 'basic' }, smoke: [checkLine(1), checkLine(3), 'smoke: passed'], facts: { checks: 'basic', result: 'failed', rows: rowsFor(3, { absent: [2] }) } },
-  { label: 'out-of-order numbers: unreadable', smoke: [checkLine(2), checkLine(1), ...checkLines(11).slice(2), 'smoke: passed'], facts: { result: 'unreadable' } },
-  { label: 'a duplicate number: unreadable', smoke: [...checkLines(5), checkLine(5), ...checkLines(11).slice(5), 'smoke: passed'], facts: { result: 'unreadable' } },
-  { label: 'two final lines: unreadable', smoke: [...checkLines(11), 'smoke: passed', 'smoke: passed'], facts: { result: 'unreadable' } },
-  { label: 'a check after the final line: unreadable', smoke: [...checkLines(10), 'smoke: passed', checkLine(11)], facts: { result: 'unreadable' } },
+  { label: 'out-of-order numbers: unreadable', smoke: [checkLine(2), checkLine(1), ...checkLines(17).slice(2), 'smoke: passed'], facts: { result: 'unreadable' } },
+  { label: 'a duplicate number: unreadable', smoke: [...checkLines(5), checkLine(5), ...checkLines(17).slice(5), 'smoke: passed'], facts: { result: 'unreadable' } },
+  { label: 'two final lines: unreadable', smoke: [...checkLines(17), 'smoke: passed', 'smoke: passed'], facts: { result: 'unreadable' } },
+  { label: 'a check after the final line: unreadable', smoke: [...checkLines(16), 'smoke: passed', checkLine(17)], facts: { result: 'unreadable' } },
   { label: 'exit 2 with two final lines: unreadable', env: { SUMMARY_SMOKE_EXIT: '2' }, smoke: ['smoke: refused: no-token', 'smoke: refused: no-token'], facts: { result: 'unreadable' } },
   { label: 'the smoke file rejects: unreadable', files: { [P.smoke]: fileRejects() }, facts: { result: 'unreadable' } },
   { label: 'the smoke file is not a string: unreadable', files: { [P.smoke]: fileValue(Buffer.from(smokeText(SMOKE_PASSED()))) }, facts: { result: 'unreadable' } },
@@ -3724,7 +3757,7 @@ test('C26: exit 2 with a refusal prints no check line and no table, and never th
 
 test('C26/C30: check 7 absent prints its missing line and row', async () => {
   const m = await load();
-  const r = await runSummary(m, { files: { ...refFiles(), [P.smoke]: smokeText([...checkLines(11, { absent: [7] }), 'smoke: passed']) } });
+  const r = await runSummary(m, { files: { ...refFiles(), [P.smoke]: smokeText([...checkLines(17, { absent: [7] }), 'smoke: passed']) } });
   assert.ok(r.outLines().includes(L('summary smoke check 7: missing')));
   assert.ok(r.appends()[0].text.includes('\n| 7 | - | missing |\n'));
   assert.ok(r.outLines().includes(L('summary smoke result: failed')));
@@ -3732,8 +3765,8 @@ test('C26/C30: check 7 absent prints its missing line and row', async () => {
 
 test('C30: mode smoke with the smoke failed fails summary (smoke) only, with no digest fact', async () => {
   const m = await load();
-  const r = await runSummary(m, { env: SMOKE_ENV, files: { [P.smoke]: smokeText([...checkLines(11, { outcomes: { 2: 'fail' } }), 'smoke: failed']) } });
-  expectSummary(r, { ...SMOKE_FACTS, result: 'failed', rows: rowsFor(11, { outcomes: { 2: 'fail' } }) }, ['summary', 'smoke']);
+  const r = await runSummary(m, { env: SMOKE_ENV, files: { [P.smoke]: smokeText([...checkLines(17, { outcomes: { 2: 'fail' } }), 'smoke: failed']) } });
+  expectSummary(r, { ...SMOKE_FACTS, result: 'failed', rows: rowsFor(17, { outcomes: { 2: 'fail' } }) }, ['summary', 'smoke']);
   assert.deepEqual(r.reads(), SMOKE_READS);
 });
 
