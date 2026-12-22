@@ -244,3 +244,22 @@ The page does not list video-specific error `metadata` values (the guide in sect
   - Whether a rejected submit is billed.
 
   The guide refers these to a separate "Video API error reference and billing" page, which was not read.
+
+## 8. API reference: errors and billing (read 22 December 2026)
+
+<https://openrouter.ai/docs/api_reference/videos>, sections "Errors" and "Billing". Read by the Manager through the Supadata connector. This is the page section 7 says was not read.
+
+- **A refused submit is not charged:** "Requests rejected by `POST /api/v1/videos` with a `4xx` are not billed." And, over the table of submit errors: "These errors are returned before the job is created, so no job ID is issued and you are not charged."
+- **A `5xx` is unknown:** "A `5xx` from submit can leave the outcome unknown: the job may still have started and can complete and bill. Don't blindly resubmit after a `5xx`, because a retry can create a second paid job."
+- **When a job is billed:** "A job is billed when it completes with a usable video. The final cost is in `usage.cost` on the poll response." A failed, cancelled or expired job is usually not charged, with two exceptions the page names (output blocked in moderation with billable usage; an output whose availability cannot be confirmed).
+- **What each refusal can mean,** where it is wider than section 1's table:
+
+  | Status | Causes the page lists |
+  | --- | --- |
+  | 402 | The balance, the key's limit or the in-flight budget does not cover the job's estimated cost |
+  | 403 | The workspace is HIPAA-enabled; a key or guardrail spending limit is reached; or moderation flagged the prompt ("says no credits were charged") |
+  | 409 | Only about `previous_job_id`, which this service never sends |
+  | 413 | "The text in the request exceeds the moderation budget for the endpoint." |
+
+- **Data URLs:** a base64 data URL works for frames and references on "Every model that accepts the image input or frame role".
+- **Not stated:** a size limit for the request or for a data URL; a smallest image size; an idempotency key for the submit.
