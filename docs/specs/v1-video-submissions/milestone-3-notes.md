@@ -23,6 +23,12 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 - **`inspect` reads without a lock.** An upload it saw as free can be claimed before the reservation: the reservation's own claim is what decides.
 - **`readClaimed` opens its own transaction and holds a share lock on the upload's row while it reads storage.** It is called after the reservation committed, never inside it.
 - **`settle` is the one move out of `reserved`.** It opens the transaction that also calls `releaseClaimConsumed(userId, jobId, at, tx)`. The fixture completer's `interrupted` path already releases on its own transaction (Milestone 2).
+- **A reservation names its uploads only in `input.images`.** The service claims them last, after the counts and just before the insert, so every other refusal and an existing job claim nothing. It adds `uploads: [{ reference, role }]` to the stored settings from what its claims return.
+- **A rejected storage read of any kind is an outcome,** the one throw in `start` that is: the job ends `rejected` with `input_unavailable` and `start` returns it. The object store itself refuses bytes of another length than the upload recorded.
+- **V15's fault needs no production hook.** `settle` and the completer both call `releaseClaimConsumed` after the state write on the same transaction, so a test wraps the `uploads` option (`faultBeforeRelease` in the support module) and throws there.
+- **The fake throws on an image whose length is not the recorded one.** A throw is a service fault, not a provider answer, so the job stays `reserved`.
+- **The service accepts one reference twice** and would send that image twice. The tool decides whether to refuse it.
+- **A claim on an expired upload can wait for the cleanup's storage deletion** while it holds the total-limit lock. The tool's `inspect` refuses an expired upload first, so it takes a race to reach.
 - **The fingerprint adds `images` only when the list is not empty,** in the order given, so a text request's fingerprint stays the same and the rows Milestone 2 wrote still match.
 - **The service's fake records nothing** (`record: false`). A test or walk that counts submissions hands `createService` a fake of its own, once decision 35's option exists.
 - **Opening the gate changes what `lookup` does under `openrouter`:** it reads the row and runs no completer. Nothing moves a real job.
@@ -34,7 +40,9 @@ Kept by the Team lead. They hold only the options that were rejected and why, th
 
 ## Facts recorded as not run
 
-None yet. Each fact a Task Contract states about an outside system that only a real call could show is listed here, with its source, and goes to the Edge-case Tester's Proof Walk brief or to the Manager.
+Each fact a Task Contract states about an outside system that was not run before the contract was approved is listed here, with its source, and goes to the Edge-case Tester or to the Manager.
+
+- **TASK-67.1, C8: no lock cycle forms** between a reservation's claims, `settle`, the fixture completer, `readClaimed`, the upload cleanup and `saveUpload`. Argued from the lock order in the code, not shown by a forced interleaving. Goes to the Edge-case Search.
 
 ## Left out on purpose
 

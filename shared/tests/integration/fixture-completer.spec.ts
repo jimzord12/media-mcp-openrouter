@@ -9,7 +9,7 @@ import type { KeyStore } from '../../src/openrouter/key-store.ts';
 import type { UploadMetadata, UploadService } from '../../src/uploads/service.ts';
 import { activeVideoJob } from '../../src/videos/active-jobs.ts';
 import { type VideoRequestInput, videoRequestFingerprint } from '../../src/videos/fingerprint.ts';
-import { createVideoJobService, type VideoJobService } from '../../src/videos/video-jobs.ts';
+import { createVideoJobService, type VideoJobService, type VideoJobUploads } from '../../src/videos/video-jobs.ts';
 import { required } from '../support/config.ts';
 import {
   createUserWithKey,
@@ -50,11 +50,7 @@ describe('the fixture completer, through the video job service', () => {
   }
 
   function serviceWith(
-    options: {
-      config?: ServiceConfig;
-      uploads?: Pick<UploadService, 'releaseClaimConsumed'>;
-      keyStore?: Pick<KeyStore, 'readForJob'>;
-    } = {},
+    options: { config?: ServiceConfig; uploads?: VideoJobUploads; keyStore?: Pick<KeyStore, 'readForJob'> } = {},
   ): VideoJobService {
     return createVideoJobService(database.handle.db, {
       config: options.config ?? loadConfig(required),
@@ -214,7 +210,7 @@ describe('the fixture completer, through the video job service', () => {
     const job = await seedReadable(userId, 'release-fails', { createdAt: T });
     const submitted = await seedVideoJob(database.handle.db, { userId, status: 'submitted', createdAt: T });
     const failure = new Error('the upload release failed');
-    const failing = serviceWith({ uploads: { releaseClaimConsumed: () => Promise.reject(failure) } });
+    const failing = serviceWith({ uploads: { ...uploads, releaseClaimConsumed: () => Promise.reject(failure) } });
 
     setClock(60.1);
     await expect(failing.lookup(userId, 'release-fails', input)).rejects.toBe(failure);

@@ -4,13 +4,25 @@ import pg from 'pg';
 import sharp from 'sharp';
 import { expect } from 'vitest';
 import type { Database } from '../../src/db/client.ts';
-import { type NewVideoJob, users, type VideoJob, type VideoJobStatus, videoJobs } from '../../src/db/schema.ts';
+import {
+  type NewVideoJob,
+  uploads as uploadRows,
+  users,
+  type VideoJob,
+  type VideoJobStatus,
+  videoJobs,
+} from '../../src/db/schema.ts';
 import { AppError } from '../../src/errors.ts';
 import type { VideoSubmission } from '../../src/openrouter/client.ts';
 import { createKeyStore, type KeyStore, type KeyStoreTestHooks } from '../../src/openrouter/key-store.ts';
 import { type ValidatedUploadImage, validateUploadImage } from '../../src/uploads/image.ts';
-import { createFakeUploadObjectStore } from '../../src/uploads/objects.ts';
-import { createUploadService, type UploadMetadata, type UploadService } from '../../src/uploads/service.ts';
+import { createFakeUploadObjectStore, type UploadObjectStore } from '../../src/uploads/objects.ts';
+import {
+  createUploadService,
+  type UploadMetadata,
+  type UploadRole,
+  type UploadService,
+} from '../../src/uploads/service.ts';
 import { createUserService } from '../../src/users/service.ts';
 import { hasActiveVideoJobs } from '../../src/videos/active-jobs.ts';
 import type { VideoRequestInput } from '../../src/videos/fingerprint.ts';
@@ -37,33 +49,54 @@ export function videoKeyStore(db: Database, options: { now?: () => Date; hooks?:
 }
 
 /**
- * The upload service the video job specs release uploads through: an in-memory object store, and `options.now`
- * (the real clock unless given).
+ * The upload service the video job specs claim, read and release uploads through: `options.objects` (an in-memory
+ * object store of its own unless given), and `options.now` (the real clock unless given).
  */
-export function videoUploads(db: Database, options: { now?: () => Date } = {}): UploadService {
-  return createUploadService(db, createFakeUploadObjectStore(), options.now === undefined ? {} : { now: options.now });
+export function videoUploads(
+  db: Database,
+  options: { now?: () => Date; objects?: UploadObjectStore } = {},
+): UploadService {
+  return createUploadService(
+    db,
+    options.objects ?? createFakeUploadObjectStore(),
+    options.now === undefined ? {} : { now: options.now },
+  );
 }
 
-let syntheticUploadImage: Promise<ValidatedUploadImage> | undefined;
+/** A small synthetic image of one colour. Another format, width or colour gives other bytes. */
+export async function syntheticUploadImage(
+  format: 'png' | 'jpeg' | 'webp' = 'png',
+  { width = 6, background = '#3a7d44' }: { width?: number; background?: string } = {},
+): Promise<ValidatedUploadImage> {
+  const bytes = await sharp({ create: { width, height: 4, channels: 3, background } })
+    .toFormat(format)
+    .toBuffer();
+  return validateUploadImage(bytes, `image/${format}`);
+}
 
-/** A small synthetic PNG, built once. */
+let defaultUploadImage: Promise<ValidatedUploadImage> | undefined;
+
+/** The default synthetic PNG, built once. */
 function uploadImage(): Promise<ValidatedUploadImage> {
-  syntheticUploadImage ??= sharp({ create: { width: 6, height: 4, channels: 3, background: '#3a7d44' } })
-    .png()
-    .toBuffer()
-    .then((bytes) => validateUploadImage(bytes, 'image/png'));
-  return syntheticUploadImage;
+  defaultUploadImage ??= syntheticUploadImage();
+  return defaultUploadImage;
 }
 
 /**
- * Saves one small synthetic PNG (role `reference`) for `userId` through `uploads`, at its clock: reads the user's
- * `token_hash`, issues a grant and spends it. The upload is not claimed.
+ * Saves one image (`options.image`, a small synthetic PNG unless given) with `options.role` (`reference` unless
+ * given) for `userId` through `uploads`, at its clock: reads the user's `token_hash`, issues a grant and spends it.
+ * The upload is not claimed.
  */
-export async function seedUpload(db: Database, uploads: UploadService, userId: string): Promise<UploadMetadata> {
+export async function seedUpload(
+  db: Database,
+  uploads: UploadService,
+  userId: string,
+  options: { role?: UploadRole; image?: ValidatedUploadImage } = {},
+): Promise<UploadMetadata> {
   const [user] = await db.select({ tokenHash: users.tokenHash }).from(users).where(eq(users.id, userId));
   if (!user?.tokenHash) throw new Error('The upload seed needs an active user');
   const { grant } = await uploads.issueGrant(userId, user.tokenHash);
-  return uploads.saveUpload(grant, 'reference', await uploadImage());
+  return uploads.saveUpload(grant, options.role ?? 'reference', options.image ?? (await uploadImage()));
 }
 
 /** As `seedUpload`, then claims the upload for `claimId` through `uploads`, at its clock. */
@@ -74,6 +107,60 @@ export async function seedClaimedUpload(
 ): Promise<UploadMetadata> {
   const saved = await seedUpload(db, uploads, userId);
   return uploads.claim(userId, saved.reference, claimId);
+}
+
+/** Who holds an upload and whether it was released, as its row says. */
+export interface UploadHold {
+  claimId: string | null;
+  consumedAt: Date | null;
+  cleanupAfter: Date | null;
+}
+
+/** The hold on each of `references`, in the order given. */
+export async function uploadHolds(db: Database, references: readonly string[]): Promise<UploadHold[]> {
+  const holds: UploadHold[] = [];
+  for (const reference of references) {
+    const [hold] = await db
+      .select({
+        claimId: uploadRows.claimId,
+        consumedAt: uploadRows.consumedAt,
+        cleanupAfter: uploadRows.cleanupAfter,
+      })
+      .from(uploadRows)
+      .where(eq(uploadRows.id, reference.replace(/^mmup_/, '')));
+    if (!hold) throw new Error(`No upload row for ${reference}`);
+    holds.push(hold);
+  }
+  return holds;
+}
+
+/** The hold of an upload the job `jobId` claimed and has not released. */
+export const claimedBy = (jobId: string): UploadHold => ({ claimId: jobId, consumedAt: null, cleanupAfter: null });
+
+/** The hold of an upload the job `jobId` claimed and released as consumed at `at`. */
+export const consumedBy = (jobId: string, at: Date): UploadHold => ({
+  claimId: jobId,
+  consumedAt: at,
+  cleanupAfter: at,
+});
+
+/** `uploads`, but releaseClaimConsumed records the job's status as `tx` sees it, releases nothing and throws `fault`. */
+export function faultBeforeRelease(
+  uploads: UploadService,
+  fault: Error,
+): { uploads: UploadService; seen: VideoJobStatus[] } {
+  const seen: VideoJobStatus[] = [];
+  return {
+    seen,
+    uploads: {
+      ...uploads,
+      releaseClaimConsumed: async (_userId, claimId, _at, tx) => {
+        const [job] = await tx.select({ status: videoJobs.status }).from(videoJobs).where(eq(videoJobs.id, claimId));
+        if (job) seen.push(job.status);
+        throw fault;
+      },
+    },
+  };
 }
 
 /** The key change's refusal while the user has an active video job, as the fields of the `AppError` it throws. */
@@ -128,6 +215,28 @@ export function textReservation(
   };
 }
 
+/**
+ * A reservation for `userId` under `requestId` that names `images`, in the order given, with the settings a caller
+ * resolves from their roles. The prompt, model and other settings are those of `textReservation`.
+ */
+export function imageReservation(
+  userId: string,
+  requestId: string,
+  images: readonly UploadMetadata[],
+): VideoJobReservation {
+  const roles = images.map((image) => image.role);
+  const frameImages = (['first_frame', 'last_frame'] as const).filter((role) => roles.includes(role));
+  return {
+    ...textReservation(userId, requestId, { images: images.map((image) => image.reference) }),
+    settings: {
+      ...textVideoSettings,
+      mode: frameImages.length > 0 ? 'image' : 'reference',
+      frameImages,
+      referenceImages: roles.filter((role) => role === 'reference').length,
+    },
+  };
+}
+
 /** A provider job ID the fake gives an accepted submission: `fixture-job-` and a v4 UUID. */
 export const fixtureProviderJobId = /^fixture-job-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -173,6 +282,7 @@ export const videoJobRefusals = {
     expose: true,
     message: `At capacity: the service's limit of active video jobs (${limit}) is reached. Nothing was reserved.`,
   }),
+  uploadUnavailable: { code: 'not_found', status: 404, expose: true, message: 'Upload reference is unavailable' },
 } as const;
 
 /** What `attempt` rejected with, or undefined when it resolved. */

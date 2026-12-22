@@ -5,6 +5,7 @@
 - **Ratings (Pit Stop after Milestone 2 of v1-video-submissions):** Impact Major, Complexity Medium, Risk Medium. Skips: 0
 - **Triage Card (Pit Stop after Milestone 2 of v1-video-submissions):** card 4 of 5; the Manager recommends Schedule
 - **Related:** `2026-12-11-blind-tests-against-a-stand-in-need-a-copy-of-the-package.md` (Watching). That report was about how to make the copy. The procedure it led to ("Tests against a stand-in" in the conventions) was used by every Tester of this Milestone and worked: no worktree was touched. This report is about what the stand-in costs and why the Testers still need it.
+- **Seen again:** 2026-12-22, Team lead, Milestone 3 of v1-video-submissions (TASK-67), from the Tester's report of TASK-67.1. Three cases the contract listed already held before the code (a text job without an `uploads` key, an empty image list, two matching images accepted), so the Tester folded each into a test that also checks new behaviour, to keep "each test fails"; the tests say less clearly what broke. It again wrote a whole stand-in and broke it nine ways: 181,596 tokens and 386 seconds, against the Implementer's 119,697 and 205.
 
 ## What happened
 
